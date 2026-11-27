@@ -89,6 +89,15 @@ November 24: every fight draws its attacks with one set of functions, `src/lib/a
 - On the styles page, "Knockback Arrows" and "Tower to Soak" have these names because the
   mechanic kinds "Knockback" and "Tower" already have cards there. "Knocked Back" shows the
   knockback on one player: its arrow from the player to where they land.
+- A line stack has its own look (issue #216, owner's choice, November 27): the same orange line as
+  a line to dodge, with pairs of arrows from both edges pointing in at its middle line, like the
+  stack marker's (`ATTACK.lineStack`, `stack` on a band). The sword's Sharp Taste, Fearsome
+  Fireball, and Two-way and Four-way Fireball use it. Before, they looked the same as the sword's
+  cross. Other options were a stack marker on the marked player, a dashed edge, or no change.
+- The styles page lists the markers on a player and the line stack ("Stack Marker", "Spread
+  Marker", "Meteor Marker", "Line to Stack In") with the mechanics that draw them, found by building every
+  drill's patterns (issue #216). "Line to Stack In" has this name because the kind "Line Stack"
+  already has a card there.
 - Rejected: an attack's picture beside each mechanic kind's icon on the styles page. A kind does
   not always map to one attack. Every attack is in the Standard Attacks section instead (owner's
   choice).

@@ -195,7 +195,7 @@ export const axeStack = (p: Point): Overlay => ATTACK.circle(p, bossmod("HeavyWe
     through the healer at `to` ("range 60 width 6 rect", for four players). */
 export const swordLine = (from: Point, to: Point): Band => {
   const s = bossmod("SharpTaste");
-  return ATTACK.line(from, toward(from, to), s.range, s.width);
+  return ATTACK.lineStack(from, toward(from, to), s.range, s.width);
 };
 /** The weapon scythe's donut around the boss at c: safe only within 5 yalms of him ("range 5-60
     donut"). */
@@ -239,17 +239,17 @@ export const FOUR_WAY_HALF = yalms(bossmod("FourWayFireball").width) / 2;
     rect"). */
 export const lineStack = (from: Point, to: Point): Band => {
   const s = bossmod("FearsomeFireballCharge");
-  return ATTACK.line(from, toward(from, to), s.range, s.width);
+  return ATTACK.lineStack(from, toward(from, to), s.range, s.width);
 };
 /** One Two-way Fireball Line Stack, from `from` through `to` ("range 60 width 6 rect"). */
 export const twoWayFireball = (from: Point, to: Point): Band => {
   const s = bossmod("TwoWayFireball");
-  return ATTACK.line(from, toward(from, to), s.range, s.width);
+  return ATTACK.lineStack(from, toward(from, to), s.range, s.width);
 };
 /** One Four-way Fireball Pair Stack line, from `from` through `to` ("range 60 width 6 rect"). */
 export const fourWayFireball = (from: Point, to: Point): Band => {
   const s = bossmod("FourWayFireball");
-  return ATTACK.line(from, toward(from, to), s.range, s.width);
+  return ATTACK.lineStack(from, toward(from, to), s.range, s.width);
 };
 /** A Hurricane Explosion line in Dance of Domination, from `from` toward `to` ("range 60 width 10
     rect"). */

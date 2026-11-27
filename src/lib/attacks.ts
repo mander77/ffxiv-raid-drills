@@ -115,6 +115,13 @@ export function standardAttacks(arenaHalf: number) {
     return { t: "band", x: start[0], y: start[1], x2: end[0], y2: end[1], w: yalms(width) };
   }
 
+  /** A line stack: a line from `from` toward `facing`, `length` long and `width` wide, that the
+      players stand in together. It draws with arrows pointing in at its middle line. */
+  const lineStack = (from: Point, facing: number, length: number, width: number): Band => ({
+    ...line(from, facing, length, width),
+    stack: true,
+  });
+
   /** A cross through `at`: one arm along `facing` and one across it. Each arm reaches `length`
       to both sides of `at`, and is `width` wide in all. */
   function cross(at: Point, facing: number, length: number, width: number): Overlay[] {
@@ -205,6 +212,7 @@ export function standardAttacks(arenaHalf: number) {
     cone,
     proteans,
     line,
+    lineStack,
     cross,
     halfArena,
     knockback,

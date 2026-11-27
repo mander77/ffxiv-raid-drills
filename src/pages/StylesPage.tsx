@@ -3,7 +3,7 @@
 // side in light and dark mode. Each sample is the site's own component, so it shows the real style.
 // The standard attacks come from src/lib/attacks.ts, the functions every fight draws them with.
 // A click on an icon's card opens it zoomed in.
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useMemo } from "react";
 import "../components/arena/arena.css";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -42,7 +42,8 @@ import { CATEGORIES } from "../data/categories";
 import { FIGHTS } from "../data/fights";
 import { standardAttacks } from "../lib/attacks";
 import { kindsOf } from "../lib/practice";
-import type { Category, DrillKind, Overlay, Point } from "../types";
+import type { Category, Drill, DrillKind, Marker, Overlay, Point, Scene, Slot } from "../types";
+import { withSeed } from "../util";
 
 /** What each ability category means, for its card. */
 const CATEGORY_MEANING: Record<Category, string> = {
@@ -127,10 +128,25 @@ const WEAPONS: readonly { overlay: ComponentProps<typeof Weapon>["overlay"]; nam
   },
 ];
 
+/** The standard attacks, drawn on an arena 40 yalms across (BossMod's ArenaBoundsSquare(20), as in
+    M11S and M10S). The sizes below are examples, the app's choice, not any fight's attack. */
+const EXAMPLE = standardAttacks(20);
+const MID: Point = [50, 50];
+
+/** A line or a piece on the arena: its name, what it means and its picture. A marker on a player
+    or a line stack also lists the mechanics that draw it (`drawnBy`). */
+interface ArenaLine {
+  name: string;
+  meaning: string;
+  piece: ReactNode;
+  drawnBy?: (o: Overlay) => boolean;
+}
+
 /** Lines and pieces on the arena that look alike at a glance, each on a small piece of floor. A
-    guide is a move; a tether ties a player to a portal; a stack marker sits on a player. The tether runs from a portal at the left
-    to the right, short or long enough to be stretched (TETHER_STRETCH is 120 units). */
-const ARENA_LINES: readonly { name: string; meaning: string; piece: ReactNode }[] = [
+    guide is a move; a tether ties a player to a portal; a marker sits on a player; a line stack is
+    a line you stand in. The tether runs from a portal at the left to the right, short or long
+    enough to be stretched (TETHER_STRETCH is 120 units). */
+const ARENA_LINES: readonly ArenaLine[] = [
   {
     name: "Guide",
     meaning: "A move: where you go, or where a knockback sends you. Thin white dashes.",
@@ -163,9 +179,21 @@ const ARENA_LINES: readonly { name: string; meaning: string; piece: ReactNode }[
     piece: (
       <>
         <Shape overlay={{ t: "mark", x: 30, y: 9, l: "H1", r: "H" }} />
-        <Shape overlay={{ t: "stackMark", x: 30, y: 9, n: 5 }} />
+        <Shape overlay={{ t: "stackMark", x: 30, y: 9, n: 1 }} />
       </>
     ),
+    drawnBy: (o) => o.t === "stackMark",
+  },
+  {
+    name: "Spread Marker",
+    meaning: "The attack goes off on this player: keep it away from the others.",
+    piece: (
+      <>
+        <Shape overlay={{ t: "mark", x: 30, y: 10, l: "H1", r: "H" }} />
+        <Shape overlay={{ t: "target", x: 30, y: 10 }} />
+      </>
+    ),
+    drawnBy: (o) => o.t === "target",
   },
   {
     name: "Meteor Marker",
@@ -176,13 +204,57 @@ const ARENA_LINES: readonly { name: string; meaning: string; piece: ReactNode }[
         <Shape overlay={{ t: "meteorMark", x: 30, y: 12 }} />
       </>
     ),
+    drawnBy: (o) => o.t === "meteorMark",
+  },
+  {
+    name: "Line to Stack In",
+    meaning: "A line from the boss through a marked player: stand in it together. The arrows point in.",
+    piece: <Shape overlay={EXAMPLE.lineStack([0, 10], 90, 24, 6)} />,
+    drawnBy: (o) => o.t === "band" && o.stack === true,
   },
 ];
 
-/** The standard attacks, drawn on an arena 40 yalms across (BossMod's ArenaBoundsSquare(20), as in
-    M11S and M10S). The sizes below are examples, the app's choice, not any fight's attack. */
-const EXAMPLE = standardAttacks(20);
-const MID: Point = [50, 50];
+/** The slots a scene is built for, and the pattern codes tried for each, so the random parts
+    (a variant, a weapon order) show every piece a mechanic can draw. The app's choice. */
+const SLOTS: readonly Slot[] = ["H1", "H2"];
+const CODES = ["STYL", "2345", "ZZZZ", "K7QM"];
+
+/** The piece a marker on a player draws, as the arena draws a head marker. */
+function markerPiece(marker: Marker): Overlay {
+  switch (marker) {
+    case "stack":
+      return { t: "stackMark", x: 0, y: 0 };
+    case "spread":
+      return { t: "target", x: 0, y: 0 };
+    case "meteor":
+      return { t: "meteorMark", x: 0, y: 0 };
+  }
+}
+
+/** Every piece a scene can draw: its floor, each step's pieces, and the marker on a player. A
+    piece that depends on where you stand is drawn at your correct spot, or the middle. */
+function piecesOf(scene: Scene): Overlay[] {
+  const head = scene.headMark;
+  return [
+    ...scene.overlays,
+    ...scene.steps.flatMap((st) => [
+      ...(st.reveal ?? []),
+      ...(st.cue ?? []),
+      ...(st.hits ?? []),
+      ...(st.leave ? [st.leave] : []),
+      ...(st.revealAt?.(st.stand ?? MID) ?? []),
+    ]),
+    ...(head ? [markerPiece(head.marker ?? "stack")] : []),
+  ];
+}
+
+/** True when a drill draws a piece that `test` picks, in any variant, slot or tried pattern. */
+function drillDraws(d: Drill, test: (o: Overlay) => boolean): boolean {
+  return (d.variants ?? [null]).some((v) =>
+    SLOTS.some((s) => CODES.some((code) => withSeed(code, () => piecesOf(d.build(s, v)).some(test)))),
+  );
+}
+
 /** The middle of the arena, closer up, for an attack much smaller than the arena. */
 const CLOSE = "25 25 50 50";
 /** Closer still, for the "size unknown" mark. */
@@ -340,12 +412,22 @@ const ANSWER_STYLES: readonly { name: string; meaning: string; sample: ReactNode
   },
 ];
 
-/** The titles of the Practice mechanics of a kind, in fight order, after the fight's name when
-    the site has more than one fight. */
-function drillsOf(kind: DrillKind): string[] {
-  return FIGHTS.flatMap((f) =>
-    f.drills.filter((d) => kindsOf(d).includes(kind)).map((d) => (FIGHTS.length > 1 ? `${f.info.short}: ${d.title}` : d.title)),
-  );
+/** The titles of the Practice mechanics that `keep` keeps, in fight order, after the fight's name
+    when the site has more than one fight. */
+function drillTitles(keep: (d: Drill) => boolean): string[] {
+  return FIGHTS.flatMap((f) => f.drills.filter(keep).map((d) => (FIGHTS.length > 1 ? `${f.info.short}: ${d.title}` : d.title)));
+}
+
+/** The titles of the Practice mechanics of a kind. */
+const drillsOf = (kind: DrillKind): string[] => drillTitles((d) => kindsOf(d).includes(kind));
+
+interface UsedByProps {
+  titles: readonly string[];
+}
+
+/** The mechanics that use something, as a card shows them. */
+function UsedBy({ titles }: UsedByProps) {
+  return <p className="text-xs text-muted-foreground">{titles.length ? titles.join(" · ") : "No mechanic uses it yet."}</p>;
 }
 
 export function StylesPage() {
@@ -423,7 +505,9 @@ export function StylesPage() {
                 zoomed={<ArenaPiece className="h-24 w-72">{l.piece}</ArenaPiece>}
                 name={l.name}
                 meaning={l.meaning}
-              />
+              >
+                {l.drawnBy && <DrawnBy test={l.drawnBy} />}
+              </IconItem>
             ))}
           </ul>
         </section>
@@ -590,7 +674,7 @@ function KindItem({ kind }: KindItemProps) {
       name={name}
       meaning={meaning}
     >
-      <p className="text-xs text-muted-foreground">{drills.length ? drills.join(" · ") : "No mechanic uses it yet."}</p>
+      <UsedBy titles={drills} />
     </IconItem>
   );
 }
@@ -619,4 +703,15 @@ function CategoryItem({ cat }: CategoryItemProps) {
       <p className="text-xs text-muted-foreground">{rows === 1 ? "1 ability in the fight." : `${rows} abilities in the fight.`}</p>
     </IconItem>
   );
+}
+
+interface DrawnByProps {
+  test: (o: Overlay) => boolean;
+}
+
+/** The mechanics that draw a piece on the arena. It builds every mechanic's patterns, so it runs
+    once per card. */
+function DrawnBy({ test }: DrawnByProps) {
+  const titles = useMemo(() => drillTitles((d) => drillDraws(d, test)), [test]);
+  return <UsedBy titles={titles} />;
 }

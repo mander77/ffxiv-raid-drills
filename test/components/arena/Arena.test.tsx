@@ -95,6 +95,23 @@ test("an aim is an arrow on the ground, drawn over the cone it points along", ()
   assert.match(aim?.querySelector(".head")?.getAttribute("d") ?? "", /^M4,34 /, "the head ends at the tip");
 });
 
+test("a line stack has arrows from both edges pointing in at its middle line; a line to dodge has none", () => {
+  const stack: Overlay = { t: "band", x: 0, y: 50, x2: 60, y2: 50, w: 15, stack: true };
+  const dodge: Overlay = { t: "band", x: 0, y: 20, x2: 60, y2: 20, w: 15 };
+  render(<Arena label="x" layers={pieceLayers([stack, dodge])} />);
+  const ground = document.querySelector('[data-layer="ground"]');
+  assert.equal(ground?.querySelectorAll(".aoeband").length, 2, "both are lines");
+  const lineStack = screen.getByLabelText("Line stack");
+  const arrows = [...lineStack.querySelectorAll(".stackarrows line")];
+  assert.equal(arrows.length, 8, "a pair every 15 units along its 60");
+  for (const a of arrows) {
+    const [y1, y2] = [Number(a.getAttribute("y1")), Number(a.getAttribute("y2"))];
+    assert.isBelow(Math.abs(y2 - 50), Math.abs(y1 - 50), "it points in at the middle line");
+    assert.isBelow(Math.abs(y1 - 50), 7.5, "it starts inside the line");
+  }
+  assert.equal(document.querySelectorAll(".stackarrows").length, 1, "only the line stack has arrows");
+});
+
 test("the boss shows his facing only when he has one", () => {
   const plain = renderToStaticMarkup(<BossMark boss={{ x: 50, y: 50, f: null }} />);
   assert.notInclude(plain, "face");

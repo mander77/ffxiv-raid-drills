@@ -190,6 +190,14 @@
     stroke: var(--arena-aoe);
     opacity: 0.4;
   }
+  /* A line stack's arrows point in at its middle line, drawn like the stack marker's. */
+  .arena .stackarrows {
+    fill: none;
+    stroke: var(--arena-aim);
+    stroke-width: 0.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
   .arena .lanesoft {
     fill: oklch(0.69 0.167 52.506 / 0.14);
   }

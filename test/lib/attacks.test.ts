@@ -48,6 +48,12 @@ test("a line runs from its source toward its facing, and can start behind it", (
   assert.closeTo(back.x, 40, 1e-9);
 });
 
+test("a line stack is a line the players stand in together", () => {
+  const l = kindOf(A.lineStack([50, 100], 0, 20, 6), "band");
+  assert.deepEqual(l, { ...kindOf(A.line([50, 100], 0, 20, 6), "band"), stack: true });
+  assert.notOk(kindOf(A.line([50, 100], 0, 20, 6), "band").stack, "a line to dodge is not one");
+});
+
 test("a cross is two lines through its middle, each reaching its length to both sides", () => {
   const [a, b] = A.cross(MID, 0, 40, 10).map((o) => kindOf(o, "band"));
   assert.closeTo(dist([a.x, a.y], [a.x2, a.y2]), 200, 1e-9);
