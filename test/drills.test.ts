@@ -477,6 +477,31 @@ test("Meteorain: both healers go under the boss for the markers first", () => {
   }
 });
 
+test("Meteorain: your meteor marker comes once you are under the boss, and the other healer has one too", () => {
+  const drill = DRILLS.find((m) => m.id === "m-meteor-2");
+  if (!drill) throw new Error("missing drill m-meteor-2");
+  for (const s of ["H1", "H2"] as const) {
+    const sc = drill.build(s, null);
+    assert.deepInclude(sc.headMark, { you: true, at: 1, follow: true, marker: "meteor" });
+    assert.equal(sc.headMark?.on.l, s);
+    assert.deepEqual(sc.headMark?.also, [s === "H1" ? "H2" : "H1"], `${s}: the other healer has one too`);
+  }
+});
+
+test("Meteorain: the melee and the ranged carry their meteor markers until their meteors land", () => {
+  for (const [id, who] of [
+    ["m-meteor-1", ["M1", "M2"]],
+    ["m-meteor-3", ["R1", "R2"]],
+  ] as const) {
+    const drill = DRILLS.find((m) => m.id === id);
+    if (!drill) throw new Error(`missing drill ${id}`);
+    const head = drill.build("H1", null).headMark;
+    assert.deepInclude(head, { you: false, marker: "meteor" }, `${id}: until the first step is answered`);
+    assert.isUndefined(head?.at, `${id}: from the start`);
+    assert.sameMembers([head?.on.l, ...(head?.also ?? [])], [...who], `${id}: on ${who.join(" and ")}`);
+  }
+});
+
 test("Meteorain: H1 drops NW in max melee, H2 farther out on the SW line", () => {
   const drill = DRILLS.find((m) => m.id === "m-meteor-2");
   if (!drill) throw new Error("missing drill m-meteor-2");
@@ -1288,7 +1313,7 @@ test("Void Stardust ending in a stack: a healer has the marker from the stack st
   assert.deepInclude(second, { you: true, at: 3 });
   assert.deepInclude(
     voidIntoWeapons("H1", true, A, "H2").headMark,
-    { you: true, at: 4, spread: true, all: true },
+    { you: true, at: 4, marker: "spread", all: true },
     "a spread puts a spread marker on every player",
   );
 });

@@ -8,7 +8,8 @@ import { useFightFrame } from "../../hooks/useFightFrame";
 import type { FightState, FightView } from "../../lib/fight";
 import { promptOf } from "../../lib/fight";
 import { markRole, partyOf, SLOT_NAMES } from "../../party";
-import type { Hit, Overlay, Point, Slot, SlotName, StepResult } from "../../types";
+import type { Hit, Marker, Overlay, Point, Scene, Slot, SlotName, StepResult } from "../../types";
+import { HeadMarker } from "../arena/HeadMarker";
 import { LiveArena } from "../arena/LiveArena";
 import { Shape, Tether } from "../arena/Shape";
 
@@ -41,15 +42,20 @@ export function FightArena({ view: v, slot, correctLabel, pickSpot, hit, replay,
   const g = v.si;
   const bossAt: Point = v.boss ? [v.boss.x, v.boss.y] : [50, 50];
   const tether = v.scene.tether;
-  // Your stack or spread marker rides on your moving marker while its step is asked.
+  // Your head marker (stack, spread or meteor) rides on your moving marker while its step is asked.
   const head = v.scene.headMark;
   const myMarker = head?.you && v.results.length === (head.at ?? 0) ? head : undefined;
   // A bait circle rides on your moving marker while its step is asked.
   const bait = v.scene.steps[v.results.length]?.bait;
-  // The other players' markers while their step is asked: on the one who has it, or on everyone.
+  // The other players' markers while their step is asked: on the one who has it and those it
+  // `also` names, or on everyone.
   const headAsked = head && v.results.length === (head.at ?? 0) ? head : undefined;
   const marked = headAsked
-    ? { on: headAsked.all ? null : headAsked.you ? undefined : headAsked.on.l, spread: headAsked.spread ?? false, n: headAsked.n }
+    ? {
+        on: headAsked.all ? null : [...(headAsked.you ? [] : [headAsked.on.l]), ...(headAsked.also ?? [])],
+        marker: headAsked.marker,
+        n: headAsked.n,
+      }
     : undefined;
   return (
     <LiveArena
@@ -80,8 +86,7 @@ export function FightArena({ view: v, slot, correctLabel, pickSpot, hit, replay,
           slot={slot}
           portal={tether && v.results.length >= (tether.from ?? 0) ? tether.portal : undefined}
           fixed={tether?.fixed}
-          stack={myMarker && !myMarker.spread ? myMarker.n : undefined}
-          spread={myMarker?.spread}
+          head={myMarker}
           bait={bait}
         />
       }
@@ -96,9 +101,9 @@ export function FightArena({ view: v, slot, correctLabel, pickSpot, hit, replay,
 interface PartyRunnersProps {
   /** Your slot: every other slot gets a runner. */
   slot: Slot;
-  /** A stack or spread marker on another player while its step is asked: `on` is the player who
-      has it, or null when every player has one. */
-  marker?: { on: string | null | undefined; spread: boolean; n: number };
+  /** A head marker on other players while its step is asked: `on` are the players who have it,
+      or null when every player has one. */
+  marker?: { on: readonly string[] | null; marker?: Marker; n?: number };
 }
 
 /** The other players. Each runs their own route: on the player, to their correct spots with the
@@ -130,9 +135,7 @@ function PartyRunners({ slot, marker }: PartyRunnersProps) {
           }}
         >
           <Shape overlay={{ t: "mark", x: 0, y: 0, l: who, r: markRole(partyOf(who).role) }} />
-          {marker && (marker.on === null || marker.on === who) && (
-            <Shape overlay={marker.spread ? { t: "target", x: 0, y: 0 } : { t: "stackMark", x: 0, y: 0, n: marker.n }} />
-          )}
+          {marker && (marker.on === null || marker.on.includes(who)) && <HeadMarker marker={marker.marker} x={0} y={0} n={marker.n} />}
         </g>
       ))}
     </g>
@@ -260,10 +263,9 @@ interface RunnerProps {
   portal?: Point;
   /** The tether is never shown as stretched. */
   fixed?: boolean;
-  /** You have a stack marker: it hits this many times. */
-  stack?: number;
-  /** You have a spread marker. */
-  spread?: boolean;
+  /** Your head marker (a stack, spread or meteor marker), when you have one. */
+  // TS note: Pick<T, "a" | "b"> is T with only those fields, here the marker and its hits.
+  head?: Pick<NonNullable<Scene["headMark"]>, "marker" | "n">;
   /** The radius of the attack you bait, drawn as a circle around you. */
   bait?: number;
 }
@@ -271,7 +273,7 @@ interface RunnerProps {
 /** Your marker: it runs the correct spots on the player, and to your clicks in the run. It waits on
     each spot until the hit lands, then runs to the next one. While it has to get there, a dotted
     line goes to the spot, and a ring marks it. With a tether, the tether follows it. */
-function Runner({ slot, portal, fixed = false, stack, spread = false, bait }: RunnerProps) {
+function Runner({ slot, portal, fixed = false, head, bait }: RunnerProps) {
   const me = useRef<SVGGElement>(null);
   const path = useRef<SVGLineElement>(null);
   const next = useRef<SVGCircleElement>(null);
@@ -334,8 +336,7 @@ function Runner({ slot, portal, fixed = false, stack, spread = false, bait }: Ru
         {bait != null && <circle className="bait" r={bait} />}
         <circle className="runhalo" r="4.2" />
         <Shape overlay={{ t: "mark", x: 0, y: 0, l: slot, r: markRole(partyOf(slot).role) }} />
-        {spread && <Shape overlay={{ t: "target", x: 0, y: 0 }} />}
-        {stack != null && <Shape overlay={{ t: "stackMark", x: 0, y: 0, n: stack }} />}
+        {head && <HeadMarker marker={head.marker} x={0} y={0} n={head.n} />}
       </g>
     </g>
   );

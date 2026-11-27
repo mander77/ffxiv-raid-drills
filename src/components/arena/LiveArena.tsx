@@ -6,6 +6,7 @@ import { cn } from "../../lib/utils";
 import { markRole, partyOf } from "../../party";
 import type { Boss, Overlay, Point, Scene, SlotName, StepResult, Zone } from "../../types";
 import { Arena, pieceLayers, withoutChangedRocks } from "./Arena";
+import { HeadMarker } from "./HeadMarker";
 import { Shape, Tether } from "./Shape";
 import { TurningBoss } from "./TurningBoss";
 import { ZoneArea } from "./ZoneArea";
@@ -154,8 +155,8 @@ export function LiveArena({
   const mine = runner === undefined ? sc.tether : undefined;
   const lastSpot = [...results].reverse().find((r) => !r.missed)?.p;
   const tetherTo: Point | undefined = mine && (lastSpot ?? [mine.you.x, mine.you.y]);
-  // A stack or spread marker, on its player until the step is answered. Yours rides on your moving marker
-  // in the full fight, so it is not drawn here then.
+  // A head marker (stack, spread or meteor), on its player until the step is answered. Yours rides
+  // on your moving marker in the full fight, so it is not drawn here then.
   const head = sc.headMark;
   // The other players, where they stand now (Practice). On the fight clock they move by themselves.
   const others = runner === undefined ? partyNow(sc, k, results) : new Map<SlotName, Point>();
@@ -167,10 +168,10 @@ export function LiveArena({
         ? { ...head.on, x: lastSpot[0], y: lastSpot[1] - (head.you ? 0 : HEAD_BESIDE) }
         : rotOverlay(head.on, k)
       : undefined;
-  // The markers on the other players while the head mark's step is asked: on the one who has it,
-  // or with `all` on every one of them.
+  // The markers on the other players while the head mark's step is asked: on the one who has it
+  // and those it `also` names, or with `all` on every one of them.
   const headAsked = head && results.length === (head.at ?? 0);
-  const marked = headAsked ? [...others].filter(([who]) => head.all || (onParty && who === head.on.l)) : [];
+  const marked = headAsked ? [...others].filter(([who]) => head.all || (onParty && who === head.on.l) || head.also?.includes(who)) : [];
 
   // After a correct answer the next question is already asked; after an incorrect one it waits
   // for Next step.
@@ -271,7 +272,7 @@ export function LiveArena({
               <Shape key={who} overlay={{ t: "mark", x, y, l: who, r: markRole(partyOf(who).role) }} />
             ))}
             {marked.map(([who, [x, y]]) => (
-              <Shape key={`marker-${who}`} overlay={head?.spread ? { t: "target", x, y } : { t: "stackMark", x, y, n: head?.n }} />
+              <HeadMarker key={`marker-${who}`} marker={head?.marker} x={x} y={y} n={head?.n} />
             ))}
             {party}
           </>
@@ -296,11 +297,7 @@ export function LiveArena({
             {headOn && head && (
               <>
                 <Shape overlay={headOn} />
-                <Shape
-                  overlay={
-                    head.spread ? { t: "target", x: headOn.x, y: headOn.y } : { t: "stackMark", x: headOn.x, y: headOn.y, n: head.n }
-                  }
-                />
+                <HeadMarker marker={head.marker} x={headOn.x} y={headOn.y} n={head.n} />
               </>
             )}
           </>

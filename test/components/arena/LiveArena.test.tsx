@@ -423,3 +423,27 @@ test("Void Stardust into the weapons: after Comet, no tank or melee mark stays o
     "every other player shows",
   );
 });
+
+test("Meteorain: Your Meteor: both healers carry a meteor marker from the markers until the drop", () => {
+  const drill = DRILLS.find((d) => d.id === "m-meteor-2");
+  if (!drill) throw new Error("no m-meteor-2");
+  const scene = drill.build("H1", null);
+  const results: StepResult[] = [];
+  const markersAfter = (n: number) => {
+    while (results.length < n) {
+      const z = stepZone(scene.steps[results.length], results);
+      if (!z) throw new Error("no zone");
+      results.push({ p: zoneCenter(z), ok: true, z, drop: null });
+    }
+    const view = render(<LiveArena scene={scene} k={0} results={[...results]} showLast hint={false} />);
+    const at = screen.queryAllByLabelText("Meteor marker").map((m) => m.getAttribute("transform"));
+    view.unmount();
+    return at;
+  };
+  assert.deepEqual(markersAfter(0), [], "no marker before the healers go under the boss");
+  const held = markersAfter(1);
+  const you = results[0].p;
+  assert.equal(held.length, 2, "yours and the other healer's");
+  assert.include(held, `translate(${round2(you[0])} ${round2(you[1])})`, "yours is on you");
+  assert.deepEqual(markersAfter(2), [], "gone once the meteors drop");
+});
