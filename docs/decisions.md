@@ -934,7 +934,7 @@ static wins.
     `follow`). The full fight draws that healer after its other random parts.
   - Comet: when the spread step is asked, a spread marker (the target circle) shows on every
     player (cactbot head marker 008B): on the four tank and melee spots (a cue, so it stays), and
-    on you, on your last spot, until you spread (`headMark` with `spread`). In the full fight
+    on you, on your last spot, until you spread (`headMark` with `marker: "spread"`). In the full fight
     yours rides on your moving marker. The Learn pictures show the spread after it went off, so
     they draw no markers.
   - Before the first puddle drops, Pressure draws a puddle-sized bait circle (6 yalms) on your
@@ -1068,6 +1068,15 @@ static wins.
   second set of markers comes (cactbot's "--Meteor Markers 2--", 5:03, a "Meteor markers" line in
   the full fight). Hector's guide video (9:43 to 9:59) and wtfdig ("Bait meteor close") both say
   so. Anywhere inside his hitbox is correct. Then the drop, as before.
+- Meteorain, the meteor markers (owner, November 27): a player who baits a meteor carries a meteor
+  marker, a fireball over their head (`{t:"meteorMark"}`, on the styles page), until it lands.
+  In "Your Meteor" both healers get it once the first step is answered (cactbot's "--Meteor
+  Markers 2--"): yours on you (in the full fight on your moving marker), and the other healer's
+  on them, as they move with the party (`headMark` with `also`). It goes when the drop step is
+  answered. M1 and M2 carry theirs through "First Line Stack", and R1 and R2 theirs through
+  "Third Line Stack", until the meteors land as its step is answered. The Learn card "who baits
+  each set" puts the marker on each baiter. The Cheat Sheet's picture shows the drop after it
+  landed, so it draws no marker.
 - The tank tethers in Meteorain are tank busters at 5:09, 5:19 and 5:29.
 - Meteorain, what the arena draws (owner, November 25, after a fight review): each Line Stack
   (Fearsome Fireball, BossMod 6 yalms wide) shows after its step. In "Your Meteor" the second Line

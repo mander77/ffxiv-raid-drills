@@ -229,6 +229,7 @@ export function pieceLayers(
             o.t !== "tag" &&
             o.t !== "mark" &&
             o.t !== "stackMark" &&
+            o.t !== "meteorMark" &&
             o.t !== "portal" &&
             o.t !== "tether" &&
             o.t !== "knockback" &&
@@ -240,6 +241,6 @@ export function pieceLayers(
     weapons: draw(os.filter(isWeapon)),
     pushes: draw(os.filter((o) => o.t === "knockback")),
     labels: draw(os.filter((o) => o.t === "tag" || o.t === "portal")),
-    marks: draw(os.filter((o) => o.t === "mark" || o.t === "stackMark")),
+    marks: draw(os.filter((o) => o.t === "mark" || o.t === "stackMark" || o.t === "meteorMark")),
   };
 }

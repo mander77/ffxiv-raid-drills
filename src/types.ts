@@ -116,6 +116,9 @@ type OverlayShape =
   /** A stack marker on the player at (x, y): four arrows pointing in at them. `n` is how many
       times the stack hits, shown under the player. */
   | ({ t: "stackMark"; n?: number } & At)
+  /** A meteor marker on the player at (x, y): a meteor over their head, falling at them. They
+      carry it until they drop it. */
+  | ({ t: "meteorMark" } & At)
   /** ux, uy turn the weapon: its long side on the floor, from the handle end to the tip. `held`
       is a weapon in the boss's hand, drawn without the cut in the floor. */
   | ({ t: "axe"; ux?: number; uy?: number; held?: boolean } & At)
@@ -266,19 +269,21 @@ export interface Scene {
       when left out). Before your first answer you stand at your mark `you`. A `fixed` tether is
       never shown as stretched (no source gives its stretch distance). */
   tether?: { portal: Point; you: Extract<Overlay, { t: "mark" }>; from?: number; fixed?: boolean };
-  /** A stack marker on one player, from when step `at` (0 when left out) is asked until it is
-      answered: then the stack is where the party went. `on` is the player who has it, where they
-      stand. With `follow`, they stand with the party instead: on your last spot, just north of
-      you when it is not yours. `you` says it is yours: the full fight puts it on your moving
-      marker. `n` is its hits. With `spread`, it is a spread marker (a target circle) instead.
-      With `all`, every player has one (Comet): each other player too, where they stand. */
+  /** A marker on one player's head, from when step `at` (0 when left out) is asked until it is
+      answered: then a stack is where the party went, and a meteor is dropped. `on` is the player
+      who has it, where they stand. With `follow`, they stand with the party instead: on your last
+      spot, just north of you when it is not yours. `you` says it is yours: the full fight puts it
+      on your moving marker. `marker` is which one (a stack marker when left out), and `n` a
+      stack's hits. `also` are other players of the party with the same marker (the other
+      healer's meteor), and with `all` every player has one (Comet): each where they stand. */
   headMark?: {
     on: Extract<Overlay, { t: "mark" }>;
     you: boolean;
-    n: number;
+    n?: number;
     at?: number;
     follow?: boolean;
-    spread?: boolean;
+    marker?: Marker;
+    also?: readonly SlotName[];
     all?: boolean;
   };
   /** The whole party: the scene draws the other players at their spots (Step.party). `slot` is
@@ -293,6 +298,10 @@ export interface Scene {
     you back, or one for a tank), line up behind a blocker for a wild charge, act on what the boss showed earlier
     (look ahead), get knocked back to your spot, stretch a tether, stay close to the player
     you are tethered to, or take a tank buster alone or shared. Practice's list of mechanics shows it as an icon. */
+/** A marker on a player's head: a stack marker, a spread marker (a target circle) or a meteor
+    marker (`HeadMarker` draws it). */
+export type Marker = "stack" | "spread" | "meteor";
+
 export type DrillKind =
   | "spread"
   | "stack"

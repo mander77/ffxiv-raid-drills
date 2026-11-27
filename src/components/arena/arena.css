@@ -13,6 +13,8 @@
     --arena-void: oklch(0.3 0.014 261.706);
     --arena-aoe: oklch(0.69 0.167 52.506);
     --arena-aoe-fill: oklch(0.69 0.167 52.506 / 0.3);
+    /* A meteor marker's flame: a lighter orange than the meteor. */
+    --arena-flame: oklch(0.8 0.15 70);
     --arena-aim: oklch(0.52 0.16 45);
     --arena-line-aoe: oklch(0.649 0.112 245.732);
     --arena-boss: oklch(0.322 0.097 30.168);
@@ -208,6 +210,17 @@
     stroke-width: 0.7;
     stroke-linecap: round;
     stroke-linejoin: round;
+  }
+  /* A meteor marker: a meteor and its flame over the player, in the colour of an attack, with a
+     light rim so it shows on the sand and on the boss. */
+  .arena .meteormk {
+    fill: var(--arena-aoe);
+    stroke: var(--arena-sand);
+    stroke-width: 0.45;
+    stroke-linejoin: round;
+  }
+  .arena .meteormk .flame {
+    fill: var(--arena-flame);
   }
   .arena .stackmk text {
     fill: var(--arena-aoe);

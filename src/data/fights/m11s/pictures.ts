@@ -248,8 +248,8 @@ function yourSpot(os: Overlay[], s: Slot): Point {
 const HEALER_METEORS: Point[] = (["H1", "H2"] as const).map(h => zoneCenter(fromDrill("m-meteor-2", h, null, 1).zone));
 /** Where the party stacks behind the NE rock to break it (the second and fourth Line Stacks). */
 const NE_STACK: Point = polar(45, BEHIND_ROCK);
-/** The targets in a list of pieces. */
-const targetsIn = (os: Overlay[]): Point[] => os.flatMap((o): Point[] => o.t === "target" ? [[o.x, o.y]] : []);
+/** A meteor marker on each player in a list of pieces. */
+const meteorMarks = (os: Overlay[]): Overlay[] => spotsOf(os).map(([x, y]): Overlay => ({t:"meteorMark", x, y}));
 
 /* Raw Steel Trophy: where the tanks and the party stand for each weapon. */
 const TANKS_APART = [mark(37, 36, "MT", "T"), mark(63, 36, "OT", "T")];
@@ -438,16 +438,16 @@ const PICTURES: Partial<Record<string, (s: Slot) => Picture>> = {
       note:"One pattern. Start where the #2 lines cross. After #1, cross under the boss. After #2, cross back.", options:[
         show([...first, ...route], [a, b]), hit(youAt(s, [50, 96]), [fakeCircle(CENTER, FAKE.circle)]), youAt(s, [50, 36]), youAt(s, [50, 64])]}; },
   "k-meteor-order": s => {
-    // The melee's set and the healers' set, from their drills. No drill asks the ranged set: R1
+    // The melee's set and the healers' set, where their drills drop them. No drill asks the ranged set: R1
     // drops the far SW rock, and R2 drops NE. In the game R2's rock lands about where M1's was;
     // here R2 stands a little to the north, so the two marks do not cover each other (the app's choice).
-    const SETS: Point[][] = [targetsIn(fromDrill("m-meteor-1", s).overlays), HEALER_METEORS, [METEOR_ROCKS.sw3, polar(25, 19)]];
+    const SETS: Point[][] = [[METEOR_ROCKS.ne, METEOR_ROCKS.sw], HEALER_METEORS, [METEOR_ROCKS.sw3, polar(25, 19)]];
     const M: Who[] = [["M1", "D"], ["M2", "D"]], H: Who[] = [["H1", "H"], ["H2", "H"]], R: Who[] = [["R1", "D"], ["R2", "D"]];
-    /** The marks when the groups bait the three sets in this order, a meteor under each, and your spot circled. */
+    /** The marks when the groups bait the three sets in this order, a meteor marker on each, and your spot circled. */
     const order = (groups: Who[][], text?: string): Preview => {
       const pieces = groups.flatMap((g, i) => g.map(([l, r], j) => mark(...SETS[i][j], l, r)));
       const mine = groups.flatMap((g, i) => g.map(([l], j) => l === s ? SETS[i][j] : null)).find(p => p != null);
-      return show([...spreadHits(pieces, meteorHit), ...pieces, ...(text ? [say(text, 8)] : [])], mine ? [circle(mine, 6)] : []);
+      return show([...pieces, ...meteorMarks(pieces), ...(text ? [say(text, 8)] : [])], mine ? [circle(mine, 6)] : []);
     };
     return {overlays:SETS.flat().map(target), boss:BOSS, after:[...order([M, H, R]).pieces, say("MELEE > HEALERS > RANGED", 8)],
       answer:[circle(bySlot(s, {H1:HEALER_METEORS[0], H2:HEALER_METEORS[1]}), 6)], options:[order([M, H, R]), order([H, R, M]), order([TANKS, TANKS, TANKS], "TANKS ONLY"), order([R, M, H])]}; },

@@ -185,7 +185,7 @@ test("the players who stack with you stand inside the step's correct area, so th
       sc.steps.forEach((st, j) => {
         // A puddle drop, or a stack on a marked player, is one spot the whole party shares: its
         // area holds no ring of players.
-        const marker = sc.headMark && !sc.headMark.spread && (sc.headMark.at ?? 0) === j;
+        const marker = sc.headMark && (sc.headMark.marker ?? "stack") === "stack" && (sc.headMark.at ?? 0) === j;
         if (st.drop || marker) return;
         const r = results[j],
           stack = withYouAt(st, { p: partyWent(r), z: r.z });

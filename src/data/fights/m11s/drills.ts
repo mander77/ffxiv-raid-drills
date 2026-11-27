@@ -560,7 +560,7 @@ function cometMark(s: Slot, on: Slot, at: number): Scene["headMark"] {
 /** Comet's spread marker on you, from the spread step (`at`) until you spread. It shows on your
     last spot (cactbot's head marker 008B: a spread marker on every player). */
 function spreadMarker(s: Slot, at: number): Scene["headMark"] {
-  return {on:{t:"mark", x:50, y:50, l:s, r:markRole(partyOf(s).role)}, you:true, n:1, at, follow:true, spread:true, all:true};
+  return {on:{t:"mark", x:50, y:50, l:s, r:markRole(partyOf(s).role)}, you:true, at, follow:true, marker:"spread", all:true};
 }
 
 /* The first Void Stardust runs straight into the second weapon set: the weapons are already
@@ -2014,6 +2014,10 @@ export const FIRST_STACK_TANKS: Record<"MT" | "OT", Point> = {MT:polar(300, 9), 
 /** Where the melee and ranged stand in the second set's Line Stack, behind the NE rock (wtfdig;
     Hector's video, 10:41: "everyone else is going to take the line stack in the northeast"). */
 const NE_STACK_AT = (x: SlotName): Point => stackedAt(x, stackBehind(45));
+/** The meteor markers on two DPS of the party, `a` and `b`, while the first step is asked: they
+    go when the meteors land. `at` is where `a` drops theirs. */
+const meteorBaiters = (a: SlotName, b: SlotName, [x, y]: Point): Scene["headMark"] =>
+  ({on:{t:"mark", x, y, l:a, r:"D"}, also:[b], you:false, marker:"meteor"});
 /** The two healers' meteors, for the one who is not you. */
 const otherHealerRock = (s: Slot): Point => bySlot(s, {H1:METEOR_ROCKS.sw2, H2:METEOR_ROCKS.nw});
 /** Where the party stands for a Line Stack behind the rock at angle `deg`, and the line through it. */
@@ -2091,8 +2095,9 @@ export const DRILLS: readonly Drill[] = [
       rule:ORBITAL_RULE}; }},
   {id:"m-meteor-1", order:16, phase:P2, time:"5:00", title:"Meteorain: First Line Stack", kind:"wildCharge",
     build:s=>({setup:["The melee bait the first two meteors.", "They drop them in max melee, NE and SW.", "The first Line Stack goes off next."], ordered:true,
-      boss:BOSS, overlays:[{t:"target",x:METEOR_ROCKS.ne[0],y:METEOR_ROCKS.ne[1]},{t:"target",x:METEOR_ROCKS.sw[0],y:METEOR_ROCKS.sw[1]},
-],
+      boss:BOSS, overlays:[],
+      // M1 and M2 carry their meteor markers until the meteors land (cactbot's "--Meteor Markers 1--").
+      headMark:meteorBaiters("M1", "M2", METEOR_ROCKS.ne),
       // The tanks stand in front and the melee on their meteors from the start (wtfdig).
       party:{slot:s, start:{...FIRST_STACK_TANKS, M1:METEOR_ROCKS.ne, M2:METEOR_ROCKS.sw}},
       // The tanks take this first hit in front, at his hitbox, so the party stands past them, out of
@@ -2107,12 +2112,14 @@ export const DRILLS: readonly Drill[] = [
       return {setup:["Healers bait the second set of meteors.", "The markers go on the two players closest to the boss.", "Two rocks are already down in max melee: one NE and one SW."],
       boss:BOSS, overlays:[rock(METEOR_ROCKS.ne), rock(METEOR_ROCKS.sw)],
       party:{slot:s, start:{...FIRST_STACK_TANKS, M1:METEOR_ROCKS.ne, M2:METEOR_ROCKS.sw}},
+      // Both healers carry a meteor marker from the markers until the drop: you, and the other
+      // healer, who stands with you, then runs to their drop.
+      headMark:{on:{t:"mark", x:50, y:50, l:s, r:"H"}, also:[s === "H1" ? "H2" : "H1"], you:true, at:1, follow:true, marker:"meteor"},
       steps:[
         // The markers come at cactbot's "--Meteor Markers 2--": the healers must be the two closest
         // then (Hector's guide video, 9:43 to 9:59; wtfdig: "Bait meteor close").
         {q:"Healers bait the next meteors. Where do you go?", z:{c:CENTER, r:HITBOX},
           a:["Under the boss.", "Be one of the two closest players, so the marker goes to you."],
-          revealAt:p => [{t:"target", x:p[0], y:p[1]}],
           // Both healers go in (Hector's video, 9:43). The melee and ranged get ready behind the NE
           // rock for the Line Stack; the tanks wait for the tethers.
           party:partyBy(s, x => x === "MT" || x === "OT" ? FIRST_STACK_TANKS[x] : partyOf(x).role === "Healer" ? "you" : NE_STACK_AT(x))},
@@ -2135,6 +2142,8 @@ export const DRILLS: readonly Drill[] = [
     build:s=>{ const tethers = fatality(METEOR_ROCKS.nw, METEOR_ROCKS.sw2);
       return {setup:["The ranged bait the third set.", "Rocks: NW (from H1), and a row of two SW.", "Each stack breaks the rock in front of it."],
       boss:BOSS, overlays:[rock(METEOR_ROCKS.nw), rock(METEOR_ROCKS.sw), rock(METEOR_ROCKS.sw2), ...tethers.overlays],
+      // R1 and R2 carry their meteor markers until the meteors land (cactbot's "--Meteor Markers 3--").
+      headMark:meteorBaiters("R1", "R2", METEOR_ROCKS.sw3),
       // The tanks are on their tethers, and the ranged in close for the meteor markers (Hector's
       // video, 11:02). The others are still where the second set left them: the other healer by
       // their rock, the melee behind the NE rock.

@@ -34,6 +34,7 @@ C# keeps type information at run time. TypeScript does not. When the code runs, 
 - `Extract<U, X>`, the members of union `U` that fit `X`. `Slot = Extract<SlotName, "H1" | "H2">` is the healer part of all eight slot names. C# has no direct match. See `src/types.ts`.
 - `const` type parameters, such as `sourceLookups<const L extends readonly Line[]>(lines: L)`. The `const` asks the compiler to keep the exact type of the value passed in, as if it had `as const`, so each line name stays its own text. C# has no direct match. See `src/data/sourceLookups.ts`.
 - `NonNullable<T>`. The same type without `undefined` and `null`, like `T` from a C# `T?`. See `SplitSizes` in `src/components/arena/Arena.tsx`.
+- `Pick<T, "a" | "b">`. `T` with only the fields named, like a C# record that copies a few properties of another. See `RunnerProps.head` in `src/components/pressure/FightArena.tsx`.
 - Generic constraints, such as `T extends HTMLElement`. The closest C# match is `where T : HTMLElement`. See `el()` in `src/util.ts`.
 - `ReturnType<typeof f>`, the type a function returns. `typeof` reads the type of a value, here a function, and `ReturnType` takes its result. C# has no direct match; you would write the type out. See the Share timer in `src/share.ts`.
 - `readonly T[]`. A list the code cannot change: no push, no new entries. The closest C# match is `IReadOnlyList<T>`. See `ROLES` in `src/party.ts` and `DRILLS` in `src/data/fights/m11s/drills.ts`.

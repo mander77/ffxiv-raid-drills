@@ -152,7 +152,7 @@ src/components/      React components: Header, Footer (links to the pages that a
                      bar at the top of a narrow screen), IconButton (a button with
                      only an icon, named by its tooltip)
 src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, clicks), Shape (one
-                     attack, weapon or mark), Weapon (a boss weapon: its icon on the line it rests along), BossMark, ZoneArea (a zone's coloured area),
+                     attack, weapon or mark), Weapon (a boss weapon: its icon on the line it rests along), BossMark, ZoneArea (a zone's coloured area), HeadMarker (a stack, spread or meteor marker on a player),
                      ArenaLabel (a name tag), ZoneLabel (a label placed over a zone), LearnPicture
                      (a Learn picture), LiveArena (the live arena), ArenaFrame (the one size rule for
                      every arena you play on), TurningBoss, arena.css
@@ -420,7 +420,12 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   `headMark` is on its player until the step is answered; when it is yours, the full fight puts it
   on your moving marker.
 - **Spread marker**: the marker on every player for a spread, drawn as a target circle
-  (`{t:"target"}`). A scene's `headMark` with `spread` puts yours on you until you spread.
+  (`{t:"target"}`). A scene's `headMark` with `marker: "spread"` puts yours on you until you
+  spread.
+- **Meteor marker**: the marker on a player who carries a meteor until they drop it, drawn as a
+  fireball over their head (`{t:"meteorMark"}`). A scene's `headMark` with `marker: "meteor"`
+  puts it on you or on `on`, and `also` on other players of the party. `HeadMarker` draws each
+  kind of head marker.
 - **Bait circle**: a circle on you the size of the attack you bait, while its step is asked
   (`Step.bait`). The full fight draws it on your moving marker.
 - **Tether**: a line from a portal to a player (`{t:"tether"}`, `Tether` in `Shape.tsx`), red until

@@ -62,6 +62,29 @@ test("Massive Meteor: the stack marker is on its player until the stack, on your
   assert.equal(seen.size, 2, "the marker goes on you in some fights and on someone else in others");
 });
 
+test("Meteorain: Your Meteor: your meteor marker rides on your marker, the other healer's beside you, until the drop", () => {
+  const s = newFightState("watch", buildFight("H1", "K7Q2"), { paused: true });
+  const g = s.fight.segs.find((x) => x.title === "Meteorain: Your Meteor");
+  if (!g) throw new Error("no Your Meteor");
+  const markersAt = (t: number) => {
+    seek(s, t);
+    // The next frame fills in the correct moves the seek jumped over.
+    tickFight(s, 0, 1);
+    const { container, unmount } = render(
+      <FightArena view={viewOf(s)} slot="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+    );
+    const marks = screen.queryAllByLabelText("Meteor marker").map((m) => (m.closest(".runner") ? "you" : "other"));
+    const h2 = [...container.querySelectorAll(".mk text")].some((t) => t.textContent === "H2");
+    unmount();
+    return { marks, h2 };
+  };
+  assert.deepEqual(markersAt(g.due[0] - 0.5).marks, [], "none before the markers");
+  const held = markersAt(g.due[0] + 0.5);
+  assert.sameMembers(held.marks, ["you", "other"], "yours on your marker, and the other healer's");
+  assert.ok(held.h2, "H2 is drawn");
+  assert.deepEqual(markersAt(g.due[1] + 0.5).marks, [], "gone once the meteors drop");
+});
+
 test("a Heartbreak Kick hit flashes only its tower, not the whole floor", () => {
   const fight = buildFight("H1", "K7Q2");
   const kick = fight.hits.find((h) => h.name === "Heartbreak Kick 1");

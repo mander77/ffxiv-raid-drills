@@ -167,6 +167,16 @@ const ARENA_LINES: readonly { name: string; meaning: string; piece: ReactNode }[
       </>
     ),
   },
+  {
+    name: "Meteor Marker",
+    meaning: "This player carries a meteor: they drop it at their spot, away from the party.",
+    piece: (
+      <>
+        <Shape overlay={{ t: "mark", x: 30, y: 12, l: "H1", r: "H" }} />
+        <Shape overlay={{ t: "meteorMark", x: 30, y: 12 }} />
+      </>
+    ),
+  },
 ];
 
 /** The standard attacks, drawn on an arena 40 yalms across (BossMod's ArenaBoundsSquare(20), as in

@@ -55,15 +55,16 @@ test("a click on an icon's card opens it zoomed in, in a dialog named after it",
   assert.ok(dialog.querySelector("svg.lucide-wild-charge"));
 });
 
-test("the styles page shows the tether beside the guide, short and stretched", () => {
+test("the styles page shows the tether beside the guide, short and stretched, and the head markers", () => {
   render(<StylesPage />);
   const lines = screen.getByRole("heading", { level: 2, name: "Lines on the Arena" }).closest("section");
   assert.ok(lines);
   assert.deepEqual(
     [...lines.querySelectorAll("h3")].map((h) => h.textContent),
-    ["Guide", "Boss Turn", "Tether", "Stretched Tether", "Portal", "Stack Marker"],
+    ["Guide", "Boss Turn", "Tether", "Stretched Tether", "Portal", "Stack Marker", "Meteor Marker"],
   );
   assert.ok(lines.querySelector(".stackmk"), "a stack marker");
+  assert.ok(lines.querySelector(".meteormk"), "a meteor marker");
   assert.ok(lines.querySelector(".turnarrow"), "the boss turn arrow");
   assert.ok(lines.querySelector(".tether:not(.stretched)"), "a red tether");
   assert.ok(lines.querySelector(".tether.stretched"), "a blue tether");
