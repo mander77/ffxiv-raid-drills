@@ -452,7 +452,9 @@ const PICTURES: Partial<Record<string, (s: Slot) => Picture>> = {
     };
     return {overlays:SETS.flat().map(target), boss:BOSS, after:[...order([M, H, R]).pieces, say("MELEE > HEALERS > RANGED", 8)],
       answer:[circle(bySlot(s, {H1:HEALER_METEORS[0], H2:HEALER_METEORS[1]}), 6)], options:[order([M, H, R]), order([H, R, M]), order([TANKS, TANKS, TANKS], "TANKS ONLY"), order([R, M, H])]}; },
-  "k-meteor-drop": s => { const d = fromDrill("m-meteor-2", s, null, 1), d2 = fromDrill("m-meteor-2", other(s), null, 1), stack = cluster(NE_STACK, NO_HEALERS.concat([[s, "H"]]));
+  // The drill reveals the second Line Stack after the drop. The next card asks where it goes, so
+  // this answer leaves it out.
+  "k-meteor-drop": s => { const drop = fromDrill("m-meteor-2", s, null, 1), d = {...drop, after:(drop.after ?? []).filter(o => !(o.t === "band" && o.stack))}, d2 = fromDrill("m-meteor-2", other(s), null, 1), stack = cluster(NE_STACK, NO_HEALERS.concat([[s, "H"]]));
     const meteor = (z: Zone): Overlay => meteorHit(zoneCenter(z)), byRock = polar(70, 20);
     return {...d, options:[hit(youIn(s, d.zone), [meteor(d.zone)]), hit(youIn(s, d2.zone), [meteor(d2.zone)]),
       hit(youAt(s, byRock), [meteorHit(byRock)]), show([stackHit(stack), meteorHit(NE_STACK), ...stack], [circle(NE_STACK, 10)])]}; },
