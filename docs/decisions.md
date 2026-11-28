@@ -1324,7 +1324,7 @@ static wins.
     nobody goes to rest until the arena joins again; they wait where the last mechanic left them.
   - Heartbreak Kick now shows from the start of its 5-second cast (BossMod's
     `HeartbreakKickBoss`), not from its end: from the end, the first hit comes 1.1 seconds
-    later, too soon to walk into the tower from behind the boss (owner to check).
+    later, too soon to walk into the tower from behind the boss (owner, 2026-11-28: keep it).
 - Players who stack with you stand on a ring 6 units around your spot, each slot at its own angle,
   so every mark shows (the app's choice).
 - In Pressure each player runs a route like yours. On the player they move with the clock. In the
