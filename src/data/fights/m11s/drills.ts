@@ -2127,14 +2127,15 @@ export const DRILLS: readonly Drill[] = [
         {q:"You have a meteor marker. Where do you drop it?",
         z:bySlot(s, {H1:H1_METEOR, H2:H2_METEOR}),
         a:bySlot(s, {H1:["NW, in max melee."], H2:["SW, in a row with the first SW rock.", "About halfway to the edge."]}),
-        // The second Line Stack goes off NE, through the party, just before the meteors land.
-        // The NE rock it breaks explodes 3 seconds later, once you have dropped yours. The tank
-        // tethers to M1's and M2's rocks come just after the markers.
-        cue:[lineThrough(45), ...tethers.overlays],
+        // The tank tethers to M1's and M2's rocks come just after the markers. The second Line
+        // Stack goes off NE, through the party, just before the meteors land, so it shows only
+        // once you answer: drawn early, it would give away where the Line Stacks go. The NE rock
+        // it breaks explodes 3 seconds later, once you have dropped yours.
+        cue:tethers.overlays,
         // The other healer drops theirs; MT takes the tether to the northern rock, OT the southern (Hector's video, 10:12).
         party:partyBy(s, x => x === "MT" || x === "OT" ? tethers.tanks[x] : partyOf(x).role === "Healer" ? otherHealerRock(s) : NE_STACK_AT(x)),
         revealAt:p => [meteorHit(p), rock(p)],
-        reveal:[meteorHit(otherHealerRock(s)), rock(otherHealerRock(s)), rockExplosion(METEOR_ROCKS.ne)],
+        reveal:[lineThrough(45), meteorHit(otherHealerRock(s)), rock(otherHealerRock(s)), rockExplosion(METEOR_ROCKS.ne)],
         hits:[lineThrough(45), meteorHit(otherHealerRock(s))]}],
       rule:[...bySlot(s, {H1:["H1 drops NW, in max melee."],
           H2:["H2 drops SW, in a row with the first rock.", "That rock is in max melee.", "Two rocks too close together explode, so yours goes farther out."]}),

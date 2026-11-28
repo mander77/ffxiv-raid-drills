@@ -58,7 +58,7 @@ import { bossmod } from "../src/data/fights/m11s/sources";
 import { angOf, attackHits, inZone, stepZone, zoneCenter } from "../src/geometry";
 import { answerStep, buildPattern, changes } from "../src/lib/practice";
 import { facingNext, jumpsNext } from "../src/lib/scene";
-import type { Point, PolyShape, ScytheOverlay, Slot, SlotName, StepResult, Zone } from "../src/types";
+import type { Overlay, Point, PolyShape, ScytheOverlay, Slot, SlotName, StepResult, Zone } from "../src/types";
 import { withSeed } from "../src/util";
 import { assertLines } from "./lines";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
@@ -485,6 +485,18 @@ test("Meteorain: your meteor marker comes once you are under the boss, and the o
     assert.deepInclude(sc.headMark, { you: true, at: 1, follow: true, marker: "meteor" });
     assert.equal(sc.headMark?.on.l, s);
     assert.deepEqual(sc.headMark?.also, [s === "H1" ? "H2" : "H1"], `${s}: the other healer has one too`);
+  }
+});
+
+test("Meteorain: the second Line Stack shows only once you dropped your meteor", () => {
+  const drill = DRILLS.find((m) => m.id === "m-meteor-2");
+  if (!drill) throw new Error("missing drill m-meteor-2");
+  const isLineStack = (o: Overlay): boolean => o.t === "band" && Boolean(o.stack);
+  for (const s of ["H1", "H2"] as const) {
+    const drop = drill.build(s, null).steps[1];
+    // Drawn while the question shows, it would give away where the Line Stacks go.
+    assert.notOk(drop.cue?.some(isLineStack), `${s}: not while you choose your drop`);
+    assert.ok(drop.reveal?.some(isLineStack), `${s}: after the drop`);
   }
 });
 
