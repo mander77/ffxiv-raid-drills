@@ -83,8 +83,19 @@ const placed = (who: SlotName, spot: PartySpot, k: number, stack: Map<SlotName, 
 /** Where each other player stands before the first step: the scene's start, or the rest formation
     around the boss, built from his `reach`. In arena units, turned k quarter turns. */
 export function partyStart(sc: Scene, k: number, reach: Reach): Map<SlotName, Point> {
+  return new Map(othersOf(sc).map((who) => [who, startOf(sc, who, k, reach)]));
+}
+
+/** Where you stand before the first step, the same way as the others (partyStart): the scene's
+    start for your slot, or your spot of the rest formation. Null when the scene does not draw the
+    party. */
+export const youStart = (sc: Scene, k: number, reach: Reach): Point | null =>
+  sc.party ? startOf(sc, sc.party.slot, k, reach) : null;
+
+/** One player's start: the scene's start for them, or their rest spot around the boss. */
+function startOf(sc: Scene, who: SlotName, k: number, reach: Reach): Point {
   const boss = sc.bossAt ? sc.bossAt(0) : (sc.boss ?? { x: 50, y: 50, f: 0 });
-  return new Map(othersOf(sc).map((who) => [who, rot(sc.party?.start?.[who] ?? restSpot(who, boss, reach), k)]));
+  return rot(sc.party?.start?.[who] ?? restSpot(who, boss, reach), k);
 }
 
 /** Where each other player stands once `results` are in, in arena units: their spot for the last

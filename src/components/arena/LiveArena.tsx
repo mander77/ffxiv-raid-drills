@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { partyNow } from "../../data/partyRoute";
+import { partyNow, youStart } from "../../data/partyRoute";
 import { rotOverlay, rotZone, round2, stepZone, unit, zoneCenter } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useFight";
 import { bossFor } from "../../lib/practice";
@@ -170,6 +170,12 @@ export function LiveArena({
         ? { ...head.on, x: lastSpot[0], y: lastSpot[1] - (head.you ? 0 : HEAD_BESIDE) }
         : rotOverlay(head.on, k)
       : undefined;
+  // Your own mark before your first click (Practice), where you stand then, like the others: the
+  // mechanic's start or your rest spot. A scene that draws your mark itself (your last spot, your
+  // tether's mark or your head marker) shows it instead.
+  const tetherMark = Boolean(mine && results.length === 0 && !mine.from);
+  const drawsYou = tetherMark || Boolean(headOn && head?.you) || sc.overlays.some((o) => o.t === "mark" && o.l === sc.party?.slot);
+  const myStart = runner === undefined && results.length === 0 && !drawsYou ? youStart(sc, k, reach) : null;
   // The markers on the other players while the head mark's step is asked: on the one who has it
   // and those it `also` names, or with `all` on every one of them.
   const headAsked = head && results.length === (head.at ?? 0);
@@ -295,7 +301,7 @@ export function LiveArena({
             {base.marks}
             {reveal.marks}
             {cues.marks}
-            {mine && results.length === 0 && !mine.from && <Shape overlay={mine.you} />}
+            {mine && tetherMark && <Shape overlay={mine.you} />}
             {headOn && head && (
               <>
                 <Shape overlay={headOn} />
@@ -307,6 +313,12 @@ export function LiveArena({
         effects,
         me: (
           <>
+            {myStart && sc.party && (
+              <g className="start" transform={`translate(${round2(myStart[0])} ${round2(myStart[1])})`}>
+                <circle className="runhalo" r="4.2" />
+                <Shape overlay={{ t: "mark", x: 0, y: 0, l: sc.party.slot, r: markRole(partyOf(sc.party.slot).role) }} />
+              </g>
+            )}
             {last && !last.missed && (
               <g className={cn("pick", last.ok ? "ok" : "bad")} transform={`translate(${round2(last.p[0])} ${round2(last.p[1])})`}>
                 <circle className="halo" r="2.6" />

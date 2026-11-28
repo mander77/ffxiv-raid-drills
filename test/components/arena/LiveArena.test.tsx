@@ -2,6 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, assert, test } from "vitest";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
+import { M11S } from "../../../src/data/fights/m11s";
 import { crushingComet } from "../../../src/data/fights/m11s/attacks";
 import {
   avalancheScene,
@@ -14,6 +15,7 @@ import {
   voidIntoWeapons,
 } from "../../../src/data/fights/m11s/drills";
 import { withYouAt } from "../../../src/data/partyRoute";
+import { restSpot } from "../../../src/data/rest";
 import { round2, stepZone, zoneCenter } from "../../../src/geometry";
 import { buildPattern } from "../../../src/lib/practice";
 import type { StepResult } from "../../../src/types";
@@ -446,4 +448,31 @@ test("Meteorain: Your Meteor: both healers carry a meteor marker from the marker
   assert.equal(held.length, 2, "yours and the other healer's");
   assert.include(held, `translate(${round2(you[0])} ${round2(you[1])})`, "yours is on you");
   assert.deepEqual(markersAfter(2), [], "gone once the meteors drop");
+});
+
+test("Practice: before your first click your own mark stands at your rest spot, like the others", () => {
+  const drill = DRILLS.find((d) => d.id === "m-hb");
+  if (!drill) throw new Error("no m-hb");
+  const { scene, k } = buildPattern(drill, "H1", "K7Q2");
+  const { rerender } = render(<LiveArena scene={scene} k={k} results={[]} showLast={false} hint={false} />);
+  const mine = screen.getByText("H1").closest("g.start");
+  const [x, y] = restSpot("H1", scene.boss ?? { x: 50, y: 50, f: 0 }, M11S.arena);
+  assert.equal(mine?.getAttribute("transform"), `translate(${round2(x)} ${round2(y)})`, "on your rest spot");
+  assert.ok(screen.getByText("H2"), "with the others");
+  const z = stepZone(scene.steps[0], []);
+  if (!z) throw new Error("no zone");
+  rerender(<LiveArena scene={scene} k={k} results={[{ p: zoneCenter(z), ok: true, z, drop: null }]} showLast hint={false} />);
+  assert.isNull(screen.queryByText("H1"), "after your click, your answer shows instead");
+});
+
+test("Practice: before your first click every mechanic shows your own mark once", () => {
+  for (const drill of DRILLS)
+    for (const slot of ["H1", "H2"] as const)
+      for (const code of ["K7Q2", "AB12", "ZZ99"]) {
+        const { scene, k } = buildPattern(drill, slot, code);
+        if (!scene.party) continue;
+        render(<LiveArena scene={scene} k={k} results={[]} showLast={false} hint={false} />);
+        assert.lengthOf(screen.queryAllByText(slot), 1, `${drill.id} ${slot} ${code}`);
+        cleanup();
+      }
 });
