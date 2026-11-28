@@ -1314,6 +1314,9 @@ static wins.
   the fight's arena sizes (`ArenaSizes.melee`, M11S's `MELEE_R`), and neighbours stand 6 units
   apart (the app's choice), so the marks overlap only a little even when he faces a diagonal. It
   replaced the app's first formation (the healers and ranged about 12 yalms out).
+  - In Practice your own mark stands at your start too, with the others, until your first click
+    (owner, 2026-11-28): the mechanic's start for your slot, or your rest spot. A scene that draws
+    your mark itself (your tether, your head marker, your last spot on the split arena) keeps it.
   - Your own rest spot is your slot's spot in it, so it turns and moves with him. It replaced
     `HOME`, a fixed spot just south of the middle of the arena. A mechanic's own pre-position
     (a scene's `pre`) and its own start spots (the tanks' Raw Steel spots) still come first.
