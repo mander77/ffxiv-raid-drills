@@ -2,11 +2,12 @@
 import { bySlot, shuffle, random } from "../../../util";
 import { P1, P2, P3, P4 } from "./timeline";
 import { DEG, unit, addVec, leftOf, angOf, attackHits, inArena, inZone, polar, dist, zoneCenter } from "../../../geometry";
-import { PLATFORM_X, PORTAL_OUT, isStretched, SPLIT_HALF_W, TETHER_STRETCH, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, LINE_PORTAL_OUT, flatlinerThrow, wrathLine, eclipticWrath, eclTowerHit, fireBreath, HITBOX, MELEE_R, SWORD_HALF, ORBITAL_LANE, TORNADO_R, SPREAD_R, PUDDLE_R, VOID_PUDDLE, MAJESTIC_PUDDLE, ATOMIC_PUDDLE, FOUR_WAY_HALF, TOWER_R, RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, atomicPuddle, axeHit, axeStack, proximityDot, behindRock, crushingComet, eyeOfTheHurricane, fireAndFury, massiveMeteor, gust, hurricaneLine, kickTower, lineStack, twoWayFireball, fourWayFireball, pairTower, safeRing, scytheDonut, scytheProteans, rockShadow, sharedCone, shockwave, soakTower, soloTower, swordCross, swordLine, swordPocket, tankCone, towerHit, towerThrow, ROCK_GAP, meteorHit, spreadHit, rockExplosion, rawSteelBuster, rawSteelImpact } from "./attacks";
+import { PLATFORM_X, PORTAL_OUT, isStretched, SPLIT_HALF_W, TETHER_STRETCH, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, LINE_PORTAL_OUT, flatlinerThrow, wrathLine, eclipticWrath, eclTowerHit, fireBreath, HITBOX, MELEE_R, REACH, SWORD_HALF, ORBITAL_LANE, TORNADO_R, SPREAD_R, PUDDLE_R, VOID_PUDDLE, MAJESTIC_PUDDLE, ATOMIC_PUDDLE, FOUR_WAY_HALF, TOWER_R, RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, atomicPuddle, axeHit, axeStack, proximityDot, behindRock, crushingComet, eyeOfTheHurricane, fireAndFury, massiveMeteor, gust, hurricaneLine, kickTower, lineStack, twoWayFireball, fourWayFireball, pairTower, safeRing, scytheDonut, scytheProteans, rockShadow, sharedCone, shockwave, soakTower, soloTower, swordCross, swordLine, swordPocket, tankCone, towerHit, towerThrow, ROCK_GAP, meteorHit, spreadHit, rockExplosion, rawSteelBuster, rawSteelImpact } from "./attacks";
 import { FOUR_WAY_RULE, METEOR_ORDER_RULE, ORBITAL_RULE, RAW_STEEL_RULE, TWO_WAY_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "./rules";
 import { markRole, partyOf } from "../../../party";
 import { thrownTo } from "../../route";
-import { packAround, restSpot, stackedAt } from "../../partyRoute";
+import { packAround, stackedAt } from "../../partyRoute";
+import { restSpot } from "../../rest";
 import type { Boss, CircleZone, Drill, Lines, Overlay, PartySpot, PartySpots, Point, PolyShape, RectZone, RuleZone, Scene, Slot, SlotName, Step, StepResult, Zone } from "../../../types";
 
 export type WeaponType = "axe" | "sword" | "scythe";
@@ -806,7 +807,7 @@ function kickScene(s: Slot, way: "party" | "tanks"): Scene {
     reveal:[hit], ...(way === "party" ? {hits:[]} : {}),
     // The party soaks it with you, or the tanks stand in it and the rest wait out of it on their
     // rest spots (the app's choice: no source shows where).
-    party:partyBy(s, x => way === "party" ? "you" : x === "MT" ? [46, 50] : x === "OT" ? [54, 50] : restSpot(x))}));
+    party:partyBy(s, x => way === "party" ? "you" : x === "MT" ? [46, 50] : x === "OT" ? [54, 50] : restSpot(x, BOSS, REACH))}));
   return {setup:["One tower in the middle, hit 5, then 6, then 7 times.",
       way === "party" ? "Here the party soaks it." : "Here the tanks soak it with invulns."],
     boss:BOSS, overlays:[tower], steps, party:{slot:s},

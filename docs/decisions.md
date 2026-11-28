@@ -1306,10 +1306,25 @@ static wins.
 - While a step is asked, the others stand where they were for the step before. They go to the
   step's spot once you answer it, so a mark never gives the answer away. A step's `early` players
   go as soon as it is asked, when their spot gives nothing away (Comet's tanks and melee).
-- Before a mechanic, and in Pressure's quiet stretches, they stand in one rest formation around the
-  boss (the app's choice, the owner to check): the tanks just in front of his hitbox, the melee in
-  max melee behind him, the healers and ranged about 12 yalms out behind him, light party 1 on his
-  left. A mechanic's own start spots (the tanks' Raw Steel spots) are taken once it appears.
+- Before a mechanic, and in Pressure's quiet stretches, everyone stands in one rest formation
+  around the boss (owner, 2026-11-28, issue #223): the way the static waits between mechanics,
+  collapsed on his back. Both tanks stand in front of him, side by side. The six others (healers,
+  melee, ranged) stand directly behind him in max melee, in two rows of three: light party 1 on
+  his left, the healers in the middle. The rows sit between his hitbox and his melee range, from
+  the fight's arena sizes (`ArenaSizes.melee`, M11S's `MELEE_R`), and neighbours stand 6 units
+  apart (the app's choice), so the marks overlap only a little even when he faces a diagonal. It
+  replaced the app's first formation (the healers and ranged about 12 yalms out).
+  - Your own rest spot is your slot's spot in it, so it turns and moves with him. It replaced
+    `HOME`, a fixed spot just south of the middle of the arena. A mechanic's own pre-position
+    (a scene's `pre`) and its own start spots (the tanks' Raw Steel spots) still come first.
+  - On the fight clock the formation stands around the boss where the last mechanic left him
+    (`bossAfter`), and moves with him when cactbot's "--middle--" line sends him back to the
+    middle. In the middle he faces no way, so the formation faces north, as the arena draws him.
+  - While the arena is split, the formation would stand in the gap between the platforms, so
+    nobody goes to rest until the arena joins again; they wait where the last mechanic left them.
+  - Heartbreak Kick now shows from the start of its 5-second cast (BossMod's
+    `HeartbreakKickBoss`), not from its end: from the end, the first hit comes 1.1 seconds
+    later, too soon to walk into the tower from behind the boss (owner to check).
 - Players who stack with you stand on a ring 6 units around your spot, each slot at its own angle,
   so every mark shows (the app's choice).
 - In Pressure each player runs a route like yours. On the player they move with the clock. In the

@@ -242,11 +242,12 @@ function fightFor(s: Slot, code: string, c: Choices): Fight {
   /* Heartbreak Kick, last so the random parts above keep their codes. Its tower is hit 5, then 6,
      then 7 times. Each set asks twice, at its first hit and at its last, so you hold your spot
      for the whole set, and the tower stays until the last hit. Either the party soaks it, or the
-     tanks do with invulns (your pick). */
+     tanks do with invulns (your pick). It shows from the start of its 5-second cast: from its end,
+     the first hit comes 1.1 seconds later, too soon to walk in from the rest formation. */
   const kick = choose(c.kick, random() < 0.5 ? "party" : "tanks");
   const kickDrill = drill("m-hb", s, kick);
   const kickScene: Scene = {...kickDrill, steps:kickDrill.steps.flatMap(st => [st, {...st, q:"Heartbreak Kick: the last hit of this set. Where do you stand?"}])};
-  segs.push({title:"Heartbreak Kick", drills:["m-hb"], scene:kickScene, k:0, from:cactbot("Heartbreak Kick"),
+  segs.push({title:"Heartbreak Kick", drills:["m-hb"], scene:kickScene, k:0, from:castStart("HeartbreakKickBoss", "Heartbreak Kick"),
     due:[cactbot("Heartbreak Kick 1"), cactbot("Heartbreak Kick 5"), cactbot("Heartbreak Kick 1", 2), cactbot("Heartbreak Kick 6"),
       cactbot("Heartbreak Kick 1", 3), cactbot("Heartbreak Kick 7")]});
   /* Ecliptic Stampede with no puddles rolls its own random parts (the tank towers, the other player

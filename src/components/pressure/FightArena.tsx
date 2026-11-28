@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { partyRoutes, partyWent, restSpot, type YouAt } from "../../data/partyRoute";
+import { partyRoutes, partyWent, type YouAt } from "../../data/partyRoute";
+import { restOf } from "../../data/rest";
 import { correctRoute, runnerAt, type Stop } from "../../data/route";
 import { dist } from "../../geometry";
 import { useArenaSizes, useFight } from "../../hooks/useFight";
@@ -117,7 +118,7 @@ function PartyRunners({ slot, marker }: PartyRunnersProps) {
     const key = s.mode + s.results.map((r) => r.length).join();
     if (cache.current?.key !== key) cache.current = { key, routes: routesOf(s) };
     for (const who of others) {
-      const at = runnerAt(cache.current.routes.get(who) ?? [], s.t, restSpot(who)).at;
+      const at = runnerAt(cache.current.routes.get(who) ?? [], s.t, restOf(s.fight, who)).at;
       marks.current.get(who)?.setAttribute("transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`);
     }
   });
@@ -283,7 +284,7 @@ function Runner({ slot, portal, fixed = false, head, bait }: RunnerProps) {
   /** How long a tether is before it counts as stretched. */
   const reach = useArenaSizes().split?.tetherStretch ?? Number.POSITIVE_INFINITY;
   useFightFrame((s) => {
-    const { at, target } = runnerAt(s.route, s.t);
+    const { at, target } = runnerAt(s.route, s.t, restOf(s.fight, s.fight.slot));
     const to = target?.p;
     me.current?.setAttribute("transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`);
     if (portal) {

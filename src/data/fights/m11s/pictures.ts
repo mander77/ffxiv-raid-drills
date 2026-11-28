@@ -6,12 +6,13 @@
 // does and the correct spot in green. Where a map drill already draws the same moment, the
 // picture is built from that drill, so the two always agree.
 import { bySlot, withSeed } from "../../../util";
-import { partyNow, restSpot, stackedAt, withYouAt } from "../../partyRoute";
+import { partyNow, stackedAt, withYouAt } from "../../partyRoute";
+import { restSpot } from "../../rest";
 import { SLOT_NAMES } from "../../../party";
 import { markRole, partyOf } from "../../../party";
 import { angOf, dist, polar, rotOverlay, stepZone, zoneCenter } from "../../../geometry";
 import { DRILLS, BOSS, AXE_TANKS, AXE_SPREAD_SPOTS, CLOCK, DANCE_PAIRS, faceApproach, nextPuddle, FIXED_SPREAD_MARKS, spreadMarks, SCYTHE_CLEAVES, HELD_TAG, heldWeapon, buildJumpSet, buildOrbital, atAngle, cometSpread, SPLIT_INNER, TORNADO_BAITS, FIRE_AND_FURY, FIRST_PUDDLE, SPLIT_TOWER, behind, voidAgain, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, markerCorner, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, splitRound, lineupPlan, splitTowers, type SplitEnd, type SplitSide, METEOR_ROCKS, BEHIND_ROCK, FIRST_STACK_TANKS, wallSpots, ECL_PORTAL, ECL_TOWER_AT, CORNER_STAND, type Weapon, type WeaponType } from "./drills";
-import { ATTACK, PLATFORM_X, PUDDLE_R, SPREAD_R, TOWER_R, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, flatlinerThrow, axeHit, fireBreath, gust, inYalms, kickTower, lineStack, twoWayFireball, fourWayFireball, crushingComet, eyeOfTheHurricane, meteorHit, pairTower, proteanCone, proximityDot, raidwide, rawSteelBuster, rawSteelImpact, sharedCone, soloTower, spreadHit, swordCross, tankCone, towerHit, voidPuddle, WALL_SECOND_FACING, wallOfFire } from "./attacks";
+import { ATTACK, REACH, PLATFORM_X, PUDDLE_R, SPREAD_R, TOWER_R, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, flatlinerThrow, axeHit, fireBreath, gust, inYalms, kickTower, lineStack, twoWayFireball, fourWayFireball, crushingComet, eyeOfTheHurricane, meteorHit, pairTower, proteanCone, proximityDot, raidwide, rawSteelBuster, rawSteelImpact, sharedCone, soloTower, spreadHit, swordCross, tankCone, towerHit, voidPuddle, WALL_SECOND_FACING, wallOfFire } from "./attacks";
 import type { Boss, Picture, MarkRole, Overlay, Point, Preview, RectZone, Scene, Slot, SlotName, StepResult, Zone, ZoneShape } from "../../../types";
 
 type Who = [string, MarkRole];
@@ -145,7 +146,7 @@ function sceneParty(sc: Scene, k: number, youAt?: Point): Partial<Record<SlotNam
     const p = j === k && youAt ? youAt : st.stand ?? zoneCenter(z);
     results.push({p, ok:true, z, drop:st.drop ? p : null});
   });
-  return Object.fromEntries(partyNow(sc, 0, results));
+  return Object.fromEntries(partyNow(sc, 0, results, REACH));
 }
 /** Everyone else stacked with you at p. */
 const around = (s: Slot, p: Point): Partial<Record<SlotName, Point>> =>
@@ -693,6 +694,6 @@ function eclExample(s: Slot, when: "towers" | "tethers"): Partial<Record<SlotNam
 export const LEARN_PICTURES: Partial<Record<string, (s: Slot) => Picture>> = Object.fromEntries(
   Object.entries(PICTURES).map(([id, fn]) => [id, (s: Slot): Picture => {
     const f = (fn as (s: Slot) => Picture)(s), own = PARTY_OF[id];
-    const rest = f.split ? {} : Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map(x => [x, restSpot(x, f.boss ?? BOSS)]));
+    const rest = f.split ? {} : Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map(x => [x, restSpot(x, f.boss ?? BOSS, REACH)]));
     return {...f, party:own ? own(s) : f.party ?? rest};
   }]));

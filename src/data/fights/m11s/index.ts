@@ -7,8 +7,10 @@ import {
   busterPieces,
   floorAttacks,
   HITBOX,
+  MELEE_R,
   PLATFORM_X,
   PORTAL_OUT,
+  REACH,
   SCYTHE_SAFE,
   SPLIT_HALF_W,
   TETHER_STRETCH,
@@ -46,6 +48,8 @@ function build(s: Slot, code: string, choices: Choices): Fight {
     summary: f.summary,
     code: f.code,
     choices: f.choices,
+    slot: s,
+    reach: REACH,
   };
 }
 
@@ -56,6 +60,7 @@ export const M11S: FightData = {
   sources: SOURCES,
   arena: {
     hitbox: HITBOX,
+    melee: MELEE_R,
     tower: TOWER_R,
     scytheSafe: SCYTHE_SAFE,
     tornado: TORNADO_R,

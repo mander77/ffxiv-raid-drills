@@ -2,7 +2,7 @@
 // folder, with no change to the shared code. Its names and numbers are the tests' own choice, not a
 // real fight.
 import type { FightData } from "../../../src/data/fights/types";
-import type { Drill, Fight, QuizItem, Scene } from "../../../src/types";
+import type { Drill, Fight, QuizItem, Scene, Slot } from "../../../src/types";
 
 const PHASE = "Phase 1: Test Phase";
 
@@ -42,7 +42,7 @@ const TIMELINE_CARD: QuizItem = {
   }),
 };
 
-function build(_s: unknown, code: string): Fight {
+function build(s: Slot, code: string): Fight {
   return {
     segs: [{ title: "Test Spread", drills: [DRILL.id], scene: scene(), k: 0, from: 5, due: [10] }],
     events: [
@@ -55,6 +55,8 @@ function build(_s: unknown, code: string): Fight {
     summary: "The test fight has one pattern.",
     code,
     choices: {},
+    slot: s,
+    reach: { hitbox: 10, melee: 18 },
   };
 }
 
@@ -63,7 +65,7 @@ export const TEST_FIGHT: FightData = {
   info: { short: "TEST", full: "The Test Boss (Savage)", strats: ["Test Strat"] },
   links: { guide: "https://example.com/guide", cactbot: "https://example.com/cactbot", bossmod: "https://example.com/bossmod" },
   sources: [{ href: "https://example.com/guide", label: "Test guide" }],
-  arena: { hitbox: 10, tower: 8, scytheSafe: 12, tornado: 10 },
+  arena: { hitbox: 10, melee: 18, tower: 8, scytheSafe: 12, tornado: 10 },
   drills: [DRILL],
   learnCards: [LEARN],
   learnGroups: [{ name: "Test", ids: [LEARN.id] }],

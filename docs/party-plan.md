@@ -98,11 +98,12 @@ path as the fight already builds it (V 12:04 to 16:58, W):
   and the south wall's behind M2 (W), the tethered ones farther out on their corner's side (W).
   Where in a Line Stack each stands is App.
 - **Heartbreak Kick**: the party soaks with you, or the tanks stand in the tower and the others
-  wait on their rest spots (App: no source shows where, owner to check).
+  wait on their rest spots (App: no source shows where, owner to check). Those rest spots stand
+  out of the tower.
 
 ## Owner to check in the preview
 
-1. The rest formation.
+1. The rest formation. Done: the owner chose it in issue #223 (see docs/decisions.md).
 2. The tornado pairs (read from the video frame).
 3. The square inside the hitbox for the Ecliptic tethers, and the melee's spots there.
 4. Where the others wait in Heartbreak Kick when the tanks soak it.

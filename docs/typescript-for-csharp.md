@@ -73,6 +73,8 @@ The `Overlay` type in `src/types.ts` is a discriminated union. Every member has 
 
 `Screen` in `src/pages/PressurePage.tsx` is one too: after `screen.kind === "run"`, TypeScript knows `screen.code`. `Extract<Screen, { kind: "run" }>` names that one member.
 
+A union can also mix a tuple and a function: `runnerAt` in `src/data/route.ts` takes `home: Point | RestAt`, a fixed point or a function of the time. `Array.isArray(home)` is true only for the point, so in each branch TypeScript knows which one it has. In C#, that is an `is` check on two types.
+
 `instanceof` narrows a class type, like C#'s `is Element el`. In `isPageKey` in `src/lib/dom.ts`, an event's target is only an `EventTarget`; after `target instanceof Element`, TypeScript lets you read `target.tagName`.
 
 ## Common compiler errors

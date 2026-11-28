@@ -39,6 +39,8 @@ export interface SourceLink {
 export interface ArenaSizes {
   /** The boss's hitbox ring. */
   hitbox: number;
+  /** His melee range (max melee), from his middle: the rest formation stands inside it. */
+  melee: number;
   /** A tower's radius, when a tower overlay gives none. */
   tower: number;
   /** The safe square under a scythe weapon (half its side). */

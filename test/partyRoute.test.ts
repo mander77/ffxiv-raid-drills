@@ -1,6 +1,8 @@
 import { assert, test } from "vitest";
+import { REACH } from "../src/data/fights/m11s/attacks";
 import { DRILLS } from "../src/data/fights/m11s/drills";
-import { partyNow, partyRoutes, partyStart, partyWent, restSpot, withYouAt } from "../src/data/partyRoute";
+import { partyNow, partyRoutes, partyStart, partyWent, withYouAt } from "../src/data/partyRoute";
+import { restOf } from "../src/data/rest";
 import { correctRoute, runnerAt } from "../src/data/route";
 import { attackHits, dist, inZone, rot, rotOverlay, stepZone, zoneCenter } from "../src/geometry";
 import { buildPattern } from "../src/lib/practice";
@@ -74,7 +76,7 @@ test("every step of a drill with the party has a spot for every other player", (
     for (const { sc, s, code } of scenesOf(d)) {
       assert.equal(sc.party?.slot, s, `${d.id} ${code}: the scene knows whose it is`);
       const others = SLOT_NAMES.filter((x) => x !== s);
-      assert.sameMembers([...partyStart(sc, 0).keys()], others, `${d.id} ${code}: everyone has a start`);
+      assert.sameMembers([...partyStart(sc, 0, REACH).keys()], others, `${d.id} ${code}: everyone has a start`);
       sc.steps.forEach((st, j) => {
         // A look-ahead step moves nobody, so it lists nobody.
         if (st.lookAhead) {
@@ -90,7 +92,7 @@ test("no other player stands on a step's spot before you answer it, unless their
   for (const d of DRILLS.filter((x) => WITH_PARTY.includes(x.id)))
     for (const { sc, k, code } of scenesOf(d)) {
       const results = correctResults(sc);
-      const start = partyStart(sc, k);
+      const start = partyStart(sc, k, REACH);
       /** Where the data puts a player after steps 0 to j - 1: their last spot, or their start. */
       const placedBefore = (who: SlotName, j: number): Point | undefined => {
         for (let i = j - 1; i >= 0; i--) {
@@ -101,8 +103,8 @@ test("no other player stands on a step's spot before you answer it, unless their
         return start.get(who);
       };
       sc.steps.forEach((st, j) => {
-        const before = partyNow(sc, k, results.slice(0, j)),
-          after = partyNow(sc, k, results.slice(0, j + 1));
+        const before = partyNow(sc, k, results.slice(0, j), REACH),
+          after = partyNow(sc, k, results.slice(0, j + 1), REACH);
         for (const [l, spot] of Object.entries(st.party ?? {})) {
           const who = l as SlotName,
             at = spot === "you" ? (withYouAt(st, { p: partyWent(results[j]), z: results[j].z }).get(who) ?? [0, 0]) : rot(spot, k);
@@ -130,10 +132,10 @@ test("Pressure: on the player each other player runs to their spots; in the run 
   const mt = watch.get("MT") ?? [];
   const first = mt.find((x, i) => i > 0 && dist(x.p, mt[i - 1].p) > 5 && !x.pre);
   if (!first) throw new Error("the main tank never moves");
-  assert.isTrue(near(runnerAt(mt, first.hit, restSpot("MT")).at, first.p), "on the player, there at the hit");
+  assert.isTrue(near(runnerAt(mt, first.hit, restOf(f, "MT")).at, first.p), "on the player, there at the hit");
   // In the run with no answers yet, they never leave for it.
   const run = partyRoutes(f, youAt, () => undefined).get("MT") ?? [];
-  const waiting = runnerAt(run, first.hit + 5, restSpot("MT")).at;
+  const waiting = runnerAt(run, first.hit + 5, restOf(f, "MT")).at;
   assert.isFalse(near(waiting, first.p), "in the run, they wait for your answer");
 });
 
@@ -148,7 +150,7 @@ test("no two players stand on one spot, so every mark shows", () => {
       for (let j = 0; j <= sc.steps.length; j++) {
         // A player who goes early can pass the stack they just left: that is where they are.
         const early = sc.steps[j]?.early ?? [];
-        const spots = [...partyNow(sc, k, results.slice(0, j)).entries()];
+        const spots = [...partyNow(sc, k, results.slice(0, j), REACH).entries()];
         for (let a = 0; a < spots.length; a++)
           for (let b = a + 1; b < spots.length; b++)
             if (early.includes(spots[a][0]) === early.includes(spots[b][0]))
@@ -171,7 +173,7 @@ test("Pressure: nobody takes a mechanic's start spot before the mechanic appears
         // A player who is there already from the mechanic before gives nothing away.
         const before = route.filter((x) => x.hit <= g.from).at(-1);
         if (before && near(before.p, p)) continue;
-        const at = runnerAt(route, g.from - 0.01, restSpot(who)).at;
+        const at = runnerAt(route, g.from - 0.01, restOf(f, who)).at;
         assert.isFalse(near(at, p), `${code} ${g.title}: ${who} waits for the mechanic`);
       }
     });
@@ -204,7 +206,7 @@ test("after each weapon, nobody stands in the sword's cross, the axe's hit or th
           kind = st.a[0].split(",")[0];
         // The attacks everyone dodges: the cross (the reveal less its two Line Stacks), or the weapon's first piece.
         const dodge = kind === "Sword" ? reveal.slice(0, -2) : kind === "Axe" || kind === "Scythe" ? reveal.slice(0, 1) : [];
-        for (const [who, p] of partyNow(sc, k, results.slice(0, j + 1)))
+        for (const [who, p] of partyNow(sc, k, results.slice(0, j + 1), REACH))
           for (const o of dodge) assert.isFalse(attackHits(rotOverlay(o, k), p), `${d.id} ${code} step ${j} (${kind}): ${who}`);
       });
     }
