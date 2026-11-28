@@ -5,7 +5,7 @@
 import { clickRoute, correctRoute, type Stop, showOf } from "../data/route";
 import { inZone, rotOverlay, rotZone, stepZone, whyNotAt, zoneCenter } from "../geometry";
 import type { Boss, Category, Fight, FightSeg, Hit, Point, Scene, StepResult, Zone } from "../types";
-import { facingNext, jumpsNext } from "./scene";
+import { bossAfter, facingNext, jumpsNext } from "./scene";
 
 /* ---------- times, in seconds ---------- */
 // Each of these is the app's choice, not a fight time, unless its comment names a source.
@@ -325,19 +325,11 @@ export function tickFight(s: FightState, dt: number, speed: number): Tick {
 const IDLE: Scene = { setup: [], rule: [], steps: [], overlays: [], boss: { x: 50, y: 50, f: null } };
 const IDLE_SPLIT: Scene = { ...IDLE, split: true };
 
-/** Between mechanics the boss stays where the last mechanic left him, until cactbot's next
-    "--middle--" line sends him back to the middle (after Assault Evolved, he stays on the third
-    weapon). Null when he is in the middle. */
+/** Between mechanics the boss stays where the last mechanic left him (bossAfter). Null when he is
+    in the middle. */
 function bossBetween(f: Fight, t: number): { si: number; boss: Boss } | null {
-  let si = f.segs.length - 1;
-  while (si >= 0 && f.segs[si].from > t) si--;
-  if (si < 0) return null;
-  const g = f.segs[si];
-  const end = g.due[g.due.length - 1];
-  if (f.events.some((e) => e.name === "--middle--" && e.t > end && e.t <= t)) return null;
-  const sc = g.scene;
-  const boss = sc.bossAt ? sc.bossAt(g.due.length) : sc.boss ? rotOverlay(sc.boss, g.k) : null;
-  return boss && (boss.x !== 50 || boss.y !== 50) ? { si, boss } : null;
+  const b = bossAfter(f, t);
+  return b.si >= 0 && (b.boss.x !== 50 || b.boss.y !== 50) ? b : null;
 }
 
 /** What the arena and the panel show at this moment. It changes only now and then, so the screen

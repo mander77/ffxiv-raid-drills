@@ -9,7 +9,7 @@ import { addVec, angOf, dist, polar, unit } from "../../../geometry";
 import { type Band, standardAttacks } from "../../../lib/attacks";
 import { BOSSMOD_ACTORS, BOSSMOD_ARENA_HALF, BOSSMOD_LOS, BOSSMOD_SPLIT, BOSSMOD_VOIDZONES } from "./source.gen";
 import { bossmod, cactbot, castStart } from "./sources";
-import type { Overlay, Point, Puddle } from "../../../types";
+import type { Overlay, Point, Puddle, Reach } from "../../../types";
 
 /** The standard attacks, drawn to M11S's arena. Sizes in yalms. */
 export const ATTACK = standardAttacks(BOSSMOD_ARENA_HALF);
@@ -29,6 +29,8 @@ export const TORNADO_R = yalms(BOSSMOD_VOIDZONES.Maelstrom.radius);
 /** Melee range, from the boss's center: his hitbox, 3 yalms of melee reach and the player's own
     0.5 (BossMod's melee hint is 8.5 yalms). */
 export const MELEE_R = yalms(8.5);
+/** The boss's reach, for the rest formation: from his hitbox out to max melee. */
+export const REACH: Reach = {hitbox:HITBOX, melee:MELEE_R};
 /** Half the width of each arm of the sword cross ("range 40 width 10 cross"). */
 export const SWORD_HALF = yalms(bossmod("AssaultEvolvedSwordAOE").width / 2);
 /** The width of one Orbital Omen lane ("range 60 width 10 rect"). Four lanes span the arena. */

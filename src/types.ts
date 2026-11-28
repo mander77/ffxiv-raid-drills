@@ -145,6 +145,13 @@ export type Overlay = OverlayShape & { spawn?: number; until?: number };
 // so ScytheOverlay is only the "scythe" member of Overlay.
 export type ScytheOverlay = Extract<Overlay, { t: "scythe" }>;
 
+/** How far the boss reaches, from his middle, in arena units: his hitbox ring, and his melee
+    range (max melee). The rest formation stands between the two. */
+export interface Reach {
+  hitbox: number;
+  melee: number;
+}
+
 /** The boss marker. `f` is the facing in degrees clockwise from north; null hides the arrow. */
 // TS note: `number | null` must be stated. With "strict" on, null is not a valid number,
 // much like C# nullable reference types with warnings treated as errors.
@@ -516,6 +523,10 @@ export interface Fight {
   summary: string;
   code: string;
   choices: Choices;
+  /** Your slot: the fight is built for it, and you rest at its spot of the rest formation. */
+  slot: Slot;
+  /** The boss's reach, for the rest formation (restSpot in data/partyRoute.ts). */
+  reach: Reach;
 }
 
 /* ---------- the Cheat Sheet ---------- */

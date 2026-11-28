@@ -9,6 +9,7 @@
 // states the size; this follows from the waymarks.
 import { addVec, dist, inZone, rot, rotZone, stepZone, zoneCenter } from "../geometry";
 import type { Fight, FightSeg, Point, StepResult, Zone } from "../types";
+import { type RestAt, restOf } from "./rest";
 
 /** Normal movement speed, about 6 yalms a second, in arena units a second (6 / 0.4). Tune it here. */
 export const MOVEMENT_SPEED = 15;
@@ -17,12 +18,9 @@ export const REACT = 0.2;
 /** How long after a mechanic appears the player starts to move to its first spot, in seconds.
     Dance of Domination shows its lines only 4.5 seconds before the pair stacks, so this is short. */
 export const LOOK = 0.5;
-/** The default pre-position, and where the player starts: up close to the boss, inside his hitbox
-    just south of his center. It is the most central spot, so any first weapon, any pair spot and
-    so on is a short run away. Pre-positioning is a big part of the raid. */
-export const HOME: Point = [50, 56];
 /** A quiet stretch at least this long (seconds from a hit to the next mechanic) sends the player
-    to HOME, when the next mechanic has no pre-position of its own. */
+    to their spot of the rest formation (rest.ts), when the next mechanic has no pre-position of
+    its own. */
 export const REST_GAP = 8;
 /** How long a knockback takes to throw you to where you land, in seconds: the app's choice, a
     quick flight that you can follow by eye. */
@@ -73,9 +71,10 @@ function middleOf(z: Zone, from: Point): Point {
     there instead: a few steps in from the sword pocket's inner corner. A spot that depends on the
     steps before it (a puddle, for example) is worked out from these answers. */
 export function correctRoute(f: Fight): Stop[] {
+  const rest = restOf(f, f.slot);
   return f.segs.flatMap((g, si) => {
     const res: StepResult[] = [], pre = g.pre;
-    let from = pre ?? HOME;   // the player meets the mechanic at its pre-position
+    let from = pre ?? rest(g.from).p;   // the player meets the mechanic at its pre-position, or at rest
     return g.scene.steps.flatMap((st, j): Stop[] => {
       const base = stepZone(st, res);
       if(!base) return [];
@@ -103,14 +102,19 @@ export function clickRoute(f: Fight, clicks: Array<{si: number; j: number; p: Po
     first spot of a mechanic LOOK seconds after the mechanic appears, or, for your own click, as soon as
     you clicked (but not before the hit of the spot it stands on). Before a mechanic with its
     own pre-position (Stop.pre), it goes there just after the last hit. Before any other
-    mechanic, after a quiet stretch of REST_GAP seconds or more, it goes to HOME. Look-ahead
+    mechanic, after a quiet stretch of REST_GAP seconds or more, it goes to its rest spot, and
+    again once the boss moves in that stretch (back to the middle): `home` gives the spot at a
+    time, or is one fixed spot. Look-ahead
     stops are skipped: the player does not move for them. A stop with a knockback throws the
-    runner at its hit, over THROW_TIME, to where it lands; it moves on from there. `home` is where
-    the runner starts and rests: HOME for you, a rest spot for another player. */
-export function runnerAt(route: Stop[], t: number, home: Point = HOME): {at: Point; target: Stop | null} {
+    runner at its hit, over THROW_TIME, to where it lands; it moves on from there. The runner
+    starts at its rest spot. */
+// TS note: `Point | RestAt` is a union: either a point or a function. Array.isArray tells them
+// apart at run time, and TypeScript narrows the type inside each branch.
+export function runnerAt(route: Stop[], t: number, home: Point | RestAt): {at: Point; target: Stop | null} {
+  const rest: RestAt = Array.isArray(home) ? () => ({p:home, since:-Infinity}) : home;
   const moves = route.filter(s => !s.lookAhead);
   const target = moves.find(s => s.hit > t && s.show <= t) ?? null;
-  let at = home, lastHit = -Infinity, seg = -1;
+  let at = rest(0).p, lastHit = -Infinity, seg = -1;
   /* One straight run from `at` to p, leaving at `leave`. Returns where the runner is at t if t
      falls before the end of this run, or null when the run is over by t. */
   const leg = (p: Point, leave: number): Point | null => {
@@ -123,9 +127,21 @@ export function runnerAt(route: Stop[], t: number, home: Point = HOME): {at: Poi
   for(const s of moves){
     if(s.si !== seg){   // the first move of a mechanic
       seg = s.si;
-      const pre = s.pre ?? (s.show - lastHit >= REST_GAP ? home : null);
-      const go = pre && dist(at, pre) > 0.5 ? leg(pre, lastHit + REACT) : null;
-      if(go) return {at:go, target};
+      const leave = lastHit + REACT;
+      if(s.pre){
+        const go = dist(at, s.pre) > 0.5 ? leg(s.pre, leave) : null;
+        if(go) return {at:go, target};
+      } else if(s.show - lastHit >= REST_GAP){
+        // To the rest spot, around the boss where the last mechanic left him, once it can.
+        const first = rest(leave), off = Math.max(leave, first.since + REACT);
+        const arrive = off + dist(at, first.p) / MOVEMENT_SPEED;
+        const go = dist(at, first.p) > 0.5 ? leg(first.p, off) : null;
+        if(go) return {at:go, target};
+        // When he moves before the mechanic (back to the middle), to the new rest spot.
+        const later = rest(Math.min(t, s.show));
+        const again = later.since > first.since && dist(at, later.p) > 0.5 ? leg(later.p, Math.max(arrive, later.since + REACT)) : null;
+        if(again) return {at:again, target};
+      }
     }
     const step = leg(s.p, Math.max(lastHit + REACT, s.click ?? s.show + LOOK));
     if(step) return {at:step, target};

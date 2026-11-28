@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { partyNow } from "../../data/partyRoute";
 import { rotOverlay, rotZone, round2, stepZone, unit, zoneCenter } from "../../geometry";
+import { useArenaSizes } from "../../hooks/useFight";
 import { bossFor } from "../../lib/practice";
 import { cn } from "../../lib/utils";
 import { markRole, partyOf } from "../../party";
@@ -83,6 +84,7 @@ export function LiveArena({
   runner,
   party,
 }: LiveArenaProps) {
+  const reach = useArenaSizes();
   const n = results.length;
   const done = n >= sc.steps.length;
   const asking = showLast ? n - 1 : n;
@@ -159,7 +161,7 @@ export function LiveArena({
   // on your moving marker in the full fight, so it is not drawn here then.
   const head = sc.headMark;
   // The other players, where they stand now (Practice). On the fight clock they move by themselves.
-  const others = runner === undefined ? partyNow(sc, k, results) : new Map<SlotName, Point>();
+  const others = runner === undefined ? partyNow(sc, k, results, reach) : new Map<SlotName, Point>();
   // A marker on another player of the party rides on that player, so it is not drawn here.
   const onParty = Boolean(head && sc.party && !head.you);
   const headOn =

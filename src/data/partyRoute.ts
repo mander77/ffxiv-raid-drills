@@ -6,30 +6,9 @@
 // players go as soon as it is asked.
 import { dist, inArena, inZone, polar, rot, zoneCenter } from "../geometry";
 import { SLOT_NAMES } from "../party";
-import type { Boss, Fight, FightSeg, PartySpot, Point, Scene, SlotName, Step, StepResult, Zone } from "../types";
+import type { Fight, FightSeg, PartySpot, Point, Reach, Scene, SlotName, Step, StepResult, Zone } from "../types";
+import { restSpot } from "./rest";
 import { type Stop, showOf } from "./route";
-
-/** The rest formation, as [degrees clockwise from the boss's front, units out from his middle]:
-    where the others stand before a mechanic that has no start of its own, and in the full
-    fight's quiet stretches. The app's choice (the owner's OK, to check): the tanks just in front
-    of his hitbox, the melee in max melee behind him, the healers and ranged about 12 yalms out
-    behind him, light party 1 on his left. */
-const REST: Record<SlotName, [number, number]> = {
-  MT: [345, 15],
-  OT: [15, 15],
-  M1: [225, 19],
-  M2: [135, 19],
-  R1: [205, 30],
-  H1: [190, 30],
-  H2: [170, 30],
-  R2: [155, 30],
-};
-
-/** Where player x rests around a boss at (x, y), facing f. */
-export const restSpot = (who: SlotName, boss: Pick<Boss, "x" | "y" | "f"> = { x: 50, y: 50, f: 0 }): Point => {
-  const [deg, r] = REST[who];
-  return polar((boss.f ?? 0) + deg, r, [boss.x, boss.y]);
-};
 
 /** How far from the middle of a stack another player stands, so every mark shows.
     The app's choice: a mark is 4.8 units across. */
@@ -102,17 +81,17 @@ const placed = (who: SlotName, spot: PartySpot, k: number, stack: Map<SlotName, 
   spot === "you" ? (stack?.get(who) ?? null) : rot(spot, k);
 
 /** Where each other player stands before the first step: the scene's start, or the rest formation
-    around the boss. In arena units, turned k quarter turns. */
-export function partyStart(sc: Scene, k: number): Map<SlotName, Point> {
+    around the boss, built from his `reach`. In arena units, turned k quarter turns. */
+export function partyStart(sc: Scene, k: number, reach: Reach): Map<SlotName, Point> {
   const boss = sc.bossAt ? sc.bossAt(0) : (sc.boss ?? { x: 50, y: 50, f: 0 });
-  return new Map(othersOf(sc).map((who) => [who, rot(sc.party?.start?.[who] ?? restSpot(who, boss), k)]));
+  return new Map(othersOf(sc).map((who) => [who, rot(sc.party?.start?.[who] ?? restSpot(who, boss, reach), k)]));
 }
 
 /** Where each other player stands once `results` are in, in arena units: their spot for the last
     step answered, and the `early` players of the step asked already at theirs. Empty when the
-    scene does not draw the party. */
-export function partyNow(sc: Scene, k: number, results: readonly StepResult[]): Map<SlotName, Point> {
-  const at = partyStart(sc, k);
+    scene does not draw the party. `reach` builds the rest formation (restSpot). */
+export function partyNow(sc: Scene, k: number, results: readonly StepResult[], reach: Reach): Map<SlotName, Point> {
+  const at = partyStart(sc, k, reach);
   const move = (j: number, only?: readonly SlotName[]): void => {
     const st = sc.steps[j], party = st?.party ?? {};
     const r = results[j], stack = st && r ? withYouAt(st, { p: partyWent(r), z: r.z }) : null;
