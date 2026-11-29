@@ -3,7 +3,8 @@ import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 import { useFight, useFightLink } from "../../hooks/useFight";
 import { useLineDrag } from "../../hooks/useLineDrag";
-import { kindsOf } from "../../lib/practice";
+import { drillFor, kindsOf } from "../../lib/practice";
+import { useSlotStore } from "../../stores/slot";
 import type { Drill } from "../../types";
 import { CastSquare } from "../CastSquare";
 
@@ -70,7 +71,9 @@ export interface MechanicListProps {
 export function MechanicList({ axis, current, onPick, className }: MechanicListProps) {
   const look = LOOK[axis];
   const { drills } = useFight();
-  const phases = useMemo(() => phasesOf(drills), [drills]);
+  const slot = useSlotStore((s) => s.slot);
+  // Only the mechanics your role plays.
+  const phases = useMemo(() => phasesOf(drills.filter((d) => drillFor(d, slot))), [drills, slot]);
   const box = useRef<HTMLElement>(null);
   const on = useRef<HTMLAnchorElement>(null);
   /** The box's scroll when a drag started. */

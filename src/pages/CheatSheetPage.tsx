@@ -16,6 +16,7 @@ import type { FightData } from "../data/fights/types";
 import { useFight, useFightLink } from "../hooks/useFight";
 import { useSectionInView } from "../hooks/useSectionInView";
 import { prefersLessMotion } from "../lib/dom";
+import { drillFor } from "../lib/practice";
 import { learnCard, practiceDrill, referenceByPhase, slotAnswer } from "../lib/reference";
 import { scoresOf, useProgressStore } from "../stores/progress";
 import { useSlotStore } from "../stores/slot";
@@ -62,6 +63,8 @@ function MechanicCard({ entry, slot }: MechanicCardProps) {
   const yours = entry.cards.map((id) => slotAnswer(fight, id, slot)).filter((a) => a !== undefined);
   // Every rule line of its cards, each once: two cards can share a line.
   const rules = [...new Set(entry.cards.flatMap((id) => learnCard(fight, id).build(slot).rule))];
+  /** The entry's drills your role plays. */
+  const drills = entry.drills.filter((d) => drillFor(practiceDrill(fight, d), slot));
   return (
     <Card className="gap-3 py-4">
       <CardHeader className="px-4">
@@ -91,9 +94,9 @@ function MechanicCard({ entry, slot }: MechanicCardProps) {
             <Button asChild variant="outline" size="sm">
               <Link to={link(`/learn/${entry.cards[0]}`)}>Learn</Link>
             </Button>
-            {entry.drills.map((d) => (
+            {drills.map((d) => (
               <Button key={d} asChild variant="outline" size="sm">
-                <Link to={link(`/practice/${d}`)}>{practiceLabel(fight, d, entry.drills.length > 1)}</Link>
+                <Link to={link(`/practice/${d}`)}>{practiceLabel(fight, d, drills.length > 1)}</Link>
               </Button>
             ))}
             {entry.timeline && (

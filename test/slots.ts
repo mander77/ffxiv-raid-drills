@@ -29,6 +29,11 @@ const MELEE_DONE: ReadonlySet<string> = new Set([
   "m-split-towers2",
   "m-massive",
   "m-avalanche",
+  // Phase 4: drills (a melee never plays m-ecl-start)
+  "m-ecl-towers",
+  "m-ecl-two",
+  "m-ecl-four",
+  "m-hb",
   // Phase 1: Learn cards
   "k-raw-first",
   "k-raw-axe",
@@ -79,6 +84,19 @@ const MELEE_DONE: ReadonlySet<string> = new Set([
   "Majestic Meteor",
   "Massive Meteor",
   "Arcadion Avalanche",
+  // Phase 4: Learn cards
+  "k-ecl-start",
+  "k-ecl-adjust",
+  "k-ecl-prio",
+  "k-ecl-center",
+  "k-ecl-tether",
+  "k-ecl-two",
+  "k-ecl-four",
+  "k-hb",
+  // Phase 4: Timeline rows
+  "Ecliptic Stampede",
+  "Heartbreak Kick (Three Towers)",
+  "Heartbreaker (Enrage)",
   // Phase 1: Timeline rows, and the Timeline cards that ask for them
   "Crown of Arcadia",
   "Raw Steel Trophy (Axe or Scythe)",
@@ -92,7 +110,7 @@ const MELEE_DONE: ReadonlySet<string> = new Set([
   "Ultimate Trophy Weapons",
   "Powerful Gust (Tornadoes)",
   "One and Only",
-  ...Array.from({ length: 21 }, (_x, i) => `n-${i}`),
+  ...Array.from({ length: 30 }, (_x, i) => `n-${i}`),
 ]);
 
 /** The slots a part is tested for: every slot you can pick, and M1 and M2 when it has their answers. */
