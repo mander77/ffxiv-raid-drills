@@ -56,7 +56,7 @@ import {
 } from "../src/data/fights/m11s/drills";
 import { bossmod } from "../src/data/fights/m11s/sources";
 import { angOf, attackHits, inZone, stepZone, zoneCenter } from "../src/geometry";
-import { answerStep, buildPattern, changes } from "../src/lib/practice";
+import { answerStep, buildPattern, changes, drillFor } from "../src/lib/practice";
 import { facingNext, jumpsNext } from "../src/lib/scene";
 import { READY_SLOTS } from "../src/party";
 import type { Overlay, Point, PolyShape, ScytheOverlay, SlotName, StepResult, Zone } from "../src/types";
@@ -1356,4 +1356,14 @@ test("Arcadion Avalanche: the slam covers your platform but its far outer corner
     assert.isTrue(inZone([x0 + 1, far], safe), "the far outer corner is safe");
     assert.isFalse(inZone([x1 - 1, far], safe), "the far corner by the boss is not");
   }
+});
+
+test("only the healers and ranged play Ecliptic Stampede's puddles", () => {
+  const puddles = DRILLS.find((d) => d.id === "m-ecl-start");
+  if (!puddles) throw new Error("missing drill m-ecl-start");
+  assert.deepEqual(
+    (["MT", "H1", "M1", "M2", "R1"] as const).filter((s) => drillFor(puddles, s)),
+    ["H1", "R1"],
+  );
+  for (const d of DRILLS.filter((x) => !x.roles)) assert.isTrue(drillFor(d, "M1"), d.id);
 });

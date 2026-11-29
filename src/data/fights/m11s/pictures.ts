@@ -285,6 +285,71 @@ function meleeMeteorDrop(s: SlotName): Picture {
     hit(youAt(s, nw), [meteorHit(nw)]), show([stackHit(stack), meteorHit(polar(315, 21)), ...stack], [circle(polar(315, 21), 10)])]};
 }
 
+/* ---------- Ecliptic Stampede: the healer's pictures, and the melee's ---------- */
+function eclStartPic(s: SlotName): Picture { const base = fromDrill("m-ecl-start", s);
+    const d = {...base, overlays:base.overlays.filter(o => !(o.t === "mark" && o.l === otherHealer(s))), after:base.after?.slice(base.hits.length), hits:[]}, d2 = fromDrill("m-ecl-start", otherHealer(s)), marked = (z: Zone): Overlay => target(zoneCenter(z));
+    const under = ring([["MT", "T"], ["OT", "T"], ["M1", "D"], ["M2", "D"]], 9, 45, 90);
+    return {...d, options:[hit(youIn(s, d.zone), [marked(d.zone)]), hit(youIn(s, d2.zone), [marked(d2.zone)]),
+      show([stackHit([...under, you(s, [50, 59])]), ...under, you(s, [50, 59])], [circle(CENTER, 12)]),
+      hit(youAt(s, [38, 22]), [target([38, 22]), target([25, 25]), target([75, 25])])]};
+}
+function eclPrioPic(s: SlotName): Picture { const NE: Point = [72, 28], SE: Point = [72, 72], SW: Point = [28, 72], NW: Point = [28, 28];
+    const ring = (c: Point): Zone => ({c, r:TOWER_R}), cw = ring(SW), ccw = ring(NW), edge = (c: Point): Point => at(angOf([CENTER[0] - c[0], CENTER[1] - c[1]]), TOWER_R * 0.65, c);
+    const mine = bySlot<Point>(s, {H1:SW, H2:NW}), partner = bySlot<Point>(s, {H1:NW, H2:SW}), other = bySlot<Who>(s, {H1:["H2", "H"], H2:["H1", "H"]});
+    const everyone = [mark(...NE, "MT", "T"), mark(...SE, "OT", "T"), mark(...edge(SW), "M1", "D"), mark(...edge(NW), "M2", "D"), mark(...partner, ...other), you(s, mine)];
+    return {overlays:[soloTower(NE), soloTower(SE), pairTower(SW), pairTower(NW), say("R1 AND R2 HAVE PUDDLES", 94)], boss:BOSS, after:everyone, answer:[bySlot(s, {H1:cw, H2:ccw})],
+      note:"Example: R1 and R2 have puddles. T towers are tank towers; dots are two-player towers.", options:[
+        youIn(s, cw, SW), youIn(s, ccw, NW), youIn(s, ring(NE), NE), show([you(s, [50, 94 - 8]), say("YOU STAY OUT", 8)])]};
+}
+function eclCenterPic(s: SlotName): Picture { const c = bySlot<Point>(s, {H1:[28, 70], H2:[28, 30]}), turn = (d: number): number => s === "H1" ? 180 - d : d;
+    const edgeWho = bySlot(s, {H1:"M1", H2:"M2"}), m1 = at(turn(135), TOWER_R, c), inside = at(turn(225), TOWER_R * 0.8, c), tether = (p: Point): Overlay => eclTether(ECL_PORTAL.north, p);
+    return {overlays:[...eclPortals(), pairTower(c), mark(...m1, edgeWho, "D")], boss:BOSS, after:[tether(c), you(s, c)], answer:[circle(c, 3.5)], options:[
+      hit(youAt(s, c, 3.5), [tether(c)]), hit(youAt(s, inside, 3.5), [tether(inside)]),
+      hit(youAt(s, at(turn(225), TOWER_R * 1.45, c), 3.5), [tether(m1)]), hit(youAt(s, at(turn(225), TOWER_R, c), 3.5), [tether(m1)])]};
+}
+function eclTetherPic(s: SlotName): Picture { const tower = ECL_TOWER_AT[bySlot<"sw" | "nw">(s, {H1:"sw", H2:"nw"})], portal = ECL_PORTAL.north, wall: Point = [tower[0], CORNER_STAND.sw[1]];
+    const sw = rect(0, 85, 15, 100), se = rect(85, 85, 100, 100), walk = (to: Point): Overlay[] => [guide(tower, wall), guide(wall, to), you(s, to)];
+    return {overlays:[...eclPortals(), pairTower(tower)], boss:BOSS, before:[eclTether(portal, tower), you(s, tower)],
+      after:walk(CORNER_STAND.sw), answer:[sw],
+      note:"Example: your tether comes from the north portal. South wall, then clockwise to SW.", options:[
+        show(walk(CORNER_STAND.sw), [sw]),
+        youAt(s, tower, 6),
+        show([guide(tower, CENTER), you(s, [50, 60])], [circle(CENTER, 10)]),
+        show(walk(CORNER_STAND.se), [se])]};
+}
+/** Ecliptic Stampede starts: a melee goes under the boss with the tanks. */
+function meleeEclStartPic(s: SlotName): Picture {
+  const d = withSeed("k-ecl-start", () => fromDrill("m-ecl-towers", s));
+  // The markers that come next stay off: an answer shows only where you stand.
+  // Your mark stands a little south of his middle, so it does not cover the boss.
+  const me: Point = [50, 59];
+  return {...d, after:[you(s, me)], options:[youIn(s, d.zone, me), youAt(s, [25, 74], 9), youAt(s, [75, 74], 9), youAt(s, [38, 22])]};
+}
+/** The example's towers for a melee: M1 on the edge of the SW tower (clockwise from A), M2 of the NW one. */
+function meleeEclPrioPic(s: SlotName): Picture {
+  const NE: Point = [72, 28], SE: Point = [72, 72], SW: Point = [28, 72], NW: Point = [28, 28];
+  const edge = (c: Point): Point => at(angOf([CENTER[0] - c[0], CENTER[1] - c[1]]), TOWER_R * 0.65, c), lp1 = partyOf(s).lp === 1;
+  const mine = edge(lp1 ? SW : NW), other: Point = edge(lp1 ? NW : SW);
+  const everyone = [mark(...NE, "MT", "T"), mark(...SE, "OT", "T"), mark(...SW, "H1", "H"), mark(...NW, "H2", "H"), mark(...other, otherLightParty(s), "D"), you(s, mine)];
+  return {overlays:[soloTower(NE), soloTower(SE), pairTower(SW), pairTower(NW), say("R1 AND R2 HAVE PUDDLES", 94)], boss:BOSS, after:everyone, answer:[circle(mine, 4.5)],
+    note:"Example: R1 and R2 have puddles. T towers are tank towers; dots are two-player towers.", options:[
+      youAt(s, edge(SW), 4.5), youAt(s, edge(NW), 4.5), youAt(s, NE, TOWER_R), show([you(s, [50, 59]), say("YOU STAY UNDER THE BOSS", 8)])]};
+}
+/** Where in the tower a melee stands: on its edge by the boss, while its healer takes the tether dead center. */
+function meleeEclCenterPic(s: SlotName): Picture {
+  const lp1 = partyOf(s).lp === 1, c: Point = lp1 ? [28, 70] : [28, 30], turn = (d: number): number => lp1 ? 180 - d : d;
+  const edge = at(turn(135), TOWER_R, c), tether = (q: Point): Overlay => eclTether(ECL_PORTAL.north, q), healer = slotName({lp:partyOf(s).lp, role:"Healer"});
+  return {overlays:[...eclPortals(), pairTower(c)], boss:BOSS, after:[tether(c), mark(...c, healer, "H"), you(s, edge)], answer:[circle(edge, 3.5)], options:[
+    show([tether(c), mark(...c, healer, "H"), you(s, edge)], [circle(edge, 3.5)]), hit(youAt(s, c, 3.5), [tether(c)]),
+    youAt(s, at(turn(225), TOWER_R * 1.45, c), 3.5), youAt(s, at(turn(225), TOWER_R, c), 3.5)]};
+}
+/** Where a melee waits while the others take the tethers: by the boss, M1 SW and M2 SE. */
+function meleeEclTetherPic(s: SlotName): Picture {
+  // The marks stand a little farther out than the wait spots, so they do not cover the boss.
+  const d = withSeed("k-ecl-tether", () => fromDrill("m-ecl-towers", s, null, 2)), lp1 = partyOf(s).lp === 1, me = at(lp1 ? 225 : 135, 9), otherWait = at(lp1 ? 135 : 225, 9);
+  return {...d, after:[...(d.after ?? []).filter(o => !(o.t === "mark" && o.l === s)), you(s, me)], options:[youIn(s, d.zone, me), youAt(s, otherWait, 3.5), youAt(s, CORNER_STAND.sw, 6), youAt(s, [50, 94], 6)]};
+}
+
 /** One picture per Mechanics question, by question id. The tests check that every question has
     one, and that `options` has one preview for each of its answers, in the question's order. */
 // TS note: Partial<Record<string, ...>> says any key may be missing, so a lookup returns
@@ -601,12 +666,7 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
   // The markers go on the players outside, so each answer draws a marker on you where you stand.
   // The drill's first step reveals the markers that come next, and it draws your
   // co-healer at their spot; this card leaves them out, as an answer puts you there.
-  "k-ecl-start": s => { const base = fromDrill("m-ecl-start", s);
-    const d = {...base, overlays:base.overlays.filter(o => !(o.t === "mark" && o.l === otherHealer(s))), after:base.after?.slice(base.hits.length), hits:[]}, d2 = fromDrill("m-ecl-start", otherHealer(s)), marked = (z: Zone): Overlay => target(zoneCenter(z));
-    const under = ring([["MT", "T"], ["OT", "T"], ["M1", "D"], ["M2", "D"]], 9, 45, 90);
-    return {...d, options:[hit(youIn(s, d.zone), [marked(d.zone)]), hit(youIn(s, d2.zone), [marked(d2.zone)]),
-      show([stackHit([...under, you(s, [50, 59])]), ...under, you(s, [50, 59])], [circle(CENTER, 12)]),
-      hit(youAt(s, [38, 22]), [target([38, 22]), target([25, 25]), target([75, 25])])]}; },
+  "k-ecl-start": s => byRole(s, {Healer:() => eclStartPic(s), Melee:() => meleeEclStartPic(s)})(),
   // The proximity AoEs land in two opposite corners, here NW and SE. The one who moves goes up to
   // the north wall: from SE, in line with B. The dots' spots are the app's choice.
   "k-ecl-adjust": () => { const up = (x: number): Overlay => guide([x, 74], [x, 6]);
@@ -619,35 +679,17 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
   // Clockwise from A, the first two-player tower is SW (with M1, and H1 first in H1 > H2 > R1 > R2);
   // counterclockwise, it is NW (with M2 and H2). In each, the melee stands on the edge nearest the
   // boss and the healer dead center.
-  "k-ecl-prio": s => { const NE: Point = [72, 28], SE: Point = [72, 72], SW: Point = [28, 72], NW: Point = [28, 28];
-    const ring = (c: Point): Zone => ({c, r:TOWER_R}), cw = ring(SW), ccw = ring(NW), edge = (c: Point): Point => at(angOf([CENTER[0] - c[0], CENTER[1] - c[1]]), TOWER_R * 0.65, c);
-    const mine = bySlot<Point>(s, {H1:SW, H2:NW}), partner = bySlot<Point>(s, {H1:NW, H2:SW}), other = bySlot<Who>(s, {H1:["H2", "H"], H2:["H1", "H"]});
-    const everyone = [mark(...NE, "MT", "T"), mark(...SE, "OT", "T"), mark(...edge(SW), "M1", "D"), mark(...edge(NW), "M2", "D"), mark(...partner, ...other), you(s, mine)];
-    return {overlays:[soloTower(NE), soloTower(SE), pairTower(SW), pairTower(NW), say("R1 AND R2 HAVE PUDDLES", 94)], boss:BOSS, after:everyone, answer:[bySlot(s, {H1:cw, H2:ccw})],
-      note:"Example: R1 and R2 have puddles. T towers are tank towers; dots are two-player towers.", options:[
-        youIn(s, cw, SW), youIn(s, ccw, NW), youIn(s, ring(NE), NE), show([you(s, [50, 94 - 8]), say("YOU STAY OUT", 8)])]}; },
+  "k-ecl-prio": s => byRole(s, {Healer:() => eclPrioPic(s), Melee:() => meleeEclPrioPic(s)})(),
   // The tether goes to the player in the middle of the tower, so it draws from its portal (here
   // the north one) to whoever the answer puts there. M1 stands on the tower's edge. The answers put
   // you in the middle, just inside the edge, outside the tower, and on the edge.
   // The shared Ecliptic example: H1 soaks the SW tower with M1 (both clockwise from A), H2 the NW
   // one with M2 (both counterclockwise). The angles are NW's, turned for SW.
-  "k-ecl-center": s => { const c = bySlot<Point>(s, {H1:[28, 70], H2:[28, 30]}), turn = (d: number): number => s === "H1" ? 180 - d : d;
-    const edgeWho = bySlot(s, {H1:"M1", H2:"M2"}), m1 = at(turn(135), TOWER_R, c), inside = at(turn(225), TOWER_R * 0.8, c), tether = (p: Point): Overlay => eclTether(ECL_PORTAL.north, p);
-    return {overlays:[...eclPortals(), pairTower(c), mark(...m1, edgeWho, "D")], boss:BOSS, after:[tether(c), you(s, c)], answer:[circle(c, 3.5)], options:[
-      hit(youAt(s, c, 3.5), [tether(c)]), hit(youAt(s, inside, 3.5), [tether(inside)]),
-      hit(youAt(s, at(turn(225), TOWER_R * 1.45, c), 3.5), [tether(m1)]), hit(youAt(s, at(turn(225), TOWER_R, c), 3.5), [tether(m1)])]}; },
+  "k-ecl-center": s => byRole(s, {Healer:() => eclCenterPic(s), Melee:() => meleeEclCenterPic(s)})(),
   // The drill's no-puddle pattern: a portal in the middle of each wall, your tower on an
   // intercard. Your tether comes from the north portal, so you go to the south wall, then
   // clockwise into the SW corner. Going by your tower (NW) would send you to SE instead.
-  "k-ecl-tether": s => { const tower = ECL_TOWER_AT[bySlot<"sw" | "nw">(s, {H1:"sw", H2:"nw"})], portal = ECL_PORTAL.north, wall: Point = [tower[0], CORNER_STAND.sw[1]];
-    const sw = rect(0, 85, 15, 100), se = rect(85, 85, 100, 100), walk = (to: Point): Overlay[] => [guide(tower, wall), guide(wall, to), you(s, to)];
-    return {overlays:[...eclPortals(), pairTower(tower)], boss:BOSS, before:[eclTether(portal, tower), you(s, tower)],
-      after:walk(CORNER_STAND.sw), answer:[sw],
-      note:"Example: your tether comes from the north portal. South wall, then clockwise to SW.", options:[
-        show(walk(CORNER_STAND.sw), [sw]),
-        youAt(s, tower, 6),
-        show([guide(tower, CENTER), you(s, [50, 60])], [circle(CENTER, 10)]),
-        show(walk(CORNER_STAND.se), [se])]}; },
+  "k-ecl-tether": s => byRole(s, {Healer:() => eclTetherPic(s), Melee:() => meleeEclTetherPic(s)})(),
   // Two-way Fireball is two line stacks from the boss, east and west. Four-way is four line stacks
   // of two players each, NW, NE, SW and SE. Both are 6 yalms wide (BossMod).
   // A fireball drill rolls where the proximity AoEs left the puddles; the seed keeps each picture the same.
@@ -692,7 +734,7 @@ const PARTY_OF: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName,
   "k-split-kb": s => sceneParty(withSeed("k-split-kb", () => firstTowersScene(s, {portal:portalAt(homeSide(s), "north", "west")})), 0),
   "k-split-fb": s => sceneParty(splitRound(s, {tether:false, side:homeSide(s), end:"north", covered:"inner", endsSide:"west", plan:lineupPlan(s, false, {side:homeSide(s), end:"north"})}), 0, southLp<Point>(s, [29, 42], [71, 58])),
   "k-split-towers23": s => sceneParty(withSeed("k-split-towers23", () => splitTowers(s, southLp<SplitSide>(s, "west", "east"), southLp<SplitEnd>(s, "south", "north"), null)), 0),
-  "k-ecl-adjust": s => fromDrill("m-ecl-start", s).party ?? {},
+  "k-ecl-adjust": s => fromDrill(byRole(s, {Healer:"m-ecl-start", Melee:"m-ecl-towers"}), s).party ?? {},
   "k-ecl-prio": s => eclExample(s, "towers"),
   "k-ecl-center": s => eclExample(s, "towers"),
   "k-ecl-tether": s => eclExample(s, "tethers"),
@@ -718,7 +760,9 @@ function eclExample(s: SlotName, when: "towers" | "tethers"): Partial<Record<Slo
   const edge = (t: Point): Point => at(angOf([CENTER[0] - t[0], CENTER[1] - t[1]]), 6, t);
   const towers: Record<SlotName, Point> = {MT:ECL_TOWER_AT.ne, OT:ECL_TOWER_AT.se, H1:ECL_TOWER_AT.sw, M1:edge(ECL_TOWER_AT.sw), H2:ECL_TOWER_AT.nw, M2:edge(ECL_TOWER_AT.nw),
     R2:wallSpots("north", "nw-se")[5], R1:wallSpots("south", "nw-se")[5]};
-  const tethers: Record<SlotName, Point> = {[s]:CORNER_STAND.sw, MT:CORNER_STAND.ne, OT:CORNER_STAND.se, [otherHealer(s)]:CORNER_STAND.nw,
+  // A healer tethers SW and the other healer NW; with you a melee, H1 SW and H2 NW.
+  const healers = byRole(s, {Healer:() => ({[s]:CORNER_STAND.sw, [otherHealer(s)]:CORNER_STAND.nw}), Melee:() => ({H1:CORNER_STAND.sw, H2:CORNER_STAND.nw})})();
+  const tethers: Record<SlotName, Point> = {...healers, MT:CORNER_STAND.ne, OT:CORNER_STAND.se,
     R2:at(315, 5), R1:at(45, 5), M1:at(225, 5), M2:at(135, 5)} as Record<SlotName, Point>;
   const spots = when === "towers" ? towers : tethers;
   return Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map(x => [x, spots[x]]));

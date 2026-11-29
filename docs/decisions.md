@@ -894,6 +894,12 @@ static wins.
   tower.
 - Melee uptime (owner, 2026-11-28): no rule of the app's own. The melee answers follow wtfdig
   and the guides, which already keep the melee in max melee where they can.
+- Ecliptic Stampede for a melee (owner, 2026-11-28): a melee never gets puddles or a tether, so
+  Practice hides "Ecliptic Stampede: Puddles" for M1 and M2 (`Drill.roles`, `drillFor`).
+  "Towers and Tether" plays the melee's path: under the boss with the tanks, the edge of a
+  two-player tower (M1 the first clockwise from A, M2 the first counterclockwise), then wait by
+  the boss, M1 SW and M2 SE. The fireballs: M1 baits west (Two-way) or SW (Four-way), M2 east or
+  SE, under the boss (wtfdig).
 
 ### Raw Steel Trophy (he holds the weapon)
 

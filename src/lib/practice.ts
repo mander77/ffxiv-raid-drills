@@ -1,6 +1,7 @@
 // The rules of a Practice mechanic, as plain functions: build its pattern from a code, and answer
 // a step with a click. The Practice page and its tests both use them.
 import { inZone, rotOverlay, rotZone, stepZone, whyNotAt, zoneCenter } from "../geometry";
+import { partyOf } from "../party";
 import type { Boss, Drill, DrillKind, Point, Scene, SlotName, StepResult } from "../types";
 import { random, withSeed } from "../util";
 import { facingNext } from "./scene";
@@ -21,6 +22,9 @@ export interface Pattern {
 export function kindsOf(drill: Drill): readonly DrillKind[] {
   return typeof drill.kind === "string" ? [drill.kind] : drill.kind;
 }
+
+/** True when your slot's role plays this drill (Drill.roles). */
+export const drillFor = (d: Drill, s: SlotName): boolean => !d.roles || d.roles.includes(partyOf(s).role);
 
 export function buildPattern(item: Drill, slot: SlotName, code: string): Pattern {
   return withSeed(code, () => {
