@@ -1347,6 +1347,10 @@ static wins.
   - Your own rest spot is your slot's spot in it, so it turns and moves with him. It replaced
     `HOME`, a fixed spot just south of the middle of the arena. A mechanic's own pre-position
     (a scene's `pre`) and its own start spots (the tanks' Raw Steel spots) still come first.
+  - A start spot must never be another player's answer to the first step. In Ecliptic
+    Stampede's puddles the other healer and the ranged used to start in their corners, which left
+    only yours; now they rest, and go to their corners once you answer (owner, 2026-11-29).
+    `test/reveal.test.ts` fails when a player asked the same first question starts in their answer.
   - On the fight clock the formation stands around the boss where the last mechanic left him
     (`bossAfter`), and moves with him when cactbot's "--middle--" line sends him back to the
     middle. In the middle he faces no way, so the formation faces north, as the arena draws him.

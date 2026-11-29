@@ -11,7 +11,7 @@ import { restSpot } from "../../rest";
 import { SLOT_NAMES } from "../../../party";
 import { markRole, otherLightParty, partyOf, slotName } from "../../../party";
 import { addVec, angOf, dist, polar, rotOverlay, stepZone, unit, zoneCenter } from "../../../geometry";
-import { DRILLS, BOSS, otherHealer, AXE_TANKS, AXE_SPREAD_SPOTS, CLOCK, DANCE_PAIRS, faceApproach, nextPuddle, FIXED_SPREAD_MARKS, spreadMarks, SCYTHE_CLEAVES, HELD_TAG, heldWeapon, buildJumpSet, buildOrbital, atAngle, cometSpread, SPLIT_INNER, TORNADO_BAITS, FIRE_AND_FURY, FIRST_PUDDLE, SPLIT_TOWER, behind, voidAgain, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, markerCorner, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, splitRound, lineupPlan, splitTowers, type SplitEnd, type SplitSide, METEOR_ROCKS, BEHIND_ROCK, FIRST_STACK_TANKS, wallSpots, ECL_PORTAL, ECL_TOWER_AT, CORNER_STAND, type Weapon, type WeaponType } from "./drills";
+import { DRILLS, BOSS, otherHealer, AXE_TANKS, AXE_SPREAD_SPOTS, CLOCK, DANCE_PAIRS, faceApproach, nextPuddle, FIXED_SPREAD_MARKS, spreadMarks, SCYTHE_CLEAVES, HELD_TAG, heldWeapon, buildJumpSet, buildOrbital, atAngle, cometSpread, SPLIT_INNER, TORNADO_BAITS, FIRE_AND_FURY, FIRST_PUDDLE, SPLIT_TOWER, behind, voidAgain, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, markerCorner, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, splitRound, lineupPlan, splitTowers, type SplitEnd, type SplitSide, METEOR_ROCKS, BEHIND_ROCK, FIRST_STACK_TANKS, wallSpots, ECL_START, ECL_PORTAL, ECL_TOWER_AT, CORNER_STAND, type Weapon, type WeaponType } from "./drills";
 import { ATTACK, REACH, PLATFORM_X, PUDDLE_R, SPREAD_R, TOWER_R, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, flatlinerThrow, axeHit, fireBreath, gust, inYalms, kickTower, lineStack, twoWayFireball, fourWayFireball, crushingComet, eyeOfTheHurricane, meteorHit, pairTower, proteanCone, proximityDot, raidwide, rawSteelBuster, rawSteelImpact, sharedCone, soloTower, spreadHit, swordCross, tankCone, towerHit, voidPuddle, WALL_SECOND_FACING, wallOfFire } from "./attacks";
 import type { Boss, Picture, MarkRole, Overlay, Point, Preview, RectZone, Scene, SlotName, StepResult, Zone, ZoneShape } from "../../../types";
 
@@ -122,7 +122,7 @@ const youIn = (s: SlotName, z: Zone, p?: Point): Preview => show([you(s, p ?? zo
 
 /** The drills whose pictures still draw the players the drill drew before (see fromDrill): from
     the start, and for some after the answer too. */
-const LEGACY_MARKS: Record<string, {after: boolean}> = {"m-raw-axe":{after:true}, "m-raw-scythe":{after:true}, "m-ecl-start":{after:false}};
+const LEGACY_MARKS: Record<string, {after: boolean}> = {"m-raw-axe":{after:true}, "m-raw-scythe":{after:true}};
 
 /** One step of a map drill as a picture: its floor, boss and pieces, then what it hits and its
     answer zone, with you on your spot (on top of the boss's ring, which can cover a close spot). */
@@ -287,7 +287,9 @@ function meleeMeteorDrop(s: SlotName): Picture {
 
 /* ---------- Ecliptic Stampede: the healer's pictures, and the melee's ---------- */
 function eclStartPic(s: SlotName): Picture { const base = fromDrill("m-ecl-start", s);
-    const d = {...base, overlays:base.overlays.filter(o => !(o.t === "mark" && o.l === otherHealer(s))), after:base.after?.slice(base.hits.length), hits:[]}, d2 = fromDrill("m-ecl-start", otherHealer(s)), marked = (z: Zone): Overlay => target(zoneCenter(z));
+    // Both ranged stand in their north corners, so the question is which south corner is yours.
+    const ranged = (["R1", "R2"] as const).map(r => mark(ECL_START[r][0], ECL_START[r][1], r, markRole(partyOf(r).role)));
+    const d = {...base, overlays:[...base.overlays, ...ranged], after:base.after?.slice(base.hits.length), hits:[]}, d2 = fromDrill("m-ecl-start", otherHealer(s)), marked = (z: Zone): Overlay => target(zoneCenter(z));
     const under = ring([["MT", "T"], ["OT", "T"], ["M1", "D"], ["M2", "D"]], 9, 45, 90);
     return {...d, options:[hit(youIn(s, d.zone), [marked(d.zone)]), hit(youIn(s, d2.zone), [marked(d2.zone)]),
       show([stackHit([...under, you(s, [50, 59])]), ...under, you(s, [50, 59])], [circle(CENTER, 12)]),

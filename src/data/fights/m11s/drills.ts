@@ -911,12 +911,12 @@ export function eclipticScene(s: EclBaiter, {meteors, partner}: EclStart): Scene
     // The towers go off just after the sixth puddle (Cosmic Kiss, a second after Atomic Impact 6).
     ...(i === 5 ? {reveal:towerHits(ECL_TOWERS, [0, 1])} : {})
   }));
-  // The other healer and both ranged stand out on their intercards with you from the start.
-  const outside = Object.fromEntries(BAITERS.filter(w => w !== s).map(w => [w, ECL_START[w]]));
   return {setup:["Tanks and melee stack under the boss.", "Healers and ranged stay out to bait the markers.",
       "Two get markers. Two proximity AoEs land in opposite corners.",
       "Marked? Drop four fire puddles along your wall, then two just inside them.", "Then wait by the boss while the others soak the towers."],
-    boss:BOSS, overlays:[], party:{slot:s, start:outside}, ecl:plan,
+    // The others wait in the rest formation, and go to their corners as you answer: three corners
+    // taken would leave only yours.
+    boss:BOSS, overlays:[], party:{slot:s}, ecl:plan,
     steps:[
       {q:"Where do you stand?", z:{c:ECL_START[s], r:9}, a:[START_CORNER[s].toUpperCase() + ", outside."],
         party:partyBy(s, x => partyOf(x).role === "Tank" || partyOf(x).role === "Melee" ? underBoss(x) : ECL_START[x as EclBaiter]),
@@ -1000,7 +1000,7 @@ function fireballParty(plan: EclPlan, four: boolean): PartySpots {
   });
 }
 /** Where the healers and ranged start, out on the intercards to bait the markers (wtfdig). */
-const ECL_START: Record<EclBaiter, Point> = {H1:[25, 74], H2:[75, 74], R1:[25, 25], R2:[75, 25]};
+export const ECL_START: Record<EclBaiter, Point> = {H1:[25, 74], H2:[75, 74], R1:[25, 25], R2:[75, 25]};
 
 /** The healers and ranged: they stay out to bait the markers, and two of them get one. */
 export type EclBaiter = "H1" | "H2" | "R1" | "R2";

@@ -5,10 +5,13 @@
 // each variant, both slots and a list of pattern codes, that none of those is one of step i's.
 
 import { describe, expect, test } from "vitest";
+import { REACH } from "../src/data/fights/m11s/attacks";
 import { DRILLS } from "../src/data/fights/m11s/drills";
-import { stepZone, zoneCenter } from "../src/geometry";
+import { partyStart } from "../src/data/partyRoute";
+import { inZone, stepZone, zoneCenter } from "../src/geometry";
 import { buildPattern } from "../src/lib/practice";
-import type { Drill, Overlay, SlotName, StepResult } from "../src/types";
+import { partyOf, SLOT_NAMES } from "../src/party";
+import type { Drill, Overlay, SlotName, Step, StepResult } from "../src/types";
 import { slotsOf } from "./slots";
 
 /** Pattern codes that reach every variant and many random parts (the same as test/answers.test.ts). */
@@ -61,4 +64,54 @@ describe("nothing a step reveals is on the arena before you click", () => {
     };
     expect(shownEarly(early, "H1", "2222")).toEqual(["m-meteor-2, H1, code 2222, step 2: band shows before the click"]);
   });
+});
+
+// The other players must not give the answer away either. While the first step is asked they
+// stand at the scene's start or in the rest formation (partyStart). A start spot that is already
+// a player's answer shows your role group where it goes: in Ecliptic Stampede, three corners taken
+// leave only yours. This checks, for each drill, slot and pattern code, that no other player asked
+// the same first question stands in their own answer before you click. Ranged are checked too,
+// as the others in a healer's group, though you cannot play them yet.
+
+/** Their first step, for each slot that plays a drill, ready or not. A drill that has no answer
+    for a role yet throws: that role is left out. */
+function firstSteps(drill: Drill, code: string): Map<SlotName, Step> {
+  const steps = new Map<SlotName, Step>();
+  for (const x of SLOT_NAMES.filter((x) => !drill.roles || drill.roles.includes(partyOf(x).role)))
+    try {
+      steps.set(x, buildPattern(drill, x, code).scene.steps[0]);
+    } catch {
+      // No answer for this role yet.
+    }
+  return steps;
+}
+
+/** Each other player of your group who stands in their own first answer before you answer yours. */
+function othersOnAnswer(drill: Drill, slot: SlotName, code: string): string[] {
+  const { scene } = buildPattern(drill, slot, code);
+  const mine = scene.steps[0];
+  const myZone = stepZone(mine, []);
+  const me = scene.tether?.you;
+  // On the split arena everyone starts where the last mechanic left them, you too. Where your own
+  // mark already stands in your answer, the others standing in theirs tell you nothing more.
+  if (!myZone || scene.split || (me && inZone([me.x, me.y], myZone))) return [];
+  const at = partyStart(scene, 0, REACH);
+  const found: string[] = [];
+  for (const [other, theirs] of firstSteps(drill, code)) {
+    const p = at.get(other);
+    // The rest formation is the same before every mechanic, so only a start of the scene can tell.
+    if (other === slot || !p || !scene.party?.start?.[other]) continue;
+    const zone = stepZone(theirs, []);
+    if (theirs.q === mine.q && zone && inZone(p, zone))
+      found.push(`${drill.id}, ${slot}, code ${code}: ${other} stands in their answer before you click`);
+  }
+  return found;
+}
+
+describe("no other player stands in their first answer before you click", () => {
+  for (const drill of DRILLS) {
+    test(drill.id, () => {
+      expect([...new Set(slotsOf(drill.id).flatMap((s) => CODES.flatMap((c) => othersOnAnswer(drill, s, c))))]).toEqual([]);
+    });
+  }
 });
