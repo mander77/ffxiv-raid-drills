@@ -5,11 +5,11 @@
 // does, not only where you go. After you answer, the picture shows what the mechanic really
 // does and the correct spot in green. Where a map drill already draws the same moment, the
 // picture is built from that drill, so the two always agree.
-import { bySlot, withSeed } from "../../../util";
+import { byRole, bySlot, withSeed } from "../../../util";
 import { partyNow, stackedAt, withYouAt } from "../../partyRoute";
 import { restSpot } from "../../rest";
 import { SLOT_NAMES } from "../../../party";
-import { markRole, partyOf } from "../../../party";
+import { markRole, otherLightParty, partyOf, slotName } from "../../../party";
 import { angOf, dist, polar, rotOverlay, stepZone, zoneCenter } from "../../../geometry";
 import { DRILLS, BOSS, otherHealer, AXE_TANKS, AXE_SPREAD_SPOTS, CLOCK, DANCE_PAIRS, faceApproach, nextPuddle, FIXED_SPREAD_MARKS, spreadMarks, SCYTHE_CLEAVES, HELD_TAG, heldWeapon, buildJumpSet, buildOrbital, atAngle, cometSpread, SPLIT_INNER, TORNADO_BAITS, FIRE_AND_FURY, FIRST_PUDDLE, SPLIT_TOWER, behind, voidAgain, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, markerCorner, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, splitRound, lineupPlan, splitTowers, type SplitEnd, type SplitSide, METEOR_ROCKS, BEHIND_ROCK, FIRST_STACK_TANKS, wallSpots, ECL_PORTAL, ECL_TOWER_AT, CORNER_STAND, type Weapon, type WeaponType } from "./drills";
 import { ATTACK, REACH, PLATFORM_X, PUDDLE_R, SPREAD_R, TOWER_R, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, flatlinerThrow, axeHit, fireBreath, gust, inYalms, kickTower, lineStack, twoWayFireball, fourWayFireball, crushingComet, eyeOfTheHurricane, meteorHit, pairTower, proteanCone, proximityDot, raidwide, rawSteelBuster, rawSteelImpact, sharedCone, soloTower, spreadHit, swordCross, tankCone, towerHit, voidPuddle, WALL_SECOND_FACING, wallOfFire } from "./attacks";
@@ -103,6 +103,11 @@ function gustsFrom(t: Point): Overlay[] {
 const show = (pieces: Overlay[], zones: ZoneShape[] = []): Preview => ({pieces, zones});
 /** A preview with the attack it assumes drawn under it. */
 const hit = (p: Preview, attack: Overlay[]): Preview => ({pieces:[...attack, ...p.pieces], zones:p.zones});
+/** The fixed Comet spread marks, less your own: a melee's own mark is you. */
+const fixedMarksBut = (s: SlotName, marks: Overlay[]): Overlay[] => marks.filter(o => !(o.t === "mark" && o.l === s));
+/** Where a pair on a tank's Dance of Domination spot shows: a little in from waymark D or B, so
+    the marks do not cover it. The app's choice; the correct area stays on the spot. */
+const pairDrawn = (p: Point): Point => p[1] === 50 && p[0] < 30 ? [p[0] + 4.5, p[1]] : p[1] === 50 && p[0] > 70 ? [p[0] - 4.5, p[1]] : p;
 /** Your own mark. */
 const you = (s: SlotName, p: Point): Overlay => mark(p[0], p[1], s, markRole(partyOf(s).role));
 /** You at p, with that spot circled. */
@@ -157,11 +162,12 @@ function jumpParty(s: SlotName, type: WeaponType, a: number): Partial<Record<Slo
   return Object.fromEntries(Object.entries(st.party ?? {}).map(([x, p]) => [x, p === "you" ? stack.get(x as SlotName) ?? me : p]));
 }
 
-/** The boss jumps from the middle to one weapon. `zone` is your spot, `zoneOther` your co-healer's,
+/** The boss jumps from the middle to one weapon. `zone` is your spot, `zoneOther` the spot of the
+    same role in the other light party,
     and `hits` what the weapon really does. The question names the weapon, so its name tag is
     left out: the boss stands on it anyway. */
 function jump(s: SlotName, type: WeaponType, a: number) {
-  const W: Weapon[] = [{a, p:atAngle(a), type}], R = buildJumpSet(s, W), st = R.steps[0], b = R.states[1], st2 = buildJumpSet(otherHealer(s), W).steps[0];
+  const W: Weapon[] = [{a, p:atAngle(a), type}], R = buildJumpSet(s, W), st = R.steps[0], b = R.states[1], st2 = buildJumpSet(otherLightParty(s), W).steps[0];
   if(!st.z || !st2.z) throw new Error("a weapon step has no zone");
   // The answer shows you on your spot, on top of the boss's ring: a close spot is under it.
   const fig: Picture = {overlays:[guide(CENTER, [b.x, b.y]), ...R.overlays.filter(o => o.t !== "tag")], boss:b,
@@ -271,8 +277,9 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
       show([...AXE_HITS, ...TANKS_TOGETHER, ...AXE_SPREAD]),
       show([...proteans(CENTER, all), ...all]),
       show([tankCone(CENTER, 317), tankCone(CENTER, 43), sharedCone(CENTER, 0), ...TANKS_APART, ...north])]}; },
-  "k-raw-axe": s => { const d = fromDrill("m-raw-axe", s), co = AXE_SPREAD_SPOTS[otherHealer(s)];
-    // On the other healer's spot, a step to their side: their spread and yours both hit you both.
+  "k-raw-axe": s => { const d = fromDrill("m-raw-axe", s), co = AXE_SPREAD_SPOTS[otherLightParty(s)];
+    // On the other light party's spot for your role, a step to its side: their spread and yours
+    // both hit you both.
     const onThem = [...AXE_SPREAD.filter(o => !(o.t === "mark" && o.l === s)), you(s, [co[0] - 7, co[1]])];
     const south = cluster([50, 66], NONTANK, 3), front = cluster([50, 14], NONTANK, 3);
     return {...d, options:[
@@ -306,7 +313,7 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
       // The drill's own hits: the axe's circle and its Party Stack in the middle.
       show([...j.hits, ...mid], [j.zone]), show([...spreadHits(spread), ...spread]),
       show([...lp.map(g => stackHit(g)), ...lp.flat()]), show([fakeDonut(j.at, FAKE.axeDonut), stackHit(close), ...close])]}; },
-  "k-scythe": s => { const j = jump(s, "scythe", 180), lp = cluster([30, 66], bySlot(s, {H1:G1, H2:G2}), 2);
+  "k-scythe": s => { const j = jump(s, "scythe", 180), lp = cluster([30, 66], partyOf(s).lp === 1 ? G1 : G2, 2);
     return {...j.fig, options:[hit(youIn(s, j.zone), j.hits), hit(youIn(s, j.zoneOther), j.hits),
       hit(youAt(s, [50, 8]), [fakeCircle(j.at, FAKE.circle)]), show([stackHit(lp), ...lp])]}; },
   "k-void": s => { const mine = ALL.findIndex(w => w[0] === s), edge = at(22.5 + mine * 45, 40), spread = ring(ALL, 40, 22.5, 45), stack = cluster([50, 36]);
@@ -315,20 +322,28 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
       show([...spreadHits(spread), puddle(edge), ...spread, say("3 PUDDLES ON ONE SPOT", 8)]),
       show([puddle([50, 36]), stackHit(stack), ...stack, say("3 PUDDLES UNDER THE STACK", 94)]),
       show([...([[50, 30], [68, 50], [50, 70]] as Point[]).flatMap((p, i) => [puddle(p), tag(p[0], p[1], String(i + 1))])])]}; },
-  "k-void-target": s => { const me = inStack(s), stackOn = (l: string): Overlay[] => [crushingComet(inStack(l)), target(inStack(l))];
-    return {overlays:[...PUDDLE_PIECES, ...stackedMarks], boss:BOSS, after:[...stackOn(s), tag(68, 83, "STACK ON A HEALER")], answer:[circle(me, 5)], options:[
-      show([...stackOn(s), tag(68, 83, "STACK")]),
+  "k-void-target": s => { const me = inStack(slotName({lp:partyOf(s).lp, role:"Healer"})), stackOn = (l: string): Overlay[] => [crushingComet(inStack(l)), target(inStack(l))];
+    return {overlays:[...PUDDLE_PIECES, ...stackedMarks], boss:BOSS, after:[...stackOn(slotName({lp:partyOf(s).lp, role:"Healer"})), tag(68, 83, "STACK ON A HEALER")], answer:[circle(me, 5)], options:[
+      show([...stackOn(slotName({lp:partyOf(s).lp, role:"Healer"})), tag(68, 83, "STACK")]),
       show([...stackOn("MT"), tag(68, 83, "STACK")]),
       show([...stackOn("R1"), tag(68, 83, "STACK, RANDOM DPS")]),
       show([...spreadHits(stackedMarks), ...ALL.map(([l]) => target(inStack(l))), tag(68, 83, "8 STACKS")])]}; },
-  "k-void-spread": s => { const gaps = cometSpread(s)(VOID_RESULTS), spreadWith = (p: Point): Overlay[] => spreadHits([...FIXED_SPREAD_MARKS, you(s, p)]);
-    // Every puddle went off before Comet, so none is drawn.
-    return {overlays:FIXED_SPREAD_MARKS, boss:BOSS, after:[...spreadWith(zoneCenter(gaps)), you(s, zoneCenter(gaps))], answer:[gaps], options:[
-      hit(youIn(s, gaps), spreadWith(zoneCenter(gaps))), hit(youAt(s, [37, 71]), spreadWith([37, 71])),
-      show([stackHit(stackedMarks), ...stackedMarks]), hit(youAt(s, [50, 58], 9), [fakeDonut(CENTER, FAKE.voidDonut)])]}; },
-  "k-void-sprint": s => { const R = buildJumpSet(s, faceApproach(weapons([[180, "scythe"]]))), open = cometSpread(s)(VOID_RESULTS), lb = zoneCenter(open);
-    const waitAt = bySlot<Point>(s, {H1:[83, 50], H2:[50, 17]});
-    return {overlays:[...R.overlays, ...FIXED_SPREAD_MARKS], boss:STILL, after:[spreadHit(lb), you(s, lb), guide(lb, R.W[0].p)], answer:[open],
+  "k-void-spread": s => byRole(s, {
+    Healer:(): Picture => { const gaps = cometSpread(s)(VOID_RESULTS), spreadWith = (p: Point): Overlay[] => spreadHits([...FIXED_SPREAD_MARKS, you(s, p)]);
+      // Every puddle went off before Comet, so none is drawn.
+      return {overlays:FIXED_SPREAD_MARKS, boss:BOSS, after:[...spreadWith(zoneCenter(gaps)), you(s, zoneCenter(gaps))], answer:[gaps], options:[
+        hit(youIn(s, gaps), spreadWith(zoneCenter(gaps))), hit(youAt(s, [37, 71]), spreadWith([37, 71])),
+        show([stackHit(stackedMarks), ...stackedMarks]), hit(youAt(s, [50, 58], 9), [fakeDonut(CENTER, FAKE.voidDonut)])]}; },
+    // A melee's spot is fixed. The other fixed spots show without yours; an open gap is the wrong answer.
+    Melee:(): Picture => { const mine = fromDrill("m-void", s, "spread", 4), gap = cometSpread("H1")(VOID_RESULTS), others = FIXED_SPREAD_MARKS.filter(o => !(o.t === "mark" && o.l === s));
+      const spreadWith = (p: Point): Overlay[] => spreadHits([...others, you(s, p)]), me = zoneCenter(mine.zone);
+      return {overlays:others, boss:BOSS, after:[...spreadWith(me), you(s, me)], answer:[mine.zone], options:[
+        hit(youIn(s, mine.zone), spreadWith(me)), hit(youIn(s, gap), spreadWith(zoneCenter(gap))),
+        show([stackHit(stackedMarks), ...stackedMarks]), hit(youAt(s, [50, 58], 9), [fakeDonut(CENTER, FAKE.voidDonut)])]}; }})(),
+  "k-void-sprint": s => { const R = buildJumpSet(s, faceApproach(weapons([[180, "scythe"]])));
+    const open = byRole(s, {Healer:() => cometSpread(s)(VOID_RESULTS), Melee:() => fromDrill("m-void", s, "spread", 4).zone})(), lb = zoneCenter(open);
+    const waitAt = bySlot<Point>(s, {H1:[83, 50], H2:[50, 17], M1:[17, 50], M2:[83, 50]});
+    return {overlays:[...R.overlays, ...fixedMarksBut(s, FIXED_SPREAD_MARKS)], boss:STILL, after:[spreadHit(lb), you(s, lb), guide(lb, R.W[0].p)], answer:[open],
       note:"Example: the first weapon of the second set is a scythe in the south.", options:[
         show([spreadHit(lb), you(s, lb), guide(lb, R.W[0].p)], [open]),
         show([spreadHit(waitAt), you(s, waitAt), say("WAIT FOR HIS FACING", 8)], [open]),
@@ -349,7 +364,7 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
       youAt(s, VOID_2_FRONT, 5, [puddle(VOID_2_FRONT)])]}; },
   // Every puddle went off before Comet, so the spread draws none. The stack still shows them, as
   // a guide to its spot.
-  "k-void-2": s => { const sc = voidAgain(s, true, VOID_2_BOSS), spread = sc.steps[3], gaps = stepZone(spread, VOID_RESULTS), marks = spreadMarks(VOID_2_AT, VOID_2_BOSS.f ?? 0);
+  "k-void-2": s => { const sc = voidAgain(s, true, VOID_2_BOSS), spread = sc.steps[3], gaps = stepZone(spread, VOID_RESULTS), marks = fixedMarksBut(s, spreadMarks(VOID_2_AT, VOID_2_BOSS.f ?? 0));
     if(!gaps) throw new Error("the spread step has no zone");
     const stackSc = voidAgain(s, false, VOID_2_BOSS), ps = puddlesOf(stackSc), stackZone = stepZone(stackSc.steps[3], asDrops(ps));
     if(!stackZone) throw new Error("the stack step has no zone");
@@ -360,7 +375,7 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
       show([...pairs.map(p => stackHit(p)), ...pairs.flat()]),
       show([fakeCircle(VOID_2_FRONT, FAKE.buster), mark(...VOID_2_FRONT, "MT", "T"), target(VOID_2_FRONT), say("TANK BUSTER", 94)])]}; },
   // The reverse of k-void-2: the first ended with a spread, so the second ends with the stack.
-  "k-void-2-stack": s => { const sc = voidAgain(s, true, VOID_2_BOSS), spread = sc.steps[3], gaps = stepZone(spread, VOID_RESULTS), marks = spreadMarks(VOID_2_AT, VOID_2_BOSS.f ?? 0);
+  "k-void-2-stack": s => { const sc = voidAgain(s, true, VOID_2_BOSS), spread = sc.steps[3], gaps = stepZone(spread, VOID_RESULTS), marks = fixedMarksBut(s, spreadMarks(VOID_2_AT, VOID_2_BOSS.f ?? 0));
     if(!gaps) throw new Error("the spread step has no zone");
     const stackSc = voidAgain(s, false, VOID_2_BOSS), ps = puddlesOf(stackSc), stackZone = stepZone(stackSc.steps[3], asDrops(ps));
     if(!stackZone) throw new Error("the stack step has no zone");
@@ -374,7 +389,7 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
   // show as their stack only, and the waymarks stay readable.
   "k-dance": s => { const d = fromDrill("m-dance", s), pairs = [cluster(DANCE_PAIRS.H1, PAIRED.slice(4, 6), 2), cluster(DANCE_PAIRS.H2, PAIRED.slice(6, 8), 2)];
     const tankPairs = [eyeOfTheHurricane(DANCE_PAIRS.MT), eyeOfTheHurricane(DANCE_PAIRS.OT)];
-    return {overlays:[tag(50, 8, "DANCE OF DOMINATION")], boss:d.boss, after:[RAIDWIDE, ...d.overlays, ...bySlot(s, {H1:pairs[0], H2:pairs[1]}), tag(50, 16, "7 HITS, THEN PAIRS")], answer:d.answer, options:[
+    return {overlays:[tag(50, 8, "DANCE OF DOMINATION")], boss:d.boss, after:[RAIDWIDE, ...d.overlays, ...bySlot(s, {H1:pairs[0], H2:pairs[1], M1:cluster(pairDrawn(DANCE_PAIRS.MT), PAIRED.slice(0, 2), 1), M2:cluster(pairDrawn(DANCE_PAIRS.OT), PAIRED.slice(2, 4), 1)}), tag(50, 16, "7 HITS, THEN PAIRS")], answer:d.answer, options:[
       show([RAIDWIDE, ...d.hits, ...tankPairs, ...pairs.map(p => stackHit(p)), ...pairs.flat(), tag(50, 16, "7 RAIDWIDES, THEN PAIRS")]),
       show([fakeCircle([50, 36], FAKE.buster), mark(50, 36, "MT", "T"), target([50, 36]), tag(50, 16, "ONE TANK BUSTER")]),
       show([RAIDWIDE, tag(50, 16, "PARTY TO 1 HP")]),
@@ -387,11 +402,14 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
       show([north([50, 6]), south([50, 94])]),
       show([north([50, 94]), south([50, 6])]),
       show([north([17, 6])])]}; },
-  "k-dance-pair": s => { const d = fromDrill("m-dance", s), d2 = fromDrill("m-dance", otherHealer(s)), partner: Who = [bySlot(s, {H1:"R1", H2:"R2"}), "D"];
+  "k-dance-pair": s => { const d = fromDrill("m-dance", s), d2 = fromDrill("m-dance", otherLightParty(s));
+    const partner: Who = bySlot<Who>(s, {H1:["R1", "D"], H2:["R2", "D"], M1:["MT", "T"], M2:["OT", "T"]});
     /** You and your pair partner at spot p, with the pair stack on you both. */
-    const pair = (p: Point, z: ZoneShape, who: Who = partner): Preview => { const two = cluster(p, [[s, "H"], who], 2); return show([stackHit(two), ...two], [z]); };
+    const pair = (p: Point, z: ZoneShape, who: Who = partner): Preview => { const q = pairDrawn(p), two = cluster(q, [[s, markRole(partyOf(s).role)], who], q === p ? 2 : 1); return show([stackHit(two), ...two], [z]); };
     const own = zoneCenter(d.zone), oth = zoneCenter(d2.zone), all = ring(ALL, 9, 0, 45);
-    return {...d, options:[pair(own, d.zone), pair(oth, d2.zone), pair([62, 50], circle([62, 50], 6), ["MT", "T"]), show([stackHit(all), ...all], [circle(CENTER, 13)])]}; },
+    // The third answer: a healer's goes to the tank's spot, a melee's to the healer's outer spot.
+    const third = bySlot<[Point, Who]>(s, {H1:[[62, 50], ["MT", "T"]], H2:[[62, 50], ["MT", "T"]], M1:[DANCE_PAIRS.H1, ["R1", "D"]], M2:[DANCE_PAIRS.H2, ["R2", "D"]]});
+    return {...d, after:[...d.hits, you(s, pairDrawn(own))], options:[pair(own, d.zone), pair(oth, d2.zone), pair(third[0], circle(third[0], 6), third[1]), show([stackHit(all), ...all], [circle(CENTER, 13)])]}; },
   "k-charyb": () => { const mt = at(22.5, 20);
     return {overlays:ring(ALL, 20, 22.5, 45), boss:BOSS, after:[say("EVERYONE AT 1 HP", 8)], options:[
       show([say("EVERYONE AT 1 HP", 8)]), show([fakeCircle(mt, FAKE.buster), target(mt), say("THE TANK DIES", 8)]),
@@ -403,16 +421,18 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
       show(spotTags([[60, "?"], [110, "?"], [250, "?"], [300, "?"], [20, "?"]], false)),
       show([...spotTags(cw, false), say("ALL SIX AT ONCE", 8)])]}; },
   // Each tornado cones its two closest players, so a bait draws a cone from that tornado to you.
-  "k-ult-tornado": s => { const d = fromDrill("m-tornado", s), d2 = fromDrill("m-tornado", otherHealer(s));
-    const own = bySlot<Point>(s, {H1:[20, 50], H2:[80, 50]}), oth = bySlot<Point>(s, {H1:[80, 50], H2:[20, 50]});
+  "k-ult-tornado": s => { const d = fromDrill("m-tornado", s), d2 = fromDrill("m-tornado", otherLightParty(s));
+    const own = bySlot<Point>(s, {H1:[20, 50], H2:[80, 50], M1:[20, 50], M2:[50, 84]}), oth = bySlot<Point>(s, {H1:[80, 50], H2:[20, 50], M1:[50, 84], M2:[20, 50]});
     return {...d, options:[hit(youIn(s, d.zone), gustsFrom(own)), hit(youIn(s, d2.zone), gustsFrom(oth)),
       hit(youAt(s, [40, 16], 6.5), gust([50, 16], [40, 16])), youAt(s, [57, 57], 9)]}; },
   "k-ult-touch": s => { const d = fromDrill("m-tornado", s), me = zoneCenter(d.zone);
     // Your tornado: the one you bait.
-    const into = TORNADO_BAITS.find(b => b.support[0] === me[0] && b.support[1] === me[1])?.tornado;
+    const into = TORNADO_BAITS.find(b => [b.support, b.dps].some(q => q[0] === me[0] && q[1] === me[1]))?.tornado;
     if(!into) throw new Error("no tornado has its bait at " + me.join(","));
-    // The words go on the side of the tornado away from your mark: below it for H1, above it for H2.
-    const dy = bySlot(s, {H1:1, H2:-1}), near = (a: string, b?: string): Overlay[] => [tag(into[0], into[1] + 9 * dy, a), ...(b ? [tag(into[0], into[1] + 14 * dy, b)] : [])];
+    // The words go on the side of the tornado away from your mark and from the waymarks: below it
+    // for H1, above it for H2 and M1, west of it for M2 (waymark C is above the south tornado).
+    const [first, second] = bySlot<[Point, Point]>(s, {H1:[[0, 9], [0, 14]], H2:[[0, -9], [0, -14]], M1:[[0, -9], [0, -14]], M2:[[-17, -2.5], [-17, 2.5]]});
+    const near = (a: string, b?: string): Overlay[] => [tag(into[0] + first[0], into[1] + first[1], a), ...(b ? [tag(into[0] + second[0], into[1] + second[1], b)] : [])];
     // After the answer, your tornado's cones on its two baits show what the green spot is for.
     return {overlays:[...d.overlays, you(s, me), guide(me, into)], boss:d.boss, after:[...gustsFrom(into), ...near("KNOCKBACK", "DAMAGE DOWN")], answer:d.answer,
       note:"The green spot is where you bait: at the edge of your tornado, not in it.", options:[

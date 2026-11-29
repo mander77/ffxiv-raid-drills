@@ -1,5 +1,6 @@
 // The M11S fight timeline and the phase labels.
-import { bySlot } from "../../../util";
+import { byRole, bySlot } from "../../../util";
+import { partyOf } from "../../../party";
 import { nearClock } from "../../../time";
 import { cactbot, type LineName } from "./sources";
 import { TRAIL_DELAY } from "./attacks";
@@ -18,18 +19,18 @@ export const [P1, P2, P3, P4] = PHASE_NAMES;
 /** When the cactbot line `name` comes for the `n`th time, to the nearest second: "0:11". */
 const at = (name: LineName, n = 1): string => nearClock(cactbot(name, n));
 export const TIMELINE: readonly TimelineEvent[] = [
-  {t:at("Crown of Arcadia"), n:"Crown of Arcadia", job:s=>["Physical raidwide.", "Mitigate it, then heal the party."]},
-  {t:at("Raw Steel Trophy (Scythe/Axe)"), n:"Raw Steel Trophy (Axe or Scythe)", job:s=>[`Hits land at ${at("Raw Steel (Axe)")} to ${at("Heavy Hitter (Scythe)/Impact x6 (Axe)")}.`, "Axe: tanks stack, you spread " + bySlot(s, {H1:"SSW", H2:"SSE"}) + " far out.", "Scythe: tanks spread, party stacks south."]},
-  {t:at("Trophy Weapons"), n:"Trophy Weapons, Then Assault Evolved", job:s=>[`Weapon hits at ${at("Assault Evolved 1")}, ${at("Assault Evolved 2")} and ${at("Assault Evolved 3")}.`, "The weapon he faces goes first, then clockwise.", "Three hits in a row, so keep healing."]},
-  {t:at("Trophy Weapons", 2), n:"Trophy Weapons and Void Stardust", job:s=>["Bait 3 puddles from north, each just outside the last, clockwise, in max melee.", `At ${at("Comet/Crushing Comet?")}: a spread (Comet) or a Party Stack on a healer (Crushing Comet).`, "Stack: one more step clockwise, just past the third puddle.", "Spread: any open spot. Tanks and melee own NW, NE, SW, SE.", "Look Ahead: find the first weapon of the next set.", "If it is far: use Sprint, a movement ability or Expedient."]},
+  {t:at("Crown of Arcadia"), n:"Crown of Arcadia", job:s=>["Physical raidwide.", byRole(s, {Healer:"Mitigate it, then heal the party.", Melee:"Mitigate it."})]},
+  {t:at("Raw Steel Trophy (Scythe/Axe)"), n:"Raw Steel Trophy (Axe or Scythe)", job:s=>[`Hits land at ${at("Raw Steel (Axe)")} to ${at("Heavy Hitter (Scythe)/Impact x6 (Axe)")}.`, "Axe: tanks stack, you spread " + bySlot(s, {H1:"SSW far out", H2:"SSE far out", M1:"SW in max melee", M2:"SE in max melee"}) + ".", "Scythe: tanks spread, party stacks south."]},
+  {t:at("Trophy Weapons"), n:"Trophy Weapons, Then Assault Evolved", job:s=>[`Weapon hits at ${at("Assault Evolved 1")}, ${at("Assault Evolved 2")} and ${at("Assault Evolved 3")}.`, "The weapon he faces goes first, then clockwise.", ...byRole(s, {Healer:["Three hits in a row, so keep healing."], Melee:[]})]},
+  {t:at("Trophy Weapons", 2), n:"Trophy Weapons and Void Stardust", job:s=>["Bait 3 puddles from north, each just outside the last, clockwise, in max melee.", `At ${at("Comet/Crushing Comet?")}: a spread (Comet) or a Party Stack on a healer (Crushing Comet).`, "Stack: one more step clockwise, just past the third puddle.", byRole(s, {Healer:"Spread: any open spot. Tanks and melee own NW, NE, SW, SE.", Melee:"Spread: your fixed spot, " + (partyOf(s).lp === 1 ? "SW" : "SE") + ", in max melee."}), "Look Ahead: find the first weapon of the next set.", "If it is far: use Sprint, a movement ability or Expedient."]},
   {t:at("Assault Evolved", 2), n:"Assault Evolved (Second Set)", job:s=>["The weapon with its flat side square to the boss goes first, then clockwise.", `Weapon hits at ${at("Assault Evolved 1", 2)}, ${at("Assault Evolved 2", 2)} and ${at("Assault Evolved 3", 2)}.`]},
   {t:at("Cometite 1", 2), n:"Void Stardust (Second Time)", job:s=>["Puddles start right after the third weapon, directly behind the boss.", "Each one just outside the last, clockwise, in max melee.", `The spread or stack at ${at("Comet", 2)} is the opposite of the first one.`, "Spread: the first spread's spots, turned with the boss."]},
-  {t:at("Crown of Arcadia", 2), n:"Crown of Arcadia", job:s=>["Raidwide.", "Heal the party fast. Dance of Domination is next."]},
-  {t:at("Dance of Domination Trophy"), n:"Dance of Domination Trophy", job:s=>[`Seven raidwide hits from ${at("Dance of Domination 1")} to ${at("Dance of Domination 7")}. The last one is the biggest.`, `Pair Stacks at ${at("Eye of the Hurricane")}: you go relative ` + bySlot(s, {H1:"SW with R1", H2:"SE with R2"}) + "."]},
-  {t:at("Raw Steel Trophy Axe", 2), n:"Raw Steel Trophy (Second Time)", job:s=>["The opposite of the first one.", "Mitigate it.", "You do not need to heal after it: Charybdistopia sets HP to 1."]},
-  {t:at("Charybdistopia"), n:"Charybdistopia", job:s=>["Every player goes to 1 HP.", "Heal the party immediately, yourself too."]},
-  {t:at("Ultimate Trophy Weapons"), n:"Ultimate Trophy Weapons", job:s=>[`Six weapons from ${at("Assault Evolved 1", 3)} to ${at("Assault Evolved 6")}.`, "Use strong heals here."]},
-  {t:at("Powerful Gust"), n:"Powerful Gust (Tornadoes)", job:s=>["Bait your tornado: " + bySlot(s, {H1:"west tornado, north side", H2:"east tornado, south side"}) + "."]},
+  {t:at("Crown of Arcadia", 2), n:"Crown of Arcadia", job:s=>["Raidwide.", byRole(s, {Healer:"Heal the party fast. Dance of Domination is next.", Melee:"Mitigate it. Dance of Domination is next."})]},
+  {t:at("Dance of Domination Trophy"), n:"Dance of Domination Trophy", job:s=>[`Seven raidwide hits from ${at("Dance of Domination 1")} to ${at("Dance of Domination 7")}. The last one is the biggest.`, `Pair Stacks at ${at("Eye of the Hurricane")}: you go relative ` + bySlot(s, {H1:"SW with R1", H2:"SE with R2", M1:"west with MT", M2:"east with OT"}) + "."]},
+  {t:at("Raw Steel Trophy Axe", 2), n:"Raw Steel Trophy (Second Time)", job:s=>["The opposite of the first one.", "Mitigate it.", ...byRole(s, {Healer:["You do not need to heal after it: Charybdistopia sets HP to 1."], Melee:[]})]},
+  {t:at("Charybdistopia"), n:"Charybdistopia", job:s=>["Every player goes to 1 HP.", byRole(s, {Healer:"Heal the party immediately, yourself too.", Melee:"Take no damage until the healers heal you."})]},
+  {t:at("Ultimate Trophy Weapons"), n:"Ultimate Trophy Weapons", job:s=>[`Six weapons from ${at("Assault Evolved 1", 3)} to ${at("Assault Evolved 6")}.`, ...byRole(s, {Healer:["Use strong heals here."], Melee:[]})]},
+  {t:at("Powerful Gust"), n:"Powerful Gust (Tornadoes)", job:s=>["Bait your tornado: " + bySlot(s, {H1:"west tornado, north side", H2:"east tornado, south side", M1:"west tornado, south side", M2:"south tornado, east side"}) + "."]},
   {t:at("One and Only"), n:"One and Only", job:s=>["Heavy raidwide.", "Mitigate it."]},
   {t:at("Great Wall of Fire (castbar)"), n:"Great Wall of Fire", job:s=>["Two Shared Tank Busters.", "Shield and heal the tanks.", "Stay out of each fire trail.", `It goes off about ${TRAIL_DELAY} seconds later.`]},
   {t:at("Orbital Omen (castbar)"), n:"Orbital Omen and Fire and Fury", job:s=>["The boss faces north.", "Hector's dodge: stay in max melee, at his side.", "Cross under the boss to the middle square the next lines miss."]},
