@@ -1,5 +1,8 @@
 import { assert, test } from "vitest";
+import { rockExplosion } from "../src/data/fights/m11s/attacks";
+import { METEOR_ROCKS } from "../src/data/fights/m11s/drills";
 import { RANDOM } from "../src/data/fights/m11s/fight";
+import { cactbot } from "../src/data/fights/m11s/sources";
 import { restOf } from "../src/data/rest";
 import {
   clickRoute,
@@ -13,7 +16,7 @@ import {
   THROW_TIME,
   thrownTo,
 } from "../src/data/route";
-import { inZone, rotZone } from "../src/geometry";
+import { attackHits, inZone, rotZone } from "../src/geometry";
 import { partyOf, READY_SLOTS } from "../src/party";
 import type { Point, StepResult } from "../src/types";
 import { newCode } from "../src/util";
@@ -266,7 +269,7 @@ test("in the full fight, Flatliner and every Arena Split tower throw the runner 
     }
 });
 
-test("after each tower's throw, the next round's puddles go toward where you landed", () => {
+test("after each tower's throw, the next round's puddles go toward your end: where you landed, or where you walked", () => {
   for (const s of SLOTS)
     for (let i = 0; i < 40; i++) {
       const f = buildFight(s, newCode(), RANDOM),
@@ -283,9 +286,11 @@ test("after each tower's throw, the next round's puddles go toward where you lan
           second = route.find((x) => x.si === f.segs.indexOf(rounds[r]) && x.j === k + 1);
         if (!first || !second) throw new Error("no puddles");
         assert.equal(at[0] < 50 ? "west" : "east", side, `${s} round ${r + 1}: thrown onto the round's platform`);
-        const landedNorth = at[1] < 50,
+        // With no tether for you and your tower mate, one of you walks back to the other end.
+        const walked = /so you walk to the/.test(setup),
+          landedNorth = at[1] < 50,
           puddlesNorth = second.p[1] < first.p[1];
-        assert.equal(puddlesNorth, landedNorth, `${s} round ${r + 1}: the puddles go toward where you landed`);
+        assert.equal(puddlesNorth, walked ? !landedNorth : landedNorth, `${s} round ${r + 1}: the puddles go toward your end`);
       });
     }
 });
@@ -318,4 +323,16 @@ test("Watch the Correct Moves stands on your side before Flatliner, and it throw
     assert.equal(before[0] < 50, west, `${s}: on your own side of the boss`);
     assert.ok(inZone(after, lineup), `${s}: thrown to the lineup spot, at (${after.map((v) => v.toFixed(1))})`);
   }
+});
+
+test("Watch the Correct Moves is clear of the NE rock when it explodes after the second Line Stack", () => {
+  // The broken NE rock explodes at cactbot's first Meteorain "Explosion" (BossMod ExplosionComet).
+  const at = cactbot("Explosion", 3),
+    blast = rockExplosion(METEOR_ROCKS.ne);
+  for (const s of SLOTS)
+    for (let i = 0; i < 5; i++) {
+      const f = buildFight(s, newCode(), RANDOM),
+        p = runnerAt(correctRoute(f), at, restOf(f, f.slot)).at;
+      assert.isFalse(attackHits(blast, p), `${s}: at (${p.map((v) => v.toFixed(1))}) as the NE rock explodes`);
+    }
 });

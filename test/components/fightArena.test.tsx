@@ -62,9 +62,9 @@ test("Massive Meteor: the stack marker is on its player until the stack, on your
   assert.equal(seen.size, 2, "the marker goes on you in some fights and on someone else in others");
 });
 
-test("Meteorain: Your Meteor: your meteor marker rides on your marker, the other healer's beside you, until the drop", () => {
+test("Meteorain: Second Set: your meteor marker rides on your marker, the other healer's beside you, until the drop", () => {
   const s = newFightState("watch", buildFight("H1", "K7Q2"), { paused: true });
-  const g = s.fight.segs.find((x) => x.title === "Meteorain: Your Meteor");
+  const g = s.fight.segs.find((x) => x.title === "Meteorain: Second Set");
   if (!g) throw new Error("no Your Meteor");
   const markersAt = (t: number) => {
     seek(s, t);

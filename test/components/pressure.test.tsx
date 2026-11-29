@@ -11,6 +11,7 @@ import { QuestionCard } from "../../src/components/quiz/QuestionCard";
 import { TooltipProvider } from "../../src/components/ui/tooltip";
 import { RANDOM } from "../../src/data/fights/m11s/fight";
 import { LEARN_CARDS } from "../../src/data/fights/m11s/questions";
+import { useSlotStore } from "../../src/stores/slot";
 import type { Choices, StepResult } from "../../src/types";
 import { buildFight } from "../m11s";
 
@@ -63,6 +64,19 @@ test("Settings: a pick and Set all to Random", async () => {
   assert.equal(onChange.mock.calls[0][0].ult, "cw", "the other picks stay");
   await user.click(screen.getByRole("button", { name: "Set All to Random" }));
   assert.deepEqual(onChange.mock.calls[1][0], RANDOM);
+});
+
+test("Settings: a melee has no Ecliptic puddle pick, and a healer has one", async () => {
+  useSlotStore.setState({ slot: "M1" });
+  render(<FightSettings code="K7Q2" choices={RANDOM} onChange={() => {}} />, { wrapper: TooltipProvider });
+  await openSettings();
+  assert.isNull(screen.queryByRole("radiogroup", { name: "Your Ecliptic puddles" }));
+  assert.ok(screen.getByRole("radiogroup", { name: "Ecliptic Fireball" }));
+  cleanup();
+  useSlotStore.setState({ slot: "H1" });
+  render(<FightSettings code="K7Q2" choices={RANDOM} onChange={() => {}} />, { wrapper: TooltipProvider });
+  await openSettings();
+  assert.ok(screen.getByRole("radiogroup", { name: "Your Ecliptic puddles" }));
 });
 
 test("Settings: a weapon order moves with the arrow keys", async () => {

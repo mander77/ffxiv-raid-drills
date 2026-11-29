@@ -10,7 +10,7 @@ import { partyNow, stackedAt, withYouAt } from "../../partyRoute";
 import { restSpot } from "../../rest";
 import { SLOT_NAMES } from "../../../party";
 import { markRole, otherLightParty, partyOf, slotName } from "../../../party";
-import { angOf, dist, polar, rotOverlay, stepZone, zoneCenter } from "../../../geometry";
+import { addVec, angOf, dist, polar, rotOverlay, stepZone, unit, zoneCenter } from "../../../geometry";
 import { DRILLS, BOSS, otherHealer, AXE_TANKS, AXE_SPREAD_SPOTS, CLOCK, DANCE_PAIRS, faceApproach, nextPuddle, FIXED_SPREAD_MARKS, spreadMarks, SCYTHE_CLEAVES, HELD_TAG, heldWeapon, buildJumpSet, buildOrbital, atAngle, cometSpread, SPLIT_INNER, TORNADO_BAITS, FIRE_AND_FURY, FIRST_PUDDLE, SPLIT_TOWER, behind, voidAgain, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, markerCorner, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, splitRound, lineupPlan, splitTowers, type SplitEnd, type SplitSide, METEOR_ROCKS, BEHIND_ROCK, FIRST_STACK_TANKS, wallSpots, ECL_PORTAL, ECL_TOWER_AT, CORNER_STAND, type Weapon, type WeaponType } from "./drills";
 import { ATTACK, REACH, PLATFORM_X, PUDDLE_R, SPREAD_R, TOWER_R, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, flatlinerThrow, axeHit, fireBreath, gust, inYalms, kickTower, lineStack, twoWayFireball, fourWayFireball, crushingComet, eyeOfTheHurricane, meteorHit, pairTower, proteanCone, proximityDot, raidwide, rawSteelBuster, rawSteelImpact, sharedCone, soloTower, spreadHit, swordCross, tankCone, towerHit, voidPuddle, WALL_SECOND_FACING, wallOfFire } from "./attacks";
 import type { Boss, Picture, MarkRole, Overlay, Point, Preview, RectZone, Scene, SlotName, StepResult, Zone, ZoneShape } from "../../../types";
@@ -331,14 +331,15 @@ function meleeEclPrioPic(s: SlotName): Picture {
   const edge = (c: Point): Point => at(angOf([CENTER[0] - c[0], CENTER[1] - c[1]]), TOWER_R * 0.65, c), lp1 = partyOf(s).lp === 1;
   const mine = edge(lp1 ? SW : NW), other: Point = edge(lp1 ? NW : SW);
   const everyone = [mark(...NE, "MT", "T"), mark(...SE, "OT", "T"), mark(...SW, "H1", "H"), mark(...NW, "H2", "H"), mark(...other, otherLightParty(s), "D"), you(s, mine)];
-  return {overlays:[soloTower(NE), soloTower(SE), pairTower(SW), pairTower(NW), say("R1 AND R2 HAVE PUDDLES", 94)], boss:BOSS, after:everyone, answer:[circle(mine, 4.5)],
+  return {overlays:[soloTower(NE), soloTower(SE), pairTower(SW), pairTower(NW), say("R1 AND R2 HAVE PUDDLES", 94)], boss:BOSS, after:everyone, answer:[circle(mine, 3.5)],
     note:"Example: R1 and R2 have puddles. T towers are tank towers; dots are two-player towers.", options:[
-      youAt(s, edge(SW), 4.5), youAt(s, edge(NW), 4.5), youAt(s, NE, TOWER_R), show([you(s, [50, 59]), say("YOU STAY UNDER THE BOSS", 8)])]};
+      youAt(s, edge(SW), 3.5), youAt(s, edge(NW), 3.5), youAt(s, NE, TOWER_R), show([you(s, [50, 59]), say("YOU STAY UNDER THE BOSS", 8)])]};
 }
 /** Where in the tower a melee stands: on its edge by the boss, while its healer takes the tether dead center. */
 function meleeEclCenterPic(s: SlotName): Picture {
   const lp1 = partyOf(s).lp === 1, c: Point = lp1 ? [28, 70] : [28, 30], turn = (d: number): number => lp1 ? 180 - d : d;
-  const edge = at(turn(135), TOWER_R, c), tether = (q: Point): Overlay => eclTether(ECL_PORTAL.north, q), healer = slotName({lp:partyOf(s).lp, role:"Healer"});
+  // On the edge by the boss, 6 units in from the middle, as the drill has it (towerEdge).
+  const edge = addVec(c, unit([CENTER[0] - c[0], CENTER[1] - c[1]]), 6), tether = (q: Point): Overlay => eclTether(ECL_PORTAL.north, q), healer = slotName({lp:partyOf(s).lp, role:"Healer"});
   return {overlays:[...eclPortals(), pairTower(c)], boss:BOSS, after:[tether(c), mark(...c, healer, "H"), you(s, edge)], answer:[circle(edge, 3.5)], options:[
     show([tether(c), mark(...c, healer, "H"), you(s, edge)], [circle(edge, 3.5)]), hit(youAt(s, c, 3.5), [tether(c)]),
     youAt(s, at(turn(225), TOWER_R * 1.45, c), 3.5), youAt(s, at(turn(225), TOWER_R, c), 3.5)]};
@@ -597,7 +598,7 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
     // The example round: the west side's portals near the ends, and four others tethered.
     const side = homeSide(s), sc = splitRound(s, {tether:false, side, end:"north", covered:"inner", endsSide:"west", plan:lineupPlan(s, false, {side, end:"north"})}), z = sc.steps[0].z;
     if(!z) throw new Error("the first Fire Breath step has no fixed zone");
-    // Your mark stands in that area, a little north (H1) or south (H2), so it clears waymark D or B.
+    // Your mark stands in that area, a little north (light party 1) or south (light party 2), so it clears waymark D or B.
     const inner = southLp<Point>(s, [29, 42], [71, 58]);
     const tethered = southLp<Point>(s, [10, 57], [90, 43]), tank = mark(...tethered, southLp(s, "MT", "OT"), "T"), breath = (p: Point): Overlay => fireBreath(CENTER, p);
     // The tank's tether, before it is stretched: from a portal on the other side.
@@ -609,7 +610,7 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
         show([breath(start), you(s, start), tank, tankTether, tag(tethered[0], tethered[1] + southLp(s, 6, -6), "TETHER")]),
         show([breath(start), you(s, start), say("STAND STILL", 8)])]}; },
   // An example round: the portal lines cover the inner half of the west platform, so the outer
-  // half of the east one. H1 shows the west platform, H2 the east one: one example of each side.
+  // half of the east one. Light party 1 shows the west platform, light party 2 the east one: one example of each side.
   "k-split-corner": s => {
     const side = homeSide(s), covered = southLp<"inner" | "outer">(s, "inner", "outer"), lines = portalLines(side, covered);
     // The drill's marker spot at each end of your platform.

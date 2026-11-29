@@ -894,6 +894,17 @@ static wins.
   tower.
 - Melee uptime (owner, 2026-11-28): no rule of the app's own. The melee answers follow wtfdig
   and the guides, which already keep the melee in max melee where they can.
+- Arena Split, round 1, a tower pair with no tethers (owner, 2026-11-28): when you and your tower
+  mate (H1 and M1, or H2 and M2) both have no tether, the knockback sends you both to the same end,
+  and one of you walks to the other end. No source fixes who: Hector's video (13:41) says "adjust
+  to each other", and the Toxic Friends Arena Split raidplan (slide 3) says "use body language".
+  So each try rolls who walks, the setup says it, and both slots learn both ways (`firstRound`).
+- Meteorain rocks (owner, 2026-11-28): every correct melee drop keeps 6 yalms (`ROCK_GAP`) from
+  every correct healer drop. The melee drop within 5 units (M1) or 2.5 units (M2) of their rock
+  spots, and the healers' areas keep `ROCK_GAP` from all of those spots. A melee baits the first
+  meteors within 7 units of the boss's middle, closer than the tanks in front (9 units).
+- Meteorain's first two drills are "First Set" and "Second Set": each is a meteor bait for one
+  role (melee, then healers) and a Line Stack for the rest.
 - Ecliptic Stampede for a melee (owner, 2026-11-28): a melee never gets puddles or a tether, so
   Practice hides "Ecliptic Stampede: Puddles" for M1 and M2 (`Drill.roles`, `drillFor`).
   "Towers and Tether" plays the melee's path: under the boss with the tanks, the edge of a

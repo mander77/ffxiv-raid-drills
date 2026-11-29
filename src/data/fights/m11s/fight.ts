@@ -2,14 +2,14 @@
 // Times and ability names come from the cactbot timeline for M11S
 // (ui/raidboss/data/07-dt/raid/r11s.txt), with its branch offsets removed.
 // It covers the whole fight, from the pull to the enrage (Heartbreaker at 10:59.6, `ENRAGE`).
-import { DRILLS, splitPlans, ECL_CORNERS, eclFourWayScene, eclTwoWayScene, eclipticFreeScene, eclipticScene, eclBaiter, meleeEclScene, meleeFourWayScene, meleeTwoWayScene, type EclBaiter, type EclWall, eclStarts, eclWallOf, type EclMeteors, type EclStart, SPLIT_INNER, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, massiveScene, randomStackWearer, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, splitRound, splitTowers, type SplitEnd, type SplitSide, buildAssault, buildAssault2, buildUltimate, assaultScene, ultimateScene, voidIntoWeapons, voidAgain, randomStackHealer, behind, FIRST_PUDDLE, type WeaponType } from "./drills";
+import { DRILLS, splitPlans, ECL_CORNERS, eclFourWayScene, eclTwoWayScene, eclipticFreeScene, eclipticScene, eclBaiter, meleeEclScene, meleeFourWayScene, meleeTwoWayScene, type EclBaiter, type EclWall, eclStarts, eclWallOf, type EclMeteors, type EclStart, SPLIT_INNER, avalancheScene, firstRound, firstTowerEnd, firstTowersScene, roundPair, homeSide, massiveScene, randomStackWearer, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, splitRound, splitTowers, type SplitEnd, type SplitSide, buildAssault, buildAssault2, buildUltimate, assaultScene, ultimateScene, voidIntoWeapons, voidAgain, randomStackHealer, behind, FIRST_PUDDLE, type WeaponType } from "./drills";
 import { ABILITIES, ENRAGE, FIGHT_END } from "./abilities";
 import { newCode, random, withSeed } from "../../../util";
 import { partyOf } from "../../../party";
 import { nearClock } from "../../../time";
 import { zoneCenter } from "../../../geometry";
 import { bossmod, cactbot, castStart, lineEnd, numberedAfter, tenth, type LineName, ultimateSpawns } from "./sources";
-import type { FightSeg, Hit, Overlay, Scene, SlotName, TLEvent } from "../../../types";
+import type { FightSeg, Hit, Overlay, Role, Scene, SlotName, TLEvent } from "../../../types";
 import { CROWN_STRIPS } from "./attacks";
 
 /** `code` rebuilds the same fight: the same weapons, the same stack or spread, and so on.
@@ -43,7 +43,7 @@ const ORDERS = ORDER_LIST.map(o => [o, orderText(o)] as const);
 /** One row of the Settings panel: a pick, its label, and each value it can take with its text. */
 // TS note: this mapped type makes one row type per key of Picks, then `[keyof Picks]` joins them
 // into a union. So a "raw" row can only list "axe" and "scythe" as its values.
-type ChoiceRow<K extends keyof Picks = keyof Picks> = { [P in K]: {key: P; label: string; options: readonly (readonly [Picks[P], string])[]} }[K];
+type ChoiceRow<K extends keyof Picks = keyof Picks> = { [P in K]: {key: P; label: string; options: readonly (readonly [Picks[P], string])[]; roles?: readonly Role[]} }[K];
 
 /** The choices in the player's Settings panel, in fight order, with the text for each value. */
 // TS note: `as const` keeps every key and value as its exact text, and `satisfies` checks the
@@ -57,7 +57,8 @@ export const CHOICE_ROWS = [
   {key:"tether", label:"Your Arena Split tether", options:[["first", "First round"], ["second", "Second round"]]},
   {key:"fireball", label:"Ecliptic Fireball", options:[["two", "Two-way"], ["four", "Four-way"]]},
   {key:"meteors", label:"Ecliptic proximity AoEs", options:[["nw-se", "NW and SE"], ["ne-sw", "NE and SW"]]},
-  {key:"wall", label:"Your Ecliptic puddles", options:[["north", "North wall"], ["south", "South wall"], ["none", "No puddles"]]},
+  // Only the healers and ranged get Ecliptic puddles.
+  {key:"wall", label:"Your Ecliptic puddles", options:[["north", "North wall"], ["south", "South wall"], ["none", "No puddles"]], roles:["Healer", "Ranged"]},
   {key:"kick", label:"Heartbreak Kick", options:[["party", "Party soaks"], ["tanks", "Tanks invuln"]]}
 ] as const satisfies readonly ChoiceRow[];
 
@@ -178,11 +179,13 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
     {title:"Orbital Omen", drills:["m-orbital"], scene:drill("m-orbital", s), k:0, from:cactbot("Orbital Omen (castbar)"), due:[cactbot("Orbital Omen 1"), cactbot("Orbital Omen 2"), cactbot("Orbital Omen 3"), cactbot("Orbital Omen 4")]},
     // A melee baits the first meteors (due at the markers, then as they land) and takes the second
     // Line Stack; a healer takes the first Line Stack and baits the second meteors.
-    {title:"Meteorain: First Line Stack", drills:["m-meteor-1"], scene:drill("m-meteor-1", s), k:0, from:cactbot("Meteorain"),
+    {title:"Meteorain: First Set", drills:["m-meteor-1"], scene:drill("m-meteor-1", s), k:0, from:cactbot("Meteorain"),
       due:melee ? [cactbot("--Meteor Markers 1--"), cactbot("Cosmic Kiss")] : [cactbot("Fearsome Fireball")]},
-    {title:"Meteorain: Your Meteor", drills:["m-meteor-2"], scene:drill("m-meteor-2", s), k:0, from:cactbot("Cosmic Kiss"),
+    {title:"Meteorain: Second Set", drills:["m-meteor-2"], scene:drill("m-meteor-2", s), k:0, from:cactbot("Cosmic Kiss"),
       due:melee ? [cactbot("Fearsome Fireball", 2)] : [cactbot("--Meteor Markers 2--"), cactbot("Cosmic Kiss", 2)]},
-    {title:"Meteorain: Third Line Stack", drills:["m-meteor-3"], scene:drill("m-meteor-3", s), k:0, from:cactbot("--tethers--", 2), due:[cactbot("Fearsome Fireball", 3)]},
+    // A melee took the second Line Stack behind the NE rock, which explodes at 5:14 (Explosion): it
+    // moves on as soon as that Line Stack goes off, so it is clear in time.
+    {title:"Meteorain: Third Line Stack", drills:["m-meteor-3"], scene:drill("m-meteor-3", s), k:0, from:melee ? cactbot("Fearsome Fireball", 2) : cactbot("--tethers--", 2), due:[cactbot("Fearsome Fireball", 3)]},
     {title:"Meteorain: Last Line Stack", drills:["m-meteor-4"], scene:drill("m-meteor-4", s), k:0, from:cactbot("Cosmic Kiss", 3), due:[cactbot("Fearsome Fireball", 4), cactbot("Shockwave"), cactbot("Shockwave", 2), cactbot("Shockwave", 3)]},
     {title:"Arena Split: Lineup", drills:["m-split-line"], scene:drill("m-split-line", s), k:0, from:castStart("Flatliner", "Flatliner (split)"), due:[cactbot("Flatliner (split)"), cactbot("Majestic Meteor")]},
     // Its scene comes with the rest of Arena Split below, once the tether round is known.
@@ -194,7 +197,7 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
       // Atomic Impact, then your wait spot as the tether lines go off. Not marked: under the boss by
       // the first Atomic Impact, in your tower when it goes off, at your corner as the tether lines go off.
       // A melee: under the boss as the markers come, on the edge of your tower, by the boss as the lines go off.
-      due:melee ? [castStart("MammothMeteor", "Mammoth Meteor x2"), cactbot("Cosmic Kiss", 4), cactbot("Majestic Meteowrath x4")]
+      due:melee ? [castStart("MammothMeteor", "Mammoth Meteor x2"), cactbot("Atomic Impact 1"), cactbot("Cosmic Kiss", 4), cactbot("Majestic Meteowrath x4")]
         : wall === "none"
         ? [castStart("MammothMeteor", "Mammoth Meteor x2"), cactbot("Atomic Impact 1"), cactbot("Cosmic Kiss", 4), cactbot("Majestic Meteowrath x4")]
         : [castStart("MammothMeteor", "Mammoth Meteor x2"), ...([1, 2, 3, 4, 5, 6] as const).map(n => cactbot(`Atomic Impact ${n}`)), cactbot("Majestic Meteowrath x4")]},
@@ -230,10 +233,12 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
   // Round 1 starts at your first tower, round 2 at the tower where round 1 ended.
   const home = homeSide(s), tower1 = firstTowerEnd(s);
   const thrownEnd = (side: SplitSide, at: SplitEnd, portalSide: SplitSide | null): SplitEnd => portalSide === side ? at : otherEnd(at);
-  const end1 = thrownEnd(home, tower1, t1 ? portalSide1 : null), side1 = t1 ? otherSide(portalSide1) : home;
+  // The first round's tethers, and whether you walk back to your tower's end (firstRound).
+  const first1 = firstRound(s, t1);
+  const end1 = first1.walk ? tower1 : thrownEnd(home, tower1, t1 ? portalSide1 : null), side1 = t1 ? otherSide(portalSide1) : home;
   const end2 = thrownEnd(side1, end1, t1 ? null : portalSide2), side2 = t1 ? side1 : otherSide(portalSide2);
   // Where everyone else resolves each round, around your own quadrants.
-  const plans = splitPlans(s, t1, {side:side1, end:end1}, {side:side2, end:end2});
+  const plans = splitPlans(s, t1, {side:side1, end:end1}, {side:side2, end:end2}, first1.tethered1);
   const WRATH = "Majestic Meteowrath/Majestic Meteorain/Fire Breath";
   const round = (n: number, tether: boolean): number[] =>
     [...(tether ? [cactbot("--Fire Breath Markers--", n)] : []), cactbot("--meteor 1--", n), cactbot("--meteor 2--", n), cactbot("--meteor 3--", n), cactbot(WRATH, n)];
@@ -243,7 +248,7 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
   const first = segs.find(g => g.drills[0] === "m-split-tower");
   if (first) first.scene = firstTowersScene(s, t1 ? {portal:portalAt(portalSide1, otherEnd(end1), ends1)} : null, plans);
   segs.push(
-    {title:"Arena Split: Fire Breath", drills:["m-split-fire"], scene:splitRound(s, {tether:t1, side:side1, end:end1, covered:cover1, endsSide:ends1, plan:plans.r1, lineEnd:lineEnd1}), k:0, from:cactbot("Explosion", 6), due:round(1, t1)},
+    {title:"Arena Split: Fire Breath", drills:["m-split-fire"], scene:splitRound(s, {tether:t1, side:side1, end:end1, covered:cover1, endsSide:ends1, plan:plans.r1, lineEnd:lineEnd1, pair:roundPair(s, plans)}), k:0, from:cactbot("Explosion", 6), due:round(1, t1)},
     {title:"Arena Split: Second Towers", drills:["m-split-towers2"], scene:splitTowers(s, side1, end1, t1 ? null : {portal:portalAt(portalSide2, otherEnd(end2), ends2)}, plans), k:0, from:cactbot("--tethers--", 4), due:[cactbot("Explosion", 7)]},
     {title:"Arena Split: Fire Breath (Second Time)", drills:["m-split-fire"], scene:splitRound(s, {tether:!t1, side:side2, end:end2, covered:cover2, endsSide:ends2, plan:plans.r2, lineEnd:lineEnd2}), k:0, from:cactbot("Explosion", 7), due:round(2, !t1)},
     {title:"Massive Meteor", drills:["m-massive"], scene:massiveScene(s, side2, {who:s, end:end2}, plans.r2), k:0, from:castStart("MassiveMeteorBoss", "Massive Meteor (castbar)"), due:[lineEnd("Massive Meteor x5")],
@@ -363,7 +368,7 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
     ". At " + nearClock(cactbot("Assault Evolved", 2)) + ": " + orderText(picks.set2).toLowerCase() + ". Void Stardust: " + (stackFirst ? "stack first, then spread." : "spread first, then stack.") +
     " Ultimate Trophy Weapons: " + (U.cw ? "clockwise." : "counterclockwise.") +
     " Arena Split: your tether in the " + (t1 ? "first" : "second") + " round." +
-    " Ecliptic Stampede: " + fireball + ", proximity AoEs " + meteors.toUpperCase().replace("-", " and ") + (wall === "none" ? ", with no puddles: your tether to the " + corner.toUpperCase() + " corner." : ", with your puddles along the " + wall + " wall.") +
+    " Ecliptic Stampede: " + fireball + ", proximity AoEs " + meteors.toUpperCase().replace("-", " and ") + (melee ? ": you soak a two-player tower on its edge." : wall === "none" ? ", with no puddles: your tether to the " + corner.toUpperCase() + " corner." : ", with your puddles along the " + wall + " wall.") +
     " Heartbreak Kick: " + (kick === "party" ? "the party soaks it." : "the tanks soak it with invulns.");
   // The platform Arcadion Avalanche throws is gone from the slam until Crown of Arcadia.
   const avalanche = segs.find(g => g.drills[0] === "m-avalanche"), gone = avalanche?.scene.gone ? {side:avalanche.scene.gone.side, from:cactbot("Arcadion Avalanche")} : undefined;

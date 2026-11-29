@@ -41,6 +41,8 @@ import {
   METEOR_ROCKS,
   nextPuddle,
   portalAt,
+  randomSplit,
+  roundPair,
   SPLIT_BACK,
   SPLIT_INNER,
   SPLIT_TOWER,
@@ -1377,4 +1379,31 @@ test("only the healers and ranged play Ecliptic Stampede's puddles", () => {
     ["H1", "R1"],
   );
   for (const d of DRILLS.filter((x) => !x.roles)) assert.isTrue(drillFor(d, "M1"), d.id);
+});
+
+test("Arena Split round 1: a tower pair with no tethers ends at both ends, and each slot learns both ways", () => {
+  for (const s of SLOTS) {
+    const seen = new Set<boolean>();
+    for (let i = 0; i < 200; i++) {
+      const { plans } = withSeed(`pair${i}`, () => randomSplit(s, false));
+      const pair = roundPair(s, plans);
+      if (!pair) continue;
+      seen.add(pair.walk);
+      assert.notEqual(plans.r1[s].end, plans.r1[pair.who].end, `${s} and ${pair.who} take one end each`);
+    }
+    assert.deepEqual([...seen].sort(), [false, true], `${s} sometimes stays and sometimes walks`);
+  }
+});
+
+test("Meteorain: every correct melee drop is 6 yalms from every correct healer drop, so no two rocks explode", () => {
+  // The drop is the second step of each set's drill: the melee's in the first, the healers' in the second.
+  const dropZone = (id: string, s: SlotName): Zone => zoneOf(DRILLS.find((d) => d.id === id)?.build(s, null).steps[1].z);
+  const points = (z: Zone): Point[] => {
+    const out: Point[] = [];
+    for (let x = 0; x <= 100; x += 0.5) for (let y = 0; y <= 100; y += 0.5) if (inZone([x, y], z)) out.push([x, y]);
+    return out;
+  };
+  const melee = [...points(dropZone("m-meteor-1", "M1")), ...points(dropZone("m-meteor-1", "M2"))];
+  const healers = [...points(dropZone("m-meteor-2", "H1")), ...points(dropZone("m-meteor-2", "H2"))];
+  for (const a of melee) for (const b of healers) assert.isAtLeast(dist(a, b), ROCK_GAP, `(${a}) and (${b})`);
 });
