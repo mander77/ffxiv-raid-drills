@@ -132,7 +132,9 @@ export function QuestionCard({ item, slot, previewAnswers = false, top, onAnswer
     : preview && shown !== null
       ? `Arena picture of answer ${shown + 1}.`
       : "Arena picture of the setup.";
-  const arena = fig && <LearnPicture fig={fig} answered={answered} preview={preview} label={pictureLabel} className="h-auto w-full" />;
+  const arena = fig && (
+    <LearnPicture fig={fig} answered={answered} preview={preview} you={slot} label={pictureLabel} className="h-auto w-full" />
+  );
   const note = answered && fig?.note;
 
   const okPick = pick !== null && opts[pick].ok === true;

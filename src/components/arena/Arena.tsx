@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import type { ArenaSizes } from "../../data/fights/types";
 import { round2 } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useFight";
-import type { Overlay, Point } from "../../types";
+import type { Overlay, Point, ZoneShape } from "../../types";
 import { hitsFirst, isWeapon, Shape } from "./Shape";
 
 /** The layers of an arena picture, from the bottom up. Every picture draws in this order, so a
@@ -117,13 +117,78 @@ export const ARENA_VIEW = { x: -4, y: -6, width: 108, height: 110 } as const;
 /** How far past the tether portals a split arena's picture reaches: their width (a portal is 2.2
     units across each way), with a little room. The app's choice. */
 const PORTAL_ROOM = 3;
-/** A split arena is wider than the square one (its platforms reach past 0 and 100, and its
-    portals further), so it is drawn smaller about the arena's center, to fit the square floor's
-    0 to 100: what sits beside the floor (Practice's list, Pressure's casts) lines up with that
-    square. Every piece on it shrinks with it, so each size stays true to the others. */
-function splitTransform({ halfWidth, portalOut }: SplitSizes): string {
-  const reach = halfWidth + portalOut + PORTAL_ROOM;
-  return `translate(50 50) scale(${round2(50 / reach)}) translate(-50 -50)`;
+/** How far in from the picture's edge your spots must stay for a framed platform: a mark and
+    its halo, with a little room. The app's choice. */
+const MARK_ROOM = 5;
+
+/** What a split arena's picture shows: one platform ("west" or "east"), framed at the square
+    arena's size, or the whole split, drawn smaller to fit. */
+export type SplitView = "west" | "east" | "whole";
+
+/** How far the split arena reaches out from its center, each way: a platform, its portals and
+    their room. */
+const reachOf = ({ halfWidth, portalOut }: SplitSizes): number => halfWidth + portalOut + PORTAL_ROOM;
+
+/** The west and east edges of what a framed platform's picture shows, in arena units: from the
+    platform's outer portals, across the gap and the boss, to the near edge of the other
+    platform. */
+function framedX(split: SplitSizes, side: "west" | "east"): readonly [number, number] {
+  const reach = reachOf(split);
+  return side === "west" ? [50 - reach, 50 - reach + ARENA_VIEW.width] : [50 + reach - ARENA_VIEW.width, 50 + reach];
+}
+
+/** What a split arena's picture frames, given the spots that must stay in view (yours: where you
+    stand, your last click, the spot shown): the platform they are on, when one framed platform
+    holds them all, or else the whole split. No spots, the whole split. */
+export function splitViewOf(keep: readonly Point[], split: SplitSizes | undefined): SplitView {
+  if (!split || keep.length === 0) return "whole";
+  const fits = (side: "west" | "east"): boolean => {
+    const [x0, x1] = framedX(split, side);
+    return keep.every(([x]) => x >= x0 + MARK_ROOM && x <= x1 - MARK_ROOM);
+  };
+  const west = fits("west");
+  const east = fits("east");
+  // Near the boss both framings hold the spots: the side they lean to wins.
+  if (west && east) return keep.reduce((sum, [x]) => sum + x, 0) / keep.length <= 50 ? "west" : "east";
+  return west ? "west" : east ? "east" : "whole";
+}
+
+/** The corners of the box around a zone, for splitViewOf: the whole area must stay in view, not
+    only its middle. */
+export function zoneCorners(z: ZoneShape): Point[] {
+  if ("fn" in z) return z.show.flatMap(zoneCorners);
+  if ("c" in z) {
+    const [x, y] = z.c;
+    return [
+      [x - z.r, y - z.r],
+      [x + z.r, y + z.r],
+    ];
+  }
+  if ("rect" in z) {
+    const [x0, y0, x1, y1] = z.rect;
+    return [
+      [x0, y0],
+      [x1, y1],
+    ];
+  }
+  return z.poly;
+}
+
+/** The split arena's CSS transform. The whole split is wider than the square arena (its platforms
+    reach past 0 and 100, and its portals further), so it is drawn smaller about the arena's
+    center, to fit the square floor's 0 to 100: what sits beside the floor (Practice's list,
+    Pressure's casts) lines up with that square. A framed platform keeps the square arena's size
+    and slides sideways, so its outer portals reach the picture's edge. Either way every piece
+    is drawn at one scale, so each size stays true to the others. Both forms list the same
+    functions, so the browser slides from one to the other. */
+function splitTransform(split: SplitSizes, view: SplitView): string {
+  if (view === "whole") {
+    const s = round2(50 / reachOf(split));
+    const t = round2(50 * (1 - s));
+    return `translate(${t}px, ${t}px) scale(${s})`;
+  }
+  const shift = round2(ARENA_VIEW.x - framedX(split, view)[0]);
+  return `translate(${shift}px, 0px) scale(1)`;
 }
 /** The picture's width over its height. */
 export const ARENA_ASPECT = ARENA_VIEW.width / ARENA_VIEW.height;
@@ -133,8 +198,11 @@ export interface ArenaProps {
   label: string;
   /** What to draw in each layer. */
   layers: Partial<Record<Layer, ReactNode>>;
-  /** The Arena Split: two platforms with the void between them, drawn smaller to fit. */
+  /** The Arena Split: two platforms with the void between them. */
   split?: boolean;
+  /** With `split`: one platform framed at the square arena's size, or the whole split drawn
+      smaller to fit (the default). See splitViewOf. */
+  view?: SplitView;
   /** With `split`: the platform that is gone, drawn as void. */
   gone?: "west" | "east";
   className?: string;
@@ -145,7 +213,7 @@ export interface ArenaProps {
 
 /** An arena picture: the floor, the compass, the waymarks, then one group per layer in LAYERS order.
     The arena is 100 by 100 units, with a little room around it for the compass. */
-export function Arena({ label, layers, split = false, gone, className, onPointClick }: ArenaProps) {
+export function Arena({ label, layers, split = false, view = "whole", gone, className, onPointClick }: ArenaProps) {
   // Each picture gets its own ids, so two pictures on one page never share a clip or a pattern.
   const id = useId();
   const clip = `${id}-clip`;
@@ -183,7 +251,13 @@ export function Arena({ label, layers, split = false, gone, className, onPointCl
       <text className="compass" x="50" y="-2.2">
         N
       </text>
-      <g ref={world} transform={platforms ? splitTransform(platforms) : undefined}>
+      <g
+        ref={world}
+        // The picture slides when it frames another platform (a CSS transition), unless the
+        // player asks for less motion. A click is read through the transform as it is drawn.
+        className={platforms ? "motion-safe:transition-transform motion-safe:duration-500" : undefined}
+        style={platforms ? { transform: splitTransform(platforms, view) } : undefined}
+      >
         <Floor split={platforms} tiles={tiles} gone={gone} />
         {LAYERS.map((l) => (
           <g key={l} data-layer={l} clipPath={CLIPPED.has(l) ? `url(#${clip})` : undefined}>

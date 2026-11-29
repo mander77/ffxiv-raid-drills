@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { partyNow, youStart } from "../../data/partyRoute";
-import { rotOverlay, rotZone, round2, stepZone, unit, zoneCenter } from "../../geometry";
+import { thrownTo } from "../../data/route";
+import { rot, rotOverlay, rotZone, round2, stepZone, unit, zoneCenter } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useFight";
 import { bossFor } from "../../lib/practice";
 import { cn } from "../../lib/utils";
 import { markRole, partyOf } from "../../party";
 import type { Boss, Overlay, Point, Scene, SlotName, StepResult, Zone } from "../../types";
-import { Arena, pieceLayers, withoutChangedRocks } from "./Arena";
+import { Arena, pieceLayers, type SplitView, splitViewOf, withoutChangedRocks, zoneCorners } from "./Arena";
 import { HeadMarker } from "./HeadMarker";
 import { Shape, Tether } from "./Shape";
 import { TurningBoss } from "./TurningBoss";
@@ -60,6 +61,9 @@ export interface LiveArenaProps {
   /** The other players moving on the fight clock, under your marker. With a runner, the arena does
       not draw the party itself. */
   party?: ReactNode;
+  /** What the split arena frames, from your moving marker. Left out, it frames the platform you
+      stand on, from your answers. */
+  view?: SplitView;
 }
 
 /** The arena of a Practice mechanic: its pattern, your answers, the puddles you dropped and the
@@ -83,6 +87,7 @@ export function LiveArena({
   effects,
   runner,
   party,
+  view,
 }: LiveArenaProps) {
   const reach = useArenaSizes();
   const n = results.length;
@@ -225,10 +230,37 @@ export function LiveArena({
   const hintBase = hintStep ? stepZone(hintStep, [...results]) : undefined;
   const hintZone = hintBase ? rotZone(hintBase, k) : undefined;
 
+  // During the split the arena frames your platform: where you stand now, the last answer (your
+  // click, and the correct area when it was not) and the area Show me gives all stay in view.
+  const lastMine = results.reduce((at, r, i) => (r.missed ? at : i), -1);
+  const clicked = lastMine >= 0 ? results[lastMine].p : undefined;
+  const knock = lastMine >= 0 ? sc.steps[lastMine].knock : undefined;
+  const ownMark = sc.overlays.find((o) => o.t === "mark" && o.l === sc.party?.slot);
+  /** Where you stand now: your last click (thrown on, when its step had a knockback), or before
+      your first click, your mark. */
+  const here: Point | null = clicked
+    ? knock
+      ? thrownTo(rot(knock.from, k), knock.dist, clicked)
+      : clicked
+    : mine && tetherMark
+      ? [mine.you.x, mine.you.y]
+      : headOn && head?.you
+        ? [headOn.x, headOn.y]
+        : ownMark?.t === "mark"
+          ? rot([ownMark.x, ownMark.y], k)
+          : myStart;
+  const keep: Point[] = [
+    ...(here ? [here] : []),
+    ...(last && !last.missed ? [last.p] : []),
+    ...(last && !last.ok ? zoneCorners(last.z) : []),
+    ...(hintZone ? zoneCorners(hintZone) : []),
+  ];
+
   return (
     <Arena
       label={arenaLabel(done, pickSpot && onPointClick !== undefined)}
       split={sc.split && (sc.splitAfter === undefined || n > sc.splitAfter)}
+      view={view ?? splitViewOf(keep, reach.split)}
       gone={sc.gone && n > sc.gone.after ? sc.gone.side : undefined}
       className={cn("live", done && "locked", sc.spawnPlay && "play", className)}
       onPointClick={done ? undefined : onPointClick}
