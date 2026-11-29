@@ -17,14 +17,14 @@ function draw(): void {
   );
 }
 
-test("shows every role, with Healer picked, Melee available and the others not", () => {
+test("shows every role, with Healer picked, Melee and Ranged available and Tank not", () => {
   draw();
   const roles = screen.getByRole("radiogroup", { name: "Role" });
   const healer = screen.getByRole("radio", { name: "Healer" });
   assert.ok(roles.contains(healer));
   assert.equal(healer.getAttribute("aria-checked"), "true");
-  for (const name of ["Tank", "Ranged"]) assert.equal(screen.getByRole("radio", { name }).getAttribute("aria-disabled"), "true");
-  assert.notEqual(screen.getByRole("radio", { name: "Melee" }).getAttribute("aria-disabled"), "true");
+  assert.equal(screen.getByRole("radio", { name: "Tank" }).getAttribute("aria-disabled"), "true");
+  for (const name of ["Melee", "Ranged"]) assert.notEqual(screen.getByRole("radio", { name }).getAttribute("aria-disabled"), "true");
 });
 
 test("Melee switches the slot to the melee of your light party", async () => {

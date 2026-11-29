@@ -9,8 +9,9 @@ tokens or account details.
 
 ## What the site is
 
-- A personal hobby site to practice M11S (The Tyrant, Savage) as a healer, away from the raid.
-  Today it has one fight and one role. More roles and fights can come later.
+- A personal hobby site to practice M11S (The Tyrant, Savage) away from the raid.
+  Today it has one fight and three roles: healer, melee and ranged. Tanks and more fights can
+  come later.
 - The owner is the GitHub account `mander77`. The owner plays a healer in a static and shares the
   live link with the static.
 - Live site: https://ffxiv-raid-drills.app (built from `main`). It runs the React site.
@@ -66,7 +67,7 @@ With one fight (today), the addresses above have no id and the header has no fig
 two or more, an address with no id asks you to pick a fight (`FightChooser`), and the header
 gets a fight picker (`FightPicker`). An unknown id opens Home.
 
-The slot switch is in the header: the role (only Healer works today; the others show "not yet
+The slot switch is in the header: the role (Healer, Melee and Ranged work today; Tank shows "not yet
 available") and the light party (1 or 2; wtfdig calls it the group). Each drill and question builds its answer for the
 role.
 
@@ -255,9 +256,9 @@ src/data/fights/m11s/  M11S, one folder per fight:
 src/data/fights/m10s/  M10S: only its sources.json and generated files, for the draft. It is not
                      one of the site's fights (FIGHTS).
 src/data/vocabulary.ts  the conversion table and the Checklist searches of docs/vocabulary.md
-test/                Vitest tests; test/components and test/pages for React. test/slots.ts lists
-                     the parts that have melee answers, so they are tested for M1 and M2 before
-                     Melee is ready. test/m11s.ts builds an
+test/                Vitest tests; test/components and test/pages for React. test/slots.ts gives
+                     the slots each drill is tested for (a role plays only its drills, Drill.roles).
+                     test/m11s.ts builds an
                      M11S fight the way the engine reads it; test/fixtures/testFight is a made-up
                      second fight for the tests of more than one fight
 e2e/                 Playwright browser tests

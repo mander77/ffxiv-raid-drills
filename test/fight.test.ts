@@ -217,7 +217,9 @@ test("Arena Split: the towers send you across only for a tether whose portal is 
         rounds = f.segs.filter((g) => g.drills[0] === "m-split-fire"),
         towers2 = f.segs.find((g) => g.title === "Arena Split: Second Towers"),
         home = partyOf(s).lp === 1 ? "west" : "east",
-        other = (e: string) => (e === "north" ? "south" : "north");
+        other = (e: string) => (e === "north" ? "south" : "north"),
+        // Your first tower's end: tanks and ranged north, healers and melee south.
+        tower = partyOf(s).role === "Tank" || partyOf(s).role === "Ranged" ? "north" : "south";
       if (!towers2) throw new Error("no second towers");
       const [side1, side2] = rounds.map(platformOf),
         [end1, end2] = rounds.map(endOf);
@@ -229,10 +231,10 @@ test("Arena Split: the towers send you across only for a tether whose portal is 
         const portal = g.scene.tether?.portal;
         if (portal) assert.equal(side, portal[0] < 50 ? "east" : "west", `${s}: across from the portal`);
       }
-      // Knocked along from the south tower to the north end, unless you walked back (firstRound).
+      // Knocked along from your first tower to the other end, unless you walked back (firstRound).
       const walked = /so you walk to the/.test(rounds[0].scene.setup.join(" "));
       if (!rounds[0].scene.tether)
-        assert.deepEqual([side1, end1], [home, walked ? "south" : "north"], `${s}: round 1, knocked along from the south tower`);
+        assert.deepEqual([side1, end1], [home, walked ? tower : other(tower)], `${s}: round 1, knocked along from your first tower`);
       if (!rounds[1].scene.tether) assert.deepEqual([side2, end2], [side1, other(end1)], `${s}: round 2, knocked along from round 1's end`);
       // The second towers are in the quadrant where round 1 ended.
       const p = zoneCenter(stepZone(towers2.scene.steps[0], []) ?? { c: [50, 50], r: 0 });

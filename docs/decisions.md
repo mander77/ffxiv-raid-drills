@@ -10,7 +10,7 @@ this file in the same commit.
   the same questions under time pressure. A screen must work with very little reading.
 - The tabs are Home, Learn, Practice, Timeline, Pressure and Cheat Sheet. The tabs "My job" and
   "Someone died" were deleted. Git history keeps their code.
-- The site has one fight and one role today, and can hold more fights (see "More than one
+- The site has one fight and three roles today (healer, melee and ranged), and can hold more fights (see "More than one
   fight"). The long-term plan is many raid fights and every
   role (tanks, healers, melee, ranged and casters), each with its own slots (MT/OT, H1/H2, M1/M2,
   R1/R2). A new fight comes from data files, with little or no change to the engine code.
@@ -911,6 +911,26 @@ static wins.
   two-player tower (M1 the first clockwise from A, M2 the first counterclockwise), then wait by
   the boss, M1 SW and M2 SE. The fireballs: M1 baits west (Two-way) or SW (Four-way), M2 east or
   SE, under the boss (wtfdig).
+
+### Ranged spots (issue #226)
+
+- `notes/m11s/ranged-spots.md` lists R1's and R2's spot at every step, each with its source:
+  wtfdig, Hector's videos, these decisions, or the party spots already on the arena. Every spot
+  has a source.
+- Meteorain, the ranged's meteors (the third set): bait under the boss, then R1 drops far SW at
+  the end of the SW row, R2 NE in max melee (wtfdig). The broken NE rock explodes (BossMod
+  ExplosionComet, 8 yalms) 0.9 seconds after the markers, and it reaches the boss's middle, so
+  the bait area is his hitbox less that blast, and the step is due when the rock explodes. R1
+  drops within 5 units of the SW row's end, R2 within 4 units of the NE rock spot, in max melee
+  (the radii are the app's choice).
+- Arena Split: the ranged go north with the tanks, R1 in the NW tower with MT, R2 in the NE
+  tower with OT (wtfdig: "Hector has Tank/Ranged North"). `firstTowerEnd` used to say "south"
+  for everyone; it now follows the role.
+- Ecliptic Stampede: a ranged plays the healers' drills. Not marked, the first of the two in the
+  middle in H1 > H2 > R1 > R2 goes clockwise from A. The drill used to send R1 clockwise with H2
+  in the middle; R1 now goes counterclockwise then.
+- Heartbreak Kick, "Tanks invuln": a ranged's correct area is anywhere out of the tower, as a
+  healer's.
 
 ### Raw Steel Trophy (he holds the weapon)
 

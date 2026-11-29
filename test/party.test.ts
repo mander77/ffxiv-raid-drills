@@ -15,13 +15,13 @@ test("every slot turns into its two parts and back", () => {
   assert.deepEqual(partyOf("H1"), { lp: 1, role: "Healer" });
 });
 
-test("only the healer and melee roles have drills so far, so only their slots can be picked", () => {
+test("only the healer, melee and ranged roles have drills so far, so only their slots can be picked", () => {
   assert.deepEqual(
     ROLES.filter((r) => r.ready).map((r) => r.role),
-    ["Healer", "Melee"],
+    ["Healer", "Melee", "Ranged"],
   );
-  assert.deepEqual(READY_SLOTS, ["H1", "H2", "M1", "M2"]);
-  assert.deepEqual(["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"].filter(isReadySlot), ["H1", "H2", "M1", "M2"]);
+  assert.deepEqual(READY_SLOTS, ["H1", "H2", "M1", "M2", "R1", "R2"]);
+  assert.deepEqual(["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"].filter(isReadySlot), ["H1", "H2", "M1", "M2", "R1", "R2"]);
   for (const v of ["h1", "toString", "", 1, null, undefined, {}]) assert.isFalse(isReadySlot(v));
 });
 
@@ -44,16 +44,16 @@ test("saved or linked picks keep only values their row lists", () => {
 });
 
 test("bySlot gives your slot's value, and fails for a slot with none yet", () => {
-  const sides = { H1: "left", H2: "right", M1: "front", M2: "back" };
+  const sides = { H1: "left", H2: "right", M1: "front", M2: "back", R1: "far left", R2: "far right" };
   assert.equal(bySlot("H2", sides), "right");
-  assert.equal(bySlot("R1", { ...sides, R1: "far" }), "far");
-  assert.throws(() => bySlot("R1", sides), "No answer for R1 yet");
+  assert.equal(bySlot("MT", { ...sides, MT: "lead" }), "lead");
+  assert.throws(() => bySlot("MT", sides), "No answer for MT yet");
 });
 
 test("byRole gives your role's value, and fails for a role with none yet", () => {
-  assert.equal(byRole("H2", { Healer: "heal", Melee: "hit" }), "heal");
-  assert.equal(byRole("M1", { Healer: "heal", Melee: "hit" }), "hit");
-  assert.throws(() => byRole("MT", { Healer: "heal", Melee: "hit" }), "No answer for Tank yet");
+  assert.equal(byRole("H2", { Healer: "heal", Melee: "hit", Ranged: "shoot" }), "heal");
+  assert.equal(byRole("M1", { Healer: "heal", Melee: "hit", Ranged: "shoot" }), "hit");
+  assert.throws(() => byRole("MT", { Healer: "heal", Melee: "hit", Ranged: "shoot" }), "No answer for Tank yet");
 });
 
 test("byHealer gives a healer's value, and fails for any other slot", () => {

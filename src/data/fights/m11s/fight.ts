@@ -168,7 +168,7 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
   const four = choose(c.fireball, random() < 0.5 ? "four" : "two") === "four", wallRoll = random();
   /* A melee is never marked and never tethered: only where the proximity AoEs land is random,
      from the same roll. */
-  const melee = partyOf(s).role === "Melee";
+  const melee = partyOf(s).role === "Melee", ranged = partyOf(s).role === "Ranged";
   const {start, wall, meteors} = melee
     ? {start:null, wall:"none" as const, meteors:choose(c.meteors, wallRoll < 0.5 ? "nw-se" : "ne-sw")}
     : healerEcliptic(eclBaiter(s), c, wallRoll);
@@ -178,14 +178,18 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
   segs.push(
     {title:"Orbital Omen", drills:["m-orbital"], scene:drill("m-orbital", s), k:0, from:cactbot("Orbital Omen (castbar)"), due:[cactbot("Orbital Omen 1"), cactbot("Orbital Omen 2"), cactbot("Orbital Omen 3"), cactbot("Orbital Omen 4")]},
     // A melee baits the first meteors (due at the markers, then as they land) and takes the second
-    // Line Stack; a healer takes the first Line Stack and baits the second meteors.
+    // Line Stack; a healer takes the first Line Stack and baits the second meteors; a ranged takes
+    // the first two Line Stacks and baits the third meteors.
     {title:"Meteorain: First Set", drills:["m-meteor-1"], scene:drill("m-meteor-1", s), k:0, from:cactbot("Meteorain"),
       due:melee ? [cactbot("--Meteor Markers 1--"), cactbot("Cosmic Kiss")] : [cactbot("Fearsome Fireball")]},
     {title:"Meteorain: Second Set", drills:["m-meteor-2"], scene:drill("m-meteor-2", s), k:0, from:cactbot("Cosmic Kiss"),
-      due:melee ? [cactbot("Fearsome Fireball", 2)] : [cactbot("--Meteor Markers 2--"), cactbot("Cosmic Kiss", 2)]},
-    // A melee took the second Line Stack behind the NE rock, which explodes at 5:14 (Explosion): it
-    // moves on as soon as that Line Stack goes off, so it is clear in time.
-    {title:"Meteorain: Third Line Stack", drills:["m-meteor-3"], scene:drill("m-meteor-3", s), k:0, from:melee ? cactbot("Fearsome Fireball", 2) : cactbot("--tethers--", 2), due:[cactbot("Fearsome Fireball", 3)]},
+      due:melee || ranged ? [cactbot("Fearsome Fireball", 2)] : [cactbot("--Meteor Markers 2--"), cactbot("Cosmic Kiss", 2)]},
+    // A melee or a ranged took the second Line Stack behind the NE rock, which explodes at 5:14
+    // (Explosion): they move on as soon as that Line Stack goes off, so they are clear in time. A
+    // ranged baits the third meteors: under the boss for the markers and until that rock explodes,
+    // 0.9 seconds later, so R2 does not walk NE through it. Then the drop is due as they land.
+    {title:"Meteorain: Third Line Stack", drills:["m-meteor-3"], scene:drill("m-meteor-3", s), k:0, from:melee || ranged ? cactbot("Fearsome Fireball", 2) : cactbot("--tethers--", 2),
+      due:ranged ? [cactbot("Explosion", 3), cactbot("Cosmic Kiss", 3)] : [cactbot("Fearsome Fireball", 3)]},
     {title:"Meteorain: Last Line Stack", drills:["m-meteor-4"], scene:drill("m-meteor-4", s), k:0, from:cactbot("Cosmic Kiss", 3), due:[cactbot("Fearsome Fireball", 4), cactbot("Shockwave"), cactbot("Shockwave", 2), cactbot("Shockwave", 3)]},
     {title:"Arena Split: Lineup", drills:["m-split-line"], scene:drill("m-split-line", s), k:0, from:castStart("Flatliner", "Flatliner (split)"), due:[cactbot("Flatliner (split)"), cactbot("Majestic Meteor")]},
     // Its scene comes with the rest of Arena Split below, once the tether round is known.
