@@ -1245,7 +1245,13 @@ export type SplitSide = "west" | "east";
 export type SplitEnd = "north" | "south";
 /** A half of a platform's width: the inner half, next to the boss, or the outer half. */
 export type SplitHalf = "inner" | "outer";
-export const homeSide = (s: SlotName): SplitSide => bySlot<SplitSide>(s, {H1:"west", H2:"east"});
+/** Your platform for the first towers: light party 1 west, light party 2 east (Hector No Buddies). */
+/** The answers before Flatliner and at the lineup, for the healers and melee, who go south. */
+const FLATLINER_WEST = ["Close to the boss, on his west side, a little south.", "You get knocked to the west platform, south end."];
+const FLATLINER_EAST = ["Close to the boss, on his east side, a little south.", "You get knocked to the east platform, south end."];
+const LINEUP_WEST = ["West platform (light party 1), south end.", "Healers and melee go south."];
+const LINEUP_EAST = ["East platform (light party 2), south end.", "Healers and melee go south."];
+export const homeSide = (s: SlotName): SplitSide => partyOf(s).lp === 1 ? "west" : "east";
 export const otherSide = (p: SplitSide): SplitSide => p === "west" ? "east" : "west";
 export const otherEnd = (e: SplitEnd): SplitEnd => e === "north" ? "south" : "north";
 export const otherHalf = (h: SplitHalf): SplitHalf => h === "inner" ? "outer" : "inner";
@@ -1294,7 +1300,7 @@ const quadrant = (side: SplitSide, end: SplitEnd): string => (end === "north" ? 
 /** Your mark on the arena, where you stood at the end of the last tethers and markers: the outer
     corner at that end of the platform, clear of its tower and of the tower's label. */
 const lastSpot = (s: SlotName, side: SplitSide, end: SplitEnd): Overlay =>
-  ({t:"mark", x:side === "west" ? PLATFORM_X.west[0] + 5 : PLATFORM_X.east[1] - 5, y:end === "north" ? 5 : 95, l:s, r:"H"});
+  ({t:"mark", x:side === "west" ? PLATFORM_X.west[0] + 5 : PLATFORM_X.east[1] - 5, y:end === "north" ? 5 : 95, l:s, r:markRole(partyOf(s).role)});
 /** The end of your first tower. Hector No Buddies puts tanks and ranged north, healers and melee
     south, so both healers start south (H1 SW, H2 SE). */
 export const firstTowerEnd = (_s: SlotName): SplitEnd => "south";
@@ -1737,7 +1743,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
   // Your end changes each round, so a tag marks it from the first puddle on. Its spot is the app's.
   const yourEnd: Overlay = {t:"tag", x:platformMid(side), y:end === "north" ? 10 : 90, s:"YOUR END"};
   const whyEnd = tether ? "Your end is away from your portal." : "Your end is where you got knocked.";
-  const you: Extract<Overlay, {t: "mark"}> = {t:"mark", x:platformMid(side), y:50, l:s, r:"H"};
+  const you: Extract<Overlay, {t: "mark"}> = {t:"mark", x:platformMid(side), y:50, l:s, r:markRole(partyOf(s).role)};
   const party = roundParty(s, r);
   return {setup:[tether ? "You have a tether. You are on the " + side + " platform." : "No tether. You are on the " + side + " platform.",
       tether ? "Your portal is on the " + far + " side, toward the " + toward + "." : "You got knocked to the " + end + " end.",
@@ -1868,7 +1874,7 @@ const TOWER_RULE: Lines = ["A tower knocks you straight away from its middle.", 
     way to go. In the full fight the tethers come with the towers (cactbot's "--tethers--"). */
 export function firstTowersScene(s: SlotName, tether: {portal: Point} | null, plans?: SplitPlans): Scene {
   const home = homeSide(s), end = firstTowerEnd(s), at = SPLIT_TOWER[home][end], knock = knockFor(home, tether?.portal ?? null);
-  const mark: Extract<Overlay, {t: "mark"}> = {t:"mark", x:at[0], y:at[1], l:s, r:"H"};
+  const mark: Extract<Overlay, {t: "mark"}> = {t:"mark", x:at[0], y:at[1], l:s, r:markRole(partyOf(s).role)};
   // Everyone soaks their first tower and lands where they resolve the first round.
   const you1: Quad = knock === "across" ? {side:otherSide(home), end} : {side:home, end:otherEnd(end)};
   const r1 = (plans ?? splitPlans(s, tether !== null, you1, randomPath(s, tether !== null).you2)).r1;
@@ -1880,7 +1886,7 @@ export function firstTowersScene(s: SlotName, tether: {portal: Point} | null, pl
     party:{slot:s, start:Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map(x => [x, lineupSpot(x)]))},
     steps:[{q:"Where in your tower do you stand?", zf:() => towerHalf(home, end, knock), knock:{from:at, dist:TOWER_KNOCKBACK}, ...towerReveal(home, end, knock),
       party:towers.party, partyKnock:towers.from,
-      a:[...towerAnswer(home, end, knock, tether !== null), bySlot(s, {H1:"Your tower is the SW one, with M1.", H2:"Your tower is the SE one, with M2."})]}],
+      a:[...towerAnswer(home, end, knock, tether !== null), bySlot(s, {H1:"Your tower is the SW one, with M1.", H2:"Your tower is the SE one, with M2.", M1:"Your tower is the SW one, with H1.", M2:"Your tower is the SE one, with H2."})]}],
     rule:TOWER_RULE};
 }
 
@@ -1930,14 +1936,14 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
       you ? "You have the stack marker." : w.who + " has the stack marker."],
     split:true, boss:BOSS, overlays:[], headMark:{on, you, n:MASSIVE_HITS}, party:{slot:s, start:cornersAfter(s, plan)},
     steps:[{q:"Where do you stack?", z:SPLIT_INNER[side], party,
-      a:["In close, at the middle of the platform's inner edge.", "All four on the platform stack, so the melee can hit the boss.", "Both healers may end on one platform: stay near the middle."],
+      a:["In close, at the middle of the platform's inner edge.", "All four on the platform stack, so the melee can hit the boss.", ...byRole(s, {Healer:["Both healers may end on one platform: stay near the middle."], Melee:[]})],
       // You take the stack on purpose, so it is not an attack you must miss. The player with the
       // marker came to the stack with the others, and it goes off on them.
       revealAt:p => {
         const [x, y] = you ? p : stackedAt(w.who, p);
         return [massiveMeteor([x, y]), {t:"stackMark", x, y, n:MASSIVE_HITS}];
       }, hits:[]}],
-    rule:["All four on a platform stack.", "Mitigate and heal between the hits."]};
+    rule:["All four on a platform stack.", byRole(s, {Healer:"Mitigate and heal between the hits.", Melee:"Mitigate between the hits."})]};
 }
 
 /** Arcadion Avalanche: the boss faces one platform and grabs it. The towers knock you to the
@@ -2316,10 +2322,9 @@ export const DRILLS: readonly Drill[] = [
       steps:[
         // Light party 1 goes west and light party 2 east; your melee goes with you (Hector's video, 12:05).
         {q:"Flatliner is coming. Where do you stand?", z:flatlinerSpot(home), knock:{from:CENTER, dist:FLATLINER_KNOCKBACK}, revealAt:flatlinerThrow,
-          party:partyBy(s, x => x === bySlot<SlotName>(s, {H1:"M1", H2:"M2"}) ? "you" : flatlinerSpotOf(x)),
-          a:bySlot(s, {H1:["Close to the boss, on his west side, a little south.", "You get knocked to the west platform, south end."],
-            H2:["Close to the boss, on his east side, a little south.", "You get knocked to the east platform, south end."]})},
-        {q:"Click your lineup spot.", z:lineupZone(home), party:partyBy(s, x => x === bySlot<SlotName>(s, {H1:"M1", H2:"M2"}) ? "you" : lineupSpot(x)), a:bySlot(s, {H1:["West platform (light party 1), south end.", "Healers and melee go south."], H2:["East platform (light party 2), south end.", "Healers and melee go south."]})}],
+          party:partyBy(s, x => x === bySlot<SlotName>(s, {H1:"M1", H2:"M2", M1:"H1", M2:"H2"}) ? "you" : flatlinerSpotOf(x)),
+          a:bySlot(s, {H1:FLATLINER_WEST, H2:FLATLINER_EAST, M1:FLATLINER_WEST, M2:FLATLINER_EAST})},
+        {q:"Click your lineup spot.", z:lineupZone(home), party:partyBy(s, x => x === bySlot<SlotName>(s, {H1:"M1", H2:"M2", M1:"H1", M2:"H2"}) ? "you" : lineupSpot(x)), a:bySlot(s, {H1:LINEUP_WEST, H2:LINEUP_EAST, M1:LINEUP_WEST, M2:LINEUP_EAST})}],
       rule:["Before Flatliner: stand close to the boss, on your side.", "Light party 1 west, light party 2 east.", "Tanks and ranged north, healers and melee south."]}; }},
   {id:"m-split-tower", order:19, phase:P3, time:"6:29", title:"Arena Split: First Towers", kind:"towerKnockback", soak:SPLIT_SOAK,
     variants:["tether", "marker"], random:true,

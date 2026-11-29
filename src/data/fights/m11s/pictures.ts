@@ -110,6 +110,9 @@ const fixedMarksBut = (s: SlotName, marks: Overlay[]): Overlay[] => marks.filter
 const pairDrawn = (p: Point): Point => p[1] === 50 && p[0] < 30 ? [p[0] + 4.5, p[1]] : p[1] === 50 && p[0] > 70 ? [p[0] - 4.5, p[1]] : p;
 /** Your spot at the boss's side on the Orbital Omen card: light party 1 west, light party 2 east. */
 const orbitalSide = (s: SlotName): Point => partyOf(s).lp === 1 ? [36, 52] : [64, 52];
+/** A value for light party 1 or 2, for the healers and melee: in the Arena Split they start
+    south, each on their light party's platform. */
+const southLp = <T>(s: SlotName, lp1: T, lp2: T): T => bySlot<T>(s, {H1:lp1, H2:lp2, M1:lp1, M2:lp2});
 /** Your own mark. */
 const you = (s: SlotName, p: Point): Overlay => mark(p[0], p[1], s, markRole(partyOf(s).role));
 /** You at p, with that spot circled. */
@@ -508,7 +511,7 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
     const WN = platformPart(PLATFORM_X.west, 8, 48), WS = platformPart(PLATFORM_X.west, 52, 92), EN = platformPart(PLATFORM_X.east, 8, 48), ES = platformPart(PLATFORM_X.east, 52, 92);
     const knocked = (z: RectZone): Preview => { const to = zoneCenter(z);
       return hit(youIn(s, z), flatlinerThrow(polar(angOf([to[0] - 50, to[1] - 50]), dist(to, CENTER) - FLATLINER_KNOCKBACK, CENTER))); };
-    return {...d, options:[knocked(bySlot(s, {H1:WS, H2:ES})), knocked(bySlot(s, {H1:WN, H2:EN})), knocked(bySlot(s, {H1:ES, H2:WS})), youAt(s, [50, 60], 9)]}; },
+    return {...d, options:[knocked(southLp(s, WS, ES)), knocked(southLp(s, WN, EN)), knocked(southLp(s, ES, WS)), youAt(s, [50, 60], 9)]}; },
   // You stand in your tower, a little toward the platform's middle, so your mark clears the number waymark.
   // The drill's first towers, with your tether's portal on your own side: you stand on the side
   // of your tower facing the other platform, and the knockback sends you straight across.
@@ -518,53 +521,53 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
     const me = zoneCenter(z), to: Point = [me[0] + (home === "west" ? 1 : -1) * TOWER_KNOCKBACK, me[1]], same: Point = [me[0], 30];
     // The tower throws you TOWER_KNOCKBACK straight away from its middle, to `to`.
     const kb = ATTACK.knockback(SPLIT_TOWER[home][firstTowerEnd(s)], inYalms(TOWER_KNOCKBACK), me);
-    return {overlays:d.overlays, boss:BOSS, split:true, before:[tether(portal, me), you(s, me)], after:[tether(portal, to), you(s, me), ...kb], answer:[bySlot(s, {H1:EAST, H2:WEST})], options:[
-      show([you(s, me), ...kb], [bySlot(s, {H1:EAST, H2:WEST})]),
-      show([you(s, me), thrown(me, same)], [bySlot(s, {H1:WEST, H2:EAST})]),
-      show([you(s, bySlot<Point>(s, {H1:[19, 50], H2:[81, 50]})), say("NO TOWER", 8)]),
+    return {overlays:d.overlays, boss:BOSS, split:true, before:[tether(portal, me), you(s, me)], after:[tether(portal, to), you(s, me), ...kb], answer:[southLp(s, EAST, WEST)], options:[
+      show([you(s, me), ...kb], [southLp(s, EAST, WEST)]),
+      show([you(s, me), thrown(me, same)], [southLp(s, WEST, EAST)]),
+      show([you(s, southLp<Point>(s, [19, 50], [81, 50])), say("NO TOWER", 8)]),
       show([you(s, me), guide(me, CENTER)], [circle(CENTER, 10)])]}; },
   // Fire Breath is a line from the boss through each marked player.
-  "k-split-fb": s => { const start = bySlot<Point>(s, {H1:[10, 50], H2:[90, 50]}), edge = bySlot<Point>(s, {H1:[-12, 50], H2:[112, 50]});
+  "k-split-fb": s => { const start = southLp<Point>(s, [10, 50], [90, 50]), edge = southLp<Point>(s, [-12, 50], [112, 50]);
     // The drill's first step without a tether: in close, at the middle of the platform's inner edge.
     // The example round: the west side's portals near the ends, and four others tethered.
     const side = homeSide(s), sc = splitRound(s, {tether:false, side, end:"north", covered:"inner", endsSide:"west", plan:lineupPlan(s, false, {side, end:"north"})}), z = sc.steps[0].z;
     if(!z) throw new Error("the first Fire Breath step has no fixed zone");
     // Your mark stands in that area, a little north (H1) or south (H2), so it clears waymark D or B.
-    const inner = bySlot<Point>(s, {H1:[29, 42], H2:[71, 58]});
-    const tethered = bySlot<Point>(s, {H1:[10, 57], H2:[90, 43]}), tank = mark(...tethered, bySlot(s, {H1:"MT", H2:"OT"}), "T"), breath = (p: Point): Overlay => fireBreath(CENTER, p);
+    const inner = southLp<Point>(s, [29, 42], [71, 58]);
+    const tethered = southLp<Point>(s, [10, 57], [90, 43]), tank = mark(...tethered, southLp(s, "MT", "OT"), "T"), breath = (p: Point): Overlay => fireBreath(CENTER, p);
     // The tank's tether, before it is stretched: from a portal on the other side.
-    const tankTether = tether(portalAt(otherSide(side), bySlot(s, {H1:"north", H2:"south"}), "west"), tethered);
+    const tankTether = tether(portalAt(otherSide(side), southLp(s, "north", "south"), "west"), tethered);
     return {overlays:sc.overlays, split:sc.split, boss:sc.boss, before:[you(s, start)], after:[breath(inner), you(s, inner)],
       answer:[z], options:[
         show([breath(inner), you(s, inner)], [z]),
-        show([breath(edge), you(s, edge)], [bySlot(s, {H1:rect(-15, 38, -9, 62), H2:rect(109, 38, 115, 62)})]),
-        show([breath(start), you(s, start), tank, tankTether, tag(tethered[0], tethered[1] + bySlot(s, {H1:6, H2:-6}), "TETHER")]),
+        show([breath(edge), you(s, edge)], [southLp(s, rect(-15, 38, -9, 62), rect(109, 38, 115, 62))]),
+        show([breath(start), you(s, start), tank, tankTether, tag(tethered[0], tethered[1] + southLp(s, 6, -6), "TETHER")]),
         show([breath(start), you(s, start), say("STAND STILL", 8)])]}; },
   // An example round: the portal lines cover the inner half of the west platform, so the outer
   // half of the east one. H1 shows the west platform, H2 the east one: one example of each side.
   "k-split-corner": s => {
-    const side = homeSide(s), covered = bySlot<"inner" | "outer">(s, {H1:"inner", H2:"outer"}), lines = portalLines(side, covered);
+    const side = homeSide(s), covered = southLp<"inner" | "outer">(s, "inner", "outer"), lines = portalLines(side, covered);
     // The drill's marker spot at each end of your platform.
     const markers = (["north", "south"] as const).map(e => markerCorner(side, e, covered)), corner = markers[0];
-    const breath = (p: Point): Overlay => fireBreath(CENTER, p), edge = bySlot<Point>(s, {H1:[-12, 40], H2:[112, 60]});
-    const tethered = bySlot<Point>(s, {H1:[4, 3], H2:[85, 97]}), nextTo = bySlot<Point>(s, {H1:[3, 9], H2:[80, 92]}), middle = bySlot<Point>(s, {H1:[10, 50], H2:[90, 50]});
+    const breath = (p: Point): Overlay => fireBreath(CENTER, p), edge = southLp<Point>(s, [-12, 40], [112, 60]);
+    const tethered = southLp<Point>(s, [4, 3], [85, 97]), nextTo = southLp<Point>(s, [3, 9], [80, 92]), middle = southLp<Point>(s, [10, 50], [90, 50]);
     // The tank's tether at the wall, stretched from a portal on the other side, at the other end.
-    const tankTether = tether(portalAt(otherSide(side), bySlot(s, {H1:"south", H2:"north"}), "west"), tethered);
+    const tankTether = tether(portalAt(otherSide(side), southLp(s, "south", "north"), "west"), tethered);
     // The portal lines' portals show before the answer; the half they hit only after it.
-    return {overlays:[...portalsOf("west"), ...portalLinePortals(side, covered, bySlot<SplitEnd>(s, {H1:"north", H2:"south"}))], split:true, boss:BOSS, before:[you(s, bySlot<Point>(s, {H1:[31, 50], H2:[69, 50]}))],
+    return {overlays:[...portalsOf("west"), ...portalLinePortals(side, covered, southLp<SplitEnd>(s, "north", "south"))], split:true, boss:BOSS, before:[you(s, southLp<Point>(s, [31, 50], [69, 50]))],
       after:[...lines, breath(corner), you(s, corner)], answer:markers.map(p => circle(p, 4.5)),
       note:"Example: read the portal lines from their portals. Tethers go to the north or south wall.", options:[
         show([breath(corner), you(s, corner)], markers.map(p => circle(p, 4.5))),
-        show([breath(edge), you(s, edge)], [bySlot(s, {H1:rect(-15, 10, -10, 90), H2:rect(110, 10, 115, 90)})]),
-        show([breath(nextTo), you(s, nextTo), tankTether, mark(...tethered, bySlot(s, {H1:"MT", H2:"OT"}), "T")]),
+        show([breath(edge), you(s, edge)], [southLp(s, rect(-15, 10, -10, 90), rect(110, 10, 115, 90))]),
+        show([breath(nextTo), you(s, nextTo), tankTether, mark(...tethered, southLp(s, "MT", "OT"), "T")]),
         hit(youAt(s, middle, 6), [breath(middle)])]}; },
   "k-split-towers23": s => {
     // The drill's second towers, with your last tether or marker in the SW quadrant (H1) or the NE one (H2).
-    const side = bySlot<SplitSide>(s, {H1:"west", H2:"east"}), end = bySlot<SplitEnd>(s, {H1:"south", H2:"north"});
+    const side = southLp<SplitSide>(s, "west", "east"), end = southLp<SplitEnd>(s, "south", "north");
     const sc = splitTowers(s, side, end, null), last = yourSpot(sc.overlays, s), answer = SPLIT_TOWER[side][end];
-    const first = bySlot(s, {H1:TOWER_NW, H2:TOWER_SE}), odd = bySlot(s, {H1:TOWER_NE, H2:TOWER_SW});
+    const first = southLp(s, TOWER_NW, TOWER_SE), odd = southLp(s, TOWER_NE, TOWER_SW);
     return {overlays:sc.overlays, split:sc.split, boss:sc.boss, after:[guide(last, answer)], answer:[circle(answer, TOWER_R)],
-      note:"Example: your last tether or marker was in the " + bySlot(s, {H1:"SW", H2:"NE"}) + " quadrant.", options:[
+      note:"Example: your last tether or marker was in the " + southLp(s, "SW", "NE") + " quadrant.", options:[
         show([guide(last, answer)], [circle(answer, TOWER_R)]),
         show([guide(last, first)], [circle(first, TOWER_R)]),
         show([guide(last, odd), say("CLOSEST TO THE BOSS?", 8)], [circle(odd, TOWER_R)]),
@@ -687,15 +690,16 @@ const PARTY_OF: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName,
   "k-orbital-move": s => { const z = withSeed("HECT", buildOrbital).steps[0].z; return z ? around(s, zoneCenter(z)) : {}; },
   "k-meteor-stack": s => fromDrill("m-meteor-2", s, null, byRole(s, {Healer:1, Melee:0})).party ?? {},
   "k-split-kb": s => sceneParty(withSeed("k-split-kb", () => firstTowersScene(s, {portal:portalAt(homeSide(s), "north", "west")})), 0),
-  "k-split-fb": s => sceneParty(splitRound(s, {tether:false, side:homeSide(s), end:"north", covered:"inner", endsSide:"west", plan:lineupPlan(s, false, {side:homeSide(s), end:"north"})}), 0, bySlot<Point>(s, {H1:[29, 42], H2:[71, 58]})),
-  "k-split-towers23": s => sceneParty(withSeed("k-split-towers23", () => splitTowers(s, bySlot<SplitSide>(s, {H1:"west", H2:"east"}), bySlot<SplitEnd>(s, {H1:"south", H2:"north"}), null)), 0),
+  "k-split-fb": s => sceneParty(splitRound(s, {tether:false, side:homeSide(s), end:"north", covered:"inner", endsSide:"west", plan:lineupPlan(s, false, {side:homeSide(s), end:"north"})}), 0, southLp<Point>(s, [29, 42], [71, 58])),
+  "k-split-towers23": s => sceneParty(withSeed("k-split-towers23", () => splitTowers(s, southLp<SplitSide>(s, "west", "east"), southLp<SplitEnd>(s, "south", "north"), null)), 0),
   "k-ecl-adjust": s => fromDrill("m-ecl-start", s).party ?? {},
   "k-ecl-prio": s => eclExample(s, "towers"),
   "k-ecl-center": s => eclExample(s, "towers"),
   "k-ecl-tether": s => eclExample(s, "tethers"),
-  "k-split-corner": s => { const side = homeSide(s), covered = bySlot<"inner" | "outer">(s, {H1:"inner", H2:"outer"});
+  "k-split-corner": s => { const side = homeSide(s), covered = southLp<"inner" | "outer">(s, "inner", "outer");
     // The card's round: your tank tethered at your end, as its third answer draws.
-    const order = bySlot<SlotName[]>(s, {H1:["MT", "M1", "R1", "OT", "R2", "M2", "H2"], H2:["MT", "R1", "M1", "H1", "OT", "M2", "R2"]});
+    const order = bySlot<SlotName[]>(s, {H1:["MT", "M1", "R1", "OT", "R2", "M2", "H2"], H2:["MT", "R1", "M1", "H1", "OT", "M2", "R2"],
+      M1:["MT", "H1", "R1", "OT", "R2", "M2", "H2"], M2:["MT", "R1", "M1", "H1", "OT", "H2", "R2"]});
     const sc = splitRound(s, {tether:false, side, end:"north", covered, endsSide:"west", plan:lineupPlan(s, false, {side, end:"north"}, order)});
     return sceneParty(sc, sc.steps.length - 1, markerCorner(side, "north", covered)); },
   // Everyone landed on the back platform with you, before the slam.
