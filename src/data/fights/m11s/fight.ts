@@ -2,9 +2,10 @@
 // Times and ability names come from the cactbot timeline for M11S
 // (ui/raidboss/data/07-dt/raid/r11s.txt), with its branch offsets removed.
 // It covers the whole fight, from the pull to the enrage (Heartbreaker at 10:59.6, `ENRAGE`).
-import { DRILLS, splitPlans, ECL_CORNERS, eclFourWayScene, eclTwoWayScene, eclipticFreeScene, eclipticScene, eclBaiter, eclStarts, eclWallOf, type EclMeteors, type EclStart, SPLIT_INNER, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, massiveScene, randomStackWearer, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, splitRound, splitTowers, type SplitEnd, type SplitSide, buildAssault, buildAssault2, buildUltimate, assaultScene, ultimateScene, voidIntoWeapons, voidAgain, randomStackHealer, behind, FIRST_PUDDLE, type WeaponType } from "./drills";
+import { DRILLS, splitPlans, ECL_CORNERS, eclFourWayScene, eclTwoWayScene, eclipticFreeScene, eclipticScene, eclBaiter, meleeEclScene, meleeFourWayScene, meleeTwoWayScene, type EclBaiter, type EclWall, eclStarts, eclWallOf, type EclMeteors, type EclStart, SPLIT_INNER, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, massiveScene, randomStackWearer, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, splitRound, splitTowers, type SplitEnd, type SplitSide, buildAssault, buildAssault2, buildUltimate, assaultScene, ultimateScene, voidIntoWeapons, voidAgain, randomStackHealer, behind, FIRST_PUDDLE, type WeaponType } from "./drills";
 import { ABILITIES, ENRAGE, FIGHT_END } from "./abilities";
 import { newCode, random, withSeed } from "../../../util";
+import { partyOf } from "../../../party";
 import { nearClock } from "../../../time";
 import { zoneCenter } from "../../../geometry";
 import { bossmod, cactbot, castStart, lineEnd, numberedAfter, tenth, type LineName, ultimateSpawns } from "./sources";
@@ -99,6 +100,18 @@ const choose = <T extends string>(choice: T | "random", rolled: T): T => choice 
 const orderOf = (choice: WeaponOrder | "random"): WeaponType[] | undefined => choice === "random" ? undefined : choice.split("-") as WeaponType[];
 const orderIn = (A: {W: Array<{type: WeaponType}>}): WeaponOrder => A.W.map(w => w.type).join("-") as WeaponOrder;
 
+/* Where the proximity AoEs land, and who is marked with a healer: every start is as likely
+   (eclStarts), less those the picks rule out. The wall follows from them, so a healer gets the
+   north wall only when both healers are marked. The north wall needs one pattern for each healer,
+   so a north wall pick wins over a proximity AoE pick that does not fit it. */
+function healerEcliptic(baiter: EclBaiter, c: Choices, roll: number): {start: EclStart; wall: EclWall | "none"; meteors: EclMeteors} {
+  const fits = (e: EclStart, meteors: boolean): boolean =>
+    (c.wall === "random" || eclWallOf(baiter, e) === c.wall) && (!meteors || c.meteors === "random" || e.meteors === c.meteors);
+  const both = eclStarts(baiter).filter(e => fits(e, true)), starts = both.length ? both : eclStarts(baiter).filter(e => fits(e, false));
+  const start = starts[Math.floor(roll * starts.length)];
+  return {start, wall:eclWallOf(baiter, start), meteors:start.meteors};
+}
+
 function fightFor(s: SlotName, code: string, c: Choices): Fight {
   const w1 = choose(c.raw, random() < 0.5 ? "axe" : "scythe"), w2 = w1 === "axe" ? "scythe" : "axe";
   const stackFirst = choose(c.void, random() < 0.5 ? "stack" : "spread") === "stack";
@@ -152,22 +165,23 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
      The meteor you bait in Meteorain is due when it lands (Cosmic Kiss). Triple Tyrannhilation's
      three steps are due at its three Shockwaves, so the hiding spot must stay safe through all three. */
   const four = choose(c.fireball, random() < 0.5 ? "four" : "two") === "four", wallRoll = random();
-  /* Where the proximity AoEs land, and who is marked with you: every start is as likely (eclStarts),
-     less those your picks rule out. Your wall follows from them, so a healer gets the north wall
-     only when both healers are marked. The north wall needs one pattern for each healer, so a
-     north wall pick wins over a proximity AoE pick that does not fit it. */
-  const baiter = eclBaiter(s);
-  const fits = (e: EclStart, meteors: boolean): boolean =>
-    (c.wall === "random" || eclWallOf(baiter, e) === c.wall) && (!meteors || c.meteors === "random" || e.meteors === c.meteors);
-  const both = eclStarts(baiter).filter(e => fits(e, true)), starts = both.length ? both : eclStarts(baiter).filter(e => fits(e, false));
-  const start = starts[Math.floor(wallRoll * starts.length)], wall = eclWallOf(baiter, start), meteors = start.meteors;
+  /* A melee is never marked and never tethered: only where the proximity AoEs land is random,
+     from the same roll. */
+  const melee = partyOf(s).role === "Melee";
+  const {start, wall, meteors} = melee
+    ? {start:null, wall:"none" as const, meteors:choose(c.meteors, wallRoll < 0.5 ? "nw-se" : "ne-sw")}
+    : healerEcliptic(eclBaiter(s), c, wallRoll);
   // With no puddles, the corner your tether ends in (it follows from your portal).
   const corner = ECL_CORNERS[Math.floor(random() * ECL_CORNERS.length)], place = wall === "none" ? corner : wall;
   const fireball = four ? "Four-way Fireball" : "Two-way Fireball", ecl = four ? "m-ecl-four" : "m-ecl-two";
   segs.push(
     {title:"Orbital Omen", drills:["m-orbital"], scene:drill("m-orbital", s), k:0, from:cactbot("Orbital Omen (castbar)"), due:[cactbot("Orbital Omen 1"), cactbot("Orbital Omen 2"), cactbot("Orbital Omen 3"), cactbot("Orbital Omen 4")]},
-    {title:"Meteorain: First Line Stack", drills:["m-meteor-1"], scene:drill("m-meteor-1", s), k:0, from:cactbot("Meteorain"), due:[cactbot("Fearsome Fireball")]},
-    {title:"Meteorain: Your Meteor", drills:["m-meteor-2"], scene:drill("m-meteor-2", s), k:0, from:cactbot("Cosmic Kiss"), due:[cactbot("--Meteor Markers 2--"), cactbot("Cosmic Kiss", 2)]},
+    // A melee baits the first meteors (due at the markers, then as they land) and takes the second
+    // Line Stack; a healer takes the first Line Stack and baits the second meteors.
+    {title:"Meteorain: First Line Stack", drills:["m-meteor-1"], scene:drill("m-meteor-1", s), k:0, from:cactbot("Meteorain"),
+      due:melee ? [cactbot("--Meteor Markers 1--"), cactbot("Cosmic Kiss")] : [cactbot("Fearsome Fireball")]},
+    {title:"Meteorain: Your Meteor", drills:["m-meteor-2"], scene:drill("m-meteor-2", s), k:0, from:cactbot("Cosmic Kiss"),
+      due:melee ? [cactbot("Fearsome Fireball", 2)] : [cactbot("--Meteor Markers 2--"), cactbot("Cosmic Kiss", 2)]},
     {title:"Meteorain: Third Line Stack", drills:["m-meteor-3"], scene:drill("m-meteor-3", s), k:0, from:cactbot("--tethers--", 2), due:[cactbot("Fearsome Fireball", 3)]},
     {title:"Meteorain: Last Line Stack", drills:["m-meteor-4"], scene:drill("m-meteor-4", s), k:0, from:cactbot("Cosmic Kiss", 3), due:[cactbot("Fearsome Fireball", 4), cactbot("Shockwave"), cactbot("Shockwave", 2), cactbot("Shockwave", 3)]},
     {title:"Arena Split: Lineup", drills:["m-split-line"], scene:drill("m-split-line", s), k:0, from:castStart("Flatliner", "Flatliner (split)"), due:[cactbot("Flatliner (split)"), cactbot("Majestic Meteor")]},
@@ -179,7 +193,9 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
       // Your start spot as the markers come (with the Mammoth Meteor cast). Marked: one drop at each
       // Atomic Impact, then your wait spot as the tether lines go off. Not marked: under the boss by
       // the first Atomic Impact, in your tower when it goes off, at your corner as the tether lines go off.
-      due:wall === "none"
+      // A melee: under the boss as the markers come, on the edge of your tower, by the boss as the lines go off.
+      due:melee ? [castStart("MammothMeteor", "Mammoth Meteor x2"), cactbot("Cosmic Kiss", 4), cactbot("Majestic Meteowrath x4")]
+        : wall === "none"
         ? [castStart("MammothMeteor", "Mammoth Meteor x2"), cactbot("Atomic Impact 1"), cactbot("Cosmic Kiss", 4), cactbot("Majestic Meteowrath x4")]
         : [castStart("MammothMeteor", "Mammoth Meteor x2"), ...([1, 2, 3, 4, 5, 6] as const).map(n => cactbot(`Atomic Impact ${n}`)), cactbot("Majestic Meteowrath x4")]},
     {title:"Ecliptic Stampede: " + fireball, drills:[ecl], scene:LATER, k:0, from:cactbot("Majestic Meteowrath x4"), due:[cactbot("Two-way Fireball / Four-way Fireball")]}
@@ -254,11 +270,14 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
   /* Ecliptic Stampede with no puddles rolls its own random parts (the tank towers, the other player
      in the middle), so its scene is built last: the parts above keep their codes whatever your pick. */
   const eclSeg = segs.find(g => g.drills[0] === "m-ecl-start" || g.drills[0] === "m-ecl-towers");
-  const eclScene = start.partner ? eclipticScene(baiter, start) : eclipticFreeScene(baiter, corner, meteors);
+  const eclScene = melee ? meleeEclScene(s, meteors)
+    : start?.partner ? eclipticScene(eclBaiter(s), start) : eclipticFreeScene(eclBaiter(s), corner, meteors);
   if (eclSeg) eclSeg.scene = eclScene;
   // The fireballs go on from where Ecliptic Stampede left every player.
   const fireSeg = segs.find(g => g.drills[0] === ecl);
-  if (fireSeg) fireSeg.scene = four ? eclFourWayScene(place, meteors, eclScene.ecl) : eclTwoWayScene(place, meteors, eclScene.ecl);
+  if (fireSeg) fireSeg.scene = melee
+    ? (four ? meleeFourWayScene(s, [meteors, eclScene.ecl]) : meleeTwoWayScene(s, [meteors, eclScene.ecl]))
+    : four ? eclFourWayScene(place, meteors, eclScene.ecl) : eclTwoWayScene(place, meteors, eclScene.ecl);
   // Who has Massive Meteor's stack marker is random too, so it is drawn after them all.
   const massive = segs.find(g => g.drills[0] === "m-massive");
   if (massive) massive.scene = massiveScene(s, side2, randomStackWearer(s, plans.r2), plans.r2);

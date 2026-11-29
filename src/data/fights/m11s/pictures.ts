@@ -5,7 +5,7 @@
 // does, not only where you go. After you answer, the picture shows what the mechanic really
 // does and the correct spot in green. Where a map drill already draws the same moment, the
 // picture is built from that drill, so the two always agree.
-import { byRole, bySlot, withSeed } from "../../../util";
+import { byHealer, byRole, bySlot, withSeed } from "../../../util";
 import { partyNow, stackedAt, withYouAt } from "../../partyRoute";
 import { restSpot } from "../../rest";
 import { SLOT_NAMES } from "../../../party";
@@ -295,19 +295,19 @@ function eclStartPic(s: SlotName): Picture { const base = fromDrill("m-ecl-start
 }
 function eclPrioPic(s: SlotName): Picture { const NE: Point = [72, 28], SE: Point = [72, 72], SW: Point = [28, 72], NW: Point = [28, 28];
     const ring = (c: Point): Zone => ({c, r:TOWER_R}), cw = ring(SW), ccw = ring(NW), edge = (c: Point): Point => at(angOf([CENTER[0] - c[0], CENTER[1] - c[1]]), TOWER_R * 0.65, c);
-    const mine = bySlot<Point>(s, {H1:SW, H2:NW}), partner = bySlot<Point>(s, {H1:NW, H2:SW}), other = bySlot<Who>(s, {H1:["H2", "H"], H2:["H1", "H"]});
+    const mine = byHealer<Point>(s, {H1:SW, H2:NW}), partner = byHealer<Point>(s, {H1:NW, H2:SW}), other = byHealer<Who>(s, {H1:["H2", "H"], H2:["H1", "H"]});
     const everyone = [mark(...NE, "MT", "T"), mark(...SE, "OT", "T"), mark(...edge(SW), "M1", "D"), mark(...edge(NW), "M2", "D"), mark(...partner, ...other), you(s, mine)];
-    return {overlays:[soloTower(NE), soloTower(SE), pairTower(SW), pairTower(NW), say("R1 AND R2 HAVE PUDDLES", 94)], boss:BOSS, after:everyone, answer:[bySlot(s, {H1:cw, H2:ccw})],
+    return {overlays:[soloTower(NE), soloTower(SE), pairTower(SW), pairTower(NW), say("R1 AND R2 HAVE PUDDLES", 94)], boss:BOSS, after:everyone, answer:[byHealer(s, {H1:cw, H2:ccw})],
       note:"Example: R1 and R2 have puddles. T towers are tank towers; dots are two-player towers.", options:[
         youIn(s, cw, SW), youIn(s, ccw, NW), youIn(s, ring(NE), NE), show([you(s, [50, 94 - 8]), say("YOU STAY OUT", 8)])]};
 }
-function eclCenterPic(s: SlotName): Picture { const c = bySlot<Point>(s, {H1:[28, 70], H2:[28, 30]}), turn = (d: number): number => s === "H1" ? 180 - d : d;
-    const edgeWho = bySlot(s, {H1:"M1", H2:"M2"}), m1 = at(turn(135), TOWER_R, c), inside = at(turn(225), TOWER_R * 0.8, c), tether = (p: Point): Overlay => eclTether(ECL_PORTAL.north, p);
+function eclCenterPic(s: SlotName): Picture { const c = byHealer<Point>(s, {H1:[28, 70], H2:[28, 30]}), turn = (d: number): number => s === "H1" ? 180 - d : d;
+    const edgeWho = byHealer(s, {H1:"M1", H2:"M2"}), m1 = at(turn(135), TOWER_R, c), inside = at(turn(225), TOWER_R * 0.8, c), tether = (p: Point): Overlay => eclTether(ECL_PORTAL.north, p);
     return {overlays:[...eclPortals(), pairTower(c), mark(...m1, edgeWho, "D")], boss:BOSS, after:[tether(c), you(s, c)], answer:[circle(c, 3.5)], options:[
       hit(youAt(s, c, 3.5), [tether(c)]), hit(youAt(s, inside, 3.5), [tether(inside)]),
       hit(youAt(s, at(turn(225), TOWER_R * 1.45, c), 3.5), [tether(m1)]), hit(youAt(s, at(turn(225), TOWER_R, c), 3.5), [tether(m1)])]};
 }
-function eclTetherPic(s: SlotName): Picture { const tower = ECL_TOWER_AT[bySlot<"sw" | "nw">(s, {H1:"sw", H2:"nw"})], portal = ECL_PORTAL.north, wall: Point = [tower[0], CORNER_STAND.sw[1]];
+function eclTetherPic(s: SlotName): Picture { const tower = ECL_TOWER_AT[byHealer<"sw" | "nw">(s, {H1:"sw", H2:"nw"})], portal = ECL_PORTAL.north, wall: Point = [tower[0], CORNER_STAND.sw[1]];
     const sw = rect(0, 85, 15, 100), se = rect(85, 85, 100, 100), walk = (to: Point): Overlay[] => [guide(tower, wall), guide(wall, to), you(s, to)];
     return {overlays:[...eclPortals(), pairTower(tower)], boss:BOSS, before:[eclTether(portal, tower), you(s, tower)],
       after:walk(CORNER_STAND.sw), answer:[sw],

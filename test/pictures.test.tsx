@@ -7,7 +7,7 @@ import { SPLIT_HALF_W } from "../src/data/fights/m11s/attacks";
 import { FIRE_AND_FURY } from "../src/data/fights/m11s/drills";
 import { LEARN_PICTURES } from "../src/data/fights/m11s/pictures";
 import { LEARN_CARDS } from "../src/data/fights/m11s/questions";
-import { READY_SLOTS } from "../src/party";
+import { partyOf, READY_SLOTS } from "../src/party";
 import type { Overlay, Picture, Preview } from "../src/types";
 import { slotsOf } from "./slots";
 
@@ -130,7 +130,8 @@ test("Ecliptic towers show their soakers: a T on a tank tower, 2 dots on a two-p
       ],
       s,
     );
-    for (const id of ["k-ecl-center", "k-ecl-tether"]) {
+    // A melee's tether card shows where it waits, with no tower.
+    for (const id of partyOf(s).role === "Healer" ? ["k-ecl-center", "k-ecl-tether"] : ["k-ecl-center"]) {
       const tower = LEARN_PICTURES[id]?.(s).overlays.find((o) => o.t === "tower");
       assert.equal(tower?.t === "tower" ? tower.soak : undefined, 2, `${id} ${s}`);
     }

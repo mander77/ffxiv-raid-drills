@@ -58,7 +58,7 @@ import { bossmod } from "../src/data/fights/m11s/sources";
 import { angOf, attackHits, inZone, stepZone, zoneCenter } from "../src/geometry";
 import { answerStep, buildPattern, changes, drillFor } from "../src/lib/practice";
 import { facingNext, jumpsNext } from "../src/lib/scene";
-import { READY_SLOTS } from "../src/party";
+import { partyOf, READY_SLOTS } from "../src/party";
 import type { Overlay, Point, PolyShape, ScytheOverlay, SlotName, StepResult, Zone } from "../src/types";
 import { withSeed } from "../src/util";
 import { assertLines } from "./lines";
@@ -73,9 +73,9 @@ function zoneOf(z: Zone | undefined): Zone {
   return z;
 }
 
-test("every map drill builds for both slots and every variant", () => {
+test("every map drill builds for each slot that plays it and every variant", () => {
   for (const m of DRILLS)
-    for (const s of SLOTS)
+    for (const s of SLOTS.filter((x) => drillFor(m, x)))
       for (const v of m.variants ?? [null]) {
         const sc = m.build(s, v);
         assert.isAbove(sc.steps.length, 0, m.id);
@@ -211,7 +211,9 @@ test("weapon runs: the sword pocket is behind the boss, never on him", () => {
             ahead = v[0] * f[0] + v[1] * f[1],
             left = v[0] * f[1] - v[1] * f[0];
           assert.isBelow(ahead, 0, `${name}: the pocket is behind the boss`);
-          assert.equal(left > 0, s === "H1", `${name}: ${s} on the boss's ${s === "H1" ? "left" : "right"}`);
+          // Light party 1 (H1, M1) on his left, light party 2 on his right.
+          const lp1 = partyOf(s).lp === 1;
+          assert.equal(left > 0, lp1, `${name}: ${s} on the boss's ${lp1 ? "left" : "right"}`);
         });
       }
 });
@@ -429,9 +431,8 @@ test("Void Stardust into the second weapons: every correct spot is inside its zo
           ["Second weapon: click where you go.", "Third weapon: click where you go."],
         );
         const pick = sc.steps[0].z,
-          end = sc.steps[4].zf;
-        if (!pick || !end) throw new Error("missing zone");
-        const z = end(VOID_RESULTS);
+          z = stepZone(sc.steps[4], VOID_RESULTS);
+        if (!pick || !z) throw new Error("missing zone");
         if (!("fn" in z)) throw new Error("the stack or spread zone is a rule zone");
         assert.ok(inZone(z.label, z), `${v}: the shown spot is correct`);
         // The pick answer starts "The axe, ..." when the axe goes first.
@@ -702,10 +703,18 @@ test("Dance of Domination: every pair spot is clear of the 10-yalm Hurricane Exp
       // Out of half the line's width (12.5). H1 and H2 also have room for the drill's 5-unit answer circle.
       assert.isAbove(d, 12.5 + (who[0] === "H" ? 5 : 0), `${who} is too close to the line from ${l.x},${l.y}`);
     }
-  // The H1 and H2 answers are those spots.
+  // The H1 and H2 answers are those spots. A melee pairs on its tank's spot, with a smaller circle:
+  // that spot is close to two lines.
   const drill = DRILLS.find((m) => m.id === "m-dance");
   if (!drill) throw new Error("missing drill m-dance");
-  for (const s of SLOTS) assert.deepEqual(zoneOf(drill.build(s, null).steps[0].z), { c: DANCE_PAIRS[s], r: 5 });
+  const TANK_OF: Partial<Record<SlotName, SlotName>> = { M1: "MT", M2: "OT" };
+  for (const s of SLOTS) {
+    const z = zoneOf(drill.build(s, null).steps[0].z);
+    if (!("c" in z)) throw new Error("a pair spot is a circle");
+    assert.deepEqual(z.c, DANCE_PAIRS[TANK_OF[s] ?? s], s);
+    if (partyOf(s).role === "Healer") assert.equal(z.r, 5, s);
+    else assert.isAtLeast(z.r, 2.5, s);
+  }
   // The pair shares the 6-yalm Eye of the Hurricane stack where it stands.
   const at: Point = [30, 90];
   for (const s of SLOTS)
@@ -927,7 +936,7 @@ test("Arena Split: the first towers are your light party's, at the south end, an
       const portal = portalSide ? portalAt(portalSide, "north", "west") : null,
         sc = firstTowersScene(s, portal ? { portal } : null),
         p = zoneCenter(zoneOf(stepZone(sc.steps[0], []))),
-        home: SplitSide = s === "H1" ? "west" : "east",
+        home: SplitSide = partyOf(s).lp === 1 ? "west" : "east",
         to = landing(SPLIT_TOWER[home].south, p),
         goal: SplitSide = portalSide ? (portalSide === "west" ? "east" : "west") : home;
       assert.ok(onSide(p, home) && atEnd(p, "south"), `${s}: your tower`);
@@ -991,11 +1000,13 @@ test("Powerful Gust: each tornado cones its two baits, support on its left and D
     const step = tornado?.build(s, null).steps[0];
     assert.deepEqual(step?.reveal, GUST_CONES, `${s} sees all eight cones after answering`);
     const me = zoneCenter(zoneOf(step?.z));
+    // A healer baits on a tornado's support side, a melee on its DPS side.
+    const spot = (b: (typeof TORNADO_BAITS)[number]): Point => (partyOf(s).role === "Healer" ? b.support : b.dps);
     assert.isTrue(
-      TORNADO_BAITS.some((b) => b.support[0] === me[0] && b.support[1] === me[1]),
-      `${s} baits as a support`,
+      TORNADO_BAITS.some((b) => spot(b)[0] === me[0] && spot(b)[1] === me[1]),
+      `${s} baits on the side of their role`,
     );
-    const into = TORNADO_BAITS.find((b) => b.support === me)?.tornado ?? [50, 50];
+    const into = TORNADO_BAITS.find((b) => spot(b) === me)?.tornado ?? [50, 50];
     const toward = (k: number): Point => [me[0] + (into[0] - me[0]) * k, me[1] + (into[1] - me[1]) * k];
     const z = zoneOf(step?.z);
     assert.isTrue(inZone(me, z), `${s}'s bait spot counts`);

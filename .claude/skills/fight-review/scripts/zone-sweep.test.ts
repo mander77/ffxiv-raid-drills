@@ -13,7 +13,7 @@
 import { expect, test } from "vitest";
 import { FIGHTS, fightById } from "../src/data/fights";
 import { dist, inZone, stepZone, zoneCenter } from "../src/geometry";
-import { buildPattern } from "../src/lib/practice";
+import { buildPattern, drillFor } from "../src/lib/practice";
 import { READY_SLOTS } from "../src/party";
 import type { Overlay, Point, Scene, SlotName, StepResult } from "../src/types";
 
@@ -119,7 +119,7 @@ test(`every point of each correct area in ${fight.id} is out of its step's attac
   const worst: Worst = new Map();
   for (const s of SLOTS)
     for (const code of CODES) {
-      for (const drill of fight.drills) sweep(s, `Practice ${drill.id}`, buildPattern(drill, s, code).scene, worst);
+      for (const drill of fight.drills.filter((d) => drillFor(d, s))) sweep(s, `Practice ${drill.id}`, buildPattern(drill, s, code).scene, worst);
       for (const seg of fight.clock.build(s, code, fight.clock.random).segs) sweep(s, `Pressure "${seg.title}"`, seg.scene, worst);
     }
   // Every value of every pick, so a pattern that random codes rarely build is checked too.

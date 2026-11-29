@@ -12,6 +12,7 @@
 // No list here proves that a mechanic is complete: the review still reads every step.
 import { expect, test } from "vitest";
 import { FIGHTS, fightById } from "../src/data/fights";
+import { drillFor } from "../src/lib/practice";
 import { READY_SLOTS } from "../src/party";
 import type { Choices, Fight, Scene, SlotName, Step } from "../src/types";
 
@@ -144,7 +145,7 @@ test(`coverage of ${fight.id}: every cast, ability and state is on the site and 
   //    and in Pressure (every pick).
   const quiet = new Set<string>();
   for (const s of SLOTS)
-    for (const drill of fight.drills)
+    for (const drill of fight.drills.filter((d) => drillFor(d, s)))
       for (const v of drill.variants ?? [null]) quietSteps(`Practice ${drill.id}${v ? ` (${v})` : ""}`, drill.build(s, v), quiet);
   for (const f of builds) for (const seg of f.segs) quietSteps(`Pressure "${seg.title}"`, seg.scene, quiet);
   report.push(`## Steps that draw nothing on the arena (${quiet.size})`);

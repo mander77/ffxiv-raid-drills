@@ -59,10 +59,15 @@ const PLAYERS: Record<Role, string> = { Tank: "tanks", Healer: "healers", Melee:
 /** The roles that have drills today, at the start of a sentence, such as "Healers" or "Tanks and
     healers". They come from the role switch, so Home needs no change when a role comes in. */
 const rolesToday = (): string => {
-  const words = ROLES.filter((r) => r.ready).map((r) => PLAYERS[r.role]);
-  const list = words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : (words[0] ?? "");
+  const list = listOf(ROLES.filter((r) => r.ready).map((r) => PLAYERS[r.role]));
   return list.charAt(0).toUpperCase() + list.slice(1);
 };
+/** Words in a sentence: "a", "a and b", "a, b and c". */
+const listOf = (words: readonly string[]): string =>
+  words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : (words[0] ?? "");
+/** The roles that have drills, and those still to come, as Home's "Today" line says them. */
+const TODAY = listOf(ROLES.filter((r) => r.ready).map((r) => PLAYERS[r.role]));
+const LATER = ROLES.filter((r) => !r.ready).map((r) => PLAYERS[r.role]);
 
 interface OutLinkProps {
   href: string;
@@ -163,7 +168,7 @@ export function HomePage() {
               <p key={p}>{p}</p>
             ))}
             <p className="rounded-lg bg-muted px-3 py-2 text-sm">
-              Today: {fight.info.short} healers. Coming later: ranged, melee, tanks and more fights.
+              Today: {fight.info.short} {TODAY}. Coming later: {listOf([...LATER, "more fights"])}.
             </p>
             <p className="text-sm text-muted-foreground">
               Positions follow the <OutLink href={fight.links.guide}>wtfdig guide</OutLink>; attack sizes come from{" "}

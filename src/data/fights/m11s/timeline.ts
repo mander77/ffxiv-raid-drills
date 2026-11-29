@@ -1,5 +1,5 @@
 // The M11S fight timeline and the phase labels.
-import { byRole, bySlot } from "../../../util";
+import { byHealer, byRole, bySlot } from "../../../util";
 import { partyOf } from "../../../party";
 import { nearClock } from "../../../time";
 import { cactbot, type LineName } from "./sources";
@@ -34,7 +34,7 @@ export const TIMELINE: readonly TimelineEvent[] = [
   {t:at("One and Only"), n:"One and Only", job:s=>["Heavy raidwide.", "Mitigate it."]},
   {t:at("Great Wall of Fire (castbar)"), n:"Great Wall of Fire", job:s=>["Two Shared Tank Busters.", ...byRole(s, {Healer:["Shield and heal the tanks."], Melee:[]}), "Stay out of each fire trail.", `It goes off about ${TRAIL_DELAY} seconds later.`]},
   {t:at("Orbital Omen (castbar)"), n:"Orbital Omen and Fire and Fury", job:s=>["The boss faces north.", "Hector's dodge: stay in max melee, at his side.", "Cross under the boss to the middle square the next lines miss."]},
-  {t:at("Meteorain"), n:"Meteorain", job:s=>[`Line Stacks at ${at("Fearsome Fireball")}, ${at("Fearsome Fireball", 2)}, ${at("Fearsome Fireball", 3)} and ${at("Fearsome Fireball", 4)}.`, ...byRole(s, {Healer:() => ["Healers bait the second meteors.", bySlot(s, {H1:"Drop yours NW, in max melee.", H2:"Drop yours SW, in a row with the first rock, farther out."})],
+  {t:at("Meteorain"), n:"Meteorain", job:s=>[`Line Stacks at ${at("Fearsome Fireball")}, ${at("Fearsome Fireball", 2)}, ${at("Fearsome Fireball", 3)} and ${at("Fearsome Fireball", 4)}.`, ...byRole(s, {Healer:() => ["Healers bait the second meteors.", byHealer(s, {H1:"Drop yours NW, in max melee.", H2:"Drop yours SW, in a row with the first rock, farther out."})],
     Melee:() => ["The melee bait the first meteors.", partyOf(s).lp === 1 ? "Drop yours NE, in max melee." : "Drop yours SW, close in, in max melee."]})()]},
   {t:at("Triple Tyrannhilation"), n:"Triple Tyrannhilation", job:s=>["Three hits.", "Hide SW behind the row of three rocks.", "Stay until the third hit."]},
   {t:at("Flatliner (split)"), n:"Flatliner", job:s=>["Raidwide that splits the arena.", "Mitigate it.", "Go " + bySlot(s, {H1:"west (light party 1), south end", H2:"east (light party 2), south end", M1:"west (light party 1), south end", M2:"east (light party 2), south end"}) + "."]},
@@ -45,7 +45,7 @@ export const TIMELINE: readonly TimelineEvent[] = [
   {t:at("Great Wall of Fire (castbar)", 2), n:"Great Wall of Fire", job:s=>["Tanks share it with smaller cooldowns.", ...byRole(s, {Healer:["Heal them."], Melee:[]}), "Stay out of each fire trail."]},
   {t:at("Orbital Omen (castbar)", 2), n:"Orbital Omen and Fire and Fury", job:s=>["Same as before.", "Play it safe."]},
   {t:at("Crown of Arcadia", 4), n:"Crown of Arcadia", job:s=>["Raidwide.", byRole(s, {Healer:"Heal the party before Ecliptic Stampede.", Melee:"Mitigate it. Ecliptic Stampede is next."})]},
-  {t:at("Ecliptic Stampede"), n:"Ecliptic Stampede", job:s=>[...byRole(s, {Healer:() => ["Start " + bySlot(s, {H1:"SW", H2:"SE"}) + ", outside.", `Marked: puddles ${at("Atomic Impact 1")} to ${at("Atomic Impact 6")}.`, "Not marked: under the boss with the tanks and melee."],
+  {t:at("Ecliptic Stampede"), n:"Ecliptic Stampede", job:s=>[...byRole(s, {Healer:() => ["Start " + byHealer(s, {H1:"SW", H2:"SE"}) + ", outside.", `Marked: puddles ${at("Atomic Impact 1")} to ${at("Atomic Impact 6")}.`, "Not marked: under the boss with the tanks and melee."],
     Melee:() => ["Start under the boss, with the tanks.", "Tower: on its edge by the boss. Then wait " + (partyOf(s).lp === 1 ? "SW" : "SE") + " by the boss."]})(), `Towers ${at("Cosmic Kiss", 4)}.`, `Tethers ${at("--tethers--", 5)}.`, `Two-way or Four-way Fireball ${at("Two-way Fireball / Four-way Fireball")}.`]},
   {t:at("Crown of Arcadia", 5), n:"Crown of Arcadia", job:s=>["Raidwide.", "Then the enrage sequence starts."]},
   {t:at("Heartbreak Kick"), n:"Heartbreak Kick (Three Towers)", job:s=>[`The tower hits 5, then 6, then 7 times (${at("Heartbreak Kick")}, ${at("Heartbreak Kick", 2)}, ${at("Heartbreak Kick", 3)}).`, "The tanks soak it with invulns, or the party soaks it.", byRole(s, {Healer:"Heal between the hits.", Melee:"Tanks invuln it? Stay in max melee."})]},

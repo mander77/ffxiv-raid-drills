@@ -41,7 +41,7 @@ import { Tally } from "../components/Tally";
 import { CATEGORIES } from "../data/categories";
 import { FIGHTS } from "../data/fights";
 import { standardAttacks } from "../lib/attacks";
-import { kindsOf } from "../lib/practice";
+import { drillFor, kindsOf } from "../lib/practice";
 import { READY_SLOTS } from "../party";
 import type { Category, Drill, DrillKind, Marker, Overlay, Point, Scene } from "../types";
 import { withSeed } from "../util";
@@ -252,7 +252,7 @@ function piecesOf(scene: Scene): Overlay[] {
 /** True when a drill draws a piece that `test` picks, in any variant, slot or tried pattern. */
 function drillDraws(d: Drill, test: (o: Overlay) => boolean): boolean {
   return (d.variants ?? [null]).some((v) =>
-    SLOTS.some((s) => CODES.some((code) => withSeed(code, () => piecesOf(d.build(s, v)).some(test)))),
+    SLOTS.filter((s) => drillFor(d, s)).some((s) => CODES.some((code) => withSeed(code, () => piecesOf(d.build(s, v)).some(test)))),
   );
 }
 
