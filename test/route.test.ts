@@ -14,7 +14,7 @@ import {
   thrownTo,
 } from "../src/data/route";
 import { inZone, rotZone } from "../src/geometry";
-import { READY_SLOTS } from "../src/party";
+import { partyOf, READY_SLOTS } from "../src/party";
 import type { Point, StepResult } from "../src/types";
 import { newCode } from "../src/util";
 import { buildFight, MANY_FIGHTS_TIMEOUT } from "./m11s";
@@ -310,7 +310,7 @@ test("Watch the Correct Moves stands on your side before Flatliner, and it throw
       g = f.segs[si],
       route = correctRoute(f),
       [flatliner, lineup] = [0, 1].map((j) => g.scene.steps[j].z),
-      west = s === "H1";
+      west = partyOf(s).lp === 1;
     if (!flatliner || !lineup) throw new Error("the lineup steps have no zone");
     const before = runnerAt(route, g.due[0] - 0.01, restOf(f, f.slot)).at,
       after = runnerAt(route, g.due[0] + THROW_TIME + 0.01, restOf(f, f.slot)).at;

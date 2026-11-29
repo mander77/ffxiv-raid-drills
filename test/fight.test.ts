@@ -4,7 +4,7 @@ import { DRILLS } from "../src/data/fights/m11s/drills";
 import { buildFight, buildHits, RANDOM } from "../src/data/fights/m11s/fight";
 import { bossmod, cactbot, castStart, type LineName } from "../src/data/fights/m11s/sources";
 import { angOf, dist, inZone, rotZone, stepZone, zoneCenter } from "../src/geometry";
-import { READY_SLOTS } from "../src/party";
+import { partyOf, READY_SLOTS } from "../src/party";
 import { clock, sec } from "../src/time";
 import type { Point, StepResult } from "../src/types";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
@@ -215,7 +215,7 @@ test("Arena Split: the towers send you across only for a tether whose portal is 
       const f = buildFight(s),
         rounds = f.segs.filter((g) => g.drills[0] === "m-split-fire"),
         towers2 = f.segs.find((g) => g.title === "Arena Split: Second Towers"),
-        home = s === "H1" ? "west" : "east",
+        home = partyOf(s).lp === 1 ? "west" : "east",
         other = (e: string) => (e === "north" ? "south" : "north");
       if (!towers2) throw new Error("no second towers");
       const [side1, side2] = rounds.map(platformOf),

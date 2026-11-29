@@ -34,7 +34,7 @@ export function SlotSwitch({ className }: SlotSwitchProps) {
 
   // A tap has no hover, so a click keeps the tip for a while.
   function handleSoonClick(e: MouseEvent, role: Role): void {
-    // Keep the pick as it is: Healer is the only role that is ready.
+    // Keep the pick as it is: this role is not ready.
     e.preventDefault();
     setTip(role);
     later(() => setTip(null), SOON_MS);
@@ -53,7 +53,20 @@ export function SlotSwitch({ className }: SlotSwitchProps) {
           takes no width and the row stays about as tall as the tabs. */}
       <BandGroup labelId={roleLabel} label="Role">
         {/* A small gap between the buttons, so each one keeps its own rounded corners. */}
-        <ToggleGroup type="single" size="sm" spacing={0.5} value={me.role} aria-labelledby={roleLabel}>
+        <ToggleGroup
+          type="single"
+          size="sm"
+          spacing={0.5}
+          value={me.role}
+          aria-labelledby={roleLabel}
+          onValueChange={(v) => {
+            // A click on the picked role gives no value: keep it. Your light party stays.
+            const role = ROLES.find((r) => r.role === v)?.role;
+            if (!role) return;
+            const next = slotName({ lp: me.lp, role });
+            if (isReadySlot(next)) setSlot(next);
+          }}
+        >
           {ROLES.map(({ role, short, ready }) => {
             const text = (
               <>

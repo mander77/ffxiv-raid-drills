@@ -18,6 +18,13 @@ export function bySlot<T>(s: SlotName, v: BySlot<T>): T {
   return value;
 }
 
+/** Pick a healer's version of a value: byHealer(s, {H1:"NW", H2:"SW"}). Only for code a healer
+    alone reaches, such as a healer's own path through a mechanic; any other slot is a bug. */
+export function byHealer<T>(s: SlotName, v: Record<"H1" | "H2", T>): T {
+  if (s !== "H1" && s !== "H2") throw new Error(`${s} is not a healer`);
+  return v[s];
+}
+
 /** The values of a role-dependent answer: one for every role you can pick, and any others. */
 export type ByRole<T> = Record<ReadyRole, T> & Partial<Record<Role, T>>;
 

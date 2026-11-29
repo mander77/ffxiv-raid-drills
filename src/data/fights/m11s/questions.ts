@@ -1,6 +1,6 @@
 // Quiz questions: the mechanics (Learn), and questions made from the timeline (Timeline).
 import { nearClock } from "../../../time";
-import { byRole, bySlot, shuffle } from "../../../util";
+import { byHealer, byRole, bySlot, shuffle } from "../../../util";
 import { P1, P2, P3, P4, type Phase, TIMELINE } from "./timeline";
 import { tlAbilities } from "./abilities";
 import { TRAIL_DELAY } from "./attacks";
@@ -160,8 +160,8 @@ export const LEARN_CARDS: QuizItem[] = [
     why:["The first Line Stack goes NW, so the meteors go NE and SW.", "The SW rock starts the row of rocks that blocks Triple Tyrannhilation."],
     rule:["M1: NE, in max melee.", "M2: SW, close in, in max melee."]}),
     Healer:() => ({prompt:"Meteorain, second set: you have a meteor marker. Where do you drop it?",
-    options:[{t:bySlot(s, {H1:"Drop it NW, in max melee.", H2:"Drop it SW, in a row with the first SW rock, about halfway to the edge."}), ok:true},
-      {t:bySlot(s, {H1:"Drop it SW, in a row with the first SW rock.", H2:"Drop it NW, in max melee."})},
+    options:[{t:byHealer(s, {H1:"Drop it NW, in max melee.", H2:"Drop it SW, in a row with the first SW rock, about halfway to the edge."}), ok:true},
+      {t:byHealer(s, {H1:"Drop it SW, in a row with the first SW rock.", H2:"Drop it NW, in max melee."})},
       {t:"Drop it NE, next to the first rock."},{t:"Drop it on the Party Stack."}],
     why:["Two rocks too close together explode.", "The first SW rock is already down, in max melee.", "So the SW drop goes farther out along the same row.", "This site uses wtfdig. Icy Veins swaps H1 and H2 here, so do not mix guides."],
     rule:["H1: NW, in max melee.", "H2: SW, in the row, farther out."]})})()),
@@ -204,8 +204,8 @@ export const LEARN_CARDS: QuizItem[] = [
     why:["He grabs the platform he faces and kills every player on it.", "Then he turns and slams it down.", "The safe spot is on the side opposite his swing."],
     rule:["Get knocked to the platform he does not face.", "Go to its far outer corner, away from his turn."]})),
   mq("k-ecl-start", 26, P4, "8:54", s=>({prompt:"Ecliptic Stampede starts. Where do you go?",
-    options:byRole(s, {Healer:() => [{t:bySlot(s, {H1:"SW, outside, to bait the markers.", H2:"SE, outside, to bait the markers."}), ok:true},
-      {t:bySlot(s, {H1:"SE, outside.", H2:"SW, outside."})},
+    options:byRole(s, {Healer:() => [{t:byHealer(s, {H1:"SW, outside, to bait the markers.", H2:"SE, outside, to bait the markers."}), ok:true},
+      {t:byHealer(s, {H1:"SE, outside.", H2:"SW, outside."})},
       {t:"Under the boss with the melee."},{t:"North, with the ranged."}],
       Melee:() => [{t:"Under the boss, with the tanks.", ok:true},{t:"SW, outside, to bait the markers."},{t:"SE, outside."},{t:"North, with the ranged."}]})(),
     why:["Healers and ranged stay out. Tanks and melee go in.", "Two of the four outside players get marked for puddles."],
@@ -221,11 +221,11 @@ export const LEARN_CARDS: QuizItem[] = [
     why:["The tanks soak the tank towers: MT clockwise, OT counterclockwise.", "M1 goes clockwise, M2 counterclockwise.", "A healer or ranged soaks it with you."],
     rule:["Tank towers: MT clockwise, OT counterclockwise from A.", "Two-player towers: M1 clockwise, M2 counterclockwise."]}),
     Healer:() => ({prompt:"Ecliptic towers: R1 and R2 have puddles. Which tower do you soak?",
-    options:[{t:"The first two-player tower clockwise from A, with M1.", ok:bySlot(s, {H1:true, H2:false})},
-      {t:"The first two-player tower counterclockwise from A, with M2.", ok:bySlot(s, {H1:false, H2:true})},
+    options:[{t:"The first two-player tower clockwise from A, with M1.", ok:byHealer(s, {H1:true, H2:false})},
+      {t:"The first two-player tower counterclockwise from A, with M2.", ok:byHealer(s, {H1:false, H2:true})},
       {t:"The first tower clockwise from A."},{t:"None. Healers stay out of the towers."}],
     why:["The tanks soak the tank towers: MT clockwise, OT counterclockwise.", "M1 goes clockwise, M2 counterclockwise.",
-      ...bySlot(s, {H1:["H1 is first in H1 > H2 > R1 > R2, so H1 goes clockwise."],
+      ...byHealer(s, {H1:["H1 is first in H1 > H2 > R1 > R2, so H1 goes clockwise."],
         H2:["H1 goes clockwise, so H2 goes counterclockwise."]})],
     rule:["Tank towers: MT clockwise, OT counterclockwise from A.", "Two-player towers: M1 clockwise, M2 counterclockwise.",
       "No puddles? First in H1 > H2 > R1 > R2 goes clockwise."]})})()),

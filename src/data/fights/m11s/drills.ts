@@ -1,5 +1,5 @@
 // Map drills: the arena scenes and the rules that decide each answer zone.
-import { byRole, bySlot, shuffle, random } from "../../../util";
+import { byHealer, byRole, bySlot, shuffle, random } from "../../../util";
 import { P1, P2, P3, P4 } from "./timeline";
 import { DEG, unit, addVec, leftOf, angOf, attackHits, inArena, inZone, polar, dist, zoneCenter } from "../../../geometry";
 import { PLATFORM_X, PORTAL_OUT, isStretched, SPLIT_HALF_W, TETHER_STRETCH, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, LINE_PORTAL_OUT, flatlinerThrow, wrathLine, eclipticWrath, eclTowerHit, fireBreath, HITBOX, MELEE_R, REACH, SWORD_HALF, ORBITAL_LANE, TORNADO_R, SPREAD_R, PUDDLE_R, VOID_PUDDLE, MAJESTIC_PUDDLE, ATOMIC_PUDDLE, FOUR_WAY_HALF, TOWER_R, RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, atomicPuddle, axeHit, axeStack, proximityDot, behindRock, crushingComet, eyeOfTheHurricane, fireAndFury, massiveMeteor, gust, hurricaneLine, kickTower, lineStack, twoWayFireball, fourWayFireball, pairTower, safeRing, scytheDonut, scytheProteans, rockShadow, sharedCone, shockwave, soakTower, soloTower, swordCross, swordLine, swordPocket, tankCone, towerHit, towerThrow, ROCK_GAP, meteorHit, spreadHit, rockExplosion, rawSteelBuster, rawSteelImpact } from "./attacks";
@@ -447,7 +447,7 @@ function nearOpen(t: Point, fn: (p: Point) => boolean): Point | null {
     2026-11-27). */
 /** The other healer, for a healer's answer. A melee's answer needs its own value here before its
     role is ready (bySlot makes that a type error). */
-export const otherHealer = (s: SlotName): SlotName => bySlot<SlotName>(s, {H1:"H2", H2:"H1"});
+export const otherHealer = (s: SlotName): SlotName => byHealer<SlotName>(s, {H1:"H2", H2:"H1"});
 
 function cometParty(s: SlotName, c: Point, f: number): PartySpots {
   // A gap next to a wall takes a search for the nearest open spot, so each pattern is found once.
@@ -481,7 +481,7 @@ export function cometSpread(s: SlotName, c: Point = CENTER, f = 0): (results: St
   const part = (deg: number): Stretch | null => cutOut([[HITBOX + 2.5, toEdge(c, deg)]], c, deg, holes)[0] ?? null;
   const slices = [0, 90, 180, 270].flatMap(a => rayArea(c, Array.from({length:91}, (_x, i) => f + a - 45 + i), part));
   // Next to a wall a gap can be off the arena.
-  const pref = bySlot(s, HEALER_GAPS).map(i => gaps[i]);
+  const pref = byHealer(s, HEALER_GAPS).map(i => gaps[i]);
   const label = pref.find(fn) ?? nearestTo(pref[0], fn) ?? pref[0];
   const zone: RuleZone = {fn, label, show:slices};
   return () => zone;
@@ -915,7 +915,7 @@ export function eclipticScene(s: EclBaiter, {meteors, partner}: EclStart): Scene
       "Marked? Drop four fire puddles along your wall, then two just inside them.", "Then wait by the boss while the others soak the towers."],
     boss:BOSS, overlays:[], party:{slot:s, start:outside}, ecl:plan,
     steps:[
-      {q:"Where do you stand?", z:bySlot(s, {H1:{c:ECL_START.H1,r:9}, H2:{c:ECL_START.H2,r:9}}), a:bySlot(s, {H1:["SW, outside."], H2:["SE, outside."]}),
+      {q:"Where do you stand?", z:{c:ECL_START[s], r:9}, a:[START_CORNER[s].toUpperCase() + ", outside."],
         party:partyBy(s, x => partyOf(x).role === "Tank" || partyOf(x).role === "Melee" ? underBoss(x) : ECL_START[x as EclBaiter]),
         // The markers come as you get there, on you and on one other player.
         reveal:startMarkers([s, partner]), hits:[]},
@@ -1002,9 +1002,13 @@ const ECL_START: Record<EclBaiter, Point> = {H1:[25, 74], H2:[75, 74], R1:[25, 2
 /** The healers and ranged: they stay out to bait the markers, and two of them get one. */
 export type EclBaiter = "H1" | "H2" | "R1" | "R2";
 const BAITERS: readonly EclBaiter[] = ["H1", "H2", "R1", "R2"];
-/** Your slot as a baiter. The Ecliptic drills below are a baiter's; a tank or a melee needs its
-    own answer here before its role is ready (bySlot makes that a type error). */
-export const eclBaiter = (s: SlotName): EclBaiter => bySlot<EclBaiter>(s, {H1:"H1", H2:"H2", R1:"R1", R2:"R2"});
+/** Your slot as a baiter. The Ecliptic drills below are a baiter's; a tank or a melee has its own
+    (meleeEclScene), so any other slot here is a bug. */
+export function eclBaiter(s: SlotName): EclBaiter {
+  const b = BAITERS.find(w => w === s);
+  if (!b) throw new Error(`${s} does not bait the Ecliptic markers`);
+  return b;
+}
 /** The corner each of them baits from (wtfdig). */
 const START_CORNER: Record<EclBaiter, EclCorner> = {H1:"sw", H2:"se", R1:"nw", R2:"ne"};
 const isNorth = (c: EclCorner): boolean => c === "ne" || c === "nw";
@@ -1145,7 +1149,7 @@ export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclM
     // known for it (BossMod only baits the line), so it never shows as stretched.
     tether:{portal, you:{t:"mark", x:tower[0], y:tower[1], l:s, r:markRole(partyOf(s).role)}, from:3, fixed:true},
     steps:[
-      {q:"Where do you stand?", z:bySlot(s, {H1:{c:ECL_START.H1, r:9}, H2:{c:ECL_START.H2, r:9}}), a:bySlot(s, {H1:["SW, outside."], H2:["SE, outside."]}),
+      {q:"Where do you stand?", z:{c:ECL_START[s], r:9}, a:[START_CORNER[s].toUpperCase() + ", outside."],
         party:partyBy(s, x => partyOf(x).role === "Tank" || partyOf(x).role === "Melee" ? underBoss(x) : ECL_START[x as EclBaiter])},
       {q:`${marked[0]} and ${marked[1]} are marked. You are not. Where do you go?`, z:{c:CENTER, r:HITBOX}, cue:proximityDots(meteors),
         // The marked players go to their walls; everyone else stacks under the boss with you.
@@ -1245,10 +1249,9 @@ export function eclFourWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan)
    hitbox, M1 SW and M2 SE (Hector's video, 20:40), while the others take the tethers. A melee
    never gets puddles or a tether. Which towers are the tank towers, who is marked and where the
    proximity AoEs land are random. */
-export function meleeEclScene(s: SlotName): Scene & {ecl: EclPlan} {
+export function meleeEclScene(s: SlotName, meteors: EclMeteors = ECL_METEORS[Math.floor(random() * ECL_METEORS.length)]): Scene & {ecl: EclPlan} {
   const TANK_PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] as const;
   const tanks: readonly number[] = TANK_PAIRS[Math.floor(random() * TANK_PAIRS.length)];
-  const meteors = ECL_METEORS[Math.floor(random() * ECL_METEORS.length)];
   const marked = shuffle([...BAITERS]).slice(0, 2) as [EclBaiter, EclBaiter];
   const plan = eclPlan(s, marked, meteors), soakers = eclSoakers(plan, tanks);
   const cw = partyOf(s).lp === 1, pairSpots = ECL_CORNERS.filter((_c, i) => !tanks.includes(i)), mine = pairSpots[cw ? 0 : 1];
@@ -1288,9 +1291,10 @@ function meleeFireTry(s: SlotName): [EclMeteors, EclPlan] {
 /** How far out from the boss a melee baits a Two-way Fireball Line Stack: on his hitbox (12.5),
     in front of the marked player (13.5 and out). The inner end is the app's choice. */
 const TWO_WAY_MELEE = [8, 13.5, HITBOX] as const;
-/** Two-way Fireball for a melee: bait the west (M1) or east (M2) Line Stack on the hitbox (wtfdig). */
-export function meleeTwoWayScene(s: SlotName): Scene {
-  const [meteors, plan] = meleeFireTry(s), west = partyOf(s).lp === 1;
+/** Two-way Fireball for a melee: bait the west (M1) or east (M2) Line Stack on the hitbox (wtfdig).
+    The full fight passes the proximity AoEs and the plan of its Ecliptic Stampede. */
+export function meleeTwoWayScene(s: SlotName, [meteors, plan]: [EclMeteors, EclPlan] = meleeFireTry(s)): Scene {
+  const west = partyOf(s).lp === 1;
   return {setup:["You waited by the boss.", "The boss casts Two-way Fireball: two Line Stacks, east and west."], ordered:true,
     boss:BOSS, overlays:allPuddles(meteors), party:{slot:s, start:eclEnds(plan)},
     steps:[{q:"Which Line Stack do you bait? Click it.", party:fireballParty(plan, false), z:twoWaySpot(!west, TWO_WAY_MELEE),
@@ -1299,8 +1303,8 @@ export function meleeTwoWayScene(s: SlotName): Scene {
     rule:TWO_WAY_RULE};
 }
 /** Four-way Fireball for a melee: bait SW (M1) or SE (M2) on the edge of his hitbox (wtfdig). */
-export function meleeFourWayScene(s: SlotName): Scene {
-  const [meteors, plan] = meleeFireTry(s), deg = partyOf(s).lp === 1 ? 225 : 135;
+export function meleeFourWayScene(s: SlotName, [meteors, plan]: [EclMeteors, EclPlan] = meleeFireTry(s)): Scene {
+  const deg = partyOf(s).lp === 1 ? 225 : 135;
   return {setup:["You waited by the boss.", "The boss casts Four-way Fireball: Pair Stacks on the four closest players."], ordered:true,
     boss:BOSS, overlays:allPuddles(meteors), party:{slot:s, start:eclEnds(plan)},
     steps:[{q:"Which Pair Stack do you take?", party:fireballParty(plan, true),
@@ -2151,7 +2155,7 @@ const NE_STACK_AT = (x: SlotName): Point => stackedAt(x, stackBehind(45));
 const meteorBaiters = (a: SlotName, b: SlotName, [x, y]: Point): Scene["headMark"] =>
   ({on:{t:"mark", x, y, l:a, r:"D"}, also:[b], you:false, marker:"meteor"});
 /** The two healers' meteors, for the one who is not you. */
-const otherHealerRock = (s: SlotName): Point => bySlot(s, {H1:METEOR_ROCKS.sw2, H2:METEOR_ROCKS.nw});
+const otherHealerRock = (s: SlotName): Point => byHealer(s, {H1:METEOR_ROCKS.sw2, H2:METEOR_ROCKS.nw});
 /** Where the party stands for a Line Stack behind the rock at angle `deg`, and the line through it. */
 const stackBehind = (deg: number): Point => polar(deg, BEHIND_ROCK);
 const lineThrough = (deg: number): Overlay => lineStack(CENTER, stackBehind(deg));
@@ -2340,8 +2344,8 @@ export const DRILLS: readonly Drill[] = [
           // rock for the Line Stack; the tanks wait for the tethers.
           party:partyBy(s, x => x === "MT" || x === "OT" ? FIRST_STACK_TANKS[x] : partyOf(x).role === "Healer" ? "you" : NE_STACK_AT(x))},
         {q:"You have a meteor marker. Where do you drop it?",
-        z:bySlot(s, {H1:H1_METEOR, H2:H2_METEOR}),
-        a:bySlot(s, {H1:["NW, in max melee."], H2:["SW, in a row with the first SW rock.", "About halfway to the edge."]}),
+        z:byHealer(s, {H1:H1_METEOR, H2:H2_METEOR}),
+        a:byHealer(s, {H1:["NW, in max melee."], H2:["SW, in a row with the first SW rock.", "About halfway to the edge."]}),
         // The tank tethers to M1's and M2's rocks come just after the markers. The second Line
         // Stack goes off NE, through the party, just before the meteors land, so it shows only
         // once you answer: drawn early, it would give away where the Line Stacks go. The NE rock
@@ -2352,7 +2356,7 @@ export const DRILLS: readonly Drill[] = [
         revealAt:p => [meteorHit(p), rock(p)],
         reveal:[lineThrough(45), meteorHit(otherHealerRock(s)), rock(otherHealerRock(s)), rockExplosion(METEOR_ROCKS.ne)],
         hits:[lineThrough(45), meteorHit(otherHealerRock(s))]}],
-      rule:[...bySlot(s, {H1:["H1 drops NW, in max melee."],
+      rule:[...byHealer(s, {H1:["H1 drops NW, in max melee."],
           H2:["H2 drops SW, in a row with the first rock.", "That rock is in max melee.", "Two rocks too close together explode, so yours goes farther out."]}),
         "Icy Veins swaps H1 and H2 here, so do not mix guides."]}; }})()},
   {id:"m-meteor-3", order:16.2, random:true, phase:P2, time:"5:20", title:"Meteorain: Third Line Stack", kind:"wildCharge",

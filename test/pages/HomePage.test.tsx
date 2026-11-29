@@ -21,7 +21,7 @@ test("Home links to the tabs that exist, in order, and shows your slot", () => {
   assert.ok(screen.getByRole("img", { name: /My character/ }));
   assert.ok(screen.getByText("Practice fights you already studied, without being in the game."));
   assert.ok(screen.getByText(/does not teach a fight from scratch/));
-  assert.match(screen.getByText(/named at the top/).textContent ?? "", /Healers only for now\.$/);
+  assert.match(screen.getByText(/named at the top/).textContent ?? "", /Healers and melee only for now\.$/);
   assert.equal(screen.getByRole("link", { name: "wtfdig strat" }).getAttribute("target"), "_blank");
-  assert.ok(screen.getByText("Today: M11S healers. Coming later: ranged, melee, tanks and more fights."));
+  assert.ok(screen.getByText("Today: M11S healers and melee. Coming later: tanks, ranged and more fights."));
 });
