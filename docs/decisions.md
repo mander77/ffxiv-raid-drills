@@ -885,6 +885,16 @@ Do not propose these again unless the owner brings them up.
 These come from the owner, the owner's static and the sources below. When a guide disagrees, the
 static wins.
 
+### Melee spots (issue #225)
+
+- `notes/m11s/melee-spots.md` lists M1's and M2's spot at every step, each with its source:
+  wtfdig, Hector's videos, these decisions, or the party spots already on the arena.
+- Heartbreak Kick, "Tanks invuln" (owner, 2026-11-28): a melee's correct area is all of max
+  melee. The tower (4 yalms) is inside the boss's hitbox (5 yalms), so all of it is out of the
+  tower.
+- Melee uptime (owner, 2026-11-28): no rule of the app's own. The melee answers follow wtfdig
+  and the guides, which already keep the melee in max melee where they can.
+
 ### Raw Steel Trophy (he holds the weapon)
 
 - Scythe: three cleaves. One cone on each tank, and one cone behind him that the rest of the party
