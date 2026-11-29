@@ -2,7 +2,7 @@
 // folder, with no change to the shared code. Its names and numbers are the tests' own choice, not a
 // real fight.
 import type { FightData } from "../../../src/data/fights/types";
-import type { Drill, Fight, QuizItem, Scene, Slot } from "../../../src/types";
+import type { Drill, Fight, QuizItem, Scene, SlotName } from "../../../src/types";
 
 const PHASE = "Phase 1: Test Phase";
 
@@ -42,7 +42,7 @@ const TIMELINE_CARD: QuizItem = {
   }),
 };
 
-function build(s: Slot, code: string): Fight {
+function build(s: SlotName, code: string): Fight {
   return {
     segs: [{ title: "Test Spread", drills: [DRILL.id], scene: scene(), k: 0, from: 5, due: [10] }],
     events: [

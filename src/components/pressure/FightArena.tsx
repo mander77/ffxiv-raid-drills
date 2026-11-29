@@ -9,7 +9,7 @@ import { useFightFrame } from "../../hooks/useFightFrame";
 import type { FightState, FightView } from "../../lib/fight";
 import { promptOf } from "../../lib/fight";
 import { markRole, partyOf, SLOT_NAMES } from "../../party";
-import type { Hit, Marker, Overlay, Point, Scene, Slot, SlotName, StepResult } from "../../types";
+import type { Hit, Marker, Overlay, Point, Scene, SlotName, StepResult } from "../../types";
 import { HeadMarker } from "../arena/HeadMarker";
 import { LiveArena } from "../arena/LiveArena";
 import { Shape, Tether } from "../arena/Shape";
@@ -24,7 +24,7 @@ export interface ShownHit {
 
 export interface FightArenaProps {
   view: FightView;
-  slot: Slot;
+  slot: SlotName;
   /** The run: label the last correct answer "Correct spot". */
   correctLabel: boolean;
   /** The run: a click picks your spot. On the player, a click pauses it. */
@@ -101,7 +101,7 @@ export function FightArena({ view: v, slot, correctLabel, pickSpot, hit, replay,
 
 interface PartyRunnersProps {
   /** Your slot: every other slot gets a runner. */
-  slot: Slot;
+  slot: SlotName;
   /** A head marker on other players while its step is asked: `on` are the players who have it,
       or null when every player has one. */
   marker?: { on: readonly string[] | null; marker?: Marker; n?: number };
@@ -259,7 +259,7 @@ function CountdownRing({ at }: CountdownRingProps) {
 }
 
 interface RunnerProps {
-  slot: Slot;
+  slot: SlotName;
   /** Your tether's portal, when you have a tether: the tether runs from it to your marker. */
   portal?: Point;
   /** The tether is never shown as stretched. */

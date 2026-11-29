@@ -1,11 +1,22 @@
 // Small helpers shared by every module.
-import type { Slot } from "./types";
+import type { ReadySlot } from "./party";
+import type { SlotName } from "./types";
 
-/** Pick the H1 or the H2 version of a value: bySlot(s, {H1:"left", H2:"right"}). */
-// TS note: Record<Slot, T> needs an entry for every Slot. When a new slot joins Slot, each call
-// that misses it is a type error, so no slot falls back to another slot's value by accident.
+/** The values of a slot-dependent answer: one for every slot you can pick, and any others. */
+// TS note: an intersection (&) must fit both types: a value for every ReadySlot, and maybe values
+// for the other slots. When a role becomes ready, each call that misses its slots is a type error,
+// so no slot falls back to another slot's value by accident.
+export type BySlot<T> = Record<ReadySlot, T> & Partial<Record<SlotName, T>>;
+
+/** Pick the version of a value for your slot: bySlot(s, {H1:"left", H2:"right"}). A slot with no
+    value is a slot you cannot pick yet, so asking for it is a bug. */
 // The compiler infers T from the entries, so bySlot(s, {H1:1, H2:-1}) gives a number.
-export const bySlot = <T>(s: Slot, v: Record<Slot, T>): T => v[s];
+export function bySlot<T>(s: SlotName, v: BySlot<T>): T {
+  // TS note: Partial makes every value T | undefined, so the check also narrows the type to T.
+  const value: T | undefined = (v as Partial<Record<SlotName, T>>)[s];
+  if (value === undefined) throw new Error(`No answer for ${s} yet`);
+  return value;
+}
 
 /* Random numbers for patterns. They come from Math.random, except inside withSeed(), which
    uses a seeded generator: the same seed always gives the same numbers, so a pattern code

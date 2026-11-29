@@ -7,13 +7,14 @@ import { SPLIT_HALF_W } from "../src/data/fights/m11s/attacks";
 import { FIRE_AND_FURY } from "../src/data/fights/m11s/drills";
 import { LEARN_PICTURES } from "../src/data/fights/m11s/pictures";
 import { LEARN_CARDS } from "../src/data/fights/m11s/questions";
-import type { Overlay, Picture, Preview, Slot } from "../src/types";
+import { READY_SLOTS } from "../src/party";
+import type { Overlay, Picture, Preview } from "../src/types";
 
 /** A Learn picture as SVG text. */
 const figSVG = (f: Picture, answered: boolean, label: string, preview?: Preview): string =>
   renderToStaticMarkup(<LearnPicture fig={f} answered={answered} label={label} preview={preview} />);
 
-const SLOTS: Slot[] = ["H1", "H2"];
+const SLOTS = READY_SLOTS;
 
 test("every Mechanics question has an arena picture for both slots", () => {
   for (const item of LEARN_CARDS) {

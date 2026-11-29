@@ -14,7 +14,7 @@ import type {
   Point,
   QuizItem,
   ReferenceEntry,
-  Slot,
+  SlotName,
   TimelineEvent,
 } from "../../types";
 
@@ -79,7 +79,7 @@ export interface FightClock {
   /** Choices from saved settings or a link. Anything unknown becomes "random". */
   clean: (x: unknown) => Choices;
   /** One fight. The same code and choices always build the same fight. */
-  build: (s: Slot, code: string, choices: Choices) => Fight;
+  build: (s: SlotName, code: string, choices: Choices) => Fight;
   /** The tanks and the hit on them, for a tank buster's name, with the boss at `boss`. */
   busterPieces: (name: string, boss: Point) => Overlay[];
   /** The attacks on the floor at fight time t, with the boss at `boss`, that no mechanic draws:
@@ -105,7 +105,7 @@ export interface FightData {
   /** The Learn card whose answer picture Home shows, and the picture's name for a screen reader. */
   hero: { card: string; label: string };
   /** Learn's pictures, by card id. */
-  pictures: Partial<Record<string, (s: Slot) => Picture>>;
+  pictures: Partial<Record<string, (s: SlotName) => Picture>>;
   /** Timeline: the cards, and the rows of the cheat-sheet timeline. */
   timelineCards: readonly QuizItem[];
   timeline: readonly TimelineEvent[];

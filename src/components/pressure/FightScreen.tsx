@@ -25,7 +25,7 @@ import {
 } from "../../lib/fight";
 import type { Speed } from "../../stores/pressure";
 import { useProgressStore } from "../../stores/progress";
-import type { Fight, FightSeg, Point, Slot } from "../../types";
+import type { Fight, FightSeg, Point, SlotName } from "../../types";
 import { ArenaFrame, type ArenaFrameProps } from "../arena/ArenaFrame";
 import { CastBar } from "./CastBar";
 import { CastList } from "./CastList";
@@ -39,7 +39,7 @@ export interface FightScreenProps {
   /** run: you click your spots. watch: the correct moves play by themselves. */
   mode: FightMode;
   fight: Fight;
-  slot: Slot;
+  slot: SlotName;
   /** Open paused at this moment (a shared link to the player). */
   startAt?: number;
   /** The run: stop at each new mechanic, so you can look first. */

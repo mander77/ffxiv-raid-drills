@@ -2,13 +2,14 @@ import { assert, test } from "vitest";
 import { ABILITIES, tlAbilities } from "../src/data/fights/m11s/abilities";
 import { LEARN_CARDS, LEARN_GROUPS, TIMELINE_CARDS } from "../src/data/fights/m11s/questions";
 import { TIMELINE } from "../src/data/fights/m11s/timeline";
+import { READY_SLOTS } from "../src/party";
 import { sec } from "../src/time";
-import type { Ability, Slot } from "../src/types";
+import type { Ability } from "../src/types";
 import { readingMs } from "../src/util";
 import { assertLines } from "./lines";
 
 const ALL = [...LEARN_CARDS, ...TIMELINE_CARDS];
-const SLOTS: Slot[] = ["H1", "H2"];
+const SLOTS = READY_SLOTS;
 
 test("every question has one correct answer and no repeated options", () => {
   for (const item of ALL)

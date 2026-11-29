@@ -1,7 +1,8 @@
 // The lookups of the Cheat Sheet's reference (a fight's `reference`): the cards and drills an
 // entry names, the answer for your slot, and the entries by phase.
 import type { FightData } from "../data/fights/types";
-import type { Drill, QuizItem, ReferenceEntry, Slot } from "../types";
+import { otherLightParty } from "../party";
+import type { Drill, QuizItem, ReferenceEntry, SlotName } from "../types";
 
 /** The Learn card with this id. It throws for an id that is not a card, which the tests catch. */
 export function learnCard(fight: FightData, id: string): QuizItem {
@@ -24,15 +25,16 @@ export function timelineCard(fight: FightData, id: string): QuizItem {
   return card;
 }
 
-/** The correct answer of a Learn card for your slot, when it is not the same for the other slot.
+/** The correct answer of a Learn card for your slot, when it is not the same for the same role in
+    the other light party.
     Otherwise undefined: the card's rule already says it for everyone. */
-export function slotAnswer(fight: FightData, id: string, slot: Slot): string | undefined {
-  const answerFor = (s: Slot): string | undefined =>
+export function slotAnswer(fight: FightData, id: string, slot: SlotName): string | undefined {
+  const answerFor = (s: SlotName): string | undefined =>
     learnCard(fight, id)
       .build(s)
       .options.find((o) => o.ok)?.t;
   const mine = answerFor(slot);
-  return mine !== answerFor(slot === "H1" ? "H2" : "H1") ? mine : undefined;
+  return mine !== answerFor(otherLightParty(slot)) ? mine : undefined;
 }
 
 /** The phases in fight order, each with its entries. */

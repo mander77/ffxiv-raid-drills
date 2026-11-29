@@ -4,12 +4,13 @@ import { DRILLS } from "../src/data/fights/m11s/drills";
 import { buildFight, buildHits, RANDOM } from "../src/data/fights/m11s/fight";
 import { bossmod, cactbot, castStart, type LineName } from "../src/data/fights/m11s/sources";
 import { angOf, dist, inZone, rotZone, stepZone, zoneCenter } from "../src/geometry";
+import { READY_SLOTS } from "../src/party";
 import { clock, sec } from "../src/time";
-import type { Point, Slot, StepResult } from "../src/types";
+import type { Point, StepResult } from "../src/types";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
 
 const REPEATS = 200;
-const SLOTS: Slot[] = ["H1", "H2"];
+const SLOTS = READY_SLOTS;
 
 test("clock and sec turn fight times both ways", () => {
   assert.equal(sec("1:24"), 84);

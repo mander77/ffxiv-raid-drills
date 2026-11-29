@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 import { useFight } from "../../hooks/useFight";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { timerOf } from "../../lib/pressure";
-import type { Option, QuizItem, Slot } from "../../types";
+import type { Option, QuizItem, SlotName } from "../../types";
 import { shuffle } from "../../util";
 import { ArenaFrame } from "../arena/ArenaFrame";
 import { LearnPicture } from "../arena/LearnPicture";
@@ -26,7 +26,7 @@ const WIDE = "(min-width: 1024px)";
 
 export interface QuestionCardProps {
   item: QuizItem;
-  slot: Slot;
+  slot: SlotName;
   /** Pick an answer to see it on the picture, then lock it in (Learn). Without it, one click
       answers, which also trains fast choices in the timed round. */
   previewAnswers?: boolean;

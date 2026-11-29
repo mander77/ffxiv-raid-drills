@@ -20,7 +20,7 @@ import { learnCard, practiceDrill, referenceByPhase, slotAnswer } from "../lib/r
 import { scoresOf, useProgressStore } from "../stores/progress";
 import { useSlotStore } from "../stores/slot";
 import { tabOf } from "../tabs";
-import type { ReferenceEntry, Slot } from "../types";
+import type { ReferenceEntry, SlotName } from "../types";
 
 /** The phases of the fight in order, each with its mechanics. */
 type SheetPhases = ReturnType<typeof referenceByPhase>;
@@ -49,7 +49,7 @@ function practiceLabel(fight: FightData, drill: string, many: boolean): string {
 
 interface MechanicCardProps {
   entry: ReferenceEntry;
-  slot: Slot;
+  slot: SlotName;
 }
 
 /** One mechanic: its time and name, its Learn answer picture for your slot, its rules, the answers
@@ -110,7 +110,7 @@ function MechanicCard({ entry, slot }: MechanicCardProps) {
 
 interface MechanicsProps {
   phases: SheetPhases;
-  slot: Slot;
+  slot: SlotName;
 }
 
 /** Every mechanic in fight order, by phase. */
@@ -251,7 +251,7 @@ function Section({ id, title, children }: SectionProps) {
 }
 
 interface YourProgressProps {
-  slot: Slot;
+  slot: SlotName;
 }
 
 /** How many questions and drills you answered in your slot, and Reset, which asks once before it

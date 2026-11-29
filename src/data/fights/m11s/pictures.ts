@@ -11,9 +11,9 @@ import { restSpot } from "../../rest";
 import { SLOT_NAMES } from "../../../party";
 import { markRole, partyOf } from "../../../party";
 import { angOf, dist, polar, rotOverlay, stepZone, zoneCenter } from "../../../geometry";
-import { DRILLS, BOSS, AXE_TANKS, AXE_SPREAD_SPOTS, CLOCK, DANCE_PAIRS, faceApproach, nextPuddle, FIXED_SPREAD_MARKS, spreadMarks, SCYTHE_CLEAVES, HELD_TAG, heldWeapon, buildJumpSet, buildOrbital, atAngle, cometSpread, SPLIT_INNER, TORNADO_BAITS, FIRE_AND_FURY, FIRST_PUDDLE, SPLIT_TOWER, behind, voidAgain, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, markerCorner, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, splitRound, lineupPlan, splitTowers, type SplitEnd, type SplitSide, METEOR_ROCKS, BEHIND_ROCK, FIRST_STACK_TANKS, wallSpots, ECL_PORTAL, ECL_TOWER_AT, CORNER_STAND, type Weapon, type WeaponType } from "./drills";
+import { DRILLS, BOSS, otherHealer, AXE_TANKS, AXE_SPREAD_SPOTS, CLOCK, DANCE_PAIRS, faceApproach, nextPuddle, FIXED_SPREAD_MARKS, spreadMarks, SCYTHE_CLEAVES, HELD_TAG, heldWeapon, buildJumpSet, buildOrbital, atAngle, cometSpread, SPLIT_INNER, TORNADO_BAITS, FIRE_AND_FURY, FIRST_PUDDLE, SPLIT_TOWER, behind, voidAgain, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, markerCorner, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, splitRound, lineupPlan, splitTowers, type SplitEnd, type SplitSide, METEOR_ROCKS, BEHIND_ROCK, FIRST_STACK_TANKS, wallSpots, ECL_PORTAL, ECL_TOWER_AT, CORNER_STAND, type Weapon, type WeaponType } from "./drills";
 import { ATTACK, REACH, PLATFORM_X, PUDDLE_R, SPREAD_R, TOWER_R, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, flatlinerThrow, axeHit, fireBreath, gust, inYalms, kickTower, lineStack, twoWayFireball, fourWayFireball, crushingComet, eyeOfTheHurricane, meteorHit, pairTower, proteanCone, proximityDot, raidwide, rawSteelBuster, rawSteelImpact, sharedCone, soloTower, spreadHit, swordCross, tankCone, towerHit, voidPuddle, WALL_SECOND_FACING, wallOfFire } from "./attacks";
-import type { Boss, Picture, MarkRole, Overlay, Point, Preview, RectZone, Scene, Slot, SlotName, StepResult, Zone, ZoneShape } from "../../../types";
+import type { Boss, Picture, MarkRole, Overlay, Point, Preview, RectZone, Scene, SlotName, StepResult, Zone, ZoneShape } from "../../../types";
 
 type Who = [string, MarkRole];
 const tag = (x: number, y: number, s: string): Overlay => ({t:"tag", x, y, s});
@@ -100,16 +100,15 @@ function gustsFrom(t: Point): Overlay[] {
 }
 
 /* ---------- answer previews ---------- */
-const other = (s: Slot): Slot => s === "H1" ? "H2" : "H1";
 const show = (pieces: Overlay[], zones: ZoneShape[] = []): Preview => ({pieces, zones});
 /** A preview with the attack it assumes drawn under it. */
 const hit = (p: Preview, attack: Overlay[]): Preview => ({pieces:[...attack, ...p.pieces], zones:p.zones});
 /** Your own mark. */
-const you = (s: Slot, p: Point): Overlay => mark(p[0], p[1], s, markRole(partyOf(s).role));
+const you = (s: SlotName, p: Point): Overlay => mark(p[0], p[1], s, markRole(partyOf(s).role));
 /** You at p, with that spot circled. */
-const youAt = (s: Slot, p: Point, r = 5, more: Overlay[] = []): Preview => show([you(s, p), ...more], [circle(p, r)]);
+const youAt = (s: SlotName, p: Point, r = 5, more: Overlay[] = []): Preview => show([you(s, p), ...more], [circle(p, r)]);
 /** You in zone z: at `p` when the zone has a best spot (see Step.stand), else at its shown spot. */
-const youIn = (s: Slot, z: Zone, p?: Point): Preview => show([you(s, p ?? zoneCenter(z))], [z]);
+const youIn = (s: SlotName, z: Zone, p?: Point): Preview => show([you(s, p ?? zoneCenter(z))], [z]);
 
 /** The drills whose pictures still draw the players the drill drew before (see fromDrill): from
     the start, and for some after the answer too. */
@@ -117,7 +116,7 @@ const LEGACY_MARKS: Record<string, {after: boolean}> = {"m-raw-axe":{after:true}
 
 /** One step of a map drill as a picture: its floor, boss and pieces, then what it hits and its
     answer zone, with you on your spot (on top of the boss's ring, which can cover a close spot). */
-function fromDrill(id: string, s: Slot, v: string | null = null, k = 0): Picture & {zone: Zone; hits: Overlay[]} {
+function fromDrill(id: string, s: SlotName, v: string | null = null, k = 0): Picture & {zone: Zone; hits: Overlay[]} {
   const m = DRILLS.find(x => x.id === id);
   if(!m) throw new Error("missing drill " + id);
   const sc = m.build(s, v), st = sc.steps[k];
@@ -149,10 +148,10 @@ function sceneParty(sc: Scene, k: number, youAt?: Point): Partial<Record<SlotNam
   return Object.fromEntries(partyNow(sc, 0, results, REACH));
 }
 /** Everyone else stacked with you at p. */
-const around = (s: Slot, p: Point): Partial<Record<SlotName, Point>> =>
+const around = (s: SlotName, p: Point): Partial<Record<SlotName, Point>> =>
   Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map(x => [x, stackedAt(x, p)]));
 /** The other players for one weapon, from the jump set's own step. */
-function jumpParty(s: Slot, type: WeaponType, a: number): Partial<Record<SlotName, Point>> {
+function jumpParty(s: SlotName, type: WeaponType, a: number): Partial<Record<SlotName, Point>> {
   const st = buildJumpSet(s, [{a, p:atAngle(a), type}]).steps[0], me = st.stand ?? (st.z ? zoneCenter(st.z) : CENTER);
   const stack = withYouAt(st, {p:me, z:st.z});
   return Object.fromEntries(Object.entries(st.party ?? {}).map(([x, p]) => [x, p === "you" ? stack.get(x as SlotName) ?? me : p]));
@@ -161,8 +160,8 @@ function jumpParty(s: Slot, type: WeaponType, a: number): Partial<Record<SlotNam
 /** The boss jumps from the middle to one weapon. `zone` is your spot, `zoneOther` your co-healer's,
     and `hits` what the weapon really does. The question names the weapon, so its name tag is
     left out: the boss stands on it anyway. */
-function jump(s: Slot, type: WeaponType, a: number) {
-  const W: Weapon[] = [{a, p:atAngle(a), type}], R = buildJumpSet(s, W), st = R.steps[0], b = R.states[1], st2 = buildJumpSet(other(s), W).steps[0];
+function jump(s: SlotName, type: WeaponType, a: number) {
+  const W: Weapon[] = [{a, p:atAngle(a), type}], R = buildJumpSet(s, W), st = R.steps[0], b = R.states[1], st2 = buildJumpSet(otherHealer(s), W).steps[0];
   if(!st.z || !st2.z) throw new Error("a weapon step has no zone");
   // The answer shows you on your spot, on top of the boss's ring: a close spot is under it.
   const fig: Picture = {overlays:[guide(CENTER, [b.x, b.y]), ...R.overlays.filter(o => o.t !== "tag")], boss:b,
@@ -183,9 +182,9 @@ const inOrder = (W: Weapon[], order: number[]): Overlay[] => [...path(order.map(
 
 /* Ultimate Trophy Weapons, clockwise: the first spawns south and slightly west, the last north. */
 const ULT: Array<[number, WeaponType]> = [[200, "sword"], [315, "axe"], [90, "scythe"], [180, "axe"], [270, "sword"], [0, "scythe"]];
-const ultSet = (s: Slot) => buildJumpSet(s, weapons(ULT));
+const ultSet = (s: SlotName) => buildJumpSet(s, weapons(ULT));
 /** The pieces of the weapons whose spawn index passes `keep`, with their order numbers. */
-function ultPart(s: Slot, keep: (i: number) => boolean): Overlay[] {
+function ultPart(s: SlotName, keep: (i: number) => boolean): Overlay[] {
   const R = ultSet(s);
   return [...R.overlays.filter(o => o.spawn != null && keep(o.spawn)), ...R.W.map((w, i) => numAt(w, String(i + 1))).filter((_o, i) => keep(i))];
 }
@@ -240,7 +239,7 @@ const WEST = platformZone("west"), EAST = platformZone("east");
 const platformPart = (x: readonly [number, number], y0: number, y1: number): RectZone => rect(x[0], y0, x[1], y1);
 const TOWER_NW = SPLIT_TOWER.west.north, TOWER_NE = SPLIT_TOWER.east.north, TOWER_SW = SPLIT_TOWER.west.south, TOWER_SE = SPLIT_TOWER.east.south;
 /** Where your mark stands in a scene: the drill draws it for you. */
-function yourSpot(os: Overlay[], s: Slot): Point {
+function yourSpot(os: Overlay[], s: SlotName): Point {
   const m = os.find(o => o.t === "mark" && o.l === s);
   if(!m || m.t !== "mark") throw new Error("the scene has no mark for " + s);
   return [m.x, m.y];
@@ -264,7 +263,7 @@ const AXE_HITS = [rawSteelBuster(AXE_TANKS), ...spreadHits(AXE_SPREAD, rawSteelI
     one, and that `options` has one preview for each of its answers, in the question's order. */
 // TS note: Partial<Record<string, ...>> says any key may be missing, so a lookup returns
 // the function or undefined, and the caller must check before it calls it.
-const PICTURES: Partial<Record<string, (s: Slot) => Picture>> = {
+const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
   "k-raw-first": s => { const d = fromDrill("m-raw-scythe", s), north = cluster([50, 35], NONTANK, 3), all = clockRing(33);
     // The tanks' spots are part of the answer, so they show only after it.
     return {overlays:heldWeapon("scythe"), boss:d.boss, after:[...d.overlays.filter(o => o.t === "mark"), ...d.hits, ...cluster([50, 66], NONTANK, 3)], answer:d.answer, options:[
@@ -272,7 +271,7 @@ const PICTURES: Partial<Record<string, (s: Slot) => Picture>> = {
       show([...AXE_HITS, ...TANKS_TOGETHER, ...AXE_SPREAD]),
       show([...proteans(CENTER, all), ...all]),
       show([tankCone(CENTER, 317), tankCone(CENTER, 43), sharedCone(CENTER, 0), ...TANKS_APART, ...north])]}; },
-  "k-raw-axe": s => { const d = fromDrill("m-raw-axe", s), co = AXE_SPREAD_SPOTS[other(s)];
+  "k-raw-axe": s => { const d = fromDrill("m-raw-axe", s), co = AXE_SPREAD_SPOTS[otherHealer(s)];
     // On the other healer's spot, a step to their side: their spread and yours both hit you both.
     const onThem = [...AXE_SPREAD.filter(o => !(o.t === "mark" && o.l === s)), you(s, [co[0] - 7, co[1]])];
     const south = cluster([50, 66], NONTANK, 3), front = cluster([50, 14], NONTANK, 3);
@@ -388,7 +387,7 @@ const PICTURES: Partial<Record<string, (s: Slot) => Picture>> = {
       show([north([50, 6]), south([50, 94])]),
       show([north([50, 94]), south([50, 6])]),
       show([north([17, 6])])]}; },
-  "k-dance-pair": s => { const d = fromDrill("m-dance", s), d2 = fromDrill("m-dance", other(s)), partner: Who = [bySlot(s, {H1:"R1", H2:"R2"}), "D"];
+  "k-dance-pair": s => { const d = fromDrill("m-dance", s), d2 = fromDrill("m-dance", otherHealer(s)), partner: Who = [bySlot(s, {H1:"R1", H2:"R2"}), "D"];
     /** You and your pair partner at spot p, with the pair stack on you both. */
     const pair = (p: Point, z: ZoneShape, who: Who = partner): Preview => { const two = cluster(p, [[s, "H"], who], 2); return show([stackHit(two), ...two], [z]); };
     const own = zoneCenter(d.zone), oth = zoneCenter(d2.zone), all = ring(ALL, 9, 0, 45);
@@ -404,7 +403,7 @@ const PICTURES: Partial<Record<string, (s: Slot) => Picture>> = {
       show(spotTags([[60, "?"], [110, "?"], [250, "?"], [300, "?"], [20, "?"]], false)),
       show([...spotTags(cw, false), say("ALL SIX AT ONCE", 8)])]}; },
   // Each tornado cones its two closest players, so a bait draws a cone from that tornado to you.
-  "k-ult-tornado": s => { const d = fromDrill("m-tornado", s), d2 = fromDrill("m-tornado", other(s));
+  "k-ult-tornado": s => { const d = fromDrill("m-tornado", s), d2 = fromDrill("m-tornado", otherHealer(s));
     const own = bySlot<Point>(s, {H1:[20, 50], H2:[80, 50]}), oth = bySlot<Point>(s, {H1:[80, 50], H2:[20, 50]});
     return {...d, options:[hit(youIn(s, d.zone), gustsFrom(own)), hit(youIn(s, d2.zone), gustsFrom(oth)),
       hit(youAt(s, [40, 16], 6.5), gust([50, 16], [40, 16])), youAt(s, [57, 57], 9)]}; },
@@ -454,7 +453,7 @@ const PICTURES: Partial<Record<string, (s: Slot) => Picture>> = {
       answer:[circle(bySlot(s, {H1:HEALER_METEORS[0], H2:HEALER_METEORS[1]}), 6)], options:[order([M, H, R]), order([H, R, M]), order([TANKS, TANKS, TANKS], "TANKS ONLY"), order([R, M, H])]}; },
   // The drill reveals the second Line Stack after the drop. The next card asks where it goes, so
   // this answer leaves it out.
-  "k-meteor-drop": s => { const drop = fromDrill("m-meteor-2", s, null, 1), d = {...drop, after:(drop.after ?? []).filter(o => !(o.t === "band" && o.stack))}, d2 = fromDrill("m-meteor-2", other(s), null, 1), stack = cluster(NE_STACK, NO_HEALERS.concat([[s, "H"]]));
+  "k-meteor-drop": s => { const drop = fromDrill("m-meteor-2", s, null, 1), d = {...drop, after:(drop.after ?? []).filter(o => !(o.t === "band" && o.stack))}, d2 = fromDrill("m-meteor-2", otherHealer(s), null, 1), stack = cluster(NE_STACK, NO_HEALERS.concat([[s, "H"]]));
     const meteor = (z: Zone): Overlay => meteorHit(zoneCenter(z)), byRock = polar(70, 20);
     return {...d, options:[hit(youIn(s, d.zone), [meteor(d.zone)]), hit(youIn(s, d2.zone), [meteor(d2.zone)]),
       hit(youAt(s, byRock), [meteorHit(byRock)]), show([stackHit(stack), meteorHit(NE_STACK), ...stack], [circle(NE_STACK, 10)])]}; },
@@ -568,7 +567,7 @@ const PICTURES: Partial<Record<string, (s: Slot) => Picture>> = {
   // The drill's first step reveals the markers that come next, and it draws your
   // co-healer at their spot; this card leaves them out, as an answer puts you there.
   "k-ecl-start": s => { const base = fromDrill("m-ecl-start", s);
-    const d = {...base, overlays:base.overlays.filter(o => !(o.t === "mark" && o.l === other(s))), after:base.after?.slice(base.hits.length), hits:[]}, d2 = fromDrill("m-ecl-start", other(s)), marked = (z: Zone): Overlay => target(zoneCenter(z));
+    const d = {...base, overlays:base.overlays.filter(o => !(o.t === "mark" && o.l === otherHealer(s))), after:base.after?.slice(base.hits.length), hits:[]}, d2 = fromDrill("m-ecl-start", otherHealer(s)), marked = (z: Zone): Overlay => target(zoneCenter(z));
     const under = ring([["MT", "T"], ["OT", "T"], ["M1", "D"], ["M2", "D"]], 9, 45, 90);
     return {...d, options:[hit(youIn(s, d.zone), [marked(d.zone)]), hit(youIn(s, d2.zone), [marked(d2.zone)]),
       show([stackHit([...under, you(s, [50, 59])]), ...under, you(s, [50, 59])], [circle(CENTER, 12)]),
@@ -641,7 +640,7 @@ const PICTURES: Partial<Record<string, (s: Slot) => Picture>> = {
 
 /* Where the other players stand on each answer picture, for the pictures that do not get it from
    their drill step (fromDrill). */
-const PARTY_OF: Partial<Record<string, (s: Slot) => Partial<Record<SlotName, Point>>>> = {
+const PARTY_OF: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
   "k-dance": s => fromDrill("m-dance", s).party ?? {},
   "k-sword": s => jumpParty(s, "sword", 270),
   "k-axe": s => jumpParty(s, "axe", 90),
@@ -679,11 +678,11 @@ const PARTY_OF: Partial<Record<string, (s: Slot) => Partial<Record<SlotName, Poi
    NE, OT SE, H1 and M1 SW, H2 and M2 NW, each melee on the edge (decisions); R1 and R2 by their
    last puddles. At the tethers: the tethered in the corners (yours SW, from the north portal; the
    others' portals are the example's), the others in a square inside the hitbox (Hector's video). */
-function eclExample(s: Slot, when: "towers" | "tethers"): Partial<Record<SlotName, Point>> {
+function eclExample(s: SlotName, when: "towers" | "tethers"): Partial<Record<SlotName, Point>> {
   const edge = (t: Point): Point => at(angOf([CENTER[0] - t[0], CENTER[1] - t[1]]), 6, t);
   const towers: Record<SlotName, Point> = {MT:ECL_TOWER_AT.ne, OT:ECL_TOWER_AT.se, H1:ECL_TOWER_AT.sw, M1:edge(ECL_TOWER_AT.sw), H2:ECL_TOWER_AT.nw, M2:edge(ECL_TOWER_AT.nw),
     R2:wallSpots("north", "nw-se")[5], R1:wallSpots("south", "nw-se")[5]};
-  const tethers: Record<SlotName, Point> = {[s]:CORNER_STAND.sw, MT:CORNER_STAND.ne, OT:CORNER_STAND.se, [s === "H1" ? "H2" : "H1"]:CORNER_STAND.nw,
+  const tethers: Record<SlotName, Point> = {[s]:CORNER_STAND.sw, MT:CORNER_STAND.ne, OT:CORNER_STAND.se, [otherHealer(s)]:CORNER_STAND.nw,
     R2:at(315, 5), R1:at(45, 5), M1:at(225, 5), M2:at(135, 5)} as Record<SlotName, Point>;
   const spots = when === "towers" ? towers : tethers;
   return Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map(x => [x, spots[x]]));
@@ -693,9 +692,9 @@ function eclExample(s: Slot, when: "towers" | "tethers"): Partial<Record<SlotNam
     picture: from its drill step, from PARTY_OF, or else in the rest formation around the boss
     (a card about an order or a time, with no one moment of the drill). */
 // TS note: Object.fromEntries builds the same kind of map back from [id, function] pairs.
-export const LEARN_PICTURES: Partial<Record<string, (s: Slot) => Picture>> = Object.fromEntries(
-  Object.entries(PICTURES).map(([id, fn]) => [id, (s: Slot): Picture => {
-    const f = (fn as (s: Slot) => Picture)(s), own = PARTY_OF[id];
+export const LEARN_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = Object.fromEntries(
+  Object.entries(PICTURES).map(([id, fn]) => [id, (s: SlotName): Picture => {
+    const f = (fn as (s: SlotName) => Picture)(s), own = PARTY_OF[id];
     const rest = f.split ? {} : Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map(x => [x, restSpot(x, f.boss ?? BOSS, REACH)]));
     return {...f, party:own ? own(s) : f.party ?? rest};
   }]));

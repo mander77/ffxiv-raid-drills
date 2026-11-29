@@ -1,6 +1,6 @@
 // M11S, The Tyrant (Savage), as the site reads it: one FightData built from the files in this
 // folder. The files keep their own names and shapes; this file only joins them up.
-import type { Choices, Fight, Slot } from "../../../types";
+import type { Choices, Fight, SlotName } from "../../../types";
 import type { FightData } from "../types";
 import { ABILITIES, categoriesAt, ENRAGE, PHASES, timelineCategories } from "./abilities";
 import {
@@ -35,7 +35,7 @@ const WEAPONS = [
 
 /** The full fight as the engine uses it: every hit, and each timeline line with the categories
     of its abilities. */
-function build(s: Slot, code: string, choices: Choices): Fight {
+function build(s: SlotName, code: string, choices: Choices): Fight {
   const f = buildFight(s, code, cleanChoices(choices));
   return {
     segs: f.segs,

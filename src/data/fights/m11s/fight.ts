@@ -2,13 +2,13 @@
 // Times and ability names come from the cactbot timeline for M11S
 // (ui/raidboss/data/07-dt/raid/r11s.txt), with its branch offsets removed.
 // It covers the whole fight, from the pull to the enrage (Heartbreaker at 10:59.6, `ENRAGE`).
-import { DRILLS, splitPlans, ECL_CORNERS, eclFourWayScene, eclTwoWayScene, eclipticFreeScene, eclipticScene, eclStarts, eclWallOf, type EclMeteors, type EclStart, SPLIT_INNER, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, massiveScene, randomStackWearer, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, splitRound, splitTowers, type SplitEnd, type SplitSide, buildAssault, buildAssault2, buildUltimate, assaultScene, ultimateScene, voidIntoWeapons, voidAgain, randomStackHealer, behind, FIRST_PUDDLE, type WeaponType } from "./drills";
+import { DRILLS, splitPlans, ECL_CORNERS, eclFourWayScene, eclTwoWayScene, eclipticFreeScene, eclipticScene, eclBaiter, eclStarts, eclWallOf, type EclMeteors, type EclStart, SPLIT_INNER, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, massiveScene, randomStackWearer, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, splitRound, splitTowers, type SplitEnd, type SplitSide, buildAssault, buildAssault2, buildUltimate, assaultScene, ultimateScene, voidIntoWeapons, voidAgain, randomStackHealer, behind, FIRST_PUDDLE, type WeaponType } from "./drills";
 import { ABILITIES, ENRAGE, FIGHT_END } from "./abilities";
 import { newCode, random, withSeed } from "../../../util";
 import { nearClock } from "../../../time";
 import { zoneCenter } from "../../../geometry";
 import { bossmod, cactbot, castStart, lineEnd, numberedAfter, tenth, type LineName, ultimateSpawns } from "./sources";
-import type { FightSeg, Hit, Overlay, Scene, Slot, TLEvent } from "../../../types";
+import type { FightSeg, Hit, Overlay, Scene, SlotName, TLEvent } from "../../../types";
 import { CROWN_STRIPS } from "./attacks";
 
 /** `code` rebuilds the same fight: the same weapons, the same stack or spread, and so on.
@@ -79,7 +79,7 @@ export const parseChoices = (text: string): Choices => cleanChoices(Object.fromE
 /** A stretch's scene until it is built, at the end of buildFight. */
 const LATER: Scene = {setup:[], rule:[], steps:[], overlays:[]};
 
-function drill(id: string, s: Slot, variant: string | null = null): Scene {
+function drill(id: string, s: SlotName, variant: string | null = null): Scene {
   const m = DRILLS.find(x => x.id === id);
   if(!m) throw new Error("missing drill " + id);
   return m.build(s, variant);
@@ -88,7 +88,7 @@ function drill(id: string, s: Slot, variant: string | null = null): Scene {
 /* One fight. The random parts stay consistent: the second Raw Steel Trophy uses the other
    weapon, and the second Void Stardust ends the other way from the first. The same code and
    choices always build the same fight. */
-export function buildFight(s: Slot, code = newCode(), choices: Choices = RANDOM): Fight {
+export function buildFight(s: SlotName, code = newCode(), choices: Choices = RANDOM): Fight {
   return withSeed(code, () => fightFor(s, code, choices));
 }
 
@@ -99,7 +99,7 @@ const choose = <T extends string>(choice: T | "random", rolled: T): T => choice 
 const orderOf = (choice: WeaponOrder | "random"): WeaponType[] | undefined => choice === "random" ? undefined : choice.split("-") as WeaponType[];
 const orderIn = (A: {W: Array<{type: WeaponType}>}): WeaponOrder => A.W.map(w => w.type).join("-") as WeaponOrder;
 
-function fightFor(s: Slot, code: string, c: Choices): Fight {
+function fightFor(s: SlotName, code: string, c: Choices): Fight {
   const w1 = choose(c.raw, random() < 0.5 ? "axe" : "scythe"), w2 = w1 === "axe" ? "scythe" : "axe";
   const stackFirst = choose(c.void, random() < 0.5 ? "stack" : "spread") === "stack";
   // Built in this order on purpose: a fight code replays the same random calls in the same order.
@@ -156,10 +156,11 @@ function fightFor(s: Slot, code: string, c: Choices): Fight {
      less those your picks rule out. Your wall follows from them, so a healer gets the north wall
      only when both healers are marked. The north wall needs one pattern for each healer, so a
      north wall pick wins over a proximity AoE pick that does not fit it. */
+  const baiter = eclBaiter(s);
   const fits = (e: EclStart, meteors: boolean): boolean =>
-    (c.wall === "random" || eclWallOf(s, e) === c.wall) && (!meteors || c.meteors === "random" || e.meteors === c.meteors);
-  const both = eclStarts(s).filter(e => fits(e, true)), starts = both.length ? both : eclStarts(s).filter(e => fits(e, false));
-  const start = starts[Math.floor(wallRoll * starts.length)], wall = eclWallOf(s, start), meteors = start.meteors;
+    (c.wall === "random" || eclWallOf(baiter, e) === c.wall) && (!meteors || c.meteors === "random" || e.meteors === c.meteors);
+  const both = eclStarts(baiter).filter(e => fits(e, true)), starts = both.length ? both : eclStarts(baiter).filter(e => fits(e, false));
+  const start = starts[Math.floor(wallRoll * starts.length)], wall = eclWallOf(baiter, start), meteors = start.meteors;
   // With no puddles, the corner your tether ends in (it follows from your portal).
   const corner = ECL_CORNERS[Math.floor(random() * ECL_CORNERS.length)], place = wall === "none" ? corner : wall;
   const fireball = four ? "Four-way Fireball" : "Two-way Fireball", ecl = four ? "m-ecl-four" : "m-ecl-two";
@@ -253,7 +254,7 @@ function fightFor(s: Slot, code: string, c: Choices): Fight {
   /* Ecliptic Stampede with no puddles rolls its own random parts (the tank towers, the other player
      in the middle), so its scene is built last: the parts above keep their codes whatever your pick. */
   const eclSeg = segs.find(g => g.drills[0] === "m-ecl-start" || g.drills[0] === "m-ecl-towers");
-  const eclScene = start.partner ? eclipticScene(s, start) : eclipticFreeScene(s, corner, meteors);
+  const eclScene = start.partner ? eclipticScene(baiter, start) : eclipticFreeScene(baiter, corner, meteors);
   if (eclSeg) eclSeg.scene = eclScene;
   // The fireballs go on from where Ecliptic Stampede left every player.
   const fireSeg = segs.find(g => g.drills[0] === ecl);

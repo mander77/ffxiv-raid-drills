@@ -18,11 +18,12 @@ import { DRILLS, ECL_SOAK_R, FIRST_PUDDLE } from "../src/data/fights/m11s/drills
 import { buildFight } from "../src/data/fights/m11s/fight";
 import { dist, attackHits as hits, inZone, isAttack, stepZone, zoneCenter } from "../src/geometry";
 import { buildPattern } from "../src/lib/practice";
-import type { Drill, Overlay, Point, Slot, Step, StepResult } from "../src/types";
+import { READY_SLOTS } from "../src/party";
+import type { Drill, Overlay, Point, SlotName, Step, StepResult } from "../src/types";
 import { random, withSeed } from "../src/util";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
 
-const SLOTS: Slot[] = ["H1", "H2"];
+const SLOTS = READY_SLOTS;
 /** The pattern codes the test builds: they reach every variant (a test below checks it) and many weapon spots and orders. */
 const CODES =
   "2222 2345 3K7Q 4ZZ9 5MPA 6BXR 7HJW 8C3T 9DLE AF4N BG5U CQ6V DR7X ES8Y FT9Z GU2B HV3C JW4D KX5F LY6G MZ7H NA8J PB9K QC2L RD3M SE4N TF5P UG6Q VH7R WJ8S".split(
@@ -65,7 +66,7 @@ const attacksOf = (step: Step): Overlay[] => (step.hits ?? [...(step.reveal ?? [
 
 /** When each step of a drill resolves, in seconds, from the full fight: needed only for a drill
     that drops puddles, to know which ones are still on the floor. */
-function dueOf(drill: Drill, slot: Slot, steps: number): number[] {
+function dueOf(drill: Drill, slot: SlotName, steps: number): number[] {
   const seg = buildFight(slot, "2222").segs.find((g) => g.drills[0] === drill.id && g.scene.steps.length === steps);
   if (!seg) throw new Error(`${drill.id} drops puddles but the full fight has no stretch for it`);
   return seg.due;
@@ -75,14 +76,14 @@ function dueOf(drill: Drill, slot: Slot, steps: number): number[] {
 interface Problem {
   drill: string;
   variant: string | null;
-  slot: Slot;
+  slot: SlotName;
   code: string;
   step: number;
   attack: string;
 }
 
 /** Answers every step of one pattern with its correct spot, and lists each attack a spot is in. */
-function problemsIn(drill: Drill, slot: Slot, code: string): Problem[] {
+function problemsIn(drill: Drill, slot: SlotName, code: string): Problem[] {
   const { scene } = buildPattern(drill, slot, code);
   const variant = variantOf(drill, code);
   const due = scene.steps.some((st) => st.drop) ? dueOf(drill, slot, scene.steps.length) : null;
