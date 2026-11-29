@@ -9,6 +9,7 @@ import { LEARN_PICTURES } from "../src/data/fights/m11s/pictures";
 import { LEARN_CARDS } from "../src/data/fights/m11s/questions";
 import { READY_SLOTS } from "../src/party";
 import type { Overlay, Picture, Preview } from "../src/types";
+import { slotsOf } from "./slots";
 
 /** A Learn picture as SVG text. */
 const figSVG = (f: Picture, answered: boolean, label: string, preview?: Preview): string =>
@@ -20,7 +21,7 @@ test("every Mechanics question has an arena picture for both slots", () => {
   for (const item of LEARN_CARDS) {
     const make = LEARN_PICTURES[item.id];
     if (!make) throw new Error(`${item.id} has no picture`);
-    for (const s of SLOTS) {
+    for (const s of slotsOf(item.id)) {
       const f = make(s),
         before = figSVG(f, false, ""),
         after = figSVG(f, true, "");
@@ -33,7 +34,7 @@ test("every Mechanics question has an arena picture for both slots", () => {
 
 test("every answer has a preview, and no preview looks like the correct answer", () => {
   for (const item of LEARN_CARDS)
-    for (const s of SLOTS) {
+    for (const s of slotsOf(item.id)) {
       const make = LEARN_PICTURES[item.id];
       if (!make) continue;
       const f = make(s),
@@ -74,7 +75,7 @@ const WAYMARK_BOXES: Box[] = WAYMARKS.map((w) => {
 test("no label hides under a waymark or the boss, runs off the arena, or covers another label", () => {
   const problems: string[] = [];
   for (const item of LEARN_CARDS)
-    for (const s of SLOTS) {
+    for (const s of slotsOf(item.id)) {
       const make = LEARN_PICTURES[item.id];
       if (!make) continue;
       const f = make(s);
@@ -110,7 +111,7 @@ test("every picture belongs to a Mechanics question", () => {
 
 test("the pictures are the same every time, so the answer cannot move after you pick", () => {
   for (const item of LEARN_CARDS)
-    for (const s of SLOTS) {
+    for (const s of slotsOf(item.id)) {
       const make = LEARN_PICTURES[item.id];
       if (make) assert.equal(figSVG(make(s), true, ""), figSVG(make(s), true, ""), item.id);
     }
@@ -160,7 +161,7 @@ test("Orbital Omen: the incorrect previews (behind, in front, far away) draw the
 
 test("every answer picture shows the other seven players, and no one is added before you answer", () => {
   for (const item of LEARN_CARDS)
-    for (const s of SLOTS) {
+    for (const s of slotsOf(item.id)) {
       const f = LEARN_PICTURES[item.id]?.(s);
       if (!f) continue;
       const names = (answered: boolean): Set<string> =>

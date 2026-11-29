@@ -22,6 +22,7 @@ import { READY_SLOTS } from "../src/party";
 import type { Drill, Overlay, Point, SlotName, Step, StepResult } from "../src/types";
 import { random, withSeed } from "../src/util";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
+import { slotsOf } from "./slots";
 
 const SLOTS = READY_SLOTS;
 /** The pattern codes the test builds: they reach every variant (a test below checks it) and many weapon spots and orders. */
@@ -65,9 +66,10 @@ function drillById(id: string): Drill {
 const attacksOf = (step: Step): Overlay[] => (step.hits ?? [...(step.reveal ?? []), ...(step.cue ?? [])]).filter(isAttack);
 
 /** When each step of a drill resolves, in seconds, from the full fight: needed only for a drill
-    that drops puddles, to know which ones are still on the floor. */
-function dueOf(drill: Drill, slot: SlotName, steps: number): number[] {
-  const seg = buildFight(slot, "2222").segs.find((g) => g.drills[0] === drill.id && g.scene.steps.length === steps);
+    that drops puddles, to know which ones are still on the floor. The times are the same for
+    every slot, so the fight is built for the first slot you can pick. */
+function dueOf(drill: Drill, steps: number): number[] {
+  const seg = buildFight(READY_SLOTS[0], "2222").segs.find((g) => g.drills[0] === drill.id && g.scene.steps.length === steps);
   if (!seg) throw new Error(`${drill.id} drops puddles but the full fight has no stretch for it`);
   return seg.due;
 }
@@ -86,7 +88,7 @@ interface Problem {
 function problemsIn(drill: Drill, slot: SlotName, code: string): Problem[] {
   const { scene } = buildPattern(drill, slot, code);
   const variant = variantOf(drill, code);
-  const due = scene.steps.some((st) => st.drop) ? dueOf(drill, slot, scene.steps.length) : null;
+  const due = scene.steps.some((st) => st.drop) ? dueOf(drill, scene.steps.length) : null;
   const floor = scene.overlays.filter((o) => o.t === "puddle");
   const results: StepResult[] = [];
   const problems: Problem[] = [];
@@ -138,7 +140,7 @@ function moved(id: string, n: number, p: Point): Drill {
 describe("no correct answer stands in an attack", () => {
   for (const drill of DRILLS) {
     test(drill.id, () => {
-      const found = SLOTS.flatMap((s) => CODES.flatMap((c) => problemsIn(drill, s, c)));
+      const found = slotsOf(drill.id).flatMap((s) => CODES.flatMap((c) => problemsIn(drill, s, c)));
       expect(found.filter((p) => !KNOWN.some((k) => matches(k, p))).map(message)).toEqual([]);
     });
   }
@@ -150,7 +152,7 @@ describe("no correct answer stands in an attack", () => {
   });
 
   test("each known case still happens, so the list stays true", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-    const all = DRILLS.flatMap((d) => SLOTS.flatMap((s) => CODES.flatMap((c) => problemsIn(d, s, c))));
+    const all = DRILLS.flatMap((d) => slotsOf(d.id).flatMap((s) => CODES.flatMap((c) => problemsIn(d, s, c))));
     for (const k of KNOWN)
       expect(
         all.some((p) => matches(k, p)),
@@ -172,7 +174,7 @@ describe("no correct answer stands in an attack", () => {
     for (const id of ["m-assault", "m-void", "m-ultimate"]) {
       const drill = DRILLS.find((d) => d.id === id);
       if (!drill) throw new Error(`missing drill ${id}`);
-      for (const s of SLOTS)
+      for (const s of slotsOf(id))
         for (const code of CODES) {
           const { scene } = buildPattern(drill, s, code);
           scene.steps.forEach((step, i) => {

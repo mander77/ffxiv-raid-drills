@@ -12,6 +12,7 @@ import { TIMELINE } from "../src/data/fights/m11s/timeline";
 import { CHECKS, CONVERSIONS } from "../src/data/vocabulary";
 import { READY_SLOTS } from "../src/party";
 import { withSeed } from "../src/util";
+import { slotsOf } from "./slots";
 
 const DOC = readFileSync(new URL("../docs/vocabulary.md", import.meta.url), "utf8");
 const SLOTS = READY_SLOTS;
@@ -58,10 +59,10 @@ function playerText(): [string, string][] {
   const add = (where: string, ...lines: string[]) => {
     for (const line of lines) out.push([where, line]);
   };
-  for (const s of SLOTS)
+  for (const s of [...SLOTS, "M1", "M2"] as const)
     for (const code of CODES)
       withSeed(code, () => {
-        for (const m of DRILLS) {
+        for (const m of DRILLS.filter((d) => slotsOf(d.id).includes(s))) {
           add(m.id, m.title);
           for (const v of m.variants ?? [null]) {
             const sc = m.build(s, v);
@@ -70,7 +71,7 @@ function playerText(): [string, string][] {
             for (const st of sc.steps) add(`${m.id} step`, st.q, ...st.a);
           }
         }
-        for (const c of [...LEARN_CARDS, ...TIMELINE_CARDS]) {
+        for (const c of [...LEARN_CARDS, ...TIMELINE_CARDS].filter((x) => slotsOf(x.id).includes(s))) {
           const q = c.build(s);
           add(c.id, q.prompt, ...q.options.map((o) => o.t), ...q.why, ...q.rule);
           const pic = LEARN_PICTURES[c.id]?.(s);
@@ -78,10 +79,11 @@ function playerText(): [string, string][] {
           for (const o of [...(pic?.overlays ?? []), ...(pic?.before ?? []), ...(pic?.after ?? [])])
             if (o.t === "tag") add(`${c.id} tag`, o.s);
         }
+        if (!SLOTS.some((r) => r === s)) return;
         const f = buildFight(s, code);
         add("fight", f.summary, ...f.segs.map((g) => g.title));
       });
-  for (const s of SLOTS) for (const row of TIMELINE) add(`timeline ${row.t}`, row.n, ...row.job(s));
+  for (const row of TIMELINE) for (const s of slotsOf(row.n)) add(`timeline ${row.t}`, row.n, ...row.job(s));
   for (const a of ABILITIES) add(`ability ${a.name}`, a.name, a.note);
   for (const k of Object.values(KINDS)) add(`kind ${k.name}`, k.name, k.meaning);
   for (const r of CHOICE_ROWS) add("settings", r.label, ...r.options.map(([, text]) => text));

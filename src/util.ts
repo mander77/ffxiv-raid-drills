@@ -1,6 +1,6 @@
 // Small helpers shared by every module.
-import type { ReadySlot } from "./party";
-import type { SlotName } from "./types";
+import { partyOf, type ReadyRole, type ReadySlot } from "./party";
+import type { Role, SlotName } from "./types";
 
 /** The values of a slot-dependent answer: one for every slot you can pick, and any others. */
 // TS note: an intersection (&) must fit both types: a value for every ReadySlot, and maybe values
@@ -15,6 +15,18 @@ export function bySlot<T>(s: SlotName, v: BySlot<T>): T {
   // TS note: Partial makes every value T | undefined, so the check also narrows the type to T.
   const value: T | undefined = (v as Partial<Record<SlotName, T>>)[s];
   if (value === undefined) throw new Error(`No answer for ${s} yet`);
+  return value;
+}
+
+/** The values of a role-dependent answer: one for every role you can pick, and any others. */
+export type ByRole<T> = Record<ReadyRole, T> & Partial<Record<Role, T>>;
+
+/** Pick the version of a value for your slot's role: byRole(s, {Healer:"Heal them.", Melee:"Hit him."}).
+    Like bySlot, a role with no value is a role you cannot pick yet. */
+export function byRole<T>(s: SlotName, v: ByRole<T>): T {
+  const role = partyOf(s).role;
+  const value: T | undefined = (v as Partial<Record<Role, T>>)[role];
+  if (value === undefined) throw new Error(`No answer for ${role} yet`);
   return value;
 }
 

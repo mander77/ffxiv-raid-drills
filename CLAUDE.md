@@ -207,7 +207,7 @@ src/types.ts         drills, steps, zones, overlays, questions, abilities, the f
                      FightSeg, Hit, Choices) and the Cheat Sheet's ReferenceEntry
 src/party.ts         party slots: roles, light parties, slot names. READY_ROLES are the roles you can
                      pick; add a role there and the type check lists each bySlot that lacks its slots
-src/util.ts          helpers: bySlot, seeded random, pattern codes, shuffle, readingMs
+src/util.ts          helpers: bySlot and byRole, seeded random, pattern codes, shuffle, readingMs
 src/geometry.ts      arena geometry: zones, rotation, inZone
 src/fightScope.ts    the fight in the address (scopeOf, withoutFight, inFight) and FightContext
 src/hooks/useFight.ts  useFight (the fight you are on), useFightLink (an address in it),
@@ -254,7 +254,9 @@ src/data/fights/m11s/  M11S, one folder per fight:
 src/data/fights/m10s/  M10S: only its sources.json and generated files, for the draft. It is not
                      one of the site's fights (FIGHTS).
 src/data/vocabulary.ts  the conversion table and the Checklist searches of docs/vocabulary.md
-test/                Vitest tests; test/components and test/pages for React. test/m11s.ts builds an
+test/                Vitest tests; test/components and test/pages for React. test/slots.ts lists
+                     the parts that have melee answers, so they are tested for M1 and M2 before
+                     Melee is ready. test/m11s.ts builds an
                      M11S fight the way the engine reads it; test/fixtures/testFight is a made-up
                      second fight for the tests of more than one fight
 e2e/                 Playwright browser tests

@@ -73,7 +73,8 @@ export function buildJumpSet(s: SlotName, W: Weapon[]): JumpSet {
       overlays.push(tag, {t:w.type, spawn:i, x:w.p[0], y:w.p[1], ...turn});
     }
   });
-  const HW = SWORD_HALF, side = bySlot(s, {H1:1, H2:-1}), own = bySlot(s, {H1:"left", H2:"right"});
+  // Light party 1 takes the sword pocket on his left, light party 2 the one on his right (wtfdig).
+  const HW = SWORD_HALF, side = partyOf(s).lp === 1 ? 1 : -1, own = side === 1 ? "left" : "right";
   // The tornadoes the weapons before this one left on the floor. Walking into one sends you
   // flying, so no later correct area takes in its voidzone (BossMod's Maelstrom).
   const tornadoes: Point[] = [];
@@ -89,9 +90,11 @@ export function buildJumpSet(s: SlotName, W: Weapon[]): JumpSet {
       reveal = [axeHit(P), axeStack(middle)];
       hits = [axeHit(P)];
     } else if(w.type === "scythe"){
-      // H1 at the butt end, H2 at the point end, as the scythe is drawn: the spot, close in.
-      z = scytheSpot(P, addVec(P, scytheAxis(w, i), -9.5 * side));
-      a = ["Scythe, " + where + ": close in at the " + bySlot(s, {H1:"butt (the handle end).", H2:"point (the blade end)."})];
+      // Your clock spot around him, close in: H1 at the butt end, H2 at the point end, as the
+      // scythe is drawn; M1 behind him on the butt side, M2 on the point side (wtfdig).
+      z = scytheSpot(P, polar(angOf(scytheAxis(w, i)) - 90 + CLOCK[s], SCYTHE_CLOCK_R, P));
+      a = ["Scythe, " + where + ": close in " + bySlot(s, {H1:"at the butt (the handle end).", H2:"at the point (the blade end).",
+        M1:"behind him, on the butt side.", M2:"behind him, on the point side."})];
       // Proteans: a cone on every player, so each player takes a clock spot close around him.
       // The point and the butt (H2 and H1) are two of the eight spots, opposite each other.
       const pointAt = angOf(scytheAxis(w, i));
@@ -99,8 +102,9 @@ export function buildJumpSet(s: SlotName, W: Weapon[]): JumpSet {
       // edge shows as a green ring. Each player still takes their own protean cone there.
       const cones = scytheProteans(P, pointAt);
       reveal = [scytheDonut(P), safeRing(P, SCYTHE_SAFE), ...cones];
-      // Your own cone is the one at your end: the point (H2) is cone 0, the butt (H1) cone 4.
-      const mine = bySlot(s, {H1:4, H2:0});
+      // Your own cone is the one on your clock spot: cone 0 is at the point (H2's spot, 90 on the
+      // clock), and they go clockwise, so the butt (H1) is cone 4.
+      const mine = ((CLOCK[s] - 90 + 360) % 360) / 45;
       hits = [scytheDonut(P), ...cones.filter((_c, k) => k !== mine)];
     } else {
       // Safe pocket: behind him (f < -HW) and on your side (sd > HW), outside both arms of the
@@ -121,7 +125,8 @@ export function buildJumpSet(s: SlotName, W: Weapon[]): JumpSet {
       const CLEAR = 5;
       stand = addVec(addVec(P, d, -(HW + CLEAR)), sv, HW + CLEAR);
       z = {fn, show:[hole ? {poly, hole} : {poly}], label:addVec(P, unit(addVec([-d[0], -d[1]], sv)), (HW + CLEAR) * Math.SQRT2 + 4)};
-      a = ["Sword, " + where + ": the pocket behind him, on his " + own + ".", "It is on the side he jumped from.", "Stand a few steps in from its inner corner.", bySlot(s, {H1:"Light party 1", H2:"Light party 2"}) + " stacks on you."];
+      a = ["Sword, " + where + ": the pocket behind him, on his " + own + ".", "It is on the side he jumped from.", "Stand a few steps in from its inner corner.",
+        bySlot(s, {H1:"Light party 1 stacks on you.", H2:"Light party 2 stacks on you.", M1:"Stack with H1: light party 1 stacks on H1.", M2:"Stack with H2: light party 2 stacks on H2."})];
       // The cross, and a Light Party line stack from him through each healer: yours, and the
       // other healer's in the pocket on his other side.
       const other = addVec(addVec(P, d, -(HW + CLEAR)), sv, -(HW + CLEAR));
@@ -270,8 +275,8 @@ export function assaultScene(A: JumpSet, s: SlotName): Scene {
     bossAt:n => A.states[Math.min(n, A.states.length - 1)],
     steps:A.steps, party:{slot:s},
     rule:["First: the weapon he faces. Then clockwise.",
-      "Sword: the pocket on the side he jumped from, " + bySlot(s, {H1:"on his left", H2:"on his right"}) + ".", "Stand a few steps in from its inner corner.",
-      "Scythe: " + bySlot(s, {H1:"H1 at the butt", H2:"H2 at the point"}) + ", close in.",
+      "Sword: the pocket on the side he jumped from, " + (partyOf(s).lp === 1 ? "on his left" : "on his right") + ".", "Stand a few steps in from its inner corner.",
+      "Scythe: " + bySlot(s, {H1:"H1 at the butt", H2:"H2 at the point", M1:"M1 behind him on the butt side", M2:"M2 behind him on the point side"}) + ", close in.",
       "Axe: Party Stack in the middle.", "Not like Raw Steel Trophy's axe, where the party spreads."]};
 }
 /** onClock: the full fight, where each weapon shows at its own spawn time. Practice shows three,
@@ -388,8 +393,11 @@ function firstPuddle(start: Point, c: Point): Zone {
    Each puddle goes off VOID_PUDDLE.life (3) seconds after it drops (BossMod: Cometite, 3.0 s
    cast) and then it is gone. The last one goes off 2 seconds before Comet, so by the spread
    every puddle is gone: the spread does not check them, and the map fades them (puddlesOff). */
-const FIXED_SPREAD: {l: string; r: "T" | "D"; off: Point}[] = [
-  {l:"MT", r:"T", off:[-15, -15]}, {l:"OT", r:"T", off:[15, -15]}, {l:"M1", r:"D", off:[-15, 15]}, {l:"M2", r:"D", off:[15, 15]}];
+const FIXED_SPREAD: {l: string; r: "T" | "D"; off: Point; dir: string}[] = [
+  {l:"MT", r:"T", off:[-15, -15], dir:"NW"}, {l:"OT", r:"T", off:[15, -15], dir:"NE"},
+  {l:"M1", r:"D", off:[-15, 15], dir:"SW"}, {l:"M2", r:"D", off:[15, 15], dir:"SE"}];
+/** How far from a fixed Comet spot a click still counts: the app's choice. */
+const COMET_SPOT_REACH = 6;
 /** The offset o, turned f degrees clockwise. */
 const turned = (o: Point, f: number): Point => {
   const a = f * DEG;
@@ -399,7 +407,7 @@ const turned = (o: Point, f: number): Point => {
     by a fraction of a unit; it stays on the edge, since nobody stands past the wall. */
 const onArena = (p: Point): Point => [Math.min(100, Math.max(0, p[0])), Math.min(100, Math.max(0, p[1]))];
 /** The tank and melee spread spots around a boss at c, facing f. */
-const fixedAround = (c: Point, f = 0): Array<{l: string; r: "T" | "D"; p: Point}> => FIXED_SPREAD.map(m => ({...m, p:onArena(addVec(c, turned(m.off, f)))}));
+const fixedAround = (c: Point, f = 0): Array<{l: string; r: "T" | "D"; p: Point; dir: string}> => FIXED_SPREAD.map(m => ({...m, p:onArena(addVec(c, turned(m.off, f)))}));
 /** The tank and melee marks on their spread spots around a boss at c, facing f. */
 export const spreadMarks = (c: Point = CENTER, f = 0): Overlay[] => fixedAround(c, f).map((m): Overlay => ({t:"mark", x:m.p[0], y:m.p[1], l:m.l, r:m.r}));
 export const FIXED_SPREAD_MARKS = spreadMarks();
@@ -434,7 +442,7 @@ function nearOpen(t: Point, fn: (p: Point) => boolean): Point | null {
     for (let a = 0; a < 360; a += 10) { const p = polar(a, r, t); if (fn(p)) return p; }
   return null;
 }
-/** Where the other players spread for Comet: the tanks and melee on their fixed spots, the other
+/** Where the other players spread for Comet: the tanks and melee on their fixed spots, each
     healer in their own gap, R1 in the gap in front of him and R2 in the gap behind him (owner,
     2026-11-27). */
 /** The other healer, for a healer's answer. A melee's answer needs its own value here before its
@@ -446,15 +454,25 @@ function cometParty(s: SlotName, c: Point, f: number): PartySpots {
   const key = [s, c[0], c[1], f].join(), known = COMET_PARTY.get(key);
   if (known) return known;
   const fixed = fixedAround(c, f), spots: PartySpots = {R1:cometGap(c, f, 0), R2:cometGap(c, f, 2)};
-  for (const m of fixed) spots[m.l as SlotName] = m.p;
-  const other = otherHealer(s);
-  // The other healer's gap: on their side, or the next open one, as their own drill picks it.
-  const open = cometOpen(c, f), gaps = gapsAround(c, f), pref = bySlot(other, {H1:[3, 1, 0, 2], H2:[1, 3, 0, 2]}).map(i => gaps[i]);
-  spots[other] = pref.find(open) ?? nearOpen(pref[0], open) ?? pref[0];
+  for (const m of fixed) if (m.l !== s) spots[m.l as SlotName] = m.p;
+  // Each other healer's gap: on their side, or the next open one, as their own drill picks it.
+  // With you not a healer, H2 skips the gap H1 took, and neither takes a ranged's gap.
+  const open = cometOpen(c, f), gaps = gapsAround(c, f), healers = (["H1", "H2"] as const).filter(h => h !== s);
+  const taken = (p: Point): boolean => healers.length > 1 && Object.values(spots).some(q => q !== undefined && q !== "you" && dist(p, q) < MARK_APART);
+  for (const h of healers) {
+    const pref = HEALER_GAPS[h].map(i => gaps[i]), free = (p: Point): boolean => open(p) && !taken(p);
+    spots[h] = pref.find(free) ?? nearOpen(pref[0], free) ?? pref[0];
+  }
   COMET_PARTY.set(key, spots);
   return spots;
 }
 const COMET_PARTY = new Map<string, PartySpots>();
+
+/** How far apart two players' Comet spots are at least, so both marks show: a mark is 4.8 units
+    across. The app's choice. */
+const MARK_APART = 5;
+/** The gaps each healer prefers for Comet, first choice first: H1 the one on his left, H2 on his right. */
+const HEALER_GAPS = {H1:[3, 1, 0, 2], H2:[1, 3, 0, 2]};
 
 export function cometSpread(s: SlotName, c: Point = CENTER, f = 0): (results: StepResult[]) => RuleZone {
   const fixed = fixedAround(c, f), gaps = gapsAround(c, f);
@@ -463,7 +481,7 @@ export function cometSpread(s: SlotName, c: Point = CENTER, f = 0): (results: St
   const part = (deg: number): Stretch | null => cutOut([[HITBOX + 2.5, toEdge(c, deg)]], c, deg, holes)[0] ?? null;
   const slices = [0, 90, 180, 270].flatMap(a => rayArea(c, Array.from({length:91}, (_x, i) => f + a - 45 + i), part));
   // Next to a wall a gap can be off the arena.
-  const pref = bySlot(s, {H1:[3, 1, 0, 2], H2:[1, 3, 0, 2]}).map(i => gaps[i]);
+  const pref = bySlot(s, HEALER_GAPS).map(i => gaps[i]);
   const label = pref.find(fn) ?? nearestTo(pref[0], fn) ?? pref[0];
   const zone: RuleZone = {fn, label, show:slices};
   return () => zone;
@@ -531,7 +549,7 @@ export function buildOrbital(): {overlays: Overlay[]; steps: Step[]} {
 const NORTH_START = {p:FIRST_PUDDLE, a:["North of the boss, in max melee."]};
 function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORTH_START, f = 0, spreadMore: Lines = []): Step[] {
   const next = puddleAfter(c);
-  const fixed = fixedAround(c, f), tankMeleeSpreads = fixed.map(m => spreadHit(m.p));
+  const fixed = fixedAround(c, f), tankMeleeSpreads = fixed.map(m => spreadHit(m.p)), mine = fixed.find(m => m.l === s);
   // The whole party drops its puddles together and stacks together (the owner, 2026-11-27).
   const withYou = Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map((x): [SlotName, PartySpot] => [x, "you"]));
   return [
@@ -539,7 +557,8 @@ function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORT
     {q:"Where do you drop the first puddle?", z:firstPuddle(start.p, c), a:start.a, drop:VOID_PUDDLE, bait:VOID_PUDDLE.r, party:withYou},
     {q:"Second puddle?", zf:next, a:["Just outside your first puddle, one small step clockwise.", "Stay in max melee."], drop:VOID_PUDDLE, party:withYou},
     {q:"Third puddle?", zf:next, a:["Just outside the second puddle, clockwise again.", "Stay in max melee."], drop:VOID_PUDDLE, party:withYou},
-    spread
+    spread && mine ? fixedCometStep(s, mine, c, f, spreadMore)
+    : spread
       ? {q:"Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?",
           zf:cometSpread(s, c, f), puddlesOff:true,
           // The tanks and melee go to their fixed spots as soon as Comet is asked: those spots
@@ -552,9 +571,31 @@ function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORT
           a:["Stack one more step clockwise, just past the third puddle.", "Stay in max melee."]}];
 }
 
+/** Comet for a tank or a melee: your fixed spot (MT NW, OT NE, M1 SW, M2 SE, turned with the boss),
+    with the others on theirs. Every other player's spread must miss you. */
+function fixedCometStep(s: SlotName, mine: {p: Point; dir: string}, c: Point, f: number, spreadMore: Lines): Step {
+  const party = cometParty(s, c, f);
+  const spots = Object.values(party).flatMap(p => p === undefined || p === "you" ? [] : [p]), others = spots.map(spreadHit);
+  // Near your spot, on the arena, and a spread away from every other player.
+  const holes = spots.map(q => ({q, r:SPREAD_R}));
+  const fn = (p: Point): boolean => dist(p, mine.p) <= COMET_SPOT_REACH && inArena(p) && holes.every(h => far(p, h.q, h.r));
+  const part = (deg: number): Stretch | null => {
+    const reach = Math.min(COMET_SPOT_REACH, toEdge(mine.p, deg));
+    return reach > 0.3 ? cutOut([[0, reach]], mine.p, deg, holes)[0] ?? null : null;
+  };
+  return {q:"Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?",
+    z:{fn, label:mine.p, show:rayArea(mine.p, Array.from({length:361}, (_x, d) => d), part)}, puddlesOff:true, party, early:(["MT", "OT", "M1", "M2"] as const).filter(x => x !== s),
+    revealAt:p => [spreadHit(p), ...others], hits:others,
+    a:[`Your fixed spot: ${f ? "relative " : ""}${mine.dir}, in max melee.`, "Tanks and melee have fixed spread spots.", ...spreadMore]};
+}
+
 /** Who has Crushing Comet's stack marker: one of the two healers, at random (cactbot's
     stackMarkerOn; the owner: always a healer). */
-export const randomStackHealer = (s: SlotName): SlotName => random() < 0.5 ? s : otherHealer(s);
+export const randomStackHealer = (s: SlotName): SlotName => {
+  const yours = random() < 0.5;
+  if (partyOf(s).role === "Healer") return yours ? s : otherHealer(s);
+  return yours ? "H1" : "H2";
+};
 
 /** Crushing Comet's stack marker on the healer `on`, from the stack step (`at`) until the party
     stacks. The party drops its puddles together, so the healer stands with you. */
@@ -2035,19 +2076,43 @@ const lineThrough = (deg: number): Overlay => lineStack(CENTER, stackBehind(deg)
 /** Each player's Dance of Domination pair spot: the four pairs of wtfdig, the support on its
     spot and the DPS beside them (MT with M1, OT with M2, H1 with R1, H2 with R2). Your partner
     stands with you. */
+const DANCE_PARTNER: Record<SlotName, SlotName> = {MT:"M1", M1:"MT", OT:"M2", M2:"OT", H1:"R1", R1:"H1", H2:"R2", R2:"H2"};
+/** The support of a slot's Dance of Domination pair: the tank or healer, whose spot is the pair's. */
+const danceSupport = (x: SlotName): SlotName => partyOf(x).role === "Tank" || partyOf(x).role === "Healer" ? x : DANCE_PARTNER[x];
 function danceParty(s: SlotName): PartySpots {
-  const partner: Record<SlotName, SlotName> = {MT:"M1", M1:"MT", OT:"M2", M2:"OT", H1:"R1", R1:"H1", H2:"R2", R2:"H2"};
   return partyBy(s, x => {
-    if (partner[x] === s) return "you";
-    const support = partyOf(x).role === "Tank" || partyOf(x).role === "Healer" ? x : partner[x];
+    if (DANCE_PARTNER[x] === s) return "you";
+    const support = danceSupport(x);
     return support === x ? DANCE_PAIRS[x] : stackedAt(x, DANCE_PAIRS[support]);
   });
 }
+/** How far from a pair spot a click still counts, at most: the app's choice. */
+const DANCE_PAIR_R = 5;
+/** A pair spot's correct area: a circle around it, as big as DANCE_PAIR_R allows while it stays
+    clear of every Hurricane Explosion line. The inner spots (MT and M1, OT and M2) sit close to
+    two lines, so theirs is smaller. A circle turns with the drill, as an area made of a rule
+    would not. */
+function dancePairZone(c: Point): CircleZone {
+  const lines = DANCE_LINES.map(l => hurricaneLine([l.x, l.y], [l.x2, l.y2]));
+  const clear = (r: number): boolean => Array.from({length:72}, (_x, k) => polar(k * 5, r, c)).every(p => lines.every(o => !attackHits(o, p)));
+  let r = DANCE_PAIR_R;
+  while (r > 0.5 && !clear(r)) r -= 0.25;
+  return {c, r};
+}
+/** Dance of Domination's rule: the pairs of your role's kind (wtfdig). */
+const DANCE_SUPPORT_RULE = ["H1 and R1: relative SW.", "H2 and R2: relative SE."];
+const DANCE_MELEE_RULE = ["MT and M1: relative west, the inner spot.", "OT and M2: relative east, the inner spot."];
 /** Each player's tornado bait (Hector's video, 6:25): north MT and R1, east H2 and R2, south OT
     and M2, west H1 and M1. The support stands on the left facing in, the DPS on the right. */
 const TORNADO_BAIT_OF: Record<SlotName, Point> = {
   MT:TORNADO_BAITS[0].support, R1:TORNADO_BAITS[0].dps, H2:TORNADO_BAITS[1].support, R2:TORNADO_BAITS[1].dps,
   OT:TORNADO_BAITS[2].support, M2:TORNADO_BAITS[2].dps, H1:TORNADO_BAITS[3].support, M1:TORNADO_BAITS[3].dps};
+/** The tornado a slot baits. */
+const tornadoOf = (x: SlotName): Point => {
+  const b = TORNADO_BAIT_OF[x], own = TORNADO_BAITS.find(t => t.support === b || t.dps === b);
+  if (!own) throw new Error("no tornado for " + x);
+  return own.tornado;
+};
 
 export const DRILLS: readonly Drill[] = [
   {id:"m-raw-axe", order:2, phase:P1, time:"0:18 or 2:36", title:"Raw Steel Trophy: Axe", kind:"spread",
@@ -2055,7 +2120,7 @@ export const DRILLS: readonly Drill[] = [
       boss:BOSS, overlays:heldWeapon("axe"),
       // The tanks stand together in front from the start: their spot gives nothing away.
       party:{slot:s, start:AXE_TANK_SPOTS},
-      steps:[{q:"Click your spread spot.", z:axeSpread(s), a:bySlot(s, {H1:["SSW, far out."], H2:["SSE, far out."]}), ...axeHits(s), party:axeParty(s)}],
+      steps:[{q:"Click your spread spot.", z:axeSpread(s), a:bySlot(s, {H1:["SSW, far out."], H2:["SSE, far out."], M1:["SW, in max melee."], M2:["SE, in max melee."]}), ...axeHits(s), party:axeParty(s)}],
       rule:RAW_STEEL_RULE})},
   {id:"m-raw-scythe", order:2.1, phase:P1, time:"0:18 or 2:36", title:"Raw Steel Trophy: Scythe", kind:"roleStack",
     build:s=>({setup:["The boss pulls out a scythe.", "He cleaves three times.", "One cone on each tank, and one cone the rest of the party shares.", "So the tanks spread, and the rest of the party stacks."],
@@ -2078,19 +2143,22 @@ export const DRILLS: readonly Drill[] = [
   {id:"m-dance", order:8.1, rotate:true, phase:P1, time:"2:31", title:"Dance of Domination: Pairs", kind:"pairStack",
     build:s=>({setup:["The seven hits are over. The lines are on the floor.", "Find the side with no outer line.", "That open side is new south."], ordered:true,
       boss:{x:50, y:50, f:null}, overlays:DANCE_LINES.map((l): Overlay => ({t:"lineaoe", ...l})), party:{slot:s},
-      steps:[{q:"Click your pair spot.", z:{c:DANCE_PAIRS[s], r:5}, party:danceParty(s), a:bySlot(s, {H1:["Relative SW, the outer spot, with R1."], H2:["Relative SE, the outer spot, with R2."]}),
+      steps:[{q:"Click your pair spot.", z:dancePairZone(DANCE_PAIRS[danceSupport(s)]), party:danceParty(s),
+        a:bySlot(s, {H1:["Relative SW, the outer spot, with R1."], H2:["Relative SE, the outer spot, with R2."],
+          M1:["Relative west, the inner spot, with MT."], M2:["Relative east, the inner spot, with OT."]}),
         // The lines explode as the pairs land (Hurricane Explosion, 10 yalms wide), and the pair
         // shares its stack where it stands.
         reveal:DANCE_LINES.map(l => hurricaneLine([l.x, l.y], [l.x2, l.y2])), revealAt:p => [eyeOfTheHurricane(p)]}],
-      rule:["Open side = new south.", "H1 and R1: relative SW.", "H2 and R2: relative SE."]})},
+      rule:["Open side = new south.", ...bySlot(s, {H1:DANCE_SUPPORT_RULE, H2:DANCE_SUPPORT_RULE, M1:DANCE_MELEE_RULE, M2:DANCE_MELEE_RULE})]})},
   {id:"m-ultimate", order:11.5, random:true, follows:{pick:"ult"}, phase:P1, time:"3:05 to 3:40", title:"Ultimate Trophy Weapons: Six Weapons", kind:["stack", "protean", "lightPartyStack"],
     build:(s, _v, pick)=>ultimateScene(buildUltimate(s, pick ? pick === "cw" : undefined))},
   {id:"m-tornado", order:12, phase:P1, time:"3:46", title:"Ultimate Trophy Weapons: Tornadoes", kind:"bait",
     build:s=>({setup:["The sixth weapon resolved.", "Four tornadoes sit on the cardinals.", "Each one cones its two closest players."],
       boss:BOSS, overlays:TORNADO_BAITS.map(({tornado:[x, y]}): Overlay => ({t:"tornado", x, y})), party:{slot:s},
-      steps:[{q:"Click your tornado bait spot.", party:partyBy(s, x => TORNADO_BAIT_OF[x]), z:bySlot(s, {H1:tornadoBait(TORNADO_BAITS[3].support, TORNADO_BAITS[3].tornado), H2:tornadoBait(TORNADO_BAITS[1].support, TORNADO_BAITS[1].tornado)}), a:bySlot(s, {H1:["West tornado, on its north side."], H2:["East tornado, on its south side."]}),
+      steps:[{q:"Click your tornado bait spot.", party:partyBy(s, x => TORNADO_BAIT_OF[x]), z:tornadoBait(TORNADO_BAIT_OF[s], tornadoOf(s)),
+        a:bySlot(s, {H1:["West tornado, on its north side."], H2:["East tornado, on its south side."], M1:["West tornado, on its south side."], M2:["South tornado, on its east side."]}),
         // You bait the cone of your own tornado; the other seven must miss you.
-        reveal:GUST_CONES, hits:gustsBut(bySlot(s, {H1:TORNADO_BAITS[3].support, H2:TORNADO_BAITS[1].support}))}],
+        reveal:GUST_CONES, hits:gustsBut(TORNADO_BAIT_OF[s])}],
       rule:["Face in from your tornado.", "Supports (tanks and healers) stand on the left, DPS on the right."]})},
   {id:"m-orbital", order:15, random:true, phase:P2, time:"4:26 and 8:24", title:"Orbital Omen", kind:"sequence",
     build:s=>{ const O = buildOrbital(); return {

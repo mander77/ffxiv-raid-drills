@@ -8,10 +8,9 @@ import { describe, expect, test } from "vitest";
 import { DRILLS } from "../src/data/fights/m11s/drills";
 import { stepZone, zoneCenter } from "../src/geometry";
 import { buildPattern } from "../src/lib/practice";
-import { READY_SLOTS } from "../src/party";
 import type { Drill, Overlay, SlotName, StepResult } from "../src/types";
+import { slotsOf } from "./slots";
 
-const SLOTS = READY_SLOTS;
 /** Pattern codes that reach every variant and many random parts (the same as test/answers.test.ts). */
 const CODES =
   "2222 2345 3K7Q 4ZZ9 5MPA 6BXR 7HJW 8C3T 9DLE AF4N BG5U CQ6V DR7X ES8Y FT9Z GU2B HV3C JW4D KX5F LY6G MZ7H NA8J PB9K QC2L RD3M SE4N TF5P UG6Q VH7R WJ8S".split(
@@ -42,7 +41,7 @@ function shownEarly(drill: Drill, slot: SlotName, code: string): string[] {
 describe("nothing a step reveals is on the arena before you click", () => {
   for (const drill of DRILLS) {
     test(drill.id, () => {
-      expect([...new Set(SLOTS.flatMap((s) => CODES.flatMap((c) => shownEarly(drill, s, c))))]).toEqual([]);
+      expect([...new Set(slotsOf(drill.id).flatMap((s) => CODES.flatMap((c) => shownEarly(drill, s, c))))]).toEqual([]);
     });
   }
 

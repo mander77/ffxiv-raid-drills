@@ -2,18 +2,17 @@ import { assert, test } from "vitest";
 import { ABILITIES, tlAbilities } from "../src/data/fights/m11s/abilities";
 import { LEARN_CARDS, LEARN_GROUPS, TIMELINE_CARDS } from "../src/data/fights/m11s/questions";
 import { TIMELINE } from "../src/data/fights/m11s/timeline";
-import { READY_SLOTS } from "../src/party";
 import { sec } from "../src/time";
 import type { Ability } from "../src/types";
 import { readingMs } from "../src/util";
 import { assertLines } from "./lines";
+import { slotsOf } from "./slots";
 
 const ALL = [...LEARN_CARDS, ...TIMELINE_CARDS];
-const SLOTS = READY_SLOTS;
 
 test("every question has one correct answer and no repeated options", () => {
   for (const item of ALL)
-    for (const s of SLOTS) {
+    for (const s of slotsOf(item.id)) {
       const q = item.build(s);
       assert.equal(q.options.filter((o) => o.ok).length, 1, item.id);
       assert.equal(new Set(q.options.map((o) => o.t)).size, q.options.length, item.id);

@@ -6,11 +6,11 @@ import { restOf } from "../src/data/rest";
 import { correctRoute, runnerAt } from "../src/data/route";
 import { attackHits, dist, inZone, rot, rotOverlay, stepZone, zoneCenter } from "../src/geometry";
 import { buildPattern } from "../src/lib/practice";
-import { READY_SLOTS, SLOT_NAMES } from "../src/party";
+import { SLOT_NAMES } from "../src/party";
 import type { Drill, Point, Scene, SlotName, StepResult } from "../src/types";
 import { buildFight } from "./m11s";
+import { slotsOf } from "./slots";
 
-const SLOTS = READY_SLOTS;
 /** Enough codes to see every variant and random part of a drill. */
 const CODES = ["K7Q2", "AB12", "ZZ99", "HECT", "M11S", "PQ34", "X1Y2", "LMNO"];
 
@@ -44,7 +44,7 @@ const WITH_PARTY = [
 
 /** Every scene a drill builds for these codes and both slots. */
 function scenesOf(d: Drill): Array<{ sc: Scene; k: number; s: SlotName; code: string }> {
-  return SLOTS.flatMap((s) =>
+  return slotsOf(d.id).flatMap((s) =>
     CODES.map((code) => {
       const { scene, k } = buildPattern(d, s, code);
       return { sc: scene, k, s, code };

@@ -2,7 +2,7 @@ import { assert, test } from "vitest";
 import { cleanChoices, parseChoices, RANDOM } from "../src/data/fights/m11s/fight";
 import { isReadySlot, markRole, otherLightParty, partyOf, READY_SLOTS, ROLES, slotName } from "../src/party";
 import type { SlotName } from "../src/types";
-import { bySlot } from "../src/util";
+import { byRole, bySlot } from "../src/util";
 
 test("a slot's short name comes from its light party and its role", () => {
   const names = ROLES.flatMap(({ role }) => ([1, 2] as const).map((lp) => slotName({ lp, role })));
@@ -47,4 +47,10 @@ test("bySlot gives your slot's value, and fails for a slot with none yet", () =>
   assert.equal(bySlot("H2", { H1: "left", H2: "right" }), "right");
   assert.equal(bySlot("M1", { H1: "left", H2: "right", M1: "front" }), "front");
   assert.throws(() => bySlot("M1", { H1: "left", H2: "right" }), "No answer for M1 yet");
+});
+
+test("byRole gives your role's value, and fails for a role with none yet", () => {
+  assert.equal(byRole("H2", { Healer: "heal", Melee: "hit" }), "heal");
+  assert.equal(byRole("M1", { Healer: "heal", Melee: "hit" }), "hit");
+  assert.throws(() => byRole("MT", { Healer: "heal" }), "No answer for Tank yet");
 });
