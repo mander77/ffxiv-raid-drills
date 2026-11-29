@@ -153,7 +153,7 @@ export const LEARN_CARDS: QuizItem[] = [
     options:[{t:"Melee, then healers, then ranged.", ok:true},{t:"Healers, then ranged, then melee."},{t:"Tanks only."},{t:"Ranged, then melee, then healers."}],
     why:["The two players closest to the boss get the meteor markers.", "Each role steps in for its own set.", byRole(s, {Healer:"You bait the second set.", Melee:"You bait the first set."})],
     rule:METEOR_ORDER_RULE})),
-  mq("k-meteor-drop", 16.1, P2, "5:03", s=>byRole<() => Question>(s, {Melee:() => ({prompt:"Meteorain, first set: you have a meteor marker. Where do you drop it?",
+  mq("k-meteor-drop", 16.1, P2, "5:01 and 5:11", s=>byRole<() => Question>(s, {Melee:() => ({prompt:"Meteorain, first set: you have a meteor marker. Where do you drop it?",
     options:[{t:partyOf(s).lp === 1 ? "Drop it NE, in max melee." : "Drop it SW, at the inner edge of max melee.", ok:true},
       {t:partyOf(s).lp === 1 ? "Drop it SW, at the inner edge of max melee." : "Drop it NE, in max melee."},
       {t:"Drop it NW, in max melee."},{t:"Drop it on the Party Stack."}],

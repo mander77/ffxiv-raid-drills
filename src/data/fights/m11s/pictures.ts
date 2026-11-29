@@ -346,8 +346,8 @@ function meleeEclCenterPic(s: SlotName): Picture {
 }
 /** Where a melee waits while the others take the tethers: by the boss, M1 SW and M2 SE. */
 function meleeEclTetherPic(s: SlotName): Picture {
-  // The marks stand a little farther out than the wait spots, so they do not cover the boss.
-  const d = withSeed("k-ecl-tether", () => fromDrill("m-ecl-towers", s, null, 2)), lp1 = partyOf(s).lp === 1, me = at(lp1 ? 225 : 135, 9), otherWait = at(lp1 ? 135 : 225, 9);
+  // The wait spots are under the boss: the marks stand on them and cover part of his dot.
+  const d = withSeed("k-ecl-tether", () => fromDrill("m-ecl-towers", s, null, 3)), lp1 = partyOf(s).lp === 1, me = at(lp1 ? 225 : 135, 5), otherWait = at(lp1 ? 135 : 225, 5);
   return {...d, after:[...(d.after ?? []).filter(o => !(o.t === "mark" && o.l === s)), you(s, me)], options:[youIn(s, d.zone, me), youAt(s, otherWait, 3.5), youAt(s, CORNER_STAND.sw, 6), youAt(s, [50, 94], 6)]};
 }
 

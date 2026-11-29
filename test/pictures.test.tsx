@@ -62,6 +62,9 @@ const boxOf = (o: Overlay): Box | null => {
 const overlap = (a: Box, b: Box, pad: number): boolean => a[0] < b[2] - pad && b[0] < a[2] - pad && a[1] < b[3] - pad && b[1] < a[3] - pad;
 /** Whether a label's box reaches into the boss's round dot: the box's nearest point to his middle
     is inside the dot, by more than `pad`. */
+/** Pictures where your mark stands under the boss on purpose, so it covers part of his dot: a
+    melee waits there in Ecliptic Stampede while the others take the tethers. */
+const UNDER_BOSS: ReadonlySet<string> = new Set(["k-ecl-tether M1", "k-ecl-tether M2"]);
 const onDot = (b: Box, boss: { x: number; y: number }, pad: number): boolean => {
   const nx = Math.min(Math.max(boss.x, b[0]), b[2]);
   const ny = Math.min(Math.max(boss.y, b[1]), b[3]);
@@ -93,7 +96,7 @@ test("no label hides under a waymark or the boss, runs off the arena, or covers 
         const where = `${item.id} ${s} ${view}`;
         boxes.forEach((b, i) => {
           if (WAYMARK_BOXES.some((w) => overlap(b, w, 0.2))) problems.push(`${where}: a label under a waymark`);
-          if (f.boss && onDot(b, f.boss, 0.2)) problems.push(`${where}: a label on the boss's dot`);
+          if (f.boss && onDot(b, f.boss, 0.2) && !UNDER_BOSS.has(`${item.id} ${s}`)) problems.push(`${where}: a label on the boss's dot`);
           // A split arena's platforms reach past 0 and 100.
           const [left, right] = f.split ? [50 - SPLIT_HALF_W, 50 + SPLIT_HALF_W] : [0, 100];
           if (b[0] < left - 0.5 || b[2] > right + 0.5 || b[1] < -0.5 || b[3] > 100.5) problems.push(`${where}: a label off the arena`);
