@@ -204,7 +204,8 @@ const platformOf = (g: { scene: { setup: readonly string[] } }): string =>
   (g.scene.setup.join(" ").match(/on the (west|east) platform/) ?? [])[1] ?? "";
 const endOf = (g: { scene: { setup: readonly string[] } }): string => {
   const text = g.scene.setup.join(" "),
-    knocked = text.match(/knocked to the (north|south) end/)?.[1],
+    // You walk to the other end when your tower mate stays (firstRound); otherwise you stay where knocked.
+    knocked = text.match(/you walk to the (north|south) end/)?.[1] ?? text.match(/knocked to the (north|south) end/)?.[1],
     portal = text.match(/toward the (north|south)\./)?.[1];
   return knocked ?? (portal === "north" ? "south" : "north");
 };
@@ -228,7 +229,10 @@ test("Arena Split: the towers send you across only for a tether whose portal is 
         const portal = g.scene.tether?.portal;
         if (portal) assert.equal(side, portal[0] < 50 ? "east" : "west", `${s}: across from the portal`);
       }
-      if (!rounds[0].scene.tether) assert.deepEqual([side1, end1], [home, "north"], `${s}: round 1, knocked along from the south tower`);
+      // Knocked along from the south tower to the north end, unless you walked back (firstRound).
+      const walked = /so you walk to the/.test(rounds[0].scene.setup.join(" "));
+      if (!rounds[0].scene.tether)
+        assert.deepEqual([side1, end1], [home, walked ? "south" : "north"], `${s}: round 1, knocked along from the south tower`);
       if (!rounds[1].scene.tether) assert.deepEqual([side2, end2], [side1, other(end1)], `${s}: round 2, knocked along from round 1's end`);
       // The second towers are in the quadrant where round 1 ended.
       const p = zoneCenter(stepZone(towers2.scene.steps[0], []) ?? { c: [50, 50], r: 0 });

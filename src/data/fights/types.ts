@@ -14,6 +14,7 @@ import type {
   Point,
   QuizItem,
   ReferenceEntry,
+  Role,
   SlotName,
   TimelineEvent,
 } from "../../types";
@@ -65,6 +66,8 @@ export interface ChoiceRow {
   key: string;
   label: string;
   options: readonly (readonly [string, string])[];
+  /** The roles the pick matters to; every role when left out. Settings shows it only to them. */
+  roles?: readonly Role[];
   order?: readonly (readonly [string, string])[];
 }
 

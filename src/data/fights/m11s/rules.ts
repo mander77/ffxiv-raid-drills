@@ -16,7 +16,9 @@ export const ORBITAL_RULE: Lines = [
 
 export const METEOR_ORDER_RULE: Lines = ["Meteor bait order: melee, then healers, then ranged."];
 
-export const TWO_WAY_RULE: Lines = ["Two-way: north puddles = west, south puddles = east.", "The melee bait it under the boss. Everyone else stands farther out."];
+export const LINE_STACK_RULE: Lines = ["Stack behind a rock to break it.", "The broken rock explodes: walk out.", "Keep the SW row of rocks whole."];
+
+export const TWO_WAY_RULE: Lines = ["Two-way: north puddles = west, south puddles = east.", "The melee bait it under the boss: M1 west, M2 east.", "Everyone else stands farther out."];
 
 export const FOUR_WAY_RULE: Lines = ["Four-way: north puddles = NW, south puddles = NE.", "M1 is always SW, M2 always SE."];
 

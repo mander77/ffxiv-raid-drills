@@ -17,6 +17,8 @@ import type { ChoiceRow } from "../../data/fights/types";
 import { useFight } from "../../hooks/useFight";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { choicesText } from "../../lib/pressure";
+import { partyOf } from "../../party";
+import { useSlotStore } from "../../stores/slot";
 import type { Choices } from "../../types";
 import { DragHandleIcon, SettingsIcon } from "../icons";
 
@@ -34,6 +36,9 @@ export interface FightSettingsProps {
 export function FightSettings({ code, choices, onChange }: FightSettingsProps) {
   const wide = useMediaQuery("(min-width: 768px)");
   const { clock } = useFight();
+  const slot = useSlotStore((s) => s.slot);
+  /** The picks that matter to your role (ChoiceRow.roles): a melee has no Ecliptic puddles. */
+  const rows = clock.rows.filter((r) => !r.roles || r.roles.includes(partyOf(slot).role));
   /** Save one pick. The fight's clean checks it, so only a known value is kept. */
   const set = (key: string, value: string): void => onChange(clock.clean({ ...choices, [key]: value }));
   return (
@@ -56,7 +61,7 @@ export function FightSettings({ code, choices, onChange }: FightSettingsProps) {
           </SheetDescription>
         </SheetHeader>
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-4">
-          <PickRows rows={clock.rows} choices={choices} onPick={set} />
+          <PickRows rows={rows} choices={choices} onPick={set} />
         </div>
         <SheetFooter className="flex-row flex-wrap">
           <SheetClose asChild>

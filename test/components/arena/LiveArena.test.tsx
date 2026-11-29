@@ -426,7 +426,7 @@ test("Void Stardust into the weapons: after Comet, no tank or melee mark stays o
   );
 });
 
-test("Meteorain: Your Meteor: both healers carry a meteor marker from the markers until the drop", () => {
+test("Meteorain: Second Set: both healers carry a meteor marker from the markers until the drop", () => {
   const drill = DRILLS.find((d) => d.id === "m-meteor-2");
   if (!drill) throw new Error("no m-meteor-2");
   const scene = drill.build("H1", null);

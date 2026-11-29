@@ -84,7 +84,7 @@ test("each marker on a player, and the line stack, lists the mechanics that draw
   assert.include(used("Stack Marker"), "Void Stardust into the Second Weapons");
   assert.include(used("Spread Marker"), "Void Stardust into the Second Weapons");
   assert.notInclude(used("Stack Marker"), "Assault Evolved", "the weapons put no stack marker on a player");
-  assert.include(used("Meteor Marker"), "Meteorain: Your Meteor");
+  assert.include(used("Meteor Marker"), "Meteorain: Second Set");
 });
 
 test("the styles page shows a rock's three stages: whole, cracked and gone", () => {
