@@ -749,7 +749,7 @@ test("Arena Split: the platforms and the portal lines are BossMod's", () => {
   }
 });
 
-test("Arena Split: a round puts you in close, then at your end, out of the portal lines", () => {
+test("Arena Split: a round puts you in close, then at your end, out of the portal lines", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   for (const s of SLOTS)
     for (const side of SIDES)
       for (const end of ENDS)

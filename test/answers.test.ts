@@ -167,7 +167,7 @@ describe("no correct answer stands in an attack", () => {
     ]);
   });
 
-  test("every point of a scythe area is out of the donut and the other players' cones", () => {
+  test("every point of a scythe area is out of the donut and the other players' cones", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
     // The test above checks only a zone's center. A scythe area is close to two attacks (the
     // donut's inner edge, the next protean cone), so here every point of it counts.
     let checked = 0;

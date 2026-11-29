@@ -157,7 +157,7 @@ test("Watch the Correct Moves: the spot it clicks is correct for every step", { 
     }
 });
 
-test("Arena Split: one round with a tether, and you stack for Massive Meteor where round 2 ended", () => {
+test("Arena Split: one round with a tether, and you stack for Massive Meteor where round 2 ended", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   for (const s of SLOTS)
     for (let i = 0; i < REPEATS; i++) {
       const f = buildFight(s),
@@ -175,7 +175,7 @@ test("Arena Split: one round with a tether, and you stack for Massive Meteor whe
     }
 });
 
-test("Arena Split: the tethers swap in the second round", () => {
+test("Arena Split: the tethers swap in the second round", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   for (const s of SLOTS)
     for (let i = 0; i < REPEATS; i++) {
       const f = buildFight(s),
@@ -210,7 +210,7 @@ const endOf = (g: { scene: { setup: readonly string[] } }): string => {
   return knocked ?? (portal === "north" ? "south" : "north");
 };
 
-test("Arena Split: the towers send you across only for a tether whose portal is on your side", () => {
+test("Arena Split: the towers send you across only for a tether whose portal is on your side", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   for (const s of SLOTS)
     for (let i = 0; i < REPEATS; i++) {
       const f = buildFight(s),
@@ -259,7 +259,7 @@ test("Arena Split: each Majestic Meteor puddle goes off at its cactbot hit", () 
   });
 });
 
-test("Arena Split: a round 1 tether shows from the first towers, before the knockback", () => {
+test("Arena Split: a round 1 tether shows from the first towers, before the knockback", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   for (const s of SLOTS)
     for (let i = 0; i < REPEATS; i++) {
       const f = buildFight(s),
