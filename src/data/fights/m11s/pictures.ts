@@ -11,7 +11,7 @@ import { restSpot } from "../../rest";
 import { SLOT_NAMES } from "../../../party";
 import { markRole, otherLightParty, partyOf, slotName } from "../../../party";
 import { addVec, angOf, dist, polar, rotOverlay, stepZone, unit, zoneCenter } from "../../../geometry";
-import { DRILLS, BOSS, otherHealer, AXE_TANKS, AXE_SPREAD_SPOTS, CLOCK, DANCE_PAIRS, faceApproach, nextPuddle, FIXED_SPREAD_MARKS, spreadMarks, SCYTHE_CLEAVES, HELD_TAG, heldWeapon, buildJumpSet, buildOrbital, atAngle, cometSpread, SPLIT_INNER, TORNADO_BAITS, FIRE_AND_FURY, FIRST_PUDDLE, SPLIT_TOWER, behind, voidAgain, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, markerCorner, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, splitRound, lineupPlan, splitTowers, type SplitEnd, type SplitSide, METEOR_ROCKS, BEHIND_ROCK, FIRST_STACK_TANKS, wallSpots, ECL_START, ECL_PORTAL, ECL_TOWER_AT, CORNER_STAND, type Weapon, type WeaponType } from "./drills";
+import { DRILLS, BOSS, otherHealer, AXE_TANKS, AXE_SPREAD_SPOTS, CLOCK, DANCE_PAIRS, faceApproach, nextPuddle, FIXED_SPREAD_MARKS, spreadMarks, SCYTHE_CLEAVES, HELD_TAG, heldWeapon, buildJumpSet, buildOrbital, atAngle, cometSpread, SPLIT_INNER, TORNADO_BAITS, FIRE_AND_FURY, FIRST_PUDDLE, SPLIT_TOWER, behind, voidAgain, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, markerCorner, otherEnd, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, splitRound, lineupPlan, splitTowers, type SplitEnd, type SplitSide, METEOR_ROCKS, BEHIND_ROCK, FIRST_STACK_TANKS, wallSpots, ECL_START, ECL_PORTAL, ECL_TOWER_AT, CORNER_STAND, type Weapon, type WeaponType } from "./drills";
 import { ATTACK, REACH, PLATFORM_X, PUDDLE_R, SPREAD_R, TOWER_R, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, flatlinerThrow, axeHit, fireBreath, gust, inYalms, kickTower, lineStack, twoWayFireball, fourWayFireball, crushingComet, eyeOfTheHurricane, meteorHit, pairTower, proteanCone, proximityDot, raidwide, rawSteelBuster, rawSteelImpact, sharedCone, soloTower, spreadHit, swordCross, tankCone, towerHit, voidPuddle, WALL_SECOND_FACING, wallOfFire } from "./attacks";
 import type { Boss, Picture, MarkRole, Overlay, Point, Preview, RectZone, Scene, SlotName, StepResult, Zone, ZoneShape } from "../../../types";
 
@@ -112,6 +112,8 @@ const pairDrawn = (p: Point): Point => p[1] === 50 && p[0] < 30 ? [p[0] + 4.5, p
 const orbitalSide = (s: SlotName): Point => partyOf(s).lp === 1 ? [36, 52] : [64, 52];
 /** A value for light party 1 or 2: in the Arena Split each light party starts on its own platform. */
 const byLp = <T>(s: SlotName, lp1: T, lp2: T): T => partyOf(s).lp === 1 ? lp1 : lp2;
+/** The example quadrant of the card on towers 2 and 3: your first tower's platform, at its other end. */
+const towers23Example = (s: SlotName): {side: SplitSide; end: SplitEnd} => ({side:homeSide(s), end:otherEnd(firstTowerEnd(s))});
 /** Your own mark. */
 const you = (s: SlotName, p: Point): Overlay => mark(p[0], p[1], s, markRole(partyOf(s).role));
 /** You at p, with that spot circled. */
@@ -599,7 +601,10 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
     const WN = platformPart(PLATFORM_X.west, 8, 48), WS = platformPart(PLATFORM_X.west, 52, 92), EN = platformPart(PLATFORM_X.east, 8, 48), ES = platformPart(PLATFORM_X.east, 52, 92);
     const knocked = (z: RectZone): Preview => { const to = zoneCenter(z);
       return hit(youIn(s, z), flatlinerThrow(polar(angOf([to[0] - 50, to[1] - 50]), dist(to, CENTER) - FLATLINER_KNOCKBACK, CENTER))); };
-    return {...d, options:[knocked(byLp(s, WS, ES)), knocked(byLp(s, WN, EN)), knocked(byLp(s, ES, WS)), youAt(s, [50, 60], 9)]}; },
+    // Your platform at your end, then the other end, then the other platform: healers and melee
+    // go south, tanks and ranged north.
+    const zones = {west:{north:WN, south:WS}, east:{north:EN, south:ES}}, home = homeSide(s), end = firstTowerEnd(s);
+    return {...d, options:[knocked(zones[home][end]), knocked(zones[home][otherEnd(end)]), knocked(zones[otherSide(home)][end]), youAt(s, [50, 60], 9)]}; },
   // You stand in your tower, a little toward the platform's middle, so your mark clears the number waymark.
   // The drill's first towers, with your tether's portal on your own side: you stand on the side
   // of your tower facing the other platform, and the knockback sends you straight across.
@@ -650,12 +655,12 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
         show([breath(nextTo), you(s, nextTo), tankTether, mark(...tethered, byLp(s, "MT", "OT"), "T")]),
         hit(youAt(s, middle, 6), [breath(middle)])]}; },
   "k-split-towers23": s => {
-    // The drill's second towers, with your last tether or marker in the SW quadrant (H1) or the NE one (H2).
-    const side = byLp<SplitSide>(s, "west", "east"), end = byLp<SplitEnd>(s, "south", "north");
-    const sc = splitTowers(s, side, end, null), last = yourSpot(sc.overlays, s), answer = SPLIT_TOWER[side][end];
-    const first = byLp(s, TOWER_NW, TOWER_SE), odd = byLp(s, TOWER_NE, TOWER_SW);
+    // The drill's second towers, with your last tether or marker at the other end of your first
+    // tower's platform, so the answer is not your first tower.
+    const {side, end} = towers23Example(s), sc = splitTowers(s, side, end, null), last = yourSpot(sc.overlays, s), answer = SPLIT_TOWER[side][end];
+    const first = SPLIT_TOWER[side][otherEnd(end)], odd = SPLIT_TOWER[otherSide(side)][end];
     return {overlays:sc.overlays, split:sc.split, boss:sc.boss, after:[guide(last, answer)], answer:[circle(answer, TOWER_R)],
-      note:"Example: your last tether or marker was in the " + byLp(s, "SW", "NE") + " quadrant.", options:[
+      note:"Example: your last tether or marker was in the " + (end === "north" ? "N" : "S") + (side === "west" ? "W" : "E") + " quadrant.", options:[
         show([guide(last, answer)], [circle(answer, TOWER_R)]),
         show([guide(last, first)], [circle(first, TOWER_R)]),
         show([guide(last, odd), say("CLOSEST TO THE BOSS?", 8)], [circle(odd, TOWER_R)]),
@@ -756,7 +761,7 @@ const PARTY_OF: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName,
   "k-meteor-stack": s => fromDrill("m-meteor-2", s, null, byRole(s, {Healer:1, Melee:0, Ranged:0})).party ?? {},
   "k-split-kb": s => sceneParty(withSeed("k-split-kb", () => firstTowersScene(s, {portal:portalAt(homeSide(s), "north", "west")})), 0),
   "k-split-fb": s => sceneParty(splitRound(s, {tether:false, side:homeSide(s), end:"north", covered:"inner", endsSide:"west", plan:lineupPlan(s, false, {side:homeSide(s), end:"north"})}), 0, byLp<Point>(s, [29, 42], [71, 58])),
-  "k-split-towers23": s => sceneParty(withSeed("k-split-towers23", () => splitTowers(s, byLp<SplitSide>(s, "west", "east"), byLp<SplitEnd>(s, "south", "north"), null)), 0),
+  "k-split-towers23": s => { const {side, end} = towers23Example(s); return sceneParty(withSeed("k-split-towers23", () => splitTowers(s, side, end, null)), 0); },
   "k-ecl-adjust": s => fromDrill(byRole(s, {Healer:"m-ecl-start", Ranged:"m-ecl-start", Melee:"m-ecl-towers"}), s).party ?? {},
   "k-ecl-prio": s => eclExample(s, "towers"),
   "k-ecl-center": s => eclExample(s, "towers"),

@@ -436,12 +436,6 @@ const cometOpen = (c: Point, f: number): (p: Point) => boolean => {
   const fixed = fixedAround(c, f);
   return p => inArena(p) && far(p, c, HITBOX + 2.5) && fixed.every(m => far(p, m.p, SPREAD_R));
 };
-/** The open gap `i` (0 front, 1 right, 2 back, 3 left) around a boss at c facing f, or the open
-    spot nearest it when it is off the arena. */
-function cometGap(c: Point, f: number, i: number): Point {
-  const g = gapsAround(c, f)[i], fn = cometOpen(c, f);
-  return fn(g) ? g : nearOpen(g, fn) ?? g;
-}
 /** An open spot near t: the first one on rings going out from it, half a unit apart. Quicker than
     nearestTo, for the other players' spots, which need no exact nearest. */
 function nearOpen(t: Point, fn: (p: Point) => boolean): Point | null {
@@ -457,24 +451,30 @@ function nearOpen(t: Point, fn: (p: Point) => boolean): Point | null {
 export const otherHealer = (s: SlotName): SlotName => byHealer<SlotName>(s, {H1:"H2", H2:"H1"});
 
 function cometParty(s: SlotName, c: Point, f: number): PartySpots {
-  // A gap next to a wall takes a search for the nearest open spot, so each pattern is found once.
-  const key = [s, c[0], c[1], f].join(), known = COMET_PARTY.get(key);
-  if (known) return known;
-  const fixed = fixedAround(c, f), spots: PartySpots = {R1:cometGap(c, f, 0), R2:cometGap(c, f, 2)};
+  const spots: PartySpots = {...openSpots(c, f)};
   delete spots[s];
-  for (const m of fixed) if (m.l !== s) spots[m.l as SlotName] = m.p;
-  // Each other healer's gap: on their side, or the next open one, as their own drill picks it.
-  // With you not a healer, H2 skips the gap H1 took, and neither takes a ranged's gap.
-  const open = cometOpen(c, f), gaps = gapsAround(c, f), healers = (["H1", "H2"] as const).filter(h => h !== s);
-  const taken = (p: Point): boolean => healers.length > 1 && Object.values(spots).some(q => q !== undefined && q !== "you" && dist(p, q) < MARK_APART);
-  for (const h of healers) {
-    const pref = OPEN_GAPS[h].map(i => gaps[i]), free = (p: Point): boolean => open(p) && !taken(p);
-    spots[h] = pref.find(free) ?? nearOpen(pref[0], free) ?? pref[0];
-  }
-  COMET_PARTY.set(key, spots);
+  for (const m of fixedAround(c, f)) if (m.l !== s) spots[m.l as SlotName] = m.p;
   return spots;
 }
-const COMET_PARTY = new Map<string, PartySpots>();
+/** The Comet spots of the healers and ranged around a boss at c facing f: each in their first open
+    gap that nobody before them took (H1, H2, R1, then R2), or the open spot nearest it. Next to a
+    wall a gap can be off the arena, so two players could fall back to one gap: each takes a spot
+    of their own, and a player's drill shows the same spot the others see them on. A gap next to a
+    wall takes a search, so each pattern is found once. */
+function openSpots(c: Point, f: number): Record<"H1" | "H2" | "R1" | "R2", Point> {
+  const key = [c[0], c[1], f].join(), known = OPEN_SPOTS.get(key);
+  if (known) return known;
+  const open = cometOpen(c, f), gaps = gapsAround(c, f), spots = {} as Record<"H1" | "H2" | "R1" | "R2", Point>;
+  // A mark a little in from the wall, so all of it shows: the app's choice.
+  const free = (p: Point): boolean => open(p) && Math.min(p[0], p[1], 100 - p[0], 100 - p[1]) >= MARK_APART / 2 && Object.values(spots).every(q => dist(p, q) >= MARK_APART);
+  for (const x of ["H1", "H2", "R1", "R2"] as const) {
+    const pref = OPEN_GAPS[x].map(i => gaps[i]);
+    spots[x] = pref.find(free) ?? nearOpen(pref[0], free) ?? pref[0];
+  }
+  OPEN_SPOTS.set(key, spots);
+  return spots;
+}
+const OPEN_SPOTS = new Map<string, Record<"H1" | "H2" | "R1" | "R2", Point>>();
 
 /** How far apart two players' Comet spots are at least, so both marks show: a mark is 4.8 units
     across. The app's choice. */
@@ -482,21 +482,20 @@ const MARK_APART = 5;
 /** The gaps each healer and ranged prefers for Comet, first choice first: H1 the one on his left,
     H2 on his right, R1 the one in front of him, R2 behind him (owner, 2026-11-27). */
 const OPEN_GAPS = {H1:[3, 1, 0, 2], H2:[1, 3, 0, 2], R1:[0, 2, 3, 1], R2:[2, 0, 1, 3]} as const;
-/** Your Comet gaps, first choice first. Only a healer or a ranged spreads in the gaps. */
-const openGaps = (s: SlotName): readonly number[] => {
+/** Your slot as one who spreads in the gaps for Comet: a healer or a ranged. */
+const openSpotter = (s: SlotName): "H1" | "H2" | "R1" | "R2" => {
   if (s !== "H1" && s !== "H2" && s !== "R1" && s !== "R2") throw new Error(`${s} has a fixed Comet spot`);
-  return OPEN_GAPS[s];
+  return s;
 };
 
 export function cometSpread(s: SlotName, c: Point = CENTER, f = 0): (results: StepResult[]) => RuleZone {
-  const fixed = fixedAround(c, f), gaps = gapsAround(c, f);
+  const fixed = fixedAround(c, f);
   const fn = cometOpen(c, f);
   const holes = fixed.map(m => ({q:m.p, r:SPREAD_R}));
   const part = (deg: number): Stretch | null => cutOut([[HITBOX + 2.5, toEdge(c, deg)]], c, deg, holes)[0] ?? null;
   const slices = [0, 90, 180, 270].flatMap(a => rayArea(c, Array.from({length:91}, (_x, i) => f + a - 45 + i), part));
-  // Next to a wall a gap can be off the arena.
-  const pref = openGaps(s).map(i => gaps[i]);
-  const label = pref.find(fn) ?? nearestTo(pref[0], fn) ?? pref[0];
+  // Your shown spot: the one the others see you on (openSpots).
+  const label = openSpots(c, f)[openSpotter(s)];
   const zone: RuleZone = {fn, label, show:slices};
   return () => zone;
 }
@@ -1166,7 +1165,9 @@ export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclM
     tether:{portal, you:{t:"mark", x:tower[0], y:tower[1], l:s, r:markRole(partyOf(s).role)}, from:3, fixed:true},
     steps:[
       {q:"Where do you stand?", z:{c:ECL_START[s], r:9}, a:[START_CORNER[s].toUpperCase() + ", outside."],
-        party:partyBy(s, x => partyOf(x).role === "Tank" || partyOf(x).role === "Melee" ? underBoss(x) : ECL_START[x as EclBaiter])},
+        party:partyBy(s, x => partyOf(x).role === "Tank" || partyOf(x).role === "Melee" ? underBoss(x) : ECL_START[x as EclBaiter]),
+        // The markers come as you get there, on two of the others.
+        reveal:startMarkers(marked), hits:[]},
       {q:`${marked[0]} and ${marked[1]} are marked. You are not. Where do you go?`, z:{c:CENTER, r:HITBOX}, cue:proximityDots(meteors),
         // The marked players go to their walls; everyone else stacks under the boss with you.
         party:partyBy(s, x => isMarked(x) ? onWall(x, 0) : "you"),
@@ -1251,7 +1252,7 @@ export function eclFourWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan)
   return {setup:[eclFireSetup(p), "The boss casts Four-way Fireball: Pair Stacks on the four closest players."], ordered:true,
     boss:BOSS, overlays:allPuddles(meteors), party:{slot:plan.slot, start:eclEnds(plan)},
     steps:[{q:"Which Pair Stack do you take?", z, party:fireballParty(plan, true),
-      a: isEclCorner(p) ? [`${p.toUpperCase()}, on your corner's intercard, behind the player by the boss.`] : p === "south" ? ["NE, under the boss."] : ["NW, under the boss."],
+      a: isEclCorner(p) ? [`${p.toUpperCase()}, on your corner's intercardinal, behind the player by the boss.`] : p === "south" ? ["NE, under the boss."] : ["NW, under the boss."],
       // Four line stacks from the boss through the four closest pairs: NW, NE, SW and SE.
       reveal:[315, 45, 225, 135].map(a => fourWayFireball([50, 50], POINT_AT(a, 10))),
       // You take yours; the other three must miss you.
@@ -2393,7 +2394,7 @@ export const DRILLS: readonly Drill[] = [
       boss:BOSS, overlays:heldWeapon("axe"),
       // The tanks stand together in front from the start: their spot gives nothing away.
       party:{slot:s, start:AXE_TANK_SPOTS},
-      steps:[{q:"Click your spread spot.", z:axeSpread(s), a:bySlot(s, {H1:["SSW, far out."], H2:["SSE, far out."], M1:["SW, in max melee."], M2:["SE, in max melee."], R1:["WSW, far out, at the west wall."], R2:["ESE, far out, at the east wall."]}), ...axeHits(s), party:axeParty(s)}],
+      steps:[{q:"Click your spread spot.", z:axeSpread(s), a:bySlot(s, {H1:["SSW, far out."], H2:["SSE, far out."], M1:["SW, in max melee."], M2:["SE, in max melee."], R1:["WSW, at the west wall."], R2:["ESE, at the east wall."]}), ...axeHits(s), party:axeParty(s)}],
       rule:RAW_STEEL_RULE})},
   {id:"m-raw-scythe", order:2.1, phase:P1, time:"0:18 or 2:36", title:"Raw Steel Trophy: Scythe", kind:"roleStack",
     build:s=>({setup:["The boss pulls out a scythe.", "He cleaves three times.", "One cone on each tank, and one cone the rest of the party shares.", "So the tanks spread, and the rest of the party stacks."],
@@ -2493,7 +2494,7 @@ export const DRILLS: readonly Drill[] = [
       rule:[...byHealer(s, {H1:["H1 drops NW, in max melee."],
           H2:["H2 drops SW, in a row with the first rock.", "That rock is in max melee.", "Two rocks too close together explode, so yours goes farther out."]}),
         "Icy Veins swaps H1 and H2 here, so do not mix guides."]}; }})()},
-  {id:"m-meteor-3", order:16.2, random:true, phase:P2, time:"5:20", title:"Meteorain: Third Line Stack", kind:"wildCharge",
+  {id:"m-meteor-3", order:16.2, random:true, phase:P2, time:"5:20", title:"Meteorain: Third Set", kind:["bait", "wildCharge"],
     build:s=>partyOf(s).role === "Ranged" ? rangedThirdMeteor(s) : (() => { const tethers = fatality(METEOR_ROCKS.nw, METEOR_ROCKS.sw2);
       return {setup:["The ranged bait the third set.", "Rocks: NW (from H1), and a row of two SW.", "Each stack breaks the rock in front of it."],
       boss:BOSS, overlays:[rock(METEOR_ROCKS.nw), rock(METEOR_ROCKS.sw), rock(METEOR_ROCKS.sw2), ...tethers.overlays],
