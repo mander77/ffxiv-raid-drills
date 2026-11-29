@@ -130,7 +130,7 @@ src/app.css          Tailwind and the shadcn/ui theme colours, light and dark (i
                      the fonts, the ability category colours
 src/tabs.ts          the tabs: path, label and one-line intro; tabOf
 src/share.ts         sharing the address of the page
-src/stores/slot.ts   your slot (H1 or H2), a Zustand store kept in the browser
+src/stores/slot.ts   your slot (one you can pick: a ReadySlot), a Zustand store kept in the browser
 src/stores/progress.ts  your scores (kept in the browser) and the round of Learn, Practice and Timeline
 src/stores/pressure.ts  your Pressure settings: seconds to decide, stops, pattern picks, speed
 src/components/      React components: Header, Footer (links to the pages that are not tabs),
@@ -205,7 +205,8 @@ notes/<fight>/videos/<video id>.json  a guide video's chapters, written by npm r
                      check". Never edit it by hand.
 src/types.ts         drills, steps, zones, overlays, questions, abilities, the full fight (Fight,
                      FightSeg, Hit, Choices) and the Cheat Sheet's ReferenceEntry
-src/party.ts         party slots: roles, light parties, slot names
+src/party.ts         party slots: roles, light parties, slot names. READY_ROLES are the roles you can
+                     pick; add a role there and the type check lists each bySlot that lacks its slots
 src/util.ts          helpers: bySlot, seeded random, pattern codes, shuffle, readingMs
 src/geometry.ts      arena geometry: zones, rotation, inZone
 src/fightScope.ts    the fight in the address (scopeOf, withoutFight, inFight) and FightContext

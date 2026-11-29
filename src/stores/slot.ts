@@ -1,15 +1,14 @@
-// Your party slot (H1 or H2), kept in this browser.
+// Your party slot (one you can pick, such as H1), kept in this browser.
 // TS note: Zustand keeps app state outside the components. `create` makes a hook, useSlotStore,
 // that a component calls to read the state; the component draws again when what it read changes.
 // Code outside React reads it with useSlotStore.getState() and listens with subscribe().
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { isSlot } from "../party";
-import type { Slot } from "../types";
+import { isReadySlot, type ReadySlot } from "../party";
 
 interface SlotState {
-  slot: Slot;
-  setSlot: (slot: Slot) => void;
+  slot: ReadySlot;
+  setSlot: (slot: ReadySlot) => void;
 }
 
 // TS note: create<SlotState>()(...) has two calls on purpose: the first fixes the type, the second
@@ -26,10 +25,10 @@ export const useSlotStore = create<SlotState>()(
       storage: createJSONStorage(() => localStorage),
       // Save only the slot, not the function.
       partialize: (s) => ({ slot: s.slot }),
-      // A saved value that is not a slot with drills (an old or edited one) falls back to H1.
+      // A saved value that is not a slot you can pick (an old or edited one) falls back to H1.
       merge: (saved, current) => {
         const slot = (saved as Partial<SlotState> | undefined)?.slot;
-        return { ...current, slot: isSlot(slot) ? slot : "H1" };
+        return { ...current, slot: isReadySlot(slot) ? slot : "H1" };
       },
       // The shape of the saved data. merge checks each value, so saved data of another version
       // goes to merge as it is.

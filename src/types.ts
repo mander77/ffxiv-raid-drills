@@ -20,10 +20,9 @@ export interface PartySlot {
   lp: LightParty;
   role: Role;
 }
+/** A slot by its short name: "H2" is Healer in light party 2. Saved settings and links use these
+    names. Every drill builds for any slot; `ReadySlot` (party.ts) is a slot you can pick. */
 export type SlotName = "MT" | "OT" | "H1" | "H2" | "M1" | "M2" | "R1" | "R2";
-/** The slots that have drills today: the two healers. Saved settings and links use these names. */
-// TS note: Extract keeps the members of a union that fit the second type, so Slot is "H1" | "H2".
-export type Slot = Extract<SlotName, "H1" | "H2">;
 /** The colour of a player mark: tank, healer or DPS. */
 export type MarkRole = "T" | "H" | "D";
 
@@ -298,7 +297,7 @@ export interface Scene {
   /** The whole party: the scene draws the other players at their spots (Step.party). `slot` is
       the player the scene is built for, who is not drawn as one of them. `start` is where they
       stand before the first step; a player it leaves out stands in the rest formation. */
-  party?: { slot: Slot; start?: Partial<Record<SlotName, Point>> };
+  party?: { slot: SlotName; start?: Partial<Record<SlotName, Point>> };
 }
 
 /** What you do in a Practice mechanic: spread out, stack (the whole party, in pairs, in light
@@ -359,7 +358,7 @@ export interface Drill {
   follows?: { variant?: string; pick?: string };
   // TS note: a drill's build function may take fewer parameters than this type lists.
   // `s => ({...})` still fits `(s, v, pick) => Scene`, just as JavaScript ignores extra arguments.
-  build: (s: Slot, v: string | null, pick?: string) => Scene;
+  build: (s: SlotName, v: string | null, pick?: string) => Scene;
 }
 
 /* ---------- questions ---------- */
@@ -406,7 +405,7 @@ export interface QuizItem {
   /** The phase of a Learn card, or "Timeline" on every Timeline card. */
   phase: Phase | "Timeline";
   time: string;
-  build: (s: Slot) => Question;
+  build: (s: SlotName) => Question;
 }
 
 /* ---------- timeline ---------- */
@@ -416,7 +415,7 @@ export interface TimelineEvent {
   t: string;
   n: string;
   /** What you do, one short line each. */
-  job: (s: Slot) => Lines;
+  job: (s: SlotName) => Lines;
 }
 
 /* ---------- abilities ---------- */
@@ -524,7 +523,7 @@ export interface Fight {
   code: string;
   choices: Choices;
   /** Your slot: the fight is built for it, and you rest at its spot of the rest formation. */
-  slot: Slot;
+  slot: SlotName;
   /** The boss's reach, for the rest formation (restSpot in data/partyRoute.ts). */
   reach: Reach;
 }

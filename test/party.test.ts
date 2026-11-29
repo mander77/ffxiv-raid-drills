@@ -1,7 +1,8 @@
 import { assert, test } from "vitest";
 import { cleanChoices, parseChoices, RANDOM } from "../src/data/fights/m11s/fight";
-import { isSlot, markRole, partyOf, ROLES, slotName } from "../src/party";
+import { isReadySlot, markRole, otherLightParty, partyOf, READY_SLOTS, ROLES, slotName } from "../src/party";
 import type { SlotName } from "../src/types";
+import { bySlot } from "../src/util";
 
 test("a slot's short name comes from its light party and its role", () => {
   const names = ROLES.flatMap(({ role }) => ([1, 2] as const).map((lp) => slotName({ lp, role })));
@@ -14,13 +15,20 @@ test("every slot turns into its two parts and back", () => {
   assert.deepEqual(partyOf("H1"), { lp: 1, role: "Healer" });
 });
 
-test("only the healer role has drills so far, so only its slots count as slots", () => {
+test("only the healer role has drills so far, so only its slots can be picked", () => {
   assert.deepEqual(
     ROLES.filter((r) => r.ready).map((r) => r.role),
     ["Healer"],
   );
-  assert.deepEqual(["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"].filter(isSlot), ["H1", "H2"]);
-  for (const v of ["h1", "toString", "", 1, null, undefined, {}]) assert.isFalse(isSlot(v));
+  assert.deepEqual(READY_SLOTS, ["H1", "H2"]);
+  assert.deepEqual(["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"].filter(isReadySlot), ["H1", "H2"]);
+  for (const v of ["h1", "toString", "", 1, null, undefined, {}]) assert.isFalse(isReadySlot(v));
+});
+
+test("the same role in the other light party", () => {
+  assert.equal(otherLightParty("H1"), "H2");
+  assert.equal(otherLightParty("M2"), "M1");
+  assert.equal(otherLightParty("MT"), "OT");
 });
 
 test("each role's player mark has its colour", () => {
@@ -33,4 +41,10 @@ test("each role's player mark has its colour", () => {
 test("saved or linked picks keep only values their row lists", () => {
   assert.deepEqual(cleanChoices(null), RANDOM);
   assert.deepEqual(parseChoices("raw=axe,set1=axe-sword-scythe,ult=sideways,nope=1"), { ...RANDOM, raw: "axe", set1: "axe-sword-scythe" });
+});
+
+test("bySlot gives your slot's value, and fails for a slot with none yet", () => {
+  assert.equal(bySlot("H2", { H1: "left", H2: "right" }), "right");
+  assert.equal(bySlot("M1", { H1: "left", H2: "right", M1: "front" }), "front");
+  assert.throws(() => bySlot("M1", { H1: "left", H2: "right" }), "No answer for M1 yet");
 });

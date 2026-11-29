@@ -14,11 +14,12 @@ import {
   thrownTo,
 } from "../src/data/route";
 import { inZone, rotZone } from "../src/geometry";
-import type { Point, Slot, StepResult } from "../src/types";
+import { READY_SLOTS } from "../src/party";
+import type { Point, StepResult } from "../src/types";
 import { newCode } from "../src/util";
 import { buildFight, MANY_FIGHTS_TIMEOUT } from "./m11s";
 
-const SLOTS: Slot[] = ["H1", "H2"];
+const SLOTS = READY_SLOTS;
 const dist = (a: Point, b: Point): number => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const near = (a: Point, b: Point): boolean => dist(a, b) < 1e-6;
 /** A fixed rest spot, for the routes made up here. */

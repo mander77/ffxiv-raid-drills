@@ -8,14 +8,14 @@ import { markRole, partyOf } from "../../../party";
 import { thrownTo } from "../../route";
 import { packAround, stackedAt } from "../../partyRoute";
 import { restSpot } from "../../rest";
-import type { Boss, CircleZone, Drill, Lines, Overlay, PartySpot, PartySpots, Point, PolyShape, RectZone, RuleZone, Scene, Slot, SlotName, Step, StepResult, Zone } from "../../../types";
+import type { Boss, CircleZone, Drill, Lines, Overlay, PartySpot, PartySpots, Point, PolyShape, RectZone, RuleZone, Scene, SlotName, Step, StepResult, Zone } from "../../../types";
 
 export type WeaponType = "axe" | "sword" | "scythe";
 /** One weapon in a jump set. `a` is its direction from the arena center, in degrees clockwise from north.
     `axis`, when set, turns the icon: it is the long side, from the handle end to the tip. */
 export interface Weapon { a: number; p: Point; type: WeaponType; where?: string; tornado?: boolean; axis?: Point }
 /** Everything a jump-set drill needs: the weapons, where the boss stands after each jump, the steps and the drawing. */
-export interface JumpSet { W: Weapon[]; states: Boss[]; steps: Step[]; overlays: Overlay[]; slot: Slot }
+export interface JumpSet { W: Weapon[]; states: Boss[]; steps: Step[]; overlays: Overlay[]; slot: SlotName }
 
 const WEAPON_TYPES: WeaponType[] = ["axe", "sword", "scythe"];
 const ORDINALS = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"];
@@ -43,7 +43,7 @@ function weaponTagAt(p: Point, u: Point): Point {
 
 /* A jump set: the boss starts in the middle and jumps to each weapon in order.
    He faces the way he jumped, so relative north at each weapon = his travel direction. */
-export function buildJumpSet(s: Slot, W: Weapon[]): JumpSet {
+export function buildJumpSet(s: SlotName, W: Weapon[]): JumpSet {
   const states: Boss[] = [{x:50, y:50, f:W[0].a}];
   const dirs: Point[] = [];   // dirs[i] = the direction of the jump into weapon i
   let prev: Point = [50, 50];
@@ -143,7 +143,7 @@ export function buildJumpSet(s: Slot, W: Weapon[]): JumpSet {
 }
 
 /** Every other player, each at the spot `at` gives them. */
-export const partyBy = (s: Slot, at: (x: SlotName) => PartySpot): PartySpots =>
+export const partyBy = (s: SlotName, at: (x: SlotName) => PartySpot): PartySpots =>
   Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map((x): [SlotName, PartySpot] => [x, at(x)]));
 
 /** How far from the boss the party takes its clock spots for the scythe: the healers' spot, 9.5
@@ -154,7 +154,7 @@ const SCYTHE_CLOCK_R = 9.5;
    other healer in the pocket on his other side (`pocket`), the others around them; the scythe's
    proteans put each player on their clock spot (CLOCK) around him, from his front (`front`,
    degrees clockwise from north). */
-function weaponParty(s: Slot, type: WeaponType, P: Point, front: number, pocket: Point, inPocket: (p: Point) => boolean): PartySpots {
+function weaponParty(s: SlotName, type: WeaponType, P: Point, front: number, pocket: Point, inPocket: (p: Point) => boolean): PartySpots {
   const mine = partyOf(s).lp;
   // The other light party stacks on its healer, inside their pocket.
   const theirs = type === "sword" ? packAround(SLOT_NAMES.filter(x => partyOf(x).lp !== mine && partyOf(x).role !== "Healer"), pocket, inPocket) : new Map<SlotName, Point>();
@@ -192,7 +192,7 @@ function scytheSpot(P: Point, spot: Point): Zone {
    the tell is the boss's facing.
    `order` forces the weapon types in the order he takes them (the fight pattern picks); without it,
    the order is random. */
-export function buildAssault(s: Slot, order?: WeaponType[]): JumpSet {
+export function buildAssault(s: SlotName, order?: WeaponType[]): JumpSet {
   return buildJumpSet(s, faceApproach(assaultWeapons(order)));
 }
 
@@ -227,7 +227,7 @@ export function faceApproach(W: Weapon[]): Weapon[] {
 /* Assault Evolved, second set (1:33, after Void Stardust). The boss does not face a weapon until
    his cast starts, but the weapons show the order (cactbot reads it from their facing): the one
    that faces the middle, square to the boss, goes first. Then clockwise. */
-export function buildAssault2(s: Slot, order?: WeaponType[]): JumpSet {
+export function buildAssault2(s: SlotName, order?: WeaponType[]): JumpSet {
   const W = faceApproach(assaultWeapons(order));
   // The weapons used to get a random turn and flip. Those random numbers are still drawn, so a
   // fight code made before this change builds the rest of the fight the same way.
@@ -241,7 +241,7 @@ export function buildAssault2(s: Slot, order?: WeaponType[]): JumpSet {
    The first spawns south, slightly west (then clockwise) or slightly east (then counterclockwise).
    The second spawns northwest or northeast. The rest sit on cardinals.
    The first three are all different, and so are the last three. The last four leave tornadoes. */
-export function buildUltimate(s: Slot, forceCw?: boolean): JumpSet & {cw: boolean} {
+export function buildUltimate(s: SlotName, forceCw?: boolean): JumpSet & {cw: boolean} {
   // The coin is always tossed, so a forced direction leaves the other random calls in place.
   const toss = random() < 0.5, cw = forceCw ?? toss;
   const angles = cw ? [200, 315, 90, 180, 270, 0] : [160, 45, 270, 180, 90, 0];
@@ -259,7 +259,7 @@ const orderFrom = (pick?: string): WeaponType[] | undefined => pick ? pick.split
 
 /* The scenes around a jump set. Practice and the full fight both use them, so a
    fight can pass in a set built with the player's choices. */
-export function assaultScene(A: JumpSet, s: Slot): Scene {
+export function assaultScene(A: JumpSet, s: SlotName): Scene {
   return {
     setup:["Three weapons are on the floor. The boss is in the middle.",
       "The red arrow points at the weapon he faces. He jumps to it first.",
@@ -437,13 +437,17 @@ function nearOpen(t: Point, fn: (p: Point) => boolean): Point | null {
 /** Where the other players spread for Comet: the tanks and melee on their fixed spots, the other
     healer in their own gap, R1 in the gap in front of him and R2 in the gap behind him (owner,
     2026-11-27). */
-function cometParty(s: Slot, c: Point, f: number): PartySpots {
+/** The other healer, for a healer's answer. A melee's answer needs its own value here before its
+    role is ready (bySlot makes that a type error). */
+export const otherHealer = (s: SlotName): SlotName => bySlot<SlotName>(s, {H1:"H2", H2:"H1"});
+
+function cometParty(s: SlotName, c: Point, f: number): PartySpots {
   // A gap next to a wall takes a search for the nearest open spot, so each pattern is found once.
   const key = [s, c[0], c[1], f].join(), known = COMET_PARTY.get(key);
   if (known) return known;
   const fixed = fixedAround(c, f), spots: PartySpots = {R1:cometGap(c, f, 0), R2:cometGap(c, f, 2)};
   for (const m of fixed) spots[m.l as SlotName] = m.p;
-  const other: Slot = s === "H1" ? "H2" : "H1";
+  const other = otherHealer(s);
   // The other healer's gap: on their side, or the next open one, as their own drill picks it.
   const open = cometOpen(c, f), gaps = gapsAround(c, f), pref = bySlot(other, {H1:[3, 1, 0, 2], H2:[1, 3, 0, 2]}).map(i => gaps[i]);
   spots[other] = pref.find(open) ?? nearOpen(pref[0], open) ?? pref[0];
@@ -452,7 +456,7 @@ function cometParty(s: Slot, c: Point, f: number): PartySpots {
 }
 const COMET_PARTY = new Map<string, PartySpots>();
 
-export function cometSpread(s: Slot, c: Point = CENTER, f = 0): (results: StepResult[]) => RuleZone {
+export function cometSpread(s: SlotName, c: Point = CENTER, f = 0): (results: StepResult[]) => RuleZone {
   const fixed = fixedAround(c, f), gaps = gapsAround(c, f);
   const fn = cometOpen(c, f);
   const holes = fixed.map(m => ({q:m.p, r:SPREAD_R}));
@@ -525,7 +529,7 @@ export function buildOrbital(): {overlays: Overlay[]; steps: Step[]} {
    where the boss stands, `start` is the first puddle spot with its answer, and `f` is his
    facing, which turns the spread spots. `spreadMore` adds lines to the spread answer. */
 const NORTH_START = {p:FIRST_PUDDLE, a:["North of the boss, in max melee."]};
-function voidSteps(s: Slot, spread: boolean, c: Point = CENTER, start = NORTH_START, f = 0, spreadMore: Lines = []): Step[] {
+function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORTH_START, f = 0, spreadMore: Lines = []): Step[] {
   const next = puddleAfter(c);
   const fixed = fixedAround(c, f), tankMeleeSpreads = fixed.map(m => spreadHit(m.p));
   // The whole party drops its puddles together and stacks together (the owner, 2026-11-27).
@@ -550,17 +554,17 @@ function voidSteps(s: Slot, spread: boolean, c: Point = CENTER, start = NORTH_ST
 
 /** Who has Crushing Comet's stack marker: one of the two healers, at random (cactbot's
     stackMarkerOn; the owner: always a healer). */
-export const randomStackHealer = (s: Slot): Slot => random() < 0.5 ? s : s === "H1" ? "H2" : "H1";
+export const randomStackHealer = (s: SlotName): SlotName => random() < 0.5 ? s : otherHealer(s);
 
 /** Crushing Comet's stack marker on the healer `on`, from the stack step (`at`) until the party
     stacks. The party drops its puddles together, so the healer stands with you. */
-function cometMark(s: Slot, on: Slot, at: number): Scene["headMark"] {
+function cometMark(s: SlotName, on: SlotName, at: number): Scene["headMark"] {
   return {on:{t:"mark", x:50, y:50, l:on, r:"H"}, you:on === s, n:1, at, follow:true};
 }
 
 /** Comet's spread marker on you, from the spread step (`at`) until you spread. It shows on your
     last spot (cactbot's head marker 008B: a spread marker on every player). */
-function spreadMarker(s: Slot, at: number): Scene["headMark"] {
+function spreadMarker(s: SlotName, at: number): Scene["headMark"] {
   return {on:{t:"mark", x:50, y:50, l:s, r:markRole(partyOf(s).role)}, you:true, at, follow:true, marker:"spread", all:true};
 }
 
@@ -568,7 +572,7 @@ function spreadMarker(s: Slot, at: number): Scene["headMark"] {
    out, so the party finds the first one early, to know how far the run is after the stack or
    spread. Then the scene goes on through all three weapons of this second set, so one drill
    covers the whole stretch. */
-export function voidIntoWeapons(s: Slot, spread: boolean, A: JumpSet, stackOn: Slot = s): Scene {
+export function voidIntoWeapons(s: SlotName, spread: boolean, A: JumpSet, stackOn: SlotName = s): Scene {
   const first = A.W[0], where = WHERE[Math.round(first.a / 45) % 8];
   const steps: Step[] = [
     // Look ahead: you spot the first weapon now, so you know where to run when the puddles are
@@ -612,7 +616,7 @@ export function behind(boss: Boss): Point {
   const f = (boss.f ?? 0) * DEG;
   return [boss.x - OUTSIDE * Math.sin(f), boss.y + OUTSIDE * Math.cos(f)];
 }
-export function voidAgain(s: Slot, spread: boolean, boss: Boss, stackOn: Slot = s): Scene {
+export function voidAgain(s: SlotName, spread: boolean, boss: Boss, stackOn: SlotName = s): Scene {
   const c: Point = [boss.x, boss.y], butt = behind(boss);
   return {
     setup:["Void Stardust (Second Time). The boss stays on the third weapon.",
@@ -661,7 +665,7 @@ export const AXE_SPREAD_SPOTS: Record<string, Point> = {M1:[37.5, 62.5], M2:[62.
 const AXE_SPOT_REACH = 10;
 /* Your axe spread area: near your spot, but a spread (6 yalms) away from the other five spread
    spots, so your AoE misses them and theirs misses you. */
-function axeSpread(s: Slot): Zone {
+function axeSpread(s: SlotName): Zone {
   const c = AXE_SPREAD_SPOTS[s];
   const holes = Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== s).map(([, q]) => ({q, r:SPREAD_R}));
   const fn = (p: Point): boolean => dist(p, c) <= AXE_SPOT_REACH && holes.every(h => far(p, h.q, h.r));
@@ -671,7 +675,7 @@ function axeSpread(s: Slot): Zone {
 /** The axe going off, as you (s) see it: the Shared Tank Buster on the tanks, and a spread on
     each of the other six on their spots. `hits` leaves out your own spread: you take it, and only
     the others must miss you. */
-function axeHits(s: Slot): {reveal: Overlay[]; hits: Overlay[]} {
+function axeHits(s: SlotName): {reveal: Overlay[]; hits: Overlay[]} {
   const others = Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== s);
   const hits = [rawSteelBuster(AXE_TANKS), ...others.map(([, p]) => rawSteelImpact(p))];
   return {reveal:[...hits, rawSteelImpact(AXE_SPREAD_SPOTS[s])], hits};
@@ -681,9 +685,9 @@ const AXE_TANK_SPOTS: Record<"MT" | "OT", Point> = {MT:[AXE_TANKS[0] - 3, AXE_TA
 /** The tanks' spots for the scythe's two tank cones, NW and NE (wtfdig). */
 const SCYTHE_TANK_SPOTS: Record<"MT" | "OT", Point> = {MT:[37, 36], OT:[63, 36]};
 /** Where the others go for the axe: the tanks together in front, the other six on their spread spots. */
-const axeParty = (s: Slot): PartySpots => ({...AXE_TANK_SPOTS, ...Object.fromEntries(Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== s))});
+const axeParty = (s: SlotName): PartySpots => ({...AXE_TANK_SPOTS, ...Object.fromEntries(Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== s))});
 /** Where the others go for the scythe: the tanks on their cones, the other five stacked with you. */
-const scytheParty = (s: Slot): PartySpots =>
+const scytheParty = (s: SlotName): PartySpots =>
   ({...SCYTHE_TANK_SPOTS, ...Object.fromEntries(SLOT_NAMES.filter(x => x !== s && partyOf(x).role !== "Tank").map((x): [SlotName, PartySpot] => [x, "you"]))});
 /* Raw Steel Trophy, scythe: three cleaves. A 90-degree cone on each tank (MT at 317 degrees, OT
    at 43), and a 45-degree cone behind him that the rest of the party shares. The party's spot is
@@ -793,7 +797,7 @@ function innerPuddle(wall: EclWall, best: Point): (results: StepResult[]) => Zon
    center, up to 8 soakers), hit 5, then 6, then 7 times. Statics do it one of two ways: the
    party soaks it, or the tanks soak it with invulns while everyone else stays out (the owner;
    Pressure's Settings pick it). With the tanks, any spot out of the tower is correct. */
-function kickScene(s: Slot, way: "party" | "tanks"): Scene {
+function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
   const tower = kickTower(CENTER), hit = towerHit(CENTER);
   const outside = (deg: number): Stretch | null => [TOWER_R, toEdge(CENTER, deg)];
   const out: Zone = {fn:p => inArena(p) && dist(p, CENTER) > TOWER_R, label:[50, 72],
@@ -821,7 +825,7 @@ function kickScene(s: Slot, way: "party" | "tanks"): Scene {
    player drops theirs along the other wall at the same times.
    As the markers come, two proximity AoEs land in opposite corners, and the two marked players
    take the two safe corners, one on each wall (EclStart decides who goes where). */
-export function eclipticScene(s: Slot, {meteors, partner}: EclStart): Scene & {ecl: EclPlan} {
+export function eclipticScene(s: EclBaiter, {meteors, partner}: EclStart): Scene & {ecl: EclPlan} {
   if (!partner) throw new Error("eclipticScene needs a marked partner");
   const wall = eclWallOf(s, {meteors, partner});
   if (wall === "none") throw new Error("eclipticScene needs a wall");
@@ -920,7 +924,7 @@ const eclEnds = (plan: EclPlan): Partial<Record<SlotName, Point>> =>
   Object.fromEntries(SLOT_NAMES.filter(x => x !== plan.slot).map(x => [x, eclEnd(plan, x)]));
 /** A fireball drill's try: your place ("none" rolls a corner), the proximity AoEs that left your
     puddles where they are, and who did what. */
-function eclFireTry(s: Slot, v: string | null): [EclPlace, EclMeteors, EclPlan] {
+function eclFireTry(s: EclBaiter, v: string | null): [EclPlace, EclMeteors, EclPlan] {
   const wall = variantWall(v);
   const place = wall === "none" ? randomCorner() : wall, start = randomStart(s, wall);
   const partner = start.partner ?? shuffle(BAITERS.filter(w => w !== s))[0];
@@ -952,6 +956,9 @@ const ECL_START: Record<EclBaiter, Point> = {H1:[25, 74], H2:[75, 74], R1:[25, 2
 /** The healers and ranged: they stay out to bait the markers, and two of them get one. */
 export type EclBaiter = "H1" | "H2" | "R1" | "R2";
 const BAITERS: readonly EclBaiter[] = ["H1", "H2", "R1", "R2"];
+/** Your slot as a baiter. The Ecliptic drills below are a baiter's; a tank or a melee needs its
+    own answer here before its role is ready (bySlot makes that a type error). */
+export const eclBaiter = (s: SlotName): EclBaiter => bySlot<EclBaiter>(s, {H1:"H1", H2:"H2", R1:"R1", R2:"R2"});
 /** The corner each of them baits from (wtfdig). */
 const START_CORNER: Record<EclBaiter, EclCorner> = {H1:"sw", H2:"se", R1:"nw", R2:"ne"};
 const isNorth = (c: EclCorner): boolean => c === "ne" || c === "nw";
@@ -982,17 +989,17 @@ function northOf(a: EclBaiter, b: EclBaiter, m: EclMeteors): EclBaiter {
 export interface EclStart { meteors: EclMeteors; partner: EclBaiter | null }
 /** Every way it can start for you, all equally likely. Two of the four healers and ranged are
     marked, so you are marked in half of them, with each of the other three as often. */
-export function eclStarts(s: Slot): EclStart[] {
+export function eclStarts(s: EclBaiter): EclStart[] {
   const others = BAITERS.filter(w => w !== s);
   return ECL_METEORS.flatMap(meteors => [...others.map((): EclStart => ({meteors, partner:null})), ...others.map((partner): EclStart => ({meteors, partner}))]);
 }
 /** Your puddles' wall in that start, or "none" when you are not marked. */
-export function eclWallOf(s: Slot, e: EclStart): EclWall | "none" {
+export function eclWallOf(s: EclBaiter, e: EclStart): EclWall | "none" {
   if (!e.partner) return "none";
   return northOf(s, e.partner, e.meteors) === s ? "north" : "south";
 }
 /** A start at random that gives you this wall (a Practice try). */
-function randomStart(s: Slot, wall: EclWall | "none"): EclStart {
+function randomStart(s: EclBaiter, wall: EclWall | "none"): EclStart {
   const fits = eclStarts(s).filter(e => eclWallOf(s, e) === wall);
   return fits[Math.floor(random() * fits.length)];
 }
@@ -1002,10 +1009,10 @@ const variantWall = (v: string | null): EclWall | "none" => v === "north" || v =
 /** Who does what in Ecliptic Stampede: the marked players on the north and south walls, and the
     player who stretches a tether to each corner (the tanks and the two healers or ranged in the
     middle). `slot` is the player the plan is drawn for. */
-export interface EclPlan { slot: Slot; north: EclBaiter; south: EclBaiter; corners: Record<EclCorner, SlotName> }
+export interface EclPlan { slot: SlotName; north: EclBaiter; south: EclBaiter; corners: Record<EclCorner, SlotName> }
 /** The plan for a start with these two marked. You stretch to `yours` when you are tethered; the
     other tethers go to the other corners at random (each portal is random). */
-function eclPlan(s: Slot, marked: readonly [EclBaiter, EclBaiter], meteors: EclMeteors, yours?: EclCorner): EclPlan {
+function eclPlan(s: EclBaiter, marked: readonly [EclBaiter, EclBaiter], meteors: EclMeteors, yours?: EclCorner): EclPlan {
   const north = northOf(marked[0], marked[1], meteors), south = marked[0] === north ? marked[1] : marked[0];
   const tethered = shuffle(([["MT", "OT"], BAITERS.filter(w => !marked.includes(w))] as SlotName[][]).flat().filter(x => x !== s));
   const corners = {} as Record<EclCorner, SlotName>;
@@ -1015,7 +1022,7 @@ function eclPlan(s: Slot, marked: readonly [EclBaiter, EclBaiter], meteors: EclM
 }
 /** A plan for a fireball drill that only knows your place: the first partner who gives you your
     wall, or for a corner, the other two healers or ranged after the first one marked. */
-export function eclPlanFor(s: Slot, place: EclPlace, meteors: EclMeteors): EclPlan {
+export function eclPlanFor(s: EclBaiter, place: EclPlace, meteors: EclMeteors): EclPlan {
   const others = BAITERS.filter(w => w !== s);
   if (isEclCorner(place)) return eclPlan(s, [others[1], others[2]], meteors, place);
   const partner = others.find(w => eclWallOf(s, {meteors, partner:w}) === place) ?? others[0];
@@ -1061,7 +1068,7 @@ function eclEnd(plan: EclPlan, x: SlotName): Point {
      counterclockwise. So H1 always goes clockwise, and H2 only when H1 is marked.
    - `corner` is where your tether ends, which sets your portal (PORTAL_FOR), and `meteors` where
      the proximity AoEs land, which sets where the marked players drop their puddles. */
-export function eclipticFreeScene(s: Slot, corner: EclCorner, meteors: EclMeteors): Scene & {ecl: EclPlan} {
+export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclMeteors): Scene & {ecl: EclPlan} {
   const TANK_PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] as const;
   const tanks: readonly number[] = TANK_PAIRS[Math.floor(random() * TANK_PAIRS.length)];
   const others = BAITERS.filter(w => w !== s);
@@ -1197,7 +1204,7 @@ export type SplitSide = "west" | "east";
 export type SplitEnd = "north" | "south";
 /** A half of a platform's width: the inner half, next to the boss, or the outer half. */
 export type SplitHalf = "inner" | "outer";
-export const homeSide = (s: Slot): SplitSide => bySlot<SplitSide>(s, {H1:"west", H2:"east"});
+export const homeSide = (s: SlotName): SplitSide => bySlot<SplitSide>(s, {H1:"west", H2:"east"});
 export const otherSide = (p: SplitSide): SplitSide => p === "west" ? "east" : "west";
 export const otherEnd = (e: SplitEnd): SplitEnd => e === "north" ? "south" : "north";
 export const otherHalf = (h: SplitHalf): SplitHalf => h === "inner" ? "outer" : "inner";
@@ -1245,11 +1252,11 @@ const WAYMARK: Record<SplitSide, Record<SplitEnd, {n: number; p: Point}>> = {
 const quadrant = (side: SplitSide, end: SplitEnd): string => (end === "north" ? "N" : "S") + (side === "west" ? "W" : "E");
 /** Your mark on the arena, where you stood at the end of the last tethers and markers: the outer
     corner at that end of the platform, clear of its tower and of the tower's label. */
-const lastSpot = (s: Slot, side: SplitSide, end: SplitEnd): Overlay =>
+const lastSpot = (s: SlotName, side: SplitSide, end: SplitEnd): Overlay =>
   ({t:"mark", x:side === "west" ? PLATFORM_X.west[0] + 5 : PLATFORM_X.east[1] - 5, y:end === "north" ? 5 : 95, l:s, r:"H"});
 /** The end of your first tower. Hector No Buddies puts tanks and ranged north, healers and melee
     south, so both healers start south (H1 SW, H2 SE). */
-export const firstTowerEnd = (_s: Slot): SplitEnd => "south";
+export const firstTowerEnd = (_s: SlotName): SplitEnd => "south";
 const randomEnd = (): SplitEnd => random() < 0.5 ? "north" : "south";
 const randomSide = (): SplitSide => random() < 0.5 ? "west" : "east";
 export const randomHalf = (): SplitHalf => random() < 0.5 ? "inner" : "outer";
@@ -1319,7 +1326,7 @@ function planRound(towers: Record<SlotName, Quad>, tethered: readonly SlotName[]
 }
 /** Four tethers for the first round, two in each light party, so each platform keeps two players
     with no tether. You have one when `yours` is true. */
-function firstTethers(s: Slot, yours: boolean): SlotName[] {
+function firstTethers(s: SlotName, yours: boolean): SlotName[] {
   const lp = (n: 1 | 2): SlotName[] => SLOT_NAMES.filter(x => partyOf(x).lp === n);
   return ([1, 2] as const).flatMap(n => {
     const mates = lp(n).filter(x => x !== s), need = 2 - (yours && partyOf(s).lp === n ? 1 : 0);
@@ -1328,7 +1335,7 @@ function firstTethers(s: Slot, yours: boolean): SlotName[] {
 }
 /** Both rounds for everyone, around your own quadrants: `you1` at the end of the first round,
     `you2` at the end of the second. The tethers swap in the second round. */
-export function splitPlans(s: Slot, t1: boolean, you1: Quad, you2: Quad): SplitPlans {
+export function splitPlans(s: SlotName, t1: boolean, you1: Quad, you2: Quad): SplitPlans {
   const tethered1 = firstTethers(s, t1);
   const r1 = planRound(Object.fromEntries(SLOT_NAMES.map(x => [x, firstTower(x)])) as Record<SlotName, Quad>, tethered1, {who:s, ...you1});
   const r2 = planRound(r1, SLOT_NAMES.filter(x => !tethered1.includes(x)), {who:s, ...you2});
@@ -1336,20 +1343,20 @@ export function splitPlans(s: Slot, t1: boolean, you1: Quad, you2: Quad): SplitP
 }
 /** Your own path through both rounds, at random, the way the full fight builds it: a tether in one
     round, and a tower that knocks you across or along. */
-export function randomPath(s: Slot, t1 = random() < 0.5): {t1: boolean; you1: Quad; you2: Quad} {
+export function randomPath(s: SlotName, t1 = random() < 0.5): {t1: boolean; you1: Quad; you2: Quad} {
   const tower = firstTower(s), across1 = t1 && random() < 0.5, across2 = !t1 && random() < 0.5;
   const you1: Quad = across1 ? {side:otherSide(tower.side), end:tower.end} : {side:tower.side, end:otherEnd(tower.end)};
   const you2: Quad = across2 ? {side:otherSide(you1.side), end:you1.end} : {side:you1.side, end:otherEnd(you1.end)};
   return {t1, you1, you2};
 }
 /** Both rounds at random, for a Practice try. */
-export function randomSplit(s: Slot, t1?: boolean): {t1: boolean; you1: Quad; you2: Quad; plans: SplitPlans} {
+export function randomSplit(s: SlotName, t1?: boolean): {t1: boolean; you1: Quad; you2: Quad; plans: SplitPlans} {
   const path = randomPath(s, t1);
   return {...path, plans:splitPlans(s, path.t1, path.you1, path.you2)};
 }
 /** A round with you at `you` and the others filling the other places in `order`, one tethered
     player and one marker in each quadrant: for a picture or a test that needs any valid round. */
-export function lineupPlan(s: Slot, tether: boolean, you: Quad, order: readonly SlotName[] = SLOT_NAMES): SplitPlan {
+export function lineupPlan(s: SlotName, tether: boolean, you: Quad, order: readonly SlotName[] = SLOT_NAMES): SplitPlan {
   const plan = {} as SplitPlan, free = order.filter(x => x !== s);
   plan[s] = {...you, tether};
   for (const side of SIDES) for (const end of ENDS) for (const t of [true, false]) {
@@ -1366,11 +1373,11 @@ const whoAt = (plan: SplitPlan, q: Quad, tether: boolean): SlotName | undefined 
 const quadCorner = (q: Quad, tether: boolean): Point =>
   [q.side === "west" ? PLATFORM_X.west[0] + 5 : PLATFORM_X.east[1] - 5, q.end === "north" ? (tether ? 5 : 13) : (tether ? 95 : 87)];
 /** Everyone's start for the towers after a round: in the corner of the quadrant they ended in. */
-const cornersAfter = (s: Slot, plan: SplitPlan): Partial<Record<SlotName, Point>> =>
+const cornersAfter = (s: SlotName, plan: SplitPlan): Partial<Record<SlotName, Point>> =>
   Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map(x => [x, quadCorner(plan[x], plan[x].tether)]));
 /** Where each player soaks their tower, on the side that knocks them to `to`: across to the other
     platform, or along to the other end. Two in one tower with the same knock stand side by side. */
-function towerParty(s: Slot, towers: Record<SlotName, Quad>, to: (x: SlotName) => Quad): {party: PartySpots; from: Partial<Record<SlotName, Point>>} {
+function towerParty(s: SlotName, towers: Record<SlotName, Quad>, to: (x: SlotName) => Quad): {party: PartySpots; from: Partial<Record<SlotName, Point>>} {
   const party: PartySpots = {}, from: Partial<Record<SlotName, Point>> = {}, used: Point[] = [];
   const mine = towers[s], myTo = to(s);
   for (const x of SLOT_NAMES.filter(y => y !== s)) {
@@ -1632,7 +1639,7 @@ const yourBreath = (r: SplitRound): Band => {
     the wrong platform or end, the third puddle, the portal lines, another marker's Fire Breath or
     another tether's line, or (with a tether) a tether that is not stretched. Undefined when none
     of these says it. */
-function lineupWhyNot(s: Slot, r: SplitRound, portal: Point | null): (p: Point, results: StepResult[]) => string | undefined {
+function lineupWhyNot(s: SlotName, r: SplitRound, portal: Point | null): (p: Point, results: StepResult[]) => string | undefined {
   return (p, results) => {
     const [x0, x1] = PLATFORM_X[r.side];
     if (p[0] < x0 || p[0] > x1) return "That is not your platform.";
@@ -1660,7 +1667,7 @@ function lineupWhyNot(s: Slot, r: SplitRound, portal: Point | null): (p: Point, 
    in pairs toward their end, one tethered and one marker; then each tethered player at the wall
    and each marker by their waymark. Your pair is the other player of your quadrant. Where in a
    spot each stands, so every mark shows, is the app's choice. */
-function roundParty(s: Slot, r: SplitRound): {start: Partial<Record<SlotName, Point>>; wait: PartySpots; first: PartySpots; puddle: (k: number) => PartySpots; lineup: PartySpots} {
+function roundParty(s: SlotName, r: SplitRound): {start: Partial<Record<SlotName, Point>>; wait: PartySpots; first: PartySpots; puddle: (k: number) => PartySpots; lineup: PartySpots} {
   const others = SLOT_NAMES.filter(x => x !== s), mine = r.plan[s];
   const pair = (x: SlotName): boolean => r.plan[x].side === mine.side && r.plan[x].end === mine.end;
   const y = (e: SplitEnd): number => e === "north" ? 45 : 55;
@@ -1682,7 +1689,7 @@ function roundParty(s: Slot, r: SplitRound): {start: Partial<Record<SlotName, Po
 
 /** One round of tethers and Fire Breath markers, on your platform, ending at your end. Without a
     tether you bait Fire Breath and get a marker. */
-export function splitRound(s: Slot, r: SplitRound): Scene {
+export function splitRound(s: SlotName, r: SplitRound): Scene {
   const {tether, side, end, covered} = r, wm = WAYMARK[side][end], next = splitPuddleAfter(side, end);
   const far = otherSide(side), toward = otherEnd(end), portal = portalAt(far, toward, r.endsSide);
   // Before your first answer you stand in the middle of your platform: the app's choice.
@@ -1818,7 +1825,7 @@ const TOWER_RULE: Lines = ["A tower knocks you straight away from its middle.", 
 /** The first towers: your light party's tower, at its south end (Hector No Buddies). With a
     tether, it runs from its portal to you from the start, so you see before the knockback which
     way to go. In the full fight the tethers come with the towers (cactbot's "--tethers--"). */
-export function firstTowersScene(s: Slot, tether: {portal: Point} | null, plans?: SplitPlans): Scene {
+export function firstTowersScene(s: SlotName, tether: {portal: Point} | null, plans?: SplitPlans): Scene {
   const home = homeSide(s), end = firstTowerEnd(s), at = SPLIT_TOWER[home][end], knock = knockFor(home, tether?.portal ?? null);
   const mark: Extract<Overlay, {t: "mark"}> = {t:"mark", x:at[0], y:at[1], l:s, r:"H"};
   // Everyone soaks their first tower and lands where they resolve the first round.
@@ -1838,7 +1845,7 @@ export function firstTowersScene(s: Slot, tether: {portal: Point} | null, plans?
 
 /** The second towers: soak the tower in the quadrant where you ended the first round. With a
     tether, it runs from its portal to your mark. */
-export function splitTowers(s: Slot, side: SplitSide, end: SplitEnd, tether: {portal: Point} | null, plans?: SplitPlans): Scene {
+export function splitTowers(s: SlotName, side: SplitSide, end: SplitEnd, tether: {portal: Point} | null, plans?: SplitPlans): Scene {
   const mark = lastSpot(s, side, end), knock = knockFor(side, tether?.portal ?? null);
   const mine = tether && mark.t === "mark" ? {portal:tether.portal, you:mark} : undefined;
   // Everyone soaks the tower where they ended the first round, and lands where they resolve the second.
@@ -1862,7 +1869,7 @@ const MASSIVE_HITS = 5;
 export interface StackWearer { who: SlotName; end: SplitEnd }
 /** The stack marker goes on one of the four players of each platform: on you one time in four.
     After the swaps any of the others can be on your platform with you. Random. */
-export function randomStackWearer(s: Slot, plan: SplitPlan): StackWearer {
+export function randomStackWearer(s: SlotName, plan: SplitPlan): StackWearer {
   const mates = SLOT_NAMES.filter(x => plan[x].side === plan[s].side);
   const who = mates[Math.floor(random() * mates.length)];
   return {who, end:plan[who].end};
@@ -1872,7 +1879,7 @@ export function randomStackWearer(s: Slot, plan: SplitPlan): StackWearer {
     The stack goes on one player of each platform and hits five times. Before it, the player with
     the marker stands near the outer corner of one end, where the last towers left them, with
     room for the marker's arrows: the app's choice. */
-export function massiveScene(s: Slot, side: SplitSide, w: StackWearer, plan: SplitPlan): Scene {
+export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan: SplitPlan): Scene {
   const you = w.who === s, IN = 8;
   // The four on each platform stack in close at its inner edge (Hector's video, 16:40).
   const party = partyBy(s, x => plan[x].side === side ? "you" : stackedAt(x, zoneCenter(SPLIT_INNER[plan[x].side])));
@@ -1902,7 +1909,7 @@ export function massiveScene(s: Slot, side: SplitSide, w: StackWearer, plan: Spl
    in from the far end (10 yalms, about 27 degrees). The far outer corner is safe. */
 const AVALANCHE_CUT = 25;
 
-export function avalancheScene(s: Slot, side: SplitSide, end: SplitEnd, face: SplitSide, swing: SplitEnd, plan?: SplitPlan): Scene {
+export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face: SplitSide, swing: SplitEnd, plan?: SplitPlan): Scene {
   const back = otherSide(face), safe = otherEnd(swing), wm = WAYMARK[back][safe];
   // Everyone soaks the tower of their quadrant and lands on the back platform (Hector's video, 17:00).
   const r2 = plan ?? splitPlans(s, random() < 0.5, randomPath(s).you1, {side, end}).r2;
@@ -2020,7 +2027,7 @@ const NE_STACK_AT = (x: SlotName): Point => stackedAt(x, stackBehind(45));
 const meteorBaiters = (a: SlotName, b: SlotName, [x, y]: Point): Scene["headMark"] =>
   ({on:{t:"mark", x, y, l:a, r:"D"}, also:[b], you:false, marker:"meteor"});
 /** The two healers' meteors, for the one who is not you. */
-const otherHealerRock = (s: Slot): Point => bySlot(s, {H1:METEOR_ROCKS.sw2, H2:METEOR_ROCKS.nw});
+const otherHealerRock = (s: SlotName): Point => bySlot(s, {H1:METEOR_ROCKS.sw2, H2:METEOR_ROCKS.nw});
 /** Where the party stands for a Line Stack behind the rock at angle `deg`, and the line through it. */
 const stackBehind = (deg: number): Point => polar(deg, BEHIND_ROCK);
 const lineThrough = (deg: number): Overlay => lineStack(CENTER, stackBehind(deg));
@@ -2028,7 +2035,7 @@ const lineThrough = (deg: number): Overlay => lineStack(CENTER, stackBehind(deg)
 /** Each player's Dance of Domination pair spot: the four pairs of wtfdig, the support on its
     spot and the DPS beside them (MT with M1, OT with M2, H1 with R1, H2 with R2). Your partner
     stands with you. */
-function danceParty(s: Slot): PartySpots {
+function danceParty(s: SlotName): PartySpots {
   const partner: Record<SlotName, SlotName> = {MT:"M1", M1:"MT", OT:"M2", M2:"OT", H1:"R1", R1:"H1", H2:"R2", R2:"H2"};
   return partyBy(s, x => {
     if (partner[x] === s) return "you";
@@ -2115,7 +2122,7 @@ export const DRILLS: readonly Drill[] = [
       party:{slot:s, start:{...FIRST_STACK_TANKS, M1:METEOR_ROCKS.ne, M2:METEOR_ROCKS.sw}},
       // Both healers carry a meteor marker from the markers until the drop: you, and the other
       // healer, who stands with you, then runs to their drop.
-      headMark:{on:{t:"mark", x:50, y:50, l:s, r:"H"}, also:[s === "H1" ? "H2" : "H1"], you:true, at:1, follow:true, marker:"meteor"},
+      headMark:{on:{t:"mark", x:50, y:50, l:s, r:"H"}, also:[otherHealer(s)], you:true, at:1, follow:true, marker:"meteor"},
       steps:[
         // The markers come at cactbot's "--Meteor Markers 2--": the healers must be the two closest
         // then (Hector's guide video, 9:43 to 9:59; wtfdig: "Bait meteor close").
@@ -2150,7 +2157,7 @@ export const DRILLS: readonly Drill[] = [
       // video, 11:02). The others are still where the second set left them: the other healer by
       // their rock, the melee behind the NE rock.
       party:{slot:s, start:{...tethers.tanks, R1:stackedAt("R1", CENTER), R2:stackedAt("R2", CENTER),
-        [s === "H1" ? "H2" : "H1"]:otherHealerRock(s), M1:NE_STACK_AT("M1"), M2:NE_STACK_AT("M2")}},
+        [otherHealer(s)]:otherHealerRock(s), M1:NE_STACK_AT("M1"), M2:NE_STACK_AT("M2")}},
       // The stack breaks the NW rock, which explodes 3 seconds later. The ranged's meteors land
       // SW and NE as it does.
       steps:[{q:"Where do you stand for this Line Stack?", z:{c:stackBehind(315),r:7}, a:["NW, behind the NW rock.", "Farther from the boss than the rock."],
@@ -2213,14 +2220,14 @@ export const DRILLS: readonly Drill[] = [
   // The variants are your puddles' wall. With no puddles, it is the next drill.
   {id:"m-ecl-start", order:26, variants:["south", "north"], phase:P4, time:"8:54 to 9:27", title:"Ecliptic Stampede: Puddles", kind:"puddles",
     // With no variant (a Learn picture), the example start: proximity AoEs NW and SE, marked with R2.
-    build:(s, v)=>eclipticScene(s, v === "north" || v === "south" ? randomStart(s, v) : {meteors:"nw-se", partner:"R2"})},
+    build:(s, v)=>{ const b = eclBaiter(s); return eclipticScene(b, v === "north" || v === "south" ? randomStart(b, v) : {meteors:"nw-se", partner:"R2"}); }},
   // Not marked: the towers, then your tether to a random corner.
   {id:"m-ecl-towers", order:26.2, random:true, phase:P4, time:"8:54 to 9:27", title:"Ecliptic Stampede: Towers and Tether", kind:"tower", soak:2,
-    build:s=>eclipticFreeScene(s, randomCorner(), randomStart(s, "none").meteors)},
+    build:s=>{ const b = eclBaiter(s); return eclipticFreeScene(b, randomCorner(), randomStart(b, "none").meteors); }},
   {id:"m-ecl-two", order:26.5, variants:["north", "south", "none"], follows:{variant:"wall"}, phase:P4, time:"9:31", title:"Ecliptic Stampede: Two-way Fireball", kind:"lineStack",
-    build:(s, v)=>eclTwoWayScene(...eclFireTry(s, v))},
+    build:(s, v)=>eclTwoWayScene(...eclFireTry(eclBaiter(s), v))},
   {id:"m-ecl-four", order:26.6, variants:["north", "south", "none"], follows:{variant:"wall"}, phase:P4, time:"9:31", title:"Ecliptic Stampede: Four-way Fireball", kind:"pairStack",
-    build:(s, v)=>eclFourWayScene(...eclFireTry(s, v))},
+    build:(s, v)=>eclFourWayScene(...eclFireTry(eclBaiter(s), v))},
   {id:"m-hb", order:28, variants:["party", "tanks"], follows:{variant:"kick"}, phase:P4, time:"9:53 to 10:47", title:"Heartbreak Kick", kind:"tower", soak:8,
     build:(s, v)=>kickScene(s, v === "tanks" ? "tanks" : "party")}
 ];

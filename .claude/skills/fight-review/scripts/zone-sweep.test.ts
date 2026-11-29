@@ -14,10 +14,11 @@ import { expect, test } from "vitest";
 import { FIGHTS, fightById } from "../src/data/fights";
 import { dist, inZone, stepZone, zoneCenter } from "../src/geometry";
 import { buildPattern } from "../src/lib/practice";
-import type { Overlay, Point, Scene, Slot, StepResult } from "../src/types";
+import { READY_SLOTS } from "../src/party";
+import type { Overlay, Point, Scene, SlotName, StepResult } from "../src/types";
 
 const fight = fightById(process.env.FIGHT) ?? FIGHTS[0];
-const SLOTS: Slot[] = ["H1", "H2"];
+const SLOTS = READY_SLOTS;
 const CODES = "2222 2345 3K7Q 4ZZ9 5MPA 6BXR 7HJW 8C3T 9DLE AF4N".split(" ");
 /** How far apart the sampled points are, in arena units. */
 const GRID = 0.5;
@@ -75,10 +76,10 @@ function hits(o: Overlay, p: Point): boolean {
 
 /** The worst case of each step, over both slots and every code: how many sampled points of its
     area are in an attack, and which slots it happens for. */
-type Worst = Map<string, { bad: number; total: number; example: Point; attack: string; slots: Set<Slot> }>;
+type Worst = Map<string, { bad: number; total: number; example: Point; attack: string; slots: Set<SlotName> }>;
 
 /** Answers each step of a scene with its correct spot, and samples each step's whole area. */
-function sweep(s: Slot, where: string, scene: Scene, worst: Worst): void {
+function sweep(s: SlotName, where: string, scene: Scene, worst: Worst): void {
   const floor = scene.overlays.filter((o) => o.t === "puddle");
   const results: StepResult[] = [];
   scene.steps.forEach((step, i) => {

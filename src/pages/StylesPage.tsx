@@ -42,7 +42,8 @@ import { CATEGORIES } from "../data/categories";
 import { FIGHTS } from "../data/fights";
 import { standardAttacks } from "../lib/attacks";
 import { kindsOf } from "../lib/practice";
-import type { Category, Drill, DrillKind, Marker, Overlay, Point, Scene, Slot } from "../types";
+import { READY_SLOTS } from "../party";
+import type { Category, Drill, DrillKind, Marker, Overlay, Point, Scene } from "../types";
 import { withSeed } from "../util";
 
 /** What each ability category means, for its card. */
@@ -216,7 +217,7 @@ const ARENA_LINES: readonly ArenaLine[] = [
 
 /** The slots a scene is built for, and the pattern codes tried for each, so the random parts
     (a variant, a weapon order) show every piece a mechanic can draw. The app's choice. */
-const SLOTS: readonly Slot[] = ["H1", "H2"];
+const SLOTS = READY_SLOTS;
 const CODES = ["STYL", "2345", "ZZZZ", "K7QM"];
 
 /** The piece a marker on a player draws, as the arena draws a head marker. */

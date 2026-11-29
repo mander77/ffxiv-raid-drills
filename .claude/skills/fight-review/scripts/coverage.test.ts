@@ -12,10 +12,11 @@
 // No list here proves that a mechanic is complete: the review still reads every step.
 import { expect, test } from "vitest";
 import { FIGHTS, fightById } from "../src/data/fights";
-import type { Choices, Fight, Scene, Slot, Step } from "../src/types";
+import { READY_SLOTS } from "../src/party";
+import type { Choices, Fight, Scene, SlotName, Step } from "../src/types";
 
 const fight = fightById(process.env.FIGHT) ?? FIGHTS[0];
-const SLOTS: Slot[] = ["H1", "H2"];
+const SLOTS = READY_SLOTS;
 const CODES = "2222 2345 3K7Q 4ZZ9 5MPA 6BXR 7HJW 8C3T 9DLE AF4N".split(" ");
 /** How far, in seconds, a site time may be from a source time and still count as the same. */
 const NEAR = 1.5;
@@ -63,7 +64,7 @@ const isMarker = (l: Line): boolean => l.name.startsWith("--") || l.name.endsWit
 const near = (a: number, b: number): boolean => Math.abs(a - b) <= NEAR;
 
 /** Every pick value of the full fight, one build each, plus the random builds. */
-function allBuilds(s: Slot): Fight[] {
+function allBuilds(s: SlotName): Fight[] {
   const { clock } = fight;
   const builds: Fight[] = CODES.map((code) => clock.build(s, code, clock.random));
   for (const row of clock.rows)

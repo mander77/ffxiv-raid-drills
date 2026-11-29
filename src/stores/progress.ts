@@ -2,7 +2,7 @@
 // the round you are on in each tab, kept until you reload the page.
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { Slot } from "../types";
+import type { SlotName } from "../types";
 
 /** How often you answered one question or drill (`seen`), and how often you were correct. */
 export interface Score {
@@ -13,7 +13,7 @@ export interface Score {
 /** The round on one tab: the answers so far and how many were correct, for one slot, and the card
     you were on (`current`), so the tab opens there again. `finished` is true after the last card. */
 export interface Round {
-  slot: Slot | null;
+  slot: SlotName | null;
   done: number;
   correct: number;
   current: string | null;
@@ -26,9 +26,9 @@ export type RoundTab = "learn" | "timeline" | "practice";
 /** The scores of one slot, by question or drill id. */
 export type SlotScores = Record<string, Score>;
 /** The scores of every slot. The correct answers differ by slot, so each slot keeps its own.
-    TS note: Partial<Record<Slot, X>> is an object that may have a key for each slot, like a C#
-    Dictionary<Slot, X> that starts empty. */
-export type Scores = Partial<Record<Slot, SlotScores>>;
+    TS note: Partial<Record<SlotName, X>> is an object that may have a key for each slot, like a C#
+    Dictionary<SlotName, X> that starts empty. */
+export type Scores = Partial<Record<SlotName, SlotScores>>;
 
 /** The scores and the rounds of every fight, by fight id. */
 export type FightScores = Partial<Record<string, Scores>>;
@@ -39,14 +39,14 @@ type FightRounds = Partial<Record<string, Record<RoundTab, Round>>>;
 const NO_SCORES: SlotScores = {};
 
 /** The scores with one more answer to question or drill id, for slot. */
-function withAnswer(scores: Scores, slot: Slot, id: string, ok: boolean): Scores {
+function withAnswer(scores: Scores, slot: SlotName, id: string, ok: boolean): Scores {
   const mine = scores[slot] ?? NO_SCORES;
   const was = mine[id] ?? { seen: 0, correct: 0 };
   return { ...scores, [slot]: { ...mine, [id]: { seen: was.seen + 1, correct: was.correct + (ok ? 1 : 0) } } };
 }
 
 /** Every fight's scores, with one more answer in one fight. */
-const withFightAnswer = (all: FightScores, fight: string, slot: Slot, id: string, ok: boolean): FightScores => ({
+const withFightAnswer = (all: FightScores, fight: string, slot: SlotName, id: string, ok: boolean): FightScores => ({
   ...all,
   [fight]: withAnswer(all[fight] ?? {}, slot, id, ok),
 });
@@ -65,10 +65,10 @@ interface ProgressState {
   rounds: FightRounds;
   /** Count an answer to a question or drill of a fight, in its score and in the round of its
       tab. A round belongs to one slot: an answer for another slot starts a new round. */
-  record: (fight: string, id: string, ok: boolean, tab: RoundTab, slot: Slot) => void;
+  record: (fight: string, id: string, ok: boolean, tab: RoundTab, slot: SlotName) => void;
   /** Count an answer in its score only, for the quick round and the run on Pressure, which keep
       their own count. */
-  score: (fight: string, id: string, ok: boolean, slot: Slot) => void;
+  score: (fight: string, id: string, ok: boolean, slot: SlotName) => void;
   /** Remember the card you are on in a tab. */
   visit: (fight: string, tab: RoundTab, current: string) => void;
   /** End the round of a tab, after its last card. */
@@ -119,7 +119,7 @@ export const useProgressStore = create<ProgressState>()(
 
 /** The scores of one slot in one fight, for a selector:
     useProgressStore((st) => scoresOf(st, fight, slot)). */
-export function scoresOf(st: Pick<ProgressState, "scores">, fight: string, slot: Slot): SlotScores {
+export function scoresOf(st: Pick<ProgressState, "scores">, fight: string, slot: SlotName): SlotScores {
   return st.scores[fight]?.[slot] ?? NO_SCORES;
 }
 

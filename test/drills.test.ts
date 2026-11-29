@@ -58,13 +58,14 @@ import { bossmod } from "../src/data/fights/m11s/sources";
 import { angOf, attackHits, inZone, stepZone, zoneCenter } from "../src/geometry";
 import { answerStep, buildPattern, changes } from "../src/lib/practice";
 import { facingNext, jumpsNext } from "../src/lib/scene";
-import type { Overlay, Point, PolyShape, ScytheOverlay, Slot, SlotName, StepResult, Zone } from "../src/types";
+import { READY_SLOTS } from "../src/party";
+import type { Overlay, Point, PolyShape, ScytheOverlay, SlotName, StepResult, Zone } from "../src/types";
 import { withSeed } from "../src/util";
 import { assertLines } from "./lines";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
 
 const REPEATS = 300;
-const SLOTS: Slot[] = ["H1", "H2"];
+const SLOTS = READY_SLOTS;
 
 /** Narrow a step's zone to the fixed kind, failing the test when it is missing. */
 function zoneOf(z: Zone | undefined): Zone {
@@ -115,7 +116,7 @@ test("Assault Evolved, second set: the boss does not point at the first weapon",
 });
 
 // Both sets: cactbot's "R11S Trophy Weapons" trigger reads the order from the weapons' facing.
-const ASSAULT_SETS: Record<string, (s: Slot) => JumpSet> = { "first set": buildAssault, "second set": buildAssault2 };
+const ASSAULT_SETS: Record<string, (s: SlotName) => JumpSet> = { "first set": buildAssault, "second set": buildAssault2 };
 
 test.each(Object.entries(ASSAULT_SETS))("Assault Evolved, %s: the weapons stand in a triangle, gaps 90, 135 and 135", (_name, build) => {
   for (let i = 0; i < REPEATS; i++) {
@@ -169,7 +170,7 @@ test.each(Object.entries(ASSAULT_SETS))("Assault Evolved, %s: only the first wea
   }
 });
 
-const SET_BUILDERS: Record<string, (s: Slot) => JumpSet> = { buildAssault, buildAssault2, buildUltimate };
+const SET_BUILDERS: Record<string, (s: SlotName) => JumpSet> = { buildAssault, buildAssault2, buildUltimate };
 
 test("jump sets: H1 stands at the scythe butt, H2 at the blade end", () => {
   for (const [name, build] of Object.entries(SET_BUILDERS))

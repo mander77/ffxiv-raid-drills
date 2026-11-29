@@ -19,10 +19,10 @@ import {
 } from "../src/data/fights/m11s/source.gen";
 import { bossmod, cactbot, type LineName, ultimateSpawns } from "../src/data/fights/m11s/sources";
 import { TIMELINE } from "../src/data/fights/m11s/timeline";
+import { READY_SLOTS } from "../src/party";
 import { nearClock } from "../src/time";
-import type { Slot } from "../src/types";
 
-const SLOTS: Slot[] = ["H1", "H2"];
+const SLOTS = READY_SLOTS;
 /** Two times closer than this are the same time: the sources write one decimal. */
 const SAME = 0.05;
 

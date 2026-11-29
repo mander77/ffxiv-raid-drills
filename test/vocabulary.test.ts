@@ -10,11 +10,11 @@ import { LEARN_PICTURES } from "../src/data/fights/m11s/pictures";
 import { LEARN_CARDS, TIMELINE_CARDS } from "../src/data/fights/m11s/questions";
 import { TIMELINE } from "../src/data/fights/m11s/timeline";
 import { CHECKS, CONVERSIONS } from "../src/data/vocabulary";
-import type { Slot } from "../src/types";
+import { READY_SLOTS } from "../src/party";
 import { withSeed } from "../src/util";
 
 const DOC = readFileSync(new URL("../docs/vocabulary.md", import.meta.url), "utf8");
-const SLOTS: Slot[] = ["H1", "H2"];
+const SLOTS = READY_SLOTS;
 /** Codes for the random parts, so each pattern's text is read. */
 const CODES = ["ABCD", "QWER", "ZXCV", "TYUI", "GHJK", "BNMP"];
 

@@ -8,9 +8,10 @@ import { describe, expect, test } from "vitest";
 import { DRILLS } from "../src/data/fights/m11s/drills";
 import { stepZone, zoneCenter } from "../src/geometry";
 import { buildPattern } from "../src/lib/practice";
-import type { Drill, Overlay, Slot, StepResult } from "../src/types";
+import { READY_SLOTS } from "../src/party";
+import type { Drill, Overlay, SlotName, StepResult } from "../src/types";
 
-const SLOTS: Slot[] = ["H1", "H2"];
+const SLOTS = READY_SLOTS;
 /** Pattern codes that reach every variant and many random parts (the same as test/answers.test.ts). */
 const CODES =
   "2222 2345 3K7Q 4ZZ9 5MPA 6BXR 7HJW 8C3T 9DLE AF4N BG5U CQ6V DR7X ES8Y FT9Z GU2B HV3C JW4D KX5F LY6G MZ7H NA8J PB9K QC2L RD3M SE4N TF5P UG6Q VH7R WJ8S".split(
@@ -21,7 +22,7 @@ const CODES =
 const keyOf = (o: Overlay): string => JSON.stringify(o);
 
 /** Each piece that a step reveals on the click, and is already on the arena while the step is asked. */
-function shownEarly(drill: Drill, slot: Slot, code: string): string[] {
+function shownEarly(drill: Drill, slot: SlotName, code: string): string[] {
   const { scene } = buildPattern(drill, slot, code);
   const results: StepResult[] = [];
   const found: string[] = [];

@@ -5,10 +5,10 @@ import { P1, P2, P3, P4, type Phase, TIMELINE } from "./timeline";
 import { tlAbilities } from "./abilities";
 import { TRAIL_DELAY } from "./attacks";
 import { FOUR_WAY_RULE, METEOR_ORDER_RULE, ORBITAL_RULE, RAW_STEEL_RULE, TWO_WAY_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "./rules";
-import type { Ability, Question, QuizItem, Slot, TimelineEvent } from "../../../types";
+import type { Ability, Question, QuizItem, SlotName, TimelineEvent } from "../../../types";
 
 /* ---------- mechanic questions ---------- */
-function mq(id: string, order: number, phase: Phase, time: string, build: (s: Slot) => Question): QuizItem {
+function mq(id: string, order: number, phase: Phase, time: string, build: (s: SlotName) => Question): QuizItem {
   return {id, order, phase, time, build};
 }
 export const LEARN_CARDS: QuizItem[] = [
@@ -184,8 +184,8 @@ export const LEARN_CARDS: QuizItem[] = [
     why:["Each wall needs one puddle dropper.", "The fixed adjust rule stops two people from moving immediately."],
     rule:["Same side? The one closer to the proximity AoE adjusts."]})),
   mq("k-ecl-prio", 26.2, P4, "9:17", s=>({prompt:"Ecliptic towers: R1 and R2 have puddles. Which tower do you soak?",
-    options:[{t:"The first two-player tower clockwise from A, with M1.", ok:s === "H1"},
-      {t:"The first two-player tower counterclockwise from A, with M2.", ok:s === "H2"},
+    options:[{t:"The first two-player tower clockwise from A, with M1.", ok:bySlot(s, {H1:true, H2:false})},
+      {t:"The first two-player tower counterclockwise from A, with M2.", ok:bySlot(s, {H1:false, H2:true})},
       {t:"The first tower clockwise from A."},{t:"None. Healers stay out of the towers."}],
     why:["The tanks soak the tank towers: MT clockwise, OT counterclockwise.", "M1 goes clockwise, M2 counterclockwise.",
       ...bySlot(s, {H1:["H1 is first in H1 > H2 > R1 > R2, so H1 goes clockwise."],

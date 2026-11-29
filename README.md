@@ -73,7 +73,7 @@ e2e/                     Playwright browser tests
 
 ## Change a drill or a question
 
-The data for the drills and the questions is in `src/data/`. Each item has a `build` function. The function returns the scene or the question for one healer slot, H1 or H2.
+The data for the drills and the questions is in `src/data/`. Each item has a `build` function. The function returns the scene or the question for one slot, such as H1. `bySlot` picks a value for your slot, and needs one for every slot whose role is ready (`READY_ROLES` in `src/party.ts`).
 
 1. Make a branch from `main`.
 2. Edit the item in `src/data/`.
