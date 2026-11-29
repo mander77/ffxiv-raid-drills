@@ -2,7 +2,7 @@
 import { byHealer, byRole, bySlot, shuffle, random } from "../../../util";
 import { P1, P2, P3, P4 } from "./timeline";
 import { DEG, unit, addVec, leftOf, angOf, attackHits, inArena, inZone, polar, dist, zoneCenter } from "../../../geometry";
-import { PLATFORM_X, PORTAL_OUT, isStretched, SPLIT_HALF_W, TETHER_STRETCH, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, LINE_PORTAL_OUT, flatlinerThrow, wrathLine, eclipticWrath, eclTowerHit, fireBreath, HITBOX, MELEE_R, REACH, SWORD_HALF, ORBITAL_LANE, TORNADO_R, SPREAD_R, PUDDLE_R, VOID_PUDDLE, MAJESTIC_PUDDLE, ATOMIC_PUDDLE, FOUR_WAY_HALF, TOWER_R, RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, atomicPuddle, axeHit, axeStack, proximityDot, behindRock, crushingComet, eyeOfTheHurricane, fireAndFury, massiveMeteor, gust, hurricaneLine, kickTower, lineStack, twoWayFireball, fourWayFireball, pairTower, safeRing, scytheDonut, scytheProteans, rockShadow, sharedCone, shockwave, soakTower, soloTower, swordCross, swordLine, swordPocket, tankCone, towerHit, towerThrow, ROCK_GAP, meteorHit, spreadHit, rockExplosion, rawSteelBuster, rawSteelImpact } from "./attacks";
+import { PLATFORM_X, PORTAL_OUT, isStretched, SPLIT_HALF_W, TETHER_STRETCH, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, LINE_PORTAL_OUT, flatlinerThrow, wrathLine, eclipticWrath, eclTowerHit, fireBreath, HITBOX, MELEE_R, REACH, SWORD_HALF, ORBITAL_LANE, TORNADO_R, SPREAD_R, PUDDLE_R, VOID_PUDDLE, MAJESTIC_PUDDLE, ATOMIC_PUDDLE, FOUR_WAY_HALF, TOWER_R, RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, atomicPuddle, axeHit, axeStack, proximityDot, behindRock, crushingComet, eyeOfTheHurricane, fireAndFury, massiveMeteor, gust, hurricaneLine, kickTower, lineStack, twoWayFireball, fourWayFireball, pairTower, safeRing, scytheDonut, scytheProteans, rockShadow, sharedCone, shockwave, soakTower, soloTower, swordCross, swordLine, swordPocket, tankCone, towerHit, towerThrow, ROCK_GAP, ROCK_BLAST, meteorHit, spreadHit, rockExplosion, rawSteelBuster, rawSteelImpact } from "./attacks";
 import { FOUR_WAY_RULE, LINE_STACK_RULE, METEOR_ORDER_RULE, ORBITAL_RULE, RAW_STEEL_RULE, TWO_WAY_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "./rules";
 import { markRole, otherLightParty, partyOf } from "../../../party";
 import { thrownTo } from "../../route";
@@ -91,10 +91,12 @@ export function buildJumpSet(s: SlotName, W: Weapon[]): JumpSet {
       hits = [axeHit(P)];
     } else if(w.type === "scythe"){
       // Your clock spot around him, close in: H1 at the butt end, H2 at the point end, as the
-      // scythe is drawn; M1 behind him on the butt side, M2 on the point side (wtfdig).
+      // scythe is drawn; M1 behind him on the butt side, M2 on the point side; R1 in front of him on the
+      // butt side, R2 on the point side (wtfdig).
       z = scytheSpot(P, polar(angOf(scytheAxis(w, i)) - 90 + CLOCK[s], SCYTHE_CLOCK_R, P));
       a = ["Scythe, " + where + ": close in " + bySlot(s, {H1:"at the butt (the handle end).", H2:"at the point (the blade end).",
-        M1:"relative SW: between the butt and directly behind the boss.", M2:"relative SE: between the point and directly behind the boss."})];
+        M1:"relative SW: between the butt and directly behind the boss.", M2:"relative SE: between the point and directly behind the boss.",
+        R1:"relative NW, between the butt and his front.", R2:"relative NE, between the point and his front."})];
       // Proteans: a cone on every player, so each player takes a clock spot close around him.
       // The point and the butt (H2 and H1) are two of the eight spots, opposite each other.
       const pointAt = angOf(scytheAxis(w, i));
@@ -126,10 +128,11 @@ export function buildJumpSet(s: SlotName, W: Weapon[]): JumpSet {
       stand = addVec(addVec(P, d, -(HW + CLEAR)), sv, HW + CLEAR);
       z = {fn, show:[hole ? {poly, hole} : {poly}], label:addVec(P, unit(addVec([-d[0], -d[1]], sv)), (HW + CLEAR) * Math.SQRT2 + 4)};
       a = ["Sword, " + where + ": the pocket behind him, on his " + own + ".", "It is on the side he jumped from.", "Stand a few steps in from its inner corner.",
-        bySlot(s, {H1:"Light party 1 stacks on you.", H2:"Light party 2 stacks on you.", M1:"Stack with H1: light party 1 stacks on H1.", M2:"Stack with H2: light party 2 stacks on H2."}),
+        bySlot(s, {H1:"Light party 1 stacks on you.", H2:"Light party 2 stacks on you.", M1:"Stack with H1: light party 1 stacks on H1.", M2:"Stack with H2: light party 2 stacks on H2.",
+          R1:"Stack with H1: light party 1 stacks on H1.", R2:"Stack with H2: light party 2 stacks on H2."}),
         // The Light Party Stack is a line from him through the healer, so a melee can stand closer
         // on it, in max melee, and keep hitting him.
-        ...byRole(s, {Healer:[], Melee:["You can stand closer to him on that line, in max melee."]})];
+        ...byRole(s, {Healer:[], Melee:["You can stand closer to him on that line, in max melee."], Ranged:[]})];
       // The cross, and a Light Party line stack from him through each healer: yours, and the
       // other healer's in the pocket on his other side.
       const other = addVec(addVec(P, d, -(HW + CLEAR)), sv, -(HW + CLEAR));
@@ -279,7 +282,8 @@ export function assaultScene(A: JumpSet, s: SlotName): Scene {
     steps:A.steps, party:{slot:s},
     rule:["First: the weapon he faces. Then clockwise.",
       "Sword: the pocket on the side he jumped from, " + (partyOf(s).lp === 1 ? "on his left" : "on his right") + ".", "Stand a few steps in from its inner corner.",
-      "Scythe: " + bySlot(s, {H1:"H1 at the butt", H2:"H2 at the point", M1:"M1 relative SW, between the butt and his back", M2:"M2 relative SE, between the point and his back"}) + ", close in.",
+      "Scythe: " + bySlot(s, {H1:"H1 at the butt", H2:"H2 at the point", M1:"M1 relative SW, between the butt and his back", M2:"M2 relative SE, between the point and his back",
+        R1:"R1 relative NW, between the butt and his front", R2:"R2 relative NE, between the point and his front"}) + ", close in.",
       "Axe: Party Stack in the middle.", "Not like Raw Steel Trophy's axe, where the party spreads."]};
 }
 /** onClock: the full fight, where each weapon shows at its own spawn time. Practice shows three,
@@ -457,13 +461,14 @@ function cometParty(s: SlotName, c: Point, f: number): PartySpots {
   const key = [s, c[0], c[1], f].join(), known = COMET_PARTY.get(key);
   if (known) return known;
   const fixed = fixedAround(c, f), spots: PartySpots = {R1:cometGap(c, f, 0), R2:cometGap(c, f, 2)};
+  delete spots[s];
   for (const m of fixed) if (m.l !== s) spots[m.l as SlotName] = m.p;
   // Each other healer's gap: on their side, or the next open one, as their own drill picks it.
   // With you not a healer, H2 skips the gap H1 took, and neither takes a ranged's gap.
   const open = cometOpen(c, f), gaps = gapsAround(c, f), healers = (["H1", "H2"] as const).filter(h => h !== s);
   const taken = (p: Point): boolean => healers.length > 1 && Object.values(spots).some(q => q !== undefined && q !== "you" && dist(p, q) < MARK_APART);
   for (const h of healers) {
-    const pref = HEALER_GAPS[h].map(i => gaps[i]), free = (p: Point): boolean => open(p) && !taken(p);
+    const pref = OPEN_GAPS[h].map(i => gaps[i]), free = (p: Point): boolean => open(p) && !taken(p);
     spots[h] = pref.find(free) ?? nearOpen(pref[0], free) ?? pref[0];
   }
   COMET_PARTY.set(key, spots);
@@ -474,8 +479,14 @@ const COMET_PARTY = new Map<string, PartySpots>();
 /** How far apart two players' Comet spots are at least, so both marks show: a mark is 4.8 units
     across. The app's choice. */
 const MARK_APART = 5;
-/** The gaps each healer prefers for Comet, first choice first: H1 the one on his left, H2 on his right. */
-const HEALER_GAPS = {H1:[3, 1, 0, 2], H2:[1, 3, 0, 2]};
+/** The gaps each healer and ranged prefers for Comet, first choice first: H1 the one on his left,
+    H2 on his right, R1 the one in front of him, R2 behind him (owner, 2026-11-27). */
+const OPEN_GAPS = {H1:[3, 1, 0, 2], H2:[1, 3, 0, 2], R1:[0, 2, 3, 1], R2:[2, 0, 1, 3]} as const;
+/** Your Comet gaps, first choice first. Only a healer or a ranged spreads in the gaps. */
+const openGaps = (s: SlotName): readonly number[] => {
+  if (s !== "H1" && s !== "H2" && s !== "R1" && s !== "R2") throw new Error(`${s} has a fixed Comet spot`);
+  return OPEN_GAPS[s];
+};
 
 export function cometSpread(s: SlotName, c: Point = CENTER, f = 0): (results: StepResult[]) => RuleZone {
   const fixed = fixedAround(c, f), gaps = gapsAround(c, f);
@@ -484,7 +495,7 @@ export function cometSpread(s: SlotName, c: Point = CENTER, f = 0): (results: St
   const part = (deg: number): Stretch | null => cutOut([[HITBOX + 2.5, toEdge(c, deg)]], c, deg, holes)[0] ?? null;
   const slices = [0, 90, 180, 270].flatMap(a => rayArea(c, Array.from({length:91}, (_x, i) => f + a - 45 + i), part));
   // Next to a wall a gap can be off the arena.
-  const pref = byHealer(s, HEALER_GAPS).map(i => gaps[i]);
+  const pref = openGaps(s).map(i => gaps[i]);
   const label = pref.find(fn) ?? nearestTo(pref[0], fn) ?? pref[0];
   const zone: RuleZone = {fn, label, show:slices};
   return () => zone;
@@ -850,12 +861,13 @@ function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
     show:rayArea(CENTER, Array.from({length:361}, (_x, d) => d), outside)};
   const inMelee: Zone = {fn:p => dist(p, CENTER) > TOWER_R && dist(p, CENTER) <= MELEE_R, label:[50, 50 + MELEE_R - 2],
     show:rayArea(CENTER, Array.from({length:361}, (_x, d) => d), () => [TOWER_R, MELEE_R])};
-  const where: Zone = way === "party" ? {c:CENTER, r:TOWER_R} : byRole(s, {Healer:out, Melee:inMelee});
+  const where: Zone = way === "party" ? {c:CENTER, r:TOWER_R} : byRole(s, {Healer:out, Melee:inMelee, Ranged:out});
   const steps = [5, 6, 7].map((n): Step => ({
     q:`Heartbreak Kick: ${n} hits. Where do you stand?`, z:where,
-    a:way === "party" ? byRole(s, {Healer:["In the tower, with the party.", "Heal between the hits."], Melee:["In the tower, with the party."]})
+    a:way === "party" ? byRole(s, {Healer:["In the tower, with the party.", "Heal between the hits."], Melee:["In the tower, with the party."], Ranged:["In the tower, with the party."]})
       : byRole(s, {Healer:["Anywhere out of the tower.", "The tanks soak it with invulns. Heal them between the hits."],
-        Melee:["Anywhere in max melee, out of the tower.", "The tanks soak it with invulns."]}),
+        Melee:["Anywhere in max melee, out of the tower.", "The tanks soak it with invulns."],
+        Ranged:["Anywhere out of the tower.", "The tanks soak it with invulns."]}),
     // With the party you take the hits on purpose; with the tanks they must miss you.
     reveal:[hit], ...(way === "party" ? {hits:[]} : {}),
     // The party soaks it with you, or the tanks stand in it and the rest wait out of it on their
@@ -864,7 +876,7 @@ function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
   return {setup:["One tower in the middle, hit 5, then 6, then 7 times.",
       way === "party" ? "Here the party soaks it." : "Here the tanks soak it with invulns."],
     boss:BOSS, overlays:[tower], steps, party:{slot:s},
-    rule:["The tanks soak it with invulns, or the party soaks it.", ...byRole(s, {Healer:["Heal between the hits."], Melee:["Tanks invuln it? Stay in max melee."]})]};
+    rule:["The tanks soak it with invulns, or the party soaks it.", ...byRole(s, {Healer:["Heal between the hits."], Melee:["Tanks invuln it? Stay in max melee."], Ranged:["Tanks invuln it? Stay out of the tower."]})]};
 }
 
 /* Ecliptic Stampede for a marked player: your start spot as the markers come, then your six
@@ -1118,7 +1130,7 @@ function eclEnd(plan: EclPlan, x: SlotName): Point {
    - Which two of the four towers are the tank towers, and which other healer or ranged is in the
      middle with you, change from pull to pull (random here). Of the two in the middle, the first
      in H1 > H2 > R1 > R2 takes the first two-player tower clockwise from A, the other the first
-     counterclockwise. So H1 always goes clockwise, and H2 only when H1 is marked.
+     counterclockwise. So H1 always goes clockwise and R2 always counterclockwise.
    - `corner` is where your tether ends, which sets your portal (PORTAL_FOR), and `meteors` where
      the proximity AoEs land, which sets where the marked players drop their puddles. */
 export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclMeteors): Scene & {ecl: EclPlan} {
@@ -1129,7 +1141,7 @@ export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclM
   const marked = others.filter(w => w !== mate);
   // The two-player towers, clockwise from A: you take the first, or the second when you go counterclockwise.
   const pairSpots = ECL_CORNERS.filter((_c, i) => !tanks.includes(i));
-  const cw = s === "H1" || mate !== "H1", mine = pairSpots[cw ? 0 : 1], tower = ECL_TOWER_AT[mine];
+  const cw = BAITERS.indexOf(s) < BAITERS.indexOf(mate), mine = pairSpots[cw ? 0 : 1], tower = ECL_TOWER_AT[mine];
   const towers = ECL_CORNERS.map((c, i): Overlay => tanks.includes(i) ? soloTower(ECL_TOWER_AT[c]) : pairTower(ECL_TOWER_AT[c]));
   const wall = PORTAL_FOR[corner], portal = ECL_PORTAL[wall], stand = CORNER_STAND[corner];
   const portals = (Object.keys(ECL_PORTAL) as Wall[]).map((w): Overlay => {
@@ -1142,8 +1154,9 @@ export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclM
   const onWall = (x: SlotName, i: number): Point => wallSpots(x === plan.north ? "north" : "south", meteors)[i];
   const isMarked = (x: SlotName): boolean => x === plan.north || x === plan.south;
   const why = s === "H1" ? "H1 always takes the first two-player tower clockwise from A."
-    : mate === "H1" ? "H1 is in the middle too: H1 goes clockwise, so you go counterclockwise."
-    : `${mate} is in the middle with you. You come first, so you go clockwise.`;
+    : s === "R2" ? "R2 always takes the first two-player tower counterclockwise from A."
+    : cw ? `${mate} is in the middle with you. You come first, so you go clockwise.`
+    : `${mate} is in the middle too: ${mate} comes first and goes clockwise, so you go counterclockwise.`;
   const towerSpots = ECL_CORNERS.map(c => ECL_TOWER_AT[c]), hitsOf = towerHits(towerSpots, tanks);
   return {setup:["Tanks and melee stack under the boss.", "Healers and ranged stay out to bait the markers.",
       "Not marked? Join them under the boss, then soak a two-player tower dead center.", "Its tether goes to you: stretch it to a corner."],
@@ -1349,6 +1362,11 @@ const FLATLINER_WEST = ["Close to the boss, on his west side, a little south.", 
 const FLATLINER_EAST = ["Close to the boss, on his east side, a little south.", "You get knocked to the east platform, south end."];
 const LINEUP_WEST = ["West platform (light party 1), south end.", "Healers and melee go south."];
 const LINEUP_EAST = ["East platform (light party 2), south end.", "Healers and melee go south."];
+/** The same for the ranged, who go north with the tanks. */
+const FLATLINER_NW = ["Close to the boss, on his west side, a little north.", "You get knocked to the west platform, north end."];
+const FLATLINER_NE = ["Close to the boss, on his east side, a little north.", "You get knocked to the east platform, north end."];
+const LINEUP_NW = ["West platform (light party 1), north end.", "Tanks and ranged go north."];
+const LINEUP_NE = ["East platform (light party 2), north end.", "Tanks and ranged go north."];
 /** Your platform for the first towers: light party 1 west, light party 2 east (Hector No Buddies). */
 export const homeSide = (s: SlotName): SplitSide => partyOf(s).lp === 1 ? "west" : "east";
 export const otherSide = (p: SplitSide): SplitSide => p === "west" ? "east" : "west";
@@ -1401,8 +1419,8 @@ const quadrant = (side: SplitSide, end: SplitEnd): string => (end === "north" ? 
 const lastSpot = (s: SlotName, side: SplitSide, end: SplitEnd): Overlay =>
   ({t:"mark", x:side === "west" ? PLATFORM_X.west[0] + 5 : PLATFORM_X.east[1] - 5, y:end === "north" ? 5 : 95, l:s, r:markRole(partyOf(s).role)});
 /** The end of your first tower. Hector No Buddies puts tanks and ranged north, healers and melee
-    south, so both healers start south (H1 SW, H2 SE). */
-export const firstTowerEnd = (_s: SlotName): SplitEnd => "south";
+    south (H1 SW, H2 SE, R1 NW, R2 NE). */
+export const firstTowerEnd = (s: SlotName): SplitEnd => firstTower(s).end;
 const randomEnd = (): SplitEnd => random() < 0.5 ? "north" : "south";
 const randomSide = (): SplitSide => random() < 0.5 ? "west" : "east";
 export const randomHalf = (): SplitHalf => random() < 0.5 ? "inner" : "outer";
@@ -2018,7 +2036,8 @@ export function firstTowersScene(s: SlotName, tether: {portal: Point} | null, pl
     party:{slot:s, start:Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map(x => [x, lineupSpot(x)]))},
     steps:[{q:"Where in your tower do you stand?", zf:() => towerHalf(home, end, knock), knock:{from:at, dist:TOWER_KNOCKBACK}, ...towerReveal(home, end, knock),
       party:towers.party, partyKnock:towers.from,
-      a:[...towerAnswer(home, end, knock, tether !== null), bySlot(s, {H1:"Your tower is the SW one, with M1.", H2:"Your tower is the SE one, with M2.", M1:"Your tower is the SW one, with H1.", M2:"Your tower is the SE one, with H2."})]}],
+      a:[...towerAnswer(home, end, knock, tether !== null), bySlot(s, {H1:"Your tower is the SW one, with M1.", H2:"Your tower is the SE one, with M2.", M1:"Your tower is the SW one, with H1.", M2:"Your tower is the SE one, with H2.",
+        R1:"Your tower is the NW one, with MT.", R2:"Your tower is the NE one, with OT."})]}],
     rule:TOWER_RULE};
 }
 
@@ -2068,14 +2087,14 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
       you ? "You have the stack marker." : w.who + " has the stack marker."],
     split:true, boss:BOSS, overlays:[], headMark:{on, you, n:MASSIVE_HITS}, party:{slot:s, start:cornersAfter(s, plan)},
     steps:[{q:"Where do you stack?", z:SPLIT_INNER[side], party,
-      a:["In close, at the middle of the platform's inner edge.", "All four on the platform stack, so the melee can hit the boss.", ...byRole(s, {Healer:["Both healers may end on one platform: stay near the middle."], Melee:[]})],
+      a:["In close, at the middle of the platform's inner edge.", "All four on the platform stack, so the melee can hit the boss.", ...byRole(s, {Healer:["Both healers may end on one platform: stay near the middle."], Melee:[], Ranged:[]})],
       // You take the stack on purpose, so it is not an attack you must miss. The player with the
       // marker came to the stack with the others, and it goes off on them.
       revealAt:p => {
         const [x, y] = you ? p : stackedAt(w.who, p);
         return [massiveMeteor([x, y]), {t:"stackMark", x, y, n:MASSIVE_HITS}];
       }, hits:[]}],
-    rule:["All four on a platform stack.", byRole(s, {Healer:"Mitigate and heal between the hits.", Melee:"Mitigate between the hits."})]};
+    rule:["All four on a platform stack.", byRole(s, {Healer:"Mitigate and heal between the hits.", Melee:"Mitigate between the hits.", Ranged:"Mitigate between the hits."})]};
 }
 
 /** Arcadion Avalanche: the boss faces one platform and grabs it. The towers knock you to the
@@ -2260,8 +2279,8 @@ const tornadoOf = (x: SlotName): Point => {
   return own.tornado;
 };
 
-/** A melee's meteor, the first set: within `rad` of its rock spot, and in max melee. Its picture
-    is that circle, cut to max melee. */
+/** A meteor dropped in max melee (the melee's, and R2's): within `rad` of its rock spot, and in
+    max melee. Its picture is that circle, cut to max melee. */
 function meleeMeteor(rock: Point, rad: number): Zone {
   const inMelee = (p: Point): boolean => dist(p, CENTER) >= HITBOX && dist(p, CENTER) <= MELEE_R;
   const deg = angOf([rock[0] - 50, rock[1] - 50]), half = Math.ceil(Math.asin(rad / dist(rock, CENTER)) / DEG);
@@ -2305,13 +2324,16 @@ function meleeFirstMeteor(s: SlotName): Scene {
     rule:[...METEOR_ORDER_RULE, "M1 drops NE, M2 drops SW, both in max melee.", "M2's rock starts the SW row: drop it at the inner edge of max melee."]};
 }
 
-/* Meteorain's second set, for a melee: the healers bait and drop theirs, and you stack behind your
-   NE rock with the others, so the Line Stack breaks it (wtfdig: "Stand in NE line stack behind meteor"). */
-function meleeSecondStack(s: SlotName): Scene {
+/* Meteorain's second set, for a melee or a ranged: the healers bait and drop theirs, and you stack
+   behind the NE rock with the others, so the Line Stack breaks it (wtfdig: "Stand in NE line stack
+   behind meteor"). */
+function secondLineStack(s: SlotName): Scene {
   const tethers = fatality(METEOR_ROCKS.ne, METEOR_ROCKS.sw), healerRock = {H1:METEOR_ROCKS.nw, H2:METEOR_ROCKS.sw2} as const;
   return {setup:["Healers bait the second set of meteors.", "Two rocks are already down in max melee: one NE and one SW.", "Everyone else takes the Line Stack NE."],
     boss:BOSS, overlays:[rock(METEOR_ROCKS.ne), rock(METEOR_ROCKS.sw)],
-    party:{slot:s, start:{...FIRST_STACK_TANKS, H1:stackedAt("H1", CENTER), H2:stackedAt("H2", CENTER)}},
+    // The melee are still by the rocks they dropped, and the healers go in for the markers.
+    party:{slot:s, start:Object.fromEntries(Object.entries({...FIRST_STACK_TANKS, M1:METEOR_ROCKS.ne, M2:METEOR_ROCKS.sw,
+      H1:stackedAt("H1", CENTER), H2:stackedAt("H2", CENTER)}).filter(([x]) => x !== s))},
     // Both healers carry their meteor markers until they drop them.
     headMark:{on:{t:"mark", x:METEOR_ROCKS.nw[0], y:METEOR_ROCKS.nw[1], l:"H1", r:"H"}, also:["H2"], you:false, marker:"meteor"},
     steps:[{q:"Healers bait the second meteors. Where do you stand for the Line Stack?", z:{c:stackBehind(45), r:7},
@@ -2323,13 +2345,55 @@ function meleeSecondStack(s: SlotName): Scene {
     rule:LINE_STACK_RULE};
 }
 
+/** R1's meteor, the third set: far SW, at the end of the SW row, in line with the other two rocks
+    (wtfdig: "drop SW far in line with other two meteors"). The radius is the app's choice. */
+const R1_METEOR: Zone = {c:METEOR_ROCKS.sw3, r:5};
+/** R2's meteor: NE, in max melee (wtfdig: "drop NE"), where the fourth Line Stack breaks it. */
+const R2_METEOR = meleeMeteor(METEOR_ROCKS.ne2, 4);
+/** Where a ranged baits the third meteors: under the boss, but out of the broken NE rock, which
+    explodes (ExplosionComet) just after the markers come. Its 8 yalms reach the boss's middle. */
+const THIRD_BAIT: Zone = {
+  fn:p => dist(p, CENTER) <= HITBOX && dist(p, METEOR_ROCKS.ne) > ROCK_BLAST,
+  // The shown spot is the app's choice: south of his middle, clear of a tank on a tether from the south portal.
+  label:polar(180, 8),
+  show:rayArea(CENTER, Array.from({length:361}, (_x, d) => d + 45), deg => cutOut([[0, HITBOX]], CENTER, deg, [{q:METEOR_ROCKS.ne, r:ROCK_BLAST}])[0] ?? null)};
+/* Meteorain's third set, for a ranged: you bait a meteor under the boss, then drop it far SW (R1)
+   or NE (R2), as the third Line Stack goes off NW through the rest of the party (wtfdig: "Ranged
+   close to bait meteors, then go NE/SW"; Hector's video, 11:02 to 11:15). */
+function rangedThirdMeteor(s: SlotName): Scene {
+  const sw = partyOf(s).lp === 1, other = otherLightParty(s), otherRock = sw ? METEOR_ROCKS.ne2 : METEOR_ROCKS.sw3;
+  const tethers = fatality(METEOR_ROCKS.nw, METEOR_ROCKS.sw2);
+  /** The others: the tanks on their tethers, the other ranged with you or on their rock, the rest
+      in the Line Stack behind the NW rock. */
+  const party = (x: SlotName, ranged: PartySpot): PartySpot => x === "MT" || x === "OT" ? tethers.tanks[x] : x === other ? ranged : stackedAt(x, stackBehind(315));
+  return {setup:["The ranged bait the third set.", "Rocks: NW (from H1), and a row of two SW.", "The third Line Stack goes off NW, behind the NW rock."], ordered:true,
+    // The NE rock, which the second Line Stack broke, is still there until it explodes.
+    boss:BOSS, overlays:[{t:"rock", x:METEOR_ROCKS.ne[0], y:METEOR_ROCKS.ne[1], state:"broken", until:0}, rock(METEOR_ROCKS.nw), rock(METEOR_ROCKS.sw), rock(METEOR_ROCKS.sw2), ...tethers.overlays],
+    // The healers are by their rocks and the melee behind the NE rock, where the second set left them.
+    party:{slot:s, start:{...tethers.tanks, H1:METEOR_ROCKS.nw, H2:METEOR_ROCKS.sw2, M1:NE_STACK_AT("M1"), M2:NE_STACK_AT("M2")}},
+    // Both ranged carry a meteor marker from the markers until the drop (cactbot's "--Meteor Markers 3--").
+    headMark:{on:{t:"mark", x:50, y:50, l:s, r:"D"}, also:[other], you:true, at:1, follow:true, marker:"meteor"},
+    steps:[
+      {q:"The ranged bait the third meteors. Where do you go?", z:THIRD_BAIT,
+        a:["Under the boss, away from the NE rock.", "Be one of the two closest players, so the marker goes to you.", "The broken NE rock explodes now: stay out of it."],
+        party:partyBy(s, x => party(x, "you")), reveal:[rockExplosion(METEOR_ROCKS.ne)], hits:[rockExplosion(METEOR_ROCKS.ne)]},
+      {q:"You have a meteor marker. Where do you drop it?", z:sw ? R1_METEOR : R2_METEOR,
+        a:sw ? ["Far SW, at the end of the SW row.", "In line with the other two SW rocks."] : ["NE, in max melee.", "The last Line Stack breaks it."],
+        party:partyBy(s, x => party(x, otherRock)),
+        revealAt:p => [meteorHit(p), rock(p)],
+        // The third Line Stack breaks the NW rock as the meteors land; it explodes 3 seconds later.
+        reveal:[lineThrough(315), rockExplosion(METEOR_ROCKS.nw), meteorHit(otherRock), rock(otherRock)],
+        hits:[lineThrough(315), rockExplosion(METEOR_ROCKS.nw), meteorHit(otherRock)]}],
+    rule:[...METEOR_ORDER_RULE, "R1 drops far SW, at the end of the SW row.", "R2 drops NE, in max melee."]};
+}
+
 export const DRILLS: readonly Drill[] = [
   {id:"m-raw-axe", order:2, phase:P1, time:"0:18 or 2:36", title:"Raw Steel Trophy: Axe", kind:"spread",
     build:s=>({setup:["The boss pulls out an axe.", "The two tanks stack for a Shared Tank Buster.", "The other six players each get an AoE, so they spread."],
       boss:BOSS, overlays:heldWeapon("axe"),
       // The tanks stand together in front from the start: their spot gives nothing away.
       party:{slot:s, start:AXE_TANK_SPOTS},
-      steps:[{q:"Click your spread spot.", z:axeSpread(s), a:bySlot(s, {H1:["SSW, far out."], H2:["SSE, far out."], M1:["SW, in max melee."], M2:["SE, in max melee."]}), ...axeHits(s), party:axeParty(s)}],
+      steps:[{q:"Click your spread spot.", z:axeSpread(s), a:bySlot(s, {H1:["SSW, far out."], H2:["SSE, far out."], M1:["SW, in max melee."], M2:["SE, in max melee."], R1:["WSW, far out, at the west wall."], R2:["ESE, far out, at the east wall."]}), ...axeHits(s), party:axeParty(s)}],
       rule:RAW_STEEL_RULE})},
   {id:"m-raw-scythe", order:2.1, phase:P1, time:"0:18 or 2:36", title:"Raw Steel Trophy: Scythe", kind:"roleStack",
     build:s=>({setup:["The boss pulls out a scythe.", "He cleaves three times.", "One cone on each tank, and one cone the rest of the party shares.", "So the tanks spread, and the rest of the party stacks."],
@@ -2354,18 +2418,20 @@ export const DRILLS: readonly Drill[] = [
       boss:{x:50, y:50, f:null}, overlays:DANCE_LINES.map((l): Overlay => ({t:"lineaoe", ...l})), party:{slot:s},
       steps:[{q:"Click your pair spot.", z:dancePairZone(DANCE_PAIRS[danceSupport(s)]), party:danceParty(s),
         a:bySlot(s, {H1:["Relative SW, the outer spot, with R1."], H2:["Relative SE, the outer spot, with R2."],
-          M1:["Relative west, the inner spot, with MT."], M2:["Relative east, the inner spot, with OT."]}),
+          M1:["Relative west, the inner spot, with MT."], M2:["Relative east, the inner spot, with OT."],
+          R1:["Relative SW, the outer spot, with H1."], R2:["Relative SE, the outer spot, with H2."]}),
         // The lines explode as the pairs land (Hurricane Explosion, 10 yalms wide), and the pair
         // shares its stack where it stands.
         reveal:DANCE_LINES.map(l => hurricaneLine([l.x, l.y], [l.x2, l.y2])), revealAt:p => [eyeOfTheHurricane(p)]}],
-      rule:["Open side = new south.", ...bySlot(s, {H1:DANCE_SUPPORT_RULE, H2:DANCE_SUPPORT_RULE, M1:DANCE_MELEE_RULE, M2:DANCE_MELEE_RULE})]})},
+      rule:["Open side = new south.", ...byRole(s, {Healer:DANCE_SUPPORT_RULE, Melee:DANCE_MELEE_RULE, Ranged:DANCE_SUPPORT_RULE})]})},
   {id:"m-ultimate", order:11.5, random:true, follows:{pick:"ult"}, phase:P1, time:"3:05 to 3:40", title:"Ultimate Trophy Weapons: Six Weapons", kind:["stack", "protean", "lightPartyStack"],
     build:(s, _v, pick)=>ultimateScene(buildUltimate(s, pick ? pick === "cw" : undefined))},
   {id:"m-tornado", order:12, phase:P1, time:"3:46", title:"Ultimate Trophy Weapons: Tornadoes", kind:"bait",
     build:s=>({setup:["The sixth weapon resolved.", "Four tornadoes sit on the cardinals.", "Each one cones its two closest players."],
       boss:BOSS, overlays:TORNADO_BAITS.map(({tornado:[x, y]}): Overlay => ({t:"tornado", x, y})), party:{slot:s},
       steps:[{q:"Click your tornado bait spot.", party:partyBy(s, x => TORNADO_BAIT_OF[x]), z:tornadoBait(TORNADO_BAIT_OF[s], tornadoOf(s)),
-        a:bySlot(s, {H1:["West tornado, on its north side."], H2:["East tornado, on its south side."], M1:["West tornado, on its south side."], M2:["South tornado, on its east side."]}),
+        a:bySlot(s, {H1:["West tornado, on its north side."], H2:["East tornado, on its south side."], M1:["West tornado, on its south side."], M2:["South tornado, on its east side."],
+          R1:["North tornado, on its west side."], R2:["East tornado, on its north side."]}),
         // You bait the cone of your own tornado; the other seven must miss you.
         reveal:GUST_CONES, hits:gustsBut(TORNADO_BAIT_OF[s])}],
       rule:["Face in from your tornado.", "Supports (tanks and healers) stand on the left, DPS on the right."]})},
@@ -2381,7 +2447,7 @@ export const DRILLS: readonly Drill[] = [
   // Each of the first two sets is a meteor bait for one role and a Line Stack for the rest: the melee
   // bait the first and the healers the second, so both kinds show on each.
   {id:"m-meteor-1", order:16, phase:P2, time:"4:53 to 5:01", title:"Meteorain: First Set", kind:["bait", "wildCharge"],
-    build:s=>byRole(s, {Melee:() => meleeFirstMeteor(s), Healer:(): Scene => ({setup:["The melee bait the first two meteors.", "They drop them in max melee, NE and SW.", "The first Line Stack goes off next."], ordered:true,
+    build:s=>{ const lineStack = (): Scene => ({setup:["The melee bait the first two meteors.", "They drop them in max melee, NE and SW.", "The first Line Stack goes off next."], ordered:true,
       boss:BOSS, overlays:[],
       // M1 and M2 carry their meteor markers until the meteors land (cactbot's "--Meteor Markers 1--").
       headMark:meteorBaiters("M1", "M2", METEOR_ROCKS.ne),
@@ -2392,9 +2458,10 @@ export const DRILLS: readonly Drill[] = [
       steps:[{q:"Where do you stand for the first Line Stack?", z:{c:polar(315, MELEE_R), r:7},
         party:partyBy(s, x => x === "MT" || x === "OT" ? FIRST_STACK_TANKS[x] : x === "M1" ? METEOR_ROCKS.ne : x === "M2" ? METEOR_ROCKS.sw : "you"), a:["NW, in the Line Stack, behind the tanks.", "The tanks stand in front for this first one."],
         reveal:[lineThrough(315), meteorHit(METEOR_ROCKS.ne), meteorHit(METEOR_ROCKS.sw)], hits:[]}],
-      rule:METEOR_ORDER_RULE})})()},
+      rule:METEOR_ORDER_RULE});
+      return byRole(s, {Melee:() => meleeFirstMeteor(s), Healer:lineStack, Ranged:lineStack})(); }},
   {id:"m-meteor-2", order:16.1, random:true, phase:P2, time:"5:03 to 5:11", title:"Meteorain: Second Set", kind:["bait", "wildCharge"],
-    build:s=>byRole(s, {Melee:() => meleeSecondStack(s), Healer:(): Scene => { const tethers = fatality(METEOR_ROCKS.ne, METEOR_ROCKS.sw);
+    build:s=>byRole(s, {Melee:() => secondLineStack(s), Ranged:() => secondLineStack(s), Healer:(): Scene => { const tethers = fatality(METEOR_ROCKS.ne, METEOR_ROCKS.sw);
       // The tanks still stand where they took the first Line Stack, and the melee by their rocks.
       return {setup:["Healers bait the second set of meteors.", "The markers go on the two players closest to the boss.", "Two rocks are already down in max melee: one NE and one SW."],
       boss:BOSS, overlays:[rock(METEOR_ROCKS.ne), rock(METEOR_ROCKS.sw)],
@@ -2427,7 +2494,7 @@ export const DRILLS: readonly Drill[] = [
           H2:["H2 drops SW, in a row with the first rock.", "That rock is in max melee.", "Two rocks too close together explode, so yours goes farther out."]}),
         "Icy Veins swaps H1 and H2 here, so do not mix guides."]}; }})()},
   {id:"m-meteor-3", order:16.2, random:true, phase:P2, time:"5:20", title:"Meteorain: Third Line Stack", kind:"wildCharge",
-    build:s=>{ const tethers = fatality(METEOR_ROCKS.nw, METEOR_ROCKS.sw2);
+    build:s=>partyOf(s).role === "Ranged" ? rangedThirdMeteor(s) : (() => { const tethers = fatality(METEOR_ROCKS.nw, METEOR_ROCKS.sw2);
       return {setup:["The ranged bait the third set.", "Rocks: NW (from H1), and a row of two SW.", "Each stack breaks the rock in front of it."],
       boss:BOSS, overlays:[rock(METEOR_ROCKS.nw), rock(METEOR_ROCKS.sw), rock(METEOR_ROCKS.sw2), ...tethers.overlays],
       // R1 and R2 carry their meteor markers until the meteors land (cactbot's "--Meteor Markers 3--").
@@ -2443,7 +2510,7 @@ export const DRILLS: readonly Drill[] = [
         // R1 drops far SW, R2 NE in max melee (Hector's video, 11:15; wtfdig).
         party:partyBy(s, x => x === "MT" || x === "OT" ? tethers.tanks[x] : x === "R1" ? METEOR_ROCKS.sw3 : x === "R2" ? METEOR_ROCKS.ne2 : "you"),
         reveal:[lineThrough(315), rockExplosion(METEOR_ROCKS.nw), meteorHit(METEOR_ROCKS.sw3), meteorHit(METEOR_ROCKS.ne2)], hits:[]}],
-      rule:LINE_STACK_RULE}; }},
+      rule:LINE_STACK_RULE}; })()},
   {id:"m-meteor-4", order:16.3, random:true, phase:P2, time:"5:30 to 5:43", title:"Meteorain: Last Line Stack", kind:"wildCharge",
     build:s=>{ const tethers = fatality(METEOR_ROCKS.ne2, METEOR_ROCKS.sw3);
       // The tanks take the last tethers; the rest stack behind the NE rock. Then everybody hides
@@ -2464,15 +2531,18 @@ export const DRILLS: readonly Drill[] = [
         {q:"Only the last rock is left. Where now?", z:TRIPLE_HIDE, a:["Stay behind the last rock.", "It blocks the third and last Shockwave."], reveal:tripleHit(3), party:hide}],
       rule:["After the fourth Line Stack: run SW.", "Hide behind the row of three rocks.", "Stay until the third hit."]}; }},
   {id:"m-split-line", order:18, phase:P3, time:"6:02", title:"Arena Split: Lineup", kind:"knockback",
-    build:s=>{ const home = homeSide(s);
+    build:s=>{ const home = homeSide(s), end = firstTower(s).end;
+      // Your lineup pair: healer and melee, or tank and ranged (Hector No Buddies).
+      const pair = bySlot<SlotName>(s, {H1:"M1", H2:"M2", M1:"H1", M2:"H2", R1:"MT", R2:"OT"});
       return {setup:["Flatliner knocks the party back from the middle.", "It splits the arena into two platforms."], ordered:true,
       split:true, splitAfter:0, boss:BOSS, overlays:[], party:{slot:s},
       steps:[
         // Light party 1 goes west and light party 2 east; your melee goes with you (Hector's video, 12:05).
-        {q:"Flatliner is coming. Where do you stand?", z:flatlinerSpot(home), knock:{from:CENTER, dist:FLATLINER_KNOCKBACK}, revealAt:flatlinerThrow,
-          party:partyBy(s, x => x === bySlot<SlotName>(s, {H1:"M1", H2:"M2", M1:"H1", M2:"H2"}) ? "you" : flatlinerSpotOf(x)),
-          a:bySlot(s, {H1:FLATLINER_WEST, H2:FLATLINER_EAST, M1:FLATLINER_WEST, M2:FLATLINER_EAST})},
-        {q:"Click your lineup spot.", z:lineupZone(home), party:partyBy(s, x => x === bySlot<SlotName>(s, {H1:"M1", H2:"M2", M1:"H1", M2:"H2"}) ? "you" : lineupSpot(x)), a:bySlot(s, {H1:LINEUP_WEST, H2:LINEUP_EAST, M1:LINEUP_WEST, M2:LINEUP_EAST})}],
+        {q:"Flatliner is coming. Where do you stand?", z:flatlinerSpot(home, end), knock:{from:CENTER, dist:FLATLINER_KNOCKBACK}, revealAt:flatlinerThrow,
+          party:partyBy(s, x => x === pair ? "you" : flatlinerSpotOf(x)),
+          a:bySlot(s, {H1:FLATLINER_WEST, H2:FLATLINER_EAST, M1:FLATLINER_WEST, M2:FLATLINER_EAST, R1:FLATLINER_NW, R2:FLATLINER_NE})},
+        {q:"Click your lineup spot.", z:lineupZone(home, end), party:partyBy(s, x => x === pair ? "you" : lineupSpot(x)),
+          a:bySlot(s, {H1:LINEUP_WEST, H2:LINEUP_EAST, M1:LINEUP_WEST, M2:LINEUP_EAST, R1:LINEUP_NW, R2:LINEUP_NE})}],
       rule:["Before Flatliner: stand close to the boss, on your side.", "Light party 1 west, light party 2 east.", "Tanks and ranged north, healers and melee south."]}; }},
   {id:"m-split-tower", order:19, phase:P3, time:"6:29", title:"Arena Split: First Towers", kind:"towerKnockback", soak:SPLIT_SOAK,
     variants:["tether", "marker"], random:true,
@@ -2501,11 +2571,14 @@ export const DRILLS: readonly Drill[] = [
     build:(s, v)=>{ const b = eclBaiter(s); return eclipticScene(b, v === "north" || v === "south" ? randomStart(b, v) : {meteors:"nw-se", partner:"R2"}); }},
   // Not marked: the towers, then your tether to a random corner.
   {id:"m-ecl-towers", order:26.2, random:true, phase:P4, time:"8:54 to 9:27", title:"Ecliptic Stampede: Towers and Tether", kind:"tower", soak:2,
-    build:s=>byRole(s, {Melee:() => meleeEclScene(s), Healer:() => { const b = eclBaiter(s); return eclipticFreeScene(b, randomCorner(), randomStart(b, "none").meteors); }})()},
+    build:s=>{ const baiter = () => { const b = eclBaiter(s); return eclipticFreeScene(b, randomCorner(), randomStart(b, "none").meteors); };
+      return byRole(s, {Melee:() => meleeEclScene(s), Healer:baiter, Ranged:baiter})(); }},
   {id:"m-ecl-two", order:26.5, variants:["north", "south", "none"], follows:{variant:"wall"}, phase:P4, time:"9:31", title:"Ecliptic Stampede: Two-way Fireball", kind:"lineStack",
-    build:(s, v)=>byRole(s, {Melee:() => meleeTwoWayScene(s), Healer:() => eclTwoWayScene(...eclFireTry(eclBaiter(s), v))})()},
+    build:(s, v)=>{ const baiter = () => eclTwoWayScene(...eclFireTry(eclBaiter(s), v));
+      return byRole(s, {Melee:() => meleeTwoWayScene(s), Healer:baiter, Ranged:baiter})(); }},
   {id:"m-ecl-four", order:26.6, variants:["north", "south", "none"], follows:{variant:"wall"}, phase:P4, time:"9:31", title:"Ecliptic Stampede: Four-way Fireball", kind:"pairStack",
-    build:(s, v)=>byRole(s, {Melee:() => meleeFourWayScene(s), Healer:() => eclFourWayScene(...eclFireTry(eclBaiter(s), v))})()},
+    build:(s, v)=>{ const baiter = () => eclFourWayScene(...eclFireTry(eclBaiter(s), v));
+      return byRole(s, {Melee:() => meleeFourWayScene(s), Healer:baiter, Ranged:baiter})(); }},
   {id:"m-hb", order:28, variants:["party", "tanks"], follows:{variant:"kick"}, phase:P4, time:"9:53 to 10:47", title:"Heartbreak Kick", kind:"tower", soak:8,
     build:(s, v)=>kickScene(s, v === "tanks" ? "tanks" : "party")}
 ];

@@ -705,16 +705,16 @@ test("Dance of Domination: every pair spot is clear of the 10-yalm Hurricane Exp
       // Out of half the line's width (12.5). H1 and H2 also have room for the drill's 5-unit answer circle.
       assert.isAbove(d, 12.5 + (who[0] === "H" ? 5 : 0), `${who} is too close to the line from ${l.x},${l.y}`);
     }
-  // The H1 and H2 answers are those spots. A melee pairs on its tank's spot, with a smaller circle:
-  // that spot is close to two lines.
+  // The H1 and H2 answers are those spots, and a ranged pairs on its healer's. A melee pairs on its
+  // tank's spot, with a smaller circle: that spot is close to two lines.
   const drill = DRILLS.find((m) => m.id === "m-dance");
   if (!drill) throw new Error("missing drill m-dance");
-  const TANK_OF: Partial<Record<SlotName, SlotName>> = { M1: "MT", M2: "OT" };
+  const SUPPORT_OF: Partial<Record<SlotName, SlotName>> = { M1: "MT", M2: "OT", R1: "H1", R2: "H2" };
   for (const s of SLOTS) {
     const z = zoneOf(drill.build(s, null).steps[0].z);
     if (!("c" in z)) throw new Error("a pair spot is a circle");
-    assert.deepEqual(z.c, DANCE_PAIRS[TANK_OF[s] ?? s], s);
-    if (partyOf(s).role === "Healer") assert.equal(z.r, 5, s);
+    assert.deepEqual(z.c, DANCE_PAIRS[SUPPORT_OF[s] ?? s], s);
+    if (partyOf(s).role !== "Melee") assert.equal(z.r, 5, s);
     else assert.isAtLeast(z.r, 2.5, s);
   }
   // The pair shares the 6-yalm Eye of the Hurricane stack where it stands.
@@ -932,18 +932,20 @@ test("Arena Split: to cross from the SW tower, stand about due east: its SE edge
   assert.isFalse(onFloor(landing(c, at(135))), "from the SE edge you land off the arena");
 });
 
-test("Arena Split: the first towers are your light party's, at the south end, and send you the way you need", () => {
+test("Arena Split: the first towers are your light party's, at your role's end, and send you the way you need", () => {
   for (const s of SLOTS)
     for (const portalSide of [...SIDES, null]) {
       const portal = portalSide ? portalAt(portalSide, "north", "west") : null,
         sc = firstTowersScene(s, portal ? { portal } : null),
         p = zoneCenter(zoneOf(stepZone(sc.steps[0], []))),
         home: SplitSide = partyOf(s).lp === 1 ? "west" : "east",
-        to = landing(SPLIT_TOWER[home].south, p),
+        // Tanks and ranged north, healers and melee south (Hector No Buddies).
+        end = partyOf(s).role === "Tank" || partyOf(s).role === "Ranged" ? "north" : "south",
+        to = landing(SPLIT_TOWER[home][end], p),
         goal: SplitSide = portalSide ? (portalSide === "west" ? "east" : "west") : home;
-      assert.ok(onSide(p, home) && atEnd(p, "south"), `${s}: your tower`);
+      assert.ok(onSide(p, home) && atEnd(p, end), `${s}: your tower`);
       assert.ok(onFloor(to) && onSide(to, goal), `${s} portal ${portalSide}: lands on the ${goal} platform`);
-      if (!portal) assert.ok(atEnd(to, "north"), `${s}: no tether, land at the north end`);
+      if (!portal) assert.ok(atEnd(to, end === "north" ? "south" : "north"), `${s}: no tether, land at the other end`);
     }
 });
 

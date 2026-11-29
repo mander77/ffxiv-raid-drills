@@ -187,6 +187,8 @@ export const rockExplosion = (p: Point): Overlay => ATTACK.circle(p, bossmod("Ex
     explode (Unmitigated Explosion), at a distance no source gives. BossMod warns a meteor holder
     inside twice its trigger radius, which it calls a guess. The owner chose that 6 yalms. */
 export const ROCK_GAP = yalms(6);
+/** How far a broken rock's explosion reaches, in units (ExplosionComet). */
+export const ROCK_BLAST = yalms(bossmod("ExplosionComet").range);
 /** Where the Mammoth Meteor proximity AoE lands (PROXIMITY_DOT). */
 export const proximityDot = (p: Point): Overlay => ATTACK.circle(p, PROXIMITY_DOT);
 /** The axe hit: a circle around the boss at c ("range 8 circle"). */
