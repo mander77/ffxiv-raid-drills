@@ -1,6 +1,7 @@
+import { useArenaSizes } from "../../hooks/useFight";
 import { markRole, partyOf } from "../../party";
-import type { Picture, Preview, SlotName } from "../../types";
-import { Arena, pieceLayers, withoutChangedRocks } from "./Arena";
+import type { Picture, Point, Preview, SlotName } from "../../types";
+import { Arena, pieceLayers, splitViewOf, withoutChangedRocks, zoneCorners } from "./Arena";
 import { BossMark } from "./BossMark";
 import { Shape } from "./Shape";
 import { ZoneArea } from "./ZoneArea";
@@ -13,13 +14,17 @@ export interface LearnPictureProps {
   label: string;
   /** One answer to preview before you answer, in the neutral colour. */
   preview?: Preview;
+  /** Your slot: during the Arena Split the picture frames the platform your mark is on. Left out,
+      it shows the whole split. */
+  you?: SlotName;
   className?: string;
 }
 
 /** A still arena picture for a quiz question. Until it is answered, it shows the setup, or the
     setup with one answer previewed. After the answer, it shows what the mechanic does and the
     correct spot in green. */
-export function LearnPicture({ fig: f, answered, label, preview, className }: LearnPictureProps) {
+export function LearnPicture({ fig: f, answered, label, preview, you, className }: LearnPictureProps) {
+  const sizes = useArenaSizes();
   const extra = answered ? (f.after ?? []) : preview ? preview.pieces : (f.before ?? []);
   const pieces = [...f.overlays, ...extra];
   // The other players on the answer picture, but not those the picture draws itself.
@@ -31,10 +36,19 @@ export function LearnPicture({ fig: f, answered, label, preview, className }: Le
       (f.answer ?? []).map((z, i) => <ZoneArea key={i} zone={z} look="ok" />)
     : // biome-ignore lint/suspicious/noArrayIndexKey: the zones of a picture never change order.
       (preview?.zones ?? []).map((z, i) => <ZoneArea key={i} zone={z} look="pick" />);
+  // During the split the picture frames your platform: your mark, where a knockback throws a
+  // player, and the area shown (the answer, or the answer you point at) all stay in view.
+  const keep: Point[] = you
+    ? [
+        ...pieces.flatMap((o): Point[] => (o.t === "mark" && o.l === you ? [[o.x, o.y]] : o.t === "knockback" ? [[o.x2, o.y2]] : [])),
+        ...(answered ? (f.answer ?? []) : (preview?.zones ?? [])).flatMap(zoneCorners),
+      ]
+    : [];
   return (
     <Arena
       label={label}
       split={f.split}
+      view={splitViewOf(keep, sizes.split)}
       className={className}
       layers={{
         ...pieceLayers(withoutChangedRocks(pieces, pieces)),

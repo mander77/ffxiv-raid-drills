@@ -78,6 +78,7 @@ function MechanicCard({ entry, slot }: MechanicCardProps) {
         {fig && (
           <LearnPicture
             fig={fig}
+            you={slot}
             answered
             label={`${entry.name} on the arena. The green area shows the answer.`}
             className="block h-auto w-full md:w-sm md:shrink-0 lg:w-md xl:w-xl"

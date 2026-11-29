@@ -151,7 +151,8 @@ src/components/      React components: Header, Footer (links to the pages that a
                      then how the answer went, on every tab that asks), StickyBar (keeps a prompt
                      bar at the top of a narrow screen), IconButton (a button with
                      only an icon, named by its tooltip)
-src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, clicks), Shape (one
+src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, clicks; in the Arena
+                     Split it frames your platform, splitViewOf), Shape (one
                      attack, weapon or mark), Weapon (a boss weapon: its icon on the line it rests along), BossMark, ZoneArea (a zone's coloured area), HeadMarker (a stack, spread or meteor marker on a player),
                      ArenaLabel (a name tag), ZoneLabel (a label placed over a zone), LearnPicture
                      (a Learn picture), LiveArena (the live arena), ArenaFrame (the one size rule for

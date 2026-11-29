@@ -10,6 +10,7 @@ import type { FightState, FightView } from "../../lib/fight";
 import { promptOf } from "../../lib/fight";
 import { markRole, partyOf, SLOT_NAMES } from "../../party";
 import type { Hit, Marker, Overlay, Point, Scene, SlotName, StepResult } from "../../types";
+import { type SplitView, splitViewOf } from "../arena/Arena";
 import { HeadMarker } from "../arena/HeadMarker";
 import { LiveArena } from "../arena/LiveArena";
 import { Shape, Tether } from "../arena/Shape";
@@ -58,8 +59,18 @@ export function FightArena({ view: v, slot, correctLabel, pickSpot, hit, replay,
         n: headAsked.n,
       }
     : undefined;
+  // During the split the arena frames the platform your marker is on, and where it runs to.
+  const split = useArenaSizes().split;
+  const [view, setView] = useState<SplitView>("whole");
+  useFightFrame((s) => {
+    const { at, target } = runnerAt(s.route, s.t, restOf(s.fight, s.fight.slot));
+    const next = splitViewOf(target ? [at, target.p] : [at], split);
+    // A state setter draws again only when the value changes: when the marker crosses the gap.
+    setView(next);
+  });
   return (
     <LiveArena
+      view={view}
       // A new mechanic draws a new arena, so its weapons spawn in again.
       key={`${g >= 0 ? g : v.scene.split ? "split" : "idle"}-${replay}`}
       scene={v.scene}

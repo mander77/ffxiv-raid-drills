@@ -1169,8 +1169,25 @@ static wins.
   - The split arena is drawn to scale from BossMod's Flatliner file (`BOSSMOD_SPLIT`, issue #89):
     each platform is 20 yalms wide and 40 long, 16 yalms from the boss to its middle, with a
     12-yalm gap. Together the platforms are wider than the square arena, so the arena draws the
-    split smaller about its center to fit the same box (`SPLIT_SCALE` in `Arena.tsx`). Before
-    #89 the platforms were drawn half as wide, and the third puddle covered every lineup spot.
+    whole split smaller about its center to fit the same box (`splitTransform` in `Arena.tsx`).
+    Before #89 the platforms were drawn half as wide, and the third puddle covered every lineup
+    spot.
+  - Follow your platform (the owner, issue 240): drawn whole, the split is 62% of the square
+    arena, and the smallest correct areas (a Fire Breath marker spot, a tower half) were 13 to 18
+    px on a phone. So on every screen (Learn, Practice, Pressure, the Cheat Sheet) the split
+    arena frames the platform you stand on, at the square arena's size (1.6 times larger), from
+    its outer portals across the gap and the boss to the near edge of the other platform
+    (`splitViewOf`, `SplitView`). The spots that must stay in view decide it: where you stand,
+    your last click and the correct spot when it was not, Show Me's spot, where a knockback
+    throws you, and in Pressure where your marker runs to. When they are on both platforms, the
+    whole split shows, drawn smaller as before. The picture slides between views, unless the
+    player asks for less motion. A click is read through the transform, so it lands where it is
+    drawn. The cost, accepted by the owner: the far platform and its portals are off the
+    picture (a tether to them runs off the edge), and the side portal lines' own portals, 5
+    yalms past the north and south walls, are cut; the lines still show.
+  - Turned down for issue 240: cutting the empty middle (the gap is only 30 of the 161 units
+    across, so only 1.14 times larger, and the boss in the gap is squashed), a zoom button (one
+    more control to find), and bigger click areas (they help the click, not the seeing).
   - Arena Split: Lineup has two steps (the owner, issue #165). First, before Flatliner, you stand
     close to the boss (up to max melee) on your side, a little south: from there its knockback,
     15 yalms straight out from the center (BossMod), lands you in your lineup spot. The arena
@@ -1222,7 +1239,7 @@ static wins.
       go (the owner, November 2026). First Towers and Second Towers both have a tether and a no
       tether pattern in Practice.
     - A tether is a solid cord on a light outline; a guide stays thin white dashes. `/styles` shows
-      both. To fit the portals, the split arena is drawn smaller (`SPLIT_SCALE`).
+      both. To fit the portals, the whole split arena is drawn smaller.
     - The portals are drawn where the stretch check measures from, cactbot's spot (the owner,
       issue #150), not against the wall. Tethers have their own layer (`tethers`), which is not
       clipped to the floor, so the whole cord shows, from its portal to its player. Puddles and
