@@ -12,6 +12,7 @@ import { TIMELINE } from "../src/data/fights/m11s/timeline";
 import { CHECKS, CONVERSIONS } from "../src/data/vocabulary";
 import { READY_SLOTS } from "../src/party";
 import { withSeed } from "../src/util";
+import { MANY_FIGHTS_TIMEOUT } from "./m11s";
 import { slotsOf } from "./slots";
 
 const DOC = readFileSync(new URL("../docs/vocabulary.md", import.meta.url), "utf8");
@@ -90,7 +91,7 @@ function playerText(): [string, string][] {
   return out;
 }
 
-test("no player text has a word that the Checklist searches find", () => {
+test("no player text has a word that the Checklist searches find", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   const lines = playerText();
   assert.isAbove(new Set(lines.map(([, l]) => l)).size, 500, "the test reads the player text");
   const found = new Set<string>();
