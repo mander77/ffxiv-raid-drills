@@ -197,9 +197,11 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
       // Atomic Impact, then your wait spot as the tether lines go off. Not marked: under the boss by
       // the first Atomic Impact, in your tower when it goes off, at your corner as the tether lines go off.
       // A melee: under the boss as the markers come, on the edge of your tower, by the boss as the lines go off.
-      due:melee ? [castStart("MammothMeteor", "Mammoth Meteor x2"), cactbot("Atomic Impact 1"), cactbot("Cosmic Kiss", 4), cactbot("Majestic Meteowrath x4")]
+      // The tower step is asked (and the towers show) when their cast starts: the step before it,
+      // under the boss while the puddles drop, is due then.
+      due:melee ? [castStart("MammothMeteor", "Mammoth Meteor x2"), castStart("CosmicKissEcliptic", "Cosmic Kiss", 4), cactbot("Cosmic Kiss", 4), cactbot("Majestic Meteowrath x4")]
         : wall === "none"
-        ? [castStart("MammothMeteor", "Mammoth Meteor x2"), cactbot("Atomic Impact 1"), cactbot("Cosmic Kiss", 4), cactbot("Majestic Meteowrath x4")]
+        ? [castStart("MammothMeteor", "Mammoth Meteor x2"), castStart("CosmicKissEcliptic", "Cosmic Kiss", 4), cactbot("Cosmic Kiss", 4), cactbot("Majestic Meteowrath x4")]
         : [castStart("MammothMeteor", "Mammoth Meteor x2"), ...([1, 2, 3, 4, 5, 6] as const).map(n => cactbot(`Atomic Impact ${n}`)), cactbot("Majestic Meteowrath x4")]},
     {title:"Ecliptic Stampede: " + fireball, drills:[ecl], scene:LATER, k:0, from:cactbot("Majestic Meteowrath x4"), due:[cactbot("Two-way Fireball / Four-way Fireball")]}
   );
@@ -355,7 +357,7 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
     L("Orbital Omen (castbar)", 2, "Orbital Omen"), L("Orbital Omen 1", 2), L("Fire and Fury", 2), L("Orbital Omen 2", 2), L("Orbital Omen 3", 2), L("Orbital Omen 4", 2),
     L("Crown of Arcadia", 4), L("--middle--", 7),
     L("Ecliptic Stampede"), [castStart("MammothMeteor", "Mammoth Meteor x2"), "Atomic Impact markers"], L("Mammoth Meteor x2"), L("Atomic Impact 1"), L("Atomic Impact 2"), L("Atomic Impact 3"),
-    L("Atomic Impact 4"), L("Atomic Impact 5"), L("Atomic Impact 6"), L("Cosmic Kiss", 4),
+    L("Atomic Impact 4"), [castStart("CosmicKissEcliptic", "Cosmic Kiss", 4), "Towers appear"], L("Atomic Impact 5"), L("Atomic Impact 6"), L("Cosmic Kiss", 4),
     L("Majestic Meteowrath x4"), L("Two-way Fireball / Four-way Fireball", 1, fireball),
     L("Crown of Arcadia", 5), L("--middle--", 8),
     ...kicks(1), ...kicks(2), ...kicks(3),

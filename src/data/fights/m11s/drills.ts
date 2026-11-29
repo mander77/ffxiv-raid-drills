@@ -126,7 +126,10 @@ export function buildJumpSet(s: SlotName, W: Weapon[]): JumpSet {
       stand = addVec(addVec(P, d, -(HW + CLEAR)), sv, HW + CLEAR);
       z = {fn, show:[hole ? {poly, hole} : {poly}], label:addVec(P, unit(addVec([-d[0], -d[1]], sv)), (HW + CLEAR) * Math.SQRT2 + 4)};
       a = ["Sword, " + where + ": the pocket behind him, on his " + own + ".", "It is on the side he jumped from.", "Stand a few steps in from its inner corner.",
-        bySlot(s, {H1:"Light party 1 stacks on you.", H2:"Light party 2 stacks on you.", M1:"Stack with H1: light party 1 stacks on H1.", M2:"Stack with H2: light party 2 stacks on H2."})];
+        bySlot(s, {H1:"Light party 1 stacks on you.", H2:"Light party 2 stacks on you.", M1:"Stack with H1: light party 1 stacks on H1.", M2:"Stack with H2: light party 2 stacks on H2."}),
+        // The Light Party Stack is a line from him through the healer, so a melee can stand closer
+        // on it, in max melee, and keep hitting him.
+        ...byRole(s, {Healer:[], Melee:["You can stand closer to him on that line, in max melee."]})];
       // The cross, and a Light Party line stack from him through each healer: yours, and the
       // other healer's in the pocket on his other side.
       const other = addVec(addVec(P, d, -(HW + CLEAR)), sv, -(HW + CLEAR));
