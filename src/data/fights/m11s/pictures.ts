@@ -108,6 +108,8 @@ const fixedMarksBut = (s: SlotName, marks: Overlay[]): Overlay[] => marks.filter
 /** Where a pair on a tank's Dance of Domination spot shows: a little in from waymark D or B, so
     the marks do not cover it. The app's choice; the correct area stays on the spot. */
 const pairDrawn = (p: Point): Point => p[1] === 50 && p[0] < 30 ? [p[0] + 4.5, p[1]] : p[1] === 50 && p[0] > 70 ? [p[0] - 4.5, p[1]] : p;
+/** Your spot at the boss's side on the Orbital Omen card: light party 1 west, light party 2 east. */
+const orbitalSide = (s: SlotName): Point => partyOf(s).lp === 1 ? [36, 52] : [64, 52];
 /** Your own mark. */
 const you = (s: SlotName, p: Point): Overlay => mark(p[0], p[1], s, markRole(partyOf(s).role));
 /** You at p, with that spot circled. */
@@ -264,6 +266,21 @@ const TANKS_TOGETHER = [mark(AXE_TANKS[0] - 3, AXE_TANKS[1], "MT", "T"), mark(AX
 const AXE_SPREAD = NONTANK.map(([l, r]) => mark(...AXE_SPREAD_SPOTS[l], l, r));
 /** The axe: the tanks share one buster, and the other six spread. */
 const AXE_HITS = [rawSteelBuster(AXE_TANKS), ...spreadHits(AXE_SPREAD, rawSteelImpact)];
+
+/** Meteorain, second set: a healer drops their meteor. The drill reveals the second Line Stack
+    after the drop. The next card asks where it goes, so this answer leaves it out. */
+function healerMeteorDrop(s: SlotName): Picture { const drop = fromDrill("m-meteor-2", s, null, 1), d = {...drop, after:(drop.after ?? []).filter(o => !(o.t === "band" && o.stack))}, d2 = fromDrill("m-meteor-2", otherHealer(s), null, 1), stack = cluster(NE_STACK, NO_HEALERS.concat([[s, "H"]]));
+    const meteor = (z: Zone): Overlay => meteorHit(zoneCenter(z)), byRock = polar(70, 20);
+    return {...d, options:[hit(youIn(s, d.zone), [meteor(d.zone)]), hit(youIn(s, d2.zone), [meteor(d2.zone)]),
+      hit(youAt(s, byRock), [meteorHit(byRock)]), show([stackHit(stack), meteorHit(NE_STACK), ...stack], [circle(NE_STACK, 10)])]};
+}
+/** Meteorain, first set: a melee drops their meteor, NE (M1) or SW (M2). */
+function meleeMeteorDrop(s: SlotName): Picture {
+  const d = fromDrill("m-meteor-1", s, null, 1), d2 = fromDrill("m-meteor-1", otherLightParty(s), null, 1), stack = cluster(polar(315, 21), NONTANK, 3);
+  const meteor = (z: Zone): Overlay => meteorHit(zoneCenter(z)), nw = polar(315, 18);
+  return {...d, options:[hit(youIn(s, d.zone), [meteor(d.zone)]), hit(youIn(s, d2.zone), [meteor(d2.zone)]),
+    hit(youAt(s, nw), [meteorHit(nw)]), show([stackHit(stack), meteorHit(polar(315, 21)), ...stack], [circle(polar(315, 21), 10)])]};
+}
 
 /** One picture per Mechanics question, by question id. The tests check that every question has
     one, and that `options` has one preview for each of its answers, in the question's order. */
@@ -437,17 +454,17 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
     return {overlays:[...d.overlays, you(s, me), guide(me, into)], boss:d.boss, after:[...gustsFrom(into), ...near("KNOCKBACK", "DAMAGE DOWN")], answer:d.answer,
       note:"The green spot is where you bait: at the edge of your tornado, not in it.", options:[
         show(near("KNOCKBACK", "DAMAGE DOWN")), show(near("NOTHING HAPPENS")), show(near("YOU DIE")), show(near("YOU GET HEALED"))]}; },
-  "k-gwof": () => { const lines: Overlay[] = [wallOfFire(CENTER, 0), wallOfFire(CENTER, WALL_SECOND_FACING)], tanks: Point = [50, 33], stack = cluster([30, 66], NONTANK, 3);
+  "k-gwof": s => { const lines: Overlay[] = [wallOfFire(CENTER, 0), wallOfFire(CENTER, WALL_SECOND_FACING)], tanks: Point = [50, 33], stack = cluster([30, 66], NONTANK, 3);
     const spread = ring(NONTANK, 26, 60, 48), tankMarks = [mark(47, 33, "MT", "T"), mark(53, 33, "OT", "T")];
     return {overlays:tankMarks, boss:BOSS, after:[...lines, say("2 TANK BUSTERS", 8)], answer:[circle(tanks, 7)],
-      note:"Heal the tanks (green).", options:[
+      note:byRole(s, {Healer:"Heal the tanks (green).", Melee:"The tanks take it (green)."}), options:[
         show([...lines, say("2 TANK BUSTERS", 8)], [circle(tanks, 7)]),
         show([RAIDWIDE, say("RAIDWIDE", 8)]),
         show([stackHit(stack), ...stack, target([30, 66]), say("STACK ON A HEALER", 94)]),
         show([...proteans(CENTER, [...tankMarks, ...spread]), ...spread])]}; },
   "k-orbital": s => { const sides = [{poly:[[50, 50], [0, 0], [0, 100]] as Point[]}, {poly:[[50, 50], [100, 0], [100, 100]] as Point[]}];
-    return {overlays:[], boss:BOSS, after:[...FIRE_AND_FURY, you(s, bySlot<Point>(s, {H1:[36, 52], H2:[64, 52]}))], answer:sides, options:[
-      show([...FIRE_AND_FURY, you(s, bySlot<Point>(s, {H1:[36, 52], H2:[64, 52]}))], sides),
+    return {overlays:[], boss:BOSS, after:[...FIRE_AND_FURY, you(s, orbitalSide(s))], answer:sides, options:[
+      show([...FIRE_AND_FURY, you(s, orbitalSide(s))], sides),
       hit(youAt(s, [50, 64]), FIRE_AND_FURY), hit(youAt(s, [50, 36]), FIRE_AND_FURY), hit(youAt(s, [50, 94]), FIRE_AND_FURY)]}; },
   "k-orbital-move": s => {
     const O = withSeed("HECT", buildOrbital), [a, b] = O.steps.map(st => st.z);
@@ -470,13 +487,8 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
       return show([...pieces, ...meteorMarks(pieces), ...(text ? [say(text, 8)] : [])], mine ? [circle(mine, 6)] : []);
     };
     return {overlays:SETS.flat().map(target), boss:BOSS, after:[...order([M, H, R]).pieces, say("MELEE > HEALERS > RANGED", 8)],
-      answer:[circle(bySlot(s, {H1:HEALER_METEORS[0], H2:HEALER_METEORS[1]}), 6)], options:[order([M, H, R]), order([H, R, M]), order([TANKS, TANKS, TANKS], "TANKS ONLY"), order([R, M, H])]}; },
-  // The drill reveals the second Line Stack after the drop. The next card asks where it goes, so
-  // this answer leaves it out.
-  "k-meteor-drop": s => { const drop = fromDrill("m-meteor-2", s, null, 1), d = {...drop, after:(drop.after ?? []).filter(o => !(o.t === "band" && o.stack))}, d2 = fromDrill("m-meteor-2", otherHealer(s), null, 1), stack = cluster(NE_STACK, NO_HEALERS.concat([[s, "H"]]));
-    const meteor = (z: Zone): Overlay => meteorHit(zoneCenter(z)), byRock = polar(70, 20);
-    return {...d, options:[hit(youIn(s, d.zone), [meteor(d.zone)]), hit(youIn(s, d2.zone), [meteor(d2.zone)]),
-      hit(youAt(s, byRock), [meteorHit(byRock)]), show([stackHit(stack), meteorHit(NE_STACK), ...stack], [circle(NE_STACK, 10)])]}; },
+      answer:[circle(bySlot(s, {H1:HEALER_METEORS[0], H2:HEALER_METEORS[1], M1:METEOR_ROCKS.ne, M2:METEOR_ROCKS.sw}), 6)], options:[order([M, H, R]), order([H, R, M]), order([TANKS, TANKS, TANKS], "TANKS ONLY"), order([R, M, H])]}; },
+  "k-meteor-drop": s => byRole(s, {Healer:() => healerMeteorDrop(s), Melee:() => meleeMeteorDrop(s)})(),
   "k-meteor-stack": () => { const ne = cluster(NE_STACK, NO_HEALERS, 3), sw = cluster([33, 67], NO_HEALERS, 3), under = ring(NO_HEALERS, 9, 0, 60), spread = ring(NO_HEALERS, 36, 30, 60);
     return {overlays:[...fromDrill("m-meteor-2", "H1").overlays, ...HEALER_METEORS.map(target)], boss:BOSS,
       after:[lineStack(CENTER, NE_STACK)], answer:[circle(NE_STACK, 7)], options:[
@@ -671,9 +683,9 @@ const PARTY_OF: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName,
   "k-void-2": s => sceneParty(voidAgain(s, true, VOID_2_BOSS), 3),
   "k-void-2-start": s => sceneParty(voidAgain(s, true, VOID_2_BOSS), 0),
   "k-ult-touch": s => fromDrill("m-tornado", s).party ?? {},
-  "k-orbital": s => around(s, bySlot<Point>(s, {H1:[36, 52], H2:[64, 52]})),
+  "k-orbital": s => around(s, orbitalSide(s)),
   "k-orbital-move": s => { const z = withSeed("HECT", buildOrbital).steps[0].z; return z ? around(s, zoneCenter(z)) : {}; },
-  "k-meteor-stack": s => fromDrill("m-meteor-2", s, null, 1).party ?? {},
+  "k-meteor-stack": s => fromDrill("m-meteor-2", s, null, byRole(s, {Healer:1, Melee:0})).party ?? {},
   "k-split-kb": s => sceneParty(withSeed("k-split-kb", () => firstTowersScene(s, {portal:portalAt(homeSide(s), "north", "west")})), 0),
   "k-split-fb": s => sceneParty(splitRound(s, {tether:false, side:homeSide(s), end:"north", covered:"inner", endsSide:"west", plan:lineupPlan(s, false, {side:homeSide(s), end:"north"})}), 0, bySlot<Point>(s, {H1:[29, 42], H2:[71, 58]})),
   "k-split-towers23": s => sceneParty(withSeed("k-split-towers23", () => splitTowers(s, bySlot<SplitSide>(s, {H1:"west", H2:"east"}), bySlot<SplitEnd>(s, {H1:"south", H2:"north"}), null)), 0),

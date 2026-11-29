@@ -1,10 +1,10 @@
 // Map drills: the arena scenes and the rules that decide each answer zone.
-import { bySlot, shuffle, random } from "../../../util";
+import { byRole, bySlot, shuffle, random } from "../../../util";
 import { P1, P2, P3, P4 } from "./timeline";
 import { DEG, unit, addVec, leftOf, angOf, attackHits, inArena, inZone, polar, dist, zoneCenter } from "../../../geometry";
 import { PLATFORM_X, PORTAL_OUT, isStretched, SPLIT_HALF_W, TETHER_STRETCH, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, LINE_PORTAL_OUT, flatlinerThrow, wrathLine, eclipticWrath, eclTowerHit, fireBreath, HITBOX, MELEE_R, REACH, SWORD_HALF, ORBITAL_LANE, TORNADO_R, SPREAD_R, PUDDLE_R, VOID_PUDDLE, MAJESTIC_PUDDLE, ATOMIC_PUDDLE, FOUR_WAY_HALF, TOWER_R, RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, atomicPuddle, axeHit, axeStack, proximityDot, behindRock, crushingComet, eyeOfTheHurricane, fireAndFury, massiveMeteor, gust, hurricaneLine, kickTower, lineStack, twoWayFireball, fourWayFireball, pairTower, safeRing, scytheDonut, scytheProteans, rockShadow, sharedCone, shockwave, soakTower, soloTower, swordCross, swordLine, swordPocket, tankCone, towerHit, towerThrow, ROCK_GAP, meteorHit, spreadHit, rockExplosion, rawSteelBuster, rawSteelImpact } from "./attacks";
 import { FOUR_WAY_RULE, METEOR_ORDER_RULE, ORBITAL_RULE, RAW_STEEL_RULE, TWO_WAY_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "./rules";
-import { markRole, partyOf } from "../../../party";
+import { markRole, otherLightParty, partyOf } from "../../../party";
 import { thrownTo } from "../../route";
 import { packAround, stackedAt } from "../../partyRoute";
 import { restSpot } from "../../rest";
@@ -2114,6 +2114,63 @@ const tornadoOf = (x: SlotName): Point => {
   return own.tornado;
 };
 
+/** A slice of the ring around the boss, from angle a0 to a1 (degrees clockwise from north) and
+    from r0 to r1 units out, as an answer area. */
+function ringSlice(a0: number, a1: number, r0: number, r1: number, label: Point): Zone {
+  const degs = Array.from({length:Math.round((a1 - a0) / 5) + 1}, (_x, i) => a0 + i * 5);
+  return {
+    fn:p => { const r = dist(p, CENTER), a = angOf([p[0] - 50, p[1] - 50]); return r >= r0 && r <= r1 && a >= a0 && a <= a1; },
+    label, show:[{poly:[...degs.map((a): Point => polar(a, r0)), ...[...degs].reverse().map((a): Point => polar(a, r1))]}]};
+}
+/** M1's meteor, the first set: NE of the boss in his max melee (wtfdig), around METEOR_ROCKS.ne.
+    The width of the slice is the app's choice. */
+const M1_METEOR = ringSlice(30, 60, HITBOX, MELEE_R, METEOR_ROCKS.ne);
+/** M2's meteor: SW, close in, around METEOR_ROCKS.sw. It starts the SW row, so it stays close
+    enough that H2's rock farther out along the row lands a ROCK_GAP away (the app's choice). */
+const M2_METEOR = ringSlice(215, 235, HITBOX, 18, METEOR_ROCKS.sw);
+/** Where the party waits for the first Line Stack, NW behind the tanks, while the melee bait. */
+const FIRST_STACK: Point = polar(315, MELEE_R);
+
+/* Meteorain's first set, for a melee: you bait a meteor under the boss, then drop it NE (M1) or
+   SW (M2) in max melee, as the first Line Stack goes off NW through the rest of the party (wtfdig:
+   "Melees close to bait meteors, then go NE/SW"). */
+function meleeFirstMeteor(s: SlotName): Scene {
+  const ne = partyOf(s).lp === 1, other = otherLightParty(s), otherRock = ne ? METEOR_ROCKS.sw : METEOR_ROCKS.ne;
+  const party = (x: SlotName, with_: PartySpot): PartySpot => x === "MT" || x === "OT" ? FIRST_STACK_TANKS[x] : x === other ? with_ : stackedAt(x, FIRST_STACK);
+  return {setup:["The melee bait the first two meteors.", "The markers go on the two players closest to the boss.", "The first Line Stack goes off NW, behind the tanks."], ordered:true,
+    boss:BOSS, overlays:[], party:{slot:s, start:{...FIRST_STACK_TANKS}},
+    // Both melee carry a meteor marker from the markers until the drop (cactbot's "--Meteor Markers 1--").
+    headMark:{on:{t:"mark", x:50, y:50, l:s, r:"D"}, also:[other], you:true, at:1, follow:true, marker:"meteor"},
+    steps:[
+      {q:"The melee bait the first meteors. Where do you go?", z:{c:CENTER, r:HITBOX},
+        a:["Under the boss.", "Be one of the two closest players, so the marker goes to you."], party:partyBy(s, x => party(x, "you"))},
+      {q:"You have a meteor marker. Where do you drop it?", z:ne ? M1_METEOR : M2_METEOR,
+        a:ne ? ["NE, in max melee."] : ["SW, close in, in max melee.", "It starts the SW row of rocks."],
+        party:partyBy(s, x => party(x, otherRock)),
+        revealAt:p => [meteorHit(p), rock(p)],
+        // The first Line Stack goes NW through the party as the meteors land.
+        reveal:[lineThrough(315), meteorHit(otherRock), rock(otherRock)], hits:[lineThrough(315), meteorHit(otherRock)]}],
+    rule:[...METEOR_ORDER_RULE, "M1 drops NE, M2 drops SW, both in max melee.", "M2's rock starts the SW row: keep it close in."]};
+}
+
+/* Meteorain's second set, for a melee: the healers bait and drop theirs, and you stack behind your
+   NE rock with the others, so the Line Stack breaks it (wtfdig: "Stand in NE line stack behind meteor"). */
+function meleeSecondStack(s: SlotName): Scene {
+  const tethers = fatality(METEOR_ROCKS.ne, METEOR_ROCKS.sw), healerRock = {H1:METEOR_ROCKS.nw, H2:METEOR_ROCKS.sw2} as const;
+  return {setup:["Healers bait the second set of meteors.", "Two rocks are already down in max melee: one NE and one SW.", "Everyone else takes the Line Stack NE."],
+    boss:BOSS, overlays:[rock(METEOR_ROCKS.ne), rock(METEOR_ROCKS.sw)],
+    party:{slot:s, start:{...FIRST_STACK_TANKS, H1:stackedAt("H1", CENTER), H2:stackedAt("H2", CENTER)}},
+    // Both healers carry their meteor markers until they drop them.
+    headMark:{on:{t:"mark", x:METEOR_ROCKS.nw[0], y:METEOR_ROCKS.nw[1], l:"H1", r:"H"}, also:["H2"], you:false, marker:"meteor"},
+    steps:[{q:"Healers bait the second meteors. Where do you stand for the Line Stack?", z:{c:stackBehind(45), r:7},
+      a:["NE, behind the NE rock.", "The Line Stack breaks the rock. Then walk out of its explosion."],
+      cue:tethers.overlays,
+      party:partyBy(s, x => x === "MT" || x === "OT" ? tethers.tanks[x] : x === "H1" || x === "H2" ? healerRock[x] : "you"),
+      reveal:[lineThrough(45), meteorHit(healerRock.H1), rock(healerRock.H1), meteorHit(healerRock.H2), rock(healerRock.H2), rockExplosion(METEOR_ROCKS.ne)],
+      hits:[meteorHit(healerRock.H1), meteorHit(healerRock.H2)]}],
+    rule:["Stack behind a rock to break it.", "The broken rock explodes: walk out.", "Keep the SW row of rocks whole."]};
+}
+
 export const DRILLS: readonly Drill[] = [
   {id:"m-raw-axe", order:2, phase:P1, time:"0:18 or 2:36", title:"Raw Steel Trophy: Axe", kind:"spread",
     build:s=>({setup:["The boss pulls out an axe.", "The two tanks stack for a Shared Tank Buster.", "The other six players each get an AoE, so they spread."],
@@ -2170,7 +2227,7 @@ export const DRILLS: readonly Drill[] = [
       boss:BOSS, overlays:O.overlays, steps:O.steps.map(st => ({...st, party:partyBy(s, () => "you")})), party:{slot:s},
       rule:ORBITAL_RULE}; }},
   {id:"m-meteor-1", order:16, phase:P2, time:"5:00", title:"Meteorain: First Line Stack", kind:"wildCharge",
-    build:s=>({setup:["The melee bait the first two meteors.", "They drop them in max melee, NE and SW.", "The first Line Stack goes off next."], ordered:true,
+    build:s=>byRole(s, {Melee:() => meleeFirstMeteor(s), Healer:(): Scene => ({setup:["The melee bait the first two meteors.", "They drop them in max melee, NE and SW.", "The first Line Stack goes off next."], ordered:true,
       boss:BOSS, overlays:[],
       // M1 and M2 carry their meteor markers until the meteors land (cactbot's "--Meteor Markers 1--").
       headMark:meteorBaiters("M1", "M2", METEOR_ROCKS.ne),
@@ -2181,9 +2238,9 @@ export const DRILLS: readonly Drill[] = [
       steps:[{q:"Where do you stand for the first Line Stack?", z:{c:polar(315, MELEE_R), r:7},
         party:partyBy(s, x => x === "MT" || x === "OT" ? FIRST_STACK_TANKS[x] : x === "M1" ? METEOR_ROCKS.ne : x === "M2" ? METEOR_ROCKS.sw : "you"), a:["NW, in the Line Stack, behind the tanks.", "The tanks stand in front for this first one."],
         reveal:[lineThrough(315), meteorHit(METEOR_ROCKS.ne), meteorHit(METEOR_ROCKS.sw)], hits:[]}],
-      rule:METEOR_ORDER_RULE})},
+      rule:METEOR_ORDER_RULE})})()},
   {id:"m-meteor-2", order:16.1, random:true, phase:P2, time:"5:03", title:"Meteorain: Your Meteor", kind:"bait",
-    build:s=>{ const tethers = fatality(METEOR_ROCKS.ne, METEOR_ROCKS.sw);
+    build:s=>byRole(s, {Melee:() => meleeSecondStack(s), Healer:(): Scene => { const tethers = fatality(METEOR_ROCKS.ne, METEOR_ROCKS.sw);
       // The tanks still stand where they took the first Line Stack, and the melee by their rocks.
       return {setup:["Healers bait the second set of meteors.", "The markers go on the two players closest to the boss.", "Two rocks are already down in max melee: one NE and one SW."],
       boss:BOSS, overlays:[rock(METEOR_ROCKS.ne), rock(METEOR_ROCKS.sw)],
@@ -2214,7 +2271,7 @@ export const DRILLS: readonly Drill[] = [
         hits:[lineThrough(45), meteorHit(otherHealerRock(s))]}],
       rule:[...bySlot(s, {H1:["H1 drops NW, in max melee."],
           H2:["H2 drops SW, in a row with the first rock.", "That rock is in max melee.", "Two rocks too close together explode, so yours goes farther out."]}),
-        "Icy Veins swaps H1 and H2 here, so do not mix guides."]}; }},
+        "Icy Veins swaps H1 and H2 here, so do not mix guides."]}; }})()},
   {id:"m-meteor-3", order:16.2, random:true, phase:P2, time:"5:20", title:"Meteorain: Third Line Stack", kind:"wildCharge",
     build:s=>{ const tethers = fatality(METEOR_ROCKS.nw, METEOR_ROCKS.sw2);
       return {setup:["The ranged bait the third set.", "Rocks: NW (from H1), and a row of two SW.", "Each stack breaks the rock in front of it."],
@@ -2224,8 +2281,8 @@ export const DRILLS: readonly Drill[] = [
       // The tanks are on their tethers, and the ranged in close for the meteor markers (Hector's
       // video, 11:02). The others are still where the second set left them: the other healer by
       // their rock, the melee behind the NE rock.
-      party:{slot:s, start:{...tethers.tanks, R1:stackedAt("R1", CENTER), R2:stackedAt("R2", CENTER),
-        [otherHealer(s)]:otherHealerRock(s), M1:NE_STACK_AT("M1"), M2:NE_STACK_AT("M2")}},
+      party:{slot:s, start:Object.fromEntries(Object.entries({...tethers.tanks, R1:stackedAt("R1", CENTER), R2:stackedAt("R2", CENTER),
+        H1:METEOR_ROCKS.nw, H2:METEOR_ROCKS.sw2, M1:NE_STACK_AT("M1"), M2:NE_STACK_AT("M2")}).filter(([x]) => x !== s))},
       // The stack breaks the NW rock, which explodes 3 seconds later. The ranged's meteors land
       // SW and NE as it does.
       steps:[{q:"Where do you stand for this Line Stack?", z:{c:stackBehind(315),r:7}, a:["NW, behind the NW rock.", "Farther from the boss than the rock."],
