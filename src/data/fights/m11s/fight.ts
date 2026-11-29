@@ -188,7 +188,7 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
     // (Explosion): they move on as soon as that Line Stack goes off, so they are clear in time. A
     // ranged baits the third meteors: under the boss for the markers and until that rock explodes,
     // 0.9 seconds later, so R2 does not walk NE through it. Then the drop is due as they land.
-    {title:"Meteorain: Third Line Stack", drills:["m-meteor-3"], scene:drill("m-meteor-3", s), k:0, from:melee || ranged ? cactbot("Fearsome Fireball", 2) : cactbot("--tethers--", 2),
+    {title:"Meteorain: Third Set", drills:["m-meteor-3"], scene:drill("m-meteor-3", s), k:0, from:melee || ranged ? cactbot("Fearsome Fireball", 2) : cactbot("--tethers--", 2),
       due:ranged ? [cactbot("Explosion", 3), cactbot("Cosmic Kiss", 3)] : [cactbot("Fearsome Fireball", 3)]},
     {title:"Meteorain: Last Line Stack", drills:["m-meteor-4"], scene:drill("m-meteor-4", s), k:0, from:cactbot("Cosmic Kiss", 3), due:[cactbot("Fearsome Fireball", 4), cactbot("Shockwave"), cactbot("Shockwave", 2), cactbot("Shockwave", 3)]},
     {title:"Arena Split: Lineup", drills:["m-split-line"], scene:drill("m-split-line", s), k:0, from:castStart("Flatliner", "Flatliner (split)"), due:[cactbot("Flatliner (split)"), cactbot("Majestic Meteor")]},

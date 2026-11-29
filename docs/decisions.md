@@ -903,8 +903,8 @@ static wins.
   every correct healer drop. The melee drop within 5 units (M1) or 2.5 units (M2) of their rock
   spots, and the healers' areas keep `ROCK_GAP` from all of those spots. A melee baits the first
   meteors within 7 units of the boss's middle, closer than the tanks in front (9 units).
-- Meteorain's first two drills are "First Set" and "Second Set": each is a meteor bait for one
-  role (melee, then healers) and a Line Stack for the rest.
+- Meteorain's first three drills are "First Set", "Second Set" and "Third Set": each is a meteor
+  bait for one role (melee, then healers, then ranged) and a Line Stack for the rest.
 - Ecliptic Stampede for a melee (owner, 2026-11-28): a melee never gets puddles or a tether, so
   Practice hides "Ecliptic Stampede: Puddles" for M1 and M2 (`Drill.roles`, `drillFor`).
   "Towers and Tether" plays the melee's path: under the boss with the tanks, the edge of a
@@ -931,6 +931,9 @@ static wins.
   in the middle; R1 now goes counterclockwise then.
 - Heartbreak Kick, "Tanks invuln": a ranged's correct area is anywhere out of the tower, as a
   healer's.
+- Comet (Void Stardust): the healers and ranged take open gaps in the order H1, H2, R1, R2, each
+  in the first gap nobody before them took, so no two share a spot when a gap is off the arena
+  (the boss on a weapon spot). Before this, H1 and H2 could be drawn on one spot.
 
 ### Raw Steel Trophy (he holds the weapon)
 
