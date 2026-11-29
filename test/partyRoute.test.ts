@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
 import { REACH } from "../src/data/fights/m11s/attacks";
-import { DRILLS } from "../src/data/fights/m11s/drills";
+import { DRILLS, ECL_START } from "../src/data/fights/m11s/drills";
 import { partyNow, partyRoutes, partyStart, partyWent, withYouAt } from "../src/data/partyRoute";
 import { restOf } from "../src/data/rest";
 import { correctRoute, runnerAt } from "../src/data/route";
@@ -210,4 +210,22 @@ test("after each weapon, nobody stands in the sword's cross, the axe's hit or th
           for (const o of dodge) assert.isFalse(attackHits(rotOverlay(o, k), p), `${d.id} ${code} step ${j} (${kind}): ${who}`);
       });
     }
+});
+
+test("Pressure: in Ecliptic Stampede's puddles, the others take their corners only once you answer", () => {
+  for (const s of ["H1", "H2"] as const) {
+    const fights = CODES.map((code) => buildFight(s, code));
+    const f = fights.find((x) => x.segs.some((g) => g.drills[0] === "m-ecl-start"));
+    if (!f) throw new Error("no fight with Ecliptic Stampede's puddles");
+    const si = f.segs.findIndex((g) => g.drills[0] === "m-ecl-start");
+    const g = f.segs[si];
+    const correct = correctRoute(f);
+    // In the run you have answered every mechanic before this one, and not its first step yet.
+    const answeredAt = (i: number, j: number): number | undefined => (i < si ? f.segs[i].due[j] : undefined);
+    const routes = partyRoutes(f, (i, j) => correct.find((x) => x.si === i && x.j === j) ?? null, answeredAt);
+    for (const who of (["H1", "H2", "R1", "R2"] as const).filter((x) => x !== s)) {
+      const at = runnerAt(routes.get(who) ?? [], g.due[0] + 5, restOf(f, who)).at;
+      assert.isAbove(dist(at, rot(ECL_START[who], g.k)), 9, `${s}: ${who} waits off their corner`);
+    }
+  }
 });
