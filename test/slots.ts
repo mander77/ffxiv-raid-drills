@@ -16,6 +16,12 @@ const MELEE_DONE: ReadonlySet<string> = new Set([
   "m-dance",
   "m-ultimate",
   "m-tornado",
+  // Phase 2: drills
+  "m-orbital",
+  "m-meteor-1",
+  "m-meteor-2",
+  "m-meteor-3",
+  "m-meteor-4",
   // Phase 1: Learn cards
   "k-raw-first",
   "k-raw-axe",
@@ -40,6 +46,19 @@ const MELEE_DONE: ReadonlySet<string> = new Set([
   "k-ult-spawn",
   "k-ult-tornado",
   "k-ult-touch",
+  // Phase 2: Learn cards
+  "k-gwof",
+  "k-orbital",
+  "k-orbital-move",
+  "k-meteor-order",
+  "k-meteor-drop",
+  "k-meteor-stack",
+  "k-triple",
+  // Phase 2: Timeline rows
+  "Great Wall of Fire",
+  "Orbital Omen and Fire and Fury",
+  "Meteorain",
+  "Triple Tyrannhilation",
   // Phase 1: Timeline rows, and the Timeline cards that ask for them
   "Crown of Arcadia",
   "Raw Steel Trophy (Axe or Scythe)",
@@ -53,7 +72,7 @@ const MELEE_DONE: ReadonlySet<string> = new Set([
   "Ultimate Trophy Weapons",
   "Powerful Gust (Tornadoes)",
   "One and Only",
-  ...Array.from({ length: 12 }, (_x, i) => `n-${i}`),
+  ...Array.from({ length: 16 }, (_x, i) => `n-${i}`),
 ]);
 
 /** The slots a part is tested for: every slot you can pick, and M1 and M2 when it has their answers. */
