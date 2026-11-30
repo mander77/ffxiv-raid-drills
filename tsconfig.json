@@ -24,7 +24,16 @@
     "strict": true,
     // Report variables and imports that are never used.
     "noUnusedLocals": true,
+    // Report function parameters that are never used. Name one "_x" when it must stay.
+    "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
+    // A function that returns a value on one path returns one on every path.
+    "noImplicitReturns": true,
+    // Only TypeScript that can be erased to plain JavaScript: no enums or namespaces, as Node.js
+    // and Vite's fast compilers expect.
+    "erasableSyntaxOnly": true,
+    // An import with no names (such as "./app.css") must point to a file that exists.
+    "noUncheckedSideEffectImports": true,
     // JSX in .tsx files: tsc checks it as React. Vite compiles it, with @vitejs/plugin-react.
     "jsx": "react-jsx",
     // "@/..." means "src/...", the same as the alias in vite.config.ts. shadcn/ui writes its imports this way.
