@@ -66,7 +66,7 @@ test("Show Me draws the area's outline again over the players' marks, under your
 
 test("a faint line attack is drawn lighter", () => {
   const html = renderToStaticMarkup(
-    <svg>
+    <svg role="img" aria-label="A faint line">
       <Shape overlay={{ t: "band", x: 0, y: 0, x2: 10, y2: 10, w: 4, faint: true }} />
     </svg>,
   );
