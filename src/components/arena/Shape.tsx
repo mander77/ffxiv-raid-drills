@@ -4,6 +4,7 @@ import { addVec, dist, polar, round2, unit } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useFight";
 import { UNKNOWN_R } from "../../lib/attacks";
 import type { Overlay, Point } from "../../types";
+import { SAFE_INSET } from "./sizes";
 import { Weapon } from "./Weapon";
 
 /** "x,y" for an SVG points or path list, to 2 decimals. */
@@ -13,11 +14,6 @@ const pt = (p: Point): string => `${round2(p[0])},${round2(p[1])}`;
 function circlePath(cx: number, cy: number, r: number): string {
   return `M${round2(cx - r)},${round2(cy)} a${r},${r} 0 1,0 ${2 * r},0 a${r},${r} 0 1,0 ${-2 * r},0`;
 }
-
-/** How far inside its true edge a safe ring is drawn, in arena units. The scythe's safe edge is
-    5 yalms, the same as the boss's hitbox ring, so without this the green ring would hide under
-    it. Inside, not outside, so the ring never makes the safe ground look bigger than it is. */
-export const SAFE_INSET = 1.6;
 
 /** A name tag's box, as [x0, y0, x1, y1] in arena units: as wide as its text, centred on its spot. */
 export function tagBox(o: Extract<Overlay, { t: "tag" }>): readonly [number, number, number, number] {

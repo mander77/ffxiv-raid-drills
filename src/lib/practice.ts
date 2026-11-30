@@ -3,7 +3,7 @@
 import { rotOverlay } from "../geometry";
 import { partyOf } from "../party";
 import type { Boss, Drill, DrillKind, Point, Scene, SlotName, StepResult } from "../types";
-import { random, withSeed } from "../util";
+import { random, withSeed } from "./random";
 import { facingNext } from "./scene";
 import { scoreClick } from "./scoring";
 

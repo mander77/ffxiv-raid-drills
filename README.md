@@ -58,15 +58,16 @@ src/pages/               React pages, one per route (Home, Learn, Practice, Time
 src/components/          React components (header, page container, slot switch, tabs, shared pieces)
 src/components/arena/    the arena pictures, drawn as SVG by React components
 src/components/ui/       shadcn/ui components
-src/lib/                 the rules as plain functions (Practice, the fight clock, Pressure, attacks)
+src/lib/                 the rules as plain functions (Practice, the fight clock, Pressure, attacks,
+                         the moving marker's route, the party's spots, the rest formation, random
+                         numbers and pattern codes, answers by slot)
 src/hooks/               custom React hooks
 src/stores/              state kept in the browser (Zustand)
 src/app.css              Tailwind CSS and the shadcn/ui theme
 src/types.ts             shared types for drills, questions and overlays
-src/util.ts              small shared helpers
 src/geometry.ts          arena geometry
 src/data/fights/         one folder per fight (m11s/: drills, pictures, questions, timeline, attacks, sources)
-src/data/                code every fight shares: the route, the party's spots, the rest formation
+src/data/                data every fight shares: ability categories, the source lookups, the vocabulary
 test/                    Vitest tests
 scripts/                 setup, publish, wait-deploy, import-sources, find-sources, import-strat and import-video (plain Node.js)
 notes/                   wtfdig's strat notes and the guide videos' chapters for each fight (npm run import:strat and import:video), for the draft of a new fight

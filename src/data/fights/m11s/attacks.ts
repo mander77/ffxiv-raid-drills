@@ -7,9 +7,9 @@
 // the BossMod ability it belongs to. The arena is 40 yalms across and 100 units in this app.
 import { addVec, angOf, dist, unit } from "../../../geometry";
 import { type Band, standardAttacks } from "../../../lib/attacks";
+import type { Overlay, Point, Puddle, Reach, TankSpots } from "../../../types";
 import { BOSSMOD_ACTORS, BOSSMOD_ARENA_HALF, BOSSMOD_LOS, BOSSMOD_SPLIT, BOSSMOD_VOIDZONES } from "./source.gen";
 import { bossmod, cactbot, castStart } from "./sources";
-import type { Overlay, Point, Puddle, Reach, TankSpots } from "../../../types";
 
 /** The standard attacks, drawn to M11S's arena. Sizes in yalms. */
 export const ATTACK = standardAttacks(BOSSMOD_ARENA_HALF);

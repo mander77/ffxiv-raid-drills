@@ -12,16 +12,9 @@
       "e2e/**",
       "scripts/**",
       "*.config.ts",
-      "!src/data/*.ts",
-      "!src/data/fights/m11s/*.ts",
       "!src/data/fights/*/sources.json",
       "!src/data/fights/*/*.gen.json",
-      "!src/data/fights/*/*.gen.ts",
-      "src/data/categories.ts",
-      "src/data/sourceLookups.ts",
-      "src/data/fights/m11s/index.ts",
-      "src/data/fights/m11s/fightInfo.ts",
-      "src/data/fights/m11s/reference.ts"
+      "!src/data/fights/*/*.gen.ts"
     ]
   },
   "formatter": {
@@ -53,9 +46,37 @@
   },
   "overrides": [
     {
+      "includes": [
+        "src/data/fights/m11s/*.ts",
+        "!src/data/fights/m11s/index.ts",
+        "!src/data/fights/m11s/fightInfo.ts",
+        "!src/data/fights/m11s/reference.ts"
+      ],
+      "formatter": {
+        "enabled": false
+      },
+      "linter": {
+        "rules": {
+          "style": {
+            "useTemplate": "off"
+          },
+          "correctness": {
+            "noComponentHookFactories": "off"
+          }
+        }
+      }
+    },
+    {
       "includes": ["src/components/ui/**"],
       "linter": {
-        "rules": { "a11y": { "useSemanticElements": "off" }, "suspicious": { "noArrayIndexKey": "off" } }
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off"
+          },
+          "suspicious": {
+            "noArrayIndexKey": "off"
+          }
+        }
       }
     },
     {
@@ -66,7 +87,9 @@
             "noRestrictedImports": {
               "level": "error",
               "options": {
-                "paths": { "lucide-react": "Import icons from src/components/icons.tsx, where each icon has a name by its meaning." }
+                "paths": {
+                  "lucide-react": "Import icons from src/components/icons.tsx, where each icon has a name by its meaning."
+                }
               }
             }
           }

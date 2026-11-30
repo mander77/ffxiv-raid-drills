@@ -5,15 +5,16 @@
 // does, not only where you go. After you answer, the picture shows what the mechanic really
 // does and the correct spot in green. Where a map drill already draws the same moment, the
 // picture is built from that drill, so the two always agree.
-import { byRole, bySlot, withSeed } from "../../../util";
-import { partyNow, stackedAt, withYouAt } from "../../partyRoute";
-import { restSpot } from "../../rest";
-import { SLOT_NAMES } from "../../../party";
-import { markRole, otherLightParty, partyOf, slotName } from "../../../party";
+
 import { addVec, angOf, dist, polar, rotOverlay, stepZone, unit, zoneCenter } from "../../../geometry";
-import { DRILLS, BOSS, otherHealer, AXE_TANKS, AXE_SPREAD_SPOTS, CLOCK, DANCE_PAIRS, faceApproach, nextPuddle, FIXED_SPREAD_MARKS, spreadMarks, SCYTHE_CLEAVES, HELD_TAG, heldWeapon, buildJumpSet, buildOrbital, atAngle, cometSpread, SPLIT_INNER, TORNADO_BAITS, FIRE_AND_FURY, FIRST_PUDDLE, SPLIT_TOWER, behind, voidAgain, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, markerCorner, otherEnd, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, splitRound, lineupPlan, splitTowers, type SplitEnd, type SplitSide, METEOR_ROCKS, BEHIND_ROCK, FIRST_STACK_TANKS, wallSpots, ECL_START, ECL_PORTAL, ECL_TOWER_AT, CORNER_STAND, type Weapon, type WeaponType } from "./drills";
-import { WALL_SPOTS, TANK_TOWER_R, ATTACK, REACH, PLATFORM_X, PUDDLE_R, SPREAD_R, TOWER_R, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, flatlinerThrow, axeHit, fireBreath, gust, inYalms, kickTower, lineStack, twoWayFireball, fourWayFireball, crushingComet, eyeOfTheHurricane, meteorHit, pairTower, proteanCone, proximityDot, raidwide, rawSteelBuster, rawSteelImpact, sharedCone, soloTower, spreadHit, swordCross, tankCone, towerHit, voidPuddle, WALL_SECOND_FACING, wallOfFire } from "./attacks";
-import type { Boss, Picture, MarkRole, Overlay, Point, Preview, RectZone, Scene, SlotName, StepResult, Zone, ZoneShape } from "../../../types";
+import { partyNow, stackedAt, withYouAt } from "../../../lib/partyRoute";
+import { withSeed } from "../../../lib/random";
+import { restSpot } from "../../../lib/rest";
+import { byRole, bySlot } from "../../../lib/slots";
+import { markRole, otherLightParty, partyOf, SLOT_NAMES, slotName } from "../../../party";
+import type { Boss, MarkRole, Overlay, Picture, Point, Preview, RectZone, Scene, SlotName, StepResult, Zone, ZoneShape } from "../../../types";
+import { ATTACK, axeHit, crushingComet, eyeOfTheHurricane, FLATLINER_KNOCKBACK, fireBreath, flatlinerThrow, fourWayFireball, gust, inYalms, kickTower, lineStack, meteorHit, PLATFORM_X, PUDDLE_R, pairTower, proteanCone, proximityDot, REACH, raidwide, rawSteelBuster, rawSteelImpact, SPREAD_R, sharedCone, soloTower, spreadHit, swordCross, TANK_TOWER_R, TOWER_KNOCKBACK, TOWER_R, tankCone, towerHit, twoWayFireball, voidPuddle, WALL_SECOND_FACING, WALL_SPOTS, wallOfFire } from "./attacks";
+import { AXE_SPREAD_SPOTS, AXE_TANKS, atAngle, avalancheScene, BEHIND_ROCK, BOSS, behind, buildJumpSet, buildOrbital, CLOCK, CORNER_STAND, cometSpread, DANCE_PAIRS, DRILLS, ECL_PORTAL, ECL_START, ECL_TOWER_AT, FIRE_AND_FURY, FIRST_PUDDLE, FIRST_STACK_TANKS, FIXED_SPREAD_MARKS, faceApproach, firstTowerEnd, firstTowersScene, HELD_TAG, heldWeapon, homeSide, lineupPlan, METEOR_ROCKS, markerCorner, nextPuddle, otherEnd, otherHealer, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, SCYTHE_CLEAVES, SPLIT_INNER, SPLIT_TOWER, type SplitEnd, type SplitSide, splitRound, splitTowers, spreadMarks, TORNADO_BAITS, voidAgain, type Weapon, type WeaponType, wallSpots } from "./drills";
 
 type Who = [string, MarkRole];
 const tag = (x: number, y: number, s: string): Overlay => ({t:"tag", x, y, s});
@@ -230,11 +231,15 @@ const VOID_2_AT: Point = [VOID_2_BOSS.x, VOID_2_BOSS.y];
 /** His jump onto the third weapon. */
 const VOID_2_JUMP = guide(atAngle(315), VOID_2_AT);
 /** The first three steps of a Void Stardust scene, each puddle where the drill puts it. */
-const puddlesOf = (sc: Scene): Point[] => [0, 1, 2].reduce((ps: Point[], i) => {
-  const z = stepZone(sc.steps[i], asDrops(ps));
-  if(!z) throw new Error("a puddle step has no zone");
-  return [...ps, zoneCenter(z)];
-}, []);
+const puddlesOf = (sc: Scene): Point[] => {
+  const ps: Point[] = [];
+  for(const i of [0, 1, 2]){
+    const z = stepZone(sc.steps[i], asDrops(ps));
+    if(!z) throw new Error("a puddle step has no zone");
+    ps.push(zoneCenter(z));
+  }
+  return ps;
+};
 /** Spots just outside his hitbox, north of him and directly in front of him: incorrect first puddles. */
 const VOID_2_OUT = dist(behind(VOID_2_BOSS), VOID_2_AT);
 const VOID_2_NORTH: Point = [VOID_2_AT[0], VOID_2_AT[1] - VOID_2_OUT], VOID_2_FRONT: Point = at(90, VOID_2_OUT, VOID_2_AT);
@@ -255,7 +260,7 @@ const TOWER_NW = SPLIT_TOWER.west.north, TOWER_NE = SPLIT_TOWER.east.north, TOWE
 /** Where your mark stands in a scene: the drill draws it for you. */
 function yourSpot(os: Overlay[], s: SlotName): Point {
   const m = os.find(o => o.t === "mark" && o.l === s);
-  if(!m || m.t !== "mark") throw new Error("the scene has no mark for " + s);
+  if(m?.t !== "mark") throw new Error("the scene has no mark for " + s);
   return [m.x, m.y];
 }
 /* Meteorain: where H1 and H2 drop their meteors (the second set), from the drill. */

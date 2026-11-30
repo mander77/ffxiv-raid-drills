@@ -1,10 +1,10 @@
 // The M11S fight timeline and the phase labels.
-import { byHealer, byRole, bySlot } from "../../../util";
+import { byHealer, byRole, bySlot } from "../../../lib/slots";
 import { partyOf } from "../../../party";
 import { nearClock } from "../../../time";
-import { cactbot, type LineName } from "./sources";
-import { TRAIL_DELAY } from "./attacks";
 import type { Lines, SlotName, TimelineEvent } from "../../../types";
+import { TRAIL_DELAY } from "./attacks";
+import { cactbot, type LineName } from "./sources";
 
 /** The phases of the fight in order, by this app's names. Drills, cards and the ability list
     take their phase from here. */
@@ -36,30 +36,30 @@ export const TIMELINE: readonly TimelineEvent[] = [
   {t:at("Trophy Weapons"), n:"Trophy Weapons, Then Assault Evolved", job:s=>[`Weapon hits at ${at("Assault Evolved 1")}, ${at("Assault Evolved 2")} and ${at("Assault Evolved 3")}.`, "The weapon he faces goes first, then clockwise.", ...byRole(s, {Healer:["Three hits in a row, so keep healing."], Melee:[], Ranged:[], Tank:[]})]},
   {t:at("Trophy Weapons", 2), n:"Trophy Weapons and Void Stardust", job:s=>["Bait 3 puddles from north, each just outside the last, clockwise, in max melee.", `At ${at("Comet/Crushing Comet?")}: a spread (Comet) or a Party Stack on a healer (Crushing Comet).`, "Stack: one more step clockwise, just past the third puddle.", byRole(s, {Healer:"Spread: any open spot. Tanks and melee own NW, NE, SW, SE.", Melee:"Spread: your fixed spot, " + (partyOf(s).lp === 1 ? "SW" : "SE") + ", in max melee.",
     Ranged:"Spread: any open spot. Tanks and melee own NW, NE, SW, SE.", Tank:"Spread: your fixed spot, " + (partyOf(s).lp === 1 ? "NW" : "NE") + ", in max melee."}), "Look Ahead: find the first weapon of the next set.", "If it is far: use Sprint, a movement ability or Expedient."]},
-  {t:at("Assault Evolved", 2), n:"Assault Evolved (Second Set)", job:s=>["The weapon with its flat side square to the boss goes first, then clockwise.", `Weapon hits at ${at("Assault Evolved 1", 2)}, ${at("Assault Evolved 2", 2)} and ${at("Assault Evolved 3", 2)}.`]},
-  {t:at("Cometite 1", 2), n:"Void Stardust (Second Time)", job:s=>["Puddles start right after the third weapon, directly behind the boss.", "Each one just outside the last, clockwise, in max melee.", `The spread or stack at ${at("Comet", 2)} is the opposite of the first one.`, "Spread: the first spread's spots, turned with the boss."]},
+  {t:at("Assault Evolved", 2), n:"Assault Evolved (Second Set)", job:()=>["The weapon with its flat side square to the boss goes first, then clockwise.", `Weapon hits at ${at("Assault Evolved 1", 2)}, ${at("Assault Evolved 2", 2)} and ${at("Assault Evolved 3", 2)}.`]},
+  {t:at("Cometite 1", 2), n:"Void Stardust (Second Time)", job:()=>["Puddles start right after the third weapon, directly behind the boss.", "Each one just outside the last, clockwise, in max melee.", `The spread or stack at ${at("Comet", 2)} is the opposite of the first one.`, "Spread: the first spread's spots, turned with the boss."]},
   {t:at("Crown of Arcadia", 2), n:"Crown of Arcadia", job:s=>["Raidwide.", byRole(s, {Healer:"Heal the party fast. Dance of Domination is next.", Melee:"Mitigate it. Dance of Domination is next.", Ranged:"Mitigate it. Dance of Domination is next.", Tank:"Mitigate it. Dance of Domination is next."})]},
   {t:at("Dance of Domination Trophy"), n:"Dance of Domination Trophy", job:s=>[`Seven raidwide hits from ${at("Dance of Domination 1")} to ${at("Dance of Domination 7")}. The last one is the biggest.`, `Pair Stacks at ${at("Eye of the Hurricane")}: you go relative ` + bySlot(s, {H1:"SW with R1", H2:"SE with R2", M1:"west with MT", M2:"east with OT", R1:"SW with H1", R2:"SE with H2", MT:"west with M1", OT:"east with M2"}) + "."]},
   {t:at("Raw Steel Trophy Axe", 2), n:"Raw Steel Trophy (Second Time)", job:s=>["The opposite of the first one.", "Mitigate it.", ...byRole(s, {Healer:["You do not need to heal after it: Charybdistopia sets HP to 1."], Melee:[], Ranged:[], Tank:[]})]},
   {t:at("Charybdistopia"), n:"Charybdistopia", job:s=>["Every player goes to 1 HP.", byRole(s, {Healer:"Heal the party immediately, yourself too.", Melee:"Take no damage until the healers heal you.", Ranged:"Take no damage until the healers heal you.", Tank:"Take no damage until the healers heal you."})]},
   {t:at("Ultimate Trophy Weapons"), n:"Ultimate Trophy Weapons", job:s=>[`Six weapons from ${at("Assault Evolved 1", 3)} to ${at("Assault Evolved 6")}.`, ...byRole(s, {Healer:["Use strong heals here."], Melee:[], Ranged:[], Tank:[]})]},
   {t:at("Powerful Gust"), n:"Powerful Gust (Tornadoes)", job:s=>["Bait your tornado: " + bySlot(s, {H1:"west tornado, north side", H2:"east tornado, south side", M1:"west tornado, south side", M2:"south tornado, east side", R1:"north tornado, west side", R2:"east tornado, north side", MT:"north tornado, east side", OT:"south tornado, west side"}) + "."]},
-  {t:at("One and Only"), n:"One and Only", job:s=>["Heavy raidwide.", "Mitigate it."]},
+  {t:at("One and Only"), n:"One and Only", job:()=>["Heavy raidwide.", "Mitigate it."]},
   {t:at("Great Wall of Fire (castbar)"), n:"Great Wall of Fire", job:s=>["Two Shared Tank Busters.", ...byRole(s, {Healer:["Shield and heal the tanks."], Melee:[], Ranged:[], Tank:WALL_JOB}), "Stay out of each fire trail.", `It goes off about ${TRAIL_DELAY} seconds later.`]},
   {t:at("Orbital Omen (castbar)"), n:"Orbital Omen and Fire and Fury", job:s=>[s === "MT" ? "Keep the boss facing north." : "The boss faces north.", "Hector's dodge: stay in max melee, at his side.", "Cross under the boss to the middle square the next lines miss."]},
   {t:at("Meteorain"), n:"Meteorain", job:s=>[`Line Stacks at ${at("Fearsome Fireball")}, ${at("Fearsome Fireball", 2)}, ${at("Fearsome Fireball", 3)} and ${at("Fearsome Fireball", 4)}.`, ...byRole(s, {Healer:() => ["Healers bait the second meteors.", byHealer(s, {H1:"Drop yours NW, in max melee.", H2:"Drop yours SW, in a row with the first rock, farther out."})],
     Melee:() => ["The melee bait the first meteors.", partyOf(s).lp === 1 ? "Drop yours NE, in max melee." : "Drop yours SW, at the inner edge of max melee."],
     Ranged:() => ["The ranged bait the third meteors.", partyOf(s).lp === 1 ? "Drop yours far SW, at the end of the SW row." : "Drop yours NE, in max melee."],
     Tank:() => ["Stand in front of the first Line Stack, NW.", `Then your tether, ${s === "MT" ? "to the northern rock" : "to the southern rock"}, three times.`]})()]},
-  {t:at("Triple Tyrannhilation"), n:"Triple Tyrannhilation", job:s=>["Three hits.", "Hide SW behind the row of three rocks.", "Stay until the third hit."]},
+  {t:at("Triple Tyrannhilation"), n:"Triple Tyrannhilation", job:()=>["Three hits.", "Hide SW behind the row of three rocks.", "Stay until the third hit."]},
   {t:at("Flatliner (split)"), n:"Flatliner", job:s=>["Raidwide that splits the arena.", "Mitigate it.", "Go " + bySlot(s, {H1:"west (light party 1), south end", H2:"east (light party 2), south end", M1:"west (light party 1), south end", M2:"east (light party 2), south end",
     R1:"west (light party 1), north end", R2:"east (light party 2), north end", MT:"west (light party 1), north end", OT:"east (light party 2), north end"}) + "."]},
   {t:at("Majestic Meteor"), n:"Majestic Meteor", job:s=>[`Towers at ${at("Explosion", 6)} and ${at("Explosion", 7)}.`, `Fire Breath at ${at("Majestic Meteowrath/Majestic Meteorain/Fire Breath")} and ${at("Majestic Meteowrath/Majestic Meteorain/Fire Breath", 2)}.`, "The tethers swap for the second set.", ...byRole(s, {Healer:["Heal the party in the middle between sets."], Melee:[], Ranged:[], Tank:[]})]},
   {t:at("Massive Meteor (castbar)"), n:"Massive Meteor", job:s=>["A five-hit stack on each platform.", "All four players stack.", byRole(s, {Healer:"Mitigate and heal.", Melee:"Mitigate it.", Ranged:"Mitigate it.", Tank:"Mitigate it."})]},
-  {t:at("Arcadion Avalanche (castbar)"), n:"Arcadion Avalanche", job:s=>["Towers again.", "Get knocked to the platform the boss is not facing.", `Then run away from the side he swings from (hit at ${at("Arcadion Avalanche")}).`]},
-  {t:at("Crown of Arcadia", 3), n:"Crown of Arcadia", job:s=>["Raidwide.", "Stand inside the square: the outer strips are hit.", "The arena is whole again."]},
+  {t:at("Arcadion Avalanche (castbar)"), n:"Arcadion Avalanche", job:()=>["Towers again.", "Get knocked to the platform the boss is not facing.", `Then run away from the side he swings from (hit at ${at("Arcadion Avalanche")}).`]},
+  {t:at("Crown of Arcadia", 3), n:"Crown of Arcadia", job:()=>["Raidwide.", "Stand inside the square: the outer strips are hit.", "The arena is whole again."]},
   {t:at("Great Wall of Fire (castbar)", 2), n:"Great Wall of Fire", job:s=>["Tanks share it with smaller cooldowns.", ...byRole(s, {Healer:["Heal them."], Melee:[], Ranged:[], Tank:WALL_JOB}), "Stay out of each fire trail."]},
-  {t:at("Orbital Omen (castbar)", 2), n:"Orbital Omen and Fire and Fury", job:s=>["Same as before.", "Play it safe."]},
+  {t:at("Orbital Omen (castbar)", 2), n:"Orbital Omen and Fire and Fury", job:()=>["Same as before.", "Play it safe."]},
   {t:at("Crown of Arcadia", 4), n:"Crown of Arcadia", job:s=>["Raidwide.", byRole(s, {Healer:"Heal the party before Ecliptic Stampede.", Melee:"Mitigate it. Ecliptic Stampede is next.", Ranged:"Mitigate it. Ecliptic Stampede is next.", Tank:"Mitigate it. Ecliptic Stampede is next."})]},
   {t:at("Ecliptic Stampede"), n:"Ecliptic Stampede", job:s=>[...byRole(s, {Healer:() => ["Start " + byHealer(s, {H1:"SW", H2:"SE"}) + ", outside.", ...ECL_BAITER_JOB],
     Ranged:() => ["Start " + (partyOf(s).lp === 1 ? "NW" : "NE") + ", outside.", ...ECL_BAITER_JOB],
@@ -67,7 +67,7 @@ export const TIMELINE: readonly TimelineEvent[] = [
       "Then your tether: the wall opposite your portal, then clockwise to the corner.", "Two-way: your corner's side. Four-way: your corner's intercardinal. Behind the players by the boss."],
     Melee:() => ["Start under the boss, with the tanks.", "Tower: the first two-player one " + (partyOf(s).lp === 1 ? "clockwise" : "counterclockwise") + " from A, on its edge.",
       "Then wait " + (partyOf(s).lp === 1 ? "SW" : "SE") + ", under the boss.", "Fireball: bait " + (partyOf(s).lp === 1 ? "west (Two-way) or SW (Four-way)" : "east (Two-way) or SE (Four-way)") + ", under the boss."]})(), `Towers ${at("Cosmic Kiss", 4)}.`, `Tethers ${at("--tethers--", 5)}.`, `Two-way or Four-way Fireball ${at("Two-way Fireball / Four-way Fireball")}.`]},
-  {t:at("Crown of Arcadia", 5), n:"Crown of Arcadia", job:s=>["Raidwide.", "Then the enrage sequence starts."]},
+  {t:at("Crown of Arcadia", 5), n:"Crown of Arcadia", job:()=>["Raidwide.", "Then the enrage sequence starts."]},
   {t:at("Heartbreak Kick"), n:"Heartbreak Kick (Three Towers)", job:s=>[`The tower hits 5, then 6, then 7 times (${at("Heartbreak Kick")}, ${at("Heartbreak Kick", 2)}, ${at("Heartbreak Kick", 3)}).`, "The tanks soak it with invulns, or the party soaks it.", byRole(s, {Healer:"Heal between the hits.", Melee:"Tanks invuln it? Stay in max melee.", Ranged:"Tanks invuln it? Stay out of the tower.", Tank:"Invulns? You and your co-tank decide who soaks each set."})]},
-  {t:at("Heartbreaker (Enrage)"), n:"Heartbreaker (Enrage)", job:s=>["The boss must be dead before this."]}
+  {t:at("Heartbreaker (Enrage)"), n:"Heartbreaker (Enrage)", job:()=>["The boss must be dead before this."]}
 ];

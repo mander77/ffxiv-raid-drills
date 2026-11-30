@@ -18,9 +18,9 @@ import { DRILLS, ECL_SOAK_R, FIRST_PUDDLE } from "../src/data/fights/m11s/drills
 import { buildFight } from "../src/data/fights/m11s/fight";
 import { dist, attackHits as hits, inZone, isAttack, stepZone, zoneCenter } from "../src/geometry";
 import { buildPattern } from "../src/lib/practice";
+import { withSeed } from "../src/lib/random";
 import { READY_SLOTS } from "../src/party";
 import type { Drill, Overlay, Point, SlotName, Step, StepResult } from "../src/types";
-import { withSeed } from "../src/util";
 import { CODES, variantOf } from "./codes";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
 import { slotsOf } from "./slots";

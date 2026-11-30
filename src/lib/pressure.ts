@@ -1,9 +1,7 @@
 // The rules of Pressure, as plain functions: which cards the quick round asks, its timer (time to
 // read, then time to decide), and the address of the player.
 import type { ChoiceRow, FightData } from "../data/fights/types";
-import type { Score } from "../stores/progress";
-import type { Choices, QuizItem } from "../types";
-import { readingMs } from "../util";
+import type { Choices, QuizItem, Score } from "../types";
 
 /** How many cards a quick round asks. */
 export const QUICK_SIZE = 12;
@@ -40,6 +38,12 @@ export function weighted<T extends { id: string }>(
 /** The cards of a new quick round: QUICK_SIZE cards from Learn and Timeline. */
 export const quickRound = (fight: FightData, scores: Record<string, Score>, random: () => number = Math.random): QuizItem[] =>
   weighted([...fight.learnCards, ...fight.timelineCards], scores, random).slice(0, QUICK_SIZE);
+
+/** Time to read some text, in milliseconds: about 4 words a second, and at least 2 seconds. */
+export function readingMs(texts: string[]): number {
+  const words = texts.join(" ").trim().split(/\s+/).length;
+  return Math.max(2000, Math.round((words / 4) * 1000));
+}
 
 /** The timer of one card: the time to read it (from the length of the question and its answers),
     then the seconds you chose to decide. */

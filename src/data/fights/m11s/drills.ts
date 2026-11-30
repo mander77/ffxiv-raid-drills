@@ -1,15 +1,16 @@
 // Map drills: the arena scenes and the rules that decide each answer zone.
-import { byHealer, byRole, bySlot, shuffle, random } from "../../../util";
-import { P1, P2, P3, P4 } from "./timeline";
-import { DEG, unit, addVec, leftOf, angOf, attackHits, inArena, inZone, polar, dist, zoneCenter } from "../../../geometry";
-import { PLATFORM_X, PORTAL_OUT, isStretched, SPLIT_HALF_W, TETHER_STRETCH, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, LINE_PORTAL_OUT, flatlinerThrow, wrathLine, eclipticWrath, eclTowerHit, fireBreath, HITBOX, MELEE_R, REACH, SWORD_HALF, ORBITAL_LANE, TORNADO_R, SPREAD_R, PUDDLE_R, VOID_PUDDLE, MAJESTIC_PUDDLE, ATOMIC_PUDDLE, FOUR_WAY_HALF, TOWER_R, RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, atomicPuddle, axeHit, axeStack, proximityDot, behindRock, crushingComet, eyeOfTheHurricane, fireAndFury, massiveMeteor, gust, hurricaneLine, kickTower, lineStack, twoWayFireball, fourWayFireball, pairTower, safeRing, scytheDonut, scytheProteans, rockShadow, sharedCone, shockwave, soakTower, soloTower, swordCross, swordLine, swordPocket, tankCone, towerHit, towerThrow, ROCK_GAP, ROCK_BLAST, TANK_TOWER_R, WALL_SPOTS, WALL_SECOND_FACING, wallOfFire, wallTrail, meteorHit, spreadHit, rockExplosion, rawSteelBuster, rawSteelImpact } from "./attacks";
-import { FOUR_WAY_RULE, LINE_STACK_RULE, METEOR_ORDER_RULE, ORBITAL_RULE, RAW_STEEL_RULE, TWO_WAY_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "./rules";
+
+import { addVec, angOf, attackHits, DEG, dist, inArena, inZone, leftOf, polar, thrownTo, unit, zoneCenter } from "../../../geometry";
+import { packAround, stackedAt } from "../../../lib/partyRoute";
+import { random, shuffle } from "../../../lib/random";
+import { restSpot } from "../../../lib/rest";
+import { assertEveryKey, byHealer, byRole, bySlot } from "../../../lib/slots";
 import { markRole, otherLightParty, partyOf } from "../../../party";
-import { thrownTo } from "../../route";
-import { bossmod } from "./sources";
-import { packAround, stackedAt } from "../../partyRoute";
-import { restSpot } from "../../rest";
 import type { Boss, CircleZone, Drill, Lines, Overlay, PartySpot, PartySpots, Point, PolyShape, RectZone, RuleZone, Scene, SlotName, Step, StepResult, Zone } from "../../../types";
+import { ATOMIC_PUDDLE, atomicPuddle, axeHit, axeStack, behindRock, crushingComet, eclipticWrath, eclTowerHit, eyeOfTheHurricane, FLATLINER_KNOCKBACK, FOUR_WAY_HALF, fireAndFury, fireBreath, flatlinerThrow, fourWayFireball, gust, HITBOX, hurricaneLine, isStretched, kickTower, LINE_PORTAL_OUT, lineStack, MAJESTIC_PUDDLE, MELEE_R, massiveMeteor, meteorHit, ORBITAL_LANE, PLATFORM_X, PORTAL_OUT, PUDDLE_R, pairTower, proximityDot, RAW_STACK_HALF, REACH, ROCK_BLAST, ROCK_GAP, rawSteelBuster, rawSteelImpact, rockExplosion, rockShadow, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, SPLIT_HALF_W, SPREAD_R, SWORD_HALF, safeRing, scytheDonut, scytheProteans, sharedCone, shockwave, soakTower, soloTower, spreadHit, swordCross, swordLine, swordPocket, TANK_TOWER_R, TETHER_STRETCH, TORNADO_R, TOWER_KNOCKBACK, TOWER_R, tankCone, towerHit, towerThrow, twoWayFireball, VOID_PUDDLE, WALL_SECOND_FACING, WALL_SPOTS, wallOfFire, wallTrail, wrathLine } from "./attacks";
+import { FOUR_WAY_RULE, LINE_STACK_RULE, METEOR_ORDER_RULE, ORBITAL_RULE, RAW_STEEL_RULE, TWO_WAY_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "./rules";
+import { bossmod } from "./sources";
+import { P1, P2, P3, P4 } from "./timeline";
 
 export type WeaponType = "axe" | "sword" | "scythe";
 /** One weapon in a jump set. `a` is its direction from the arena center, in degrees clockwise from north.
@@ -461,6 +462,8 @@ function cometParty(s: SlotName, c: Point, f: number): PartySpots {
   for (const m of fixedAround(c, f)) if (m.l !== s) spots[m.l as SlotName] = m.p;
   return spots;
 }
+/** The players who spread to the open gaps, in the order they pick one. */
+const OPEN_SLOTS = ["H1", "H2", "R1", "R2"] as const;
 /** The Comet spots of the healers and ranged around a boss at c facing f: each in their first open
     gap that nobody before them took (H1, H2, R1, then R2), or the open spot nearest it. Next to a
     wall a gap can be off the arena, so two players could fall back to one gap: each takes a spot
@@ -469,13 +472,14 @@ function cometParty(s: SlotName, c: Point, f: number): PartySpots {
 function openSpots(c: Point, f: number): Record<"H1" | "H2" | "R1" | "R2", Point> {
   const key = [c[0], c[1], f].join(), known = OPEN_SPOTS.get(key);
   if (known) return known;
-  const open = cometOpen(c, f), gaps = gapsAround(c, f), spots = {} as Record<"H1" | "H2" | "R1" | "R2", Point>;
+  const open = cometOpen(c, f), gaps = gapsAround(c, f), spots: Partial<Record<"H1" | "H2" | "R1" | "R2", Point>> = {};
   // A mark a little in from the wall, so all of it shows: the app's choice.
-  const free = (p: Point): boolean => open(p) && Math.min(p[0], p[1], 100 - p[0], 100 - p[1]) >= MARK_APART / 2 && Object.values(spots).every(q => dist(p, q) >= MARK_APART);
-  for (const x of ["H1", "H2", "R1", "R2"] as const) {
+  const free = (p: Point): boolean => open(p) && Math.min(p[0], p[1], 100 - p[0], 100 - p[1]) >= MARK_APART / 2 && Object.values(spots).every(q => !q || dist(p, q) >= MARK_APART);
+  for (const x of OPEN_SLOTS) {
     const pref = OPEN_GAPS[x].map(i => gaps[i]);
     spots[x] = pref.find(free) ?? nearOpen(pref[0], free) ?? pref[0];
   }
+  assertEveryKey(OPEN_SLOTS, spots);
   OPEN_SPOTS.set(key, spots);
   return spots;
 }
@@ -532,8 +536,8 @@ export function buildOrbital(): {overlays: Overlay[]; steps: Step[]} {
   const safeSquares = (sets: number[]): RectZone[] =>
     [1, 2].flatMap(c => [1, 2].filter(r => sets.every(i => V[i] !== c && H[i] !== r)).map(r => cellRect(c, r)));
   const overlays: Overlay[] = [];
-  V.forEach((n, i) => overlays.push({t:"guide", x:n * W + W / 2, y:0, x2:n * W + W / 2, y2:100}, {t:"portal", x:n * W + W / 2, y:2.6, vert:true, n:i + 1}));
-  H.forEach((n, i) => overlays.push({t:"guide", x:0, y:n * W + W / 2, x2:100, y2:n * W + W / 2}, {t:"portal", x:97.4, y:n * W + W / 2, vert:false, n:i + 1}));
+  V.forEach((n, i) => { overlays.push({t:"guide", x:n * W + W / 2, y:0, x2:n * W + W / 2, y2:100}, {t:"portal", x:n * W + W / 2, y:2.6, vert:true, n:i + 1}); });
+  H.forEach((n, i) => { overlays.push({t:"guide", x:0, y:n * W + W / 2, x2:100, y2:n * W + W / 2}, {t:"portal", x:97.4, y:n * W + W / 2, vert:false, n:i + 1}); });
   const lanes = (sets: number[]): Overlay[] =>
     sets.flatMap((i): Overlay[] => [{t:"lane", rect:lane(V[i], true).rect}, {t:"lane", rect:lane(H[i], false).rect}]);
   // The last spot: back where the #2 lines crossed. The #3 and #4 lines both miss it.
@@ -1092,9 +1096,10 @@ export interface EclPlan { slot: SlotName; north: EclBaiter; south: EclBaiter; c
 function eclPlan(s: SlotName, marked: readonly [EclBaiter, EclBaiter], meteors: EclMeteors, yours?: EclCorner): EclPlan {
   const north = northOf(marked[0], marked[1], meteors), south = marked[0] === north ? marked[1] : marked[0];
   const tethered = shuffle(([["MT", "OT"], BAITERS.filter(w => !marked.includes(w))] as SlotName[][]).flat().filter(x => x !== s));
-  const corners = {} as Record<EclCorner, SlotName>;
+  const corners: Partial<Record<EclCorner, SlotName>> = {};
   if (yours) corners[yours] = s;
   ECL_CORNERS.filter(c => c !== yours).forEach((c, i) => { corners[c] = tethered[i]; });
+  assertEveryKey(ECL_CORNERS, corners);
   return {slot:s, north, south, corners};
 }
 /** A plan for a fireball drill that only knows your place: the first partner who gives you your
@@ -1466,17 +1471,23 @@ export interface SplitPlans { r1: SplitPlan; r2: SplitPlan }
 /** The first towers (Hector No Buddies): light party 1 west, light party 2 east; tanks and ranged
     north, healers and melee south. */
 const firstTower = (x: SlotName): Quad => ({side:partyOf(x).lp === 1 ? "west" : "east", end:partyOf(x).role === "Tank" || partyOf(x).role === "Ranged" ? "north" : "south"});
+/** Everyone's first tower. */
+function firstTowers(): Record<SlotName, Quad> {
+  const towers: Partial<Record<SlotName, Quad>> = Object.fromEntries(SLOT_NAMES.map(x => [x, firstTower(x)]));
+  assertEveryKey(SLOT_NAMES, towers);
+  return towers;
+}
 /* One round, for everyone (Hector's video, 13:00 to 15:40). Each player starts at their tower.
    A player with no tether is never knocked across: they stay on their platform, at the end the
    knockback sends them to, and two on one platform take one end each. A tethered player ends on
    the platform across from their portal: as many cross from each platform, so each ends with two
    tethered players, one at each end. `you` is your own quadrant, which the rest fits around. */
 function planRound(towers: Record<SlotName, Quad>, tethered: readonly SlotName[], you: {who: SlotName} & Quad): SplitPlan {
-  const plan = {} as SplitPlan;
+  const plan: Partial<SplitPlan> = {};
   plan[you.who] = {side:you.side, end:you.end, tether:tethered.includes(you.who)};
   /** Give each player of `xs` on platform `side` an end, one each, the preferred one when it is free. */
   const ends = (side: SplitSide, xs: readonly SlotName[], tether: boolean, pref: (x: SlotName) => SplitEnd): void => {
-    const taken = new Set(SLOT_NAMES.filter(x => plan[x] && plan[x].side === side && plan[x].tether === tether).map(x => plan[x].end));
+    const taken = new Set(SLOT_NAMES.flatMap(x => { const q = plan[x]; return q && q.side === side && q.tether === tether ? [q.end] : []; }));
     for (const x of xs) {
       const end = taken.has(pref(x)) ? otherEnd(pref(x)) : pref(x);
       taken.add(end);
@@ -1500,6 +1511,7 @@ function planRound(towers: Record<SlotName, Quad>, tethered: readonly SlotName[]
     const xs = tethered.filter(x => x !== you.who && (crossers.includes(x) ? otherSide(towers[x].side) : towers[x].side) === side);
     ends(side, xs, true, x => crossers.includes(x) ? towers[x].end : otherEnd(towers[x].end));
   }
+  assertEveryKey(SLOT_NAMES, plan);
   return plan;
 }
 /** Four tethers for the first round, two in each light party, so each platform keeps two players
@@ -1538,7 +1550,7 @@ export function roundPair(s: SlotName, plans: SplitPlans): {who: SlotName; walk:
 /** Both rounds for everyone, around your own quadrants: `you1` at the end of the first round,
     `you2` at the end of the second. The tethers swap in the second round. */
 export function splitPlans(s: SlotName, t1: boolean, you1: Quad, you2: Quad, tethered1: SlotName[] = firstTethers(s, t1)): SplitPlans {
-  const r1 = planRound(Object.fromEntries(SLOT_NAMES.map(x => [x, firstTower(x)])) as Record<SlotName, Quad>, tethered1, {who:s, ...you1});
+  const r1 = planRound(firstTowers(), tethered1, {who:s, ...you1});
   const r2 = planRound(r1, SLOT_NAMES.filter(x => !tethered1.includes(x)), {who:s, ...you2});
   return {r1, r2};
 }
@@ -1559,12 +1571,13 @@ export function randomSplit(s: SlotName, t1 = random() < 0.5): {t1: boolean; you
 /** A round with you at `you` and the others filling the other places in `order`, one tethered
     player and one marker in each quadrant: for a picture or a test that needs any valid round. */
 export function lineupPlan(s: SlotName, tether: boolean, you: Quad, order: readonly SlotName[] = SLOT_NAMES): SplitPlan {
-  const plan = {} as SplitPlan, free = order.filter(x => x !== s);
+  const plan: Partial<SplitPlan> = {}, free = order.filter(x => x !== s);
   plan[s] = {...you, tether};
   for (const side of SIDES) for (const end of ENDS) for (const t of [true, false]) {
     const who = side === you.side && end === you.end && t === tether ? undefined : free.shift();
     if (who) plan[who] = {side, end, tether:t};
   }
+  assertEveryKey(SLOT_NAMES, plan);
   return plan;
 }
 /** Who stands in a quadrant in a round: its tethered player or its marker. */
@@ -1845,7 +1858,7 @@ const yourBreath = (r: SplitRound): Band => {
     the wrong platform or end, the third puddle, the portal lines, another marker's Fire Breath or
     another tether's line, or (with a tether) a tether that is not stretched. Undefined when none
     of these says it. */
-function lineupWhyNot(s: SlotName, r: SplitRound, portal: Point | null): (p: Point, results: StepResult[]) => string | undefined {
+function lineupWhyNot(r: SplitRound, portal: Point | null): (p: Point, results: StepResult[]) => string | undefined {
   return (p, results) => {
     const [x0, x1] = PLATFORM_X[r.side];
     if (p[0] < x0 || p[0] > x1) return "That is not your platform.";
@@ -1929,11 +1942,11 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
       tether
         ? {q:"The portal lines cover half of each platform. Where do you stretch your tether?", zf:tetherSpot(side, end, covered, portal, [...otherWraths(r), ...otherBreaths(r)], [...othersAtLineup(r).map(o => o.p), ...markersAtLineup(r)]),
           // Your own line goes through you, as it should; the others' lines and Fire Breath must miss you.
-          whyNot:lineupWhyNot(s, r, portal), cue:portalLinePortals(side, covered, r.lineEnd ?? "north"), reveal:[...portalLines(side, covered), wrathLine(portal, tetherBest(side, end, covered)), ...otherWraths(r), ...otherTethers(r), ...otherMarkers(r)], hits:[...otherWraths(r), ...otherBreaths(r)], party:party.lineup,
+          whyNot:lineupWhyNot(r, portal), cue:portalLinePortals(side, covered, r.lineEnd ?? "north"), reveal:[...portalLines(side, covered), wrathLine(portal, tetherBest(side, end, covered)), ...otherWraths(r), ...otherTethers(r), ...otherMarkers(r)], hits:[...otherWraths(r), ...otherBreaths(r)], party:party.lineup,
           a:["The " + end + " wall, just outside the portal lines.", "That end is away from your portal.", PORTAL_LINES_WHY, "Stay out of the third puddle."]}
         : {q:"The portal lines cover half of each platform. You have a marker. Where do you stand?", zf:markerSpot(side, end, covered, [...otherWraths(r), ...otherBreaths(r)]),
           // Your own Fire Breath goes through you, as it should; the others' lines must miss you.
-          whyNot:lineupWhyNot(s, r, null), cue:portalLinePortals(side, covered, r.lineEnd ?? "north"), reveal:[...portalLines(side, covered), yourBreath(r), ...otherWraths(r), ...otherTethers(r), ...otherMarkers(r)], hits:[...otherWraths(r), ...otherBreaths(r)], party:party.lineup,
+          whyNot:lineupWhyNot(r, null), cue:portalLinePortals(side, covered, r.lineEnd ?? "north"), reveal:[...portalLines(side, covered), yourBreath(r), ...otherWraths(r), ...otherTethers(r), ...otherMarkers(r)], hits:[...otherWraths(r), ...otherBreaths(r)], party:party.lineup,
           a:["The wall-side corner of waymark " + wm.n + ", out of the portal lines.", PORTAL_LINES_WHY, "Stay out of the third puddle."]}],
     rule:SPLIT_ROUND_RULE};
 }
@@ -2043,7 +2056,7 @@ export function firstTowersScene(s: SlotName, tether: {portal: Point} | null, pl
   // Everyone soaks their first tower and lands where they resolve the first round.
   const you1: Quad = knock === "across" ? {side:otherSide(home), end} : {side:home, end:otherEnd(end)};
   const r1 = (plans ?? splitPlans(s, tether !== null, you1, randomPath(s, tether !== null).you2)).r1;
-  const towers = towerParty(s, Object.fromEntries(SLOT_NAMES.map(x => [x, firstTower(x)])) as Record<SlotName, Quad>, x => x === s ? you1 : r1[x]);
+  const towers = towerParty(s, firstTowers(), x => x === s ? you1 : r1[x]);
   return {setup:["Four towers appear: two on each platform.", "Every player soaks a tower.", tether ? "You have a tether this time." : "No tether this time."],
     split:true, boss:BOSS, overlays:[...SPLIT_TOWERS, ...(tether ? [{t:"portal", x:tether.portal[0], y:tether.portal[1], vert:false} as const] : [])],
     ...(tether ? {tether:{portal:tether.portal, you:mark}} : {}),
@@ -2237,9 +2250,11 @@ const H2_METEOR: Zone = {
 const TANK_ALONG = 0.7;
 /** How far outside the boss's hitbox a tank on a tether stands at least: the app's choice. */
 const TANK_CLEAR = 2.5;
+/** The two tanks, who each pick up a tether. */
+const TANKS = ["MT", "OT"] as const;
 function fatality(north: Point, south: Point): {overlays: Overlay[]; tanks: Record<"MT" | "OT", Point>; lines: Record<"MT" | "OT", {portal: Point; rock: Point}>} {
   const [a, b] = shuffle<Wall>(["north", "east", "south", "west"]);
-  const tanks = {} as Record<"MT" | "OT", Point>, lines = {} as Record<"MT" | "OT", {portal: Point; rock: Point}>;
+  const tanks: Partial<Record<"MT" | "OT", Point>> = {}, lines: Partial<Record<"MT" | "OT", {portal: Point; rock: Point}>> = {};
   const overlays = ([[a, north, "MT"], [b, south, "OT"]] as const).flatMap(([w, rockAt, l]): Overlay[] => {
     const p = ECL_PORTAL[w], along = (k: number): Point => addVec(p, [rockAt[0] - p[0], rockAt[1] - p[1]], k);
     let k = TANK_ALONG;
@@ -2249,6 +2264,8 @@ function fatality(north: Point, south: Point): {overlays: Overlay[]; tanks: Reco
     lines[l] = {portal:p, rock:rockAt};
     return [{t:"portal", x:p[0], y:p[1], vert:w === "north" || w === "south"}, {t:"tether", x:p[0], y:p[1], x2:tank[0], y2:tank[1], fixed:true}];
   });
+  assertEveryKey(TANKS, tanks);
+  assertEveryKey(TANKS, lines);
   return {overlays, tanks, lines};
 }
 /** The tanks in front of the party for the first Line Stack, under the boss, so they are the

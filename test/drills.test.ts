@@ -59,10 +59,10 @@ import {
 import { bossmod } from "../src/data/fights/m11s/sources";
 import { angOf, attackHits, dist, inPoly, inZone, stepZone, zoneCenter } from "../src/geometry";
 import { answerStep, buildPattern, changes, drillFor } from "../src/lib/practice";
+import { withSeed } from "../src/lib/random";
 import { facingNext, jumpsNext } from "../src/lib/scene";
 import { partyOf, READY_SLOTS } from "../src/party";
 import type { Overlay, Point, PolyShape, Scene, ScytheOverlay, SlotName, StepResult, Zone } from "../src/types";
-import { withSeed } from "../src/util";
 import { eachOf } from "./codes";
 import { assertLines } from "./lines";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";

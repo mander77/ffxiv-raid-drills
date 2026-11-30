@@ -1,6 +1,7 @@
 // Pattern codes for the tests: fixed lists, and random codes that name themselves when a test fails.
+
+import { newCode, random, withSeed } from "../src/lib/random";
 import type { Drill } from "../src/types";
-import { newCode, random, withSeed } from "../src/util";
 
 /** The fixed pattern codes the safety tests build: they reach every variant (test/codes.test.ts
     checks it) and many weapon spots and orders. */

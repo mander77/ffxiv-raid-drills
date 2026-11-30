@@ -2,8 +2,10 @@
 // from the BossMod module, and positions from the group's guide on wtfdig. The data files read
 // each fight time and size from source.gen.ts (`npm run import:sources` writes it) through
 // `cactbot` and `bossmod` below, so a time or a size is never typed by hand.
-import { BOSSMOD_ABILITIES, CACTBOT_LINES, CACTBOT_ULTIMATE_CALLS } from "./source.gen";
+
 import { sourceLookups, tenth } from "../../sourceLookups";
+import { BOSSMOD_ABILITIES, CACTBOT_LINES, CACTBOT_ULTIMATE_CALLS } from "./source.gen";
+
 export { tenth } from "../../sourceLookups";
 
 // TS note: `(typeof CACTBOT_LINES)[number]["name"]` is the union of every line name in the

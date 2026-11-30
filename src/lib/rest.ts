@@ -1,9 +1,10 @@
 // The rest formation: where every player stands between mechanics, around the boss. Practice
 // starts a mechanic from it when the mechanic has no start of its own, and in the full fight
 // every runner (you and the others) goes to it in a quiet stretch.
-import { bossAfter } from "../lib/scene";
+
 import { polar } from "../geometry";
 import type { Boss, Fight, Point, Reach, SlotName } from "../types";
+import { bossAfter } from "./scene";
 
 /** How far apart two neighbours in the rest formation stand, in arena units. The app's choice,
     as far as the players in a stack stand from its middle: a mark is a 4.8-unit square, so even

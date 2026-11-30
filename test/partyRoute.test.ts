@@ -1,11 +1,11 @@
 import { assert, test } from "vitest";
 import { REACH } from "../src/data/fights/m11s/attacks";
 import { DRILLS, ECL_START } from "../src/data/fights/m11s/drills";
-import { partyNow, partyRoutes, partyStart, partyWent, withYouAt } from "../src/data/partyRoute";
-import { restOf } from "../src/data/rest";
-import { correctRoute, runnerAt } from "../src/data/route";
 import { attackHits, dist, inZone, rot, rotOverlay, stepZone, zoneCenter } from "../src/geometry";
+import { partyNow, partyRoutes, partyStart, partyWent, withYouAt } from "../src/lib/partyRoute";
 import { buildPattern } from "../src/lib/practice";
+import { restOf } from "../src/lib/rest";
+import { correctRoute, runnerAt } from "../src/lib/route";
 import { SLOT_NAMES } from "../src/party";
 import type { Drill, Point, Scene, SlotName, StepResult } from "../src/types";
 import { CODES } from "./codes";

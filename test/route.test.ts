@@ -3,20 +3,9 @@ import { rockExplosion } from "../src/data/fights/m11s/attacks";
 import { METEOR_ROCKS } from "../src/data/fights/m11s/drills";
 import { RANDOM } from "../src/data/fights/m11s/fight";
 import { cactbot } from "../src/data/fights/m11s/sources";
-import { restOf } from "../src/data/rest";
-import {
-  clickRoute,
-  correctRoute,
-  LOOK,
-  MOVEMENT_SPEED,
-  REACT,
-  REST_GAP,
-  runnerAt,
-  type Stop,
-  THROW_TIME,
-  thrownTo,
-} from "../src/data/route";
-import { attackHits, dist, inZone, rotZone } from "../src/geometry";
+import { attackHits, dist, inZone, rotZone, thrownTo } from "../src/geometry";
+import { restOf } from "../src/lib/rest";
+import { clickRoute, correctRoute, LOOK, MOVEMENT_SPEED, REACT, REST_GAP, runnerAt, type Stop, THROW_TIME } from "../src/lib/route";
 import { partyOf, READY_SLOTS } from "../src/party";
 import type { Point, StepResult } from "../src/types";
 import { eachCode } from "./codes";

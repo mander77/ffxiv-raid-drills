@@ -2,15 +2,16 @@
 // Times and ability names come from the cactbot timeline for M11S
 // (ui/raidboss/data/07-dt/raid/r11s.txt), with its branch offsets removed.
 // It covers the whole fight, from the pull to the enrage (Heartbreaker at 10:59.6, `ENRAGE`).
-import { DRILLS, splitPlans, ECL_CORNERS, eclFourWayScene, eclTwoWayScene, eclipticFreeScene, eclipticScene, eclBaiter, meleeEclScene, tankEclScene, meleeFourWayScene, meleeTwoWayScene, type EclBaiter, type EclWall, eclStarts, eclWallOf, wallOfFireCrowd, type EclMeteors, type EclStart, SPLIT_INNER, avalancheScene, firstRound, firstTowerEnd, firstTowersScene, roundPair, homeSide, massiveScene, randomStackWearer, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, splitRound, splitTowers, type SplitEnd, type SplitSide, buildAssault, buildAssault2, buildUltimate, assaultScene, ultimateScene, voidIntoWeapons, voidAgain, randomStackHealer, behind, FIRST_PUDDLE, type WeaponType } from "./drills";
-import { ABILITIES, ENRAGE, FIGHT_END } from "./abilities";
-import { newCode, random, withSeed } from "../../../util";
+
+import { zoneCenter } from "../../../geometry";
+import { newCode, random, withSeed } from "../../../lib/random";
 import { partyOf } from "../../../party";
 import { nearClock } from "../../../time";
-import { zoneCenter } from "../../../geometry";
-import { bossmod, cactbot, castStart, lineEnd, numberedAfter, tenth, type LineName, ultimateSpawns } from "./sources";
 import type { FightSeg, Hit, Overlay, Role, Scene, SlotName, TLEvent } from "../../../types";
+import { ABILITIES, ENRAGE, FIGHT_END } from "./abilities";
 import { CROWN_STRIPS } from "./attacks";
+import { assaultScene, avalancheScene, behind, buildAssault, buildAssault2, buildUltimate, DRILLS, ECL_CORNERS, type EclBaiter, type EclMeteors, type EclStart, type EclWall, eclBaiter, eclFourWayScene, eclipticFreeScene, eclipticScene, eclStarts, eclTwoWayScene, eclWallOf, FIRST_PUDDLE, firstRound, firstTowerEnd, firstTowersScene, homeSide, massiveScene, meleeEclScene, meleeFourWayScene, meleeTwoWayScene, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, randomStackHealer, randomStackWearer, roundPair, SPLIT_INNER, type SplitEnd, type SplitSide, splitPlans, splitRound, splitTowers, tankEclScene, ultimateScene, voidAgain, voidIntoWeapons, type WeaponType, wallOfFireCrowd } from "./drills";
+import { bossmod, cactbot, castStart, type LineName, lineEnd, numberedAfter, tenth, ultimateSpawns } from "./sources";
 
 /** `code` rebuilds the same fight: the same weapons, the same stack or spread, and so on.
     `split` is when the arena is two platforms, from Flatliner to the Crown of Arcadia that

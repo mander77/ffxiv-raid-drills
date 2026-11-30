@@ -1,8 +1,7 @@
 import type { ReactNode } from "react";
-import { partyNow, youStart } from "../../data/partyRoute";
-import { thrownTo } from "../../data/route";
-import { rot, rotOverlay, rotZone, round2, stepZone, unit, zoneCenter, zoneCorners } from "../../geometry";
+import { rot, rotOverlay, rotZone, round2, stepZone, thrownTo, unit, zoneCenter, zoneCorners } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useFight";
+import { partyNow, youStart } from "../../lib/partyRoute";
 import { bossFor } from "../../lib/practice";
 import { cn } from "../../lib/utils";
 import { markRole, partyOf } from "../../party";

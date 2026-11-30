@@ -4,7 +4,7 @@ import { assert, test } from "vitest";
 import { FightArena } from "../../src/components/pressure/FightArena";
 import { TOWER_R } from "../../src/data/fights/m11s/attacks";
 import { type FightMode, newFightState, seek, tickFight, viewOf } from "../../src/lib/fight";
-import { newCode } from "../../src/util";
+import { newCode } from "../../src/lib/random";
 import { buildFight } from "../m11s";
 
 /** The full fight a moment into its first mechanic. */
