@@ -170,6 +170,8 @@ export const soakTower = (p: Point, soak: number): Overlay => ATTACK.tower(p, bo
 /** An Ecliptic Stampede solo tower (Cosmic Kiss, "range 4 circle"): one tank soaks it (BossMod's
     ImpactKiss: 1 soaker; Hector's Fixed Stampede: MT clockwise, OT counterclockwise). */
 export const soloTower = (p: Point): Overlay => ATTACK.tower(p, bossmod("CosmicKissEcliptic").range, 1, true);
+/** How far an Ecliptic tank tower reaches, in units (CosmicKissEcliptic). */
+export const TANK_TOWER_R = yalms(bossmod("CosmicKissEcliptic").range);
 /** An Ecliptic Stampede pair tower (Weighty Impact, "range 4 circle"): two players soak it, a melee
     and a healer or ranged (BossMod's ImpactKiss: 2 soakers). */
 export const pairTower = (p: Point): Overlay => ATTACK.tower(p, bossmod("WeightyImpact").range, 2);
