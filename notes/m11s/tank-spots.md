@@ -67,3 +67,6 @@ Tanks go north with the ranged: MT in the NW tower with R1, OT in the NE tower w
    stand in the tower, and says that the two tanks decide who takes each set.
 4. Great Wall of Fire: a tank drill, with the layout the site already drew: the first hit north,
    MT in front and OT behind; the second 45 degrees clockwise, OT in front and MT behind.
+5. Heartbreak Kick (owner, later the same day): one tank soaks each set, the other waits out of
+   the tower. The drill's example order is MT, OT, MT.
+6. Great Wall of Fire: after the second hit, step off its line before the fire trail.

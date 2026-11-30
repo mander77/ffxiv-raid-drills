@@ -2,10 +2,11 @@
 import { byHealer, byRole, bySlot, shuffle, random } from "../../../util";
 import { P1, P2, P3, P4 } from "./timeline";
 import { DEG, unit, addVec, leftOf, angOf, attackHits, inArena, inZone, polar, dist, zoneCenter } from "../../../geometry";
-import { PLATFORM_X, PORTAL_OUT, isStretched, SPLIT_HALF_W, TETHER_STRETCH, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, LINE_PORTAL_OUT, flatlinerThrow, wrathLine, eclipticWrath, eclTowerHit, fireBreath, HITBOX, MELEE_R, REACH, SWORD_HALF, ORBITAL_LANE, TORNADO_R, SPREAD_R, PUDDLE_R, VOID_PUDDLE, MAJESTIC_PUDDLE, ATOMIC_PUDDLE, FOUR_WAY_HALF, TOWER_R, RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, atomicPuddle, axeHit, axeStack, proximityDot, behindRock, crushingComet, eyeOfTheHurricane, fireAndFury, massiveMeteor, gust, hurricaneLine, kickTower, lineStack, twoWayFireball, fourWayFireball, pairTower, safeRing, scytheDonut, scytheProteans, rockShadow, sharedCone, shockwave, soakTower, soloTower, swordCross, swordLine, swordPocket, tankCone, towerHit, towerThrow, ROCK_GAP, ROCK_BLAST, TANK_TOWER_R, WALL_SPOTS, wallOfFire, wallTrail, meteorHit, spreadHit, rockExplosion, rawSteelBuster, rawSteelImpact } from "./attacks";
+import { PLATFORM_X, PORTAL_OUT, isStretched, SPLIT_HALF_W, TETHER_STRETCH, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, LINE_PORTAL_OUT, flatlinerThrow, wrathLine, eclipticWrath, eclTowerHit, fireBreath, HITBOX, MELEE_R, REACH, SWORD_HALF, ORBITAL_LANE, TORNADO_R, SPREAD_R, PUDDLE_R, VOID_PUDDLE, MAJESTIC_PUDDLE, ATOMIC_PUDDLE, FOUR_WAY_HALF, TOWER_R, RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, atomicPuddle, axeHit, axeStack, proximityDot, behindRock, crushingComet, eyeOfTheHurricane, fireAndFury, massiveMeteor, gust, hurricaneLine, kickTower, lineStack, twoWayFireball, fourWayFireball, pairTower, safeRing, scytheDonut, scytheProteans, rockShadow, sharedCone, shockwave, soakTower, soloTower, swordCross, swordLine, swordPocket, tankCone, towerHit, towerThrow, ROCK_GAP, ROCK_BLAST, TANK_TOWER_R, WALL_SPOTS, WALL_SECOND_FACING, wallOfFire, wallTrail, meteorHit, spreadHit, rockExplosion, rawSteelBuster, rawSteelImpact } from "./attacks";
 import { FOUR_WAY_RULE, LINE_STACK_RULE, METEOR_ORDER_RULE, ORBITAL_RULE, RAW_STEEL_RULE, TWO_WAY_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "./rules";
 import { markRole, otherLightParty, partyOf } from "../../../party";
 import { thrownTo } from "../../route";
+import { bossmod } from "./sources";
 import { packAround, stackedAt } from "../../partyRoute";
 import { restSpot } from "../../rest";
 import type { Boss, CircleZone, Drill, Lines, Overlay, PartySpot, PartySpots, Point, PolyShape, RectZone, RuleZone, Scene, SlotName, Step, StepResult, Zone } from "../../../types";
@@ -865,25 +866,28 @@ function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
     show:rayArea(CENTER, Array.from({length:361}, (_x, d) => d), outside)};
   const inMelee: Zone = {fn:p => dist(p, CENTER) > TOWER_R && dist(p, CENTER) <= MELEE_R, label:[50, 50 + MELEE_R - 2],
     show:rayArea(CENTER, Array.from({length:361}, (_x, d) => d), () => [TOWER_R, MELEE_R])};
-  const where: Zone = way === "party" ? {c:CENTER, r:TOWER_R} : byRole<Zone>(s, {Healer:out, Melee:inMelee, Ranged:out, Tank:{c:CENTER, r:TOWER_R}});
-  const steps = [5, 6, 7].map((n): Step => ({
-    q:`Heartbreak Kick: ${n} hits. Where do you stand?`, z:where,
+  /* With invulns, one tank soaks each set and the other waits out of the tower in max melee (the
+     owner, 2026-11-29). The tanks decide their own order; the drill's example is MT, then OT, then MT. */
+  const soaker = (i: number): SlotName => i % 2 === 0 ? "MT" : "OT", mine = (i: number): boolean => way === "tanks" && soaker(i) === s;
+  const where = (i: number): Zone => way === "party" || mine(i) ? {c:CENTER, r:TOWER_R} : byRole<Zone>(s, {Healer:out, Melee:inMelee, Ranged:out, Tank:inMelee});
+  const steps = [5, 6, 7].map((n, i): Step => ({
+    q:`Heartbreak Kick: ${n} hits. Where do you stand?`, z:where(i),
     a:way === "party" ? byRole(s, {Healer:["In the tower, with the party.", "Heal between the hits."], Melee:["In the tower, with the party."], Ranged:["In the tower, with the party."], Tank:["In the tower, with the party."]})
       : byRole(s, {Healer:["Anywhere out of the tower.", "The tanks soak it with invulns. Heal them between the hits."],
         Melee:["Anywhere in max melee, out of the tower.", "The tanks soak it with invulns."],
         Ranged:["Anywhere out of the tower.", "The tanks soak it with invulns."],
-        // The tanks decide how they handle it (the owner, 2026-11-29).
-        Tank:["In the tower, with an invuln.", "You and your co-tank decide who takes each set."]}),
-    // With the party, or as a tank, you take the hits on purpose; otherwise they must miss you.
-    reveal:[hit], ...(way === "party" || partyOf(s).role === "Tank" ? {hits:[]} : {}),
-    // The party soaks it with you, or the tanks stand in it and the rest wait out of it on their
-    // rest spots (the app's choice: no source shows where).
-    party:partyBy(s, x => way === "party" ? "you" : x === "MT" ? [46, 50] : x === "OT" ? [54, 50] : restSpot(x, BOSS, REACH))}));
+        Tank:mine(i) ? ["In the tower, with an invuln.", "This set is yours. Your co-tank takes the next."]
+          : ["In max melee, out of the tower.", "Your co-tank takes this set with an invuln."]}),
+    // With the party, or on your own set, you take the hits on purpose; otherwise they must miss you.
+    reveal:[hit], ...(way === "party" || mine(i) ? {hits:[]} : {}),
+    // The party soaks it with you, or this set's tank stands in it and the rest wait out of it on
+    // their rest spots (the app's choice: no source shows where).
+    party:partyBy(s, x => way === "party" ? "you" : x === soaker(i) ? [50, 54] : restSpot(x, BOSS, REACH))}));
   return {setup:["One tower in the middle, hit 5, then 6, then 7 times.",
-      way === "party" ? "Here the party soaks it." : "Here the tanks soak it with invulns."],
+      ...(way === "party" ? ["Here the party soaks it."] : ["Here the tanks soak it with invulns, one set each.", ...(partyOf(s).role === "Tank" ? ["Here MT takes the 5 and 7 hits, OT the 6. Tanks pick their order."] : [])])],
     boss:BOSS, overlays:[tower], steps, party:{slot:s},
     rule:["The tanks soak it with invulns, or the party soaks it.", ...byRole(s, {Healer:["Heal between the hits."], Melee:["Tanks invuln it? Stay in max melee."], Ranged:["Tanks invuln it? Stay out of the tower."],
-      Tank:["Invulns? You and your co-tank decide who soaks each set."]})]};
+      Tank:["Invulns? One tank soaks each set; you and your co-tank pick the order."]})]};
 }
 
 /* Ecliptic Stampede for a marked player: your start spot as the markers come, then your six
@@ -2440,8 +2444,9 @@ function tankRawScythe(s: SlotName): Scene {
   const mine = byTank(s, {MT:0, OT:1}), spot = byTank(s, SCYTHE_TANK_SPOTS), other = otherTank(s);
   return {setup:["The boss pulls out a scythe.", "He cleaves three times.", "One cone on each tank, and one cone the rest of the party shares.", "So the tanks spread, and the rest of the party stacks."],
     boss:BOSS, overlays:heldWeapon("scythe"), party:{slot:s},
-    // The radius is the app's choice: the circle stays clear of the other tank's cone and the party's.
-    steps:[{q:"Click where you stand.", z:{c:spot, r:6},
+    // The radius is the app's choice: the circle takes in wtfdig's spot and stays clear of the other
+    // tank's cone and the party's.
+    steps:[{q:"Click where you stand.", z:{c:spot, r:8},
       a:[byTank(s, {MT:"NW, in front of the boss, for your own tank cone.", OT:"NE, in front of the boss, for your own tank cone."}), `${other} takes the other cone. The party stacks south.`],
       reveal:SCYTHE_CLEAVES, hits:SCYTHE_CLEAVES.filter((_c, i) => i !== mine),
       party:partyBy(s, x => x === other ? byTank(other, SCYTHE_TANK_SPOTS) : stackedAt(x, SCYTHE_STACK_AT))}],
@@ -2464,10 +2469,26 @@ function wallOfFireScene(s: SlotName): Scene {
       {q:"The second one turns 45 degrees clockwise. Where now?", z:{c:spot(45, s), r:4},
         a:byTank(s, {OT:["NE of the boss, in front on the line.", "MT stands behind you.", "Stay out of the first fire trail."], MT:["NE of the boss, behind OT on the line.", "Stay out of the first fire trail."]}),
         // The first line's fire trail goes off just after the second hit: it must miss you.
-        reveal:[wallOfFire(CENTER, 45), wallTrail(CENTER, 0)], hits:[wallTrail(CENTER, 0)], party:partyBy(s, x => x === other ? spot(45, other) : restSpot(x, BOSS, REACH))}],
-    rule:["First hit north: MT in front, OT behind.", "Second hit 45 degrees clockwise: OT in front, MT behind.", "Stay out of each fire trail."]};
+        reveal:[wallOfFire(CENTER, 45), wallTrail(CENTER, 0)], hits:[wallTrail(CENTER, 0)], party:partyBy(s, x => x === other ? spot(45, other) : restSpot(x, BOSS, REACH))},
+      // Then off the line before its fire trail goes off, back to his front (the owner, 2026-11-29).
+      {q:"The second fire trail goes off on your line. Where do you go?", z:WALL_STEP_OFF, stand:byTank(s, {MT:polar(330, 17), OT:polar(300, 17)}),
+        a:["Step out of the line, back to his front.", "Its fire trail goes off a few seconds after the hit."],
+        reveal:[wallTrail(CENTER, 45)], hits:[wallTrail(CENTER, 45)], party:partyBy(s, x => x === other ? byTank(other, {MT:polar(330, 17), OT:polar(300, 17)}) : restSpot(x, BOSS, REACH))}],
+    rule:["First hit north: MT in front, OT behind.", "Second hit 45 degrees clockwise: OT in front, MT behind.", "Then step off the line before its fire trail."]};
 }
 
+/** After the second Great Wall of Fire: anywhere in max melee out of its line, which runs from
+    the boss toward NE and leaves a fire trail (half its width each side of the line). */
+const WALL_STEP_OFF: Zone = (() => {
+  const half = bossmod("WallExplosion").width * 2.5 / 2, off = (deg: number): number => ((deg - WALL_SECOND_FACING + 540) % 360) - 180;
+  const part = (deg: number): Stretch | null => {
+    const a = off(deg) * DEG, lo = Math.abs(off(deg)) >= 90 ? HITBOX : Math.max(HITBOX, half / Math.abs(Math.sin(a)) + 0.01);
+    return lo < MELEE_R ? [lo, MELEE_R] : null;
+  };
+  const fn = (p: Point): boolean => { const r = dist(p, CENTER), f = part(angOf([p[0] - 50, p[1] - 50])); return f !== null && r >= f[0] && r <= f[1]; };
+  const degs = Array.from({length:361}, (_x, d) => d), from = degs.find(d => !part(d)) ?? 0;
+  return {fn, label:polar(315, 17), show:rayArea(CENTER, degs.map(d => d + from), part)};
+})();
 /** Where a tank takes the first Line Stack: under the boss, in front of the NW line, farther out
     than the melee who bait the meteors (wtfdig: "Stand in front of NW line stack"; decisions). How
     far out and how wide it is, is the app's choice: from just past the melee's bait area to just

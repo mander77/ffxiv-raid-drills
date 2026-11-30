@@ -23,7 +23,7 @@ const at = (name: LineName, n = 1): string => nearClock(cactbot(name, n));
 const SPREAD_JOB = (s: SlotName): Lines => ["Axe: tanks stack, you spread " + bySlot(s, {H1:"SSW far out", H2:"SSE far out", M1:"SW in max melee", M2:"SE in max melee", R1:"WSW at the west wall", R2:"ESE at the east wall",
   MT:"in front", OT:"in front"}) + ".", "Scythe: tanks spread, party stacks south."];
 /** What a tank does in Great Wall of Fire (the owner, 2026-11-29). */
-const WALL_JOB = ["First hit north: MT in front, OT behind.", "Second hit 45 degrees clockwise: OT in front, MT behind."];
+const WALL_JOB = ["First hit north: MT in front, OT behind.", "Second hit 45 degrees clockwise: OT in front, MT behind.", "Then step off the line before its fire trail."];
 /** What a healer or a ranged does in Ecliptic Stampede, after their start spot. */
 const ECL_BAITER_JOB = [`Marked: puddles ${at("Atomic Impact 1")} to ${at("Atomic Impact 6")}, along your wall.`,
   "Not marked: under the boss, then a two-player tower dead center.", "Tower: first in H1 > H2 > R1 > R2 goes clockwise from A.",

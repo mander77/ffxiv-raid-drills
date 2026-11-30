@@ -945,12 +945,19 @@ static wins.
   the portal to the rock. MT the tether to the northern rock, OT the southern one (Hector).
 - Orbital Omen (owner, 2026-11-29): the MT does the party's dodge; a setup line reminds the MT to
   keep the boss facing north (Hector).
-- Heartbreak Kick, "Tanks invuln" (owner, 2026-11-29): the tanks decide how they handle it. A
-  tank's answer is the tower, and the answer says the two tanks decide who takes each set.
+- Heartbreak Kick, "Tanks invuln" (owner, 2026-11-29): the tanks decide how they handle it. One
+  tank soaks each set and the other waits out of the tower in max melee. The drill's example is
+  MT for the 5 and 7 hits and OT for the 6 (the app's choice), and it says the tanks pick their order.
 - Ecliptic tank tower (owner, 2026-11-29): a tank may stand anywhere in its tank tower, out of the
   fire puddles. Nobody shares it, so its tether goes to the tank.
 - Great Wall of Fire (owner, 2026-11-29): a tank drill. The first line buster goes north, MT in
   front and OT behind on the line; the second 45 degrees clockwise, OT in front and MT behind.
+  Then a third step (owner, 2026-11-29): off the second line, back to his front, before its fire
+  trail goes off (cactbot "Explosion 2").
+- Raw Steel scythe, tank areas: 8 units around each tank spot (the app's choice), so wtfdig's
+  spots count; the circle stays clear of the other tank's cone and the party's.
+- Meteorain, a tank's last tether (owner, 2026-11-29): cactbot has no line for it. The tank waits
+  on its third tether until the NW rock explodes (cactbot "Explosion", 5:24), then walks over.
 
 ### Raw Steel Trophy (he holds the weapon)
 
