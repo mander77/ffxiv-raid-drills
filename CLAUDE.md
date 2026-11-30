@@ -10,8 +10,8 @@ tokens or account details.
 ## What the site is
 
 - A personal hobby site to practice M11S (The Tyrant, Savage) away from the raid.
-  Today it has one fight and three roles: healer, melee and ranged. Tanks and more fights can
-  come later.
+  Today it has one fight and every role: tank, healer, melee and ranged. More fights can come
+  later.
 - The owner is the GitHub account `mander77`. The owner plays a healer in a static and shares the
   live link with the static.
 - Live site: https://ffxiv-raid-drills.app (built from `main`). It runs the React site.
@@ -67,8 +67,8 @@ With one fight (today), the addresses above have no id and the header has no fig
 two or more, an address with no id asks you to pick a fight (`FightChooser`), and the header
 gets a fight picker (`FightPicker`). An unknown id opens Home.
 
-The slot switch is in the header: the role (Healer, Melee and Ranged work today; Tank shows "not yet
-available") and the light party (1 or 2; wtfdig calls it the group). Each drill and question builds its answer for the
+The slot switch is in the header: the role (every role works today; a role with no drills would show
+"not yet available") and the light party (1 or 2; wtfdig calls it the group). Each drill and question builds its answer for the
 role.
 
 ## First time on a new computer

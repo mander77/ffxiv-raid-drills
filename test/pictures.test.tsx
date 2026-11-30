@@ -134,9 +134,10 @@ test("Ecliptic towers show their soakers: a T on a tank tower, 2 dots on a two-p
       s,
     );
     // A melee's tether card shows where it waits, with no tower.
-    for (const id of partyOf(s).role === "Healer" ? ["k-ecl-center", "k-ecl-tether"] : ["k-ecl-center"]) {
+    // A tank's cards show its tank tower, which takes one player.
+    for (const id of partyOf(s).role === "Melee" ? ["k-ecl-center"] : ["k-ecl-center", "k-ecl-tether"]) {
       const tower = LEARN_PICTURES[id]?.(s).overlays.find((o) => o.t === "tower");
-      assert.equal(tower?.t === "tower" ? tower.soak : undefined, 2, `${id} ${s}`);
+      assert.equal(tower?.t === "tower" ? tower.soak : undefined, partyOf(s).role === "Tank" ? 1 : 2, `${id} ${s}`);
     }
   }
 });

@@ -93,12 +93,12 @@ test("every map drill builds for each slot that plays it and every variant", () 
 test("drills with no random parts build the same pattern every time", () => {
   // JSON leaves out the zone functions, but keeps every drawn piece and every fixed zone.
   for (const m of DRILLS.filter((x) => !changes(x)))
-    for (const s of SLOTS) {
+    for (const s of SLOTS.filter((x) => drillFor(m, x))) {
       const first = JSON.stringify(m.build(s, null));
       for (let i = 0; i < 20; i++)
         assert.equal(JSON.stringify(m.build(s, null)), first, `${m.id} changed between builds, so mark it random`);
     }
-  assert.equal(DRILLS.filter((x) => !changes(x)).length, 5, "5 fixed drills");
+  assert.equal(DRILLS.filter((x) => !changes(x)).length, 6, "6 fixed drills");
 });
 
 test("Assault Evolved: the faced weapon goes first, then clockwise", () => {
@@ -394,7 +394,8 @@ test("Void Stardust spread: any open spot, drawn as four slices around the boss"
 test("Raw Steel Trophy axe: the spread area stays a spread away from the other spread spots", () => {
   const drill = DRILLS.find((m) => m.id === "m-raw-axe");
   if (!drill) throw new Error("missing drill m-raw-axe");
-  for (const s of SLOTS) {
+  // The tanks do not spread: they stack in front for the tank buster.
+  for (const s of SLOTS.filter((x) => partyOf(x).role !== "Tank")) {
     const z = zoneOf(stepZone(drill.build(s, null).steps[0], []));
     if (!("fn" in z)) throw new Error("the axe spread zone is a rule zone");
     assert.ok(inZone(z.label, z), `${s}: the shown spot`);
@@ -714,7 +715,7 @@ test("Dance of Domination: every pair spot is clear of the 10-yalm Hurricane Exp
     const z = zoneOf(drill.build(s, null).steps[0].z);
     if (!("c" in z)) throw new Error("a pair spot is a circle");
     assert.deepEqual(z.c, DANCE_PAIRS[SUPPORT_OF[s] ?? s], s);
-    if (partyOf(s).role !== "Melee") assert.equal(z.r, 5, s);
+    if (partyOf(s).role === "Healer" || partyOf(s).role === "Ranged") assert.equal(z.r, 5, s);
     else assert.isAtLeast(z.r, 2.5, s);
   }
   // The pair shares the 6-yalm Eye of the Hurricane stack where it stands.
@@ -1004,8 +1005,9 @@ test("Powerful Gust: each tornado cones its two baits, support on its left and D
     const step = tornado?.build(s, null).steps[0];
     assert.deepEqual(step?.reveal, GUST_CONES, `${s} sees all eight cones after answering`);
     const me = zoneCenter(zoneOf(step?.z));
-    // A healer baits on a tornado's support side, a melee on its DPS side.
-    const spot = (b: (typeof TORNADO_BAITS)[number]): Point => (partyOf(s).role === "Healer" ? b.support : b.dps);
+    // A support (tank or healer) baits on a tornado's support side, a DPS on its DPS side.
+    const spot = (b: (typeof TORNADO_BAITS)[number]): Point =>
+      partyOf(s).role === "Healer" || partyOf(s).role === "Tank" ? b.support : b.dps;
     assert.isTrue(
       TORNADO_BAITS.some((b) => spot(b)[0] === me[0] && spot(b)[1] === me[1]),
       `${s} baits on the side of their role`,

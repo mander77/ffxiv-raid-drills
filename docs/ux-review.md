@@ -23,8 +23,7 @@ CONTEXT
   where you stand, one mechanic at a time), Timeline (which mechanic comes next), Pressure (a
   quick round of timed questions, or the full fight on the clock), Cheat Sheet (every
   mechanic on one page).
-- The header has a role switch (Healer, Melee and Ranged work today; Tank says it is not
-  yet available), a Group switch for your slot (light party 1 or 2), a light and dark mode switch, and
+- The header has a role switch (Tank, Healer, Melee and Ranged), a Group switch for your slot (light party 1 or 2), a light and dark mode switch, and
   a Share button that copies a link to the page as it is now.
 - Target user: a new or mid-level player who skims, has little patience, and does not know
   raid jargon. The owner's rule: "If a user has to read a lot to use it, it is too much, at

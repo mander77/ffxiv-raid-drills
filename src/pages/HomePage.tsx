@@ -120,7 +120,8 @@ export function HomePage() {
             <p className="font-semibold">Practice fights you already studied, without being in the game.</p>
             <p>Read the guide and watch a video first. This site does not teach a fight from scratch.</p>
             <p>
-              Spots follow the <OutLink href={fight.links.guide}>wtfdig strat</OutLink> named at the top. {rolesToday()} only for now.
+              Spots follow the <OutLink href={fight.links.guide}>wtfdig strat</OutLink> named at the top.
+              {LATER.length > 0 && ` ${rolesToday()} only for now.`}
             </p>
             <p>
               You are set as <span className="font-semibold">{slot}</span>. Change it with the Light Party switch at the top. Your progress

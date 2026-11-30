@@ -16,6 +16,7 @@ const CODES = ["K7Q2", "AB12", "ZZ99", "HECT", "M11S", "PQ34", "X1Y2", "LMNO"];
 
 /** The drills that draw the whole party so far. Each slice of issue #217 adds its mechanics. */
 const WITH_PARTY = [
+  "m-gwof",
   "m-raw-axe",
   "m-raw-scythe",
   "m-assault",
@@ -67,7 +68,7 @@ function correctResults(sc: Scene): StepResult[] {
 const near = (a: Point | undefined, b: Point): boolean => a != null && dist(a, b) < 0.01;
 
 test("the drills that draw the party are the ones this slice built", () => {
-  const drawn = DRILLS.filter((d) => buildPattern(d, "H1", "K7Q2").scene.party).map((d) => d.id);
+  const drawn = DRILLS.filter((d) => buildPattern(d, slotsOf(d.id)[0], "K7Q2").scene.party).map((d) => d.id);
   assert.sameMembers(drawn, WITH_PARTY);
 });
 
