@@ -354,7 +354,7 @@ export const LEARN_CARDS: QuizItem[] = [
     rule:FOUR_WAY_RULE})),
   mq("k-hb", 28, P4, "9:53", s=>({prompt:"Heartbreak Kick: what is your job?",
     options:[{t:byRole(s, {Healer:"Soak it with the party, or heal the tanks if they invuln it.", Melee:"Soak it with the party, or stay in max melee if the tanks invuln it.", Ranged:"Soak it with the party, or stay out of the tower if the tanks invuln it.",
-      Tank:"Soak it with the party, or with invulns: you and your co-tank decide who takes each set."}), ok:true},{t:"Soak the tower alone."},{t:"Raise the party."},{t:"Nothing. It is the enrage."}],
+      Tank:"Soak it with the party, or with invulns: you and your co-tank decide who takes each set."}), ok:true},{t:byRole(s, {Healer:"Soak the tower alone.", Melee:"Soak the tower alone.", Ranged:"Soak the tower alone.", Tank:"Stay out of the tower, far from it."})},{t:"Raise the party."},{t:"Nothing. It is the enrage."}],
     why:["Two ways: the tanks soak it with invulns, or the party soaks it.", "Ask your lead which one you use.",
       "The tower hits 5, then 6, then 7 times.", "The real enrage is at 11:00."],
     rule:["The tanks soak it with invulns, or the party soaks it.", byRole(s, {Healer:"Heal between the hits.", Melee:"Tanks invuln it? Stay in max melee.", Ranged:"Tanks invuln it? Stay out of the tower.", Tank:"Invulns? You and your co-tank decide who soaks each set."})]}))

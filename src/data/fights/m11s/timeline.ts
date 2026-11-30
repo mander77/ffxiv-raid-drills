@@ -64,7 +64,7 @@ export const TIMELINE: readonly TimelineEvent[] = [
   {t:at("Ecliptic Stampede"), n:"Ecliptic Stampede", job:s=>[...byRole(s, {Healer:() => ["Start " + byHealer(s, {H1:"SW", H2:"SE"}) + ", outside.", ...ECL_BAITER_JOB],
     Ranged:() => ["Start " + (partyOf(s).lp === 1 ? "NW" : "NE") + ", outside.", ...ECL_BAITER_JOB],
     Tank:() => ["Start under the boss, with the melee.", "Tower: the first tank tower " + (s === "MT" ? "clockwise" : "counterclockwise") + " from A.",
-      "Then your tether: the wall opposite your portal, then clockwise to the corner.", "Fireball: your corner's side, behind the players by the boss."],
+      "Then your tether: the wall opposite your portal, then clockwise to the corner.", "Two-way: your corner's side. Four-way: your corner's intercardinal. Behind the players by the boss."],
     Melee:() => ["Start under the boss, with the tanks.", "Tower: the first two-player one " + (partyOf(s).lp === 1 ? "clockwise" : "counterclockwise") + " from A, on its edge.",
       "Then wait " + (partyOf(s).lp === 1 ? "SW" : "SE") + ", under the boss.", "Fireball: bait " + (partyOf(s).lp === 1 ? "west (Two-way) or SW (Four-way)" : "east (Two-way) or SE (Four-way)") + ", under the boss."]})(), `Towers ${at("Cosmic Kiss", 4)}.`, `Tethers ${at("--tethers--", 5)}.`, `Two-way or Four-way Fireball ${at("Two-way Fireball / Four-way Fireball")}.`]},
   {t:at("Crown of Arcadia", 5), n:"Crown of Arcadia", job:s=>["Raidwide.", "Then the enrage sequence starts."]},

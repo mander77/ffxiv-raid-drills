@@ -185,16 +185,17 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
     // the first two Line Stacks and baits the third meteors.
     {title:"Meteorain: First Set", drills:["m-meteor-1"], scene:drill("m-meteor-1", s), k:0, from:cactbot("Meteorain"),
       due:melee ? [cactbot("--Meteor Markers 1--"), cactbot("Cosmic Kiss")] : [cactbot("Fearsome Fireball")]},
-    {title:"Meteorain: Second Set", drills:["m-meteor-2"], scene:drill("m-meteor-2", s), k:0, from:cactbot("Cosmic Kiss"),
+    {title:"Meteorain: Second Set", drills:["m-meteor-2"], scene:drill("m-meteor-2", s), k:0, from:tank ? cactbot("--tethers--") : cactbot("Cosmic Kiss"),
       // A tank takes the tether to its rock, due as it hits (Foregone Fatality).
       due:melee || ranged ? [cactbot("Fearsome Fireball", 2)] : tank ? [cactbot("Foregone Fatality")] : [cactbot("--Meteor Markers 2--"), cactbot("Cosmic Kiss", 2)]},
     // A melee or a ranged took the second Line Stack behind the NE rock, which explodes at 5:14
     // (Explosion): they move on as soon as that Line Stack goes off, so they are clear in time. A
     // ranged baits the third meteors: under the boss for the markers and until that rock explodes,
     // 0.9 seconds later, so R2 does not walk NE through it. Then the drop is due as they land.
-    {title:"Meteorain: Third Set", drills:["m-meteor-3"], scene:drill("m-meteor-3", s), k:0, from:melee || ranged ? cactbot("Fearsome Fireball", 2) : tank ? cactbot("Foregone Fatality") : cactbot("--tethers--", 2),
+    {title:"Meteorain: Third Set", drills:["m-meteor-3"], scene:drill("m-meteor-3", s), k:0, from:melee || ranged ? cactbot("Fearsome Fireball", 2) : cactbot("--tethers--", 2),
       due:ranged ? [cactbot("Explosion", 3), cactbot("Cosmic Kiss", 3)] : tank ? [cactbot("Foregone Fatality", 2)] : [cactbot("Fearsome Fireball", 3)]},
-    {title:"Meteorain: Last Line Stack", drills:["m-meteor-4"], scene:drill("m-meteor-4", s), k:0, from:tank ? cactbot("Foregone Fatality", 2) : cactbot("Cosmic Kiss", 3),
+    {title:"Meteorain: Last Line Stack", drills:["m-meteor-4"], scene:drill("m-meteor-4", s), k:0, // A tank's last tethers have no cactbot line: they come after the third set's meteors land (Cosmic Kiss).
+      from:cactbot("Cosmic Kiss", 3),
       due:[tank ? cactbot("Foregone Fatality", 3) : cactbot("Fearsome Fireball", 4), cactbot("Shockwave"), cactbot("Shockwave", 2), cactbot("Shockwave", 3)]},
     {title:"Arena Split: Lineup", drills:["m-split-line"], scene:drill("m-split-line", s), k:0, from:castStart("Flatliner", "Flatliner (split)"), due:[cactbot("Flatliner (split)"), cactbot("Majestic Meteor")]},
     // Its scene comes with the rest of Arena Split below, once the tether round is known.
