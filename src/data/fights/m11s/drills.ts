@@ -2184,6 +2184,11 @@ const tripleHit = (n: number): Overlay[] => [shockwave(CENTER, SW_ROW[n - 1]), {
    (M1) and METEOR_ROCKS.sw (M2), within these radii; the healers' areas keep ROCK_GAP from every
    spot a melee may have dropped on (the owner, 2026-11-28). The radii are the app's choice. */
 const M1_METEOR_R = 5, M2_METEOR_R = 2.5;
+/** How far from the SW row's end R1 drops the third set (R1_METEOR). The app's choice. */
+const R1_METEOR_R = 5;
+/** True when a meteor dropped at p lands far enough from R1's rock at the SW row's end, wherever
+    R1 dropped it (the owner, 2026-11-29: the ranged keep ROCK_GAP from the healers too). */
+const clearOfRowEnd = (p: Point): boolean => dist(p, METEOR_ROCKS.sw3) >= ROCK_GAP + R1_METEOR_R;
 /** True when a meteor dropped at p lands far enough from M2's SW rock, wherever M2 dropped it. */
 const clearOfSwRock = (p: Point): boolean => dist(p, METEOR_ROCKS.sw) >= ROCK_GAP + M2_METEOR_R;
 /** True when a meteor dropped at p lands far enough from M1's NE rock, wherever M1 dropped it. */
@@ -2201,11 +2206,12 @@ const H2_METEOR_R = 8;
 /** H2's meteor: SW, around METEOR_ROCKS.sw2, but never too close to M2's SW rock. Its picture is
     the circle with the part too close to the rock cut off along the gap. */
 const H2_METEOR: Zone = {
-  fn:p => dist(p, METEOR_ROCKS.sw2) <= H2_METEOR_R && clearOfSwRock(p),
+  fn:p => dist(p, METEOR_ROCKS.sw2) <= H2_METEOR_R && clearOfSwRock(p) && clearOfRowEnd(p),
   label:METEOR_ROCKS.sw2,
+  // The circle, with the parts too close to M2's rock and to R1's cut off along each gap.
   show:[{poly:Array.from({length:36}, (_, i): Point => {
-    const q = polar(i * 10, H2_METEOR_R, METEOR_ROCKS.sw2);
-    return clearOfSwRock(q) ? q : addVec(METEOR_ROCKS.sw, unit([q[0] - METEOR_ROCKS.sw[0], q[1] - METEOR_ROCKS.sw[1]]), ROCK_GAP + M2_METEOR_R);
+    const q = polar(i * 10, H2_METEOR_R, METEOR_ROCKS.sw2), push = (c: Point, r: number): Point => addVec(c, unit([q[0] - c[0], q[1] - c[1]]), r);
+    return !clearOfSwRock(q) ? push(METEOR_ROCKS.sw, ROCK_GAP + M2_METEOR_R) : !clearOfRowEnd(q) ? push(METEOR_ROCKS.sw3, ROCK_GAP + R1_METEOR_R) : q;
   })}]};
 /** Foregone Fatality's tethers: two portals on random cardinals, each tethered to one of the two
     newest rocks. The MT picks up the tether to the northern rock and the OT the southern one
@@ -2348,7 +2354,7 @@ function secondLineStack(s: SlotName): Scene {
 
 /** R1's meteor, the third set: far SW, at the end of the SW row, in line with the other two rocks
     (wtfdig: "drop SW far in line with other two meteors"). The radius is the app's choice. */
-const R1_METEOR: Zone = {c:METEOR_ROCKS.sw3, r:5};
+const R1_METEOR: Zone = {c:METEOR_ROCKS.sw3, r:R1_METEOR_R};
 /** R2's meteor: NE, in max melee (wtfdig: "drop NE"), where the fourth Line Stack breaks it. */
 const R2_METEOR = meleeMeteor(METEOR_ROCKS.ne2, 4);
 /** Where a ranged baits the third meteors: under the boss, but out of the broken NE rock, which

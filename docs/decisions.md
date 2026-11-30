@@ -923,6 +923,9 @@ static wins.
   the bait area is his hitbox less that blast, and the step is due when the rock explodes. R1
   drops within 5 units of the SW row's end, R2 within 4 units of the NE rock spot, in max melee
   (the radii are the app's choice).
+- Meteorain rocks for the ranged (owner, 2026-11-29): every correct R1 drop keeps 6 yalms
+  (`ROCK_GAP`) from every correct H2 drop too. H2's area leaves out the part within
+  `ROCK_GAP` of anywhere R1 may drop.
 - Arena Split: the ranged go north with the tanks, R1 in the NW tower with MT, R2 in the NE
   tower with OT (wtfdig: "Hector has Tank/Ranged North"). `firstTowerEnd` used to say "south"
   for everyone; it now follows the role.
