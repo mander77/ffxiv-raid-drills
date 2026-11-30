@@ -68,6 +68,30 @@ test("number keys pick, Enter locks in, and Enter again goes to the next card", 
   assert.equal(where(), `/learn/${LEARN[1].id}`);
 });
 
+test("a number key picks an answer while an answer button has the focus", async () => {
+  open(`/learn/${LEARN[0].id}`);
+  await userEvent.setup().click(answers()[0]);
+  fireEvent.keyDown(answers()[0], { key: "2" });
+  assert.equal(answers()[1].getAttribute("aria-pressed"), "true");
+});
+
+test("a number key in a dialog or a menu stays theirs: it picks no answer", () => {
+  open(`/learn/${LEARN[0].id}`);
+  for (const role of ["dialog", "menu"]) {
+    const box = document.createElement("div");
+    box.setAttribute("role", role);
+    const button = document.createElement("button");
+    box.append(button);
+    document.body.append(box);
+    fireEvent.keyDown(button, { key: "1" });
+    box.remove();
+    assert.isTrue(
+      answers().every((b) => b.getAttribute("aria-pressed") === "false"),
+      `a key in a ${role} picked an answer`,
+    );
+  }
+});
+
 test("a chip goes to the first card of its mechanic", async () => {
   open(`/learn/${LEARN[0].id}`);
   const user = userEvent.setup();

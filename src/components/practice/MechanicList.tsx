@@ -148,7 +148,7 @@ export function MechanicList({ axis, current, onPick, className }: MechanicListP
           return (
             <section key={ph.name}>
               <h3 className={look.heading}>
-                <span className="block text-[10px] font-semibold tracking-widest text-muted-foreground uppercase">{num}</span>
+                <span className="block text-2xs font-semibold tracking-widest text-muted-foreground uppercase">{num}</span>
                 {axis === "y" && <span className="text-sm font-semibold">{name}</span>}
               </h3>
               {/* isolate and -z-10: the line paints under the squares. */}
@@ -203,7 +203,7 @@ function Row({ drill: d, axis, current, onRef, onClick }: RowProps) {
         ))}
       </span>
       <span className={look.name}>
-        {axis === "y" && <span className="block font-mono text-[11px] text-muted-foreground">{d.time}</span>}
+        {axis === "y" && <span className="block font-mono text-2xs text-muted-foreground">{d.time}</span>}
         {d.title}
       </span>
     </Link>

@@ -20,7 +20,7 @@ export function TabNav({ className }: TabNavProps) {
           to={link(t.path)}
           // Home's address starts every other page's, so it is current only on its own.
           end={t.path === "/"}
-          className="shrink-0 rounded-t-md px-3 py-1.5 font-display text-base tracking-wide whitespace-nowrap hover:bg-white/10 aria-[current=page]:bg-highlight aria-[current=page]:text-highlight-foreground"
+          className="shrink-0 rounded-t-md px-3 py-1.5 font-display text-base tracking-wide whitespace-nowrap hover:bg-header-hover aria-[current=page]:bg-highlight aria-[current=page]:text-highlight-foreground"
         >
           {t.label}
         </NavLink>

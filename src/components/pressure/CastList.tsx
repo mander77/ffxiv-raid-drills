@@ -98,7 +98,7 @@ export function CastList({ axis, controls, className }: CastListProps) {
         {TICKS.map((sec) => (
           <div
             key={sec}
-            className={cn("absolute text-[10px] text-muted-foreground", look.tick)}
+            className={cn("absolute text-2xs text-muted-foreground", look.tick)}
             style={at(`calc(${size.now}px + (100% - ${size.now + size.end}px) * ${sec / CASTS_AHEAD})`)}
             aria-hidden="true"
           >

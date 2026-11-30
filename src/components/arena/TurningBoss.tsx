@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import type { Boss } from "../../types";
 import { BossMark } from "./BossMark";
 
@@ -26,32 +26,39 @@ export function TurningBoss({ boss }: TurningBossProps) {
 function BossOnSpot({ boss }: TurningBossProps) {
   const { f } = boss;
   const [angle, setAngle] = useState<number | null>(f);
-  /** His facing at the last change, to tell his first turn from the others. */
-  const last = useRef(f);
+  /** His facing at the last draw, to tell a change of facing, and his first turn from the others. */
+  const [last, setLast] = useState(f);
+  /** His first turn's angle, set once the browser has painted him facing north. */
+  const [firstTurn, setFirstTurn] = useState<number | null>(null);
 
-  // The turn is an animation in the browser (a CSS transition on the ring), so it is kept in step
-  // here, after a change of facing. That is what an effect is for.
-  useEffect(() => {
-    const was = last.current;
-    last.current = f;
-    if (f == null) {
-      setAngle(null);
-      return;
-    }
-    // His first turn: show him facing north, let the browser paint that, then turn him.
-    if (was == null) {
+  // A new facing: work out the ring's angle now, while drawing, as React's docs advise for state
+  // that follows a prop ("Adjusting some state when a prop changes").
+  if (f !== last) {
+    setLast(f);
+    setFirstTurn(null);
+    if (f == null) setAngle(null);
+    else if (last == null) {
+      // His first turn: show him facing north first, then turn him (the effect below).
       setAngle(TURN_FROM);
-      let inner = 0;
-      const outer = requestAnimationFrame(() => {
-        inner = requestAnimationFrame(() => setAngle(TURN_FROM + shortTurn(TURN_FROM, f)));
-      });
-      return () => {
-        cancelAnimationFrame(outer);
-        cancelAnimationFrame(inner);
-      };
-    }
-    setAngle((a) => (a == null ? f : a + shortTurn(a, f)));
-  }, [f]);
+      setFirstTurn(TURN_FROM + shortTurn(TURN_FROM, f));
+    } else setAngle(angle == null ? f : angle + shortTurn(angle, f));
+  }
+
+  // The first turn waits until the browser has painted him facing north, so the ring's CSS
+  // transition has an angle to turn from. The browser's paint is outside React: an effect.
+  useEffect(() => {
+    let inner = 0;
+    const outer =
+      firstTurn == null
+        ? 0
+        : requestAnimationFrame(() => {
+            inner = requestAnimationFrame(() => setAngle(firstTurn));
+          });
+    return () => {
+      cancelAnimationFrame(outer);
+      cancelAnimationFrame(inner);
+    };
+  }, [firstTurn]);
 
   return <BossMark boss={{ ...boss, f: angle }} />;
 }

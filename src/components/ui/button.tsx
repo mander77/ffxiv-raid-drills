@@ -21,6 +21,9 @@ const buttonVariants = cva(
         // and dark mode alike through the theme, where outline's dark: classes would hide them.
         correct: "border border-success-foreground bg-success shadow-xs",
         incorrect: "border border-danger-foreground bg-danger shadow-xs",
+        // A button on the header's slate band: its light text, and a faint light fill under the
+        // pointer in both modes, where ghost's dark: hover would win.
+        header: "text-header-foreground hover:bg-header-hover hover:text-header-foreground",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

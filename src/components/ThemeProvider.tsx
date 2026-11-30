@@ -1,4 +1,4 @@
-import { createContext, type ReactNode, useEffect, useState } from "react";
+import { createContext, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 
 /** The modes you can pick. System follows the computer's light or dark setting. */
@@ -46,14 +46,17 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     root.classList.add(resolved);
   }, [resolved]);
 
-  function setTheme(next: Theme): void {
+  // The same function and value until the mode changes, so the components that read the theme
+  // do not draw again each time the provider does.
+  const setTheme = useCallback((next: Theme): void => {
     try {
       localStorage.setItem(STORAGE_KEY, next);
     } catch {
       // Storage blocked: the pick lasts until the page reloads.
     }
     setThemeState(next);
-  }
+  }, []);
+  const value = useMemo(() => ({ theme, resolved, setTheme }), [theme, resolved, setTheme]);
 
-  return <ThemeContext value={{ theme, resolved, setTheme }}>{children}</ThemeContext>;
+  return <ThemeContext value={value}>{children}</ThemeContext>;
 }

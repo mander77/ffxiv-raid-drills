@@ -151,7 +151,7 @@ function BandToggleItem({ className, ...props }: ComponentProps<typeof ToggleGro
   return (
     <ToggleGroupItem
       className={cn(
-        "h-6 min-w-6 px-1.5 text-xs text-header-foreground hover:bg-white/10 hover:text-header-foreground data-[state=on]:bg-highlight data-[state=on]:text-highlight-foreground",
+        "h-6 min-w-6 px-1.5 text-xs text-header-foreground hover:bg-header-hover hover:text-header-foreground data-[state=on]:bg-highlight data-[state=on]:text-highlight-foreground",
         className,
       )}
       {...props}

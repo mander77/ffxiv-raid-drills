@@ -40,8 +40,8 @@ export function Header() {
           </h1>
           {/* Light/dark and Share: on the name's line on a phone, at the far right on a wide screen. */}
           <div className="ml-auto flex items-center self-start lg:order-last">
-            <ModeToggle className="hover:bg-white/10 hover:text-header-foreground" />
-            <ShareButton className="hover:bg-white/10 hover:text-header-foreground" />
+            <ModeToggle />
+            <ShareButton />
           </div>
           <ul aria-label="Fight and strats" className="flex flex-wrap gap-1.5 max-lg:basis-full">
             {many && (
