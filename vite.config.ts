@@ -49,6 +49,9 @@ function preloadFonts(): Plugin {
   };
 }
 
+/** The tests that draw React or use the browser's storage and DOM: they run in happy-dom. */
+const DOM_TESTS = ["test/**/*.test.tsx", "test/stores/*.test.ts", "test/lib/dom.test.ts"];
+
 export default defineConfig({
   // React (JSX and fast refresh in `npm run dev`), Tailwind CSS, the fight's name in the title,
   // and the font preloads.
@@ -60,7 +63,14 @@ export default defineConfig({
   base: "/",
   test: {
     // Unit and component tests. The Playwright browser tests in e2e/ run with `npm run e2e`.
-    include: ["test/**/*.test.{ts,tsx}"],
+    // Two projects: "dom" draws React in happy-dom (a page without a browser), "node" is the rest.
+    // Each one gets the root's options, and its setupFiles after the root's.
+    projects: [
+      { test: { name: "node", include: ["test/**/*.test.{ts,tsx}"], exclude: DOM_TESTS } },
+      { test: { name: "dom", include: DOM_TESTS, environment: "happy-dom", setupFiles: ["test/setup/dom.ts"] } },
+    ],
+    // The same random numbers in every run (test/setup/random.ts).
+    setupFiles: ["test/setup/random.ts"],
     // Many tests check every slot and every pattern in one loop: 1 to 4 seconds on a fast computer,
     // twice that on a busy CI runner, past Vitest's default of 5 seconds. The few longest ones set
     // MANY_FIGHTS_TIMEOUT (test/m11s.ts) instead.

@@ -1,11 +1,8 @@
-// @vitest-environment happy-dom
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, assert, test } from "vitest";
+import { assert, test } from "vitest";
 import { HomePage } from "../../src/pages/HomePage";
 import { useSlotStore } from "../../src/stores/slot";
-
-afterEach(cleanup);
 
 test("Home links to the tabs that exist, in order, and shows your slot", () => {
   useSlotStore.setState({ slot: "H2" });

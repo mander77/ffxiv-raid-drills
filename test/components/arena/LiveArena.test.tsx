@@ -1,6 +1,5 @@
-// @vitest-environment happy-dom
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, assert, test } from "vitest";
+import { assert, test } from "vitest";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
 import { M11S } from "../../../src/data/fights/m11s";
 import { crushingComet } from "../../../src/data/fights/m11s/attacks";
@@ -19,8 +18,6 @@ import { restSpot } from "../../../src/data/rest";
 import { round2, stepZone, zoneCenter } from "../../../src/geometry";
 import { buildPattern, drillFor } from "../../../src/lib/practice";
 import type { StepResult } from "../../../src/types";
-
-afterEach(cleanup);
 
 /** Assault Evolved for H1, with the first weapon answered correctly. */
 function afterFirstJump() {

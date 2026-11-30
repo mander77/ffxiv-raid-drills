@@ -133,7 +133,7 @@ function inLine(p: Point, a: Point, b: Point, w: number): boolean {
 }
 
 /** True when p is inside the polygon (the even-odd rule: count the edges a ray from p crosses). */
-function inPoly(p: Point, pts: readonly Point[]): boolean {
+export function inPoly(p: Point, pts: readonly Point[]): boolean {
   let inside = false;
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
     const [xi, yi] = pts[i];

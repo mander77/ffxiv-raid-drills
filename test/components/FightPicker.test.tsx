@@ -1,13 +1,12 @@
-// @vitest-environment happy-dom
 // FightPicker, FightChooser and FightGate: the site with two fights: M11S and a made-up test fight (test/fixtures/testFight), added to the
 // list of fights and nowhere else. Each fight's pages start with its id, an address with no fight
 // asks you to pick one, and the header has a fight picker.
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, useLocation } from "react-router";
-import { afterEach, assert, beforeAll, test, vi } from "vitest";
+import { assert, beforeAll, test, vi } from "vitest";
 import { App } from "../../src/App";
 import type { FightData } from "../../src/data/fights/types";
+import { renderAt, stubScreenMatrix, where } from "../render";
 
 vi.mock("../../src/data/fights", async () => {
   const { M11S } = await import("../../src/data/fights/m11s");
@@ -16,24 +15,8 @@ vi.mock("../../src/data/fights", async () => {
   return { FIGHTS, fightById: (id: string | undefined) => FIGHTS.find((f) => f.id === id) };
 });
 
-beforeAll(() => {
-  Object.defineProperty(SVGSVGElement.prototype, "getScreenCTM", { configurable: true, value: () => new DOMMatrix() });
-});
-afterEach(cleanup);
-
-function Where() {
-  const at = useLocation();
-  return <output data-testid="where">{at.pathname}</output>;
-}
-function open(path: string): void {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-      <Where />
-    </MemoryRouter>,
-  );
-}
-const where = (): string => screen.getByTestId("where").textContent ?? "";
+beforeAll(stubScreenMatrix);
+const open = (path: string) => renderAt(path, <App />);
 
 test("an address with no fight asks for one, then opens the same page in it", async () => {
   open("/learn/k-sword");

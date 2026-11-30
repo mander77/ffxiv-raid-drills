@@ -1,10 +1,7 @@
-// @vitest-environment happy-dom
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, expect, test, vi } from "vitest";
+import { render } from "@testing-library/react";
+import { expect, test, vi } from "vitest";
 import { TurningBoss } from "../../../src/components/arena/TurningBoss";
 import type { Boss } from "../../../src/types";
-
-afterEach(cleanup);
 
 /** The boss in a picture of his own. */
 const picture = (boss: Boss) => (

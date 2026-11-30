@@ -1,10 +1,7 @@
-// @vitest-environment happy-dom
 // PromptBar: the question and its buttons, then how the answer went, on every tab that asks.
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, assert, test } from "vitest";
+import { assert, test } from "vitest";
 import { PromptBar } from "../../src/components/PromptBar";
-
-afterEach(cleanup);
 
 test("while the question is open, the bar shows the count, the question and the buttons", () => {
   const { container } = render(

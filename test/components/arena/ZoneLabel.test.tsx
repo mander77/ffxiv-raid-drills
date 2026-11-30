@@ -1,8 +1,7 @@
-// @vitest-environment happy-dom
 // A zone's label sits beside its area, never on it, so even a small correct area stays in sight.
-import { cleanup, render } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, assert, test } from "vitest";
+import { assert, test } from "vitest";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
 import { Shape } from "../../../src/components/arena/Shape";
 import { ZoneLabel } from "../../../src/components/arena/ZoneLabel";
@@ -10,8 +9,6 @@ import { DRILLS } from "../../../src/data/fights/m11s/drills";
 import { stepZone, zoneCorners } from "../../../src/geometry";
 import { buildPattern } from "../../../src/lib/practice";
 import type { Zone } from "../../../src/types";
-
-afterEach(cleanup);
 
 /** The label's box, as [x0, y0, x1, y1]. */
 function labelBox(html: string): number[] {

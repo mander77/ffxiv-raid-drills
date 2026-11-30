@@ -8,6 +8,7 @@ import { newFightState, seek, tanksAt, viewOf } from "../src/lib/fight";
 import { partyOf, READY_SLOTS } from "../src/party";
 import { clock, sec } from "../src/time";
 import type { Point, StepResult, TankSpots } from "../src/types";
+import { eachCode } from "./codes";
 import { buildFight as engineFight, MANY_FIGHTS_TIMEOUT } from "./m11s";
 
 const REPEATS = 200;
@@ -23,9 +24,9 @@ test("clock and sec turn fight times both ways", () => {
 });
 
 test("every mechanic has one hit time per step, in order, inside the fight", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-  for (let i = 0; i < REPEATS; i++)
+  eachCode(REPEATS, (code) => {
     for (const s of SLOTS) {
-      const f = buildFight(s);
+      const f = buildFight(s, code);
       let prevFrom = -1;
       for (const g of f.segs) {
         assert.equal(g.due.length, g.scene.steps.length, `${g.title}: one hit time per step`);
@@ -37,18 +38,20 @@ test("every mechanic has one hit time per step, in order, inside the fight", { t
         prevFrom = g.from;
       }
     }
+  });
 });
 
 test("no full-fight scene marks your own slot: the moving marker is you", () => {
-  for (let i = 0; i < 50; i++)
+  eachCode(50, (code) => {
     for (const s of SLOTS)
-      for (const g of buildFight(s).segs) {
+      for (const g of buildFight(s, code).segs) {
         const drawn = [...g.scene.overlays, ...g.scene.steps.flatMap((st) => [...(st.cue ?? []), ...(st.reveal ?? [])])];
         assert.isFalse(
           drawn.some((o) => o.t === "mark" && o.l === s),
           `${g.title}: a mark for ${s}`,
         );
       }
+  });
 });
 
 test("Practice's second towers still mark where you ended the last round", () => {
@@ -59,8 +62,8 @@ test("Practice's second towers still mark where you ended the last round", () =>
 });
 
 test("every click is due on a timeline line, and the lines run in time order", () => {
-  for (let i = 0; i < 20; i++) {
-    const f = buildFight("H1");
+  eachCode(20, (code) => {
+    const f = buildFight("H1", code);
     f.events.forEach((e, j) => {
       assert.isAtLeast(e.t, j ? f.events[j - 1].t : 0, e.name);
     });
@@ -70,12 +73,12 @@ test("every click is due on a timeline line, and the lines run in time order", (
           f.events.some((e) => Math.abs(e.t - d) < 0.05),
           `${g.title}: nothing on the timeline at ${d}`,
         );
-  }
+  });
 });
 
 test("the boss turns to the first weapon when his cast starts, at least 6 seconds before the hit", () => {
-  for (let i = 0; i < 20; i++) {
-    const f = buildFight("H1");
+  eachCode(20, (code) => {
+    const f = buildFight("H1", code);
     const set1 = f.segs.find((g) => g.title === "Assault Evolved"),
       set2 = f.segs.find((g) => g.title.startsWith("Void Stardust into"));
     if (!set1?.turn || !set2?.turn) throw new Error("both Assault Evolved sets need a turn time");
@@ -84,20 +87,20 @@ test("the boss turns to the first weapon when his cast starts, at least 6 second
     assert.isAtLeast(set1.due[0] - set1.turn.at, 6, "time to react before the first hit");
     assert.isAtLeast(set2.due[5] - set2.turn.at, 6, "time to react before the first weapon of the second set");
     assert.equal(set1.turn.f, set1.scene.bossAt?.(0).f, "he faces the first weapon of the first set");
-  }
+  });
 });
 
 test("every drill has a place on the fight clock", () => {
   const ids = new Set(DRILLS.map((m) => m.id)),
     seen = new Set<string>();
-  for (let i = 0; i < 100; i++) {
+  eachCode(100, (code) => {
     // A tank plays every drill but Ecliptic Stampede's puddles, which a healer plays.
-    const covered = [...buildFight("H1").segs, ...buildFight("MT").segs].flatMap((g) => g.drills);
+    const covered = [...buildFight("H1", code).segs, ...buildFight("MT", code).segs].flatMap((g) => g.drills);
     for (const id of covered) {
       assert.ok(ids.has(id), `the fight names a drill that does not exist: ${id}`);
       seen.add(id);
     }
-  }
+  });
   // Two-way and Four-way Fireball take turns from fight to fight, so check over many fights.
   for (const m of DRILLS) assert.ok(seen.has(m.id), `${m.title} has no place in the fight`);
 });
@@ -120,14 +123,14 @@ test("the arena is split from Flatliner until the Crown of Arcadia that joins it
 });
 
 test("the second Raw Steel Trophy and the second Void Stardust go the other way", () => {
-  for (let i = 0; i < REPEATS; i++) {
-    const f = buildFight("H1");
+  eachCode(REPEATS, (code) => {
+    const f = buildFight("H1", code);
     const raw = f.segs.filter((g) => g.title.startsWith("Raw Steel Trophy")).map((g) => g.title.split(": ")[1]);
     assert.sameMembers(raw, ["Axe", "Scythe"]);
     const first = f.segs.find((g) => g.title.startsWith("Void Stardust into"))?.scene.steps[4].q ?? "";
     const again = f.segs.find((g) => g.title === "Void Stardust (Second Time)")?.scene.steps[3].q ?? "";
     assert.notEqual(/Comet/.test(first), /Comet/.test(again), "one spread and one stack");
-  }
+  });
 });
 
 test("Raw Steel Trophy: the casts list each weapon's tank hit, and the hits mark it as Tank Damage", () => {
@@ -143,9 +146,9 @@ test("Raw Steel Trophy: the casts list each weapon's tank hit, and the hits mark
 });
 
 test("Watch the Correct Moves: the spot it clicks is correct for every step", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-  for (let i = 0; i < REPEATS; i++)
+  eachCode(REPEATS, (code) => {
     for (const s of SLOTS) {
-      for (const g of buildFight(s).segs) {
+      for (const g of buildFight(s, code).segs) {
         const results: StepResult[] = [];
         g.scene.steps.forEach((st, j) => {
           const base = st.zf ? st.zf(results) : st.z;
@@ -157,12 +160,13 @@ test("Watch the Correct Moves: the spot it clicks is correct for every step", { 
         });
       }
     }
+  });
 });
 
 test("Arena Split: one round with a tether, and you stack for Massive Meteor where round 2 ended", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   for (const s of SLOTS)
-    for (let i = 0; i < REPEATS; i++) {
-      const f = buildFight(s),
+    eachCode(REPEATS, (code) => {
+      const f = buildFight(s, code),
         rounds = f.segs.filter((g) => g.drills[0] === "m-split-fire");
       assert.equal(rounds.length, 2);
       assert.deepEqual(
@@ -174,13 +178,13 @@ test("Arena Split: one round with a tether, and you stack for Massive Meteor whe
       const p = zoneCenter(massive?.scene.steps[0].z ?? { c: [50, 50], r: 0 }),
         side2 = platformOf(rounds[1]);
       assert.ok(side2 === "west" ? p[0] <= PLATFORM_X.west[1] : p[0] >= PLATFORM_X.east[0], `${s} stacks on the ${side2} platform`);
-    }
+    });
 });
 
 test("Arena Split: the tethers swap in the second round", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   for (const s of SLOTS)
-    for (let i = 0; i < REPEATS; i++) {
-      const f = buildFight(s),
+    eachCode(REPEATS, (code) => {
+      const f = buildFight(s, code),
         rounds = f.segs.filter((g) => g.drills[0] === "m-split-fire"),
         tethered = rounds.map((g) => {
           const reveal = g.scene.steps[g.scene.steps.length - 1].reveal ?? [],
@@ -197,7 +201,7 @@ test("Arena Split: the tethers swap in the second round", { timeout: MANY_FIGHTS
       // A tether at the second towers is the second round's tether: the same portal.
       const towers = f.segs.find((g) => g.title === "Arena Split: Second Towers");
       assert.deepEqual(towers?.scene.tether?.portal, rounds[1].scene.tether?.portal, `${s}: the second towers' portal`);
-    }
+    });
 });
 
 /** A round's platform and end, from its setup: "You are on the west platform." and, with a
@@ -214,8 +218,8 @@ const endOf = (g: { scene: { setup: readonly string[] } }): string => {
 
 test("Arena Split: the towers send you across only for a tether whose portal is on your side", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   for (const s of SLOTS)
-    for (let i = 0; i < REPEATS; i++) {
-      const f = buildFight(s),
+    eachCode(REPEATS, (code) => {
+      const f = buildFight(s, code),
         rounds = f.segs.filter((g) => g.drills[0] === "m-split-fire"),
         towers2 = f.segs.find((g) => g.title === "Arena Split: Second Towers"),
         home = partyOf(s).lp === 1 ? "west" : "east",
@@ -242,7 +246,7 @@ test("Arena Split: the towers send you across only for a tether whose portal is 
       const p = zoneCenter(stepZone(towers2.scene.steps[0], []) ?? { c: [50, 50], r: 0 });
       assert.equal(p[0] < 50 ? "west" : "east", side1, `${s}: second towers, platform`);
       assert.equal(p[1] < 50 ? "north" : "south", end1, `${s}: second towers, end`);
-    }
+    });
 });
 
 test("Arena Split: each Majestic Meteor puddle goes off at its cactbot hit", () => {
@@ -265,8 +269,8 @@ test("Arena Split: each Majestic Meteor puddle goes off at its cactbot hit", () 
 
 test("Arena Split: a round 1 tether shows from the first towers, before the knockback", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   for (const s of SLOTS)
-    for (let i = 0; i < REPEATS; i++) {
-      const f = buildFight(s),
+    eachCode(REPEATS, (code) => {
+      const f = buildFight(s, code),
         towers = f.segs.find((g) => g.title === "Arena Split: First Towers"),
         round1 = f.segs.find((g) => g.title === "Arena Split: Fire Breath");
       if (!towers || !round1) throw new Error("no first towers or round 1");
@@ -274,18 +278,18 @@ test("Arena Split: a round 1 tether shows from the first towers, before the knoc
       assert.isBelow(towers.from, towers.due[0], `${s}: shown before the knockback`);
       assert.deepEqual(towers.scene.tether?.portal, round1.scene.tether?.portal, `${s}: the round 1 tether`);
       assert.include(towers.scene.setup.join(" "), round1.scene.tether ? "You have a tether" : "No tether", s);
-    }
+    });
 });
 
 test("no two mechanics run at once: each one's last click is due before the next one starts", () => {
   for (const s of ["H1", "H2"] as const)
-    for (let i = 0; i < 10; i++) {
-      const f = buildFight(s);
+    eachCode(10, (code) => {
+      const f = buildFight(s, code);
       f.segs.slice(1).forEach((g, k) => {
         const prev = f.segs[k];
         assert.isAtMost(Math.max(...prev.due), g.from, `${prev.title} runs into ${g.title}`);
       });
-    }
+    });
 });
 
 test("the second Great Wall of Fire goes 45 degrees clockwise", () => {
@@ -304,8 +308,8 @@ test("the second Great Wall of Fire goes 45 degrees clockwise", () => {
 
 test("a tank hit draws no player marks, and hits the tanks where they stand at its time", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   for (const slot of READY_SLOTS)
-    for (let i = 0; i < 10; i++) {
-      const s = newFightState("watch", engineFight(slot), { paused: true });
+    eachCode(10, (code) => {
+      const s = newFightState("watch", engineFight(slot, code), { paused: true });
       for (const hit of s.hits.filter((h) => h.kind === "tank")) {
         seek(s, hit.t);
         const v = viewOf(s);
@@ -333,7 +337,7 @@ test("a tank hit draws no player marks, and hits the tanks where they stand at i
           for (const who of ["MT", "OT"] as const) assert.ok(attackHits(line, tanks[who]), `${where}: ${who} out of the line`);
         }
       }
-    }
+    });
 });
 
 test("each Great Wall of Fire fire trail is on the floor while it casts, on the line its wall hit", () => {

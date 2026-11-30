@@ -1,14 +1,11 @@
-// @vitest-environment happy-dom
 // The small parts over the fight's arena: a hit's name, and the run's result, countdown and progress.
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { afterEach, assert, test } from "vitest";
+import { assert, test } from "vitest";
 import { Countdown, HitLabel, RunProgress, RunResult } from "../../src/components/pressure/RunOverlays";
 import { FightFrameContext, type FrameFn } from "../../src/hooks/useFightFrame";
 import { type FightState, LEAD, newFightState } from "../../src/lib/fight";
 import { buildFight } from "../m11s";
-
-afterEach(cleanup);
 
 /** Draw `ui` inside a fight clock; the test runs a frame with `frame(s)`. */
 function renderOnClock(ui: ReactNode) {

@@ -1,11 +1,8 @@
-// @vitest-environment happy-dom
 // AnswerButton: one answer on a question card, before and after you answer.
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, assert, test, vi } from "vitest";
+import { assert, test, vi } from "vitest";
 import { AnswerButton } from "../../src/components/quiz/AnswerButton";
-
-afterEach(cleanup);
 
 test("an open answer can be clicked", async () => {
   const onClick = vi.fn();

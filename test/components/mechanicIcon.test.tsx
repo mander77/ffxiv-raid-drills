@@ -1,12 +1,9 @@
-// @vitest-environment happy-dom
 // The icon of each kind of mechanic, as Practice's list of mechanics shows it in a square.
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, assert, test } from "vitest";
+import { assert, test } from "vitest";
 import { CastSquare } from "../../src/components/CastSquare";
 import { KINDS } from "../../src/components/MechanicIcon";
 import type { DrillKind } from "../../src/types";
-
-afterEach(cleanup);
 
 /** The square of a kind, found by its name, as a player pointing at it reads it. */
 function squareOf(kind: DrillKind) {

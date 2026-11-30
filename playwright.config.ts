@@ -18,7 +18,11 @@ export default defineConfig({
   // The GitHub runner has 4 CPUs; Playwright's default uses half of them.
   workers: CI ? 4 : undefined,
   reporter: "list",
-  use: { baseURL: `http://localhost:${PORT}` },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    // A failed test keeps its trace (test-results/): open it with `npx playwright show-trace`.
+    trace: "retain-on-failure",
+  },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },
     { name: "firefox", use: { ...devices["Desktop Firefox"] } },
@@ -29,7 +33,8 @@ export default defineConfig({
     // which made the first test in each browser slow. On your computer, the dev server.
     command: CI ? `npx vite build && npx vite preview --port ${PORT} --strictPort` : `npm run dev -- --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
-    // Use a server that is already running on that port, if there is one.
-    reuseExistingServer: true,
+    // On your computer, use a server that is already running on that port, if there is one.
+    // On CI, always start the built site, so the tests never run against something else.
+    reuseExistingServer: !CI,
   },
 });

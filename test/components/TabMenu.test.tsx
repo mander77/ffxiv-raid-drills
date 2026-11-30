@@ -1,24 +1,12 @@
-// @vitest-environment happy-dom
-import { cleanup, render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, useLocation } from "react-router";
-import { afterEach, assert, test } from "vitest";
+import { assert, test } from "vitest";
 import { TabMenu } from "../../src/components/TabMenu";
 import { TABS } from "../../src/tabs";
-
-afterEach(cleanup);
-
-function Where() {
-  return <output data-testid="where">{useLocation().pathname}</output>;
-}
+import { renderAt, where } from "../render";
 
 test("the button names the tab you are on, and opens every tab", async () => {
-  render(
-    <MemoryRouter initialEntries={["/learn/k-sword"]}>
-      <TabMenu />
-      <Where />
-    </MemoryRouter>,
-  );
+  renderAt("/learn/k-sword", <TabMenu />);
   const user = userEvent.setup();
   const button = screen.getByRole("button", { name: /You are on Learn/ });
   assert.equal(button.textContent, "Learn");
@@ -32,25 +20,16 @@ test("the button names the tab you are on, and opens every tab", async () => {
 });
 
 test("a tap on a tab goes there and closes the list", async () => {
-  render(
-    <MemoryRouter initialEntries={["/"]}>
-      <TabMenu />
-      <Where />
-    </MemoryRouter>,
-  );
+  renderAt("/", <TabMenu />);
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: /You are on Home/ }));
   await user.click(screen.getByRole("link", { name: "Cheat Sheet" }));
-  assert.equal(screen.getByTestId("where").textContent, "/sheet");
+  assert.equal(where(), "/sheet");
   assert.equal(screen.queryByRole("dialog"), null);
   assert.ok(screen.getByRole("button", { name: /You are on Cheat Sheet/ }));
 });
 
 test("a page that is not a tab shows Tabs on the button", () => {
-  render(
-    <MemoryRouter initialEntries={["/styles"]}>
-      <TabMenu />
-    </MemoryRouter>,
-  );
+  renderAt("/styles", <TabMenu />);
   assert.equal(screen.getByRole("button", { name: "Tabs" }).textContent, "Tabs");
 });

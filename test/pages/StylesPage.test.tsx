@@ -1,13 +1,10 @@
-// @vitest-environment happy-dom
 // The styles page: every icon of icons.tsx is on it, so a new icon cannot be left off.
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, assert, test } from "vitest";
+import { assert, test } from "vitest";
 import * as icons from "../../src/components/icons";
 import { KINDS } from "../../src/components/MechanicIcon";
 import { StylesPage } from "../../src/pages/StylesPage";
-
-afterEach(cleanup);
 
 /** The lucide class of an icon, "lucide-check" for the check mark: what tells two icons apart. */
 function lucideClass(Icon: icons.LucideIcon): string {

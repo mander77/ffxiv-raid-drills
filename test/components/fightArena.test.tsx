@@ -1,14 +1,11 @@
-// @vitest-environment happy-dom
 // The arena of the full fight (FightArena) on Pressure: the run and the player.
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, assert, test } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { assert, test } from "vitest";
 import { FightArena } from "../../src/components/pressure/FightArena";
 import { TOWER_R } from "../../src/data/fights/m11s/attacks";
 import { type FightMode, newFightState, seek, tickFight, viewOf } from "../../src/lib/fight";
 import { newCode } from "../../src/util";
 import { buildFight } from "../m11s";
-
-afterEach(cleanup);
 
 /** The full fight a moment into its first mechanic. */
 function firstMechanic(mode: FightMode) {

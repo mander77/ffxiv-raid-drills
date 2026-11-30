@@ -1,11 +1,9 @@
-// @vitest-environment happy-dom
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, assert, test, vi } from "vitest";
 import { ARENA_ASPECT } from "../../../src/components/arena/Arena";
 import { ArenaFrame, sideColumnHeight } from "../../../src/components/arena/ArenaFrame";
 
 afterEach(() => {
-  cleanup();
   vi.restoreAllMocks();
 });
 

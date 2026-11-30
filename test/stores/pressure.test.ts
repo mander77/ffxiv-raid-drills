@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { assert, test } from "vitest";
 import { M11S } from "../../src/data/fights/m11s";
 import { choicesOf, usePressureStore } from "../../src/stores/pressure";

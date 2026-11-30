@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { assert, beforeEach, test } from "vitest";
 import { roundOf, scoresOf, useProgressStore } from "../../src/stores/progress";
 

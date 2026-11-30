@@ -1,7 +1,6 @@
-// @vitest-environment happy-dom
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, assert, expect, test } from "vitest";
+import { assert, expect, test } from "vitest";
 import { Arena, LAYERS, pieceLayers, withoutChangedRocks } from "../../../src/components/arena/Arena";
 import { ArenaLabel } from "../../../src/components/arena/ArenaLabel";
 import { BossMark } from "../../../src/components/arena/BossMark";
@@ -10,8 +9,6 @@ import { ZoneLabel } from "../../../src/components/arena/ZoneLabel";
 import { LEARN_PICTURES } from "../../../src/data/fights/m11s/pictures";
 import { LEARN_CARDS } from "../../../src/data/fights/m11s/questions";
 import type { Overlay } from "../../../src/types";
-
-afterEach(cleanup);
 
 test("an arena is a labelled picture with its layers in order, your own marks on top", () => {
   render(<Arena label="Sword example" layers={{}} />);
