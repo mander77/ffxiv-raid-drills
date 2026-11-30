@@ -2,7 +2,7 @@
 import { byHealer, byRole, bySlot, shuffle, random } from "../../../util";
 import { P1, P2, P3, P4 } from "./timeline";
 import { DEG, unit, addVec, leftOf, angOf, attackHits, inArena, inZone, polar, dist, zoneCenter } from "../../../geometry";
-import { PLATFORM_X, PORTAL_OUT, isStretched, SPLIT_HALF_W, TETHER_STRETCH, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, LINE_PORTAL_OUT, flatlinerThrow, wrathLine, eclipticWrath, eclTowerHit, fireBreath, HITBOX, MELEE_R, REACH, SWORD_HALF, ORBITAL_LANE, TORNADO_R, SPREAD_R, PUDDLE_R, VOID_PUDDLE, MAJESTIC_PUDDLE, ATOMIC_PUDDLE, FOUR_WAY_HALF, TOWER_R, RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, atomicPuddle, axeHit, axeStack, proximityDot, behindRock, crushingComet, eyeOfTheHurricane, fireAndFury, massiveMeteor, gust, hurricaneLine, kickTower, lineStack, twoWayFireball, fourWayFireball, pairTower, safeRing, scytheDonut, scytheProteans, rockShadow, sharedCone, shockwave, soakTower, soloTower, swordCross, swordLine, swordPocket, tankCone, towerHit, towerThrow, ROCK_GAP, ROCK_BLAST, WALL_SPOTS, wallOfFire, wallTrail, meteorHit, spreadHit, rockExplosion, rawSteelBuster, rawSteelImpact } from "./attacks";
+import { PLATFORM_X, PORTAL_OUT, isStretched, SPLIT_HALF_W, TETHER_STRETCH, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, LINE_PORTAL_OUT, flatlinerThrow, wrathLine, eclipticWrath, eclTowerHit, fireBreath, HITBOX, MELEE_R, REACH, SWORD_HALF, ORBITAL_LANE, TORNADO_R, SPREAD_R, PUDDLE_R, VOID_PUDDLE, MAJESTIC_PUDDLE, ATOMIC_PUDDLE, FOUR_WAY_HALF, TOWER_R, RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, atomicPuddle, axeHit, axeStack, proximityDot, behindRock, crushingComet, eyeOfTheHurricane, fireAndFury, massiveMeteor, gust, hurricaneLine, kickTower, lineStack, twoWayFireball, fourWayFireball, pairTower, safeRing, scytheDonut, scytheProteans, rockShadow, sharedCone, shockwave, soakTower, soloTower, swordCross, swordLine, swordPocket, tankCone, towerHit, towerThrow, ROCK_GAP, ROCK_BLAST, TANK_TOWER_R, WALL_SPOTS, wallOfFire, wallTrail, meteorHit, spreadHit, rockExplosion, rawSteelBuster, rawSteelImpact } from "./attacks";
 import { FOUR_WAY_RULE, LINE_STACK_RULE, METEOR_ORDER_RULE, ORBITAL_RULE, RAW_STEEL_RULE, TWO_WAY_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "./rules";
 import { markRole, otherLightParty, partyOf } from "../../../party";
 import { thrownTo } from "../../route";
@@ -2577,15 +2577,22 @@ export function tankEclScene(s: SlotName, corner: EclCorner, meteors: EclMeteors
       {q:`${marked[0]} and ${marked[1]} are marked. Where do you stay while they drop their puddles?`, z:{c:CENTER, r:HITBOX}, cue:proximityDots(meteors),
         a:["Under the boss, with the melee.", "The marked players drop their puddles along the north and south walls."],
         party:partyBy(s, x => isMarked(x) ? onWall(x, 0) : "you")},
-      {q:"Towers. Which one do you soak?", z:{c:tower, r:ECL_SOAK_R}, stand:tower, cue:[...allPuddles(meteors), ...towers],
+      {q:"Towers. Which one do you soak?", z:tankTowerZone(tower, meteors), stand:tower, cue:[...allPuddles(meteors), ...towers],
         party:partyBy(s, x => isMarked(x) ? onWall(x, 5) : soakers[x] ?? underBoss(x)),
-        a:[`The ${mine.toUpperCase()} tank tower, alone.`, cw ? "MT takes the first tank tower clockwise from A." : "OT takes the first tank tower counterclockwise from A."],
+        a:[`The ${mine.toUpperCase()} tank tower, alone: anywhere in it.`, cw ? "MT takes the first tank tower clockwise from A." : "OT takes the first tank tower counterclockwise from A."],
         reveal:hitsOf, hits:hitsOf.filter((_h, i) => ECL_CORNERS[i] !== mine)},
       {q:`A tether from the ${wall} portal. Where do you stretch it?`, z:CORNER_BOX[corner], stand, cue:eclPortals(),
         a:[`The ${corner.toUpperCase()} corner.`, `Opposite your portal is the ${OPPOSITE[wall]} wall. Then clockwise, to the corner.`],
         reveal:eclWraths(), hits:ECL_CORNERS.filter(c => c !== corner).map(eclWrathAt), party:partyBy(s, x => eclEnd(plan, x))}],
     rule:["Tanks: stack under the boss.", "Tank tower: MT the first clockwise from A, OT the first counterclockwise.",
       "Tether: go to the wall opposite your portal, then clockwise to the corner."]};
+}
+/** A tank's spot in its tank tower: anywhere in it (the owner, 2026-11-29), but out of the fire
+    puddles on the floor, which can reach into it. */
+function tankTowerZone(tower: Point, meteors: EclMeteors): Zone {
+  const R = TANK_TOWER_R, holes = [...wallSpots("north", meteors), ...wallSpots("south", meteors)].map(q => ({q, r:ATOMIC_PUDDLE.r}));
+  const part = (deg: number): Stretch | null => cutOut([[0, R]], tower, deg, holes).find(f => f[0] < 0.01) ?? null;
+  return {fn:p => dist(p, tower) <= R && holes.every(h => dist(p, h.q) > h.r), label:tower, show:rayArea(tower, Array.from({length:361}, (_x, d) => d), part)};
 }
 /** The fireballs for a tank: your tether's corner and the rest of the start at random. */
 function tankFireTry(s: SlotName): [EclPlace, EclMeteors, EclPlan] {

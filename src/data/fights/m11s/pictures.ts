@@ -11,8 +11,8 @@ import { restSpot } from "../../rest";
 import { SLOT_NAMES } from "../../../party";
 import { markRole, otherLightParty, partyOf, slotName } from "../../../party";
 import { addVec, angOf, dist, polar, rotOverlay, stepZone, unit, zoneCenter } from "../../../geometry";
-import { DRILLS, BOSS, otherHealer, AXE_TANKS, AXE_SPREAD_SPOTS, CLOCK, DANCE_PAIRS, faceApproach, nextPuddle, FIXED_SPREAD_MARKS, spreadMarks, SCYTHE_CLEAVES, HELD_TAG, heldWeapon, buildJumpSet, buildOrbital, atAngle, cometSpread, SPLIT_INNER, TORNADO_BAITS, FIRE_AND_FURY, FIRST_PUDDLE, SPLIT_TOWER, behind, voidAgain, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, markerCorner, otherEnd, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, splitRound, lineupPlan, splitTowers, type SplitEnd, type SplitSide, METEOR_ROCKS, BEHIND_ROCK, FIRST_STACK_TANKS, wallSpots, ECL_START, ECL_PORTAL, ECL_TOWER_AT, ECL_SOAK_R, CORNER_STAND, type Weapon, type WeaponType } from "./drills";
-import { WALL_SPOTS, ATTACK, REACH, PLATFORM_X, PUDDLE_R, SPREAD_R, TOWER_R, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, flatlinerThrow, axeHit, fireBreath, gust, inYalms, kickTower, lineStack, twoWayFireball, fourWayFireball, crushingComet, eyeOfTheHurricane, meteorHit, pairTower, proteanCone, proximityDot, raidwide, rawSteelBuster, rawSteelImpact, sharedCone, soloTower, spreadHit, swordCross, tankCone, towerHit, voidPuddle, WALL_SECOND_FACING, wallOfFire } from "./attacks";
+import { DRILLS, BOSS, otherHealer, AXE_TANKS, AXE_SPREAD_SPOTS, CLOCK, DANCE_PAIRS, faceApproach, nextPuddle, FIXED_SPREAD_MARKS, spreadMarks, SCYTHE_CLEAVES, HELD_TAG, heldWeapon, buildJumpSet, buildOrbital, atAngle, cometSpread, SPLIT_INNER, TORNADO_BAITS, FIRE_AND_FURY, FIRST_PUDDLE, SPLIT_TOWER, behind, voidAgain, avalancheScene, firstTowerEnd, firstTowersScene, homeSide, markerCorner, otherEnd, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, splitRound, lineupPlan, splitTowers, type SplitEnd, type SplitSide, METEOR_ROCKS, BEHIND_ROCK, FIRST_STACK_TANKS, wallSpots, ECL_START, ECL_PORTAL, ECL_TOWER_AT, CORNER_STAND, type Weapon, type WeaponType } from "./drills";
+import { WALL_SPOTS, TANK_TOWER_R, ATTACK, REACH, PLATFORM_X, PUDDLE_R, SPREAD_R, TOWER_R, TOWER_KNOCKBACK, FLATLINER_KNOCKBACK, flatlinerThrow, axeHit, fireBreath, gust, inYalms, kickTower, lineStack, twoWayFireball, fourWayFireball, crushingComet, eyeOfTheHurricane, meteorHit, pairTower, proteanCone, proximityDot, raidwide, rawSteelBuster, rawSteelImpact, sharedCone, soloTower, spreadHit, swordCross, tankCone, towerHit, voidPuddle, WALL_SECOND_FACING, wallOfFire } from "./attacks";
 import type { Boss, Picture, MarkRole, Overlay, Point, Preview, RectZone, Scene, SlotName, StepResult, Zone, ZoneShape } from "../../../types";
 
 type Who = [string, MarkRole];
@@ -410,15 +410,15 @@ function tankEclPrioPic(s: SlotName): Picture {
   const edge = (c: Point): Point => at(angOf([CENTER[0] - c[0], CENTER[1] - c[1]]), TOWER_R * 0.65, c), mt = s === "MT";
   const mine = mt ? NE : SE, other = mt ? SE : NE;
   const everyone = [mark(...SW, "H1", "H"), mark(...NW, "H2", "H"), mark(...edge(SW), "M1", "D"), mark(...edge(NW), "M2", "D"), mark(...other, mt ? "OT" : "MT", "T"), you(s, mine)];
-  return {overlays:[soloTower(NE), soloTower(SE), pairTower(SW), pairTower(NW), say("R1 AND R2 HAVE PUDDLES", 94)], boss:BOSS, after:everyone, answer:[circle(mine, ECL_SOAK_R)],
+  return {overlays:[soloTower(NE), soloTower(SE), pairTower(SW), pairTower(NW), say("R1 AND R2 HAVE PUDDLES", 94)], boss:BOSS, after:everyone, answer:[circle(mine, TANK_TOWER_R)],
     note:"Example: tank towers NE and SE. T towers are tank towers; dots are two-player towers.", options:[
-      youAt(s, NE, ECL_SOAK_R), youAt(s, SE, ECL_SOAK_R), youAt(s, edge(SW), 3.5), show([you(s, [50, 59]), say("YOU STAY UNDER THE BOSS", 8)])]};
+      youAt(s, NE, TANK_TOWER_R), youAt(s, SE, TANK_TOWER_R), youAt(s, edge(SW), 3.5), show([you(s, [50, 59]), say("YOU STAY UNDER THE BOSS", 8)])]};
 }
 /** Where in a tank tower a tank stands: dead center, alone. */
 function tankEclCenterPic(s: SlotName): Picture {
   const c: Point = s === "MT" ? [72, 28] : [72, 72], tether = (q: Point): Overlay => eclTether(ECL_PORTAL.north, q);
-  return {overlays:[...eclPortals(), soloTower(c), pairTower([28, 72]), mark(...at(angOf([22, -22]), 6, [28, 72]), "M1", "D")], boss:BOSS, after:[tether(c), you(s, c)], answer:[circle(c, ECL_SOAK_R)], options:[
-    hit(youAt(s, c, ECL_SOAK_R), [tether(c)]), youAt(s, at(angOf([c[0] - 50, c[1] - 50]), TOWER_R * 1.45, c), 3.5),
+  return {overlays:[...eclPortals(), soloTower(c), pairTower([28, 72]), mark(...at(angOf([22, -22]), 6, [28, 72]), "M1", "D")], boss:BOSS, after:[tether(c), you(s, c)], answer:[circle(c, TANK_TOWER_R)], options:[
+    hit(youAt(s, c, TANK_TOWER_R), [tether(c)]), youAt(s, at(angOf([c[0] - 50, c[1] - 50]), TOWER_R * 1.45, c), 3.5),
     youAt(s, [24, 76], 3.5), youAt(s, [50, 59], 6)]};
 }
 /** Where in the tower a melee stands: on its edge by the boss, while its healer takes the tether dead center. */

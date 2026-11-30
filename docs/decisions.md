@@ -947,6 +947,8 @@ static wins.
   keep the boss facing north (Hector).
 - Heartbreak Kick, "Tanks invuln" (owner, 2026-11-29): the tanks decide how they handle it. A
   tank's answer is the tower, and the answer says the two tanks decide who takes each set.
+- Ecliptic tank tower (owner, 2026-11-29): a tank may stand anywhere in its tank tower, out of the
+  fire puddles. Nobody shares it, so its tether goes to the tank.
 - Great Wall of Fire (owner, 2026-11-29): a tank drill. The first line buster goes north, MT in
   front and OT behind on the line; the second 45 degrees clockwise, OT in front and MT behind.
 
