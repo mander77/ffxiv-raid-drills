@@ -6,7 +6,7 @@ import { ArenaLabel, type LabelLook } from "./ArenaLabel";
 /** The kinds of label a zone can carry: the text, the width in arena units, and the colour. A
     look-ahead step (spot the first weapon) is not a spot to go to, so it gets its own label and
     colour. */
-export const ZONE_LABELS = {
+const ZONE_LABELS = {
   correct: { text: "Correct spot", w: 17, look: "ok" },
   later: { text: "Look Ahead", w: 16, look: "later" },
   go: { text: "Go here", w: 14, look: "pick" },

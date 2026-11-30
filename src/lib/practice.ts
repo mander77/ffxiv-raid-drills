@@ -15,8 +15,6 @@ export interface Pattern {
   k: number;
 }
 
-/** Build a mechanic's pattern from its code. The code seeds every random choice, so the same code
-    builds the same pattern: a link with a code opens the pattern it names. */
 /** Each kind a mechanic can be, in order: one for most, several for a weapon mechanic (each
     weapon is a party stack, proteans or a light party stack). */
 export function kindsOf(drill: Drill): readonly DrillKind[] {
@@ -26,6 +24,8 @@ export function kindsOf(drill: Drill): readonly DrillKind[] {
 /** True when your slot's role plays this drill (Drill.roles). */
 export const drillFor = (d: Drill, s: SlotName): boolean => !d.roles || d.roles.includes(partyOf(s).role);
 
+/** Build a mechanic's pattern from its code. The code seeds every random choice, so the same code
+    builds the same pattern: a link with a code opens the pattern it names. */
 export function buildPattern(item: Drill, slot: SlotName, code: string): Pattern {
   return withSeed(code, () => {
     const v = item.variants ? item.variants[Math.floor(random() * item.variants.length)] : null;

@@ -20,6 +20,7 @@ export interface JumpSet { W: Weapon[]; states: Boss[]; steps: Step[]; overlays:
 
 const WEAPON_TYPES: WeaponType[] = ["axe", "sword", "scythe"];
 const ORDINALS = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"];
+// TS note: `as const` makes the array read-only and keeps each entry as its exact text type.
 /** A weapon spot's direction as the text says it: a cardinal as a word, an intercardinal short. */
 const WHERE = ["north", "NE", "east", "SE", "south", "SW", "west", "NW"] as const;
 /** A weapon spot: 29 units (11.6 yalms) from the arena center, `a` degrees clockwise from north.
@@ -157,7 +158,7 @@ export function buildJumpSet(s: SlotName, W: Weapon[]): JumpSet {
 }
 
 /** Every other player, each at the spot `at` gives them. */
-export const partyBy = (s: SlotName, at: (x: SlotName) => PartySpot): PartySpots =>
+const partyBy = (s: SlotName, at: (x: SlotName) => PartySpot): PartySpots =>
   Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map((x): [SlotName, PartySpot] => [x, at(x)]));
 
 /** How far from the boss the party takes its clock spots for the scythe: the healers' spot, 9.5
@@ -803,7 +804,7 @@ const WALL_SPOTS_NW_SE: Record<EclWall, Point[]> = {
 /** Where the two Mammoth Meteor proximity AoEs land: two opposite intercards (cactbot's
     "R11S Mammoth Meteor"). */
 export type EclMeteors = "nw-se" | "ne-sw";
-export const ECL_METEORS: readonly EclMeteors[] = ["nw-se", "ne-sw"];
+const ECL_METEORS: readonly EclMeteors[] = ["nw-se", "ne-sw"];
 /** Your puddles' six spots along your wall, in the order you drop them. */
 export const wallSpots = (wall: EclWall, m: EclMeteors): Point[] =>
   WALL_SPOTS_NW_SE[wall].map(([x, y]): Point => m === "nw-se" ? [x, y] : [100 - x, y]);
@@ -1384,7 +1385,7 @@ const LINEUP_NE = ["East platform (light party 2), north end.", "Tanks and range
 export const homeSide = (s: SlotName): SplitSide => partyOf(s).lp === 1 ? "west" : "east";
 export const otherSide = (p: SplitSide): SplitSide => p === "west" ? "east" : "west";
 export const otherEnd = (e: SplitEnd): SplitEnd => e === "north" ? "south" : "north";
-export const otherHalf = (h: SplitHalf): SplitHalf => h === "inner" ? "outer" : "inner";
+const otherHalf = (h: SplitHalf): SplitHalf => h === "inner" ? "outer" : "inner";
 /** The middle of a platform's west to east span: where its inner and outer halves meet. */
 const platformMid = (side: SplitSide): number => (PLATFORM_X[side][0] + PLATFORM_X[side][1]) / 2;
 /** The west and east edges of a half of a platform. */
@@ -1464,7 +1465,7 @@ export type SplitPlan = Record<SlotName, Quad & {tether: boolean}>;
 export interface SplitPlans { r1: SplitPlan; r2: SplitPlan }
 /** The first towers (Hector No Buddies): light party 1 west, light party 2 east; tanks and ranged
     north, healers and melee south. */
-export const firstTower = (x: SlotName): Quad => ({side:partyOf(x).lp === 1 ? "west" : "east", end:partyOf(x).role === "Tank" || partyOf(x).role === "Ranged" ? "north" : "south"});
+const firstTower = (x: SlotName): Quad => ({side:partyOf(x).lp === 1 ? "west" : "east", end:partyOf(x).role === "Tank" || partyOf(x).role === "Ranged" ? "north" : "south"});
 /* One round, for everyone (Hector's video, 13:00 to 15:40). Each player starts at their tower.
    A player with no tether is never knocked across: they stay on their platform, at the end the
    knockback sends them to, and two on one platform take one end each. A tethered player ends on
@@ -1543,7 +1544,7 @@ export function splitPlans(s: SlotName, t1: boolean, you1: Quad, you2: Quad, tet
 }
 /** Your own path through both rounds, at random, the way the full fight builds it: a tether in one
     round, and a tower that knocks you across or along. */
-export function randomPath(s: SlotName, t1 = random() < 0.5, walk = false): {t1: boolean; you1: Quad; you2: Quad} {
+function randomPath(s: SlotName, t1 = random() < 0.5, walk = false): {t1: boolean; you1: Quad; you2: Quad} {
   const tower = firstTower(s), across1 = t1 && random() < 0.5, across2 = !t1 && random() < 0.5;
   // Knocked along to the other end, unless you walk back (firstRound).
   const you1: Quad = across1 ? {side:otherSide(tower.side), end:tower.end} : {side:tower.side, end:walk ? tower.end : otherEnd(tower.end)};
@@ -1944,11 +1945,11 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
 /** Where a tower must send you: across to the other platform, or along yours to its other end. */
 export type Knock = "across" | "along";
 /** The way a tower at (side, end) knocks you, as a unit vector. */
-export const knockDir = (side: SplitSide, end: SplitEnd, knock: Knock): Point =>
+const knockDir = (side: SplitSide, end: SplitEnd, knock: Knock): Point =>
   knock === "across" ? [side === "west" ? 1 : -1, 0] : [0, end === "north" ? 1 : -1];
 /** A tether ends on the platform across from its portal. So it needs the knockback across only
     when its portal is on your own side; when the portal is already across, you stay. */
-export const knockFor = (side: SplitSide, portal: Point | null): Knock =>
+const knockFor = (side: SplitSide, portal: Point | null): Knock =>
   portal && (portal[0] < 50 ? "west" : "east") === side ? "across" : "along";
 /** The part of the tower at (side, end) that sends you `knock`: the spots from which the
     knockback, straight out from the tower's middle, lands you on the right platform. From the
@@ -1976,7 +1977,7 @@ function buildTowerHalf(side: SplitSide, end: SplitEnd, knock: Knock): Zone {
   return {fn, label:fn(best) ? best : nearestTo(best, fn) ?? best, show:rayArea(c, degs.map(g => g + from), part)};
 }
 /** Where a tower at c knocks a player standing at p: TOWER_KNOCKBACK straight away from c. */
-export const knockedFrom = (c: Point, p: Point): Point => thrownTo(c, TOWER_KNOCKBACK, p);
+const knockedFrom = (c: Point, p: Point): Point => thrownTo(c, TOWER_KNOCKBACK, p);
 /** How close to a platform's edge a landing may be, and how far out from a tower's middle a
     spot must be to have a clear way out: the app's choice. */
 const LAND_MARGIN = 2.5, TOWER_CORE = 1;

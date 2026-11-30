@@ -394,7 +394,7 @@ function LineStackArrows({ from, to, w }: LineStackArrowsProps) {
 export const isWeapon = (o: Overlay): boolean => o.t === "axe" || o.t === "sword" || o.t === "scythe";
 
 /** True for the filled area of an attack. */
-export const isHit = (o: Overlay): boolean =>
+const isHit = (o: Overlay): boolean =>
   o.t === "aoe" || o.t === "raidwide" || o.t === "donut" || o.t === "band" || o.t === "poly" || (o.t === "lane" && !o.soft);
 
 /** Overlays with the attacks first, then the rest (safe rings, towers) on top, so an attack never

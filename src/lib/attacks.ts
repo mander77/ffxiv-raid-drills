@@ -223,6 +223,3 @@ export function standardAttacks(arenaHalf: number) {
     fromBossmod,
   };
 }
-
-/** The set of standard attacks of one arena. */
-export type StandardAttacks = ReturnType<typeof standardAttacks>;

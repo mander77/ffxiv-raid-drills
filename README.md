@@ -54,17 +54,19 @@ npm run build
 index.html               page shell
 src/main.tsx             start-up: draws the React app
 src/App.tsx              the header and the routes
-src/pages/               React pages, one per route (Home, Learn, Practice, Timeline, Cheat Sheet)
+src/pages/               React pages, one per route (Home, Learn, Practice, Timeline, Pressure, Cheat Sheet, Styles)
 src/components/          React components (header, page container, slot switch, tabs, shared pieces)
 src/components/arena/    the arena pictures, drawn as SVG by React components
 src/components/ui/       shadcn/ui components
+src/lib/                 the rules as plain functions (Practice, the fight clock, Pressure, attacks)
 src/hooks/               custom React hooks
 src/stores/              state kept in the browser (Zustand)
 src/app.css              Tailwind CSS and the shadcn/ui theme
 src/types.ts             shared types for drills, questions and overlays
 src/util.ts              small shared helpers
 src/geometry.ts          arena geometry
-src/data/                the fight: drills, pictures, questions, timeline, attacks
+src/data/fights/         one folder per fight (m11s/: drills, pictures, questions, timeline, attacks, sources)
+src/data/                code every fight shares: the route, the party's spots, the rest formation
 test/                    Vitest tests
 scripts/                 setup, publish, wait-deploy, import-sources, find-sources, import-strat and import-video (plain Node.js)
 notes/                   wtfdig's strat notes and the guide videos' chapters for each fight (npm run import:strat and import:video), for the draft of a new fight
@@ -73,20 +75,20 @@ e2e/                     Playwright browser tests
 
 ## Change a drill or a question
 
-The data for the drills and the questions is in `src/data/`. Each item has a `build` function. The function returns the scene or the question for one slot, such as H1. `bySlot` picks a value for your slot, and needs one for every slot whose role is ready (`READY_ROLES` in `src/party.ts`).
+The data for a fight's drills and questions is in its folder, such as `src/data/fights/m11s/`. Each item has a `build` function. The function returns the scene or the question for one slot, such as H1. `bySlot` picks a value for your slot, and needs one for every slot whose role is ready (`READY_ROLES` in `src/party.ts`).
 
 1. Make a branch from `main`.
-2. Edit the item in `src/data/`.
+2. Edit the item in the fight's folder.
 3. Run `npm run typecheck` and `npm test`.
 4. Run `npm run dev` and try the drill.
-5. Commit the change and push the branch. Without write access, open a pull request.
-6. Open the Cloudflare preview of the branch at `https://<branch>.ffxiv-raid-drills.app/`. If it is correct, merge the branch into `main` and publish again.
+5. Commit the change, push the branch and open a pull request.
+6. Open the preview of the branch at `https://<branch>.ffxiv-raid-drills.app/`. If it is correct, merge the pull request with "Rebase and merge".
 
 ## Publish
 
 Cloudflare Workers builds the site from this repository. For each push to `main`, Cloudflare runs `npm run build`, then Wrangler uploads `dist/` and updates the live site. A push that changes only docs, tests or tooling does not build (the build watch paths in `docs/decisions.md`). `wrangler.jsonc` names the project and the `dist/` folder. For another branch, GitHub Actions makes a preview at its own address when the push changed the app and the owner approved it on GitHub.
 
-GitHub Actions runs the checks (lint, type check, unit tests, build, browser tests) on every push. `main` takes only a commit on which those checks passed, so push the branch first, wait for its checks, then push `main`.
+GitHub Actions runs the checks (lint, type check, unit tests, build, browser tests) on pull requests to `main` and on pushes to `main`. Every change reaches `main` through a pull request, which merges only after those checks passed.
 
 To test the Wrangler configuration without a deploy, run `npm run build`, then run this command:
 

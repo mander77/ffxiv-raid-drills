@@ -108,8 +108,6 @@ export const dist = (p: Point, q: Point): number => Math.hypot(p[0] - q[0], p[1]
 /** The zone a step asks for: its fixed zone, or the zone built from the answers so far. */
 export const stepZone = (step: Step, results: StepResult[]): Zone | undefined => (step.zf ? step.zf(results) : step.z);
 export const inArena = (p: Point): boolean => p[0] >= 0 && p[0] <= 100 && p[1] >= 0 && p[1] <= 100;
-// TS note: `as const` makes the array read-only and keeps each entry as its exact text type.
-export const COMPASS = ["north", "northeast", "east", "southeast", "south", "southwest", "west", "northwest"] as const;
 
 /** True for an overlay that hurts the players inside it. A soft lane only shows where something
     will hit, so it is not one. */

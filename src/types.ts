@@ -228,6 +228,7 @@ export interface Step {
   whyNot?: (p: Point, results: StepResult[]) => string | undefined;
   /** Drawn from the moment this step's question shows until the drill ends. */
   cue?: Overlay[];
+  /** A piece this step leaves on the floor once it is answered (a weapon's tornado), drawn from then on. */
   leave?: Overlay | null;
   /** Where the other players go once this step is answered. A player left out stays where they
       were. While the step is asked, they still stand where they were for the step before, so
@@ -470,6 +471,7 @@ export interface FightSeg {
   k: number;
   /** When the scene appears on the arena. */
   from: number;
+  /** When each step resolves, in seconds into the fight: `due[i]` is step i's hit. */
   due: number[];
   /** While the boss stands in the middle: no facing arrow until `at`, when his cast starts
       and he turns to the first weapon (facing `f`, degrees clockwise from north). The last
@@ -482,8 +484,8 @@ export interface FightSeg {
   spawns?: readonly number[];
   /** Where to pre-position before this stretch, when the first move is known in advance (the
       first Void Stardust puddle is always north, the second one is at the boss's butt). The
-      player goes there just after the last hit before it. Without it, the player waits up close
-      to the boss in a quiet stretch (see data/route.ts). */
+      player goes there just after the last hit before it. Without it, after a quiet stretch the
+      player goes to their spot in the rest formation (see data/route.ts and data/rest.ts). */
   pre?: Point;
   /** The first hit of an attack that hits several times until the last due (Massive Meteor's
       five): Watch the Correct Moves shows the last answer from then, while the attack goes off. */
@@ -533,7 +535,7 @@ export interface Fight {
   choices: Choices;
   /** Your slot: the fight is built for it, and you rest at its spot of the rest formation. */
   slot: SlotName;
-  /** The boss's reach, for the rest formation (restSpot in data/partyRoute.ts). */
+  /** The boss's reach, for the rest formation (restSpot in data/rest.ts). */
   reach: Reach;
 }
 

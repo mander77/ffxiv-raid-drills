@@ -183,6 +183,8 @@ export function HomePage() {
               src="/nydori-banner.jpeg"
               width={436}
               height={800}
+              loading="lazy"
+              decoding="async"
               alt="My character in Final Fantasy XIV, in a green hooded robe, holding up a card"
               className="block h-50 w-full rounded-md object-cover object-[50%_20%] sm:h-60"
             />
