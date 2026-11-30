@@ -93,8 +93,9 @@ type OverlayShape =
   | ({ t: "donut"; r1: number; r2: number } & At)
   | ({ t: "lineaoe"; w?: number } & Line)
   /* A line attack, `w` units wide. `stack` is a line stack: the players stand in it together, and
-     arrows point in at its middle line. */
-  | ({ t: "band"; w: number; stack?: boolean } & Line)
+     arrows point in at its middle line. `faint`: drawn lighter, so it does not hide the spot the
+     step teaches (the other players' tether lines in the Arena Split). */
+  | ({ t: "band"; w: number; stack?: boolean; faint?: boolean } & Line)
   | ({ t: "guide" } & Line)
   // A tether: from its portal (x, y) to the player (x2, y2). It shows stretched when it is long enough.
   // `fixed` is a tether that is never stretched (Foregone Fatality's, which a tank picks up).

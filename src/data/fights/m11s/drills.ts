@@ -1771,8 +1771,9 @@ function othersAtLineup(r: SplitRound): {who: SlotName; p: Point; portal: Point}
   });
 }
 /** The other players' tethers going off (Majestic Meteowrath): a line from each portal through
-    its player. They must miss you. */
-const otherWraths = (r: SplitRound): Band[] => othersAtLineup(r).map(({p, portal}) => wrathLine(portal, p));
+    its player. They must miss you. Drawn faint, so your own line and your spot read first (the
+    owner, issue 151). */
+const otherWraths = (r: SplitRound): Band[] => othersAtLineup(r).map(({p, portal}) => ({...wrathLine(portal, p), faint:true}));
 /** Every tether's line at the lineup, yours too when you have one, with each player at the best
     spot. */
 const allWraths = (r: SplitRound): Band[] =>
@@ -1798,9 +1799,9 @@ const markersWho = (r: SplitRound): {who: SlotName | undefined; p: Point}[] =>
 /** The markers' Fire Breath: a line from the boss through each marked player. */
 const otherBreaths = (r: SplitRound): Band[] => markersAtLineup(r).map(p => fireBreath(CENTER, p));
 /** The other markers at the lineup: the players with no tether, other than you, each with its
-    Fire Breath. */
+    Fire Breath. Drawn faint, so your own line and your spot read first (the owner, issue 151). */
 function otherMarkers(r: SplitRound): Overlay[] {
-  return markersWho(r).map(({p}) => fireBreath(CENTER, p));
+  return markersWho(r).map(({p}) => ({...fireBreath(CENTER, p), faint:true}));
 }
 /** Your own Fire Breath, without a tether: through your best spot. */
 const yourBreath = (r: SplitRound): Band => {

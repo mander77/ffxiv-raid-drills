@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import type { ArenaSizes } from "../../data/fights/types";
 import { round2 } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useFight";
-import type { Overlay, Point, ZoneShape } from "../../types";
+import type { Overlay, Point } from "../../types";
 import { hitsFirst, isWeapon, Shape } from "./Shape";
 
 /** The layers of an arena picture, from the bottom up. Every picture draws in this order, so a
@@ -151,27 +151,6 @@ export function splitViewOf(keep: readonly Point[], split: SplitSizes | undefine
   // Near the boss both framings hold the spots: the side they lean to wins.
   if (west && east) return keep.reduce((sum, [x]) => sum + x, 0) / keep.length <= 50 ? "west" : "east";
   return west ? "west" : east ? "east" : "whole";
-}
-
-/** The corners of the box around a zone, for splitViewOf: the whole area must stay in view, not
-    only its middle. */
-export function zoneCorners(z: ZoneShape): Point[] {
-  if ("fn" in z) return z.show.flatMap(zoneCorners);
-  if ("c" in z) {
-    const [x, y] = z.c;
-    return [
-      [x - z.r, y - z.r],
-      [x + z.r, y + z.r],
-    ];
-  }
-  if ("rect" in z) {
-    const [x0, y0, x1, y1] = z.rect;
-    return [
-      [x0, y0],
-      [x1, y1],
-    ];
-  }
-  return z.poly;
 }
 
 /** The split arena's CSS transform. The whole split is wider than the square arena (its platforms

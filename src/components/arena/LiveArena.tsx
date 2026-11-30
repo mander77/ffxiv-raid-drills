@@ -1,15 +1,15 @@
 import type { ReactNode } from "react";
 import { partyNow, youStart } from "../../data/partyRoute";
 import { thrownTo } from "../../data/route";
-import { rot, rotOverlay, rotZone, round2, stepZone, unit, zoneCenter } from "../../geometry";
+import { rot, rotOverlay, rotZone, round2, stepZone, unit, zoneCenter, zoneCorners } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useFight";
 import { bossFor } from "../../lib/practice";
 import { cn } from "../../lib/utils";
 import { markRole, partyOf } from "../../party";
 import type { Boss, Overlay, Point, Scene, SlotName, StepResult, Zone } from "../../types";
-import { Arena, pieceLayers, type SplitView, splitViewOf, withoutChangedRocks, zoneCorners } from "./Arena";
+import { Arena, pieceLayers, type SplitView, splitViewOf, withoutChangedRocks } from "./Arena";
 import { HeadMarker } from "./HeadMarker";
-import { Shape, Tether } from "./Shape";
+import { Shape, Tether, tagBox } from "./Shape";
 import { TurningBoss } from "./TurningBoss";
 import { ZoneArea } from "./ZoneArea";
 import { ZoneLabel } from "./ZoneLabel";
@@ -150,12 +150,11 @@ export function LiveArena({
   ];
   const reveal = pieceLayers(revealed);
   // The scene's other pieces. A rock the reveal breaks or removes is left out.
-  const base = pieceLayers(
-    withoutChangedRocks(
-      sc.overlays.filter((o) => o.spawn == null && (o.until == null || n <= o.until)).map((o) => rotOverlay(o, k)),
-      revealed,
-    ),
+  const scenePieces = withoutChangedRocks(
+    sc.overlays.filter((o) => o.spawn == null && (o.until == null || n <= o.until)).map((o) => rotOverlay(o, k)),
+    revealed,
   );
+  const base = pieceLayers(scenePieces);
 
   // Your tether, from its portal to where you stand: your last click, or your mark before the first.
   // It shows once its step (`from`) is asked.
@@ -218,12 +217,13 @@ export function LiveArena({
   });
   // Cues show with their step's question and stay, each piece in its layer. Their floor pieces go
   // over the puddles.
-  const cues = pieceLayers(
-    sc.steps
-      .slice(0, asked + 1)
-      .flatMap((st) => st.cue ?? [])
-      .map((o) => rotOverlay(o, k)),
-  );
+  const cuePieces = sc.steps
+    .slice(0, asked + 1)
+    .flatMap((st) => st.cue ?? [])
+    .map((o) => rotOverlay(o, k));
+  const cues = pieceLayers(cuePieces);
+  // The name tags on the arena: a zone's label keeps clear of them too.
+  const tags = [...scenePieces, ...revealed, ...cuePieces].flatMap((o) => (o.t === "tag" ? [tagBox(o)] : []));
 
   // Show me: the correct area of the step asked.
   const hintStep = hint ? sc.steps[n] : undefined;
@@ -319,13 +319,17 @@ export function LiveArena({
         ),
         labels: (
           <>
+            {/* The areas' outlines again, over the players and the waymarks that stand in them. */}
+            {last && lastStep && <ZoneArea zone={last.z} look={lastStep.lookAhead ? "later" : last.ok ? "ok" : "bad"} edge />}
+            {hintZone && hintStep && <ZoneArea zone={hintZone} look={hintStep.lookAhead ? "later" : "pick"} edge />}
+            {target && <ZoneArea zone={target} look="pick" edge />}
             {base.labels}
             {reveal.labels}
             {cues.labels}
             {last && lastStep && (lastStep.lookAhead || correctLabel) && (
-              <ZoneLabel zone={last.z} kind={lastStep.lookAhead ? "later" : "correct"} boss={bossAt} />
+              <ZoneLabel zone={last.z} kind={lastStep.lookAhead ? "later" : "correct"} boss={bossAt} avoid={tags} />
             )}
-            {hintZone && hintStep && <ZoneLabel zone={hintZone} kind={hintStep.lookAhead ? "later" : "go"} boss={bossAt} />}
+            {hintZone && hintStep && <ZoneLabel zone={hintZone} kind={hintStep.lookAhead ? "later" : "go"} boss={bossAt} avoid={tags} />}
           </>
         ),
         marks: (

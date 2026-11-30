@@ -1,7 +1,8 @@
+import { zoneCorners } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useFight";
 import { markRole, partyOf } from "../../party";
 import type { Picture, Point, Preview, SlotName } from "../../types";
-import { Arena, pieceLayers, splitViewOf, withoutChangedRocks, zoneCorners } from "./Arena";
+import { Arena, pieceLayers, splitViewOf, withoutChangedRocks } from "./Arena";
 import { BossMark } from "./BossMark";
 import { Shape } from "./Shape";
 import { ZoneArea } from "./ZoneArea";

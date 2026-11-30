@@ -190,6 +190,9 @@
     stroke: var(--arena-aoe);
     opacity: 0.4;
   }
+  .arena .aoeband.faint {
+    opacity: 0.15;
+  }
   /* A line stack's arrows point in at its middle line, drawn like the stack marker's. */
   .arena .stackarrows {
     fill: none;
@@ -463,6 +466,10 @@
     cursor: default;
   }
   /* After an incorrect click the correct area shows in a lighter green. */
+  /* An area's outline drawn again over the marks (ZoneArea's edge): no fill, so the marks show. */
+  .arena .zone.edge {
+    fill: none;
+  }
   .arena .zone.bad {
     fill: oklch(0.496 0.108 156.526 / 0.16);
     stroke: var(--arena-ok);

@@ -213,6 +213,12 @@ const ARENA_LINES: readonly ArenaLine[] = [
     piece: <Shape overlay={EXAMPLE.lineStack([0, 10], 90, 24, 6)} />,
     drawnBy: (o) => o.t === "band" && o.stack === true,
   },
+  {
+    name: "Another Player's Line",
+    meaning: "Another player's tether or Fire Breath line in the Arena Split, drawn faint so your own spot reads first.",
+    piece: <Shape overlay={{ t: "band", x: 4, y: 10, x2: 56, y2: 10, w: 6, faint: true }} />,
+    drawnBy: (o) => o.t === "band" && o.faint === true,
+  },
 ];
 
 /** The slots a scene is built for, and the pattern codes tried for each, so the random parts
