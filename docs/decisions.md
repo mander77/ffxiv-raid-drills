@@ -10,7 +10,7 @@ this file in the same commit.
   the same questions under time pressure. A screen must work with very little reading.
 - The tabs are Home, Learn, Practice, Timeline, Pressure and Cheat Sheet. The tabs "My job" and
   "Someone died" were deleted. Git history keeps their code.
-- The site has one fight and three roles today (healer, melee and ranged), and can hold more fights (see "More than one
+- The site has one fight and every role today (tank, healer, melee and ranged), and can hold more fights (see "More than one
   fight"). The long-term plan is many raid fights and every
   role (tanks, healers, melee, ranged and casters), each with its own slots (MT/OT, H1/H2, M1/M2,
   R1/R2). A new fight comes from data files, with little or no change to the engine code.

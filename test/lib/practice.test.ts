@@ -3,6 +3,7 @@ import { DRILLS } from "../../src/data/fights/m11s/drills";
 import { inZone, rotZone, stepZone, zoneCenter } from "../../src/geometry";
 import { answerStep, buildPattern, kindsOf, statusAfter } from "../../src/lib/practice";
 import type { Point, StepResult } from "../../src/types";
+import { slotsOf } from "../slots";
 
 /** The middle of the correct area of the next step, which is always inside it. */
 function correctSpot(pattern: ReturnType<typeof buildPattern>, results: StepResult[]): Point {
@@ -13,8 +14,9 @@ function correctSpot(pattern: ReturnType<typeof buildPattern>, results: StepResu
 
 test("the same code builds the same pattern", () => {
   for (const m of DRILLS) {
-    const a = buildPattern(m, "H1", "AB23");
-    const b = buildPattern(m, "H1", "AB23");
+    const s = slotsOf(m.id)[0];
+    const a = buildPattern(m, s, "AB23");
+    const b = buildPattern(m, s, "AB23");
     assert.equal(a.k, b.k, m.id);
     assert.equal(JSON.stringify(a.scene.overlays), JSON.stringify(b.scene.overlays), m.id);
   }
@@ -22,7 +24,7 @@ test("the same code builds the same pattern", () => {
 
 test("every mechanic can be answered correct, step by step, and then it is done", () => {
   for (const m of DRILLS) {
-    const pattern = buildPattern(m, "H1", "K7Q2");
+    const pattern = buildPattern(m, slotsOf(m.id)[0], "K7Q2");
     const results: StepResult[] = [];
     for (let i = 0; i < pattern.scene.steps.length; i++) {
       const r = answerStep(pattern.scene, pattern.k, results, correctSpot(pattern, results));

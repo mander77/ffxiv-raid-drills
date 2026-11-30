@@ -3,7 +3,7 @@ import type { MarkRole, PartySlot, Role, SlotName } from "./types";
 
 /** The roles whose drills are done, in party list order: you can pick their slots in the header. */
 // TS note: `as const` keeps the exact strings, so ReadyRole below is "Healer", not string.
-const READY_ROLES = ["Healer", "Melee", "Ranged"] as const satisfies readonly Role[];
+const READY_ROLES = ["Tank", "Healer", "Melee", "Ranged"] as const satisfies readonly Role[];
 export type ReadyRole = (typeof READY_ROLES)[number];
 
 /** Every role in the header, in party list order. `short` is the letter a narrow screen shows, the same

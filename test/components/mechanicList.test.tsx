@@ -5,11 +5,13 @@ import { MemoryRouter } from "react-router";
 import { afterEach, assert, test, vi } from "vitest";
 import { MechanicList } from "../../src/components/practice/MechanicList";
 import { DRILLS } from "../../src/data/fights/m11s/drills";
+import { drillFor } from "../../src/lib/practice";
 
 afterEach(cleanup);
 
 /** The mechanics in Practice order. */
-const IN_ORDER = [...DRILLS].sort((a, b) => a.order - b.order);
+// The list shows the drills of your slot, H1 here: a healer plays no tank drill.
+const IN_ORDER = [...DRILLS].filter((d) => drillFor(d, "H1")).sort((a, b) => a.order - b.order);
 
 /** Draw the list along `axis`, with the fourth mechanic on screen. */
 function showList(axis: "x" | "y", onPick = vi.fn()): HTMLElement {

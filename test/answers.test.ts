@@ -69,7 +69,8 @@ const attacksOf = (step: Step): Overlay[] => (step.hits ?? [...(step.reveal ?? [
     that drops puddles, to know which ones are still on the floor. The times are the same for
     every slot, so the fight is built for the first slot you can pick. */
 function dueOf(drill: Drill, steps: number): number[] {
-  const seg = buildFight(READY_SLOTS[0], "2222").segs.find((g) => g.drills[0] === drill.id && g.scene.steps.length === steps);
+  // A healer drops every kind of puddle the fight has.
+  const seg = buildFight("H1", "2222").segs.find((g) => g.drills[0] === drill.id && g.scene.steps.length === steps);
   if (!seg) throw new Error(`${drill.id} drops puddles but the full fight has no stretch for it`);
   return seg.due;
 }

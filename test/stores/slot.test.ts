@@ -14,6 +14,6 @@ test("a saved healer slot comes back", async () => {
   assert.equal(await loadSaved("H1"), "H1");
 });
 
-test("a saved slot of a role with no drills yet, or no slot at all, falls back to H1", async () => {
-  for (const saved of ["MT", "OT", "h2", "toString", 2, null]) assert.equal(await loadSaved(saved), "H1");
+test("a saved value that is no slot, or no slot at all, falls back to H1", async () => {
+  for (const saved of ["T1", "h2", "toString", 2, null]) assert.equal(await loadSaved(saved), "H1");
 });

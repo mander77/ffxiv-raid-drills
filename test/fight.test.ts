@@ -90,7 +90,8 @@ test("every drill has a place on the fight clock", () => {
   const ids = new Set(DRILLS.map((m) => m.id)),
     seen = new Set<string>();
   for (let i = 0; i < 100; i++) {
-    const covered = buildFight("H1").segs.flatMap((g) => g.drills);
+    // A tank plays every drill but Ecliptic Stampede's puddles, which a healer plays.
+    const covered = [...buildFight("H1").segs, ...buildFight("MT").segs].flatMap((g) => g.drills);
     for (const id of covered) {
       assert.ok(ids.has(id), `the fight names a drill that does not exist: ${id}`);
       seen.add(id);

@@ -2,7 +2,7 @@
 // Times and ability names come from the cactbot timeline for M11S
 // (ui/raidboss/data/07-dt/raid/r11s.txt), with its branch offsets removed.
 // It covers the whole fight, from the pull to the enrage (Heartbreaker at 10:59.6, `ENRAGE`).
-import { DRILLS, splitPlans, ECL_CORNERS, eclFourWayScene, eclTwoWayScene, eclipticFreeScene, eclipticScene, eclBaiter, meleeEclScene, meleeFourWayScene, meleeTwoWayScene, type EclBaiter, type EclWall, eclStarts, eclWallOf, type EclMeteors, type EclStart, SPLIT_INNER, avalancheScene, firstRound, firstTowerEnd, firstTowersScene, roundPair, homeSide, massiveScene, randomStackWearer, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, splitRound, splitTowers, type SplitEnd, type SplitSide, buildAssault, buildAssault2, buildUltimate, assaultScene, ultimateScene, voidIntoWeapons, voidAgain, randomStackHealer, behind, FIRST_PUDDLE, type WeaponType } from "./drills";
+import { DRILLS, splitPlans, ECL_CORNERS, eclFourWayScene, eclTwoWayScene, eclipticFreeScene, eclipticScene, eclBaiter, meleeEclScene, tankEclScene, meleeFourWayScene, meleeTwoWayScene, type EclBaiter, type EclWall, eclStarts, eclWallOf, type EclMeteors, type EclStart, SPLIT_INNER, avalancheScene, firstRound, firstTowerEnd, firstTowersScene, roundPair, homeSide, massiveScene, randomStackWearer, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, splitRound, splitTowers, type SplitEnd, type SplitSide, buildAssault, buildAssault2, buildUltimate, assaultScene, ultimateScene, voidIntoWeapons, voidAgain, randomStackHealer, behind, FIRST_PUDDLE, type WeaponType } from "./drills";
 import { ABILITIES, ENRAGE, FIGHT_END } from "./abilities";
 import { newCode, random, withSeed } from "../../../util";
 import { partyOf } from "../../../party";
@@ -166,16 +166,19 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
      The meteor you bait in Meteorain is due when it lands (Cosmic Kiss). Triple Tyrannhilation's
      three steps are due at its three Shockwaves, so the hiding spot must stay safe through all three. */
   const four = choose(c.fireball, random() < 0.5 ? "four" : "two") === "four", wallRoll = random();
-  /* A melee is never marked and never tethered: only where the proximity AoEs land is random,
-     from the same roll. */
-  const melee = partyOf(s).role === "Melee", ranged = partyOf(s).role === "Ranged";
-  const {start, wall, meteors} = melee
+  /* A melee or a tank is never marked: only where the proximity AoEs land is random, from the same
+     roll. A tank is always tethered, to the corner below. */
+  const melee = partyOf(s).role === "Melee", ranged = partyOf(s).role === "Ranged", tank = partyOf(s).role === "Tank";
+  const {start, wall, meteors} = melee || tank
     ? {start:null, wall:"none" as const, meteors:choose(c.meteors, wallRoll < 0.5 ? "nw-se" : "ne-sw")}
     : healerEcliptic(eclBaiter(s), c, wallRoll);
   // With no puddles, the corner your tether ends in (it follows from your portal).
   const corner = ECL_CORNERS[Math.floor(random() * ECL_CORNERS.length)], place = wall === "none" ? corner : wall;
   const fireball = four ? "Four-way Fireball" : "Two-way Fireball", ecl = four ? "m-ecl-four" : "m-ecl-two";
-  segs.push(
+  /** Great Wall of Fire, for a tank: the first line buster, then the second. */
+  const wallOfFire = (n: number): FightSeg[] => tank ? [{title:"Great Wall of Fire", drills:["m-gwof"], scene:drill("m-gwof", s), k:0,
+    from:castStart("GreatWallOfFireCast", "Great Wall of Fire (castbar)", n), due:[cactbot("Great Wall of Fire 1", n), cactbot("Great Wall of Fire 2", n)]}] : [];
+  segs.push(...wallOfFire(1),
     {title:"Orbital Omen", drills:["m-orbital"], scene:drill("m-orbital", s), k:0, from:cactbot("Orbital Omen (castbar)"), due:[cactbot("Orbital Omen 1"), cactbot("Orbital Omen 2"), cactbot("Orbital Omen 3"), cactbot("Orbital Omen 4")]},
     // A melee baits the first meteors (due at the markers, then as they land) and takes the second
     // Line Stack; a healer takes the first Line Stack and baits the second meteors; a ranged takes
@@ -183,17 +186,20 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
     {title:"Meteorain: First Set", drills:["m-meteor-1"], scene:drill("m-meteor-1", s), k:0, from:cactbot("Meteorain"),
       due:melee ? [cactbot("--Meteor Markers 1--"), cactbot("Cosmic Kiss")] : [cactbot("Fearsome Fireball")]},
     {title:"Meteorain: Second Set", drills:["m-meteor-2"], scene:drill("m-meteor-2", s), k:0, from:cactbot("Cosmic Kiss"),
-      due:melee || ranged ? [cactbot("Fearsome Fireball", 2)] : [cactbot("--Meteor Markers 2--"), cactbot("Cosmic Kiss", 2)]},
+      // A tank takes the tether to its rock, due as it hits (Foregone Fatality).
+      due:melee || ranged ? [cactbot("Fearsome Fireball", 2)] : tank ? [cactbot("Foregone Fatality")] : [cactbot("--Meteor Markers 2--"), cactbot("Cosmic Kiss", 2)]},
     // A melee or a ranged took the second Line Stack behind the NE rock, which explodes at 5:14
     // (Explosion): they move on as soon as that Line Stack goes off, so they are clear in time. A
     // ranged baits the third meteors: under the boss for the markers and until that rock explodes,
     // 0.9 seconds later, so R2 does not walk NE through it. Then the drop is due as they land.
-    {title:"Meteorain: Third Set", drills:["m-meteor-3"], scene:drill("m-meteor-3", s), k:0, from:melee || ranged ? cactbot("Fearsome Fireball", 2) : cactbot("--tethers--", 2),
-      due:ranged ? [cactbot("Explosion", 3), cactbot("Cosmic Kiss", 3)] : [cactbot("Fearsome Fireball", 3)]},
-    {title:"Meteorain: Last Line Stack", drills:["m-meteor-4"], scene:drill("m-meteor-4", s), k:0, from:cactbot("Cosmic Kiss", 3), due:[cactbot("Fearsome Fireball", 4), cactbot("Shockwave"), cactbot("Shockwave", 2), cactbot("Shockwave", 3)]},
+    {title:"Meteorain: Third Set", drills:["m-meteor-3"], scene:drill("m-meteor-3", s), k:0, from:melee || ranged ? cactbot("Fearsome Fireball", 2) : tank ? cactbot("Foregone Fatality") : cactbot("--tethers--", 2),
+      due:ranged ? [cactbot("Explosion", 3), cactbot("Cosmic Kiss", 3)] : tank ? [cactbot("Foregone Fatality", 2)] : [cactbot("Fearsome Fireball", 3)]},
+    {title:"Meteorain: Last Line Stack", drills:["m-meteor-4"], scene:drill("m-meteor-4", s), k:0, from:tank ? cactbot("Foregone Fatality", 2) : cactbot("Cosmic Kiss", 3),
+      due:[tank ? cactbot("Foregone Fatality", 3) : cactbot("Fearsome Fireball", 4), cactbot("Shockwave"), cactbot("Shockwave", 2), cactbot("Shockwave", 3)]},
     {title:"Arena Split: Lineup", drills:["m-split-line"], scene:drill("m-split-line", s), k:0, from:castStart("Flatliner", "Flatliner (split)"), due:[cactbot("Flatliner (split)"), cactbot("Majestic Meteor")]},
     // Its scene comes with the rest of Arena Split below, once the tether round is known.
     {title:"Arena Split: First Towers", drills:["m-split-tower"], scene:drill("m-split-tower", s), k:0, from:cactbot("--tethers--", 3), due:[cactbot("Explosion", 6)]},
+    ...wallOfFire(2),
     {title:"Orbital Omen", drills:["m-orbital"], scene:drill("m-orbital", s), k:0, from:cactbot("Orbital Omen (castbar)", 2), due:[cactbot("Orbital Omen 1", 2), cactbot("Orbital Omen 2", 2), cactbot("Orbital Omen 3", 2), cactbot("Orbital Omen 4", 2)]},
     {title:wall === "none" ? "Ecliptic Stampede: Towers and Tether" : "Ecliptic Stampede: Puddles", drills:[wall === "none" ? "m-ecl-towers" : "m-ecl-start"], scene:LATER, k:0, from:cactbot("--middle--", 7),
       // Its scene is built at the end, once every other random part is rolled.
@@ -281,7 +287,7 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
   /* Ecliptic Stampede with no puddles rolls its own random parts (the tank towers, the other player
      in the middle), so its scene is built last: the parts above keep their codes whatever your pick. */
   const eclSeg = segs.find(g => g.drills[0] === "m-ecl-start" || g.drills[0] === "m-ecl-towers");
-  const eclScene = melee ? meleeEclScene(s, meteors)
+  const eclScene = melee ? meleeEclScene(s, meteors) : tank ? tankEclScene(s, corner, meteors)
     : start?.partner ? eclipticScene(eclBaiter(s), start) : eclipticFreeScene(eclBaiter(s), corner, meteors);
   if (eclSeg) eclSeg.scene = eclScene;
   // The fireballs go on from where Ecliptic Stampede left every player.
@@ -374,7 +380,7 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
     ". At " + nearClock(cactbot("Assault Evolved", 2)) + ": " + orderText(picks.set2).toLowerCase() + ". Void Stardust: " + (stackFirst ? "stack first, then spread." : "spread first, then stack.") +
     " Ultimate Trophy Weapons: " + (U.cw ? "clockwise." : "counterclockwise.") +
     " Arena Split: your tether in the " + (t1 ? "first" : "second") + " round." +
-    " Ecliptic Stampede: " + fireball + ", proximity AoEs " + meteors.toUpperCase().replace("-", " and ") + (melee ? ": you soak a two-player tower on its edge." : wall === "none" ? ", with no puddles: your tether to the " + corner.toUpperCase() + " corner." : ", with your puddles along the " + wall + " wall.") +
+    " Ecliptic Stampede: " + fireball + ", proximity AoEs " + meteors.toUpperCase().replace("-", " and ") + (melee ? ": you soak a two-player tower on its edge." : tank ? ": your tank tower, then your tether to the " + corner.toUpperCase() + " corner." : wall === "none" ? ", with no puddles: your tether to the " + corner.toUpperCase() + " corner." : ", with your puddles along the " + wall + " wall.") +
     " Heartbreak Kick: " + (kick === "party" ? "the party soaks it." : "the tanks soak it with invulns.");
   // The platform Arcadion Avalanche throws is gone from the slam until Crown of Arcadia.
   const avalanche = segs.find(g => g.drills[0] === "m-avalanche"), gone = avalanche?.scene.gone ? {side:avalanche.scene.gone.side, from:cactbot("Arcadion Avalanche")} : undefined;

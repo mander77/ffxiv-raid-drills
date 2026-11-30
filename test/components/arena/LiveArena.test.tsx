@@ -17,7 +17,7 @@ import {
 import { withYouAt } from "../../../src/data/partyRoute";
 import { restSpot } from "../../../src/data/rest";
 import { round2, stepZone, zoneCenter } from "../../../src/geometry";
-import { buildPattern } from "../../../src/lib/practice";
+import { buildPattern, drillFor } from "../../../src/lib/practice";
 import type { StepResult } from "../../../src/types";
 
 afterEach(cleanup);
@@ -467,7 +467,7 @@ test("Practice: before your first click your own mark stands at your rest spot, 
 
 test("Practice: before your first click every mechanic shows your own mark once", () => {
   for (const drill of DRILLS)
-    for (const slot of ["H1", "H2"] as const)
+    for (const slot of (["H1", "H2", "MT", "OT"] as const).filter((x) => drillFor(drill, x)))
       for (const code of ["K7Q2", "AB12", "ZZ99"]) {
         const { scene, k } = buildPattern(drill, slot, code);
         if (!scene.party) continue;

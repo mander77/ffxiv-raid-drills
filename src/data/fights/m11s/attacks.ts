@@ -349,6 +349,10 @@ export function busterPieces(name: string, boss: Point): Overlay[] {
 const WALL_TRAILS = [1, 2].flatMap(n => (["Explosion 1", "Explosion 2"] as const).map((line, k) => ({
   from:castStart("WallExplosion", line, n), to:cactbot(line, n), facing:k === 0 ? 0 : WALL_SECOND_FACING,
 })));
+/** A Great Wall of Fire fire trail on the line from `from` toward `facing` (WallExplosion). */
+export const wallTrail = (from: Point, facing: number): Overlay => { const s = bossmod("WallExplosion"); return ATTACK.line(from, facing, s.range, s.width); };
+/** How far the tanks stand from the boss for Great Wall of Fire: the front tank and the back one. */
+export const WALL_SPOTS = {front:WALL_FRONT, back:WALL_BACK} as const;
 /** How long after its Great Wall of Fire a fire trail goes off, in whole seconds, for the text. */
 export const TRAIL_DELAY = Math.round(cactbot("Explosion 1") - cactbot("Great Wall of Fire 1"));
 
