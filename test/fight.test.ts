@@ -1,9 +1,11 @@
 import { assert } from "vitest";
+import { ABILITIES } from "../src/data/fights/m11s/abilities";
 import { ATTACK, busterPieces, floorAttacks } from "../src/data/fights/m11s/attacks";
 import { DRILLS } from "../src/data/fights/m11s/drills";
-import { buildFight, buildHits, CHOICE_ROWS, RANDOM } from "../src/data/fights/m11s/fight";
+import { buildFight, CHOICE_ROWS, RANDOM } from "../src/data/fights/m11s/fight";
 import { bossmod, cactbot, castStart, type LineName } from "../src/data/fights/m11s/sources";
 import { angOf, inZone, rotZone, zoneCenter } from "../src/geometry";
+import { buildHits } from "../src/lib/fightBuild";
 import { partyOf, READY_SLOTS } from "../src/party";
 import { clock, sec } from "../src/time";
 import type { Point, StepResult, TankSpots } from "../src/types";
@@ -148,7 +150,7 @@ test("Raw Steel Trophy: the casts list each weapon's tank hit, and the hits mark
     const names = f.events.map((e) => e.name);
     assert.include(names, "Raw Steel (Axe)");
     assert.include(names, "Raw Steel x2 (Scythe)");
-    const tank = buildHits(f).filter((h) => h.name === "Raw Steel");
+    const tank = buildHits(ABILITIES, f.events).filter((h) => h.name === "Raw Steel");
     assert.lengthOf(tank, 2, `${raw} first: both Raw Steel rows`);
     for (const h of tank) assert.equal(h.cat, "tank");
   }

@@ -1,20 +1,13 @@
 import { assert, test } from "vitest";
+import { M11S } from "../src/data/fights/m11s";
 import { DRILLS } from "../src/data/fights/m11s/drills";
-import {
-  buildFight,
-  CHOICE_ROWS,
-  type Choices,
-  choicesText,
-  type Fight,
-  type Picks,
-  parseChoices,
-  RANDOM,
-} from "../src/data/fights/m11s/fight";
+import { buildFight, CHOICE_ROWS, type M11sBuild, type M11sChoices, type Picks, RANDOM } from "../src/data/fights/m11s/fight";
+import { choicesText, parseChoices } from "../src/lib/pressure";
 import { eachCode } from "./codes";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
 
 const REPEATS = 40;
-const seg = (f: Fight, title: string) => {
+const seg = (f: M11sBuild, title: string) => {
   const g = f.segs.find((x) => x.title.startsWith(title));
   if (!g) throw new Error(`no stretch ${title}`);
   return g;
@@ -24,7 +17,7 @@ const WEAPON = new Set(["axe", "sword", "scythe"]);
 const orderIn = (steps: Array<{ a: readonly string[] }>): string => steps.map((st) => st.a[0].split(",")[0].toLowerCase()).join("-");
 
 /* What the arena shows for each pick, read from the built scenes, not only from f.picks. */
-const SHOWS: { [K in keyof Picks]: (f: Fight, v: string) => boolean } = {
+const SHOWS: { [K in keyof Picks]: (f: M11sBuild, v: string) => boolean } = {
   raw: (f, v) => f.segs[0].title.toLowerCase() === `raw steel trophy: ${v}`,
   void: (f, v) => /Comet/.test(seg(f, "Void Stardust into").scene.steps[4].q) === (v === "spread"),
   set1: (f, v) => orderIn(seg(f, "Assault Evolved").scene.steps) === v,
@@ -73,7 +66,7 @@ const SHOWS: { [K in keyof Picks]: (f: Fight, v: string) => boolean } = {
 test("each choice gives the chosen pattern, in every run", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   for (const row of CHOICE_ROWS)
     for (const [v] of row.options) {
-      const c: Choices = { ...RANDOM, [row.key]: v };
+      const c: M11sChoices = { ...RANDOM, [row.key]: v };
       eachCode(REPEATS, (code, i) => {
         const f = buildFight(i % 2 ? "H1" : "H2", code, c);
         assert.equal(f.picks[row.key], v, `${row.label} = ${v}: the fight reports another pick`);
@@ -161,13 +154,13 @@ test("Ecliptic: a healer gets the north wall only in the pattern that sends them
 });
 
 test("a fight link carries the choices", () => {
-  const c: Choices = { ...RANDOM, raw: "scythe", set2: "scythe-sword-axe", ult: "ccw", wall: "north" };
-  assert.equal(choicesText(c), "raw=scythe,set2=scythe-sword-axe,ult=ccw,wall=north");
-  assert.deepEqual(parseChoices(choicesText(c)), c);
-  assert.equal(choicesText(RANDOM), "");
-  assert.deepEqual(parseChoices(""), RANDOM);
+  const c: M11sChoices = { ...RANDOM, raw: "scythe", set2: "scythe-sword-axe", ult: "ccw", wall: "north" };
+  assert.equal(choicesText(CHOICE_ROWS, c), "raw=scythe,set2=scythe-sword-axe,ult=ccw,wall=north");
+  assert.deepEqual(parseChoices(M11S, choicesText(CHOICE_ROWS, c)), c);
+  assert.equal(choicesText(CHOICE_ROWS, RANDOM), "");
+  assert.deepEqual(parseChoices(M11S, ""), RANDOM);
   // Unknown parts and values from a hand-edited link become Random.
-  assert.deepEqual(parseChoices("raw=hammer,ult=cw,bogus=1"), { ...RANDOM, ult: "cw" });
+  assert.deepEqual(parseChoices(M11S, "raw=hammer,ult=cw,bogus=1"), { ...RANDOM, ult: "cw" });
   // An order must hold each weapon once.
-  assert.deepEqual(parseChoices("set1=axe-axe-sword,set2=sword"), RANDOM);
+  assert.deepEqual(parseChoices(M11S, "set1=axe-axe-sword,set2=sword"), RANDOM);
 });

@@ -23,13 +23,6 @@ const RESULT_SHOW = 1.2;
 export const TELL_HOLD = 1;
 /** How long the boss's turn shows before a question (the turn itself takes half a second). */
 const TURN_SHOW = 0.6;
-/** How long after a weapon hits the boss turns to face the next one. No source gives this time:
-    cactbot has only the jump, about 2 seconds before the next hit, and the hits are about 5
-    seconds apart. So it is an estimate, and he turns well before he jumps. */
-const TURN_AFTER = 1.0;
-/** How long before a weapon hits the boss lands on it: cactbot's "--jump N--" lines come 2.0
-    seconds before each "Assault Evolved N" hit, in both sets. */
-const JUMP_LEAD = 2.0;
 /** Watch the correct moves: how long a green answer stays on the floor after its hit. */
 const GREEN_FOR = 1.5;
 /** Watch the correct moves: how long before its due time a look-ahead step is answered. */
@@ -142,9 +135,17 @@ function firstHitAfter(hits: readonly Hit[], t: number): number {
     mechanic is on the floor (for the weapons, once the boss has turned to the first one), a later
     step once the hit before it landed and the boss turned to the next weapon. Always before the
     step's hit. Used to go to a mechanic while paused. */
-export function askAt(g: FightSeg, j: number): number {
-  const ready = j === 0 ? (g.turn ? g.turn.at + TURN_SHOW : g.from) : g.due[j - 1] + TURN_AFTER + TURN_SHOW;
+export function askAt(f: Fight, g: FightSeg, j: number): number {
+  const ready = j === 0 ? (g.turn ? g.turn.at + TURN_SHOW : g.from) : g.due[j - 1] + f.turnAfter + TURN_SHOW;
   return Math.max(g.from, Math.min(g.due[j] - 0.1, ready));
+}
+
+/** When the boss lands on the weapon of step j, or undefined when step j is not a weapon he
+    jumps to. The fight's jump times are for its last steps. */
+export function jumpAt(g: FightSeg, j: number): number | undefined {
+  if (!g.jumps) return undefined;
+  const k = j - (g.due.length - g.jumps.length);
+  return k >= 0 ? g.jumps[k] : undefined;
 }
 
 /** The player: when it gives the correct move of step j. At its hit, or a look-ahead step
@@ -159,8 +160,8 @@ export function watchAt(g: FightSeg, j: number): number {
 /** The player: where a click on step chip j goes. CAST_GO_LEAD seconds before its correct move,
     as for a cast coming up, but not before the step is asked, and never past its move, so you
     land on step j itself. */
-export function stepGoAt(g: FightSeg, j: number): number {
-  const asked = Math.max(askAt(g, j), j > 0 ? watchAt(g, j - 1) : g.from);
+export function stepGoAt(f: Fight, g: FightSeg, j: number): number {
+  const asked = Math.max(askAt(f, g, j), j > 0 ? watchAt(g, j - 1) : g.from);
   const move = watchAt(g, j);
   return Math.min(move - 0.05, Math.max(asked, move - CAST_GO_LEAD));
 }
@@ -370,9 +371,10 @@ export function viewOf(s: FightState): FightView {
   const showAnswer =
     res.length > 0 &&
     (s.mode === "watch" ? s.t - lastHit < GREEN_FOR : res.length >= (g?.due.length ?? 0) || s.t < s.answeredAt + RESULT_SHOW);
-  // After a weapon hits, he turns to face the next one. He lands on it JUMP_LEAD seconds before it hits.
-  const facing = res.length > 0 && s.t >= lastHit + TURN_AFTER;
-  const jumped = Boolean(g && res.length < g.due.length && s.t >= g.due[res.length] - JUMP_LEAD && jumpsNext(g.scene, res.length));
+  // After a weapon hits, he turns to face the next one, then lands on it at its jump time.
+  const facing = res.length > 0 && s.t >= lastHit + f.turnAfter;
+  const landAt = g ? jumpAt(g, res.length) : undefined;
+  const jumped = Boolean(g && landAt !== undefined && s.t >= landAt && jumpsNext(g.scene, res.length));
   // A puddle goes off its life in seconds after it drops.
   const wentOff = res.map((r, i) => {
     const puddle = g?.scene.steps[i].drop;

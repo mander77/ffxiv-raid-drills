@@ -8,7 +8,7 @@ import { assert, test } from "vitest";
 import { ABILITIES, ENRAGE } from "../src/data/fights/m11s/abilities";
 import * as ATTACKS from "../src/data/fights/m11s/attacks";
 import { DRILLS } from "../src/data/fights/m11s/drills";
-import { buildFight, cleanChoices } from "../src/data/fights/m11s/fight";
+import { buildFight, m11sChoices } from "../src/data/fights/m11s/fight";
 import { LEARN_CARDS, TIMELINE_CARDS } from "../src/data/fights/m11s/questions";
 import {
   BOSSMOD_ABILITIES,
@@ -19,6 +19,8 @@ import {
 } from "../src/data/fights/m11s/source.gen";
 import { bossmod, cactbot, type LineName, ultimateSpawns } from "../src/data/fights/m11s/sources";
 import { TIMELINE } from "../src/data/fights/m11s/timeline";
+import { jumpAt } from "../src/lib/fight";
+import { jumpsNext } from "../src/lib/scene";
 import { READY_SLOTS } from "../src/party";
 import { nearClock } from "../src/time";
 
@@ -50,7 +52,7 @@ const clocks = (line: string): string[] => line.match(/\b\d{1,2}:\d\d\b/g) ?? []
 function everyFight() {
   return SLOTS.flatMap((s) =>
     (["axe", "scythe"] as const).flatMap((raw) =>
-      (["two", "four"] as const).map((fireball) => buildFight(s, "ABCD", cleanChoices({ raw, fireball }))),
+      (["two", "four"] as const).map((fireball) => buildFight(s, "ABCD", m11sChoices({ raw, fireball }))),
     ),
   );
 }
@@ -80,6 +82,23 @@ test("every timeline line, hit and turn of the full fight is at a cactbot line, 
     }
     assert.ok(isLine(f.split[0]) && isLine(f.split[1]), "the arena split starts and ends at cactbot lines");
   }
+});
+
+test("the boss lands on each weapon at a cactbot jump line, before that weapon hits", () => {
+  const jumpLines = CACTBOT_LINES.filter((l) => l.name.startsWith("--jump"));
+  for (const f of everyFight())
+    for (const g of f.segs)
+      g.due.forEach((d, j) => {
+        const at = jumpAt(g, j);
+        // Every step where the boss moves to a new spot has a jump time.
+        if (jumpsNext(g.scene, j)) assert.isDefined(at, `${g.title}, step ${j + 1}: the boss jumps, so it needs a jump time`);
+        if (at === undefined) return;
+        assert.ok(
+          jumpLines.some((l) => Math.abs(l.t - at) < SAME),
+          `${g.title}, step ${j + 1}: the jump at ${at} is a cactbot "--jump--" line`,
+        );
+        assert.isBelow(at, d, `${g.title}, step ${j + 1}: he lands before the weapon hits`);
+      });
 });
 
 test("Ultimate Trophy Weapons: each weapon spawns its cactbot call before its hit, one at a time", () => {

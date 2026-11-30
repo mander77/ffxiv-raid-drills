@@ -179,6 +179,10 @@ src/components/pressure/  Pressure: PressureStart, QuickRound, FightScreen (the 
                      RunScore and WatchDone (the end screens)
 src/lib/fight.ts     the fight clock's rules as plain functions: newFightState, tickFight, seek,
                      answerFightStep, viewOf, promptOf, castOf, castsAhead, castPositions
+src/lib/fightBuild.ts  the shared steps from a fight's data to what the site uses: buildHits,
+                     categoriesAt, tlAbilities and timelineCategories (the ability list's
+                     categories), finishFight (a fight's build into the Fight the engine uses) and
+                     cleanChoices (pattern picks from saved settings or a link)
 src/lib/pressure.ts  the quick round's rules (weighted cards, the timer, readingMs) and playerLink
 src/lib/attacks.ts   the standard attacks for every fight: standardAttacks(arenaHalf) gives raidwide,
                      shadow and lineOfSight (a raidwide that a rock blocks), circle, donut, cone, proteans, line, lineStack (a line with arrows pointing in), cross, halfArena, knockback, thrown, puddle, tower, unknown
@@ -239,7 +243,7 @@ src/data/fights/m11s/  M11S, one folder per fight:
   rules.ts           rule lines that a drill and a Learn card both show, written once
   pictures.ts        Learn card pictures (LEARN_PICTURES)
   questions.ts       Learn cards (LEARN_CARDS, LEARN_GROUPS) and Timeline cards (TIMELINE_CARDS)
-  fight.ts           the full fight: segments, due times, pattern picks and codes
+  fight.ts           the full fight: segments, due and jump times, pattern picks and codes
   timeline.ts        the fight timeline and "what you do" per row
   reference.ts       the Cheat Sheet's mechanics in fight order (REFERENCE): a Learn picture
                      and the Learn cards whose rules each one lists, its drills and Timeline card

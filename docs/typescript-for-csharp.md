@@ -26,6 +26,7 @@ C# keeps type information at run time. TypeScript does not. When the code runs, 
 - `keyof typeof X` and `(typeof X)[K]` in a generic, such as `bossmod<K extends keyof typeof BOSSMOD_ABILITIES>(name: K)`. The function returns the exact type of the one entry asked for, so the compiler knows which fields it has. The closest C# match is a method per entry. See `bossmod` in `src/data/sourceLookups.ts`.
 - Indexed access types, such as `Drill["phase"]`. They read the type of one field of another type, like the type of a property. C# has no direct match. See `MechanicList` in `src/components/practice/MechanicList.tsx`.
 - Interfaces, such as `interface CircleZone { c: Point; r: number }`. They describe the shape of an object, like a C# interface or record. TypeScript compares shapes, not names: any object with the right fields fits. See `src/types.ts`.
+- Interfaces that extend another, such as `interface Fight extends FightCore`. The new interface has every field of the one it extends, plus its own, like a C# class that inherits from a base class. See `FightCore` in `src/types.ts`.
 - Optional fields, such as `cls?: string`. The type is `string | undefined`, like `string? Cls` in C#. See `src/types.ts`.
 - Null in the type, such as `f: number | null`. With `"strict": true` in `tsconfig.json`, null is not a valid number. This works like C# nullable reference types with warnings treated as errors. See `Boss` in `src/types.ts`.
 - Function types, such as `(p: Point) => boolean`. The closest C# match is `Func<Point, bool>`. See `RuleZone` in `src/types.ts`.
