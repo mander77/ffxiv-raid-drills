@@ -1,10 +1,11 @@
 // The rules of a Practice mechanic, as plain functions: build its pattern from a code, and answer
 // a step with a click. The Practice page and its tests both use them.
-import { inZone, rotOverlay, rotZone, stepZone, whyNotAt, zoneCenter } from "../geometry";
+import { rotOverlay } from "../geometry";
 import { partyOf } from "../party";
 import type { Boss, Drill, DrillKind, Point, Scene, SlotName, StepResult } from "../types";
 import { random, withSeed } from "../util";
 import { facingNext } from "./scene";
+import { scoreClick } from "./scoring";
 
 /** True when a new try at this drill can look different: random parts, a variant or a turn. */
 export const changes = (m: Drill): boolean => Boolean(m.random || m.variants || m.rotate);
@@ -42,16 +43,10 @@ export function buildPattern(item: Drill, slot: SlotName, code: string): Pattern
 export type StepStatus = "ask" | "correct" | "incorrect";
 
 /** Answer the next step with a click at p, in arena units. Returns the result, or null when there
-    is no step left to answer. A puddle drops where you clicked, or in the correct area after a
-    incorrect click. */
+    is no step left to answer. scoreClick (lib/scoring.ts) scores it, as on every tab. */
 export function answerStep(scene: Scene, k: number, results: readonly StepResult[], p: Point): StepResult | null {
   const step = scene.steps[results.length];
-  const base = step ? stepZone(step, [...results]) : undefined;
-  if (!step || !base) return null;
-  const zone = rotZone(base, k);
-  const ok = inZone(p, zone);
-  const why = ok ? undefined : whyNotAt(step, [...results], p, k);
-  return { p, ok, z: zone, drop: step.drop ? (ok ? p : zoneCenter(zone)) : null, ...(why ? { why } : {}) };
+  return step ? scoreClick(step, results, k, p) : null;
 }
 
 /** The status after an answer: a correct spot stays on screen until the next click; an incorrect one waits

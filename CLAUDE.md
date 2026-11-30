@@ -166,6 +166,8 @@ src/components/practice/  Practice: DrillScreen (one drill's screen, in the layo
                      player: clicks, Show Me, the prompt, the panel, the bar and the list),
                      MechanicList (the mechanics under their phases: a click opens one)
 src/lib/practice.ts  Practice rules as plain functions: buildPattern, answerStep, statusAfter, bossFor
+src/lib/scoring.ts   the one rule that scores a click (scoreClick) and a step's correct zone
+                     (askedZone): Practice, Pressure and the correct route all call it
 src/components/pressure/  Pressure: PressureStart, QuickRound, FightScreen (the run and the player:
                      frame loop, clicks, keys), FightArena, CastBar, FightPrompt, FightHud (the
                      two together, in the run), CastList (the casts coming up, WoW-style squares

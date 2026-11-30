@@ -5,9 +5,10 @@
 import { partyRoutes, partyWent, type YouAt } from "../data/partyRoute";
 import { restOf } from "../data/rest";
 import { clickRoute, correctRoute, runnerAt, type Stop, showOf } from "../data/route";
-import { inZone, rotOverlay, rotZone, stepZone, whyNotAt, zoneCenter } from "../geometry";
+import { rotOverlay } from "../geometry";
 import type { Boss, Category, Fight, FightSeg, Hit, Point, Scene, SlotName, StepResult, TankSpots, Zone } from "../types";
 import { bossAfter, facingNext, jumpsNext } from "./scene";
+import { askedZone, scoreClick } from "./scoring";
 
 /* ---------- times, in seconds ---------- */
 // Each of these is the app's choice, not a fight time, unless its comment names a source.
@@ -232,13 +233,10 @@ export function answerFightStep(s: FightState, si: number, p: Point | null, miss
   const g = s.fight.segs[si];
   const res = s.results[si];
   const step = g.scene.steps[res.length];
-  const base = step ? stepZone(step, res) : undefined;
-  if (!step || !base) return null;
-  const zone = rotZone(base, g.k);
-  const at: Point = p ?? zoneCenter(zone);
-  const ok = !missed && inZone(at, zone);
-  const why = ok || missed ? undefined : whyNotAt(step, res, at, g.k);
-  res.push({ p: at, ok, z: zone, drop: step.drop ? (ok ? at : zoneCenter(zone)) : null, missed, ...(why ? { why } : {}) });
+  const result = step ? scoreClick(step, res, g.k, p, missed) : null;
+  if (!result) return null;
+  const { ok } = result;
+  res.push({ ...result, missed });
   if (s.mode !== "run") return { kind: ok ? "ok" : "bad", scored: null };
   s.answeredAt = s.t;
   if (p) {
@@ -434,8 +432,7 @@ function targetZone(s: FightState): Zone | null {
   const g = s.fight.segs[target.si];
   const res = s.results[target.si];
   if (res.length !== target.j) return null;
-  const base = stepZone(g.scene.steps[target.j], res);
-  return base ? rotZone(base, g.k) : null;
+  return askedZone(g.scene.steps[target.j], res, g.k) ?? null;
 }
 
 /* ---------- the HUD and the timeline ---------- */
