@@ -39,6 +39,7 @@ function build(s: SlotName, code: string, choices: Choices): Fight {
   const f = buildFight(s, code, cleanChoices(choices));
   return {
     segs: f.segs,
+    crowd: f.crowd,
     events: f.events.map((e) => ({ ...e, cats: categoriesAt(e.t) })),
     hits: buildHits(f),
     end: f.end,

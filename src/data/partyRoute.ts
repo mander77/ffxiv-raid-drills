@@ -135,6 +135,11 @@ export function partyRoutes(
     if (!g.scene.party) return;
     for (const who of othersOf(g.scene)) routes.get(who)?.push(...segStops(g, si, who, youAt, answeredAt));
   });
+  // A mechanic you do not play: nothing waits for your answer. Its index follows the segments, so
+  // each mechanic keeps its own.
+  f.crowd?.forEach((g, i) => {
+    for (const who of othersOf(g.scene)) routes.get(who)?.push(...segStops(g, f.segs.length + i, who, () => null));
+  });
   for (const r of routes.values()) r.sort((a, b) => a.hit - b.hit);
   return routes;
 }

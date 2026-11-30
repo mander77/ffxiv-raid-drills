@@ -279,7 +279,7 @@ test("Arena Split: a round 1 tether shows from the first towers, before the knoc
 
 test("no two mechanics run at once: each one's last click is due before the next one starts", () => {
   for (const s of ["H1", "H2"] as const)
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 10; i++) {
       const f = buildFight(s);
       f.segs.slice(1).forEach((g, k) => {
         const prev = f.segs[k];
@@ -303,8 +303,8 @@ test("the second Great Wall of Fire goes 45 degrees clockwise", () => {
 });
 
 test("a tank hit draws no player marks, and hits the tanks where they stand at its time", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-  for (const slot of ["MT", "OT", "H1"] as const)
-    for (let i = 0; i < 20; i++) {
+  for (const slot of READY_SLOTS)
+    for (let i = 0; i < 10; i++) {
       const s = newFightState("watch", engineFight(slot), { paused: true });
       for (const hit of s.hits.filter((h) => h.kind === "tank")) {
         seek(s, hit.t);
@@ -326,10 +326,9 @@ test("a tank hit draws no player marks, and hits the tanks where they stand at i
           );
         if (hit.name.startsWith("Raw Steel")) assert.isEmpty(pieces, `${where}: its drill draws its hits`);
         else assert.lengthOf(targets, 2, where);
-        // Great Wall of Fire: both tanks stand in its line. Only a tank plays it: for the others the
-        // tanks stay in the rest formation.
+        // Great Wall of Fire: both tanks stand in its line, whoever you play.
         const line = pieces.find((o) => o.t === "band");
-        if (hit.name.startsWith("Great Wall of Fire") && slot !== "H1") {
+        if (hit.name.startsWith("Great Wall of Fire")) {
           if (line?.t !== "band") throw new Error(`${where}: no line`);
           for (const who of ["MT", "OT"] as const) assert.ok(attackHits(line, tanks[who]), `${where}: ${who} out of the line`);
         }

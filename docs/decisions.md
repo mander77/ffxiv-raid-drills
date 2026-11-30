@@ -235,6 +235,8 @@ November 24: every fight draws its attacks with one set of functions, `src/lib/a
   arena shows every player. Great Wall of Fire draws its line and a target circle on each tank;
   Foregone Fatality a target circle on each tank. Both sit on the tanks' marks at the hit's time.
   Raw Steel draws nothing extra: its drill draws its buster and cleaves.
+- Great Wall of Fire for the players who are not tanks (owner, 2026-11-29): the full fight moves
+  MT and OT along the wall spots too (`Fight.crowd`), so the line hits them. Nothing is asked.
 - Heartbreak Kick's Learn picture (`k-hb`): the tower is under the boss, in the middle, as in
   BossMod and the drill. Its example is the tanks' way, so your green area is out of the tower
   (owner's choice, November 26).

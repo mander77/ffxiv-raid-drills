@@ -516,6 +516,9 @@ export type Choices = Readonly<Record<string, string>>;
     can carry it. */
 export interface Fight {
   segs: FightSeg[];
+  /** Mechanics you do not play, which the other players still do (Great Wall of Fire, for a
+      player who is not a tank): only their party spots are read, to move the others. */
+  crowd?: FightSeg[];
   events: Array<TLEvent & { cats: Category[] }>;
   hits: Hit[];
   end: number;
