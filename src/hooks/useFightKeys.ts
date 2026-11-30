@@ -1,5 +1,5 @@
-import { useEffect, useEffectEvent } from "react";
 import { isPageKey } from "../lib/dom";
+import { useWindowKeydown } from "./useWindowKeydown";
 
 /** How far one arrow key moves the player's clock, in seconds. The app's choice. */
 const ARROW_SECONDS = 5;
@@ -14,9 +14,9 @@ export interface FightKeyHandlers {
 }
 
 /** The fight's keys: Space, the arrows and Enter. Keys with Alt, Ctrl or Cmd, and keys on a
-    button, the slider or in Settings (a dialog), stay theirs. */
+    button, the slider, in Settings (a dialog) or in a menu, stay theirs. */
 export function useFightKeys({ onPlayPause, onSkip, onEnter }: FightKeyHandlers): void {
-  const onKey = useEffectEvent((e: KeyboardEvent) => {
+  useWindowKeydown((e) => {
     if (!isPageKey(e)) return;
     if (e.key === " ") {
       e.preventDefault();
@@ -28,11 +28,4 @@ export function useFightKeys({ onPlayPause, onSkip, onEnter }: FightKeyHandlers)
       if (onEnter()) e.preventDefault();
     }
   });
-
-  // The keys listen on the window, outside React, so an effect adds and removes the listener.
-  useEffect(() => {
-    const listener = (e: KeyboardEvent): void => onKey(e);
-    window.addEventListener("keydown", listener);
-    return () => window.removeEventListener("keydown", listener);
-  }, []);
 }

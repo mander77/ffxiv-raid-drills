@@ -1,11 +1,11 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { isPageKey, prefersLessMotion } from "../../src/lib/dom";
+import { isPageKey, type PageKeyOptions, prefersLessMotion } from "../../src/lib/dom";
 
 /** Press a key on an element, put in the page inside `root`, and return whether isPageKey took it. */
-function pressOn(el: Element, init: KeyboardEventInit = {}, root: Element = el): boolean {
+function pressOn(el: Element, init: KeyboardEventInit = {}, root: Element = el, options?: PageKeyOptions): boolean {
   let page = false;
   const listener = (e: KeyboardEvent): void => {
-    page = isPageKey(e);
+    page = isPageKey(e, options);
   };
   window.addEventListener("keydown", listener);
   document.body.append(root);
@@ -38,6 +38,31 @@ describe("isPageKey", () => {
     const inside = document.createElement("span");
     dialog.append(inside);
     expect(pressOn(inside, { key: " " }, dialog)).toBe(false);
+  });
+
+  test("a key inside a menu belongs to the menu", () => {
+    const menu = document.createElement("div");
+    menu.setAttribute("role", "menu");
+    const item = document.createElement("div");
+    menu.append(item);
+    expect(pressOn(item, { key: "1" }, menu)).toBe(false);
+  });
+
+  test("with buttons, a key on a button of the page belongs to the page, but Enter stays the button's", () => {
+    const onButton = (init: KeyboardEventInit): boolean => {
+      const button = document.createElement("button");
+      return pressOn(button, init, button, { buttons: true });
+    };
+    expect(onButton({ key: "1" })).toBe(true);
+    expect(onButton({ key: "Enter" })).toBe(false);
+  });
+
+  test("with buttons, a button inside a dialog still keeps its keys", () => {
+    const dialog = document.createElement("div");
+    dialog.setAttribute("role", "dialog");
+    const button = document.createElement("button");
+    dialog.append(button);
+    expect(pressOn(button, { key: "1" }, dialog, { buttons: true })).toBe(false);
   });
 });
 

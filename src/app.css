@@ -40,17 +40,20 @@
   /* The header band: slate, a little darker than the palette's 5E7A97, so its text reads at 4.9:1. */
   --header: oklch(0.529 0.056 250.693);
   --header-foreground: oklch(0.971 0.015 119.1);
+  /* A faint light fill under the pointer, for the buttons, tabs and toggles on the band. */
+  --header-hover: oklch(1 0 0 / 10%);
   /* Celery: where you are, such as the active tab and the line under the header. */
   --highlight: oklch(0.91 0.08 120.139);
   --highlight-foreground: oklch(0.279 0.028 248.851);
   /* What an answer was, in shadcn's pairs: the name is the soft background, -foreground the
-     text and border on it. Correct (green), incorrect (the destructive red on a soft red), too slow
+     text and border on it. Correct (green), incorrect (red on a soft red), too slow
      (amber on a soft amber) and look ahead (violet, as on the arena). Then the arena's hints
      (blue, as a preview on the arena) and the fill of the boss's cast bar. */
   --success: oklch(0.945 0.019 157.864);
   --success-foreground: oklch(0.496 0.108 156.526);
   --danger: oklch(0.948 0.02 25.172);
-  --danger-foreground: var(--destructive);
+  /* A little darker than the destructive red, so red text on the soft red reads at 4.9:1. */
+  --danger-foreground: oklch(0.53 0.22 27.325);
   --warning: oklch(0.962 0.059 95.617);
   --warning-foreground: oklch(0.555 0.146 48.998);
   --later: oklch(0.952 0.023 299.365);
@@ -90,6 +93,7 @@
   --ring: oklch(0.703 0.048 251.54);
   --header: oklch(0.346 0.034 250.462);
   --header-foreground: oklch(0.941 0.019 122.84);
+  --header-hover: oklch(1 0 0 / 10%);
   --highlight: oklch(0.91 0.08 120.139);
   --highlight-foreground: oklch(0.279 0.028 248.851);
   --success: oklch(0.317 0.05 161.729);
@@ -131,6 +135,9 @@
 }
 
 @theme {
+  /* One text size below Tailwind's text-xs, for the small labels of the casts coming up and the
+     list of mechanics: the time marks, a phase's number and a row's time. As a class: text-2xs. */
+  --text-2xs: 0.625rem;
   --font-sans: "Source Sans 3 Variable", "Source Sans 3 Variable fallback", ui-sans-serif, system-ui, sans-serif;
   --font-display: "Saira Condensed", "Saira Condensed fallback", ui-sans-serif, system-ui, sans-serif;
 }
@@ -163,6 +170,7 @@
   --color-ring: var(--ring);
   --color-header: var(--header);
   --color-header-foreground: var(--header-foreground);
+  --color-header-hover: var(--header-hover);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-success: var(--success);

@@ -1,10 +1,12 @@
-import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useFight } from "../../hooks/useFight";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { useIsWide, WIDE_QUERY } from "../../hooks/useIsWide";
+import { useWindowKeydown } from "../../hooks/useWindowKeydown";
+import { isPageKey } from "../../lib/dom";
 import { timerOf } from "../../lib/pressure";
 import { shuffle } from "../../lib/random";
 import type { Option, QuizItem, SlotName } from "../../types";
@@ -20,9 +22,6 @@ import { TimerBar } from "./TimerBar";
 /** An answer as shown: its text and correctness, and `k`, its place in the question's own list,
     which its preview on the picture follows. */
 type ShownOption = Option & { k: number };
-
-/** A wide screen (lg, 1024 px and up): a card with an arena picture has the layout of Practice. */
-const WIDE = "(min-width: 1024px)";
 
 export interface QuestionCardProps {
   item: QuizItem;
@@ -93,40 +92,32 @@ export function QuestionCard({ item, slot, previewAnswers = false, top, onAnswer
   useEffect(() => {
     if (!answered) return;
     next.current?.focus({ preventScroll: true });
-    if (window.matchMedia(WIDE).matches) correct.current?.scrollIntoView({ block: "nearest" });
+    if (window.matchMedia(WIDE_QUERY).matches) correct.current?.scrollIntoView({ block: "nearest" });
     else rule.current?.scrollIntoView({ block: "nearest" });
   }, [answered]);
 
   // The keyboard: a number key picks an answer (or answers, without previews), and Enter locks in
-  // the picked one or goes on to the next card. Enter on a button is that button's own click.
-  // TS note: useEffectEvent makes a function that always sees the latest state, for the listener
-  // below. The listener is then added once, not again after every draw.
-  const onKey = useEffectEvent((e: KeyboardEvent) => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return;
-    const onButton = (e.target as HTMLElement | null)?.tagName === "BUTTON";
+  // the picked one or goes on to the next card. A number key works on an answer button too; Enter
+  // on a button is that button's own click. Keys in a dialog or a menu stay theirs.
+  useWindowKeydown((e) => {
+    if (!isPageKey(e, { buttons: true })) return;
     if (!answered && /^[1-9]$/.test(e.key)) {
       const i = Number(e.key) - 1;
       if (i >= opts.length) return;
       e.preventDefault();
       if (previews) setSel(i);
       else lockIn(i);
-    } else if (!answered && previews && e.key === "Enter" && sel !== null && !onButton) {
+    } else if (!answered && previews && e.key === "Enter" && sel !== null) {
       e.preventDefault();
       lockIn(sel);
-    } else if (answered && e.key === "Enter" && !onButton) {
+    } else if (answered && e.key === "Enter") {
       e.preventDefault();
       onNext();
     }
   });
-  // The keys listen on the window, outside React, so an effect adds and removes the listener.
-  useEffect(() => {
-    const listener = (e: KeyboardEvent): void => onKey(e);
-    window.addEventListener("keydown", listener);
-    return () => window.removeEventListener("keydown", listener);
-  }, []);
 
   /** A wide screen (lg, 1024 px and up): a card with an arena picture has the layout of Practice. */
-  const wide = useMediaQuery(WIDE);
+  const wide = useIsWide();
   const pictureLabel = answered
     ? "Arena picture. The green area shows the answer."
     : preview && shown !== null

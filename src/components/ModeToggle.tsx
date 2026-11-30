@@ -1,6 +1,5 @@
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { cn } from "@/lib/utils";
 import { useTheme } from "../hooks/useTheme";
 import { DarkModeIcon, LightModeIcon, PickedIcon } from "./icons";
 
@@ -11,18 +10,14 @@ const MODES = [
   { value: "system", label: "System" },
 ] as const;
 
-export interface ModeToggleProps {
-  className?: string;
-}
-
 /** The light/dark switch in the header: a sun (light) or moon (dark) button with a menu of Light,
     Dark and System, as in shadcn/ui's dark mode guide. ThemeProvider keeps the choice. */
-export function ModeToggle({ className }: ModeToggleProps) {
+export function ModeToggle() {
   const { theme, setTheme } = useTheme();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className={cn("relative", className)}>
+        <Button variant="header" size="icon" className="relative">
           <LightModeIcon aria-hidden="true" className="scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
           <DarkModeIcon aria-hidden="true" className="absolute scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
           <span className="sr-only">Light or Dark Mode</span>

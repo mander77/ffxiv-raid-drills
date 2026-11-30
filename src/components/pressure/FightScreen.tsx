@@ -5,7 +5,7 @@ import type { CastControls } from "../../hooks/useCastTimeline";
 import { useFight } from "../../hooks/useFight";
 import { FightFrameContext, type FrameFn } from "../../hooks/useFightFrame";
 import { useFightKeys } from "../../hooks/useFightKeys";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { useIsWide } from "../../hooks/useIsWide";
 import {
   type Answered,
   activeSeg,
@@ -103,7 +103,7 @@ export function FightScreen({
   const fightId = useFight().id;
   /** A wide screen (lg, 1024 px and up): the run's cast bar, prompt and bar sit beside the arena,
       and the player has three columns. */
-  const wide = useMediaQuery("(min-width: 1024px)");
+  const wide = useIsWide();
 
   /** Draw what changed: the view when its key changed, and every part that moves. */
   function refresh(): void {

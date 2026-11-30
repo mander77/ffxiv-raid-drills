@@ -1,8 +1,9 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { useMediaQuery } from "../../hooks/useMediaQuery";
+import { useIsWide } from "../../hooks/useIsWide";
+import { useWindowKeydown } from "../../hooks/useWindowKeydown";
 import { isPageKey } from "../../lib/dom";
 import { answerStep, kindsOf, type Pattern, type StepStatus, statusAfter } from "../../lib/practice";
 import type { Drill, Point, StepResult } from "../../types";
@@ -94,7 +95,7 @@ export function DrillScreen({
   /** Changes this try's state; a change names only the fields it sets. */
   const update = (change: Partial<TryState>): void => setSaved({ tryKey, results, status, shown, helped, at, ...change });
   /** A wide screen (lg, 1024 px and up): the columns sit beside the arena, as in Pressure. */
-  const wide = useMediaQuery("(min-width: 1024px)");
+  const wide = useIsWide();
 
   const n = results.length;
   const done = n >= sc.steps.length;
@@ -126,7 +127,7 @@ export function DrillScreen({
 
   // Enter: Next step after an answer, or Next mechanic at the end. Enter on a button is its click.
   // After the try, the arrows go to the step before or after; from the result, to the last or the first.
-  const onKey = useEffectEvent((e: KeyboardEvent) => {
+  useWindowKeydown((e) => {
     if (!isPageKey(e)) return;
     if (done && multi && (e.key === "ArrowLeft" || e.key === "ArrowRight")) {
       e.preventDefault();
@@ -144,11 +145,6 @@ export function DrillScreen({
       nextStep();
     }
   });
-  useEffect(() => {
-    const listener = (e: KeyboardEvent): void => onKey(e);
-    window.addEventListener("keydown", listener);
-    return () => window.removeEventListener("keydown", listener);
-  }, []);
 
   const correct = results.filter((r) => r.ok).length;
   const allCorrect = correct === sc.steps.length;
