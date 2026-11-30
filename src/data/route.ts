@@ -7,7 +7,8 @@
 // center (100, 100) and the numbered marks about 16.3 yalms out, which is where this app draws them
 // (25 and about 41 units out). So 1 unit is 0.4 yalm, and the arena is 40 x 40 yalms. No guide
 // states the size; this follows from the waymarks.
-import { addVec, dist, inZone, rot, rotZone, stepZone, zoneCenter } from "../geometry";
+import { addVec, dist, rot, zoneCenter } from "../geometry";
+import { askedZone, scoreClick } from "../lib/scoring";
 import type { Fight, FightSeg, Point, StepResult, Zone } from "../types";
 import { type RestAt, restOf } from "./rest";
 
@@ -76,10 +77,11 @@ export function correctRoute(f: Fight): Stop[] {
     const res: StepResult[] = [], pre = g.pre;
     let from = pre ?? rest(g.from).p;   // the player meets the mechanic at its pre-position, or at rest
     return g.scene.steps.flatMap((st, j): Stop[] => {
-      const base = stepZone(st, res);
-      if(!base) return [];
-      const z = rotZone(base, g.k), p = st.stand && !st.lookAhead ? rot(st.stand, g.k) : middleOf(z, from);
-      res.push({p, ok:inZone(p, z), z, drop:st.drop ? p : null});
+      const z = askedZone(st, res, g.k);
+      if(!z) return [];
+      const p = st.stand && !st.lookAhead ? rot(st.stand, g.k) : middleOf(z, from);
+      const scored = scoreClick(st, res, g.k, p);
+      if(scored) res.push(scored);
       if(!st.lookAhead) from = p;   // a look-ahead does not move the player
       return [{p, hit:g.due[j], show:showOf(g, j), si, j, z, ...(pre ? {pre} : {}), ...(st.lookAhead ? {lookAhead:true} : {}), ...knockOf(st.knock, g.k)}];
     });
