@@ -60,7 +60,7 @@ const SHOWS: { [K in keyof Picks]: (f: Fight, v: string) => boolean } = {
     v === "none"
       ? seg(f, "Ecliptic Stampede: Towers and Tether").scene.steps[1].a[0].startsWith("Under the boss") &&
         Boolean(
-          f.segs.find((g) => /^m-ecl-(two|four)$/.test(g.drills[0]))?.scene.setup.some((line) => line.startsWith("You were not marked")),
+          f.segs.find((g) => /^m-ecl-(two|four)$/.test(g.drills[0]))?.scene.setup.some((line) => line.startsWith("You took a tether")),
         )
       : Boolean(
           f.segs.find((g) => /^m-ecl-(two|four)$/.test(g.drills[0]))?.scene.setup.some((line) => line.includes(`${v.toUpperCase()} wall`)),

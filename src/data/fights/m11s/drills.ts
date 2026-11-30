@@ -1194,7 +1194,7 @@ export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclM
 }
 
 /** The first line of an Ecliptic fireball drill's setup: your puddles' wall, or your tether's corner. */
-const eclFireSetup = (p: EclPlace): string => isEclCorner(p) ? `You were not marked. You stretched your tether to the ${p.toUpperCase()} corner.`
+const eclFireSetup = (p: EclPlace): string => isEclCorner(p) ? `You took a tether. You stretched it to the ${p.toUpperCase()} corner.`
   : `You were marked. You dropped your puddles along the ${p.toUpperCase()} wall.`;
 
 /** How far out from the boss you stand in a Two-way Fireball Line Stack, in units: [nearest,
@@ -2454,11 +2454,11 @@ function tankRawScythe(s: SlotName): Scene {
    that goes off a few seconds later (WallExplosion). */
 function wallOfFireScene(s: SlotName): Scene {
   const other = otherTank(s), spot = (facing: number, x: SlotName): Point => polar(facing, (facing === 0) === (x === "MT") ? WALL_SPOTS.front : WALL_SPOTS.back);
-  return {setup:["Great Wall of Fire: two line busters on the tanks.", "The tanks share each one: one in front, one behind on the line.", "Each line leaves a fire trail that goes off a few seconds later."],
+  return {setup:["Great Wall of Fire: two Shared Tank Busters, each a line from the boss.", "The tanks share each one: one in front, one behind on the line.", "Each line leaves a fire trail that goes off a few seconds later."],
     ordered:true, boss:BOSS, overlays:[], party:{slot:s},
     steps:[
       // The radius is the app's choice: well inside the line, clear of the boss's hitbox.
-      {q:"The first line buster. Where do you stand?", z:{c:spot(0, s), r:4},
+      {q:"The first Shared Tank Buster. Where do you stand?", z:{c:spot(0, s), r:4},
         a:byTank(s, {MT:["North of the boss, in front on the line.", "OT stands behind you: you share the hit."], OT:["North of the boss, behind MT on the line.", "You share the hit with MT."]}),
         reveal:[wallOfFire(CENTER, 0)], hits:[], party:partyBy(s, x => x === other ? spot(0, other) : restSpot(x, BOSS, REACH))},
       {q:"The second one turns 45 degrees clockwise. Where now?", z:{c:spot(45, s), r:4},
@@ -2482,7 +2482,7 @@ const FIRST_STACK_FRONT: Zone = (() => {
    in front of the NW Line Stack, so you take its biggest hit (a wild charge). */
 function tankFirstStack(s: SlotName): Scene {
   const other = otherTank(s);
-  return {setup:["The melee bait the first two meteors.", "The first Line Stack goes off NW.", "It is a wild charge: the first in line takes the most damage."], ordered:true,
+  return {setup:["The melee bait the first two meteors.", "The first Line Stack goes off NW.", "It is a Wild Charge: the first in line takes the most damage."], ordered:true,
     boss:BOSS, overlays:[], headMark:meteorBaiters("M1", "M2", METEOR_ROCKS.ne),
     party:{slot:s, start:{M1:METEOR_ROCKS.ne, M2:METEOR_ROCKS.sw}},
     steps:[{q:"Where do you stand for the first Line Stack?", z:FIRST_STACK_FRONT, stand:byTank(s, FIRST_STACK_TANKS),
@@ -2541,7 +2541,8 @@ function tankTetherScene(s: SlotName, set: 2 | 3 | 4, given?: ReturnType<typeof 
   return {setup:["Two portals tether the two newest rocks.", "MT takes the tether to the northern rock, OT the southern one.", "The hits do not cleave."],
     boss:BOSS, overlays:[...onFloor.map(rock), ...portals], party:{slot:s},
     steps:[{q:"Take your tether. Where do you stand?", z:tetherLine(mine.portal, mine.rock, byTank(s, tethers.tanks), away),
-      cue:[{t:"tether", x:mine.portal[0], y:mine.portal[1], x2:mine.rock[0], y2:mine.rock[1], fixed:true}, {t:"tether", x:otherLine.portal[0], y:otherLine.portal[1], x2:otherSpot[0], y2:otherSpot[1], fixed:true}],
+      // Both tethers run to their rocks until you answer: the other tank's spot on theirs gives yours away.
+      cue:[{t:"tether", x:mine.portal[0], y:mine.portal[1], x2:mine.rock[0], y2:mine.rock[1], fixed:true}, {t:"tether", x:otherLine.portal[0], y:otherLine.portal[1], x2:otherLine.rock[0], y2:otherLine.rock[1], fixed:true}],
       a:[north ? "On the tether to the northern rock." : "On the tether to the southern rock.", "Anywhere on its line, clear of the Line Stack.", "Stay out of the rock that will explode."],
       party:partyBy(s, where), reveal:away, hits:away}],
     rule:["Tethers: MT the northern rock, OT the southern one.", "Stand on its line, clear of the rock and the Line Stack."]};

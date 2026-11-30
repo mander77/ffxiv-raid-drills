@@ -18,9 +18,9 @@ export const METEOR_ORDER_RULE: Lines = ["Meteor bait order: melee, then healers
 
 export const LINE_STACK_RULE: Lines = ["Stack behind a rock to break it.", "The broken rock explodes: walk out.", "Keep the SW row of rocks whole."];
 
-export const TWO_WAY_RULE: Lines = ["Two-way: north puddles = west, south puddles = east.", "The melee bait it under the boss: M1 west, M2 east.", "Everyone else stands farther out."];
+export const TWO_WAY_RULE: Lines = ["Two-way: north puddles = west, south puddles = east.", "The melee bait it under the boss: M1 west, M2 east.", "Tethered: your corner's side, farther out."];
 
-export const FOUR_WAY_RULE: Lines = ["Four-way: north puddles = NW, south puddles = NE.", "M1 is always SW, M2 always SE."];
+export const FOUR_WAY_RULE: Lines = ["Four-way: north puddles = NW, south puddles = NE.", "M1 is always SW, M2 always SE.", "Tethered: your corner's intercardinal, farther out."];
 
 export const VOID_2_START_RULE: Lines = ["Void Stardust (Second Time): the boss stays on the third weapon.", "Puddles start directly behind the boss, in max melee."];
 
