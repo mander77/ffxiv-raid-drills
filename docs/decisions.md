@@ -1348,6 +1348,15 @@ static wins.
     an arrow shows your knockback from your tower's best side. The tower spots (`SPLIT_TOWER`)
     are the app's, one in each quadrant next to its number waymark, from Hector's video ("one in
     each corner"); cactbot and BossMod give none. The owner is to check them against the video.
+  - The safe spot in sight (the owner, issue 151): "Go here" and "Correct spot" sat on top of
+    the small Arena Split areas (a tower half, the tether and marker spots), and the players'
+    marks hid them. On every fight now, a zone's label goes beside its area, never on it: above,
+    else below, else on the side away from the boss, else the other side, clear of the boss's
+    ring and the name tags (`ZoneLabel`). The area's outline is drawn again over the players'
+    marks and the waymarks (`ZoneArea`'s `edge`); your own mark stays on top. After the
+    lineup answer, the other players' tether lines and Fire Breath lines are drawn faint
+    (`faint` on a band); yours stay as before. The owner found the label fix enough for every
+    step: no step got a new arrow or line.
 
 ### The moving marker (data/route.ts)
 

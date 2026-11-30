@@ -1,5 +1,5 @@
 // Arena geometry. The arena is 100 x 100 units, north is up, y grows south.
-import type { Overlay, Point, Step, StepResult, Zone } from "./types";
+import type { Overlay, Point, Step, StepResult, Zone, ZoneShape } from "./types";
 
 /** Turn a point a quarter turn clockwise about the arena center, k times. */
 export function rot(p: Point, k: number): Point {
@@ -58,6 +58,27 @@ export function zoneCenter(z: Zone): Point {
   if ("fn" in z) return z.label;
   if ("c" in z) return z.c;
   return [(z.rect[0] + z.rect[2]) / 2, (z.rect[1] + z.rect[3]) / 2];
+}
+
+/** The corners of the box around a zone, so a whole area can stay in view, or a label clear of
+    it, not only its middle. */
+export function zoneCorners(z: ZoneShape): Point[] {
+  if ("fn" in z) return z.show.flatMap(zoneCorners);
+  if ("c" in z) {
+    const [x, y] = z.c;
+    return [
+      [x - z.r, y - z.r],
+      [x + z.r, y + z.r],
+    ];
+  }
+  if ("rect" in z) {
+    const [x0, y0, x1, y1] = z.rect;
+    return [
+      [x0, y0],
+      [x1, y1],
+    ];
+  }
+  return z.poly;
 }
 
 /** Round to 2 decimals for SVG attributes. */

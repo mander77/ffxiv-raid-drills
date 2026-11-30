@@ -19,6 +19,12 @@ function circlePath(cx: number, cy: number, r: number): string {
     it. Inside, not outside, so the ring never makes the safe ground look bigger than it is. */
 export const SAFE_INSET = 1.6;
 
+/** A name tag's box, as [x0, y0, x1, y1] in arena units: as wide as its text, centred on its spot. */
+export function tagBox(o: Extract<Overlay, { t: "tag" }>): readonly [number, number, number, number] {
+  const w = o.s.length * 1.75 + 2.4;
+  return [o.x - w / 2, o.y - 1.9, o.x + w / 2, o.y + 1.9];
+}
+
 export interface ShapeProps {
   overlay: Overlay;
 }
@@ -104,10 +110,10 @@ export function Shape({ overlay: o }: ShapeProps) {
     case "puddle":
       return <circle className="puddle" cx={round2(o.x)} cy={round2(o.y)} r={o.r} />;
     case "tag": {
-      const w = o.s.length * 1.75 + 2.4;
+      const [x0, y0, x1, y1] = tagBox(o);
       return (
         <g className="tag">
-          <rect x={round2(o.x - w / 2)} y={round2(o.y - 1.9)} width={round2(w)} height="3.8" rx=".8" />
+          <rect x={round2(x0)} y={round2(y0)} width={round2(x1 - x0)} height={round2(y1 - y0)} rx=".8" />
           <text x={round2(o.x)} y={round2(o.y)}>
             {o.s}
           </text>
@@ -128,7 +134,16 @@ export function Shape({ overlay: o }: ShapeProps) {
     case "sword":
       return <Weapon overlay={o} />;
     case "band": {
-      const band = <line className="aoeband" x1={round2(o.x)} y1={round2(o.y)} x2={round2(o.x2)} y2={round2(o.y2)} strokeWidth={o.w} />;
+      const band = (
+        <line
+          className={o.faint ? "aoeband faint" : "aoeband"}
+          x1={round2(o.x)}
+          y1={round2(o.y)}
+          x2={round2(o.x2)}
+          y2={round2(o.y2)}
+          strokeWidth={o.w}
+        />
+      );
       return o.stack ? (
         <g className="linestack" aria-label="Line stack">
           {band}

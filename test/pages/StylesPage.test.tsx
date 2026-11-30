@@ -61,7 +61,18 @@ test("the styles page shows the tether beside the guide, short and stretched, an
   assert.ok(lines);
   assert.deepEqual(
     [...lines.querySelectorAll("h3")].map((h) => h.textContent),
-    ["Guide", "Boss Turn", "Tether", "Stretched Tether", "Portal", "Stack Marker", "Spread Marker", "Meteor Marker", "Line to Stack In"],
+    [
+      "Guide",
+      "Boss Turn",
+      "Tether",
+      "Stretched Tether",
+      "Portal",
+      "Stack Marker",
+      "Spread Marker",
+      "Meteor Marker",
+      "Line to Stack In",
+      "Another Player's Line",
+    ],
   );
   assert.ok(lines.querySelector(".stackmk"), "a stack marker");
   assert.ok(lines.querySelector(".target"), "a spread marker");
@@ -71,6 +82,7 @@ test("the styles page shows the tether beside the guide, short and stretched, an
   assert.ok(lines.querySelector(".tether:not(.stretched)"), "a red tether");
   assert.ok(lines.querySelector(".tether.stretched"), "a blue tether");
   assert.ok(lines.querySelector(".guide"), "a guide");
+  assert.ok(lines.querySelector(".aoeband.faint"), "a faint line");
 });
 
 test("each marker on a player, and the line stack, lists the mechanics that draw it", () => {
@@ -78,6 +90,7 @@ test("each marker on a player, and the line stack, lists the mechanics that draw
   const used = (name: string) => screen.getByRole("heading", { level: 3, name }).closest("li")?.textContent ?? "";
   // The weapons' Light Party Stack: the sword's lines from the boss through each healer.
   assert.include(used("Line to Stack In"), "Assault Evolved: Three Weapons");
+  assert.include(used("Another Player's Line"), "Arena Split: Fire Breath");
   assert.include(used("Line to Stack In"), "Ultimate Trophy Weapons: Six Weapons");
   assert.include(used("Line to Stack In"), "Ecliptic Stampede: Two-way Fireball");
   // After Void Stardust: Crushing Comet's stack marker on a healer, or Comet's spread markers.
