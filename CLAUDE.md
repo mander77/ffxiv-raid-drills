@@ -540,7 +540,7 @@ The plans are GitHub issues. Run `gh issue list --repo mander77/ffxiv-raid-drill
   facts and corrections, planned work, and hosting details.
 - `docs/new-player-review.md`: the role-play prompt for a usability test.
 - `docs/ux-review.md`: the prompt for a UX review of the live site.
-- `docs/code-review.md`: the prompt for a TypeScript code review.
+- `docs/code-review.md`: the prompt for a whole-codebase review: standards, DRY, sprawl, readability for a new developer, more fights, and speed on phones and desktops.
 - `docs/typescript-for-csharp.md`: TypeScript features mapped to C#.
 - `README.md`: set-up for a person.
 - `.claude/skills/shadcn/`: the official shadcn/ui skill for Claude Code (from
