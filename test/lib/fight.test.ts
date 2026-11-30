@@ -73,8 +73,8 @@ describe("where the fight is", () => {
     const f = fight();
     for (const g of f.segs)
       g.due.forEach((d, j) => {
-        expect(askAt(g, j)).toBeLessThan(d);
-        expect(askAt(g, j)).toBeGreaterThanOrEqual(g.from);
+        expect(askAt(f, g, j)).toBeLessThan(d);
+        expect(askAt(f, g, j)).toBeGreaterThanOrEqual(g.from);
       });
     const weapons = f.segs.find((g) => g.turn);
     if (!weapons?.turn) throw new Error("the fight needs a mechanic where the boss turns");
@@ -163,7 +163,7 @@ describe("Watch the Correct Moves", () => {
         if (g.due.length < 2) return;
         g.due.forEach((_d, j) => {
           if (from === "end") seek(s, s.fight.end);
-          seek(s, stepGoAt(g, j));
+          seek(s, stepGoAt(s.fight, g, j));
           tickFight(s, 0, 1);
           expect(watchAt(g, j) - s.t).toBeLessThanOrEqual(CAST_GO_LEAD);
           expect(activeSeg(s.fight, s.t)).toBe(si);

@@ -7,12 +7,10 @@
 // with two abilities, for example), it takes the colours of the abilities it names.
 // The notes are written for this app.
 
-import { sec } from "../../../time";
 import type { Ability, Category, HitRule } from "../../../types";
-import { CATEGORIES } from "../../categories";
 import { TOWER_R } from "./attacks";
 import { cactbot } from "./sources";
-import { P1, P2, P3, P4, type Phase, TIMELINE } from "./timeline";
+import { P1, P2, P3, P4, type Phase } from "./timeline";
 
 /** The enrage (Heartbreaker), in seconds into the fight: the last line of the cactbot timeline.
     Every screen that needs the end of the fight starts from this time. */
@@ -183,18 +181,3 @@ export const PHASES: readonly {name: Phase; rows: Ability[]}[] = [
 /** Every row in one list, with its phase. The ability list numbers its rows by this order. */
 export const ABILITIES: Array<Ability & {phase: Phase}> = PHASES.flatMap(p => p.rows.map(a => ({...a, phase:p.name})));
 
-/** The categories of the abilities at t seconds, for a line of the fight timeline. */
-export const categoriesAt = (t: number): Category[] => [...new Set(ABILITIES.filter(a => Math.abs(a.t - t) < 0.05).flatMap(a => a.cats))];
-
-/** The abilities that one row of the cheat-sheet timeline (TIMELINE) covers: from its time
-    to the next row's time. TIMELINE times are rounded cast starts, so each bound is a second early. */
-export function tlAbilities(i: number): Ability[] {
-  const t0 = sec(TIMELINE[i].t) - 1, t1 = i + 1 < TIMELINE.length ? sec(TIMELINE[i + 1].t) - 1 : Infinity;
-  return ABILITIES.filter(a => a.t >= t0 && a.t < t1);
-}
-/** A TIMELINE row's categories, in the order of the colour key, so it shows the same marks as the
-    ability list. */
-export function timelineCategories(i: number): Category[] {
-  const found = new Set(tlAbilities(i).flatMap(a => a.cats));
-  return (Object.keys(CATEGORIES) as Category[]).filter(c => found.has(c));
-}

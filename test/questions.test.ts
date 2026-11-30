@@ -1,7 +1,8 @@
 import { assert, test } from "vitest";
-import { ABILITIES, tlAbilities } from "../src/data/fights/m11s/abilities";
+import { ABILITIES } from "../src/data/fights/m11s/abilities";
 import { LEARN_CARDS, LEARN_GROUPS, TIMELINE_CARDS } from "../src/data/fights/m11s/questions";
 import { TIMELINE } from "../src/data/fights/m11s/timeline";
+import { tlAbilities } from "../src/lib/fightBuild";
 import { readingMs } from "../src/lib/pressure";
 import { sec } from "../src/time";
 import type { Ability } from "../src/types";
@@ -9,6 +10,8 @@ import { assertLines } from "./lines";
 import { slotsOf } from "./slots";
 
 const ALL = [...LEARN_CARDS, ...TIMELINE_CARDS];
+/** The abilities that row i of the timeline covers. */
+const rowAbilities = (i: number): Ability[] => tlAbilities(ABILITIES, TIMELINE, i);
 
 test("every question has one correct answer and no repeated options", () => {
   for (const item of ALL)
@@ -71,14 +74,14 @@ test("next-raidwide questions ask for the name, not the exact time", () => {
     // raidwide as the one that just happened, it ends with " again".
     const correct = (q.options.find((o) => o.ok)?.t ?? "").replace(/ again$/, "");
     assert.ok(
-      TIMELINE.some((e, i) => tlAbilities(i).some((a) => a.cats.includes("raid")) && e.n === correct),
+      TIMELINE.some((e, i) => rowAbilities(i).some((a) => a.cats.includes("raid")) && e.n === correct),
       item.id,
     );
   }
 });
 
 /** The row of the timeline (TIMELINE) that ability a is in. */
-const rowOf = (a: Ability): number => TIMELINE.findIndex((_e, i) => tlAbilities(i).includes(a));
+const rowOf = (a: Ability): number => TIMELINE.findIndex((_e, i) => rowAbilities(i).includes(a));
 
 test("every raidwide on the ability list is a next-raidwide answer, in fight order", () => {
   // Just after a moment, the next raidwide is the first raid damage still to come, even when it is
@@ -99,10 +102,10 @@ test("every raidwide on the ability list is a next-raidwide answer, in fight ord
     answered.add(next);
   }
   TIMELINE.forEach((_ev, i) => {
-    check(`r-${i}`, tlAbilities(i)[0].t);
+    check(`r-${i}`, rowAbilities(i)[0].t);
     // A row whose raidwide comes after its cast also asks what comes after that raidwide.
-    const hit = tlAbilities(i).find((a) => a.cats.includes("raid"));
-    if (hit && hit !== tlAbilities(i)[0]) check(`h-${i}`, hit.hit?.times?.at(-1)?.t ?? hit.t);
+    const hit = rowAbilities(i).find((a) => a.cats.includes("raid"));
+    if (hit && hit !== rowAbilities(i)[0]) check(`h-${i}`, hit.hit?.times?.at(-1)?.t ?? hit.t);
   });
   // Only the Crown of Arcadia at the pull has no card before it.
   assert.sameMembers(

@@ -1,11 +1,12 @@
 // Quiz questions: the mechanics (Learn), and questions made from the timeline (Timeline).
 
+import { tlAbilities } from "../../../lib/fightBuild";
 import { shuffle } from "../../../lib/random";
 import { byHealer, byRole, bySlot } from "../../../lib/slots";
 import { partyOf } from "../../../party";
 import { nearClock } from "../../../time";
 import type { Ability, Question, QuizItem, SlotName, TimelineEvent } from "../../../types";
-import { tlAbilities } from "./abilities";
+import { ABILITIES } from "./abilities";
 import { TRAIL_DELAY } from "./attacks";
 import { FOUR_WAY_RULE, METEOR_ORDER_RULE, ORBITAL_RULE, RAW_STEEL_RULE, TWO_WAY_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "./rules";
 import { P1, P2, P3, P4, type Phase, TIMELINE } from "./timeline";
@@ -363,14 +364,16 @@ export const LEARN_CARDS: QuizItem[] = [
 ];
 
 /* ---------- generated timeline questions ---------- */
+/** The abilities that row i of the timeline covers. */
+const rowAbilities = (i: number): Ability[] => tlAbilities(ABILITIES, TIMELINE, i);
 /** A row's raidwide: its first raid damage in the ability list, if it has one. It may come after
     the boss's cast that starts the row (the Dance of Domination hits, Mammoth Meteor x2). */
-const raidwideOf = (i: number): Ability | undefined => tlAbilities(i).find(a => a.cats.includes("raid"));
+const raidwideOf = (i: number): Ability | undefined => rowAbilities(i).find(a => a.cats.includes("raid"));
 const isRaidwide = (i: number): boolean => raidwideOf(i) !== undefined;
 /** Whether row i's raidwide comes after the row starts, so it is still to come just after it. */
 const raidwideLater = (i: number): boolean => {
   const hit = raidwideOf(i);
-  return hit !== undefined && hit !== tlAbilities(i)[0];
+  return hit !== undefined && hit !== rowAbilities(i)[0];
 };
 // Each raidwide name once. Crown of Arcadia happens six times, so the Set removes the repeats.
 const RAIDWIDE_NAMES = [...new Set(TIMELINE.filter((_e, i) => isRaidwide(i)).map(e => e.n))];

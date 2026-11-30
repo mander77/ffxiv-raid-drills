@@ -4,20 +4,26 @@
 // It covers the whole fight, from the pull to the enrage (Heartbreaker at 10:59.6, `ENRAGE`).
 
 import { zoneCenter } from "../../../geometry";
+import { cleanChoices } from "../../../lib/fightBuild";
 import { newCode, random, withSeed } from "../../../lib/random";
 import { partyOf } from "../../../party";
 import { nearClock } from "../../../time";
-import type { FightSeg, Hit, Overlay, Role, Scene, SlotName, TLEvent } from "../../../types";
-import { ABILITIES, ENRAGE, FIGHT_END } from "./abilities";
+import type { FightBuild, FightSeg, Role, Scene, SlotName, TLEvent } from "../../../types";
+import { ENRAGE, FIGHT_END } from "./abilities";
 import { CROWN_STRIPS } from "./attacks";
 import { assaultScene, avalancheScene, behind, buildAssault, buildAssault2, buildUltimate, DRILLS, ECL_CORNERS, type EclBaiter, type EclMeteors, type EclStart, type EclWall, eclBaiter, eclFourWayScene, eclipticFreeScene, eclipticScene, eclStarts, eclTwoWayScene, eclWallOf, FIRST_PUDDLE, firstRound, firstTowerEnd, firstTowersScene, homeSide, massiveScene, meleeEclScene, meleeFourWayScene, meleeTwoWayScene, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, randomStackHealer, randomStackWearer, roundPair, SPLIT_INNER, type SplitEnd, type SplitSide, splitPlans, splitRound, splitTowers, tankEclScene, ultimateScene, voidAgain, voidIntoWeapons, type WeaponType, wallOfFireCrowd } from "./drills";
 import { bossmod, cactbot, castStart, type LineName, lineEnd, numberedAfter, tenth, ultimateSpawns } from "./sources";
 
-/** `code` rebuilds the same fight: the same weapons, the same stack or spread, and so on.
-    `split` is when the arena is two platforms, from Flatliner to the Crown of Arcadia that
-    joins it again, in seconds. `picks` says how each random part came out; `choices` is what
-    the player asked for, so a link can carry it. */
-export interface Fight { segs: FightSeg[]; crowd: FightSeg[]; events: TLEvent[]; end: number; split: [number, number]; join?: {from: number; overlays: Overlay[]}; gone?: {side: SplitSide; from: number}; summary: string; code: string; picks: Picks; choices: Choices }
+/** One M11S full fight, as buildFight builds it. `code` rebuilds the same fight: the same
+    weapons, the same stack or spread, and so on. `split` runs from Flatliner to the Crown of
+    Arcadia that joins the arena again. `picks` says how each random part came out; `choices` is
+    what the player asked for, so a link can carry it. */
+export interface M11sBuild extends FightBuild { crowd: FightSeg[]; picks: Picks; choices: M11sChoices }
+
+/** How long after a weapon hits the boss turns to face the next one. The app's choice, not a fight
+    time: cactbot has only the jump, 2 seconds before the next hit, and the hits are about 5
+    seconds apart, so he turns well before he jumps. */
+export const TURN_AFTER = 1.0;
 
 // TS note: a template literal type builds a string type from other types, the way a C#
 // interpolated string builds a value. A WeaponOrder is three weapon names joined by "-",
@@ -28,11 +34,11 @@ type WeaponOrder = `${WeaponType}-${WeaponType}-${WeaponType}`;
 /** How each random part of a fight comes out. `set1` and `set2` are the weapon orders of the
     Assault Evolved sets at 0:48 and 1:33. */
 export interface Picks { raw: "axe" | "scythe"; void: "stack" | "spread"; set1: WeaponOrder; set2: WeaponOrder; ult: "cw" | "ccw"; tether: "first" | "second"; fireball: "two" | "four"; meteors: EclMeteors; wall: "north" | "south" | "none"; kick: "party" | "tanks" }
-// TS note: Choices is a mapped type. `[K in keyof Picks]` walks every field of Picks, so Choices
-// has the same fields, and each one takes the same values or "random". Add a field to Picks and
-// Choices gets it too. C# has no direct match; you would write the second class by hand.
-export type Choices = { [K in keyof Picks]: Picks[K] | "random" };
-export const RANDOM: Choices = {raw:"random", void:"random", set1:"random", set2:"random", ult:"random", tether:"random", fireball:"random", meteors:"random", wall:"random", kick:"random"};
+// TS note: M11sChoices is a mapped type. `[K in keyof Picks]` walks every field of Picks, so
+// M11sChoices has the same fields, and each one takes the same values or "random". Add a field to
+// Picks and M11sChoices gets it too. C# has no direct match; you would write the second class by hand.
+export type M11sChoices = { [K in keyof Picks]: Picks[K] | "random" };
+export const RANDOM: M11sChoices = {raw:"random", void:"random", set1:"random", set2:"random", ult:"random", tether:"random", fireball:"random", meteors:"random", wall:"random", kick:"random"};
 
 /** The six weapon orders, as [value, text]: "sword-axe-scythe" shows as "Sword, axe, scythe". */
 const orderText = (o: string): string => { const s = o.split("-").join(", "); return s.charAt(0).toUpperCase() + s.slice(1); };
@@ -63,21 +69,8 @@ export const CHOICE_ROWS = [
   {key:"kick", label:"Heartbreak Kick", options:[["party", "Party soaks"], ["tanks", "Tanks invuln"]]}
 ] as const satisfies readonly ChoiceRow[];
 
-/** Choices from saved settings or a link. Anything unknown becomes "random". */
-export function cleanChoices(x: unknown): Choices {
-  const c: Choices = {...RANDOM};
-  if(!x || typeof x !== "object") return c;
-  // Keep a value only when its row lists it. The generic K ties the row's key to its values.
-  const keep = <K extends keyof Picks>(row: ChoiceRow<K>): void => {
-    const found = row.options.find(([o]) => o === Reflect.get(x, row.key));
-    if(found) c[row.key] = found[0];
-  };
-  CHOICE_ROWS.forEach(keep);
-  return c;
-}
-/** For a link: "raw=axe,ult=cw". Choices left on "random" are left out. */
-export const choicesText = (c: Choices): string => CHOICE_ROWS.filter(r => c[r.key] !== "random").map(r => r.key + "=" + c[r.key]).join(",");
-export const parseChoices = (text: string): Choices => cleanChoices(Object.fromEntries(text.split(",").map(p => p.split("="))));
+/** M11S choices from saved settings or a link. Anything unknown becomes "random". */
+export const m11sChoices = (x: unknown): M11sChoices => cleanChoices(CHOICE_ROWS, RANDOM, x);
 
 /** A stretch's scene until it is built, at the end of buildFight. */
 const LATER: Scene = {setup:[], rule:[], steps:[], overlays:[]};
@@ -91,7 +84,7 @@ function drill(id: string, s: SlotName, variant: string | null = null): Scene {
 /* One fight. The random parts stay consistent: the second Raw Steel Trophy uses the other
    weapon, and the second Void Stardust ends the other way from the first. The same code and
    choices always build the same fight. */
-export function buildFight(s: SlotName, code = newCode(), choices: Choices = RANDOM): Fight {
+export function buildFight(s: SlotName, code = newCode(), choices: M11sChoices = RANDOM): M11sBuild {
   return withSeed(code, () => fightFor(s, code, choices));
 }
 
@@ -106,7 +99,7 @@ const orderIn = (A: {W: Array<{type: WeaponType}>}): WeaponOrder => A.W.map(w =>
    (eclStarts), less those the picks rule out. The wall follows from them, so a healer gets the
    north wall only when both healers are marked. The north wall needs one pattern for each healer,
    so a north wall pick wins over a proximity AoE pick that does not fit it. */
-function healerEcliptic(baiter: EclBaiter, c: Choices, roll: number): {start: EclStart; wall: EclWall | "none"; meteors: EclMeteors} {
+function healerEcliptic(baiter: EclBaiter, c: M11sChoices, roll: number): {start: EclStart; wall: EclWall | "none"; meteors: EclMeteors} {
   const fits = (e: EclStart, meteors: boolean): boolean =>
     (c.wall === "random" || eclWallOf(baiter, e) === c.wall) && (!meteors || c.meteors === "random" || e.meteors === c.meteors);
   const both = eclStarts(baiter).filter(e => fits(e, true)), starts = both.length ? both : eclStarts(baiter).filter(e => fits(e, false));
@@ -114,7 +107,7 @@ function healerEcliptic(baiter: EclBaiter, c: Choices, roll: number): {start: Ec
   return {start, wall:eclWallOf(baiter, start), meteors:start.meteors};
 }
 
-function fightFor(s: SlotName, code: string, c: Choices): Fight {
+function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
   const w1 = choose(c.raw, random() < 0.5 ? "axe" : "scythe"), w2 = w1 === "axe" ? "scythe" : "axe";
   const stackFirst = choose(c.void, random() < 0.5 ? "stack" : "spread") === "stack";
   // Built in this order on purpose: a fight code replays the same random calls in the same order.
@@ -130,6 +123,11 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
   // The hits of each Assault Evolved set, and the Cometite puddles of each Void Stardust.
   const weapons = (n: number): number[] => [cactbot("Assault Evolved 1", n), cactbot("Assault Evolved 2", n), cactbot("Assault Evolved 3", n)];
   const SET1 = weapons(1), SET2 = weapons(2), ULTIMATE = [...weapons(3), cactbot("Assault Evolved 4"), cactbot("Assault Evolved 5"), cactbot("Assault Evolved 6")];
+  /* When the boss lands on each weapon: cactbot's "--jump--" lines, 2 seconds before each hit.
+     The third jump of the second set is "--jump scythe--". */
+  const JUMPS1 = [cactbot("--jump 1--"), cactbot("--jump 2--"), cactbot("--jump 3--")];
+  const JUMPS2 = [cactbot("--jump 1--", 2), cactbot("--jump 2--", 2), cactbot("--jump scythe--")];
+  const JUMPS_ULTIMATE = [cactbot("--jump 1--", 3), cactbot("--jump 2--", 3), cactbot("--jump 3--", 2), cactbot("--jump 4--"), cactbot("--jump 5--"), cactbot("--jump 6--")];
   const puddles = (n: number): number[] => [cactbot("Cometite 1", n), cactbot("Cometite 2", n), cactbot("Cometite 3", n)];
   // The boss after the third weapon of the second set. He stays there for the second Void Stardust.
   const lastBoss = A2.states[A2.states.length - 1];
@@ -139,11 +137,11 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
      mechanic's last hit, so its result stays on the arena for a moment. */
   const segs: FightSeg[] = [
     {title:"Raw Steel Trophy: " + titleCase(w1), drills:["m-raw-" + w1], scene:drill("m-raw-" + w1, s), k:0, from:castStart("RawSteelTrophyAxe", "Raw Steel Trophy (Scythe/Axe)"), due:[cactbot("Heavy Hitter (Scythe)/Impact x6 (Axe)")]},
-    {title:"Assault Evolved", drills:["m-assault"], scene:assault1, k:0, from:cactbot("Trophy Weapons"), turn:face1 != null ? {at:castStart("AssaultEvolvedLongCast", "Assault Evolved"), f:face1, weapons:A1.steps.length} : undefined, due:SET1},
+    {title:"Assault Evolved", drills:["m-assault"], scene:assault1, k:0, from:cactbot("Trophy Weapons"), turn:face1 != null ? {at:castStart("AssaultEvolvedLongCast", "Assault Evolved"), f:face1, weapons:A1.steps.length} : undefined, due:SET1, jumps:JUMPS1},
     // The second set of weapons spawns when this Void Stardust starts, and the drill runs through all three.
     {title:"Void Stardust into the Second Weapons", drills:["m-void"], scene:voidIntoWeapons(s, !stackFirst, A2), k:0, from:cactbot("Trophy Weapons", 2),
       turn:{at:castStart("AssaultEvolvedLongCast", "Assault Evolved", 2), f:A2.W[0].a, weapons:A2.steps.length},
-      due:[cactbot("Void Stardust"), ...placed(puddles(1)), cactbot("Comet"), ...SET2], pre:FIRST_PUDDLE},
+      due:[cactbot("Void Stardust"), ...placed(puddles(1)), cactbot("Comet"), ...SET2], jumps:JUMPS2, pre:FIRST_PUDDLE},
     // 1:46 is typed by hand: no cactbot line comes between the last weapon (1:45.1) and the first
     // puddle (1:47.2). A question for the owner.
     {title:"Void Stardust (Second Time)", drills:["m-void-2"], scene:voidAgain(s, stackFirst, lastBoss), k:0, from:106, due:[...placed(puddles(2)), cactbot("Comet", 2)], pre:behind(lastBoss)},
@@ -155,7 +153,7 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
   // Ultimate Trophy Weapons is built here, after the Dance of Domination turn, as it always was.
   const U = buildUltimate(s, c.ult === "random" ? undefined : c.ult === "cw");
   segs.push(
-    {title:"Ultimate Trophy Weapons", drills:["m-ultimate"], scene:ultimateScene(U, true), k:0, from:cactbot("Ultimate Trophy Weapons"), due:ULTIMATE, spawns:ultimateSpawns()},
+    {title:"Ultimate Trophy Weapons", drills:["m-ultimate"], scene:ultimateScene(U, true), k:0, from:cactbot("Ultimate Trophy Weapons"), due:ULTIMATE, jumps:JUMPS_ULTIMATE, spawns:ultimateSpawns()},
     {title:"Tornadoes", drills:["m-tornado"], scene:drill("m-tornado", s), k:0, from:cactbot("--middle--", 5), due:[cactbot("Powerful Gust")]}
   );
   /* Phases 2 to 4. They are built after Phase 1 on purpose, so a fight code made before they
@@ -331,8 +329,6 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
   const kicks = (n: number): Array<[number, string]> => [[cactbot("Heartbreak Kick", n), "Heartbreak Kick"], ...numberedAfter("Heartbreak Kick", n)];
   // The same line name, each time it comes: L("Crown of Arcadia", 2) is the second Crown of Arcadia.
   const L = (name: LineName, n = 1, shown: string = name): [number, string] => [cactbot(name, n), shown];
-  const RAIDWIDE = new Set(["Crown of Arcadia", "Dance of Domination 1", "Dance of Domination 7", "One and Only",
-    "Triple Tyrannhilation", "Shockwave 1", "Shockwave 2", "Shockwave 3", "Flatliner", "Mammoth Meteor x2", "Heartbreaker (Enrage)"]);
   /* The boss's own casts: the lines whose ability BossMod lists as "Boss->self, N s cast,
      single-target" (AID in RM11STheTyrantEnums.cs), matched by the ability id on cactbot's line.
      They do no damage: the boss's cast bar ends and a mechanic starts. Orbital Omen and Massive
@@ -380,7 +376,7 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
     ...kicks(1), ...kicks(2), ...kicks(3),
     [ENRAGE, "Heartbreaker (Enrage)"]
   ];
-  const events = lines.map(([t, name]): TLEvent => ({t, name, raidwide:RAIDWIDE.has(name), cast:BOSS_CAST.has(name) || name.endsWith(" drops")}));
+  const events = lines.map(([t, name]): TLEvent => ({t, name, cast:BOSS_CAST.has(name) || name.endsWith(" drops")}));
   const picks: Picks = {raw:w1, void:stackFirst ? "stack" : "spread", set1:orderIn(A1), set2:orderIn(A2),
     ult:U.cw ? "cw" : "ccw", tether:t1 ? "first" : "second", fireball:four ? "four" : "two", meteors, wall, kick};
   const summary = "Raw Steel Trophy: " + w1 + " first, then " + w2 + ". Assault Evolved at " + nearClock(cactbot("Assault Evolved")) + ": " + orderText(picks.set1).toLowerCase() +
@@ -397,26 +393,3 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
   return {segs, crowd, events, end:FIGHT_END, split:[cactbot("Flatliner (split)"), cactbot("Crown of Arcadia", 3)], join, gone, summary, code, picks, choices:c};
 }
 
-/* ---------- damage going out ---------- */
-/** Every hit of the fight, in time order, from the ability list and its hit rules. */
-export function buildHits(f: Fight): Hit[] {
-  const hits: Hit[] = [];
-  ABILITIES.forEach((a, i) => {
-    const rule = a.hit ?? {}, next = ABILITIES[i + 1]?.t ?? Infinity;
-    if(rule.lines){
-      const prefix = rule.lines + " ", isHit = (name: string): boolean => name.startsWith(prefix) && /^\d+$/.test(name.slice(prefix.length));
-      for(const e of f.events) if(e.t >= a.t && e.t < next && isHit(e.name))
-        hits.push({t:e.t, name:e.name, kind:rule.shared ? "shared" : a.cats.includes("raid") ? "raid" : "aoe", cat:a.cats[0] ?? "spot", ...(rule.area ? {area:rule.area} : {})});
-    }
-    else if(a.cats.includes("enrage")) hits.push({t:a.t, name:a.name, kind:"enrage", cat:"enrage"});
-    else if(rule.times){
-      const cat = a.cats[0] ?? "raid";
-      for(const {t, name} of rule.times) hits.push({t, name, kind:cat === "raid" ? "raid" : "aoe", cat});
-    }
-    else if(a.cats.includes("raid")) hits.push({t:a.t, name:a.name, kind:"raid", cat:"raid"});
-    else if(a.cats.includes("tank")) hits.push({t:a.t, name:a.name, kind:"tank", cat:"tank"});
-    else if(rule.shared) hits.push({t:a.t, name:a.name, kind:"shared", cat:a.cats[0] ?? "target"});
-    else if(a.cats.includes("target") || a.cats.includes("dodge")) hits.push({t:a.t, name:a.name, kind:"aoe", cat:a.cats.includes("target") ? "target" : "dodge"});
-  });
-  return hits.sort((a, b) => a.t - b.t);
-}

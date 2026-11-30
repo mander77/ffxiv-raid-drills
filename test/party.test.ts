@@ -1,5 +1,7 @@
 import { assert, test } from "vitest";
-import { cleanChoices, parseChoices, RANDOM } from "../src/data/fights/m11s/fight";
+import { M11S } from "../src/data/fights/m11s";
+import { m11sChoices, RANDOM } from "../src/data/fights/m11s/fight";
+import { parseChoices } from "../src/lib/pressure";
 import { type ByRole, type BySlot, byHealer, byRole, bySlot } from "../src/lib/slots";
 import { isReadySlot, markRole, otherLightParty, partyOf, READY_SLOTS, ROLES, slotName } from "../src/party";
 import type { SlotName } from "../src/types";
@@ -39,8 +41,12 @@ test("each role's player mark has its colour", () => {
 });
 
 test("saved or linked picks keep only values their row lists", () => {
-  assert.deepEqual(cleanChoices(null), RANDOM);
-  assert.deepEqual(parseChoices("raw=axe,set1=axe-sword-scythe,ult=sideways,nope=1"), { ...RANDOM, raw: "axe", set1: "axe-sword-scythe" });
+  assert.deepEqual(m11sChoices(null), RANDOM);
+  assert.deepEqual(parseChoices(M11S, "raw=axe,set1=axe-sword-scythe,ult=sideways,nope=1"), {
+    ...RANDOM,
+    raw: "axe",
+    set1: "axe-sword-scythe",
+  });
 });
 
 test("bySlot gives your slot's value, and fails for a slot with none yet", () => {

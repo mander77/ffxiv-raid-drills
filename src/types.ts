@@ -462,7 +462,6 @@ export interface Ability {
 export interface TLEvent {
   t: number;
   name: string;
-  raidwide?: boolean;
   cast?: boolean;
 }
 
@@ -484,6 +483,9 @@ export interface FightSeg {
       `weapons` steps are the weapons: before he turns, the player cannot know where to go for
       them, so the watched run shows no spot for them until then. */
   turn?: { at: number; f: number; weapons: number };
+  /** When the boss lands on each weapon he jumps to, in seconds into the fight: one time for
+      each of the last `jumps.length` steps (the weapons). He lands before the weapon hits. */
+  jumps?: readonly number[];
   /** When each weapon spawns, in seconds into the fight, for a scene whose weapons come in one
       at a time (Ultimate Trophy Weapons). A weapon shows from its time, and nobody can know its
       spot before then. Left out, the scene's spawnAhead rule shows them. */
@@ -517,18 +519,14 @@ export interface Hit {
     fight's pick rows say which keys and values it knows. */
 export type Choices = Readonly<Record<string, string>>;
 
-/** One full fight on the clock, as the engine (lib/fight.ts) and the screens use it. `code`
-    rebuilds the same fight. `split` is when the arena is two platforms, in seconds ([0, 0] when
-    it never splits). `hits` is every hit in time order. Each line of `events` carries the
-    categories of the abilities at its time. `choices` is what the player asked for, so a link
-    can carry it. */
-export interface Fight {
+/** The parts of a full fight that the fight's own build gives and the engine keeps as they are.
+    `code` rebuilds the same fight. `split` is when the arena is two platforms, in seconds
+    ([0, 0] when it never splits). `choices` is what the player asked for, so a link can carry it. */
+export interface FightCore {
   segs: FightSeg[];
   /** Mechanics you do not play, which the other players still do (Great Wall of Fire, for a
       player who is not a tank): only their party spots are read, to move the others. */
   crowd?: FightSeg[];
-  events: Array<TLEvent & { cats: Category[] }>;
-  hits: Hit[];
   end: number;
   split: [number, number];
   /** The arena joining again at the end of the split: from `from` until split[1], these attacks
@@ -539,10 +537,28 @@ export interface Fight {
   summary: string;
   code: string;
   choices: Choices;
+}
+
+/** A full fight as the fight's own build gives it, with plain timeline lines. finishFight (in
+    lib/fightBuild.ts) adds the rest and makes it a Fight. */
+// TS note: an interface can extend another, like a C# class that inherits from a base class.
+export interface FightBuild extends FightCore {
+  events: TLEvent[];
+}
+
+/** One full fight on the clock, as the engine (lib/fight.ts) and the screens use it. `hits` is
+    every hit in time order. Each line of `events` carries the categories of the abilities at its
+    time, and whether it is a raidwide. */
+export interface Fight extends FightCore {
+  events: Array<TLEvent & { cats: Category[]; raidwide?: boolean }>;
+  hits: Hit[];
   /** Your slot: the fight is built for it, and you rest at its spot of the rest formation. */
   slot: SlotName;
   /** The boss's reach, for the rest formation (restSpot in lib/rest.ts). */
   reach: Reach;
+  /** How long after a hit the boss turns to face his next spot, in seconds. The fight's own
+      choice: no source gives it. */
+  turnAfter: number;
 }
 
 /* ---------- the Cheat Sheet ---------- */

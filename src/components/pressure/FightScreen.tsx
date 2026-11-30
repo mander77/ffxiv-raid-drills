@@ -168,14 +168,14 @@ export function FightScreen({
   }
   /** The player: go to a mechanic. Paused, it opens where its first step is asked. */
   function goToSeg(g: FightSeg): void {
-    seekTo(sim.current.paused ? askAt(g, 0) : g.from);
+    seekTo(sim.current.paused ? askAt(sim.current.fight, g, 0) : g.from);
   }
   /** The player: a click on a step chip goes to that step, paused. */
   function goToStep(g: FightSeg, j: number): void {
     const s = sim.current;
     s.paused = true;
     s.look = false;
-    seekTo(stepGoAt(g, j));
+    seekTo(stepGoAt(s.fight, g, j));
   }
   /** The player: what the casts coming up let you do. A click on a cast pauses a few seconds
       before it, so you see it come; a drag moves the clock, which waits while you hold the timer
