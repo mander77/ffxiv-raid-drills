@@ -1,14 +1,11 @@
-// @vitest-environment happy-dom
 // The casts coming up (CastList) on Pressure: beside the arena, and sideways under it.
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, assert, test, vi } from "vitest";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { assert, test, vi } from "vitest";
 import { CastList } from "../../src/components/pressure/CastList";
 import type { CastControls } from "../../src/hooks/useCastTimeline";
 import { FightFrameContext, type FrameFn } from "../../src/hooks/useFightFrame";
 import { newFightState } from "../../src/lib/fight";
 import { buildFight } from "../m11s";
-
-afterEach(cleanup);
 
 /** Draw a timeline, then run the fight clock at `t` seconds: the first frame puts the casts in
     the list, the second moves them and writes their seconds. */

@@ -1,13 +1,10 @@
-// @vitest-environment happy-dom
 // Practice's list of mechanics (MechanicList): down the box beside the arena, and sideways under it.
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, assert, test, vi } from "vitest";
+import { assert, test, vi } from "vitest";
 import { MechanicList } from "../../src/components/practice/MechanicList";
 import { DRILLS } from "../../src/data/fights/m11s/drills";
 import { drillFor } from "../../src/lib/practice";
-
-afterEach(cleanup);
 
 /** The mechanics in Practice order. */
 // The list shows the drills of your slot, H1 here: a healer plays no tank drill.

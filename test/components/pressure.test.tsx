@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 // The pieces of Pressure: the timed card, Settings and the end screens.
 import { act, cleanup, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -16,7 +15,6 @@ import type { Choices, StepResult } from "../../src/types";
 import { buildFight } from "../m11s";
 
 afterEach(() => {
-  cleanup();
   vi.useRealTimers();
 });
 

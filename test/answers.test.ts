@@ -20,17 +20,12 @@ import { dist, attackHits as hits, inZone, isAttack, stepZone, zoneCenter } from
 import { buildPattern } from "../src/lib/practice";
 import { READY_SLOTS } from "../src/party";
 import type { Drill, Overlay, Point, SlotName, Step, StepResult } from "../src/types";
-import { random, withSeed } from "../src/util";
+import { withSeed } from "../src/util";
+import { CODES, variantOf } from "./codes";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
 import { slotsOf } from "./slots";
 
 const SLOTS = READY_SLOTS;
-/** The pattern codes the test builds: they reach every variant (a test below checks it) and many weapon spots and orders. */
-const CODES =
-  "2222 2345 3K7Q 4ZZ9 5MPA 6BXR 7HJW 8C3T 9DLE AF4N BG5U CQ6V DR7X ES8Y FT9Z GU2B HV3C JW4D KX5F LY6G MZ7H NA8J PB9K QC2L RD3M SE4N TF5P UG6Q VH7R WJ8S".split(
-    " ",
-  );
-
 /** A correct answer that stands in an attack on purpose, with the reason. Empty today: a new
     failure goes to the owner first, and is listed here (with the question) only until they answer. */
 const KNOWN: readonly { drill: string; step: number; attack: string; why: string }[] = [];
@@ -116,10 +111,6 @@ function problemsIn(drill: Drill, slot: SlotName, code: string): Problem[] {
   return problems;
 }
 
-/** The variant a code picks: buildPattern's first random choice. */
-const variantOf = (drill: Drill, code: string): string | null =>
-  drill.variants ? withSeed(code, () => drill.variants?.[Math.floor(random() * drill.variants.length)] ?? null) : null;
-
 const message = (p: Problem): string =>
   `${p.drill}${p.variant ? ` (${p.variant})` : ""}, ${p.slot}, code ${p.code}, step ${p.step}: the correct spot is in ${p.attack}`;
 const matches = (k: (typeof KNOWN)[number], p: Problem): boolean =>
@@ -146,13 +137,9 @@ describe("no correct answer stands in an attack", () => {
     });
   }
 
-  test("the codes reach every variant", () => {
-    for (const drill of DRILLS.filter((d) => d.variants)) {
-      expect(new Set(CODES.map((c) => variantOf(drill, c)))).toEqual(new Set(drill.variants));
-    }
-  });
-
   test("each known case still happens, so the list stays true", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
+    // With no known case there is nothing to look for, and building every pattern takes seconds.
+    if (KNOWN.length === 0) return;
     const all = DRILLS.flatMap((d) => slotsOf(d.id).flatMap((s) => CODES.flatMap((c) => problemsIn(d, s, c))));
     for (const k of KNOWN)
       expect(

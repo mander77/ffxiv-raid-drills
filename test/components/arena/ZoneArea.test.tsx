@@ -1,10 +1,7 @@
-// @vitest-environment happy-dom
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, assert, test } from "vitest";
+import { render } from "@testing-library/react";
+import { assert, test } from "vitest";
 import { ZoneArea } from "../../../src/components/arena/ZoneArea";
 import type { Point, ZoneShape } from "../../../src/types";
-
-afterEach(cleanup);
 
 /** Draw one zone's area in an svg and return what it drew. */
 function draw(zone: ZoneShape): Element {

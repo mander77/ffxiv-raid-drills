@@ -1,8 +1,7 @@
-// @vitest-environment happy-dom
 // The Arena Split frames your platform at the square arena's size, or shows the whole split
 // smaller when your spots are on both platforms.
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, assert, test } from "vitest";
+import { render } from "@testing-library/react";
+import { assert, test } from "vitest";
 import { splitViewOf } from "../../../src/components/arena/Arena";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
@@ -12,8 +11,6 @@ import { LEARN_PICTURES } from "../../../src/data/fights/m11s/pictures";
 import { stepZone, zoneCenter } from "../../../src/geometry";
 import { buildPattern } from "../../../src/lib/practice";
 import type { StepResult } from "../../../src/types";
-
-afterEach(cleanup);
 
 const SPLIT = M11S.arena.split;
 

@@ -1,14 +1,11 @@
-// @vitest-environment happy-dom
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, assert, beforeEach, test } from "vitest";
+import { assert, beforeEach, test } from "vitest";
 import { SlotSwitch } from "../../src/components/SlotSwitch";
 import { TooltipProvider } from "../../src/components/ui/tooltip";
 import { useSlotStore } from "../../src/stores/slot";
 
 beforeEach(() => useSlotStore.setState({ slot: "H1" }));
-afterEach(cleanup);
-
 function draw(): void {
   render(
     <TooltipProvider>

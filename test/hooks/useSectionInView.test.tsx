@@ -1,9 +1,6 @@
-// @vitest-environment happy-dom
-import { act, cleanup, render, screen } from "@testing-library/react";
-import { afterEach, assert, test } from "vitest";
+import { act, render, screen } from "@testing-library/react";
+import { assert, test } from "vitest";
 import { useSectionInView } from "../../src/hooks/useSectionInView";
-
-afterEach(cleanup);
 
 /** Where each heading's top is on the screen, in pixels; the test moves them to "scroll". */
 const tops: Record<string, number> = { a: 500, b: 1500 };

@@ -1,14 +1,11 @@
-// @vitest-environment happy-dom
 // The icons of the ability categories: each category has its own icon, so no place tells them
 // apart by colour alone.
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, assert, test } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { assert, test } from "vitest";
 import { CATEGORY_ICON, CategoryIcons } from "../../src/components/CategoryIcons";
 import { CategoryKey } from "../../src/components/CategoryKey";
 import { CATEGORIES } from "../../src/data/categories";
 import type { Category } from "../../src/types";
-
-afterEach(cleanup);
 
 const ALL = Object.keys(CATEGORIES) as Category[];
 

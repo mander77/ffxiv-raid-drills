@@ -49,10 +49,10 @@ test("on a phone one button opens the tabs, and a tab goes there", async ({ page
 test("on a phone the tab button and the slot switch share one row", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/sheet");
-  const button = await page.getByRole("button", { name: "Tabs. You are on Cheat Sheet" }).boundingBox();
-  const group = await page.getByRole("radiogroup", { name: "Light Party" }).boundingBox();
+  const button = page.getByRole("button", { name: "Tabs. You are on Cheat Sheet" });
+  const group = page.getByRole("radiogroup", { name: "Light Party" });
   // The same row: the switch sits on the button's line, not above it.
-  expect(Math.abs((group?.y ?? 0) - (button?.y ?? 0))).toBeLessThan(8);
+  await expect.poll(async () => Math.abs(((await group.boundingBox())?.y ?? 0) - ((await button.boundingBox())?.y ?? 0))).toBeLessThan(8);
 });
 
 test("on a tall wide screen, Practice's list of mechanics runs on to the bottom of the screen", async ({ page }) => {
@@ -60,12 +60,15 @@ test("on a tall wide screen, Practice's list of mechanics runs on to the bottom 
   await page.goto("/practice");
   const list = page.getByRole("navigation", { name: "Mechanics" });
   await expect(list).toBeVisible();
-  const box = await list.boundingBox();
+  const bottom = async (): Promise<number> => {
+    const box = await list.boundingBox();
+    return (box?.y ?? 0) + (box?.height ?? 0);
+  };
   // The arena is about 360 pixels tall here; the list goes on to the screen's bottom margin.
-  expect((box?.y ?? 0) + (box?.height ?? 0)).toBeGreaterThan(900);
+  await expect.poll(bottom).toBeGreaterThan(900);
   // The footer starts below it.
-  const footer = await page.getByRole("contentinfo").boundingBox();
-  expect(footer?.y ?? 0).toBeGreaterThanOrEqual((box?.y ?? 0) + (box?.height ?? 0));
+  const footer = page.getByRole("contentinfo");
+  await expect.poll(async () => ((await footer.boundingBox())?.y ?? 0) - (await bottom())).toBeGreaterThanOrEqual(0);
 });
 
 test("on a wide screen, Next stays in view after a Learn card's answer", async ({ page }) => {
@@ -229,7 +232,7 @@ for (const [screen, width] of [
     await expect(page).toHaveURL(/\/practice\/m-raw-scythe\/[^/]+$/);
     await expect(line.locator("[aria-current=step]")).toHaveText(/Scythe/);
     // The mechanic you clicked stays under your pointer: the line does not move.
-    expect(await inLine()).toEqual(before);
+    await expect.poll(inLine).toEqual(before);
     // With a mouse, a drag along the line scrolls it, and opens nothing.
     const box = await line.boundingBox();
     if (!box) throw new Error("no line");
@@ -239,10 +242,10 @@ for (const [screen, width] of [
     await page.mouse.down();
     await page.mouse.move(width === 375 ? x - 120 : x, width === 375 ? y : y - 120, { steps: 10 });
     await page.mouse.up();
-    expect(await scroll()).toBeGreaterThan(0);
+    await expect.poll(scroll).toBeGreaterThan(0);
     await expect(page).toHaveURL(/\/practice\/m-raw-scythe\/[^/]+$/);
     // The page itself never scrolls sideways.
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
 

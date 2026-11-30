@@ -1,5 +1,4 @@
-// @vitest-environment happy-dom
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, assert, beforeEach, test, vi } from "vitest";
 import { ModeToggle } from "../../src/components/ModeToggle";
@@ -19,7 +18,6 @@ beforeEach(() => {
   document.documentElement.className = "";
 });
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
 });
 

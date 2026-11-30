@@ -1,15 +1,15 @@
-// @vitest-environment happy-dom
 // The Learn and Timeline tabs: one card at a time, with previews on the picture, Lock in, the
 // keyboard keys, Back and Next, the chips, and the end of a round.
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router";
-import { afterEach, assert, beforeEach, test } from "vitest";
+import { Route, Routes } from "react-router";
+import { assert, beforeEach, test } from "vitest";
 import { LEARN_CARDS, TIMELINE_CARDS } from "../../src/data/fights/m11s/questions";
 import { LearnPage } from "../../src/pages/LearnPage";
 import { TimelinePage } from "../../src/pages/TimelinePage";
 import { useProgressStore } from "../../src/stores/progress";
 import { useSlotStore } from "../../src/stores/slot";
+import { renderAt, where } from "../render";
 
 const LEARN = [...LEARN_CARDS].sort((a, b) => a.order - b.order);
 const TIMELINE = [...TIMELINE_CARDS].sort((a, b) => a.order - b.order);
@@ -18,25 +18,14 @@ beforeEach(() => {
   useSlotStore.setState({ slot: "H1" });
   useProgressStore.getState().reset("m11s");
 });
-afterEach(cleanup);
-
-/** Shows the address, so a test can see where a click went. */
-function Where() {
-  return <output data-testid="where">{useLocation().pathname}</output>;
-}
-
-function open(path: string): void {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/learn/:card?" element={<LearnPage />} />
-        <Route path="/timeline/:card?" element={<TimelinePage />} />
-      </Routes>
-      <Where />
-    </MemoryRouter>,
+const open = (path: string) =>
+  renderAt(
+    path,
+    <Routes>
+      <Route path="/learn/:card?" element={<LearnPage />} />
+      <Route path="/timeline/:card?" element={<TimelinePage />} />
+    </Routes>,
   );
-}
-const where = (): string | null => screen.getByTestId("where").textContent;
 /** The answer buttons, in the order shown. */
 const answers = (): HTMLElement[] => screen.getAllByRole("button").filter((b) => /^\d/.test(b.textContent ?? ""));
 /** The correct answer's text for a card, for slot H1. */

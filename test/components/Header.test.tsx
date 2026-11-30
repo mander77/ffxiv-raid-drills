@@ -1,13 +1,10 @@
-// @vitest-environment happy-dom
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter, Route, Routes } from "react-router";
-import { afterEach, assert, test } from "vitest";
+import { assert, test } from "vitest";
 import { Header } from "../../src/components/Header";
 import { ThemeProvider } from "../../src/components/ThemeProvider";
 import { TooltipProvider } from "../../src/components/ui/tooltip";
-
-afterEach(cleanup);
 
 test("the site name goes back to Home", async () => {
   render(

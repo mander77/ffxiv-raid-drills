@@ -1,9 +1,6 @@
-// @vitest-environment happy-dom
-import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, assert, test } from "vitest";
+import { render, screen } from "@testing-library/react";
+import { assert, test } from "vitest";
 import { HeadMarker } from "../../../src/components/arena/HeadMarker";
-
-afterEach(cleanup);
 
 const draw = (marker?: "stack" | "spread" | "meteor") =>
   render(

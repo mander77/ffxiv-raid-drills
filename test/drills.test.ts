@@ -57,12 +57,13 @@ import {
   voidIntoWeapons,
 } from "../src/data/fights/m11s/drills";
 import { bossmod } from "../src/data/fights/m11s/sources";
-import { angOf, attackHits, inZone, stepZone, zoneCenter } from "../src/geometry";
+import { angOf, attackHits, dist, inPoly, inZone, stepZone, zoneCenter } from "../src/geometry";
 import { answerStep, buildPattern, changes, drillFor } from "../src/lib/practice";
 import { facingNext, jumpsNext } from "../src/lib/scene";
 import { partyOf, READY_SLOTS } from "../src/party";
 import type { Overlay, Point, PolyShape, ScytheOverlay, SlotName, StepResult, Zone } from "../src/types";
 import { withSeed } from "../src/util";
+import { eachCode } from "./codes";
 import { assertLines } from "./lines";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
 
@@ -102,7 +103,7 @@ test("drills with no random parts build the same pattern every time", () => {
 });
 
 test("Assault Evolved: the faced weapon goes first, then clockwise", () => {
-  for (let i = 0; i < REPEATS; i++) {
+  eachCode(REPEATS, () => {
     const A = buildAssault("H1");
     const a = A.W.map((w) => w.a);
     const d1 = (a[1] - a[0] + 360) % 360,
@@ -110,7 +111,7 @@ test("Assault Evolved: the faced weapon goes first, then clockwise", () => {
     assert.ok(d1 > 0 && d1 < d2, `order ${a.join(",")}`);
     assert.equal(A.states[0].f, a[0], "the boss faces the first weapon");
     assert.deepEqual(new Set(A.W.map((w) => w.type)), new Set(["axe", "sword", "scythe"]));
-  }
+  });
 });
 
 test("Assault Evolved, second set: the boss does not point at the first weapon", () => {
@@ -121,19 +122,19 @@ test("Assault Evolved, second set: the boss does not point at the first weapon",
 const ASSAULT_SETS: Record<string, (s: SlotName) => JumpSet> = { "first set": buildAssault, "second set": buildAssault2 };
 
 test.each(Object.entries(ASSAULT_SETS))("Assault Evolved, %s: the weapons stand in a triangle, gaps 90, 135 and 135", (_name, build) => {
-  for (let i = 0; i < REPEATS; i++) {
+  eachCode(REPEATS, () => {
     const a = build("H1")
       .W.map((w) => w.a)
       .sort((x, y) => x - y);
     const gaps = [a[1] - a[0], a[2] - a[1], 360 - a[2] + a[0]].sort((x, y) => x - y);
     assert.deepEqual(gaps, [90, 135, 135], `weapons at ${a.join(", ")}`);
-  }
+  });
 });
 
 test.each(Object.entries(ASSAULT_SETS))(
   "Assault Evolved, %s: each weapon faces where he jumps from, the first faces the middle",
   (_name, build) => {
-    for (let i = 0; i < REPEATS; i++) {
+    eachCode(REPEATS, () => {
       const A = build("H1");
       let prev: Point = [50, 50];
       A.W.forEach((w, k) => {
@@ -150,12 +151,12 @@ test.each(Object.entries(ASSAULT_SETS))(
         d1 = (a[1] - a[0] + 360) % 360,
         d2 = (a[2] - a[0] + 360) % 360;
       assert.ok(d1 > 0 && d1 < d2, "clockwise after the first");
-    }
+    });
   },
 );
 
 test.each(Object.entries(ASSAULT_SETS))("Assault Evolved, %s: only the first weapon lies square to the middle", (_name, build) => {
-  for (let i = 0; i < REPEATS; i++) {
+  eachCode(REPEATS, () => {
     const A = build("H1");
     // How far each weapon's long side is from square to the line to the middle, in degrees.
     const off = A.W.map((w) => {
@@ -169,14 +170,14 @@ test.each(Object.entries(ASSAULT_SETS))("Assault Evolved, %s: only the first wea
     const gaps = A.W.map((w) => w.a).join(", ");
     assert.isAtLeast(off[1], 20, `weapons at ${gaps}: the second is clearly off square`);
     assert.isAtLeast(off[2], 20, `weapons at ${gaps}: the third is clearly off square`);
-  }
+  });
 });
 
 const SET_BUILDERS: Record<string, (s: SlotName) => JumpSet> = { buildAssault, buildAssault2, buildUltimate };
 
 test("jump sets: H1 stands at the scythe butt, H2 at the blade end", () => {
   for (const [name, build] of Object.entries(SET_BUILDERS))
-    for (let i = 0; i < REPEATS; i++)
+    eachCode(REPEATS, () => {
       for (const s of SLOTS) {
         const R = build(s);
         R.W.forEach((w, k) => {
@@ -191,11 +192,12 @@ test("jump sets: H1 stands at the scythe butt, H2 at the blade end", () => {
           assert.equal(inZone(blade, z), s === "H2", name);
         });
       }
+    });
 });
 
 test("weapon runs: the sword pocket is behind the boss, never on him", () => {
   for (const [name, build] of Object.entries(SET_BUILDERS))
-    for (let i = 0; i < REPEATS; i++)
+    eachCode(REPEATS, () => {
       for (const s of SLOTS) {
         const R = build(s);
         R.W.forEach((w, k) => {
@@ -218,11 +220,12 @@ test("weapon runs: the sword pocket is behind the boss, never on him", () => {
           assert.equal(left > 0, lp1, `${name}: ${s} on the boss's ${lp1 ? "left" : "right"}`);
         });
       }
+    });
 });
 
 test("weapon runs: the sword's best spot is 2 yalms clear of both arms of the cross", () => {
   for (const [name, build] of Object.entries(SET_BUILDERS))
-    for (let i = 0; i < REPEATS; i++)
+    eachCode(REPEATS, () => {
       for (const s of SLOTS) {
         const R = build(s);
         R.W.forEach((w, k) => {
@@ -255,10 +258,11 @@ test("weapon runs: the sword's best spot is 2 yalms clear of both arms of the cr
           }
         });
       }
+    });
 });
 
 test("Ultimate Trophy Weapons: the first spawn sets the direction, and the last is north", () => {
-  for (let i = 0; i < REPEATS; i++) {
+  eachCode(REPEATS, () => {
     const U = buildUltimate("H1"),
       a = U.W.map((w) => w.a),
       t = U.W.map((w) => w.type);
@@ -286,13 +290,13 @@ test("Ultimate Trophy Weapons: the first spawn sets the direction, and the last 
       "each tornado shows where the Tornadoes drill has it",
     );
     assert.isNull(U.states[0].f, "the boss does not point at the first weapon");
-  }
+  });
 });
 
 test("Ultimate Trophy Weapons: no correct spot is in a tornado already on the floor", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   // Every weapon order comes up: two shuffles of three, and both directions.
   for (const s of SLOTS)
-    for (let i = 0; i < 200; i++) {
+    eachCode(200, () => {
       const U = buildUltimate(s);
       const floor: Point[] = [];
       U.steps.forEach((st, k) => {
@@ -305,14 +309,16 @@ test("Ultimate Trophy Weapons: no correct spot is in a tornado already on the fl
             }
         if (st.leave?.t === "tornado") floor.push([st.leave.x, st.leave.y]);
       });
-    }
+    });
 });
 
 test("Ultimate Trophy Weapons: a sword pocket with a tornado in it draws the tornado as a hole", () => {
   // Clockwise, H2: the fifth weapon (west) has the third one's tornado (east) in its pocket.
-  for (let i = 0; i < REPEATS; i++) {
+  let swords = 0;
+  eachCode(REPEATS, () => {
     const U = buildUltimate("H2", true);
-    if (U.W[4].type !== "sword") continue;
+    if (U.W[4].type !== "sword") return;
+    swords++;
     const shown = zoneOf(U.steps[4].z);
     const show = "show" in shown ? (shown.show[0] as PolyShape) : undefined;
     const hole = show?.hole;
@@ -323,9 +329,8 @@ test("Ultimate Trophy Weapons: a sword pocket with a tornado in it draws the tor
     if (t?.t !== "tornado") return;
     assert.approximately(c[0], t.x, 0.01);
     assert.approximately(c[1], t.y, 0.01);
-    return;
-  }
-  assert.fail("no clockwise set had a sword fifth");
+  });
+  assert.isAbove(swords, 0, "no clockwise set had a sword fifth");
 });
 
 test("Void Stardust: the next puddle goes just outside the last one, clockwise", () => {
@@ -345,17 +350,6 @@ test("Void Stardust: the next puddle goes just outside the last one, clockwise",
 const asDrops = (ps: Point[]): StepResult[] => ps.map((d) => ({ p: d, ok: true, z: { c: d, r: 5 }, drop: d }));
 const PUDDLES: Point[] = [1, 2].reduce((ps: Point[]) => [...ps, zoneCenter(nextPuddle(asDrops(ps)))], [[50, 33]]);
 const VOID_RESULTS: StepResult[] = [{ p: [0, 0], ok: true, z: { c: [0, 0], r: 1 }, drop: null }, ...asDrops(PUDDLES)];
-const dist = (p: Point, q: Point): number => Math.hypot(p[0] - q[0], p[1] - q[1]);
-/** True if p is inside the polygon (ray casting). */
-const inPoly = (p: Point, poly: Point[]): boolean => {
-  let inside = false;
-  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
-    const [xi, yi] = poly[i],
-      [xj, yj] = poly[j];
-    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-};
 /** True if p is within d of an edge of the polygon. */
 const nearEdge = (p: Point, poly: Point[], d: number): boolean =>
   poly.some((a, i) => {
@@ -424,7 +418,7 @@ test("Raw Steel Trophy axe: it draws the tank stack and six spreads, at BossMod'
 test("Void Stardust into the second weapons: every correct spot is inside its zone", () => {
   const drill = DRILLS.find((m) => m.id === "m-void");
   if (!drill) throw new Error("missing drill m-void");
-  for (let i = 0; i < REPEATS; i++)
+  eachCode(REPEATS, () => {
     for (const s of SLOTS)
       for (const v of ["stack", "spread"]) {
         const sc = drill.build(s, v);
@@ -445,11 +439,12 @@ test("Void Stardust into the second weapons: every correct spot is inside its zo
           assert.isAtLeast(dist(z.label, PUDDLES[2]), 15, "the stack is out of the last puddle");
         }
       }
+  });
 });
 
 test("Orbital Omen: Hector's dodge is safe for every pattern", () => {
   const spot = (c: number, r: number): Point => [c === 1 ? 38 : 62, r === 1 ? 44 : 56];
-  for (let i = 0; i < REPEATS; i++) {
+  eachCode(REPEATS, () => {
     const O = buildOrbital(),
       V: number[] = [],
       H: number[] = [];
@@ -462,13 +457,14 @@ test("Orbital Omen: Hector's dodge is safe for every pattern", () => {
       assert.ok(inZone(path[k], zoneOf(st.z)), `step ${k + 1}`);
     });
     assert.notOk(inZone(path[0], zoneOf(O.steps[1].z)), "staying put gets hit by the #2 lines");
-  }
+  });
 });
 
 test("Orbital Omen: the sets other than #2 come in any order, as in Hector's video (east #1 an outer row)", () => {
   const firstRows = new Set<number>();
-  for (let i = 0; i < REPEATS; i++)
+  eachCode(REPEATS, () => {
     for (const o of buildOrbital().overlays) if (o.t === "portal" && !o.vert && o.n === 1) firstRows.add(Math.floor(o.y / 25));
+  });
   assert.sameMembers([...firstRows], [0, 1, 2, 3]);
 });
 
@@ -595,7 +591,7 @@ test("Void Stardust into the weapons: the puddles are gone when the weapons star
 });
 
 test("weapon runs: before each jump, the boss turns to face the weapon he jumps to next", () => {
-  for (let i = 0; i < 50; i++) {
+  eachCode(50, () => {
     const A = buildAssault("H1"),
       U = buildUltimate("H1");
     for (const [name, R, sc] of [
@@ -615,7 +611,7 @@ test("weapon runs: before each jump, the boss turns to face the weapon he jumps 
       assert.isFalse(jumpsNext(sc, R.states.length - 1), `${name}: no jump after the last weapon`);
       assert.equal(facingNext(sc, R.states.length - 1, last), last, `${name}: no jump after the last weapon`);
     }
-  }
+  });
 });
 
 /** Away from the edge of the drawn area, a point is inside it exactly when the drill accepts it. */

@@ -10,7 +10,7 @@ import {
   parseChoices,
   RANDOM,
 } from "../src/data/fights/m11s/fight";
-import { newCode } from "../src/util";
+import { eachCode } from "./codes";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
 
 const REPEATS = 40;
@@ -74,11 +74,11 @@ test("each choice gives the chosen pattern, in every run", { timeout: MANY_FIGHT
   for (const row of CHOICE_ROWS)
     for (const [v] of row.options) {
       const c: Choices = { ...RANDOM, [row.key]: v };
-      for (let i = 0; i < REPEATS; i++) {
-        const f = buildFight(i % 2 ? "H1" : "H2", newCode(), c);
+      eachCode(REPEATS, (code, i) => {
+        const f = buildFight(i % 2 ? "H1" : "H2", code, c);
         assert.equal(f.picks[row.key], v, `${row.label} = ${v}: the fight reports another pick`);
         assert.ok(SHOWS[row.key](f, v), `${row.label} = ${v}: the arena does not show it`);
-      }
+      });
     }
 });
 
@@ -100,9 +100,8 @@ test("Random still gives every pattern", () => {
 const COUPLED = new Set(["meteors", "wall"]);
 
 test("a choice changes only its own part: the rest still comes from the fight code", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-  for (let i = 0; i < 20; i++) {
-    const code = newCode(),
-      plain = buildFight("H1", code);
+  eachCode(20, (code) => {
+    const plain = buildFight("H1", code);
     for (const row of CHOICE_ROWS)
       for (const [v] of row.options) {
         const f = buildFight("H1", code, { ...RANDOM, [row.key]: v });
@@ -112,7 +111,7 @@ test("a choice changes only its own part: the rest still comes from the fight co
         // The same code and choice always build the same fight.
         assert.deepEqual(buildFight("H1", code, { ...RANDOM, [row.key]: v }).picks, f.picks);
       }
-  }
+  });
 });
 
 test("Step by step drills follow the picks that fit them", () => {
@@ -153,12 +152,12 @@ test("Step by step drills follow the picks that fit them", () => {
 });
 
 test("Ecliptic: a healer gets the north wall only in the pattern that sends them there", () => {
-  for (let i = 0; i < 20; i++) {
-    assert.equal(buildFight("H1", newCode(), { ...RANDOM, wall: "north" }).picks.meteors, "ne-sw");
-    assert.equal(buildFight("H2", newCode(), { ...RANDOM, wall: "north" }).picks.meteors, "nw-se");
+  eachCode(20, (code) => {
+    assert.equal(buildFight("H1", code, { ...RANDOM, wall: "north" }).picks.meteors, "ne-sw");
+    assert.equal(buildFight("H2", code, { ...RANDOM, wall: "north" }).picks.meteors, "nw-se");
     // A proximity AoE pick that cannot give the north wall gives way to the wall pick.
-    assert.equal(buildFight("H1", newCode(), { ...RANDOM, wall: "north", meteors: "nw-se" }).picks.wall, "north");
-  }
+    assert.equal(buildFight("H1", code, { ...RANDOM, wall: "north", meteors: "nw-se" }).picks.wall, "north");
+  });
 });
 
 test("a fight link carries the choices", () => {

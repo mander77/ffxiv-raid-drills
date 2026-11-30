@@ -1,9 +1,8 @@
-// @vitest-environment happy-dom
 // Pressure: the start screen, a quick round, the run, and a shared link to the player.
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router";
-import { afterEach, assert, beforeAll, beforeEach, test } from "vitest";
+import { Route, Routes } from "react-router";
+import { assert, beforeAll, beforeEach, test } from "vitest";
 import { TooltipProvider } from "../../src/components/ui/tooltip";
 import { M11S } from "../../src/data/fights/m11s";
 import { RANDOM } from "../../src/data/fights/m11s/fight";
@@ -12,34 +11,23 @@ import { PressurePage } from "../../src/pages/PressurePage";
 import { choicesOf, usePressureStore } from "../../src/stores/pressure";
 import { roundOf, scoresOf, useProgressStore } from "../../src/stores/progress";
 import { useSlotStore } from "../../src/stores/slot";
+import { renderAt, stubScreenMatrix, where } from "../render";
 
-beforeAll(() => {
-  Object.defineProperty(SVGSVGElement.prototype, "getScreenCTM", { configurable: true, value: () => new DOMMatrix() });
-});
+beforeAll(stubScreenMatrix);
 beforeEach(() => {
   useSlotStore.setState({ slot: "H1" });
   useProgressStore.getState().reset("m11s");
   usePressureStore.setState({ secs: 6, stops: false, choices: {}, speed: 1 });
 });
-afterEach(cleanup);
-
-function Where() {
-  const at = useLocation();
-  return <output data-testid="where">{at.pathname + at.search}</output>;
-}
-function open(path: string): void {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/pressure/:code?/:picks?" element={<PressurePage />} />
-      </Routes>
-      <Where />
-    </MemoryRouter>,
+const open = (path: string) =>
+  renderAt(
+    path,
+    <Routes>
+      <Route path="/pressure/:code?/:picks?" element={<PressurePage />} />
+    </Routes>,
     // The app gives every tooltip one provider (App.tsx); the page needs it too.
     { wrapper: TooltipProvider },
   );
-}
-const where = (): string | null => screen.getByTestId("where").textContent;
 
 test("the start screen offers the quick round and the full fight", () => {
   open("/pressure");

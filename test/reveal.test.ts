@@ -12,13 +12,8 @@ import { inZone, stepZone, zoneCenter } from "../src/geometry";
 import { buildPattern } from "../src/lib/practice";
 import { partyOf, SLOT_NAMES } from "../src/party";
 import type { Drill, Overlay, SlotName, Step, StepResult } from "../src/types";
+import { CODES } from "./codes";
 import { slotsOf } from "./slots";
-
-/** Pattern codes that reach every variant and many random parts (the same as test/answers.test.ts). */
-const CODES =
-  "2222 2345 3K7Q 4ZZ9 5MPA 6BXR 7HJW 8C3T 9DLE AF4N BG5U CQ6V DR7X ES8Y FT9Z GU2B HV3C JW4D KX5F LY6G MZ7H NA8J PB9K QC2L RD3M SE4N TF5P UG6Q VH7R WJ8S".split(
-    " ",
-  );
 
 /** One piece, as text, so two pieces with the same values compare equal. */
 const keyOf = (o: Overlay): string => JSON.stringify(o);

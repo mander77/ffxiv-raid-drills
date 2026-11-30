@@ -1,10 +1,7 @@
-// @vitest-environment happy-dom
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, assert, test, vi } from "vitest";
+import { assert, test, vi } from "vitest";
 import { type FightKeyHandlers, useFightKeys } from "../../src/hooks/useFightKeys";
-
-afterEach(cleanup);
 
 function Screen(props: FightKeyHandlers) {
   useFightKeys(props);

@@ -1,16 +1,13 @@
-// @vitest-environment happy-dom
 // The pieces that Learn, Practice and the full fight share.
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, assert, test } from "vitest";
+import { assert, test } from "vitest";
 import { ChipRow } from "../../src/components/ChipRow";
 import { LastAnswer } from "../../src/components/LastAnswer";
 import { RuleBox } from "../../src/components/RuleBox";
 import { SetupText } from "../../src/components/SetupText";
 import { StepChips } from "../../src/components/StepChips";
 import { Tally } from "../../src/components/Tally";
-
-afterEach(cleanup);
 
 test("RuleBox shows the rule under its heading, one list item per line", () => {
   render(<RuleBox rule={["Stand <south>.", "Then go west."]} />);

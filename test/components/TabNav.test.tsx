@@ -1,11 +1,8 @@
-// @vitest-environment happy-dom
-import { cleanup, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, assert, test } from "vitest";
+import { assert, test } from "vitest";
 import { TabNav } from "../../src/components/TabNav";
 import { TABS } from "../../src/tabs";
-
-afterEach(cleanup);
 
 test("one link per tab, and the tab of the address is marked", () => {
   render(

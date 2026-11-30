@@ -1,4 +1,3 @@
-// @vitest-environment happy-dom
 import { assert, test } from "vitest";
 import { useSlotStore } from "../../src/stores/slot";
 

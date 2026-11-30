@@ -1,10 +1,7 @@
-// @vitest-environment happy-dom
-import { cleanup, render } from "@testing-library/react";
-import { afterEach, assert, test } from "vitest";
+import { render } from "@testing-library/react";
+import { assert, test } from "vitest";
 import { Weapon } from "../../../src/components/arena/Weapon";
 import type { Overlay } from "../../../src/types";
-
-afterEach(cleanup);
 
 /** Draw one weapon in an svg and return its group. */
 function draw(overlay: Extract<Overlay, { t: "axe" | "sword" | "scythe" }>): SVGGElement {

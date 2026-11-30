@@ -1,5 +1,4 @@
-// @vitest-environment happy-dom
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, assert, beforeEach, test, vi } from "vitest";
 import { ShareButton } from "../../src/components/ShareButton";
 import { Toaster } from "../../src/components/ui/sonner";
@@ -10,7 +9,6 @@ beforeEach(() => {
   Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn(async () => {}) }, configurable: true });
 });
 afterEach(() => {
-  cleanup();
   vi.unstubAllGlobals();
 });
 

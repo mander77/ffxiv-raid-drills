@@ -260,7 +260,13 @@ test/                Vitest tests; test/components and test/pages for React. tes
                      the slots each drill is tested for (a role plays only its drills, Drill.roles).
                      test/m11s.ts builds an
                      M11S fight the way the engine reads it; test/fixtures/testFight is a made-up
-                     second fight for the tests of more than one fight
+                     second fight for the tests of more than one fight. test/codes.ts holds the
+                     fixed pattern codes (CODES) and eachCode (random codes that name themselves
+                     when a test fails); test/render.tsx the router set-up for page tests.
+                     test/setup/ runs before every test file: random.ts seeds Math.random, so
+                     every run gives the same result; dom.ts cleans up after each React test.
+                     The .tsx tests, test/stores and test/lib/dom.test.ts run in happy-dom (the
+                     "dom" project in vite.config.ts), the rest in Node.js
 e2e/                 Playwright browser tests
 ```
 

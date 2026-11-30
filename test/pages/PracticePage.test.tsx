@@ -1,10 +1,9 @@
-// @vitest-environment happy-dom
 // Practice: a mechanic opens with a pattern code in the address, a click answers, Show me helps
 // without counting, and an incorrect spot waits for Next step.
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router";
-import { afterEach, assert, beforeAll, beforeEach, test } from "vitest";
+import { Route, Routes } from "react-router";
+import { assert, beforeAll, beforeEach, test } from "vitest";
 import { TooltipProvider } from "../../src/components/ui/tooltip";
 import { DRILLS } from "../../src/data/fights/m11s/drills";
 import { rotZone, stepZone, zoneCenter } from "../../src/geometry";
@@ -13,37 +12,25 @@ import { PracticePage } from "../../src/pages/PracticePage";
 import { useProgressStore } from "../../src/stores/progress";
 import { useSlotStore } from "../../src/stores/slot";
 import type { Point } from "../../src/types";
+import { renderAt, stubScreenMatrix, where } from "../render";
 
 const FIRST = [...DRILLS].sort((a, b) => a.order - b.order)[0];
 const CODE = "K7Q2";
 
-beforeAll(() => {
-  // happy-dom does no layout. A one-to-one screen matrix makes a click at (x, y) in the page the
-  // spot (x, y) on the arena.
-  Object.defineProperty(SVGSVGElement.prototype, "getScreenCTM", { configurable: true, value: () => new DOMMatrix() });
-});
+beforeAll(stubScreenMatrix);
 beforeEach(() => {
   useSlotStore.setState({ slot: "H1" });
   useProgressStore.getState().reset("m11s");
 });
-afterEach(cleanup);
-
-function Where() {
-  return <output data-testid="where">{useLocation().pathname}</output>;
-}
-function open(path: string): void {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <Routes>
-        <Route path="/practice/:drill?/:code?" element={<PracticePage />} />
-      </Routes>
-      <Where />
-    </MemoryRouter>,
+const open = (path: string) =>
+  renderAt(
+    path,
+    <Routes>
+      <Route path="/practice/:drill?/:code?" element={<PracticePage />} />
+    </Routes>,
     // The app wraps every page in a TooltipProvider, for the icon buttons.
     { wrapper: TooltipProvider },
   );
-}
-const where = (): string | null => screen.getByTestId("where").textContent;
 const arena = (): Element => screen.getByRole("img", { name: /Arena map/ });
 const clickAt = (p: Point): boolean => fireEvent.click(arena(), { clientX: p[0], clientY: p[1] });
 

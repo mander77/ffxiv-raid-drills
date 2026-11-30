@@ -8,11 +8,9 @@ import { attackHits, dist, inZone, rot, rotOverlay, stepZone, zoneCenter } from 
 import { buildPattern } from "../src/lib/practice";
 import { SLOT_NAMES } from "../src/party";
 import type { Drill, Point, Scene, SlotName, StepResult } from "../src/types";
+import { CODES } from "./codes";
 import { buildFight } from "./m11s";
 import { slotsOf } from "./slots";
-
-/** Enough codes to see every variant and random part of a drill. */
-const CODES = ["K7Q2", "AB12", "ZZ99", "HECT", "M11S", "PQ34", "X1Y2", "LMNO"];
 
 /** The drills that draw the whole party so far. Each slice of issue #217 adds its mechanics. */
 const WITH_PARTY = [
