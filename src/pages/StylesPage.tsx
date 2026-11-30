@@ -42,9 +42,9 @@ import { CATEGORIES } from "../data/categories";
 import { FIGHTS } from "../data/fights";
 import { standardAttacks } from "../lib/attacks";
 import { drillFor, kindsOf } from "../lib/practice";
+import { withSeed } from "../lib/random";
 import { READY_SLOTS } from "../party";
 import type { Category, Drill, DrillKind, Marker, Overlay, Point, Scene } from "../types";
-import { withSeed } from "../util";
 
 /** What each ability category means, for its card. */
 const CATEGORY_MEANING: Record<Category, string> = {

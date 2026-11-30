@@ -10,8 +10,8 @@ import { LEARN_PICTURES } from "../src/data/fights/m11s/pictures";
 import { LEARN_CARDS, TIMELINE_CARDS } from "../src/data/fights/m11s/questions";
 import { TIMELINE } from "../src/data/fights/m11s/timeline";
 import { CHECKS, CONVERSIONS } from "../src/data/vocabulary";
+import { withSeed } from "../src/lib/random";
 import { READY_SLOTS } from "../src/party";
-import { withSeed } from "../src/util";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
 import { slotsOf } from "./slots";
 

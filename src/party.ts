@@ -28,7 +28,7 @@ const NAMES = {
   Ranged: ["R1", "R2"],
 } as const satisfies Record<Role, readonly [SlotName, SlotName]>;
 
-/** A slot you can pick: a slot of a role in READY_ROLES. bySlot (util.ts) needs a value for each. */
+/** A slot you can pick: a slot of a role in READY_ROLES. bySlot (lib/slots.ts) needs a value for each. */
 // TS note: an indexed access type. NAMES[ReadyRole] is the pair of names of each ready role, and
 // [number] is any entry of that pair, so ReadySlot is "H1" | "H2" today.
 export type ReadySlot = (typeof NAMES)[ReadyRole][number];

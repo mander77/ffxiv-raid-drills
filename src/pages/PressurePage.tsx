@@ -13,11 +13,11 @@ import { RunScore } from "../components/pressure/RunScore";
 import { WatchDone } from "../components/pressure/WatchDone";
 import { useFight, useFightLink } from "../hooks/useFight";
 import { parseChoices, playerLink } from "../lib/pressure";
+import { isCode, newCode } from "../lib/random";
 import { choicesOf, usePressureStore } from "../stores/pressure";
 import { useSlotStore } from "../stores/slot";
 import { tabOf } from "../tabs";
 import type { Choices, Fight, StepResult } from "../types";
-import { isCode, newCode } from "../util";
 
 /** What the page shows at /pressure. The player has its own address, so it is not one of these. */
 // TS note: a union of object types with a `kind` field is a discriminated union. After a check

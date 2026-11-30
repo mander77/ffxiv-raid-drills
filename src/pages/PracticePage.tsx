@@ -9,10 +9,10 @@ import { DrillScreen } from "../components/practice/DrillScreen";
 import { RoundDone } from "../components/RoundDone";
 import { useFight, useFightLink } from "../hooks/useFight";
 import { buildPattern, changes, drillFor } from "../lib/practice";
+import { isCode, newCode } from "../lib/random";
 import { roundOf, useProgressStore } from "../stores/progress";
 import { useSlotStore } from "../stores/slot";
 import { tabOf } from "../tabs";
-import { isCode, newCode } from "../util";
 
 export function PracticePage() {
   const { drill, code } = useParams();

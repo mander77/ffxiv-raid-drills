@@ -1385,7 +1385,7 @@ static wins.
     (`faint` on a band); yours stay as before. The owner found the label fix enough for every
     step: no step got a new arrow or line.
 
-### The moving marker (data/route.ts)
+### The moving marker (lib/route.ts)
 
 - A knockback throws it (`Step.knock`, `THROW_TIME`): at an Arena Split tower's hit it flies
   straight away from the tower's middle, 23 yalms (BossMod), over 0.6 seconds (the app's choice),
@@ -1403,7 +1403,7 @@ static wins.
 - A weapon step shows only from the boss's turn (`showOf`). Before he turns, nobody can know the
   spot.
 
-### The whole party (data/partyRoute.ts, issue #217)
+### The whole party (lib/partyRoute.ts, issue #217)
 
 - The arena shows every player where they belong, not only you (owner, November 27). The plan,
   the spot of every slot at every step with its source, and the owner's answers are in

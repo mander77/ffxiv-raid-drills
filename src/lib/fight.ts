@@ -2,11 +2,11 @@
 // run skips ahead, when a result shows, the 3-2-1 before a mechanic, and the look-ahead answer
 // to look ahead to. The fight screen calls them on every frame; the tests call them too.
 
-import { partyRoutes, partyWent, type YouAt } from "../data/partyRoute";
-import { restOf } from "../data/rest";
-import { clickRoute, correctRoute, runnerAt, type Stop, showOf } from "../data/route";
 import { rotOverlay } from "../geometry";
 import type { Boss, Category, Fight, FightSeg, Hit, Point, Scene, SlotName, StepResult, TankSpots, Zone } from "../types";
+import { partyRoutes, partyWent, type YouAt } from "./partyRoute";
+import { restOf } from "./rest";
+import { clickRoute, correctRoute, runnerAt, type Stop, showOf } from "./route";
 import { bossAfter, facingNext, jumpsNext } from "./scene";
 import { askedZone, scoreClick } from "./scoring";
 

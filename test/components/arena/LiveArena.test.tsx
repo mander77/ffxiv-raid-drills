@@ -13,10 +13,10 @@ import {
   voidAgain,
   voidIntoWeapons,
 } from "../../../src/data/fights/m11s/drills";
-import { withYouAt } from "../../../src/data/partyRoute";
-import { restSpot } from "../../../src/data/rest";
 import { round2, stepZone, zoneCenter } from "../../../src/geometry";
+import { withYouAt } from "../../../src/lib/partyRoute";
 import { buildPattern, drillFor } from "../../../src/lib/practice";
+import { restSpot } from "../../../src/lib/rest";
 import type { StepResult } from "../../../src/types";
 
 /** Assault Evolved for H1, with the first weapon answered correctly. */

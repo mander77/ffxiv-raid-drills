@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { round2, unit } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useFight";
 import type { Overlay, Point } from "../../types";
-import { SAFE_INSET } from "./Shape";
+import { SAFE_INSET } from "./sizes";
 
 // TS note: this Extract keeps the three weapon members of the Overlay union.
 type WeaponOverlay = Extract<Overlay, { t: "axe" | "sword" | "scythe" }>;

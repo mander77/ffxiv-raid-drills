@@ -105,6 +105,11 @@ export const polar = (deg: number, r: number, c: Point = [50, 50]): Point => [
 ];
 /** The distance between two points. */
 export const dist = (p: Point, q: Point): number => Math.hypot(p[0] - q[0], p[1] - q[1]);
+/** Where a knockback from `from` throws a player standing at p: `d` units straight away from it. */
+export const thrownTo = (from: Point, d: number, p: Point): Point => {
+  const r = dist(p, from);
+  return r < 1e-6 ? p : addVec(p, [(p[0] - from[0]) / r, (p[1] - from[1]) / r], d);
+};
 /** The zone a step asks for: its fixed zone, or the zone built from the answers so far. */
 export const stepZone = (step: Step, results: StepResult[]): Zone | undefined => (step.zf ? step.zf(results) : step.z);
 export const inArena = (p: Point): boolean => p[0] >= 0 && p[0] <= 100 && p[1] >= 0 && p[1] <= 100;

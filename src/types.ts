@@ -413,6 +413,12 @@ export interface QuizItem {
   build: (s: SlotName) => Question;
 }
 
+/** How often you answered one question or drill (`seen`), and how often you were correct. */
+export interface Score {
+  seen: number;
+  correct: number;
+}
+
 /* ---------- timeline ---------- */
 
 /** One row of the cheat-sheet timeline. Its categories come from the ability list (timelineCategories). */
@@ -485,7 +491,7 @@ export interface FightSeg {
   /** Where to pre-position before this stretch, when the first move is known in advance (the
       first Void Stardust puddle is always north, the second one is at the boss's butt). The
       player goes there just after the last hit before it. Without it, after a quiet stretch the
-      player goes to their spot in the rest formation (see data/route.ts and data/rest.ts). */
+      player goes to their spot in the rest formation (see lib/route.ts and lib/rest.ts). */
   pre?: Point;
   /** The first hit of an attack that hits several times until the last due (Massive Meteor's
       five): Watch the Correct Moves shows the last answer from then, while the attack goes off. */
@@ -535,7 +541,7 @@ export interface Fight {
   choices: Choices;
   /** Your slot: the fight is built for it, and you rest at its spot of the rest formation. */
   slot: SlotName;
-  /** The boss's reach, for the rest formation (restSpot in data/rest.ts). */
+  /** The boss's reach, for the rest formation (restSpot in lib/rest.ts). */
   reach: Reach;
 }
 

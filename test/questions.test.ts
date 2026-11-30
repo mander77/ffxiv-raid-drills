@@ -2,9 +2,9 @@ import { assert, test } from "vitest";
 import { ABILITIES, tlAbilities } from "../src/data/fights/m11s/abilities";
 import { LEARN_CARDS, LEARN_GROUPS, TIMELINE_CARDS } from "../src/data/fights/m11s/questions";
 import { TIMELINE } from "../src/data/fights/m11s/timeline";
+import { readingMs } from "../src/lib/pressure";
 import { sec } from "../src/time";
 import type { Ability } from "../src/types";
-import { readingMs } from "../src/util";
 import { assertLines } from "./lines";
 import { slotsOf } from "./slots";
 

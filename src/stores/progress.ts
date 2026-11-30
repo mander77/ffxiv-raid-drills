@@ -2,13 +2,7 @@
 // the round you are on in each tab, kept until you reload the page.
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { SlotName } from "../types";
-
-/** How often you answered one question or drill (`seen`), and how often you were correct. */
-export interface Score {
-  seen: number;
-  correct: number;
-}
+import type { Score, SlotName } from "../types";
 
 /** The round on one tab: the answers so far and how many were correct, for one slot, and the card
     you were on (`current`), so the tab opens there again. `finished` is true after the last card. */

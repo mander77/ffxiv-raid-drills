@@ -7,10 +7,10 @@
 // center (100, 100) and the numbered marks about 16.3 yalms out, which is where this app draws them
 // (25 and about 41 units out). So 1 unit is 0.4 yalm, and the arena is 40 x 40 yalms. No guide
 // states the size; this follows from the waymarks.
-import { addVec, dist, rot, zoneCenter } from "../geometry";
-import { askedZone, scoreClick } from "../lib/scoring";
+import { dist, rot, thrownTo, zoneCenter } from "../geometry";
 import type { Fight, FightSeg, Point, StepResult, Zone } from "../types";
 import { type RestAt, restOf } from "./rest";
+import { askedZone, scoreClick } from "./scoring";
 
 /** Normal movement speed, about 6 yalms a second, in arena units a second (6 / 0.4). Tune it here. */
 export const MOVEMENT_SPEED = 15;
@@ -35,17 +35,22 @@ export const THROW_TIME = 0.6;
     clicked the spot, for a route made of your own clicks: the runner goes there only then.
     `knock` is a knockback at the hit: it throws the runner `dist` units straight away from `from`.
     `z` is the step's correct area, on the correct route: the players who stack with you stay in it. */
-export interface Stop { p: Point; hit: number; show: number; si: number; j: number; pre?: Point; lookAhead?: boolean; click?: number; knock?: {from: Point; dist: number}; z?: Zone }
+export interface Stop {
+  p: Point;
+  hit: number;
+  show: number;
+  si: number;
+  j: number;
+  pre?: Point;
+  lookAhead?: boolean;
+  click?: number;
+  knock?: { from: Point; dist: number };
+  z?: Zone;
+}
 
-/** Where a knockback from `from` throws a player standing at p: `d` units straight away from it. */
-export const thrownTo = (from: Point, d: number, p: Point): Point => {
-  const r = dist(p, from);
-  return r < 1e-6 ? p : addVec(p, [(p[0] - from[0]) / r, (p[1] - from[1]) / r], d);
-};
 /** A step's knockback, turned with the arena, for its stop. */
-const knockOf = (k: {from: Point; dist: number} | undefined, turn: number): Pick<Stop, "knock"> =>
-  k ? {knock:{from:rot(k.from, turn), dist:k.dist}} : {};
-
+const knockOf = (k: { from: Point; dist: number } | undefined, turn: number): Pick<Stop, "knock"> =>
+  k ? { knock: { from: rot(k.from, turn), dist: k.dist } } : {};
 
 /** When step j of a mechanic appears for the player: when the mechanic does, but a weapon only
     once the boss turns to the first one, or once it spawns. Before that, nobody can know where
@@ -61,10 +66,10 @@ export const showOf = (g: FightSeg, j: number): number => {
     separate spots that are all correct (the four open gaps for a spread), it is the middle of the
     nearest one, the way a player picks one. */
 function middleOf(z: Zone, from: Point): Point {
-  if(!("fn" in z)) return zoneCenter(z);
-  const choices = z.show.flatMap((sh): Point[] => "c" in sh && z.fn(sh.c) ? [sh.c] : []);
-  if(choices.length < 2) return z.label;
-  return choices.reduce((a, b) => dist(a, from) <= dist(b, from) ? a : b);
+  if (!("fn" in z)) return zoneCenter(z);
+  const choices = z.show.flatMap((sh): Point[] => ("c" in sh && z.fn(sh.c) ? [sh.c] : []));
+  if (choices.length < 2) return z.label;
+  return choices.reduce((a, b) => (dist(a, from) <= dist(b, from) ? a : b));
 }
 
 /** The correct spots of the whole fight, in time order. "Watch the Correct Moves" answers with these
@@ -73,29 +78,60 @@ function middleOf(z: Zone, from: Point): Point {
     steps before it (a puddle, for example) is worked out from these answers. */
 export function correctRoute(f: Fight): Stop[] {
   const rest = restOf(f, f.slot);
-  return f.segs.flatMap((g, si) => {
-    const res: StepResult[] = [], pre = g.pre;
-    let from = pre ?? rest(g.from).p;   // the player meets the mechanic at its pre-position, or at rest
-    return g.scene.steps.flatMap((st, j): Stop[] => {
-      const z = askedZone(st, res, g.k);
-      if(!z) return [];
-      const p = st.stand && !st.lookAhead ? rot(st.stand, g.k) : middleOf(z, from);
-      const scored = scoreClick(st, res, g.k, p);
-      if(scored) res.push(scored);
-      if(!st.lookAhead) from = p;   // a look-ahead does not move the player
-      return [{p, hit:g.due[j], show:showOf(g, j), si, j, z, ...(pre ? {pre} : {}), ...(st.lookAhead ? {lookAhead:true} : {}), ...knockOf(st.knock, g.k)}];
-    });
-  }).sort((a, b) => a.hit - b.hit);
+  return f.segs
+    .flatMap((g, si) => {
+      const res: StepResult[] = [],
+        pre = g.pre;
+      let from = pre ?? rest(g.from).p; // the player meets the mechanic at its pre-position, or at rest
+      return g.scene.steps.flatMap((st, j): Stop[] => {
+        const z = askedZone(st, res, g.k);
+        if (!z) return [];
+        const p = st.stand && !st.lookAhead ? rot(st.stand, g.k) : middleOf(z, from);
+        const scored = scoreClick(st, res, g.k, p);
+        if (scored) res.push(scored);
+        if (!st.lookAhead) from = p; // a look-ahead does not move the player
+        return [
+          {
+            p,
+            hit: g.due[j],
+            show: showOf(g, j),
+            si,
+            j,
+            z,
+            ...(pre ? { pre } : {}),
+            ...(st.lookAhead ? { lookAhead: true } : {}),
+            ...knockOf(st.knock, g.k),
+          },
+        ];
+      });
+    })
+    .sort((a, b) => a.hit - b.hit);
 }
 
 /** Your own clicks as a route, for the run. `j` is the step each click
     answered, and `t` is when you clicked. Only your clicks move the marker, so it takes no
     pre-position of its own: that could show where a mechanic starts before you click. */
-export function clickRoute(f: Fight, clicks: Array<{si: number; j: number; p: Point; t?: number}>): Stop[] {
-  return clicks.flatMap((c): Stop[] => {
-    const g = f.segs[c.si], hit = g?.due[c.j];
-    return g && hit != null ? [{p:c.p, hit, show:showOf(g, c.j), si:c.si, j:c.j, ...(c.t != null ? {click:c.t} : {}), lookAhead:g.scene.steps[c.j]?.lookAhead, ...knockOf(g.scene.steps[c.j]?.knock, g.k)}] : [];
-  }).sort((a, b) => a.hit - b.hit);
+export function clickRoute(f: Fight, clicks: Array<{ si: number; j: number; p: Point; t?: number }>): Stop[] {
+  return clicks
+    .flatMap((c): Stop[] => {
+      const g = f.segs[c.si],
+        hit = g?.due[c.j];
+      return g && hit != null
+        ? [
+            {
+              p: c.p,
+              hit,
+              show: showOf(g, c.j),
+              si: c.si,
+              j: c.j,
+              ...(c.t != null ? { click: c.t } : {}),
+              lookAhead: g.scene.steps[c.j]?.lookAhead,
+              ...knockOf(g.scene.steps[c.j]?.knock, g.k),
+            },
+          ]
+        : [];
+    })
+    .sort((a, b) => a.hit - b.hit);
 }
 
 /** Where the runner is at time t, and its target: the stop for the next hit, once that mechanic is
@@ -112,50 +148,59 @@ export function clickRoute(f: Fight, clicks: Array<{si: number; j: number; p: Po
     starts at its rest spot. */
 // TS note: `Point | RestAt` is a union: either a point or a function. Array.isArray tells them
 // apart at run time, and TypeScript narrows the type inside each branch.
-export function runnerAt(route: Stop[], t: number, home: Point | RestAt): {at: Point; target: Stop | null} {
-  const rest: RestAt = Array.isArray(home) ? () => ({p:home, since:-Infinity}) : home;
-  const moves = route.filter(s => !s.lookAhead);
-  const target = moves.find(s => s.hit > t && s.show <= t) ?? null;
-  let at = rest(0).p, lastHit = -Infinity, seg = -1;
+export function runnerAt(route: Stop[], t: number, home: Point | RestAt): { at: Point; target: Stop | null } {
+  const rest: RestAt = Array.isArray(home) ? () => ({ p: home, since: -Infinity }) : home;
+  const moves = route.filter((s) => !s.lookAhead);
+  const target = moves.find((s) => s.hit > t && s.show <= t) ?? null;
+  let at = rest(0).p,
+    lastHit = -Infinity,
+    seg = -1;
   /* One straight run from `at` to p, leaving at `leave`. Returns where the runner is at t if t
      falls before the end of this run, or null when the run is over by t. */
   const leg = (p: Point, leave: number): Point | null => {
     const arrive = leave + dist(at, p) / MOVEMENT_SPEED;
-    if(t < leave) return at;
-    if(t < arrive){ const k = (t - leave) / (arrive - leave); return [at[0] + (p[0] - at[0]) * k, at[1] + (p[1] - at[1]) * k]; }
+    if (t < leave) return at;
+    if (t < arrive) {
+      const k = (t - leave) / (arrive - leave);
+      return [at[0] + (p[0] - at[0]) * k, at[1] + (p[1] - at[1]) * k];
+    }
     at = p;
     return null;
   };
-  for(const s of moves){
-    if(s.si !== seg){   // the first move of a mechanic
+  for (const s of moves) {
+    if (s.si !== seg) {
+      // the first move of a mechanic
       seg = s.si;
       const leave = lastHit + REACT;
-      if(s.pre){
+      if (s.pre) {
         const go = dist(at, s.pre) > 0.5 ? leg(s.pre, leave) : null;
-        if(go) return {at:go, target};
-      } else if(s.show - lastHit >= REST_GAP){
+        if (go) return { at: go, target };
+      } else if (s.show - lastHit >= REST_GAP) {
         // To the rest spot, around the boss where the last mechanic left him, once it can.
-        const first = rest(leave), off = Math.max(leave, first.since + REACT);
+        const first = rest(leave),
+          off = Math.max(leave, first.since + REACT);
         const arrive = off + dist(at, first.p) / MOVEMENT_SPEED;
         const go = dist(at, first.p) > 0.5 ? leg(first.p, off) : null;
-        if(go) return {at:go, target};
+        if (go) return { at: go, target };
         // When he moves before the mechanic (back to the middle), to the new rest spot.
         const later = rest(Math.min(t, s.show));
         const again = later.since > first.since && dist(at, later.p) > 0.5 ? leg(later.p, Math.max(arrive, later.since + REACT)) : null;
-        if(again) return {at:again, target};
+        if (again) return { at: again, target };
       }
     }
     const step = leg(s.p, Math.max(lastHit + REACT, s.click ?? s.show + LOOK));
-    if(step) return {at:step, target};
-    if(s.knock){
-      if(t < s.hit) return {at, target};
-      const from = at, land = thrownTo(s.knock.from, s.knock.dist, at), k = (t - s.hit) / THROW_TIME;
-      if(k < 1) return {at:[from[0] + (land[0] - from[0]) * k, from[1] + (land[1] - from[1]) * k], target};
+    if (step) return { at: step, target };
+    if (s.knock) {
+      if (t < s.hit) return { at, target };
+      const from = at,
+        land = thrownTo(s.knock.from, s.knock.dist, at),
+        k = (t - s.hit) / THROW_TIME;
+      if (k < 1) return { at: [from[0] + (land[0] - from[0]) * k, from[1] + (land[1] - from[1]) * k], target };
       at = land;
       lastHit = s.hit + THROW_TIME;
       continue;
     }
     lastHit = s.hit;
   }
-  return {at, target};
+  return { at, target };
 }

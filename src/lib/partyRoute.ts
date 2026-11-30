@@ -24,7 +24,8 @@ const APART = 4.6;
 /** How close two players in a tight area may stand: their marks overlap a little, and both show. */
 const TIGHT = 2.6;
 /** The rings tried around a stack, in arena units, and the step between the spots on each, in degrees. */
-const RINGS = [TIGHT, APART, WITH_YOU, 9, 12, 15, 18], ARC = 15;
+const RINGS = [TIGHT, APART, WITH_YOU, 9, 12, 15, 18],
+  ARC = 15;
 
 /** Where the players `who` stand in a stack at `spot`: each on the free spot nearest to it, at
     least APART from the others and from the middle, and inside `inside` (the step's correct area)
@@ -37,7 +38,8 @@ export function packAround(who: readonly SlotName[], spot: Point, inside?: (p: P
   // The spots on each ring, nearest ring first; and those of them inside the area.
   const ring = RINGS.map((r) => Array.from({ length: 360 / ARC }, (_x, i) => polar(i * ARC, r, spot)));
   const free = ring.map((ps) => ps.filter((p) => inside(p)));
-  const taken: Point[] = [spot], out = new Map<SlotName, Point>();
+  const taken: Point[] = [spot],
+    out = new Map<SlotName, Point>();
   for (const x of who) {
     // Each slot looks from its own angle first, so the same stack looks the same every time.
     const own = stackedAt(x, spot);
@@ -60,7 +62,10 @@ export function packAround(who: readonly SlotName[], spot: Point, inside?: (p: P
 }
 
 /** Where you went for a step, and its correct area, for the players who stand with you. */
-export interface YouAt { p: Point; z?: Zone }
+export interface YouAt {
+  p: Point;
+  z?: Zone;
+}
 
 /** Where the party went for an answer: your click when it was correct, else the correct spot. */
 export const partyWent = (r: StepResult): Point => (r.ok ? r.p : zoneCenter(r.z));
@@ -89,8 +94,7 @@ export function partyStart(sc: Scene, k: number, reach: Reach): Map<SlotName, Po
 /** Where you stand before the first step, the same way as the others (partyStart): the scene's
     start for your slot, or your spot of the rest formation. Null when the scene does not draw the
     party. */
-export const youStart = (sc: Scene, k: number, reach: Reach): Point | null =>
-  sc.party ? startOf(sc, sc.party.slot, k, reach) : null;
+export const youStart = (sc: Scene, k: number, reach: Reach): Point | null => (sc.party ? startOf(sc, sc.party.slot, k, reach) : null);
 
 /** One player's start: the scene's start for them, or their rest spot around the boss. */
 function startOf(sc: Scene, who: SlotName, k: number, reach: Reach): Point {
@@ -104,8 +108,10 @@ function startOf(sc: Scene, who: SlotName, k: number, reach: Reach): Point {
 export function partyNow(sc: Scene, k: number, results: readonly StepResult[], reach: Reach): Map<SlotName, Point> {
   const at = partyStart(sc, k, reach);
   const move = (j: number, only?: readonly SlotName[]): void => {
-    const st = sc.steps[j], party = st?.party ?? {};
-    const r = results[j], stack = st && r ? withYouAt(st, { p: partyWent(r), z: r.z }) : null;
+    const st = sc.steps[j],
+      party = st?.party ?? {};
+    const r = results[j],
+      stack = st && r ? withYouAt(st, { p: partyWent(r), z: r.z }) : null;
     for (const who of at.keys()) {
       const spot = party[who];
       if (spot == null || (only && !only.includes(who))) continue;

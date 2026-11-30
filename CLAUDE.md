@@ -157,7 +157,8 @@ src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, click
                      attack, weapon or mark), Weapon (a boss weapon: its icon on the line it rests along), BossMark, ZoneArea (a zone's coloured area), HeadMarker (a stack, spread or meteor marker on a player),
                      ArenaLabel (a name tag), ZoneLabel (a label placed over a zone), LearnPicture
                      (a Learn picture), LiveArena (the live arena), ArenaFrame (the one size rule for
-                     every arena you play on), TurningBoss, arena.css
+                     every arena you play on), TurningBoss, sizes.ts (drawing sizes the pieces
+                     share, such as SAFE_INSET), arena.css
 src/components/ui/   shadcn/ui components, as the shadcn CLI writes them
 src/pages/           React pages, one per route: HomePage (/), LearnPage (/learn), PracticePage
                      (/practice), TimelinePage (/timeline), PressurePage (/pressure),
@@ -178,7 +179,7 @@ src/components/pressure/  Pressure: PressureStart, QuickRound, FightScreen (the 
                      RunScore and WatchDone (the end screens)
 src/lib/fight.ts     the fight clock's rules as plain functions: newFightState, tickFight, seek,
                      answerFightStep, viewOf, promptOf, castOf, castsAhead, castPositions
-src/lib/pressure.ts  the quick round's rules (weighted cards, the timer) and playerLink
+src/lib/pressure.ts  the quick round's rules (weighted cards, the timer, readingMs) and playerLink
 src/lib/attacks.ts   the standard attacks for every fight: standardAttacks(arenaHalf) gives raidwide,
                      shadow and lineOfSight (a raidwide that a rock blocks), circle, donut, cone, proteans, line, lineStack (a line with arrows pointing in), cross, halfArena, knockback, thrown, puddle, tower, unknown
                      (the "size unknown" mark) and fromBossmod (a BossMod ability as its attack).
@@ -211,8 +212,10 @@ src/types.ts         drills, steps, zones, overlays, questions, abilities, the f
                      FightSeg, Hit, Choices) and the Cheat Sheet's ReferenceEntry
 src/party.ts         party slots: roles, light parties, slot names. READY_ROLES are the roles you can
                      pick; add a role there and the type check lists each bySlot that lacks its slots
-src/util.ts          helpers: bySlot and byRole, seeded random, pattern codes, shuffle, readingMs
-src/geometry.ts      arena geometry: zones, rotation, inZone
+src/lib/slots.ts     answers by slot or role (bySlot, byRole, byHealer), and assertEveryKey (a record
+                     built step by step has a value for every key)
+src/lib/random.ts    seeded random (random, withSeed), pattern codes (newCode, isCode), shuffle
+src/geometry.ts      arena geometry: zones, rotation, inZone, thrownTo (where a knockback lands)
 src/fightScope.ts    the fight in the address (scopeOf, withoutFight, inFight) and FightContext
 src/hooks/useFight.ts  useFight (the fight you are on), useFightLink (an address in it),
                      useArenaSizes, useFightScope
@@ -223,10 +226,10 @@ src/data/fights/index.ts  the fights (FIGHTS) and fightById. Add a new fight her
 src/data/fights/types.ts  FightData: what a fight gives the site (its data, arena sizes, full fight)
 src/data/categories.ts    the ability categories' names (CATEGORIES), shared by every fight
 src/data/sourceLookups.ts the lookups a fight binds to its source.gen.ts (cactbot, bossmod...)
-src/data/route.ts    the moving marker's route (correctRoute, clickRoute, runnerAt, showOf), shared
-src/data/partyRoute.ts  the other players: where each stands at each step (partyNow), and each
+src/lib/route.ts     the moving marker's route (correctRoute, clickRoute, runnerAt, showOf), shared
+src/lib/partyRoute.ts  the other players: where each stands at each step (partyNow), and each
                      one's route in the full fight (partyRoutes)
-src/data/rest.ts     the rest formation between mechanics, for every player (restSpot), and where
+src/lib/rest.ts      the rest formation between mechanics, for every player (restSpot), and where
                      each one rests on the fight clock, around the boss where he stands (restOf)
 src/data/fights/m11s/  M11S, one folder per fight:
   index.ts           M11S's FightData: joins the files below for the site. The shared code reads
@@ -394,10 +397,11 @@ rebase, run CI or approve a preview again when `main` moves.
   - Each component and page has a test in `test/components/` or `test/pages/`. Find elements by role and
     text, the way a player would.
   - Biome checks every file in `src/`, `test/`, `e2e/` and `scripts/` by itself (globs in
-    `files.includes` in `biome.json`), so a new file needs no entry. Only the files right in
-    `src/data/` and in `src/data/fights/m11s/` stay out, except `categories.ts`,
-    `sourceLookups.ts` and M11S's `index.ts`, `fightInfo.ts` and `reference.ts`. Every fight's
-    `sources.json` and generated files stay out too: the scripts write them.
+    `files.includes` in `biome.json`), so a new file needs no entry. Biome lints M11S's data
+    files (`src/data/fights/m11s/`) but does not format them, except `index.ts`, `fightInfo.ts`
+    and `reference.ts`; there it also skips `useTemplate` and `noComponentHookFactories` (a
+    `byRole` key such as `Melee` is a role, not a React component). Every fight's
+    `sources.json` and generated files stay out: the scripts write them.
 - Leave the values in `src/data/` and `src/geometry.ts` as they are. They are checked against
   cactbot and BossMod. Names may change, with the owner's OK.
 - A fight time or an attack size is never typed by hand: read it from `source.gen.ts` with

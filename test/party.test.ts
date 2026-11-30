@@ -1,8 +1,8 @@
 import { assert, test } from "vitest";
 import { cleanChoices, parseChoices, RANDOM } from "../src/data/fights/m11s/fight";
+import { type ByRole, type BySlot, byHealer, byRole, bySlot } from "../src/lib/slots";
 import { isReadySlot, markRole, otherLightParty, partyOf, READY_SLOTS, ROLES, slotName } from "../src/party";
 import type { SlotName } from "../src/types";
-import { type ByRole, type BySlot, byHealer, byRole, bySlot } from "../src/util";
 
 test("a slot's short name comes from its light party and its role", () => {
   const names = ROLES.flatMap(({ role }) => ([1, 2] as const).map((lp) => slotName({ lp, role })));

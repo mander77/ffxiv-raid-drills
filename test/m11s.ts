@@ -1,8 +1,8 @@
 // M11S's full fight as the engine and the screens read it (M11S.clock.build), for the tests of
 // shared code. The tests of M11S's own data use buildFight in src/data/fights/m11s/fight.ts.
 import { M11S } from "../src/data/fights/m11s";
+import { newCode } from "../src/lib/random";
 import type { Choices, Fight, SlotName } from "../src/types";
-import { newCode } from "../src/util";
 
 /** The time limit, in milliseconds, of a test that builds hundreds of fights or patterns in one
     loop, for every slot. Such a test takes up to about 10 seconds on a fast computer and twice that
