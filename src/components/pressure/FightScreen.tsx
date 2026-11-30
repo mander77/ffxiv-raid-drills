@@ -20,6 +20,7 @@ import {
   nextSeg,
   seek,
   stepGoAt,
+  tanksAt,
   tickFight,
   viewOf,
 } from "../../lib/fight";
@@ -126,7 +127,10 @@ export function FightScreen({
     const last = tick.hits.at(-1);
     if (last) {
       const v = viewOf(s);
-      setHit((was) => ({ n: (was?.n ?? 0) + 1, hit: last, at: v.boss ? [v.boss.x, v.boss.y] : [50, 50] }));
+      const at: Point = v.boss ? [v.boss.x, v.boss.y] : [50, 50];
+      // The clock moves on before React runs the updater, so the tanks are read now.
+      const tanks = tanksAt(s);
+      setHit((was) => ({ n: (was?.n ?? 0) + 1, hit: last, at, tanks }));
     }
     for (const a of tick.answers) showAnswer(a);
     if (tick.done) {

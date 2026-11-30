@@ -3,11 +3,12 @@ import { ATTACK, busterPieces, floorAttacks, MAJESTIC_PUDDLE, PLATFORM_X } from 
 import { DRILLS } from "../src/data/fights/m11s/drills";
 import { buildFight, buildHits, RANDOM } from "../src/data/fights/m11s/fight";
 import { bossmod, cactbot, castStart, type LineName } from "../src/data/fights/m11s/sources";
-import { angOf, dist, inZone, rotZone, stepZone, zoneCenter } from "../src/geometry";
+import { angOf, attackHits, dist, inZone, rotZone, stepZone, zoneCenter } from "../src/geometry";
+import { newFightState, seek, tanksAt, viewOf } from "../src/lib/fight";
 import { partyOf, READY_SLOTS } from "../src/party";
 import { clock, sec } from "../src/time";
-import type { Point, StepResult } from "../src/types";
-import { MANY_FIGHTS_TIMEOUT } from "./m11s";
+import type { Point, StepResult, TankSpots } from "../src/types";
+import { buildFight as engineFight, MANY_FIGHTS_TIMEOUT } from "./m11s";
 
 const REPEATS = 200;
 const SLOTS = READY_SLOTS;
@@ -287,22 +288,53 @@ test("no two mechanics run at once: each one's last click is due before the next
     }
 });
 
-test("the second Great Wall of Fire goes 45 degrees clockwise, with the OT in front", () => {
+test("the second Great Wall of Fire goes 45 degrees clockwise", () => {
   const boss: Point = [50, 50];
-  const cases: Array<[string, number, string]> = [
-    ["Great Wall of Fire #1", 0, "MT"],
-    ["Great Wall of Fire #2 + line dodge", 45, "OT"],
+  const tanks: TankSpots = { MT: [50, 30], OT: [50, 20] };
+  const cases: Array<[string, number]> = [
+    ["Great Wall of Fire #1", 0],
+    ["Great Wall of Fire #2 + line dodge", 45],
   ];
-  for (const [name, facing, front] of cases) {
-    const pieces = busterPieces(name, boss);
-    const line = pieces.find((o) => o.t === "band");
+  for (const [name, facing] of cases) {
+    const line = busterPieces(name, boss, tanks).find((o) => o.t === "band");
     if (line?.t !== "band") throw new Error(`${name} has no line`);
     assert.closeTo(angOf([line.x2 - line.x, line.y2 - line.y]), facing, 0.01, name);
-    // Both tanks stand on the line, the front one closer to the boss.
-    const tanks = pieces.flatMap((o) => (o.t === "mark" ? [o] : [])).sort((a, b) => dist([a.x, a.y], boss) - dist([b.x, b.y], boss));
-    for (const t of tanks) assert.closeTo(angOf([t.x - boss[0], t.y - boss[1]]), facing, 0.01, `${t.l} in ${name}`);
-    assert.equal(tanks[0]?.l, front, name);
   }
+});
+
+test("a tank hit draws no player marks, and hits the tanks where they stand at its time", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
+  for (const slot of ["MT", "OT", "H1"] as const)
+    for (let i = 0; i < 20; i++) {
+      const s = newFightState("watch", engineFight(slot), { paused: true });
+      for (const hit of s.hits.filter((h) => h.kind === "tank")) {
+        seek(s, hit.t);
+        const v = viewOf(s);
+        const boss: Point = v.boss ? [v.boss.x, v.boss.y] : [50, 50];
+        const tanks = tanksAt(s);
+        const pieces = busterPieces(hit.name, boss, tanks);
+        const where = `${hit.name} at ${clock(hit.t)} as ${slot}, ${s.fight.code}`;
+        assert.notOk(
+          pieces.some((o) => o.t === "mark"),
+          `${where}: the tanks' own marks are on the arena`,
+        );
+        // Each target circle is on a tank where it stands.
+        const targets = pieces.flatMap((o) => (o.t === "target" ? [[o.x, o.y] as Point] : []));
+        for (const p of targets)
+          assert.ok(
+            [tanks.MT, tanks.OT].some((t) => dist(t, p) < 0.01),
+            `${where}: a target off the tanks`,
+          );
+        if (hit.name.startsWith("Raw Steel")) assert.isEmpty(pieces, `${where}: its drill draws its hits`);
+        else assert.lengthOf(targets, 2, where);
+        // Great Wall of Fire: both tanks stand in its line. Only a tank plays it: for the others the
+        // tanks stay in the rest formation.
+        const line = pieces.find((o) => o.t === "band");
+        if (hit.name.startsWith("Great Wall of Fire") && slot !== "H1") {
+          if (line?.t !== "band") throw new Error(`${where}: no line`);
+          for (const who of ["MT", "OT"] as const) assert.ok(attackHits(line, tanks[who]), `${where}: ${who} out of the line`);
+        }
+      }
+    }
 });
 
 test("each Great Wall of Fire fire trail is on the floor while it casts, on the line its wall hit", () => {

@@ -491,10 +491,12 @@ export interface FightSeg {
 }
 
 /** How the full fight shows a hit: a raidwide flashes the arena floor, a tank buster draws the
-    tanks and the hit on them, a shared hit (a stack or a tower the party shares) flashes softer,
+    hit on the tanks, a shared hit (a stack or a tower the party shares) flashes softer,
     the enrage flashes long and dark, and any other AoE only shows its name. A hit with an `area`
     flashes only that circle. */
 export type HitKind = "raid" | "tank" | "shared" | "enrage" | "aoe";
+/** Where the two tanks stand at a moment of the full fight. */
+export type TankSpots = Readonly<Record<"MT" | "OT", Point>>;
 export interface Hit {
   t: number;
   name: string;

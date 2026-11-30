@@ -95,7 +95,7 @@ test("a Heartbreak Kick hit flashes only its tower, not the whole floor", () => 
       slot="H1"
       correctLabel
       pickSpot
-      hit={{ n: 1, hit: kick, at: [50, 50] }}
+      hit={{ n: 1, hit: kick, at: [50, 50], tanks: { MT: [50, 30], OT: [50, 20] } }}
       replay={0}
       onPointClick={() => {}}
     />,

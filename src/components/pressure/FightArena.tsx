@@ -1,15 +1,14 @@
 import { useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { partyRoutes, partyWent, type YouAt } from "../../data/partyRoute";
 import { restOf } from "../../data/rest";
-import { correctRoute, runnerAt, type Stop } from "../../data/route";
+import { runnerAt, type Stop } from "../../data/route";
 import { dist } from "../../geometry";
 import { useArenaSizes, useFight } from "../../hooks/useFight";
 import { useFightFrame } from "../../hooks/useFightFrame";
-import type { FightState, FightView } from "../../lib/fight";
-import { promptOf } from "../../lib/fight";
+import type { FightView } from "../../lib/fight";
+import { partyRoutesOf, playerAt, promptOf } from "../../lib/fight";
 import { markRole, partyOf, SLOT_NAMES } from "../../party";
-import type { Hit, Marker, Overlay, Point, Scene, SlotName, StepResult } from "../../types";
+import type { Hit, Marker, Overlay, Point, Scene, SlotName, TankSpots } from "../../types";
 import { type SplitView, splitViewOf } from "../arena/Arena";
 import { HeadMarker } from "../arena/HeadMarker";
 import { LiveArena } from "../arena/LiveArena";
@@ -21,6 +20,8 @@ export interface ShownHit {
   hit: Hit;
   /** Where the boss stood, for a tank buster. */
   at: Point;
+  /** Where the tanks stood, for a tank buster. */
+  tanks: TankSpots;
 }
 
 export interface FightArenaProps {
@@ -89,7 +90,7 @@ export function FightArena({ view: v, slot, correctLabel, pickSpot, hit, replay,
       floor={<FloorAttacks at={bossAt} />}
       effects={
         <>
-          {hit && <HitEffect key={hit.n} hit={hit.hit} at={hit.at} split={v.scene.split ?? false} />}
+          {hit && <HitEffect key={hit.n} hit={hit.hit} at={hit.at} tanks={hit.tanks} split={v.scene.split ?? false} />}
           <CountdownRing at={bossAt} />
         </>
       }
@@ -127,9 +128,9 @@ function PartyRunners({ slot, marker }: PartyRunnersProps) {
   const cache = useRef<{ key: string; routes: Map<SlotName, Stop[]> } | null>(null);
   useFightFrame((s) => {
     const key = s.mode + s.results.map((r) => r.length).join();
-    if (cache.current?.key !== key) cache.current = { key, routes: routesOf(s) };
+    if (cache.current?.key !== key) cache.current = { key, routes: partyRoutesOf(s) };
     for (const who of others) {
-      const at = runnerAt(cache.current.routes.get(who) ?? [], s.t, restOf(s.fight, who)).at;
+      const at = playerAt(s, who, cache.current.routes);
       marks.current.get(who)?.setAttribute("transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`);
     }
   });
@@ -154,42 +155,26 @@ function PartyRunners({ slot, marker }: PartyRunnersProps) {
   );
 }
 
-/** The other players' routes: on the player, the correct spots; in the run, the spots of the steps
-    you answered, where the party went, each from when you answered it. */
-function routesOf(s: FightState): Map<SlotName, Stop[]> {
-  const correct = s.mode === "watch" ? s.route : correctRoute(s.fight);
-  const correctAt = (si: number, j: number): YouAt | null => correct.find((x) => x.si === si && x.j === j) ?? null;
-  if (s.mode === "watch") return partyRoutes(s.fight, correctAt);
-  const answered = (si: number, j: number): StepResult | undefined => s.results[si]?.[j];
-  return partyRoutes(
-    s.fight,
-    (si, j) => {
-      const r = answered(si, j);
-      return r ? { p: partyWent(r), z: r.z } : correctAt(si, j);
-    },
-    (si, j) => {
-      if (!answered(si, j)) return undefined;
-      return s.clicks.find((c) => c.si === si && c.j === j)?.t ?? s.fight.segs[si].due[j];
-    },
-  );
-}
-
 interface HitEffectProps {
   hit: Hit;
   at: Point;
+  tanks: TankSpots;
   /** The Arena Split: the flash covers both platforms, which reach past 0 and 100. */
   split: boolean;
 }
 
 /** Damage going out: a flash over the floor in the category's colour, or for a tank buster, the
-    tanks and the hit on them. Its CSS animation fades it out. */
-function HitEffect({ hit, at, split }: HitEffectProps) {
+    hit on the tanks where they stand. Its CSS animation fades it out. */
+function HitEffect({ hit, at, tanks, split }: HitEffectProps) {
   const { busterPieces } = useFight().clock;
   const halfWidth = useArenaSizes().split?.halfWidth;
   const clip = useId();
   // The floor: one square, or both platforms of the Arena Split.
   const [x, width] = split && halfWidth ? [50 - halfWidth, halfWidth * 2] : [0, 100];
-  if (hit.kind === "tank")
+  if (hit.kind === "tank") {
+    const pieces = busterPieces(hit.name, at, tanks);
+    // A buster its mechanic draws itself (Raw Steel) has no pieces here.
+    if (pieces.length === 0) return null;
     // A buster's line (Great Wall of Fire) reaches past the wall, so it is clipped to the floor.
     return (
       <g className="buster">
@@ -197,13 +182,14 @@ function HitEffect({ hit, at, split }: HitEffectProps) {
           <rect x={x} y="0" width={width} height="100" />
         </clipPath>
         <g clipPath={`url(#${clip})`}>
-          {busterPieces(hit.name, at).map((o, i) => (
+          {pieces.map((o, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: a buster's pieces never change order.
             <Shape key={i} overlay={o} />
           ))}
         </g>
       </g>
     );
+  }
   if (hit.kind === "aoe") return null;
   if (hit.area) return <circle className={cn("hitfx", hit.kind, hit.cat)} cx={hit.area.c[0]} cy={hit.area.c[1]} r={hit.area.r} />;
   return <rect className={cn("hitfx", hit.kind, hit.cat)} x={x} y="0" width={width} height="100" />;

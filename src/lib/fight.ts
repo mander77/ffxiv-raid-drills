@@ -2,9 +2,11 @@
 // run skips ahead, when a result shows, the 3-2-1 before a mechanic, and the look-ahead answer
 // to look ahead to. The fight screen calls them on every frame; the tests call them too.
 
-import { clickRoute, correctRoute, type Stop, showOf } from "../data/route";
+import { partyRoutes, partyWent, type YouAt } from "../data/partyRoute";
+import { restOf } from "../data/rest";
+import { clickRoute, correctRoute, runnerAt, type Stop, showOf } from "../data/route";
 import { inZone, rotOverlay, rotZone, stepZone, whyNotAt, zoneCenter } from "../geometry";
-import type { Boss, Category, Fight, FightSeg, Hit, Point, Scene, StepResult, Zone } from "../types";
+import type { Boss, Category, Fight, FightSeg, Hit, Point, Scene, SlotName, StepResult, TankSpots, Zone } from "../types";
 import { bossAfter, facingNext, jumpsNext } from "./scene";
 
 /* ---------- times, in seconds ---------- */
@@ -587,3 +589,38 @@ export function castPositions(marks: readonly CastMark[], height: number, nowY: 
 
 /** How much of a cast still shows: 1 until it goes off, then down to 0 `past` seconds after. */
 export const castFade = (left: number, past = CASTS_PAST): number => (left < 0 ? Math.max(0, 1 + left / past) : 1);
+
+/* ---------- where the players stand ---------- */
+
+/** The other players' routes: on the player, the correct spots; in the run, the spots of the steps
+    you answered, where the party went, each from when you answered it. */
+export function partyRoutesOf(s: FightState): Map<SlotName, Stop[]> {
+  const correct = s.mode === "watch" ? s.route : correctRoute(s.fight);
+  const correctAt = (si: number, j: number): YouAt | null => correct.find((x) => x.si === si && x.j === j) ?? null;
+  if (s.mode === "watch") return partyRoutes(s.fight, correctAt);
+  const answered = (si: number, j: number): StepResult | undefined => s.results[si]?.[j];
+  return partyRoutes(
+    s.fight,
+    (si, j) => {
+      const r = answered(si, j);
+      return r ? { p: partyWent(r), z: r.z } : correctAt(si, j);
+    },
+    (si, j) => {
+      if (!answered(si, j)) return undefined;
+      return s.clicks.find((c) => c.si === si && c.j === j)?.t ?? s.fight.segs[si].due[j];
+    },
+  );
+}
+
+/** Where a player's marker is at the fight time: yours on your route, each other player's on
+    theirs (from partyRoutesOf). */
+export function playerAt(s: FightState, who: SlotName, routes: Map<SlotName, Stop[]>): Point {
+  const route = who === s.fight.slot ? s.route : (routes.get(who) ?? []);
+  return runnerAt(route, s.t, restOf(s.fight, who)).at;
+}
+
+/** Where the two tanks' markers are at the fight time, for the hit of a tank buster. */
+export function tanksAt(s: FightState): TankSpots {
+  const routes = partyRoutesOf(s);
+  return { MT: playerAt(s, "MT", routes), OT: playerAt(s, "OT", routes) };
+}
