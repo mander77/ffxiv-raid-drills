@@ -2457,24 +2457,42 @@ function tankRawScythe(s: SlotName): Scene {
    (BossMod Firewall, a wild charge). The first goes north with the MT in front, the second 45
    degrees clockwise with the OT in front (the owner, 2026-11-29). Each line leaves a fire trail
    that goes off a few seconds later (WallExplosion). */
+/** Where each tank stands at each step of Great Wall of Fire: in front and behind on the first line
+    (north, MT in front), then on the second (45 degrees clockwise, OT in front), then off the line,
+    back to his front (the owner, 2026-11-29). */
+const WALL_TANKS: ReadonlyArray<Record<"MT" | "OT", Point>> = [
+  {MT:polar(0, WALL_SPOTS.front), OT:polar(0, WALL_SPOTS.back)},
+  {MT:polar(WALL_SECOND_FACING, WALL_SPOTS.back), OT:polar(WALL_SECOND_FACING, WALL_SPOTS.front)},
+  {MT:polar(330, 17), OT:polar(300, 17)},
+];
+/** A tank, or a player who is not one. */
+const isTank = (x: SlotName): x is "MT" | "OT" => x === "MT" || x === "OT";
+
 function wallOfFireScene(s: SlotName): Scene {
-  const other = otherTank(s), spot = (facing: number, x: SlotName): Point => polar(facing, (facing === 0) === (x === "MT") ? WALL_SPOTS.front : WALL_SPOTS.back);
+  const other = otherTank(s), spot = (j: number, x: SlotName): Point => isTank(x) ? WALL_TANKS[j][x] : restSpot(x, BOSS, REACH);
   return {setup:["Great Wall of Fire: two Shared Tank Busters, each a line from the boss.", "The tanks share each one: one in front, one behind on the line.", "Each line leaves a fire trail that goes off a few seconds later."],
     ordered:true, boss:BOSS, overlays:[], party:{slot:s},
     steps:[
       // The radius is the app's choice: well inside the line, clear of the boss's hitbox.
       {q:"The first Shared Tank Buster. Where do you stand?", z:{c:spot(0, s), r:4},
         a:byTank(s, {MT:["North of the boss, in front on the line.", "OT stands behind you: you share the hit."], OT:["North of the boss, behind MT on the line.", "You share the hit with MT."]}),
-        reveal:[wallOfFire(CENTER, 0)], hits:[], party:partyBy(s, x => x === other ? spot(0, other) : restSpot(x, BOSS, REACH))},
-      {q:"The second one turns 45 degrees clockwise. Where now?", z:{c:spot(45, s), r:4},
+        reveal:[wallOfFire(CENTER, 0)], hits:[], party:partyBy(s, x => spot(0, x))},
+      {q:"The second one turns 45 degrees clockwise. Where now?", z:{c:spot(1, s), r:4},
         a:byTank(s, {OT:["NE of the boss, in front on the line.", "MT stands behind you.", "Stay out of the first fire trail."], MT:["NE of the boss, behind OT on the line.", "Stay out of the first fire trail."]}),
         // The first line's fire trail goes off just after the second hit: it must miss you.
-        reveal:[wallOfFire(CENTER, 45), wallTrail(CENTER, 0)], hits:[wallTrail(CENTER, 0)], party:partyBy(s, x => x === other ? spot(45, other) : restSpot(x, BOSS, REACH))},
-      // Then off the line before its fire trail goes off, back to his front (the owner, 2026-11-29).
-      {q:"The second fire trail goes off on your line. Where do you go?", z:WALL_STEP_OFF, stand:byTank(s, {MT:polar(330, 17), OT:polar(300, 17)}),
+        reveal:[wallOfFire(CENTER, WALL_SECOND_FACING), wallTrail(CENTER, 0)], hits:[wallTrail(CENTER, 0)], party:partyBy(s, x => spot(1, x))},
+      {q:"The second fire trail goes off on your line. Where do you go?", z:WALL_STEP_OFF, stand:spot(2, s),
         a:["Step out of the line, back to his front.", "Its fire trail goes off a few seconds after the hit."],
-        reveal:[wallTrail(CENTER, 45)], hits:[wallTrail(CENTER, 45)], party:partyBy(s, x => x === other ? byTank(other, {MT:polar(330, 17), OT:polar(300, 17)}) : restSpot(x, BOSS, REACH))}],
+        reveal:[wallTrail(CENTER, WALL_SECOND_FACING)], hits:[wallTrail(CENTER, WALL_SECOND_FACING)], party:partyBy(s, x => x === other ? spot(2, x) : restSpot(x, BOSS, REACH))}],
     rule:["First hit north: MT in front, OT behind.", "Second hit 45 degrees clockwise: OT in front, MT behind.", "Then step off the line before its fire trail."]};
+}
+
+/** Great Wall of Fire for a player who is not a tank: nothing to answer, so the full fight only
+    moves the party with it (Fight.crowd). The tanks take the line busters at their spots, and the
+    rest of the party stays in the rest formation. */
+export function wallOfFireCrowd(s: SlotName): Scene {
+  const tanks = wallOfFireScene("MT");
+  return {...tanks, party:{slot:s}, steps:tanks.steps.map((st, j) => ({...st, party:partyBy(s, x => isTank(x) ? WALL_TANKS[j][x] : restSpot(x, BOSS, REACH))}))};
 }
 
 /** After the second Great Wall of Fire: anywhere in max melee out of its line, which runs from

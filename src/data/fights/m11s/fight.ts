@@ -2,7 +2,7 @@
 // Times and ability names come from the cactbot timeline for M11S
 // (ui/raidboss/data/07-dt/raid/r11s.txt), with its branch offsets removed.
 // It covers the whole fight, from the pull to the enrage (Heartbreaker at 10:59.6, `ENRAGE`).
-import { DRILLS, splitPlans, ECL_CORNERS, eclFourWayScene, eclTwoWayScene, eclipticFreeScene, eclipticScene, eclBaiter, meleeEclScene, tankEclScene, meleeFourWayScene, meleeTwoWayScene, type EclBaiter, type EclWall, eclStarts, eclWallOf, type EclMeteors, type EclStart, SPLIT_INNER, avalancheScene, firstRound, firstTowerEnd, firstTowersScene, roundPair, homeSide, massiveScene, randomStackWearer, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, splitRound, splitTowers, type SplitEnd, type SplitSide, buildAssault, buildAssault2, buildUltimate, assaultScene, ultimateScene, voidIntoWeapons, voidAgain, randomStackHealer, behind, FIRST_PUDDLE, type WeaponType } from "./drills";
+import { DRILLS, splitPlans, ECL_CORNERS, eclFourWayScene, eclTwoWayScene, eclipticFreeScene, eclipticScene, eclBaiter, meleeEclScene, tankEclScene, meleeFourWayScene, meleeTwoWayScene, type EclBaiter, type EclWall, eclStarts, eclWallOf, wallOfFireCrowd, type EclMeteors, type EclStart, SPLIT_INNER, avalancheScene, firstRound, firstTowerEnd, firstTowersScene, roundPair, homeSide, massiveScene, randomStackWearer, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, splitRound, splitTowers, type SplitEnd, type SplitSide, buildAssault, buildAssault2, buildUltimate, assaultScene, ultimateScene, voidIntoWeapons, voidAgain, randomStackHealer, behind, FIRST_PUDDLE, type WeaponType } from "./drills";
 import { ABILITIES, ENRAGE, FIGHT_END } from "./abilities";
 import { newCode, random, withSeed } from "../../../util";
 import { partyOf } from "../../../party";
@@ -16,7 +16,7 @@ import { CROWN_STRIPS } from "./attacks";
     `split` is when the arena is two platforms, from Flatliner to the Crown of Arcadia that
     joins it again, in seconds. `picks` says how each random part came out; `choices` is what
     the player asked for, so a link can carry it. */
-export interface Fight { segs: FightSeg[]; events: TLEvent[]; end: number; split: [number, number]; join?: {from: number; overlays: Overlay[]}; gone?: {side: SplitSide; from: number}; summary: string; code: string; picks: Picks; choices: Choices }
+export interface Fight { segs: FightSeg[]; crowd: FightSeg[]; events: TLEvent[]; end: number; split: [number, number]; join?: {from: number; overlays: Overlay[]}; gone?: {side: SplitSide; from: number}; summary: string; code: string; picks: Picks; choices: Choices }
 
 // TS note: a template literal type builds a string type from other types, the way a C#
 // interpolated string builds a value. A WeaponOrder is three weapon names joined by "-",
@@ -175,9 +175,12 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
   // With no puddles, the corner your tether ends in (it follows from your portal).
   const corner = ECL_CORNERS[Math.floor(random() * ECL_CORNERS.length)], place = wall === "none" ? corner : wall;
   const fireball = four ? "Four-way Fireball" : "Two-way Fireball", ecl = four ? "m-ecl-four" : "m-ecl-two";
-  /** Great Wall of Fire, for a tank: the first line buster, then the second. */
-  const wallOfFire = (n: number): FightSeg[] => tank ? [{title:"Great Wall of Fire", drills:["m-gwof"], scene:drill("m-gwof", s), k:0,
-    from:castStart("GreatWallOfFireCast", "Great Wall of Fire (castbar)", n), due:[cactbot("Great Wall of Fire 1", n), cactbot("Great Wall of Fire 2", n), cactbot("Explosion 2", n)]}] : [];
+  /** Great Wall of Fire: the first line buster, the second, then off the line. A tank plays it; for
+      the others it only moves the tanks (crowd). */
+  const wallSeg = (n: number, scene: Scene): FightSeg => ({title:"Great Wall of Fire", drills:["m-gwof"], scene, k:0,
+    from:castStart("GreatWallOfFireCast", "Great Wall of Fire (castbar)", n), due:[cactbot("Great Wall of Fire 1", n), cactbot("Great Wall of Fire 2", n), cactbot("Explosion 2", n)]});
+  const wallOfFire = (n: number): FightSeg[] => tank ? [wallSeg(n, drill("m-gwof", s))] : [];
+  const crowd = tank ? [] : [1, 2].map(n => wallSeg(n, wallOfFireCrowd(s)));
   segs.push(...wallOfFire(1),
     {title:"Orbital Omen", drills:["m-orbital"], scene:drill("m-orbital", s), k:0, from:cactbot("Orbital Omen (castbar)"), due:[cactbot("Orbital Omen 1"), cactbot("Orbital Omen 2"), cactbot("Orbital Omen 3"), cactbot("Orbital Omen 4")]},
     // A melee baits the first meteors (due at the markers, then as they land) and takes the second
@@ -390,7 +393,7 @@ function fightFor(s: SlotName, code: string, c: Choices): Fight {
   // Crown of Arcadia's outer strips show from its cast start until it joins the arena again: the
   // one on the platform that stayed (the other platform is gone).
   const join = {from:castStart("CrownOfArcadia", "Crown of Arcadia", 3), overlays:CROWN_STRIPS.filter((_o, i) => ["west", "east"][i] !== gone?.side)};
-  return {segs, events, end:FIGHT_END, split:[cactbot("Flatliner (split)"), cactbot("Crown of Arcadia", 3)], join, gone, summary, code, picks, choices:c};
+  return {segs, crowd, events, end:FIGHT_END, split:[cactbot("Flatliner (split)"), cactbot("Crown of Arcadia", 3)], join, gone, summary, code, picks, choices:c};
 }
 
 /* ---------- damage going out ---------- */
