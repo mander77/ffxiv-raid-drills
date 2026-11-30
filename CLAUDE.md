@@ -261,8 +261,14 @@ test/                Vitest tests; test/components and test/pages for React. tes
                      test/m11s.ts builds an
                      M11S fight the way the engine reads it; test/fixtures/testFight is a made-up
                      second fight for the tests of more than one fight. test/codes.ts holds the
-                     fixed pattern codes (CODES) and eachCode (random codes that name themselves
-                     when a test fails); test/render.tsx the router set-up for page tests.
+                     fixed pattern codes (CODES), everyPattern (one code for each pattern a
+                     random part can make) and eachOf and eachCode (codes that name themselves
+                     when a test fails). test/m11sCodes.ts holds M11S's lists that reach every
+                     pattern (ASSAULT_CODES, ULTIMATE_CODES, ORBITAL_CODES, VOID_CODES), the
+                     full fights the tests build (FIGHT_CASES: every value of every pick) and
+                     fightTest, whose `fights` fixture builds them once per test file. A test
+                     loops over these lists, not over random repeats. test/render.tsx is the
+                     router set-up for page tests.
                      test/setup/ runs before every test file: random.ts seeds Math.random, so
                      every run gives the same result; dom.ts cleans up after each React test.
                      The .tsx tests, test/stores and test/lib/dom.test.ts run in happy-dom (the

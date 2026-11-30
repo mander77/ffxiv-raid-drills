@@ -1,9 +1,25 @@
-import { assert, expect, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
 import { DRILLS } from "../src/data/fights/m11s/drills";
 import { buildFight } from "../src/data/fights/m11s/fight";
 import { changes } from "../src/lib/practice";
-import { isCode, newCode, withSeed } from "../src/util";
-import { CODES, eachCode, variantOf } from "./codes";
+import { READY_SLOTS } from "../src/party";
+import type { SlotName } from "../src/types";
+import { isCode, newCode, random, withSeed } from "../src/util";
+import { CODES, CODES_TRIED, eachCode, everyPattern, patternsIn, variantOf } from "./codes";
+import {
+  ASSAULT_CODES,
+  ASSAULT_PATTERNS,
+  assaultPattern,
+  ORBITAL_CODES,
+  ORBITAL_PATTERNS,
+  orbitalPattern,
+  ULTIMATE_CODES,
+  ULTIMATE_PATTERNS,
+  ultimatePattern,
+  VOID_CODES,
+  VOID_PATTERNS,
+  voidPattern,
+} from "./m11sCodes";
 
 test("new codes are 4 easy-to-read characters", () => {
   for (let i = 0; i < 30; i++) {
@@ -48,4 +64,27 @@ test("a fight code always rebuilds the same fight", () => {
     assert.equal(once.code, c);
     assert.equal(JSON.stringify(buildFight("H2", c)), JSON.stringify(once));
   });
+});
+
+// Each list of M11S codes, with the patterns it must reach and how a pattern is built.
+const PATTERN_LISTS: Array<[string, readonly string[], number, (s: SlotName) => unknown]> = [
+  ["Assault Evolved", ASSAULT_CODES, ASSAULT_PATTERNS, assaultPattern],
+  ["Ultimate Trophy Weapons", ULTIMATE_CODES, ULTIMATE_PATTERNS, ultimatePattern],
+  ["Orbital Omen", ORBITAL_CODES, ORBITAL_PATTERNS, orbitalPattern],
+  ["Void Stardust into the Second Weapons", VOID_CODES, VOID_PATTERNS, voidPattern],
+];
+
+describe.each(PATTERN_LISTS)("the %s codes", (_name, codes, count, pattern) => {
+  test("are codes the app accepts, and reach every pattern for every slot", () => {
+    for (const c of codes) assert.ok(isCode(c), c);
+    for (const s of READY_SLOTS) expect(new Set(codes.map((c) => JSON.stringify(withSeed(c, () => pattern(s))))).size, s).toBe(count);
+  });
+
+  test("leave no pattern out: many more codes find no other", () => {
+    expect(patternsIn(CODES_TRIED, () => pattern("H1"))).toBe(count);
+  });
+});
+
+test("everyPattern fails when there are fewer patterns than it asks for", () => {
+  expect(() => everyPattern(3, () => random() < 0.5)).toThrow("only 2 of 3 patterns");
 });
