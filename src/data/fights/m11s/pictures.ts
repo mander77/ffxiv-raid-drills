@@ -336,6 +336,23 @@ function eclTetherPic(s: SlotName): Picture { const tower = ECL_TOWER_AT[partyOf
         show([guide(tower, CENTER), you(s, [50, 60])], [circle(CENTER, 10)]),
         show(walk(CORNER_STAND.se), [se])]};
 }
+/* Ecliptic Stampede: two marked on one side. The proximity AoEs land in two opposite corners, here
+   NW and SE; the one closer to an AoE moves to the other wall. The dots' spots are the app's choice. */
+/** For the healers and melee: both healers marked on the south side. H2 goes up to the north
+    wall, in line with B. */
+function healerAdjustPic(): Picture { const up = (x: number): Overlay => guide([x, 74], [x, 6]);
+    return {overlays:[mark(25, 25, "R1", "D"), mark(75, 25, "R2", "D"), target([25, 74]), target([75, 74]), mark(25, 74, "H1", "H"), mark(75, 74, "H2", "H"),
+      proximityDot([12, 12]), tag(18, 5, "PROXIMITY"), proximityDot([88, 88]), tag(82, 95, "PROXIMITY")], boss:BOSS, after:[up(75)], answer:[circle([75, 74], 7)],
+      note:"Example: proximity AoEs NW and SE. H2 is closer to one, so H2 moves north.", options:[
+        show([up(75)], [circle([75, 74], 7)]), show([up(25)], [circle([25, 74], 7)]), show([say("NOBODY MOVES", 8)]), show([up(25), up(75)], [circle([25, 74], 7), circle([75, 74], 7)])]};
+}
+/** For the ranged: both ranged marked on the north side. R1 goes down to the south wall, in line with D. */
+function rangedAdjustPic(): Picture { const down = (x: number): Overlay => guide([x, 26], [x, 94]);
+  return {overlays:[mark(25, 74, "H1", "H"), mark(75, 74, "H2", "H"), target([25, 25]), target([75, 25]), mark(25, 25, "R1", "D"), mark(75, 25, "R2", "D"),
+    proximityDot([12, 12]), tag(18, 5, "PROXIMITY"), proximityDot([88, 88]), tag(82, 95, "PROXIMITY")], boss:BOSS, after:[down(25)], answer:[circle([25, 25], 7)],
+    note:"Example: proximity AoEs NW and SE. R1 is closer to one, so R1 moves south.", options:[
+      show([down(25)], [circle([25, 25], 7)]), show([down(75)], [circle([75, 25], 7)]), show([say("NOBODY MOVES", 94)]), show([down(25), down(75)], [circle([25, 25], 7), circle([75, 25], 7)])]};
+}
 /** Ecliptic Stampede starts: a melee goes under the boss with the tanks. */
 function meleeEclStartPic(s: SlotName): Picture {
   const d = withSeed("k-ecl-start", () => fromDrill("m-ecl-towers", s));
@@ -568,10 +585,11 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
       note:"One pattern. Start where the #2 lines cross. After #1, cross under the boss. After #2, cross back.", options:[
         show([...first, ...route], [a, b]), hit(youAt(s, [50, 96]), [fakeCircle(CENTER, FAKE.circle)]), youAt(s, [50, 36]), youAt(s, [50, 64])]}; },
   "k-meteor-order": s => {
-    // The melee's set and the healers' set, where their drills drop them. No drill asks the ranged set: R1
-    // drops the far SW rock, and R2 drops NE. In the game R2's rock lands about where M1's was;
-    // here R2 stands a little to the north, so the two marks do not cover each other (the app's choice).
-    const SETS: Point[][] = [[METEOR_ROCKS.ne, METEOR_ROCKS.sw], HEALER_METEORS, [METEOR_ROCKS.sw3, polar(25, 19)]];
+    // Each set where its drill drops it: the melee NE and SW, the healers NW and SW, the ranged far SW
+    // and NE. R2's rock lands about where M1's was, so here M1 stands a little east of its rock spot and
+    // R2 a little north of its own, each still in its drill's area, so the two marks do not cover each
+    // other (the app's choice).
+    const SETS: Point[][] = [[polar(55, 20), METEOR_ROCKS.sw], HEALER_METEORS, [METEOR_ROCKS.sw3, polar(35, 18)]];
     const M: Who[] = [["M1", "D"], ["M2", "D"]], H: Who[] = [["H1", "H"], ["H2", "H"]], R: Who[] = [["R1", "D"], ["R2", "D"]];
     /** The marks when the groups bait the three sets in this order, a meteor marker on each, and your spot circled. */
     const order = (groups: Who[][], text?: string): Preview => {
@@ -580,7 +598,7 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
       return show([...pieces, ...meteorMarks(pieces), ...(text ? [say(text, 8)] : [])], mine ? [circle(mine, 6)] : []);
     };
     return {overlays:SETS.flat().map(target), boss:BOSS, after:[...order([M, H, R]).pieces, say("MELEE > HEALERS > RANGED", 8)],
-      answer:[circle(bySlot(s, {H1:HEALER_METEORS[0], H2:HEALER_METEORS[1], M1:METEOR_ROCKS.ne, M2:METEOR_ROCKS.sw, R1:SETS[2][0], R2:SETS[2][1]}), 6)], options:[order([M, H, R]), order([H, R, M]), order([TANKS, TANKS, TANKS], "TANKS ONLY"), order([R, M, H])]}; },
+      answer:[circle(bySlot(s, {H1:SETS[1][0], H2:SETS[1][1], M1:SETS[0][0], M2:SETS[0][1], R1:SETS[2][0], R2:SETS[2][1]}), 6)], options:[order([M, H, R]), order([H, R, M]), order([TANKS, TANKS, TANKS], "TANKS ONLY"), order([R, M, H])]}; },
   "k-meteor-drop": s => byRole(s, {Healer:() => healerMeteorDrop(s), Melee:() => meleeMeteorDrop(s), Ranged:() => rangedMeteorDrop(s)})(),
   "k-meteor-stack": () => { const ne = cluster(NE_STACK, NO_HEALERS, 3), sw = cluster([33, 67], NO_HEALERS, 3), under = ring(NO_HEALERS, 9, 0, 60), spread = ring(NO_HEALERS, 36, 30, 60);
     return {overlays:[...fromDrill("m-meteor-2", "H1").overlays, ...HEALER_METEORS.map(target)], boss:BOSS,
@@ -695,13 +713,8 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
   // The drill's first step reveals the markers that come next, and it draws your
   // co-healer at their spot; this card leaves them out, as an answer puts you there.
   "k-ecl-start": s => byRole(s, {Healer:() => eclStartPic(s), Ranged:() => eclStartPic(s), Melee:() => meleeEclStartPic(s)})(),
-  // The proximity AoEs land in two opposite corners, here NW and SE. The one who moves goes up to
-  // the north wall: from SE, in line with B. The dots' spots are the app's choice.
-  "k-ecl-adjust": () => { const up = (x: number): Overlay => guide([x, 74], [x, 6]);
-    return {overlays:[mark(25, 25, "R1", "D"), mark(75, 25, "R2", "D"), target([25, 74]), target([75, 74]), mark(25, 74, "H1", "H"), mark(75, 74, "H2", "H"),
-      proximityDot([12, 12]), tag(18, 5, "PROXIMITY"), proximityDot([88, 88]), tag(82, 95, "PROXIMITY")], boss:BOSS, after:[up(75)], answer:[circle([75, 74], 7)],
-      note:"Example: proximity AoEs NW and SE. H2 is closer to one, so H2 moves north.", options:[
-        show([up(75)], [circle([75, 74], 7)]), show([up(25)], [circle([25, 74], 7)]), show([say("NOBODY MOVES", 8)]), show([up(25), up(75)], [circle([25, 74], 7), circle([75, 74], 7)])]}; },
+  // Each role learns the pair of its own kind: the ranged both ranged, the others both healers.
+  "k-ecl-adjust": s => partyOf(s).role === "Ranged" ? rangedAdjustPic() : healerAdjustPic(),
   // Hector's Fixed Stampede example: tank towers NE and SE, two-player towers NW and SW, and R1 and
   // R2 marked for the puddles. The tower spots are the app's example; they change from pull to pull.
   // Clockwise from A, the first two-player tower is SW (with M1, and H1 first in H1 > H2 > R1 > R2);

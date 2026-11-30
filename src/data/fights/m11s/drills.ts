@@ -1498,7 +1498,7 @@ function firstTethers(s: SlotName, yours: boolean): SlotName[] {
     return [...(yours && partyOf(s).lp === n ? [s] : []), ...shuffle(mates).slice(0, need)];
   });
 }
-/** The other player in your first tower: your light party's healer or melee (Hector No Buddies). */
+/** The other player in your first tower, in your light party (Hector No Buddies): healer and melee, or tank and ranged. */
 const towerMate = (s: SlotName): SlotName => {
   const mine = firstTower(s), mate = SLOT_NAMES.find(x => x !== s && firstTower(x).side === mine.side && firstTower(x).end === mine.end);
   if (!mate) throw new Error("no tower mate for " + s);
@@ -2020,7 +2020,7 @@ function towerAnswer(side: SplitSide, end: SplitEnd, knock: Knock, tether: boole
 const TOWER_RULE: Lines = ["A tower knocks you straight away from its middle.", "Tether, portal on your side: stand facing the other platform.",
   "Tether, portal already across: stand facing the platform's middle.", "No tether: stand facing the platform's middle."];
 
-/** The first towers: your light party's tower, at its south end (Hector No Buddies). With a
+/** The first towers: your light party's tower, at your role's end (Hector No Buddies). With a
     tether, it runs from its portal to you from the start, so you see before the knockback which
     way to go. In the full fight the tethers come with the towers (cactbot's "--tethers--"). */
 export function firstTowersScene(s: SlotName, tether: {portal: Point} | null, plans?: SplitPlans): Scene {
@@ -2216,13 +2216,20 @@ const H2_METEOR: Zone = {
 /** Foregone Fatality's tethers: two portals on random cardinals, each tethered to one of the two
     newest rocks. The MT picks up the tether to the northern rock and the OT the southern one
     (Hector's guide video, 9:51 to 11:40). Each tank stands TANK_ALONG of the way from the portal
-    to the rock: the app's choice, clear of the rocks and of the party. The hits do not cleave, so the tanks' spots do not matter to the party. */
+    to the rock: the app's choice, clear of the rocks and of the party. When the tether runs past
+    the boss, that spot can be inside his hitbox, where the tank would take a meteor marker from the
+    players who bait under him; then the tank stands closer to the portal, out of the hitbox. The hits do not cleave, so the tanks' spots do not matter to the party. */
 const TANK_ALONG = 0.7;
+/** How far outside the boss's hitbox a tank on a tether stands at least: the app's choice. */
+const TANK_CLEAR = 2.5;
 function fatality(north: Point, south: Point): {overlays: Overlay[]; tanks: Record<"MT" | "OT", Point>} {
   const [a, b] = shuffle<Wall>(["north", "east", "south", "west"]);
   const tanks = {} as Record<"MT" | "OT", Point>;
   const overlays = ([[a, north, "MT"], [b, south, "OT"]] as const).flatMap(([w, rockAt, l]): Overlay[] => {
-    const p = ECL_PORTAL[w], tank = addVec(p, [rockAt[0] - p[0], rockAt[1] - p[1]], TANK_ALONG);
+    const p = ECL_PORTAL[w], along = (k: number): Point => addVec(p, [rockAt[0] - p[0], rockAt[1] - p[1]], k);
+    let k = TANK_ALONG;
+    while (dist(along(k), CENTER) < HITBOX + TANK_CLEAR) k -= 0.05;
+    const tank = along(k);
     tanks[l] = tank;
     return [{t:"portal", x:p[0], y:p[1], vert:w === "north" || w === "south"}, {t:"tether", x:p[0], y:p[1], x2:tank[0], y2:tank[1], fixed:true}];
   });
@@ -2574,8 +2581,9 @@ export const DRILLS: readonly Drill[] = [
     build:s=>{ const face = randomSide(), swing = randomEnd(), {you2, plans} = randomSplit(s); return avalancheScene(s, you2.side, you2.end, face, swing, plans.r2); }},
   // The variants are your puddles' wall. With no puddles, it is the next drill.
   {id:"m-ecl-start", order:26, variants:["south", "north"], roles:["Healer", "Ranged"], phase:P4, time:"8:54 to 9:27", title:"Ecliptic Stampede: Puddles", kind:"puddles",
-    // With no variant (a Learn picture), the example start: proximity AoEs NW and SE, marked with R2.
-    build:(s, v)=>{ const b = eclBaiter(s); return eclipticScene(b, v === "north" || v === "south" ? randomStart(b, v) : {meteors:"nw-se", partner:"R2"}); }},
+    // With no variant (a Learn picture), the example start: proximity AoEs NW and SE, marked with R2
+    // (with R1 when you are R2).
+    build:(s, v)=>{ const b = eclBaiter(s); return eclipticScene(b, v === "north" || v === "south" ? randomStart(b, v) : {meteors:"nw-se", partner:b === "R2" ? "R1" : "R2"}); }},
   // Not marked: the towers, then your tether to a random corner.
   {id:"m-ecl-towers", order:26.2, random:true, phase:P4, time:"8:54 to 9:27", title:"Ecliptic Stampede: Towers and Tether", kind:"tower", soak:2,
     build:s=>{ const baiter = () => { const b = eclBaiter(s); return eclipticFreeScene(b, randomCorner(), randomStart(b, "none").meteors); };

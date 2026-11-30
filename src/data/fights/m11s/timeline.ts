@@ -18,6 +18,11 @@ export const [P1, P2, P3, P4] = PHASE_NAMES;
 /* ---------- timeline (cactbot r11s timeline, rounded to the second) ---------- */
 /** When the cactbot line `name` comes for the `n`th time, to the nearest second: "0:11". */
 const at = (name: LineName, n = 1): string => nearClock(cactbot(name, n));
+/** What a healer or a ranged does in Ecliptic Stampede, after their start spot. */
+const ECL_BAITER_JOB = [`Marked: puddles ${at("Atomic Impact 1")} to ${at("Atomic Impact 6")}, along your wall.`,
+  "Not marked: under the boss, then a two-player tower dead center.", "Tower: first in H1 > H2 > R1 > R2 goes clockwise from A.",
+  "Then your tether: the wall opposite your portal, then clockwise to the corner.",
+  "Fireball after puddles: north wall west or NW, south wall east or NE."];
 export const TIMELINE: readonly TimelineEvent[] = [
   {t:at("Crown of Arcadia"), n:"Crown of Arcadia", job:s=>["Physical raidwide.", byRole(s, {Healer:"Mitigate it, then heal the party.", Melee:"Mitigate it.", Ranged:"Mitigate it."})]},
   {t:at("Raw Steel Trophy (Scythe/Axe)"), n:"Raw Steel Trophy (Axe or Scythe)", job:s=>[`Hits land at ${at("Raw Steel (Axe)")} to ${at("Heavy Hitter (Scythe)/Impact x6 (Axe)")}.`, "Axe: tanks stack, you spread " + bySlot(s, {H1:"SSW far out", H2:"SSE far out", M1:"SW in max melee", M2:"SE in max melee", R1:"WSW at the west wall", R2:"ESE at the east wall"}) + ".", "Scythe: tanks spread, party stacks south."]},
@@ -48,8 +53,8 @@ export const TIMELINE: readonly TimelineEvent[] = [
   {t:at("Great Wall of Fire (castbar)", 2), n:"Great Wall of Fire", job:s=>["Tanks share it with smaller cooldowns.", ...byRole(s, {Healer:["Heal them."], Melee:[], Ranged:[]}), "Stay out of each fire trail."]},
   {t:at("Orbital Omen (castbar)", 2), n:"Orbital Omen and Fire and Fury", job:s=>["Same as before.", "Play it safe."]},
   {t:at("Crown of Arcadia", 4), n:"Crown of Arcadia", job:s=>["Raidwide.", byRole(s, {Healer:"Heal the party before Ecliptic Stampede.", Melee:"Mitigate it. Ecliptic Stampede is next.", Ranged:"Mitigate it. Ecliptic Stampede is next."})]},
-  {t:at("Ecliptic Stampede"), n:"Ecliptic Stampede", job:s=>[...byRole(s, {Healer:() => ["Start " + byHealer(s, {H1:"SW", H2:"SE"}) + ", outside.", `Marked: puddles ${at("Atomic Impact 1")} to ${at("Atomic Impact 6")}.`, "Not marked: under the boss with the tanks and melee."],
-    Ranged:() => ["Start " + (partyOf(s).lp === 1 ? "NW" : "NE") + ", outside.", `Marked: puddles ${at("Atomic Impact 1")} to ${at("Atomic Impact 6")}.`, "Not marked: under the boss with the tanks and melee."],
+  {t:at("Ecliptic Stampede"), n:"Ecliptic Stampede", job:s=>[...byRole(s, {Healer:() => ["Start " + byHealer(s, {H1:"SW", H2:"SE"}) + ", outside.", ...ECL_BAITER_JOB],
+    Ranged:() => ["Start " + (partyOf(s).lp === 1 ? "NW" : "NE") + ", outside.", ...ECL_BAITER_JOB],
     Melee:() => ["Start under the boss, with the tanks.", "Tower: the first two-player one " + (partyOf(s).lp === 1 ? "clockwise" : "counterclockwise") + " from A, on its edge.",
       "Then wait " + (partyOf(s).lp === 1 ? "SW" : "SE") + ", under the boss.", "Fireball: bait " + (partyOf(s).lp === 1 ? "west (Two-way) or SW (Four-way)" : "east (Two-way) or SE (Four-way)") + ", under the boss."]})(), `Towers ${at("Cosmic Kiss", 4)}.`, `Tethers ${at("--tethers--", 5)}.`, `Two-way or Four-way Fireball ${at("Two-way Fireball / Four-way Fireball")}.`]},
   {t:at("Crown of Arcadia", 5), n:"Crown of Arcadia", job:s=>["Raidwide.", "Then the enrage sequence starts."]},

@@ -30,6 +30,15 @@ const ECL_TWO_SUPPORT: Question = {prompt:"Two-way Fireball. You dropped puddles
   options:[{t:"The west Line Stack, in max melee.", ok:true},{t:"The east Line Stack, in max melee."},{t:"NW, under the boss."},{t:"The middle."}],
   why:["With Fixed (3CJ) Ecliptic, your spot depends only on which wall you dropped puddles on.", "The melee bait it under the boss, in front of you."],
   rule:TWO_WAY_RULE};
+/** Ecliptic Stampede: two marked on one side, and who moves. Each role learns its own pair. */
+const ADJUST_WHY = ["Each wall needs one puddle dropper.", "The fixed adjust rule stops two people from moving immediately."];
+const ADJUST_RULE = ["Same side? The one closer to the proximity AoE adjusts."];
+const ADJUST_HEALERS: Question = {prompt:"Ecliptic Stampede: both healers get marked on the south side. Who moves?",
+  options:[{t:"The one closer to the proximity AoE moves to the other side.", ok:true},{t:"H1 always moves."},{t:"Nobody moves."},{t:"Both move north."}],
+  why:ADJUST_WHY, rule:ADJUST_RULE};
+const ADJUST_RANGED: Question = {prompt:"Ecliptic Stampede: both ranged get marked on the north side. Who moves?",
+  options:[{t:"The one closer to the proximity AoE moves to the other side.", ok:true},{t:"R2 always moves."},{t:"Nobody moves."},{t:"Both move south."}],
+  why:ADJUST_WHY, rule:ADJUST_RULE};
 /** Comet's spread for a healer or a ranged: any open spot. */
 const OPEN_SPREAD_OPTIONS: Question["options"] = [{t:"Any open spot, away from the tanks and melee.", ok:true},{t:"The SW intercardinal, next to the boss."},{t:"Stay stacked with the party."},{t:"Under the boss."}];
 
@@ -254,10 +263,8 @@ export const LEARN_CARDS: QuizItem[] = [
         {t:"Under the boss with the melee."},{t:"South, with the healers."}]})(),
     why:["Healers and ranged stay out. Tanks and melee go in.", "Two of the four outside players get marked for puddles."],
     rule:["Healers south, ranged north.", "Tanks and melee under the boss."]})),
-  mq("k-ecl-adjust", 26.1, P4, "8:54", s=>({prompt:"Ecliptic Stampede: both healers get marked on the south side. Who moves?",
-    options:[{t:"The one closer to the proximity AoE moves to the other side.", ok:true},{t:"H1 always moves."},{t:"Nobody moves."},{t:"Both move north."}],
-    why:["Each wall needs one puddle dropper.", "The fixed adjust rule stops two people from moving immediately."],
-    rule:["Same side? The one closer to the proximity AoE adjusts."]})),
+  // A ranged learns the case of the two ranged, marked on the north side; the others, the two healers.
+  mq("k-ecl-adjust", 26.1, P4, "8:54", s=>byRole(s, {Healer:ADJUST_HEALERS, Melee:ADJUST_HEALERS, Ranged:ADJUST_RANGED})),
   mq("k-ecl-prio", 26.2, P4, "9:17", s=>byRole<() => Question>(s, {Melee:() => ({prompt:"Ecliptic towers: R1 and R2 have puddles. Which tower do you soak?",
     options:[{t:"The first two-player tower clockwise from A, on its edge.", ok:partyOf(s).lp === 1},
       {t:"The first two-player tower counterclockwise from A, on its edge.", ok:partyOf(s).lp === 2},
