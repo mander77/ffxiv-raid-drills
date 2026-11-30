@@ -231,6 +231,10 @@ November 24: every fight draws its attacks with one set of functions, `src/lib/a
   Pressure each set asks twice, at its first hit and at its last (owner's choice, November 26),
   so you hold your spot for the whole set and the tower stays until hit 7. Each hit flashes only
   the tower, not the whole floor.
+- Tank busters in Pressure (owner, 2026-11-29): a buster's hit draws no player marks, since the
+  arena shows every player. Great Wall of Fire draws its line and a target circle on each tank;
+  Foregone Fatality a target circle on each tank. Both sit on the tanks' marks at the hit's time.
+  Raw Steel draws nothing extra: its drill draws its buster and cleaves.
 - Heartbreak Kick's Learn picture (`k-hb`): the tower is under the boss, in the middle, as in
   BossMod and the drill. Its example is the tanks' way, so your green area is out of the tower
   (owner's choice, November 26).

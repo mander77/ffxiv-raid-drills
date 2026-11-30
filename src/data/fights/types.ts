@@ -16,6 +16,7 @@ import type {
   ReferenceEntry,
   Role,
   SlotName,
+  TankSpots,
   TimelineEvent,
 } from "../../types";
 
@@ -83,8 +84,9 @@ export interface FightClock {
   clean: (x: unknown) => Choices;
   /** One fight. The same code and choices always build the same fight. */
   build: (s: SlotName, code: string, choices: Choices) => Fight;
-  /** The tanks and the hit on them, for a tank buster's name, with the boss at `boss`. */
-  busterPieces: (name: string, boss: Point) => Overlay[];
+  /** The hit on the tanks for a tank buster's name, with the boss at `boss` and the tanks where
+      they stand. It draws no player marks: the tanks' own marks are on the arena. */
+  busterPieces: (name: string, boss: Point, tanks: TankSpots) => Overlay[];
   /** The attacks on the floor at fight time t, with the boss at `boss`, that no mechanic draws:
       such as a fire trail while it casts. */
   floorAttacks: (t: number, boss: Point) => Overlay[];
