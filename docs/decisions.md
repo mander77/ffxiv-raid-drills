@@ -1396,8 +1396,10 @@ static wins.
   The sword is the exception: it stands at its best spot near the inner corner.
 - It leaves a spot 0.2 seconds after the hit, starts for a new mechanic 0.5 seconds after it shows,
   and runs at 15 arena units a second.
-- After 8 quiet seconds it goes to the next mechanic's pre-position. The default is up close to the
-  boss (50, 56). Both Void Stardusts pre-position at the first puddle.
+- After 8 quiet seconds (`REST_GAP`) it goes to its spot in the rest formation (see "The whole
+  party" below), unless the next mechanic has its own pre-position (`FightSeg.pre`): then it goes
+  there just after the last hit. The first Void Stardust pre-positions at its first puddle, the
+  second one behind the boss.
 - A weapon step shows only from the boss's turn (`showOf`). Before he turns, nobody can know the
   spot.
 

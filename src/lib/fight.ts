@@ -17,26 +17,26 @@ export const LEAD = 3;
 /** The run: how long the result of a finished mechanic shows after its last hit. */
 export const RESULT_HOLD = 2;
 /** The run: how long the result of a step shows before the next question. */
-export const RESULT_SHOW = 1.2;
+const RESULT_SHOW = 1.2;
 /** How long "Watch the boss" stays after he starts to turn, so you see the arrow swing. */
 export const TELL_HOLD = 1;
 /** How long the boss's turn shows before a question (the turn itself takes half a second). */
-export const TURN_SHOW = 0.6;
+const TURN_SHOW = 0.6;
 /** How long after a weapon hits the boss turns to face the next one. No source gives this time:
     cactbot has only the jump, about 2 seconds before the next hit, and the hits are about 5
     seconds apart. So it is an estimate, and he turns well before he jumps. */
-export const TURN_AFTER = 1.0;
+const TURN_AFTER = 1.0;
 /** How long before a weapon hits the boss lands on it: cactbot's "--jump N--" lines come 2.0
     seconds before each "Assault Evolved N" hit, in both sets. */
-export const JUMP_LEAD = 2.0;
+const JUMP_LEAD = 2.0;
 /** Watch the correct moves: how long a green answer stays on the floor after its hit. */
-export const GREEN_FOR = 1.5;
+const GREEN_FOR = 1.5;
 /** Watch the correct moves: how long before its due time a look-ahead step is answered. */
-export const LOOK_SHOW = 4;
+const LOOK_SHOW = 4;
 /** The last seconds before a hit, when the prompt and the countdown ring turn red. */
-export const URGENT = 3;
+const URGENT = 3;
 /** The longest a cast bar takes to fill. */
-export const CAST_MAX = 10;
+const CAST_MAX = 10;
 
 /* The casts coming up scroll up a list toward a "now" line, like cactbot's raidboss timeline set
    in motion: a cast shows once it is 30 seconds away (cactbot's default), turns "soon" in its last
@@ -46,7 +46,7 @@ export const CAST_MAX = 10;
 export const CASTS_AHEAD = 30;
 export const CASTS_SOON = 6;
 export const CASTS_PAST = 2;
-export const TIMELINE_KEEP = 0.7;
+const TIMELINE_KEEP = 0.7;
 /** In the player, a click on a cast coming up goes this many seconds before it, so you see it
     come and go off. The app's choice. */
 export const CAST_GO_LEAD = 3;
@@ -132,7 +132,7 @@ export const nextSeg = (f: Fight, si: number): FightSeg | null => f.segs[si + 1]
 /** The first mechanic that starts after time t. */
 export const upcoming = (f: Fight, t: number): FightSeg | undefined => f.segs.find((x) => x.from > t);
 /** The index of the first hit after time t, or hits.length when none is left. */
-export function firstHitAfter(hits: readonly Hit[], t: number): number {
+function firstHitAfter(hits: readonly Hit[], t: number): number {
   const i = hits.findIndex((h) => h.t > t);
   return i < 0 ? hits.length : i;
 }
@@ -173,12 +173,12 @@ export function askFrom(g: FightSeg, j: number): number {
 
 /** The result hold: in the run, after you answer a step that is not the last of its mechanic (n
     steps answered), its result shows for RESULT_SHOW seconds before the next question. */
-export const showingResult = (s: FightState, g: FightSeg, n: number): boolean =>
+const showingResult = (s: FightState, g: FightSeg, n: number): boolean =>
   s.mode === "run" && n > 0 && n < g.due.length && s.t < s.answeredAt + RESULT_SHOW;
 
 /** Look ahead: on the player, from the early answer of a look-ahead step until its due time,
     the answer holds the screen. Returns that step, or -1. */
-export function lookHold(s: FightState, si: number): number {
+function lookHold(s: FightState, si: number): number {
   if (s.mode !== "watch" || si < 0) return -1;
   const g = s.fight.segs[si];
   const j = s.results[si].length - 1;
@@ -200,7 +200,7 @@ export function countdownOf(s: FightState): { n: number; name: string } | null {
 /* ---------- moving the clock ---------- */
 
 /** Set the clock to `to` without showing the hits in between. */
-export function jump(s: FightState, to: number): void {
+function jump(s: FightState, to: number): void {
   s.t = to;
   s.nextHit = firstHitAfter(s.hits, to);
 }
@@ -356,6 +356,7 @@ export interface FightView {
   look: boolean;
 }
 
+/** What the arena and the panel show at the fight state's time (see FightView). */
 export function viewOf(s: FightState): FightView {
   const f = s.fight;
   const si = activeSeg(f, s.t);
@@ -458,6 +459,7 @@ export function watchQuestion(q: string): string {
     .replace(/: click /g, ": ");
 }
 
+/** The prompt above the arena at the fight state's time: a result, a question, a tell or what comes next. */
 export function promptOf(s: FightState): Prompt {
   const f = s.fight;
   const si = activeSeg(f, s.t);
@@ -519,6 +521,7 @@ export interface Cast {
   left: string;
 }
 
+/** The cast bar at the fight state's time (see Cast). */
 export function castOf(s: FightState): Cast {
   const k = s.lines.findIndex((e) => e.t > s.t - TIMELINE_KEEP);
   const e = k >= 0 ? s.lines[k] : null;

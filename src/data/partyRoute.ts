@@ -66,7 +66,7 @@ export interface YouAt { p: Point; z?: Zone }
 export const partyWent = (r: StepResult): Point => (r.ok ? r.p : zoneCenter(r.z));
 
 /** The players drawn with you: every slot but yours. */
-export const othersOf = (sc: Scene): SlotName[] => (sc.party ? SLOT_NAMES.filter((x) => x !== sc.party?.slot) : []);
+const othersOf = (sc: Scene): SlotName[] => (sc.party ? SLOT_NAMES.filter((x) => x !== sc.party?.slot) : []);
 
 /** Where every player who stands with you at step `st` goes: packed around where you went,
     inside the step's correct area. */

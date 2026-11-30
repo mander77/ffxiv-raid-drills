@@ -8,7 +8,7 @@ import type { Lines, SlotName, TimelineEvent } from "../../../types";
 
 /** The phases of the fight in order, by this app's names. Drills, cards and the ability list
     take their phase from here. */
-export const PHASE_NAMES = ["Phase 1: Trophy Weapons", "Phase 2: Meteorain", "Phase 3: Arena Split", "Phase 4: Ecliptic Stampede"] as const;
+const PHASE_NAMES = ["Phase 1: Trophy Weapons", "Phase 2: Meteorain", "Phase 3: Arena Split", "Phase 4: Ecliptic Stampede"] as const;
 // TS note: `(typeof PHASE_NAMES)[number]` is the union of the list's values: "Phase 1: Trophy
 // Weapons" | "Phase 2: Meteorain" | ... It works because `as const` keeps each exact text. A
 // misspelt phase in a drill or card is then a type error. P1 to P4 keep their exact types too.

@@ -130,7 +130,7 @@ export const raidwide = (): Overlay => ATTACK.raidwide();
 
 /** A Meteorain rock as it blocks Triple Tyrannhilation's Shockwaves (BossMod's comet radius,
     which BossMod marks as a guess). */
-export const COMET_R = yalms(BOSSMOD_LOS.cometRadius);
+const COMET_R = yalms(BOSSMOD_LOS.cometRadius);
 /** True when the rock at `rock` hides p from an attack sent out from `from` (BossMod's line of
     sight): the straight line from `from` to p passes through the rock. */
 export function behindRock(from: Point, rock: Point, p: Point): boolean {

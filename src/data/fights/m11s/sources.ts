@@ -31,10 +31,10 @@ export function ultimateSpawns(): number[] {
 export const WTFDIG = "https://wtfdig.info/74/m11s#hector:hector:fixed";
 /** cactbot, and its M11S timeline: the source of every fight time. */
 export const CACTBOT = "https://github.com/OverlayPlugin/cactbot";
-export const CACTBOT_TIMELINE = "https://github.com/OverlayPlugin/cactbot/blob/main/ui/raidboss/data/07-dt/raid/r11s.txt";
+const CACTBOT_TIMELINE = "https://github.com/OverlayPlugin/cactbot/blob/main/ui/raidboss/data/07-dt/raid/r11s.txt";
 /** BossMod, and its M11S module: the source of every attack size and shape. */
 export const BOSSMOD = "https://github.com/awgil/ffxiv_bossmod";
-export const BOSSMOD_MODULE = "https://github.com/awgil/ffxiv_bossmod/tree/master/BossMod.Modules/Dawntrail/Savage/RM11STheTyrant";
+const BOSSMOD_MODULE = "https://github.com/awgil/ffxiv_bossmod/tree/master/BossMod.Modules/Dawntrail/Savage/RM11STheTyrant";
 
 /** The guides and sources the Cheat Sheet lists, each with an optional note after it. */
 export const SOURCES: readonly { href: string; label: string; note?: string }[] = [
