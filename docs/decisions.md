@@ -938,6 +938,18 @@ static wins.
   in the first gap nobody before them took, so no two share a spot when a gap is off the arena
   (the boss on a weapon spot). Before this, H1 and H2 could be drawn on one spot.
 
+### Tank spots (issue #224)
+
+- `notes/m11s/tank-spots.md` lists MT's and OT's spot at every step, each with its source.
+- Meteorain tank tethers (owner, 2026-11-29): a tank takes its tether anywhere on its line, from
+  the portal to the rock. MT the tether to the northern rock, OT the southern one (Hector).
+- Orbital Omen (owner, 2026-11-29): the MT does the party's dodge; a setup line reminds the MT to
+  keep the boss facing north (Hector).
+- Heartbreak Kick, "Tanks invuln" (owner, 2026-11-29): the tanks decide how they handle it. A
+  tank's answer is the tower, and the answer says the two tanks decide who takes each set.
+- Great Wall of Fire (owner, 2026-11-29): a tank drill. The first line buster goes north, MT in
+  front and OT behind on the line; the second 45 degrees clockwise, OT in front and MT behind.
+
 ### Raw Steel Trophy (he holds the weapon)
 
 - Scythe: three cleaves. One cone on each tank, and one cone behind him that the rest of the party
