@@ -61,13 +61,13 @@ import { angOf, attackHits, dist, inPoly, inZone, stepZone, zoneCenter } from ".
 import { answerStep, buildPattern, changes, drillFor } from "../src/lib/practice";
 import { facingNext, jumpsNext } from "../src/lib/scene";
 import { partyOf, READY_SLOTS } from "../src/party";
-import type { Overlay, Point, PolyShape, ScytheOverlay, SlotName, StepResult, Zone } from "../src/types";
+import type { Overlay, Point, PolyShape, Scene, ScytheOverlay, SlotName, StepResult, Zone } from "../src/types";
 import { withSeed } from "../src/util";
-import { eachCode } from "./codes";
+import { eachOf } from "./codes";
 import { assertLines } from "./lines";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
+import { ASSAULT_CODES, ORBITAL_CODES, ULTIMATE_CODES, VOID_CODES } from "./m11sCodes";
 
-const REPEATS = 300;
 const SLOTS = READY_SLOTS;
 
 /** Narrow a step's zone to the fixed kind, failing the test when it is missing. */
@@ -103,7 +103,7 @@ test("drills with no random parts build the same pattern every time", () => {
 });
 
 test("Assault Evolved: the faced weapon goes first, then clockwise", () => {
-  eachCode(REPEATS, () => {
+  eachOf(ASSAULT_CODES, () => {
     const A = buildAssault("H1");
     const a = A.W.map((w) => w.a);
     const d1 = (a[1] - a[0] + 360) % 360,
@@ -122,7 +122,7 @@ test("Assault Evolved, second set: the boss does not point at the first weapon",
 const ASSAULT_SETS: Record<string, (s: SlotName) => JumpSet> = { "first set": buildAssault, "second set": buildAssault2 };
 
 test.each(Object.entries(ASSAULT_SETS))("Assault Evolved, %s: the weapons stand in a triangle, gaps 90, 135 and 135", (_name, build) => {
-  eachCode(REPEATS, () => {
+  eachOf(ASSAULT_CODES, () => {
     const a = build("H1")
       .W.map((w) => w.a)
       .sort((x, y) => x - y);
@@ -134,7 +134,7 @@ test.each(Object.entries(ASSAULT_SETS))("Assault Evolved, %s: the weapons stand 
 test.each(Object.entries(ASSAULT_SETS))(
   "Assault Evolved, %s: each weapon faces where he jumps from, the first faces the middle",
   (_name, build) => {
-    eachCode(REPEATS, () => {
+    eachOf(ASSAULT_CODES, () => {
       const A = build("H1");
       let prev: Point = [50, 50];
       A.W.forEach((w, k) => {
@@ -156,7 +156,7 @@ test.each(Object.entries(ASSAULT_SETS))(
 );
 
 test.each(Object.entries(ASSAULT_SETS))("Assault Evolved, %s: only the first weapon lies square to the middle", (_name, build) => {
-  eachCode(REPEATS, () => {
+  eachOf(ASSAULT_CODES, () => {
     const A = build("H1");
     // How far each weapon's long side is from square to the line to the middle, in degrees.
     const off = A.W.map((w) => {
@@ -173,11 +173,16 @@ test.each(Object.entries(ASSAULT_SETS))("Assault Evolved, %s: only the first wea
   });
 });
 
-const SET_BUILDERS: Record<string, (s: SlotName) => JumpSet> = { buildAssault, buildAssault2, buildUltimate };
+/** Each jump set's builder, with a code for each of its patterns. */
+const SET_BUILDERS: Record<string, [(s: SlotName) => JumpSet, readonly string[]]> = {
+  buildAssault: [buildAssault, ASSAULT_CODES],
+  buildAssault2: [buildAssault2, ASSAULT_CODES],
+  buildUltimate: [buildUltimate, ULTIMATE_CODES],
+};
 
 test("jump sets: H1 stands at the scythe butt, H2 at the blade end", () => {
-  for (const [name, build] of Object.entries(SET_BUILDERS))
-    eachCode(REPEATS, () => {
+  for (const [name, [build, codes]] of Object.entries(SET_BUILDERS))
+    eachOf(codes, () => {
       for (const s of SLOTS) {
         const R = build(s);
         R.W.forEach((w, k) => {
@@ -196,8 +201,8 @@ test("jump sets: H1 stands at the scythe butt, H2 at the blade end", () => {
 });
 
 test("weapon runs: the sword pocket is behind the boss, never on him", () => {
-  for (const [name, build] of Object.entries(SET_BUILDERS))
-    eachCode(REPEATS, () => {
+  for (const [name, [build, codes]] of Object.entries(SET_BUILDERS))
+    eachOf(codes, () => {
       for (const s of SLOTS) {
         const R = build(s);
         R.W.forEach((w, k) => {
@@ -224,8 +229,8 @@ test("weapon runs: the sword pocket is behind the boss, never on him", () => {
 });
 
 test("weapon runs: the sword's best spot is 2 yalms clear of both arms of the cross", () => {
-  for (const [name, build] of Object.entries(SET_BUILDERS))
-    eachCode(REPEATS, () => {
+  for (const [name, [build, codes]] of Object.entries(SET_BUILDERS))
+    eachOf(codes, () => {
       for (const s of SLOTS) {
         const R = build(s);
         R.W.forEach((w, k) => {
@@ -262,7 +267,7 @@ test("weapon runs: the sword's best spot is 2 yalms clear of both arms of the cr
 });
 
 test("Ultimate Trophy Weapons: the first spawn sets the direction, and the last is north", () => {
-  eachCode(REPEATS, () => {
+  eachOf(ULTIMATE_CODES, () => {
     const U = buildUltimate("H1"),
       a = U.W.map((w) => w.a),
       t = U.W.map((w) => w.type);
@@ -294,9 +299,9 @@ test("Ultimate Trophy Weapons: the first spawn sets the direction, and the last 
 });
 
 test("Ultimate Trophy Weapons: no correct spot is in a tornado already on the floor", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-  // Every weapon order comes up: two shuffles of three, and both directions.
+  // Every weapon order: two shuffles of three, and both directions.
   for (const s of SLOTS)
-    eachCode(200, () => {
+    eachOf(ULTIMATE_CODES, () => {
       const U = buildUltimate(s);
       const floor: Point[] = [];
       U.steps.forEach((st, k) => {
@@ -315,7 +320,7 @@ test("Ultimate Trophy Weapons: no correct spot is in a tornado already on the fl
 test("Ultimate Trophy Weapons: a sword pocket with a tornado in it draws the tornado as a hole", () => {
   // Clockwise, H2: the fifth weapon (west) has the third one's tornado (east) in its pocket.
   let swords = 0;
-  eachCode(REPEATS, () => {
+  eachOf(ULTIMATE_CODES, () => {
     const U = buildUltimate("H2", true);
     if (U.W[4].type !== "sword") return;
     swords++;
@@ -418,7 +423,7 @@ test("Raw Steel Trophy axe: it draws the tank stack and six spreads, at BossMod'
 test("Void Stardust into the second weapons: every correct spot is inside its zone", () => {
   const drill = DRILLS.find((m) => m.id === "m-void");
   if (!drill) throw new Error("missing drill m-void");
-  eachCode(REPEATS, () => {
+  eachOf(VOID_CODES, () => {
     for (const s of SLOTS)
       for (const v of ["stack", "spread"]) {
         const sc = drill.build(s, v);
@@ -444,7 +449,7 @@ test("Void Stardust into the second weapons: every correct spot is inside its zo
 
 test("Orbital Omen: Hector's dodge is safe for every pattern", () => {
   const spot = (c: number, r: number): Point => [c === 1 ? 38 : 62, r === 1 ? 44 : 56];
-  eachCode(REPEATS, () => {
+  eachOf(ORBITAL_CODES, () => {
     const O = buildOrbital(),
       V: number[] = [],
       H: number[] = [];
@@ -462,7 +467,7 @@ test("Orbital Omen: Hector's dodge is safe for every pattern", () => {
 
 test("Orbital Omen: the sets other than #2 come in any order, as in Hector's video (east #1 an outer row)", () => {
   const firstRows = new Set<number>();
-  eachCode(REPEATS, () => {
+  eachOf(ORBITAL_CODES, () => {
     for (const o of buildOrbital().overlays) if (o.t === "portal" && !o.vert && o.n === 1) firstRows.add(Math.floor(o.y / 25));
   });
   assert.sameMembers([...firstRows], [0, 1, 2, 3]);
@@ -591,13 +596,27 @@ test("Void Stardust into the weapons: the puddles are gone when the weapons star
 });
 
 test("weapon runs: before each jump, the boss turns to face the weapon he jumps to next", () => {
-  eachCode(50, () => {
-    const A = buildAssault("H1"),
-      U = buildUltimate("H1");
-    for (const [name, R, sc] of [
-      ["first set", A, assaultScene(A, "H1")],
-      ["Ultimate", U, ultimateScene(U)],
-    ] as const) {
+  const sets: Array<[string, readonly string[], () => [JumpSet, Scene]]> = [
+    [
+      "first set",
+      ASSAULT_CODES,
+      () => {
+        const A = buildAssault("H1");
+        return [A, assaultScene(A, "H1")];
+      },
+    ],
+    [
+      "Ultimate",
+      ULTIMATE_CODES,
+      () => {
+        const U = buildUltimate("H1");
+        return [U, ultimateScene(U)];
+      },
+    ],
+  ];
+  for (const [name, codes, build] of sets)
+    eachOf(codes, () => {
+      const [R, sc] = build();
       // n weapons have hit: he stands on weapon n and turns to face weapon n + 1.
       for (let n = 1; n < R.states.length - 1; n++) {
         const now = R.states[n],
@@ -610,8 +629,7 @@ test("weapon runs: before each jump, the boss turns to face the weapon he jumps 
       const last = R.states[R.states.length - 1];
       assert.isFalse(jumpsNext(sc, R.states.length - 1), `${name}: no jump after the last weapon`);
       assert.equal(facingNext(sc, R.states.length - 1, last), last, `${name}: no jump after the last weapon`);
-    }
-  });
+    });
 });
 
 /** Away from the edge of the drawn area, a point is inside it exactly when the drill accepts it. */

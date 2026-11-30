@@ -1,4 +1,4 @@
-// Pattern codes for the tests: one fixed list, and random codes that name themselves when a test fails.
+// Pattern codes for the tests: fixed lists, and random codes that name themselves when a test fails.
 import type { Drill } from "../src/types";
 import { newCode, random, withSeed } from "../src/util";
 
@@ -13,18 +13,63 @@ export const CODES: readonly string[] =
 export const variantOf = (drill: Drill, code: string): string | null =>
   drill.variants ? withSeed(code, () => drill.variants?.[Math.floor(random() * drill.variants.length)] ?? null) : null;
 
-/** Runs check n times (i counts them from 0), each with a new pattern code and inside
-    withSeed(code), so a pattern built inside it comes from that code. A failure names the code:
-    withSeed(code, ...) or buildFight(slot, code) builds the same pattern again. The codes are the
-    same each run (test/setup/random.ts). */
-export function eachCode(n: number, check: (code: string, i: number) => void): void {
-  for (let i = 0; i < n; i++) {
-    const code = newCode();
+/** The characters of a pattern code, in the order everyPattern tries them. */
+const CODE_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+/** How many codes everyPattern tries before it gives up. Every list in the tests is complete well
+    before this; the limit only stops a test that asks for more patterns than there are. */
+export const CODES_TRIED = 5000;
+
+/** The code number i, in a fixed order: "2222", "2223" ... "222Z", "2232" ... */
+const codeAt = (i: number): string =>
+  [3, 2, 1, 0].map((k) => CODE_CHARS[Math.floor(i / CODE_CHARS.length ** k) % CODE_CHARS.length]).join("");
+
+/** n fixed codes: CODES first, then the codes in a fixed order. */
+export const fixedCodes = (n: number): string[] => {
+  const codes = CODES.slice(0, n);
+  for (let i = 0; codes.length < n; i++) if (!codes.includes(codeAt(i))) codes.push(codeAt(i));
+  return codes;
+};
+
+/** One code for each pattern that build can make, inside withSeed(code): the first code, in a
+    fixed order, that builds it. Two patterns are the same when their JSON is the same. It fails
+    unless it finds all `count` patterns, so a list that once reached every pattern cannot quietly
+    lose one; test/codes.test.ts checks that there are no more than `count`. */
+export function everyPattern(count: number, build: () => unknown): string[] {
+  const seen = new Set<string>(),
+    codes: string[] = [];
+  for (let i = 0; i < CODES_TRIED && codes.length < count; i++) {
+    const code = codeAt(i),
+      key = JSON.stringify(withSeed(code, build));
+    if (seen.has(key)) continue;
+    seen.add(key);
+    codes.push(code);
+  }
+  if (codes.length < count) throw new Error(`only ${codes.length} of ${count} patterns in the first ${CODES_TRIED} codes`);
+  return codes;
+}
+
+/** How many different patterns build makes over the first `tried` codes (see everyPattern). */
+export const patternsIn = (tried: number, build: () => unknown): number =>
+  new Set(Array.from({ length: tried }, (_, i) => JSON.stringify(withSeed(codeAt(i), build)))).size;
+
+/** Runs check once for each code, inside withSeed(code), so a pattern built inside it comes from
+    that code. A failure names the code: withSeed(code, ...) or buildFight(slot, code) builds the
+    same pattern again. */
+export function eachOf(codes: readonly string[], check: (code: string, i: number) => void): void {
+  codes.forEach((code, i) => {
     try {
       withSeed(code, () => check(code, i));
     } catch (e) {
       if (e instanceof Error) e.message = `code ${code}: ${e.message}`;
       throw e;
     }
-  }
+  });
 }
+
+/** Runs check n times (i counts them from 0), as eachOf does, each with a new pattern code. The
+    codes are the same each run (test/setup/random.ts). */
+export const eachCode = (n: number, check: (code: string, i: number) => void): void =>
+  eachOf(
+    Array.from({ length: n }, () => newCode()),
+    check,
+  );
