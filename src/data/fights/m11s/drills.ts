@@ -1435,7 +1435,7 @@ const WAYMARK: Record<SplitSide, Record<SplitEnd, {n: number; p: Point}>> = {
 const quadrant = (side: SplitSide, end: SplitEnd): string => (end === "north" ? "N" : "S") + (side === "west" ? "W" : "E");
 /** Your mark on the arena, where you stood at the end of the last tethers and markers: the outer
     corner at that end of the platform, clear of its tower and of the tower's label. */
-const lastSpot = (s: SlotName, side: SplitSide, end: SplitEnd): Overlay =>
+const lastSpot = (s: SlotName, side: SplitSide, end: SplitEnd): Extract<Overlay, {t: "mark"}> =>
   ({t:"mark", x:side === "west" ? PLATFORM_X.west[0] + 5 : PLATFORM_X.east[1] - 5, y:end === "north" ? 5 : 95, l:s, r:markRole(partyOf(s).role)});
 /** The end of your first tower. Hector No Buddies puts tanks and ranged north, healers and melee
     south (H1 SW, H2 SE, R1 NW, R2 NE). */
@@ -1885,9 +1885,13 @@ function lineupWhyNot(r: SplitRound, portal: Point | null): (p: Point, results: 
    step back and the markers in close for Fire Breath; everyone in close for the first puddle; then
    in pairs toward their end, one tethered and one marker; then each tethered player at the wall
    and each marker by their waymark. Your pair is the other player of your quadrant. Where in a
-   spot each stands, so every mark shows, is the app's choice. */
-function roundParty(s: SlotName, r: SplitRound): {start: Partial<Record<SlotName, Point>>; wait: PartySpots; first: PartySpots; puddle: (k: number) => PartySpots; lineup: PartySpots} {
+   spot each stands, so every mark shows, is the app's choice. `knocked` is the end the towers
+   threw you to, and `mate` with you: your tower mate, when neither of you has a tether (roundPair). */
+function roundParty(s: SlotName, r: SplitRound, knocked: SplitEnd, mate?: SlotName): {you: Point; start: Partial<Record<SlotName, Point>>; wait: PartySpots; first: PartySpots; puddle: (k: number) => PartySpots; lineup: PartySpots} {
   const others = SLOT_NAMES.filter(x => x !== s), mine = r.plan[s];
+  const thrown = (x: SlotName): SplitEnd => x === s || x === mate ? knocked : r.plan[x].end;
+  /** Where the towers threw a player: in their quadrant, toward its end. */
+  const landed = (x: SlotName): Point => inPair(x, [platformMid(r.plan[x].side), thrown(x) === "north" ? 20 : 80]);
   const pair = (x: SlotName): boolean => r.plan[x].side === mine.side && r.plan[x].end === mine.end;
   const y = (e: SplitEnd): number => e === "north" ? 45 : 55;
   const by = (at: (x: SlotName) => PartySpot): PartySpots => Object.fromEntries(others.map(x => [x, at(x)]));
@@ -1897,8 +1901,8 @@ function roundParty(s: SlotName, r: SplitRound): {start: Partial<Record<SlotName
   const lineup = new Map<SlotName, Point>([...othersAtLineup(r).map(o => [o.who, o.p] as const),
     ...markersWho(r).flatMap(m => m.who ? [[m.who, m.p] as const] : [])]);
   return {
-    // Where the towers threw them: in their quadrant, toward its end.
-    start:Object.fromEntries(others.map(x => [x, inPair(x, [platformMid(r.plan[x].side), r.plan[x].end === "north" ? 20 : 80])])),
+    you:landed(s),
+    start:Object.fromEntries(others.map(x => [x, landed(x)])),
     wait:by(x => [zoneCenter(r.plan[x].tether ? SPLIT_BACK[r.plan[x].side] : SPLIT_INNER[r.plan[x].side])[0], y(r.plan[x].end)]),
     first:by(x => r.plan[x].side === mine.side ? "you" : stackedAt(x, zoneCenter(SPLIT_INNER[r.plan[x].side]))),
     puddle:k => by(x => pair(x) ? "you" : inPair(x, [strip(r.plan[x].side), 50 + (r.plan[x].end === "north" ? -1 : 1) * k * (MAJESTIC_PUDDLE.r + 1)])),
@@ -1911,22 +1915,22 @@ function roundParty(s: SlotName, r: SplitRound): {start: Partial<Record<SlotName
 export function splitRound(s: SlotName, r: SplitRound): Scene {
   const {tether, side, end, covered} = r, wm = WAYMARK[side][end], next = splitPuddleAfter(side, end);
   const far = otherSide(side), toward = otherEnd(end), portal = portalAt(far, toward, r.endsSide);
-  // Before your first answer you stand in the middle of your platform: the app's choice.
   // Your end changes each round, so a tag marks it from the first puddle on. Its spot is the app's.
   const yourEnd: Overlay = {t:"tag", x:platformMid(side), y:end === "north" ? 10 : 90, s:"YOUR END"};
   const pair = tether ? undefined : r.pair, knocked = pair?.walk ? otherEnd(end) : end;
   const whyEnd = tether ? "Your end is away from your portal."
     : pair ? (pair.walk ? `${pair.who} stayed at the other end, so you took this one.` : `${pair.who} walked to the other end.`)
     : "Your end is where you got knocked.";
-  const you: Extract<Overlay, {t: "mark"}> = {t:"mark", x:platformMid(side), y:50, l:s, r:markRole(partyOf(s).role)};
-  const party = roundParty(s, r);
+  // Before your first answer you stand where the towers threw you, like the others.
+  const party = roundParty(s, r, knocked, pair?.who);
+  const you: Extract<Overlay, {t: "mark"}> = {t:"mark", x:party.you[0], y:party.you[1], l:s, r:markRole(partyOf(s).role)};
   return {setup:[tether ? "You have a tether. You are on the " + side + " platform." : "No tether. You are on the " + side + " platform.",
       tether ? "Your portal is on the " + far + " side, toward the " + toward + "."
         : pair ? `${pair.who} has no tether either: you were both knocked to the ${knocked} end.` : "You got knocked to the " + end + " end.",
       ...(pair ? [pair.walk ? `${pair.who} stays there, so you walk to the ${end} end.` : `${pair.who} walks to the ${otherEnd(end)} end, so you stay.`,
         "No fixed rule: show where you go with body language."] : []),
       "Three puddles drop on the party, one after another."], ordered:true,
-    split:true, boss:BOSS, overlays:portalsOf(r.endsSide), ...(tether ? {tether:{portal, you}} : {}), party:{slot:s, start:party.start},
+    split:true, boss:BOSS, overlays:portalsOf(r.endsSide), ...(tether ? {tether:{portal, you}} : {}), party:{slot:s, start:{...party.start, [s]:party.you}},
     steps:[
       ...(tether
         ? [{q:"Where do you wait for the Fire Breath markers?", z:SPLIT_BACK[side], party:party.wait,
@@ -2060,8 +2064,9 @@ export function firstTowersScene(s: SlotName, tether: {portal: Point} | null, pl
   return {setup:["Four towers appear: two on each platform.", "Every player soaks a tower.", tether ? "You have a tether this time." : "No tether this time."],
     split:true, boss:BOSS, overlays:[...SPLIT_TOWERS, ...(tether ? [{t:"portal", x:tether.portal[0], y:tether.portal[1], vert:false} as const] : [])],
     ...(tether ? {tether:{portal:tether.portal, you:mark}} : {}),
-    // Each player starts at their tower, as the lineup left them (Hector's video, 12:53).
-    party:{slot:s, start:Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map(x => [x, lineupSpot(x)]))},
+    // Each player starts at their tower, as the lineup left them (Hector's video, 12:53). You start
+    // in its middle, your tether's end, which is in neither half: your lineup spot can be in the answer.
+    party:{slot:s, start:{...Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map(x => [x, lineupSpot(x)])), [s]:at}},
     steps:[{q:"Where in your tower do you stand?", zf:() => towerHalf(home, end, knock), knock:{from:at, dist:TOWER_KNOCKBACK}, ...towerReveal(home, end, knock),
       party:towers.party, partyKnock:towers.from,
       a:[...towerAnswer(home, end, knock, tether !== null), bySlot(s, {H1:"Your tower is the SW one, with M1.", H2:"Your tower is the SE one, with M2.", M1:"Your tower is the SW one, with H1.", M2:"Your tower is the SE one, with H2.",
@@ -2083,7 +2088,7 @@ export function splitTowers(s: SlotName, side: SplitSide, end: SplitEnd, tether:
     split:true, boss:BOSS,
     // With a tether, your mark is the tether's end, drawn with it.
     overlays:mine ? [...SPLIT_TOWERS, {t:"portal", x:mine.portal[0], y:mine.portal[1], vert:false}] : [...SPLIT_TOWERS, mark],
-    ...(mine ? {tether:mine} : {}), party:{slot:s, start:cornersAfter(s, r1)},
+    ...(mine ? {tether:mine} : {}), party:{slot:s, start:{...cornersAfter(s, r1), [s]:[mark.x, mark.y]}},
     steps:[{q:"Which tower, and which side of it?", zf:() => towerHalf(side, end, knock), knock:{from:SPLIT_TOWER[side][end], dist:TOWER_KNOCKBACK}, ...towerReveal(side, end, knock),
       party:towers.party, partyKnock:towers.from,
       a:[...towerAnswer(side, end, knock, tether !== null), "Your tower is in the quadrant you ended in."]}],
@@ -2114,7 +2119,9 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
     l:w.who, r:markRole(partyOf(w.who).role)};
   return {setup:["Massive Meteor: a five-hit stack on one player of each platform.", "You are on the " + side + " platform.",
       you ? "You have the stack marker." : w.who + " has the stack marker."],
-    split:true, boss:BOSS, overlays:[], headMark:{on, you, n:MASSIVE_HITS}, party:{slot:s, start:cornersAfter(s, plan)},
+    // You start where the last tethers and markers left you: in your quadrant's corner, or with the marker.
+    split:true, boss:BOSS, overlays:[], headMark:{on, you, n:MASSIVE_HITS},
+    party:{slot:s, start:{...cornersAfter(s, plan), [s]:you ? [on.x, on.y] : quadCorner(plan[s], plan[s].tether)}},
     steps:[{q:"Where do you stack?", z:SPLIT_INNER[side], party,
       a:["In close, at the middle of the platform's inner edge.", "All four on the platform stack, so the melee can hit the boss.", ...byRole(s, {Healer:["Both healers may end on one platform: stay near the middle."], Melee:[], Ranged:[], Tank:[]})],
       // You take the stack on purpose, so it is not an attack you must miss. The player with the
@@ -2137,7 +2144,7 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
 const AVALANCHE_CUT = 25;
 
 export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face: SplitSide, swing: SplitEnd, plan?: SplitPlan): Scene {
-  const back = otherSide(face), safe = otherEnd(swing), wm = WAYMARK[back][safe];
+  const back = otherSide(face), safe = otherEnd(swing), wm = WAYMARK[back][safe], mine = lastSpot(s, side, end);
   // Everyone soaks the tower of their quadrant and lands on the back platform (Hector's video, 17:00).
   const r2 = plan ?? splitPlans(s, random() < 0.5, randomPath(s).you1, {side, end}).r2;
   const land = (q: Quad): Quad => q.side === back ? {side:back, end:otherEnd(q.end)} : {side:back, end:q.end};
@@ -2155,8 +2162,8 @@ export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face
   const slam: Overlay = {t:"poly", pts:[[inner, far], [outer, cut], [outer, near], [inner, near]]};
   return {setup:["Towers appear, one in each quadrant.", "The boss faces the " + face + " platform: he grabs it.", "Then he turns and slams the platform down."], ordered:true,
     // The towers go off at the first step, and the platform he grabs is gone once he throws it.
-    split:true, gone:{side:face, after:1}, boss:{x:50, y:50, f}, overlays:[...SPLIT_TOWERS.map(o => ({...o, until:0})), lastSpot(s, side, end)],
-    party:{slot:s, start:cornersAfter(s, r2)},
+    split:true, gone:{side:face, after:1}, boss:{x:50, y:50, f}, overlays:[...SPLIT_TOWERS.map(o => ({...o, until:0})), mine],
+    party:{slot:s, start:{...cornersAfter(s, r2), [s]:[mine.x, mine.y]}},
     steps:[
       {q:"Which tower, and which side of it?", party:towers.party, partyKnock:towers.from, zf:() => towerHalf(side, end, side === back ? "along" : "across"), knock:{from:SPLIT_TOWER[side][end], dist:TOWER_KNOCKBACK}, ...towerReveal(side, end, side === back ? "along" : "across"),
         a:[side === back

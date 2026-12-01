@@ -298,7 +298,9 @@ export interface Scene {
   };
   /** The whole party: the scene draws the other players at their spots (Step.party). `slot` is
       the player the scene is built for, who is not drawn as one of them. `start` is where they
-      stand before the first step; a player it leaves out stands in the rest formation. */
+      stand before the first step, you too; a player it leaves out stands in the rest formation.
+      A scene that begins away from it (the Arena Split) gives everyone a start, yours where your
+      mark is drawn when the scene draws it. */
   party?: { slot: SlotName; start?: Partial<Record<SlotName, Point>> };
 }
 
