@@ -259,20 +259,18 @@ src/data/fights/m11s/  M11S, one folder per fight:
                      only this.
   fightInfo.ts       the fight's names and the strats (FIGHT_INFO), for the header and Home
   drills.ts          the Practice drills (DRILLS) only: each one's id, title, kind and scene
-  mechanics/         what the drills, the pictures and the full fight build from, one file per
-                     area of the fight: scenes, safe spots, stack and spread rules
+  mechanics/         what the drills, the pictures and the full fight build from, one folder per
+                     area of the fight, each with plan.ts, zones.ts, scenes.ts and index.ts (see "A mechanic
+                     folder" below), and two files they all share:
     shared.ts        the boss, the arena center, the slots, the party (partyBy), the tanks
     areas.ts         correct areas drawn one ray at a time (rayArea, cutOut), nearestTo
     weapons/         jump sets (JumpWeapon, buildJumpSet): Assault Evolved, Ultimate Trophy
-                     Weapons and its tornadoes, the held weapon and Raw Steel Trophy: plan.ts,
-                     zones.ts, scenes.ts and index.ts
-    void.ts          Void Stardust (puddles, Comet, Crushing Comet) and Orbital Omen
-    dance.ts         Dance of Domination: the floor cuts and the pair spots
-    ecliptic/        Ecliptic Stampede for every role, and Heartbreak Kick: plan.ts, zones.ts,
-                     scenes.ts and index.ts (see "A large mechanic file" below)
-    split/           Arena Split (plans, towers, portal lines), Massive Meteor, Arcadion Avalanche:
-                     plan.ts, zones.ts, scenes.ts and index.ts
-    meteorain.ts     Meteorain (rocks, Fatality tethers, line stacks) and Great Wall of Fire
+                     Weapons and its tornadoes, the held weapon and Raw Steel Trophy
+    void/            Void Stardust (puddles, Comet, Crushing Comet) and Orbital Omen
+    dance/           Dance of Domination: the floor cuts and the pair spots
+    ecliptic/        Ecliptic Stampede for every role, and Heartbreak Kick
+    split/           Arena Split (plans, towers, portal lines), Massive Meteor, Arcadion Avalanche
+    meteorain/       Meteorain (rocks, Fatality tethers, line stacks) and Great Wall of Fire
   rules.ts           rule lines that a drill and a Learn card both show, written once
   spots.ts           each slot's spot in words, for the mechanics whose spots a drill, a Learn card
                      and the timeline all name (Comet, the meteor drops, Ecliptic Stampede)
@@ -463,15 +461,14 @@ rebase, run CI or approve a preview again when `main` moves.
   `cue` of that step or an earlier one. Draw it in `reveal`, never as a cue.
 - The player marks are always the top layer of an arena picture.
 - New attack sizes go in `src/data/fights/m11s/attacks.ts`, not in a drill or a picture.
-- A large mechanic file: a file in a fight's `mechanics/` holds one area of the fight. When it
-  grows past about 400 lines, it becomes a folder of the same name with the same three files,
-  as `mechanics/split/`, `mechanics/ecliptic/` and `mechanics/weapons/` show:
+- A mechanic folder: each area of a fight in its `mechanics/` is a folder, whatever its size,
+  with the same files (`mechanics/dance/` is the smallest, `mechanics/split/` the largest):
   - `plan.ts`: the types, the fixed spots, who goes where, and the random rolls.
   - `zones.ts`: the correct areas a step asks for.
   - `scenes.ts`: the scenes, with their text and the pieces they draw.
   - `index.ts`: re-exports what the other files of the fight use, so their imports stay the same.
-  The files import one way only: `zones.ts` from `plan.ts`, `scenes.ts` from both. A file under
-  about 400 lines stays one file. Moving code between them must never change the order of the
+  The files import one way only: `zones.ts` from `plan.ts`, `scenes.ts` from both. A new area,
+  in this fight or the next, starts as such a folder. Moving code between them must never change the order of the
   `random()` calls a scene makes, so pattern codes keep their patterns.
 - A drill pattern comes from a seeded code (`withSeed`), so the same code builds the same pattern.
   Keep every random choice inside `random()`, or old codes change.
