@@ -1236,8 +1236,14 @@ static wins.
     whole split shows, drawn smaller as before. The picture slides between views, unless the
     player asks for less motion. A click is read through the transform, so it lands where it is
     drawn. The cost, accepted by the owner: the far platform and its portals are off the
-    picture (a tether to them runs off the edge), and the side portal lines' own portals, 5
-    yalms past the north and south walls, are cut; the lines still show.
+    picture (a tether to them runs off the edge).
+  - Nothing of the split draws past the floor's square (issues 270 and 274): the split picture
+    is clipped to the floor's width (0 to 100), the room that the panel and the list beside the
+    arena cover, and a framed platform's outer portals sit just inside that edge. While the side
+    portal lines' own portals show (5 yalms past the north or south wall: Fire Breath's last
+    step, and its Learn card), the framed platform is drawn smaller (0.76 of the square arena,
+    still 1.23 times the whole split), so both of your platform's end portals fit. The smallest
+    correct area there is 16 px on a phone, against 20 px on the other steps.
   - Turned down for issue 240: cutting the empty middle (the gap is only 30 of the 161 units
     across, so only 1.14 times larger, and the boss in the gap is squashed), a zoom button (one
     more control to find), and bigger click areas (they help the click, not the seeing).

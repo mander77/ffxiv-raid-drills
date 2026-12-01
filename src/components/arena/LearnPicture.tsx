@@ -2,7 +2,7 @@ import { zoneCorners } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useFight";
 import { markRole, partyOf } from "../../party";
 import type { Picture, Point, Preview, SlotName } from "../../types";
-import { Arena, pieceLayers, splitViewOf, withoutChangedRocks } from "./Arena";
+import { Arena, pastEndsOf, pieceLayers, splitViewOf, withoutChangedRocks } from "./Arena";
 import { BossMark } from "./BossMark";
 import { Shape } from "./Shape";
 import { ZoneArea } from "./ZoneArea";
@@ -50,6 +50,7 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
       label={label}
       split={f.split}
       view={splitViewOf(keep, sizes.split)}
+      pastEnds={pastEndsOf(pieces)}
       className={className}
       layers={{
         ...pieceLayers(withoutChangedRocks(pieces, pieces)),
