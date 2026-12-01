@@ -47,8 +47,7 @@
   "overrides": [
     {
       "includes": [
-        "src/data/fights/m11s/*.ts",
-        "src/data/fights/m11s/mechanics/*.ts",
+        "src/data/fights/m11s/**/*.ts",
         "!src/data/fights/m11s/index.ts",
         "!src/data/fights/m11s/fightInfo.ts",
         "!src/data/fights/m11s/reference.ts"
