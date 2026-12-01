@@ -3,17 +3,17 @@ import { act, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { assert, test } from "vitest";
 import { Countdown, HitLabel, RunProgress, RunResult } from "../../src/components/pressure/RunOverlays";
-import { FightFrameContext, type FrameFn } from "../../src/hooks/useFightFrame";
+import { FightFrameContext, FightFrames } from "../../src/hooks/useFightFrame";
 import { type FightState, LEAD, newFightState } from "../../src/lib/fight";
 import { buildFight } from "../m11s";
 
 /** Draw `ui` inside a fight clock; the test runs a frame with `frame(s)`. */
 function renderOnClock(ui: ReactNode) {
-  const frames = new Set<FrameFn>();
+  const frames = new FightFrames();
   render(<FightFrameContext value={frames}>{ui}</FightFrameContext>);
   return (s: FightState) =>
     act(() => {
-      for (const f of frames) f(s);
+      frames.run(s);
     });
 }
 

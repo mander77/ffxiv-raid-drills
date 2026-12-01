@@ -28,7 +28,10 @@ import {
   viewOf,
   watchAt,
   watchQuestion,
+  youAt,
 } from "../../src/lib/fight";
+import { restOf } from "../../src/lib/rest";
+import { runnerAt } from "../../src/lib/route";
 import { buildFight, MANY_FIGHTS_TIMEOUT } from "../m11s";
 
 const fight = () => buildFight("H1", "K7Q2");
@@ -226,6 +229,22 @@ describe("the HUD", () => {
         expect(m.left).toBeGreaterThanOrEqual(-2);
       }
       for (let k = 1; k < marks.length; k++) expect(marks[k].left).toBeGreaterThanOrEqual(marks[k - 1].left);
+    }
+  });
+
+  test("the casts in view are every line in the window, for every pick, though it looks only at those", () => {
+    const picks = M11S.clock.rows.flatMap((row) => row.options.map(([value]) => ({ ...M11S.clock.random, [row.key]: value })));
+    for (const choices of picks) {
+      const s = newFightState("watch", buildFight("H1", "K7Q2", choices));
+      // castsAhead skips to the first line in view, so the lines must be in time order.
+      for (let k = 1; k < s.lines.length; k++) expect(s.lines[k].t).toBeGreaterThanOrEqual(s.lines[k - 1].t);
+      for (let t = -5; t < s.fight.end + 5; t += 0.7) {
+        s.t = t;
+        for (const past of [CASTS_PAST, 10]) {
+          const every = s.lines.flatMap((e, i) => (e.t - t >= -past && e.t - t <= CASTS_AHEAD ? [i] : []));
+          expect(castsAhead(s, past).map((m) => m.i)).toEqual(every);
+        }
+      }
     }
   });
 
@@ -445,4 +464,18 @@ test("Arcadion Avalanche: the platform he throws is gone from the slam until Cro
   expect(at(gone.from + 0.1)).toEqual({ side: gone.side, after: -1 });
   expect(at(cactbot("Crown of Arcadia", 3) - 0.1)).toEqual({ side: gone.side, after: -1 });
   expect(at(cactbot("Crown of Arcadia", 3) + 0.1)).toBeUndefined();
+});
+
+test("your marker's place is worked out once per moment, and moves with the clock and a new route", () => {
+  const s = newFightState("watch", fight());
+  for (const t of [0, 30, 50.4, 120, 300]) {
+    s.t = t;
+    const first = youAt(s);
+    expect(youAt(s)).toBe(first);
+    expect(first).toEqual(runnerAt(s.route, t, restOf(s.fight, s.fight.slot)));
+  }
+  const was = youAt(s);
+  s.route = [...s.route];
+  expect(youAt(s)).not.toBe(was);
+  expect(youAt(s)).toEqual(was);
 });

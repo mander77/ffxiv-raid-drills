@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { isPageKey, type PageKeyOptions, prefersLessMotion } from "../../src/lib/dom";
+import { isPageKey, type PageKeyOptions, prefersLessMotion, setAttr, setShown } from "../../src/lib/dom";
 
 /** Press a key on an element, put in the page inside `root`, and return whether isPageKey took it. */
 function pressOn(el: Element, init: KeyboardEventInit = {}, root: Element = el, options?: PageKeyOptions): boolean {
@@ -81,5 +81,36 @@ describe("prefersLessMotion", () => {
   test("is false in a browser without matchMedia", () => {
     vi.stubGlobal("matchMedia", undefined);
     expect(prefersLessMotion()).toBe(false);
+  });
+});
+
+describe("the fight's frame loop writes a value only when it changes", () => {
+  /** Count the changes made to `el` while `fn` runs. */
+  async function changesTo(el: Element, fn: () => void): Promise<number> {
+    let n = 0;
+    const observer = new MutationObserver((list) => {
+      n += list.length;
+    });
+    observer.observe(el, { attributes: true });
+    fn();
+    await Promise.resolve();
+    observer.disconnect();
+    return n;
+  }
+
+  test("an attribute", async () => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    expect(await changesTo(el, () => setAttr(el, "transform", "translate(1 2)"))).toBe(1);
+    expect(await changesTo(el, () => setAttr(el, "transform", "translate(1 2)"))).toBe(0);
+    expect(el.getAttribute("transform")).toBe("translate(1 2)");
+  });
+
+  test("shown or hidden", async () => {
+    const el = document.createElement("div");
+    expect(await changesTo(el, () => setShown(el, false))).toBe(1);
+    expect(await changesTo(el, () => setShown(el, false))).toBe(0);
+    expect(el.style.display).toBe("none");
+    setShown(el, true);
+    expect(el.style.display).toBe("");
   });
 });

@@ -3,20 +3,20 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, test, vi } from "vitest";
 import { CastList } from "../../src/components/pressure/CastList";
 import type { CastControls } from "../../src/hooks/useCastTimeline";
-import { FightFrameContext, type FrameFn } from "../../src/hooks/useFightFrame";
+import { FightFrameContext, FightFrames } from "../../src/hooks/useFightFrame";
 import { newFightState } from "../../src/lib/fight";
 import { buildFight } from "../m11s";
 
 /** Draw a timeline, then run the fight clock at `t` seconds: the first frame puts the casts in
     the list, the second moves them and writes their seconds. */
 function showAt(timeline: React.ReactNode, t: number): HTMLElement {
-  const frames = new Set<FrameFn>();
+  const frames = new FightFrames();
   render(<FightFrameContext value={frames}>{timeline}</FightFrameContext>);
   const s = newFightState("watch", buildFight("H1", "K7Q2"));
   s.t = t;
   for (let frame = 0; frame < 2; frame++) {
     act(() => {
-      for (const f of frames) f(s);
+      frames.run(s);
     });
   }
   return screen.getByRole("region", { name: "Casts coming up" });

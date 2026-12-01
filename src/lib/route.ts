@@ -134,6 +134,20 @@ export function clickRoute(f: Fight, clicks: Array<{ si: number; j: number; p: P
     .sort((a, b) => a.hit - b.hit);
 }
 
+/** A route's stops the runner moves to: all but the look-ahead ones. A route never changes once
+    built, so each one is filtered once (runnerAt runs on every frame, for every player). */
+// TS note: a WeakMap is a Dictionary whose keys are objects; an entry goes when its key is no
+// longer used anywhere, so old routes do not pile up.
+const moveCache = new WeakMap<readonly Stop[], Stop[]>();
+function movesOf(route: readonly Stop[]): Stop[] {
+  let moves = moveCache.get(route);
+  if (!moves) {
+    moves = route.filter((s) => !s.lookAhead);
+    moveCache.set(route, moves);
+  }
+  return moves;
+}
+
 /** Where the runner is at time t, and its target: the stop for the next hit, once that mechanic is
     on the arena (null before it shows, and at the end). The runner waits on each spot until that
     spot's hit, plus REACT, then runs straight to the next spot at MOVEMENT_SPEED. It leaves for the
@@ -150,7 +164,7 @@ export function clickRoute(f: Fight, clicks: Array<{ si: number; j: number; p: P
 // apart at run time, and TypeScript narrows the type inside each branch.
 export function runnerAt(route: Stop[], t: number, home: Point | RestAt): { at: Point; target: Stop | null } {
   const rest: RestAt = Array.isArray(home) ? () => ({ p: home, since: -Infinity }) : home;
-  const moves = route.filter((s) => !s.lookAhead);
+  const moves = movesOf(route);
   const target = moves.find((s) => s.hit > t && s.show <= t) ?? null;
   let at = rest(0).p,
     lastHit = -Infinity,

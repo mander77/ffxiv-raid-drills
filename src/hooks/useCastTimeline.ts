@@ -4,6 +4,15 @@ import { CASTS_AHEAD, CASTS_PAST, CASTS_SOON, type CastMark, castFade, castPosit
 import { useFightFrame } from "./useFightFrame";
 import { type DragHandlers, useLineDrag } from "./useLineDrag";
 
+/** A cast's element, its [data-secs] element, and what the frame loop last wrote to them, so a
+    frame writes only what changed. */
+interface Item {
+  el: HTMLLIElement;
+  secs: HTMLElement | null;
+  transform?: string;
+  opacity?: string;
+}
+
 /** Where a timeline of the casts coming up puts things, in pixels. */
 export interface CastTimelineLayout {
   /** Which way the line runs: "y" down the box (the casts rise), "x" across it (they slide left). */
@@ -48,7 +57,9 @@ export interface CastTimeline {
 export function useCastTimeline({ axis, nowAt, end, gap }: CastTimelineLayout, controls?: CastControls): CastTimeline {
   const box = useRef<HTMLDivElement>(null);
   /** The elements by cast, for the frame loop to move. */
-  const items = useRef(new Map<number, HTMLLIElement>());
+  const items = useRef(new Map<number, Item>());
+  /** The box's length along the line, in pixels, kept by a ResizeObserver. */
+  const size = useRef(0);
   const nowMark = useRef<HTMLDivElement>(null);
   /** The fight time at the last frame, to see which hits went off since. */
   const was = useRef<number | null>(null);
@@ -58,9 +69,8 @@ export function useCastTimeline({ axis, nowAt, end, gap }: CastTimelineLayout, c
   /** The fight time when a drag started, while you drag. */
   const dragFrom = useRef<number | null>(null);
 
-  useFightFrame((s) => {
-    const size = (axis === "y" ? box.current?.clientHeight : box.current?.clientWidth) ?? 0;
-    const perSecond = Math.max(1, size - end - nowAt) / CASTS_AHEAD;
+  const invalidate = useFightFrame((s) => {
+    const perSecond = Math.max(1, size.current - end - nowAt) / CASTS_AHEAD;
     clock.current = { t: s.t, perSecond };
     // While you drag, the casts that went off stay in view as far back as the line goes before the
     // now mark, so you can drag back to them.
@@ -69,17 +79,22 @@ export function useCastTimeline({ axis, nowAt, end, gap }: CastTimelineLayout, c
     const now = castsAhead(s, past);
     // Draw again only when the casts in view change.
     setMarks((was) => (was.length === now.length && was.every((m, k) => m.i === now[k].i) ? was : now));
-    const places = castPositions(now, size - end, nowAt, gap, past);
+    const places = castPositions(now, size.current - end, nowAt, gap, past);
     const move = axis === "y" ? "translateY" : "translateX";
+    // Each value is written only when it changes: a write of the same value still makes the
+    // browser work out the styles again.
     now.forEach((m, k) => {
       const item = items.current.get(m.i);
       if (!item) return;
-      item.style.transform = `${move}(${places[k].toFixed(1)}px) ${move}(-50%)`;
-      item.dataset.when = m.left < 0 ? "past" : m.left <= CASTS_SOON ? "soon" : "later";
+      const { el, secs } = item;
+      const transform = `${move}(${places[k].toFixed(1)}px) ${move}(-50%)`;
+      if (item.transform !== transform) el.style.transform = item.transform = transform;
+      const when = m.left < 0 ? "past" : m.left <= CASTS_SOON ? "soon" : "later";
+      if (el.dataset.when !== when) el.dataset.when = when;
       // A cast that went off fades out as it moves past the now mark, from full colour to nothing,
       // so it does not jump as it crosses.
-      item.style.opacity = m.left < 0 ? String(castFade(m.left, past)) : "";
-      const secs = item.querySelector<HTMLElement>("[data-secs]");
+      const opacity = m.left < 0 ? String(castFade(m.left, past)) : "";
+      if (item.opacity !== opacity) el.style.opacity = item.opacity = opacity;
       const text = m.left > 0 ? String(Math.ceil(m.left)) : "";
       if (secs && secs.textContent !== text) secs.textContent = text;
     });
@@ -88,7 +103,7 @@ export function useCastTimeline({ axis, nowAt, end, gap }: CastTimelineLayout, c
     was.current = s.t;
     if (gone.length > 0) {
       wentOff(nowMark.current, gone[0]);
-      for (const m of gone) pop(items.current.get(m.i)?.querySelector<HTMLElement>("[data-secs]"));
+      for (const m of gone) pop(items.current.get(m.i)?.secs);
     }
   });
 
@@ -98,12 +113,27 @@ export function useCastTimeline({ axis, nowAt, end, gap }: CastTimelineLayout, c
     return (el) => {
       // TS note: React's ref callback type still allows null, from before cleanup functions.
       if (!el) return;
-      items.current.set(i, el);
+      items.current.set(i, { el, secs: el.querySelector<HTMLElement>("[data-secs]") });
       return () => {
         items.current.delete(i);
       };
     };
   }
+
+  // The box's size sets the time scale. Reading it on every frame would make the browser lay out
+  // the page each time, so a ResizeObserver keeps it, and asks for a frame when it changes.
+  useEffect(() => {
+    const b = box.current;
+    if (!b) return;
+    const measure = (): void => {
+      size.current = axis === "y" ? b.clientHeight : b.clientWidth;
+      invalidate();
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(b);
+    return () => observer.disconnect();
+  }, [axis, invalidate]);
 
   // The casts move up (or left) as the clock runs, so dragging up (or left) moves the clock on.
   const drag = useLineDrag(
