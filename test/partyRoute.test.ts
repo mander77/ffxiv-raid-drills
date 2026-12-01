@@ -1,8 +1,8 @@
 import { assert, test } from "vitest";
 import { REACH } from "../src/data/fights/m11s/attacks";
-import { DRILLS, ECL_START } from "../src/data/fights/m11s/drills";
+import { DRILLS, ECL_START, platformZone } from "../src/data/fights/m11s/drills";
 import { attackHits, dist, inZone, rot, rotOverlay, stepZone, zoneCenter } from "../src/geometry";
-import { partyNow, partyRoutes, partyStart, partyWent, withYouAt } from "../src/lib/partyRoute";
+import { partyNow, partyRoutes, partyStart, partyWent, withYouAt, youStart } from "../src/lib/partyRoute";
 import { buildPattern } from "../src/lib/practice";
 import { restOf } from "../src/lib/rest";
 import { correctRoute, runnerAt } from "../src/lib/route";
@@ -115,6 +115,44 @@ test("no other player stands on a step's spot before you answer it, unless their
           else if (!near(placedBefore(who, j), at)) assert.isFalse(near(before.get(who), at), `${where} waits for your answer`);
         }
       });
+    }
+});
+
+/** Your own mark as the scene draws it before your first click, when it draws one: your tether's
+    end, your head marker, or a mark of yours among its pieces. */
+function drawnYou(sc: Scene): Point | undefined {
+  if (sc.tether && !sc.tether.from) return [sc.tether.you.x, sc.tether.you.y];
+  if (sc.headMark?.you && !sc.headMark.at) return [sc.headMark.on.x, sc.headMark.on.y];
+  const mark = sc.overlays.find((o) => o.t === "mark" && o.l === sc.party?.slot);
+  return mark?.t === "mark" ? [mark.x, mark.y] : undefined;
+}
+
+test("on the split arena everyone starts on a platform, you on the one your setup names", () => {
+  const onPlatform = (p: Point): boolean => inZone(p, platformZone("west")) || inZone(p, platformZone("east"));
+  for (const d of DRILLS)
+    for (const { sc, k, s, code } of scenesOf(d)) {
+      // A scene that splits the arena on a later step (Flatliner) starts on the whole arena.
+      if (!sc.split || sc.splitAfter != null) continue;
+      const where = `${d.id} ${s} ${code}`;
+      const you = youStart(sc, k, REACH);
+      if (!you) {
+        assert.fail(`${where}: the scene draws the party`);
+        continue;
+      }
+      for (const [who, p] of [...partyStart(sc, k, REACH), [s, you] as const])
+        assert.isTrue(onPlatform(p), `${where}: ${who} starts at ${p}, off both platforms`);
+      // Where the scene draws your mark itself, your start is that mark.
+      const drawn = drawnYou(sc);
+      if (drawn) assert.isTrue(near(you, rot(drawn, k)), `${where}: you start at ${you}, your mark is at ${drawn}`);
+      const text = sc.setup.join(" ");
+      const side = /on the (west|east) platform/.exec(text)?.[1];
+      if (side === "west" || side === "east")
+        assert.isTrue(inZone(you, platformZone(side)), `${where}: the setup puts you on the ${side} platform`);
+      const end = /knocked to the (north|south) end/.exec(text)?.[1];
+      if (end) assert.isTrue(end === "north" ? you[1] < 50 : you[1] > 50, `${where}: the setup puts you at the ${end} end`);
+      // Your start never gives the first answer away.
+      const first = stepZone(sc.steps[0], []);
+      if (first) assert.isFalse(inZone(you, first), `${where}: you start in the first step's answer`);
     }
 });
 

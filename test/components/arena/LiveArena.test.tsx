@@ -168,21 +168,28 @@ test("Arena Split: your tether follows you, red until it is stretched, and the o
       side: "east",
       end: "south",
       covered: "inner",
-      // The west portals near the middle: from the middle of the east platform, yours is short.
+      // The west portals near the middle: from the middle of the east platform, yours is short, and
+      // from its south end it is stretched.
       endsSide: "east",
       plan: lineupPlan("H1", true, { side: "east", end: "south" }),
     }),
     results: StepResult[] = [];
   const { rerender } = render(<LiveArena scene={scene} k={0} results={results} showLast={false} hint={false} />);
-  // From the first step: your tether to your mark, not stretched yet.
-  assert.ok(screen.getByLabelText("Tether, not stretched"));
-  assert.isNull(screen.queryByLabelText("Tether, stretched"));
-  for (const st of scene.steps) {
-    const z = stepZone(st, results);
+  const answer = (): void => {
+    const st = scene.steps[results.length],
+      z = st && stepZone(st, results);
     if (!z) throw new Error("no zone");
     results.push({ p: zoneCenter(z), ok: true, z, drop: st.drop ? zoneCenter(z) : null });
-  }
-  rerender(<LiveArena scene={scene} k={0} results={results} showLast hint={false} />);
+    rerender(<LiveArena scene={scene} k={0} results={[...results]} showLast hint={false} />);
+  };
+  // From the first step: your tether to your mark, at the south end where the towers threw you,
+  // away from your portal.
+  assert.ok(screen.getByLabelText("Tether, stretched"));
+  // In the middle of the platform's inner edge, waiting for the markers, it is short.
+  answer();
+  assert.ok(screen.getByLabelText("Tether, not stretched"));
+  assert.isNull(screen.queryByLabelText("Tether, stretched"));
+  while (results.length < scene.steps.length) answer();
   // At the lineup: yours and the three others, all stretched.
   assert.equal(screen.getAllByLabelText("Tether, stretched").length, 4);
   assert.isNull(screen.queryByLabelText("Tether, not stretched"));
