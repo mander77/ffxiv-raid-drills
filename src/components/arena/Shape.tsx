@@ -1,10 +1,10 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useId } from "react";
 import { cn } from "@/lib/utils";
 import { addVec, dist, polar, round2, unit } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useFight";
 import { UNKNOWN_R } from "../../lib/attacks";
 import type { Overlay, Point } from "../../types";
-import { SAFE_INSET } from "./sizes";
+import { CRACKED_ROCK, ROCK_OUTLINE, SAFE_INSET } from "./sizes";
 import { Weapon } from "./Weapon";
 
 /** "x,y" for an SVG points or path list, to 2 decimals. */
@@ -21,6 +21,35 @@ export function tagBox(o: Extract<Overlay, { t: "tag" }>): readonly [number, num
   return [o.x - w / 2, o.y - 1.9, o.x + w / 2, o.y + 1.9];
 }
 
+interface RaidwideProps {
+  /** Ground the attack does not reach, such as the shadow behind a rock. */
+  cover?: readonly Point[];
+}
+
+/** A raidwide: the whole floor in the attack's tint, with a glow inside its edge. Both leave out
+    the ground it does not reach (`cover`), so a player hidden there is off the tint and the glow. */
+function Raidwide({ cover }: RaidwideProps) {
+  const clip = useId();
+  if (!cover) {
+    return (
+      <g className="raidwide">
+        <rect className="tint" x="-60" y="0" width="220" height="100" />
+        <rect className="glow" x="0" y="0" width="100" height="100" />
+      </g>
+    );
+  }
+  const d = `M-60,0 H160 V100 H-60 Z M${cover.map(pt).join(" L")} Z`;
+  return (
+    <g className="raidwide">
+      <clipPath id={clip}>
+        <path clipRule="evenodd" d={d} />
+      </clipPath>
+      <path className="tint" fillRule="evenodd" d={d} />
+      <rect className="glow" x="0" y="0" width="100" height="100" clipPath={`url(#${clip})`} />
+    </g>
+  );
+}
+
 export interface ShapeProps {
   overlay: Overlay;
 }
@@ -34,16 +63,7 @@ export function Shape({ overlay: o }: ShapeProps) {
     case "aoe":
       return <circle className="aoe" cx={round2(o.x)} cy={round2(o.y)} r={o.r} />;
     case "raidwide":
-      return (
-        <g className="raidwide">
-          {o.cover ? (
-            <path className="tint" fillRule="evenodd" d={`M-60,0 H160 V100 H-60 Z M${o.cover.map(pt).join(" L")} Z`} />
-          ) : (
-            <rect className="tint" x="-60" y="0" width="220" height="100" />
-          )}
-          <rect className="glow" x="0" y="0" width="100" height="100" />
-        </g>
-      );
+      return <Raidwide cover={o.cover} />;
     case "donut":
       return <path className="aoe" fillRule="evenodd" d={`${circlePath(o.x, o.y, o.r2)} ${circlePath(o.x, o.y, o.r1)}`} />;
     case "lineaoe":
@@ -55,32 +75,21 @@ export function Shape({ overlay: o }: ShapeProps) {
           <path d="M-3.4,-2.6 h6.8 M-2.7,-0.9 h5.4 M-2,0.8 h4 M-1.3,2.5 h2.6" />
         </g>
       );
-    case "rock":
+    case "rock": {
       if (o.state === "gone") return null;
+      /* Drawn at the size it blocks (the fight's rock radius), so a player in its shadow looks it.
+         A cracked rock is the same rock, split by jagged cracks into four pieces. */
+      const at = (p: Point): string => pt([o.x + p[0] * sizes.rock, o.y + p[1] * sizes.rock]);
       return o.state === "broken" ? (
-        /* The rock cracked by a hit: still in one place, split by jagged cracks into four pieces that
-           have shifted only a hair apart. Every cracked rock looks the same. It is gone at the next hit. */
-        <g className="rock broken" transform={`translate(${round2(o.x)} ${round2(o.y)})`}>
-          <path
-            transform="translate(-0.25 -0.2) rotate(-3)"
-            d="M-2.6,-0.5 L-2.2,-2 L-0.7,-2.5 L-0.4,-1.7 L-0.1,-1.1 L-0.3,-0.4 L0.2,0.1 L-0.6,0.2 L-1.2,0.5 L-1.9,0 Z"
-          />
-          <path
-            transform="translate(0.2 -0.25) rotate(2)"
-            d="M-0.7,-2.5 L0.8,-3 L3,-1.2 L2.8,0.4 L2.1,-0.1 L1.4,-0.4 L0.8,-0.1 L0.2,0.1 L-0.3,-0.4 L-0.1,-1.1 L-0.4,-1.7 Z"
-          />
-          <path
-            transform="translate(0.25 0.2) rotate(-2)"
-            d="M2.8,0.4 L2.6,2 L1,2.5 L1.2,1.8 L0.9,1.2 L0.5,0.7 L0.2,0.1 L0.8,-0.1 L1.4,-0.4 L2.1,-0.1 Z"
-          />
-          <path
-            transform="translate(-0.2 0.25) rotate(3)"
-            d="M1,2.5 L-0.6,3 L-3,1 L-2.6,-0.5 L-1.9,0 L-1.2,0.5 L-0.6,0.2 L0.2,0.1 L0.5,0.7 L0.9,1.2 L1.2,1.8 Z"
-          />
+        <g className="rock broken">
+          {CRACKED_ROCK.map((piece) => (
+            <polygon key={at(piece[0]) + at(piece[3])} points={piece.map(at).join(" ")} />
+          ))}
         </g>
       ) : (
-        <path className="rock" transform={`translate(${round2(o.x)} ${round2(o.y)})`} d="M-3,1 L-2.2,-2 L0.8,-3 L3,-1.2 L2.6,2 L-0.6,3 Z" />
+        <polygon className="rock" points={ROCK_OUTLINE.map(at).join(" ")} />
       );
+    }
     case "tower":
       return (
         <g className="tower" transform={`translate(${round2(o.x)} ${round2(o.y)})`}>

@@ -291,7 +291,7 @@
     stroke: oklch(0.499 0.014 264.444);
     stroke-width: 0.4;
   }
-  .arena .rock.broken path {
+  .arena .rock.broken polygon {
     stroke-linejoin: miter;
   }
   .arena .tower circle.out {

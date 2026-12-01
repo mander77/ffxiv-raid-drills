@@ -161,7 +161,7 @@ src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, click
                      ArenaLabel (a name tag), ZoneLabel (a label placed over a zone), LearnPicture
                      (a Learn picture), LiveArena (the live arena), ArenaFrame (the one size rule for
                      every arena you play on), TurningBoss, sizes.ts (drawing sizes the pieces
-                     share, such as SAFE_INSET), arena.css
+                     share, such as SAFE_INSET, and the rock's outline), arena.css
 src/components/ui/   shadcn/ui components, as the shadcn CLI writes them
 src/pages/           React pages, one per route: HomePage (/), LearnPage (/learn), PracticePage
                      (/practice), TimelinePage (/timeline), PressurePage (/pressure),
