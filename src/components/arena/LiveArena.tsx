@@ -214,11 +214,12 @@ export function LiveArena({
         <Shape key={`leave-${i}`} overlay={leave} />,
       );
   });
-  // Cues show with their step's question and stay, each piece in its layer. Their floor pieces go
-  // over the puddles.
+  // Cues show with their step's question and stay, each piece in its layer, unless `until` takes
+  // it off as it does a scene piece. Their floor pieces go over the puddles.
   const cuePieces = sc.steps
     .slice(0, asked + 1)
     .flatMap((st) => st.cue ?? [])
+    .filter((o) => o.until == null || n <= o.until)
     .map((o) => rotOverlay(o, k));
   const cues = pieceLayers(cuePieces);
   // The name tags on the arena: a zone's label keeps clear of them too.

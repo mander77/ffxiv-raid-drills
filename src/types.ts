@@ -139,7 +139,7 @@ type OverlayShape =
   // The inner edge of the scythe's donut, drawn as a green outline.
   | ({ t: "safe"; r: number } & At);
 /** `spawn` groups a weapon's pieces so the map can fade or animate them together. */
-/** `until`: drawn only until step `until` is answered, when it goes off (a tower). */
+/** `until`: drawn only until step `until` is answered, when it goes off (a tower, a tether). */
 export type Overlay = OverlayShape & { spawn?: number; until?: number };
 // TS note: Extract is a built-in helper type. It keeps the union members that match,
 // so ScytheOverlay is only the "scythe" member of Overlay.
@@ -226,7 +226,8 @@ export interface Step {
   /** Why a click at p is not correct, as one short sentence ("OT's Fire Breath hits you there."),
       or undefined when it cannot say. p is in the scene's own units, before the arena turns. */
   whyNot?: (p: Point, results: StepResult[]) => string | undefined;
-  /** Drawn from the moment this step's question shows until the drill ends. */
+  /** Drawn from the moment this step's question shows until the drill ends, or until a piece's
+      `until`. */
   cue?: Overlay[];
   /** A piece this step leaves on the floor once it is answered (a weapon's tornado), drawn from then on. */
   leave?: Overlay | null;
