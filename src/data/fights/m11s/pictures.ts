@@ -10,7 +10,7 @@ import { addVec, angOf, dist, polar, rotOverlay, stepZone, unit, zoneCenter } fr
 import { partyNow, stackedAt, withYouAt } from "../../../lib/partyRoute";
 import { withSeed } from "../../../lib/random";
 import { restSpot } from "../../../lib/rest";
-import { byRole, bySlot } from "../../../lib/slots";
+import { byLp, byRole, bySlot } from "../../../lib/slots";
 import { markRole, otherLightParty, partyOf, SLOT_NAMES, slotName } from "../../../party";
 import type { Boss, MarkRole, Overlay, Picture, Point, Preview, RectZone, Scene, SlotName, StepResult, Zone, ZoneShape } from "../../../types";
 import { ATTACK, axeHit, crushingComet, eyeOfTheHurricane, FLATLINER_KNOCKBACK, fireBreath, flatlinerThrow, fourWayFireball, gust, inYalms, kickTower, lineStack, meteorHit, PLATFORM_X, PUDDLE_R, pairTower, proteanCone, proximityDot, REACH, raidwide, rawSteelBuster, rawSteelImpact, SPREAD_R, sharedCone, soloTower, spreadHit, swordCross, TANK_TOWER_R, TOWER_KNOCKBACK, TOWER_R, tankCone, towerHit, twoWayFireball, voidPuddle, WALL_SECOND_FACING, WALL_SPOTS, wallOfFire } from "./attacks";
@@ -110,9 +110,7 @@ const fixedMarksBut = (s: SlotName, marks: Overlay[]): Overlay[] => marks.filter
     the marks do not cover it. The app's choice; the correct area stays on the spot. */
 const pairDrawn = (p: Point): Point => p[1] === 50 && p[0] < 30 ? [p[0] + 4.5, p[1]] : p[1] === 50 && p[0] > 70 ? [p[0] - 4.5, p[1]] : p;
 /** Your spot at the boss's side on the Orbital Omen card: light party 1 west, light party 2 east. */
-const orbitalSide = (s: SlotName): Point => partyOf(s).lp === 1 ? [36, 52] : [64, 52];
-/** A value for light party 1 or 2: in the Arena Split each light party starts on its own platform. */
-const byLp = <T>(s: SlotName, lp1: T, lp2: T): T => partyOf(s).lp === 1 ? lp1 : lp2;
+const orbitalSide = (s: SlotName): Point => byLp(s, [36, 52], [64, 52]);
 /** The example quadrant of the card on towers 2 and 3: your first tower's platform, at its other end. */
 const towers23Example = (s: SlotName): {side: SplitSide; end: SplitEnd} => ({side:homeSide(s), end:otherEnd(firstTowerEnd(s))});
 /** The tethered player on an Arena Split example: your light party's tank, or for a tank, its ranged. */
@@ -363,7 +361,7 @@ function eclCenterPic(s: SlotName): Picture { const lp1 = partyOf(s).lp === 1, c
       hit(youAt(s, c, 3.5), [tether(c)]), hit(youAt(s, inside, 3.5), [tether(inside)]),
       hit(youAt(s, at(turn(225), TOWER_R * 1.45, c), 3.5), [tether(m1)]), hit(youAt(s, at(turn(225), TOWER_R, c), 3.5), [tether(m1)])]};
 }
-function eclTetherPic(s: SlotName): Picture { const tank = partyOf(s).role === "Tank", tower = ECL_TOWER_AT[tank ? (partyOf(s).lp === 1 ? "ne" : "se") : partyOf(s).lp === 1 ? "sw" : "nw"], portal = ECL_PORTAL.north, wall: Point = [tower[0], CORNER_STAND.sw[1]];
+function eclTetherPic(s: SlotName): Picture { const tank = partyOf(s).role === "Tank", tower = ECL_TOWER_AT[tank ? byLp(s, "ne", "se") : byLp(s, "sw", "nw")], portal = ECL_PORTAL.north, wall: Point = [tower[0], CORNER_STAND.sw[1]];
     const sw = rect(0, 85, 15, 100), se = rect(85, 85, 100, 100), walk = (to: Point): Overlay[] => [guide(tower, wall), guide(wall, to), you(s, to)];
     return {overlays:[...eclPortals(), tank ? soloTower(tower) : pairTower(tower)], boss:BOSS, before:[eclTether(portal, tower), you(s, tower)],
       after:walk(CORNER_STAND.sw), answer:[sw],
@@ -483,7 +481,7 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
       // The drill's own hits: the axe's circle and its Party Stack in the middle.
       show([...j.hits, ...mid], [j.zone]), show([...spreadHits(spread), ...spread]),
       show([...lp.map(g => stackHit(g)), ...lp.flat()]), show([fakeDonut(j.at, FAKE.axeDonut), stackHit(close), ...close])]}; },
-  "k-scythe": s => { const j = jump(s, "scythe", 180), lp = cluster([30, 66], partyOf(s).lp === 1 ? G1 : G2, 2);
+  "k-scythe": s => { const j = jump(s, "scythe", 180), lp = cluster([30, 66], byLp(s, G1, G2), 2);
     return {...j.fig, options:[hit(youIn(s, j.zone), j.hits), hit(youIn(s, j.zoneOther), j.hits),
       hit(youAt(s, [50, 8]), [fakeCircle(j.at, FAKE.circle)]), show([stackHit(lp), ...lp])]}; },
   "k-void": s => { const mine = ALL.findIndex(w => w[0] === s), edge = at(22.5 + mine * 45, 40), spread = ring(ALL, 40, 22.5, 45), stack = cluster([50, 36]);

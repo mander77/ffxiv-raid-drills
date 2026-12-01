@@ -2,8 +2,8 @@ import { assert, test } from "vitest";
 import { M11S } from "../src/data/fights/m11s";
 import { m11sChoices, RANDOM } from "../src/data/fights/m11s/fight";
 import { parseChoices } from "../src/lib/pressure";
-import { type ByRole, type BySlot, byHealer, byRole, bySlot } from "../src/lib/slots";
-import { isReadySlot, markRole, otherLightParty, partyOf, READY_SLOTS, ROLES, slotName } from "../src/party";
+import { type ByRole, type BySlot, byHealer, byLp, byRole, bySlot } from "../src/lib/slots";
+import { isReadySlot, isSupport, markRole, otherLightParty, partyOf, READY_SLOTS, ROLES, slotName } from "../src/party";
 import type { SlotName } from "../src/types";
 
 test("a slot's short name comes from its light party and its role", () => {
@@ -63,6 +63,20 @@ test("byRole gives your role's value, and fails for a role with none yet", () =>
   assert.equal(byRole("MT", roles), "hold");
   const { Tank: _tank, ...noTank } = roles;
   assert.throws(() => byRole("MT", noTank as unknown as ByRole<string>), "No answer for Tank yet");
+});
+
+test("byLp gives your light party's value", () => {
+  assert.deepEqual(
+    (["MT", "H1", "M1", "R1", "OT", "H2", "M2", "R2"] as const).map((s) => byLp(s, "west", "east")),
+    ["west", "west", "west", "west", "east", "east", "east", "east"],
+  );
+});
+
+test("the supports are the tanks and the healers", () => {
+  assert.deepEqual(
+    READY_SLOTS.filter((s) => isSupport(s)),
+    ["MT", "OT", "H1", "H2"],
+  );
 });
 
 test("byHealer gives a healer's value, and fails for any other slot", () => {

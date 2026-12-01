@@ -2,13 +2,14 @@
 
 import { tlAbilities } from "../../../lib/fightBuild";
 import { shuffle } from "../../../lib/random";
-import { byHealer, byRole, bySlot } from "../../../lib/slots";
-import { partyOf } from "../../../party";
+import { byHealer, byLp, byRole, bySlot } from "../../../lib/slots";
+import { otherLightParty, partyOf } from "../../../party";
 import { nearClock } from "../../../time";
 import type { Ability, Question, QuizItem, SlotName, TimelineEvent } from "../../../types";
 import { ABILITIES } from "./abilities";
 import { TRAIL_DELAY } from "./attacks";
-import { FOUR_WAY_RULE, METEOR_ORDER_RULE, ORBITAL_RULE, RAW_STEEL_RULE, TWO_WAY_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "./rules";
+import { AVALANCHE_RULE, DANCE_NORTH_RULE, FIRST_WEAPON_RULE, FLATLINER_RULE, FOUR_WAY_RULE, kickRule, MELEE_METEOR_RULE, METEOR_ORDER_RULE, massiveRule, ORBITAL_RULE, RANGED_METEOR_RULE, RAW_STEEL_RULE, TORNADO_RULE, TRIPLE_RULE, TWO_WAY_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "./rules";
+import { asLine, COMET_FIXED_LIST, cometFixed, ECL_MELEE_WAIT, ECL_START_AT, METEOR_DROP, meteorDropOf, spotOf, TWO_WAY_MELEE_SIDE } from "./spots";
 import { P1, P2, P3, P4, type Phase, TIMELINE } from "./timeline";
 
 /* ---------- mechanic questions ---------- */
@@ -49,6 +50,13 @@ const RAW_AXE_TANK: Question = {prompt:"Raw Steel Trophy: the boss pulls out an 
   rule:["Axe: the tanks stack in front for the Shared Tank Buster."]};
 /** Comet's spread for a healer or a ranged: any open spot. */
 const OPEN_SPREAD_OPTIONS: Question["options"] = [{t:"Any open spot, away from the tanks and melee.", ok:true},{t:"The SW intercardinal, next to the boss."},{t:"Stay stacked with the party."},{t:"Under the boss."}];
+/** Comet's spread: your fixed spot for a tank or a melee, any open spot for the others. */
+function cometOptions(s: SlotName): Question["options"] {
+  const spot = cometFixed(s);
+  return spot ? [{t:"Your fixed spot: " + spot + ", in max melee.", ok:true},{t:"Any open spot, away from the tanks and melee."},{t:"Stay stacked with the party."},{t:"Under the boss."}] : OPEN_SPREAD_OPTIONS;
+}
+/** A meteor drop answer: "Drop it NE, in max melee." */
+const dropIt = (spot: string): string => "Drop it " + spot + ".";
 
 export const LEARN_CARDS: QuizItem[] = [
   mq("k-raw-first", 1, P1, "0:18", ()=>({prompt:"Raw Steel Trophy: the boss pulls out a scythe. What happens?",
@@ -78,7 +86,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-first-weapon", 3, P1, "0:48", ()=>({prompt:"Trophy Weapons: three weapons are on the floor. Which one does the boss do first?",
     options:[{t:"The one he turns to face. Then the other two, clockwise.", ok:true},{t:"Always the sword first."},{t:"The one closest to the tank, then counterclockwise."},{t:"A random one each time."}],
     why:["During the Assault Evolved cast, he faces his first weapon.", "After it, he goes clockwise through the other two."],
-    rule:["First: the weapon he faces. Then clockwise."]})),
+    rule:FIRST_WEAPON_RULE})),
   mq("k-sword", 3.1, P1, "0:50 to 1:45", s=>({prompt:"The boss jumps to the SWORD. Where do you go?",
     options:[{t:bySlot(s, {H1:"The pocket behind him on his left, on the side he jumped from. Light party 1 stacks on you.", H2:"The pocket behind him on his right, on the side he jumped from. Light party 2 stacks on you.",
         M1:"The pocket behind him on his left, on the side he jumped from. Stack with H1.", M2:"The pocket behind him on his right, on the side he jumped from. Stack with H2.",
@@ -119,11 +127,9 @@ export const LEARN_CARDS: QuizItem[] = [
     why:["Comet puts a spread marker on every player.", "Crushing Comet puts one Party Stack on a healer.", "If it is on you, do not run away from the party."],
     rule:["Comet = spread.", "Crushing Comet = Party Stack on a healer."]})),
   mq("k-void-spread", 4.2, P1, "1:30", s=>({prompt:"Void Stardust ends with Comet, the spread. Where do you go?",
-    options:byRole(s, {Healer:OPEN_SPREAD_OPTIONS, Ranged:OPEN_SPREAD_OPTIONS,
-      Tank:[{t:"Your fixed spot: " + (partyOf(s).lp === 1 ? "NW" : "NE") + ", in max melee.", ok:true},{t:"Any open spot, away from the tanks and melee."},{t:"Stay stacked with the party."},{t:"Under the boss."}],
-      Melee:[{t:"Your fixed spot: " + (partyOf(s).lp === 1 ? "SW" : "SE") + ", in max melee.", ok:true},{t:"Any open spot, away from the tanks and melee."},{t:"Stay stacked with the party."},{t:"Under the boss."}]}),
-    why:["The spread is free for all, except for the tanks and melee.", "Fixed spots for tanks and melee: MT NW, OT NE, M1 SW, M2 SE.", "Healers and ranged find open ground, for example at a cardinal between those spots."],
-    rule:["Comet spread: healers and ranged take any open spot.", "MT NW, OT NE, M1 SW, M2 SE."]})),
+    options:cometOptions(s),
+    why:["The spread is free for all, except for the tanks and melee.", `Fixed spots for tanks and melee: ${COMET_FIXED_LIST}.`, "Healers and ranged find open ground, for example at a cardinal between those spots."],
+    rule:["Comet spread: healers and ranged take any open spot.", `${COMET_FIXED_LIST}.`]})),
   mq("k-void-sprint", 4.3, P1, "1:30", s=>({prompt:"Void Stardust ends with a spread, and the first weapon of the second set is a scythe on the far side of the arena. How does the party get there in time?",
     options:[{t:byRole(s, {Healer:"Spread at any open spot as usual, then run.", Melee:"Spread at your fixed spot as usual, then run.", Ranged:"Spread at any open spot as usual, then run.", Tank:"Spread at your fixed spot as usual, then run."}) + " Use Sprint or a movement ability if needed. A scholar can use Expedient for the party.", ok:true},{t:"Spread anywhere, then wait for the boss to face the scythe."},{t:"Stay at the third puddle until the boss lands."},{t:"Mitigate it and stay put."}],
     why:["The second set of weapons is out during Void Stardust.", "Look Ahead: find the first weapon before the puddles.", "Stack or spread at the usual spots first, then run.", "If it is far: use Expedient, Sprint or a movement ability."],
@@ -151,7 +157,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-dance-north", 8.05, P1, "2:31", ()=>({prompt:"Dance of Domination: the lines are on the floor. How do you find new north?",
     options:[{t:"The open side, with no outer line, is new south. New north is across from it.", ok:true},{t:"New north is always true north."},{t:"New north is where the boss faces."},{t:"New north is the side with two outer lines."}],
     why:["The pattern turns every pull, so you read it from the floor.", "Your pair spot is fixed relative to new north."],
-    rule:["Open side = new south."]})),
+    rule:DANCE_NORTH_RULE})),
   mq("k-dance-pair", 8.1, P1, "2:31", s=>({prompt:"Dance of Domination pairs. Where do you go?",
     options:[{t:bySlot(s, {H1:"Relative SW, the outer spot, with R1.", H2:"Relative SE, the outer spot, with R2.",
         M1:"Relative west, the inner spot, with MT.", M2:"Relative east, the inner spot, with OT.",
@@ -187,7 +193,7 @@ export const LEARN_CARDS: QuizItem[] = [
         MT:"The south tornado (C), on its west side.", OT:"The north tornado (A), on its east side."})},
       {t:byRole(s, {Healer:"The north tornado (A), on its west side.", Melee:"The north tornado (A), on its west side.", Ranged:"The south tornado (C), on its west side.", Tank:"The north tornado (A), on its west side."})},{t:"None. Stay in the middle."}],
     why:["Each tornado cones its two closest players.", "Two players per tornado, so every player has one spot."],
-    rule:["Face in from your tornado.", "Supports (tanks and healers) left, DPS right."]})),
+    rule:TORNADO_RULE})),
   mq("k-ult-spawn", 11.1, P1, "3:05", ()=>({prompt:"Ultimate Trophy Weapons: the first weapon spawns south, slightly west. Where do the next ones spawn?",
     options:[{t:"NW, then clockwise: east, south, west, and north last.", ok:true},{t:"NE, then counterclockwise around the cardinals."},{t:"In random spots."},{t:"All six spawn immediately, and he faces the first."}],
     why:["The first spawn sets the direction.", "Slightly west: NW next, then clockwise.", "Slightly east: NE next, then counterclockwise.", "The last weapon is always north.", "He resolves them in the order they spawn."],
@@ -215,24 +221,24 @@ export const LEARN_CARDS: QuizItem[] = [
     why:["The two players closest to the boss get the meteor markers.", "Each role steps in for its own set.", byRole(s, {Healer:"You bait the second set.", Melee:"You bait the first set.", Ranged:"You bait the third set.", Tank:"Tanks bait no meteors: you take the tethers."})],
     rule:METEOR_ORDER_RULE})),
   mq("k-meteor-drop", 16.1, P2, "5:01 to 5:21", s=>byRole<() => Question>(s, {Melee:() => ({prompt:"Meteorain, first set: you have a meteor marker. Where do you drop it?",
-    options:[{t:partyOf(s).lp === 1 ? "Drop it NE, in max melee." : "Drop it SW, at the inner edge of max melee.", ok:true},
-      {t:partyOf(s).lp === 1 ? "Drop it SW, at the inner edge of max melee." : "Drop it NE, in max melee."},
+    options:[{t:dropIt(meteorDropOf(s)), ok:true},
+      {t:dropIt(spotOf(METEOR_DROP, otherLightParty(s)))},
       {t:"Drop it NW, in max melee."},{t:"Drop it on the Party Stack."}],
     why:["The first Line Stack goes NW, so the meteors go NE and SW.", "M1 takes NE and M2 SW, so the rocks land apart.",
       "The SW rock starts the row of rocks that blocks Triple Tyrannhilation."],
-    rule:["M1: NE, in max melee.", "M2: SW, at the inner edge of max melee."]}),
+    rule:MELEE_METEOR_RULE}),
     Healer:() => ({prompt:"Meteorain, second set: you have a meteor marker. Where do you drop it?",
-    options:[{t:byHealer(s, {H1:"Drop it NW, in max melee.", H2:"Drop it SW, in a row with the first SW rock, about halfway to the edge."}), ok:true},
-      {t:byHealer(s, {H1:"Drop it SW, in a row with the first SW rock.", H2:"Drop it NW, in max melee."})},
+    options:[{t:dropIt(meteorDropOf(s)), ok:true},
+      {t:dropIt(spotOf(METEOR_DROP, otherLightParty(s)))},
       {t:"Drop it NE, next to the first rock."},{t:"Drop it on the Party Stack."}],
     why:["Two rocks too close together explode.", "The first SW rock is already down, in max melee.", "So the SW drop goes farther out along the same row.", "This site uses wtfdig. Icy Veins swaps H1 and H2 here, so do not mix guides."],
     rule:["H1: NW, in max melee.", "H2: SW, in the row, farther out."]}),
     Ranged:() => ({prompt:"Meteorain, third set: you have a meteor marker. Where do you drop it?",
-    options:[{t:partyOf(s).lp === 1 ? "Drop it far SW, at the end of the SW row." : "Drop it NE, in max melee.", ok:true},
-      {t:partyOf(s).lp === 1 ? "Drop it NE, in max melee." : "Drop it far SW, at the end of the SW row."},
+    options:[{t:dropIt(meteorDropOf(s)), ok:true},
+      {t:dropIt(spotOf(METEOR_DROP, otherLightParty(s)))},
       {t:"Drop it NW, in max melee."},{t:"Drop it on the Party Stack."}],
     why:["The third Line Stack goes NW, so the meteors go SW and NE.", "R1's rock ends the SW row of three rocks.", "R2's NE rock is the one the last Line Stack breaks."],
-    rule:["R1: far SW, at the end of the SW row.", "R2: NE, in max melee."]}),
+    rule:RANGED_METEOR_RULE}),
     Tank:() => ({prompt:"Meteorain: two portals tether the two newest rocks. Which tether do you take?",
     options:[{t:s === "MT" ? "The tether to the northern rock. Stand on its line." : "The tether to the southern rock. Stand on its line.", ok:true},
       {t:s === "MT" ? "The tether to the southern rock." : "The tether to the northern rock."},
@@ -246,7 +252,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-triple", 17, P2, "5:43", ()=>({prompt:"Triple Tyrannhilation: where do you go?",
     options:[{t:"SW, behind the row of three rocks.", ok:true},{t:"Under the boss."},{t:"NE, behind the last rock."},{t:"Spread at max range."}],
     why:["Three heavy hits. Only the rocks block them.", "Each hit breaks one rock, so you need a row of three rocks."],
-    rule:["Hide SW behind the row of three rocks.", "Stay until the third hit."]})),
+    rule:TRIPLE_RULE})),
   mq("k-split-side", 18, P3, "6:02", s=>({prompt:"Flatliner splits the arena. Where do you go?",
     options:[{t:bySlot(s, {H1:"West (light party 1), south end of the lineup.", H2:"East (light party 2), south end of the lineup.", M1:"West (light party 1), south end of the lineup.", M2:"East (light party 2), south end of the lineup.",
         R1:"West (light party 1), north end of the lineup.", R2:"East (light party 2), north end of the lineup.",
@@ -258,7 +264,7 @@ export const LEARN_CARDS: QuizItem[] = [
         R1:"East (light party 2), north end of the lineup.", R2:"West (light party 1), north end of the lineup.",
         MT:"East (light party 2), north end of the lineup.", OT:"West (light party 1), north end of the lineup."})},{t:"Stay in the middle with the boss."}],
     why:["Hector No Buddies: light party 1 west, light party 2 east.", "Tanks and ranged go north, healers and melee south."],
-    rule:["Light party 1 west, light party 2 east.", "Tanks and ranged north, healers and melee south."]})),
+    rule:FLATLINER_RULE})),
   mq("k-split-kb", 19, P3, "6:29", ()=>({prompt:"Arena Split towers: your tether's portal is on your side. Where do you get knocked?",
     options:[{t:"To the other platform, so the tether stretches.", ok:true},{t:"To the same platform."},{t:"Do not soak a tower."},{t:"Into the middle."}],
     why:["A tether ends on the platform across from its portal.", "Stand on the side of your tower facing the other platform.", "The tower knocks you straight across."],
@@ -278,19 +284,19 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-massive", 20, P3, "7:25", s=>({prompt:"Massive Meteor: what is it?",
     options:[{t:"A five-hit stack on one player per platform. All four on the platform stack. " + byRole(s, {Healer:"Mitigate and heal.", Melee:"Mitigate it.", Ranged:"Mitigate it.", Tank:"Mitigate it."}), ok:true},{t:"A Tank Buster."},{t:"Spread markers."},{t:"A knockback only."}],
     why:["All four on the platform share the damage.", "Stack in close, at the middle of the platform's inner edge.", byRole(s, {Healer:"Heal between the hits.", Melee:"Mitigate between the hits.", Ranged:"Mitigate between the hits.", Tank:"Mitigate between the hits."})],
-    rule:["Massive Meteor: all four stack.", byRole(s, {Healer:"Mitigate and heal.", Melee:"Mitigate it.", Ranged:"Mitigate it.", Tank:"Mitigate it."})]})),
+    rule:massiveRule(s)})),
   mq("k-slab", 21, P3, "7:39", ()=>({prompt:"Arcadion Avalanche: the boss faces one platform. What do you do?",
     options:[{t:"Get knocked to the platform he is NOT facing. Then run to the side away from where he swings.", ok:true},{t:"Stay on the platform he faces."},{t:"Stand in the middle."},{t:"Get knocked to the platform he faces."}],
     why:["He grabs the platform he faces and kills every player on it.", "Then he turns and slams it down.", "The safe spot is on the side opposite his swing."],
-    rule:["Get knocked to the platform he does not face.", "Go to its far outer corner, away from his turn."]})),
+    rule:AVALANCHE_RULE})),
   mq("k-ecl-start", 26, P4, "8:54", s=>({prompt:"Ecliptic Stampede starts. Where do you go?",
-    options:byRole(s, {Healer:() => [{t:byHealer(s, {H1:"SW, outside, to bait the markers.", H2:"SE, outside, to bait the markers."}), ok:true},
-      {t:byHealer(s, {H1:"SE, outside.", H2:"SW, outside."})},
+    options:byRole(s, {Healer:() => [{t:ECL_START_AT[s] + ", to bait the markers.", ok:true},
+      {t:asLine(ECL_START_AT[otherLightParty(s)])},
       {t:"Under the boss with the melee."},{t:"North, with the ranged."}],
-      Melee:() => [{t:"Under the boss, with the tanks.", ok:true},{t:"SW, outside, to bait the markers."},{t:"SE, outside."},{t:"North, with the ranged."}],
-      Tank:() => [{t:"Under the boss, with the melee.", ok:true},{t:"SW, outside, to bait the markers."},{t:"SE, outside."},{t:"North, with the ranged."}],
-      Ranged:() => [{t:partyOf(s).lp === 1 ? "NW, outside, to bait the markers." : "NE, outside, to bait the markers.", ok:true},
-        {t:partyOf(s).lp === 1 ? "NE, outside." : "NW, outside."},
+      Melee:() => [{t:asLine(ECL_START_AT[s]), ok:true},{t:"SW, outside, to bait the markers."},{t:"SE, outside."},{t:"North, with the ranged."}],
+      Tank:() => [{t:asLine(ECL_START_AT[s]), ok:true},{t:"SW, outside, to bait the markers."},{t:"SE, outside."},{t:"North, with the ranged."}],
+      Ranged:() => [{t:ECL_START_AT[s] + ", to bait the markers.", ok:true},
+        {t:asLine(ECL_START_AT[otherLightParty(s)])},
         {t:"Under the boss with the melee."},{t:"South, with the healers."}]})(),
     why:["Healers and ranged stay out. Tanks and melee go in.", "Two of the four outside players get marked for puddles."],
     rule:["Healers south, ranged north.", "Tanks and melee under the boss."]})),
@@ -322,7 +328,7 @@ export const LEARN_CARDS: QuizItem[] = [
       {t:"H1 and H2 marked: the first two-player tower counterclockwise from A, with M2.", ok:partyOf(s).lp === 2},
       {t:"The first tower clockwise from A."},{t:"None. Ranged stay out of the towers."}],
     why:["The tanks soak the tank towers: MT clockwise, OT counterclockwise.", "M1 goes clockwise, M2 counterclockwise.",
-      partyOf(s).lp === 1 ? "H1 and H2 are marked, so R1 comes first and goes clockwise." : "R1 comes first and goes clockwise, so R2 goes counterclockwise."],
+      byLp(s, "H1 and H2 are marked, so R1 comes first and goes clockwise.", "R1 comes first and goes clockwise, so R2 goes counterclockwise.")],
     rule:["Tank towers: MT clockwise, OT counterclockwise from A.", "Two-player towers: M1 clockwise, M2 counterclockwise.",
       "No puddles? First in H1 > H2 > R1 > R2 goes clockwise."]})})()),
   mq("k-ecl-center", 26.3, P4, "9:17", s=>byRole<Question>(s, {Healer:ECL_CENTER_SUPPORT, Ranged:ECL_CENTER_SUPPORT,
@@ -336,23 +342,23 @@ export const LEARN_CARDS: QuizItem[] = [
       rule:["Melee: on the edge of the tower, by the boss."]}})),
   mq("k-ecl-tether", 26.4, P4, "9:20", s=>byRole<() => Question>(s, {Healer:() => ECL_TETHER_SUPPORT, Ranged:() => ECL_TETHER_SUPPORT, Tank:() => ECL_TETHER_SUPPORT,
     Melee:() => ({prompt:"Ecliptic Stampede: the others take the tethers. Where do you wait?",
-      options:[{t:partyOf(s).lp === 1 ? "SW, under the boss." : "SE, under the boss.", ok:true},
-        {t:partyOf(s).lp === 1 ? "SE, under the boss." : "SW, under the boss."},{t:"In a corner."},{t:"On the wall opposite a portal."}],
+      options:[{t:`${spotOf(ECL_MELEE_WAIT, s)}, under the boss.`, ok:true},
+        {t:`${spotOf(ECL_MELEE_WAIT, otherLightParty(s))}, under the boss.`},{t:"In a corner."},{t:"On the wall opposite a portal."}],
       why:["No tether goes to a melee.", "The four tethers form a # shape.", "That leaves the middle safe."],
-      rule:["Melee: wait under the boss. M1 SW, M2 SE."]})})()),
+      rule:[`Melee: wait under the boss. M1 ${ECL_MELEE_WAIT.M1}, M2 ${ECL_MELEE_WAIT.M2}.`]})})()),
   mq("k-ecl-two", 26.5, P4, "9:31", s=>byRole<Question>(s, {Healer:ECL_TWO_SUPPORT, Ranged:ECL_TWO_SUPPORT,
     Tank:{prompt:"Two-way Fireball. You took a tether to a corner. Where do you go?",
       options:[{t:"The Line Stack on your corner's side, behind the players by the boss.", ok:true},{t:"The Line Stack on the other side."},{t:"NW, under the boss."},{t:"The middle."}],
       why:["A tethered player joins the Line Stack on their corner's side.", "The melee bait it under the boss, so stay farther out."],
       rule:TWO_WAY_RULE},
     Melee:{prompt:"Two-way Fireball. Where do you go?",
-      options:[{t:"The " + (partyOf(s).lp === 1 ? "west" : "east") + " Line Stack, under the boss.", ok:true},
-        {t:"The " + (partyOf(s).lp === 1 ? "east" : "west") + " Line Stack, under the boss."},{t:"NW, under the boss."},{t:"The middle."}],
+      options:[{t:`The ${byLp(s, TWO_WAY_MELEE_SIDE.M1, TWO_WAY_MELEE_SIDE.M2)} Line Stack, under the boss.`, ok:true},
+        {t:`The ${byLp(s, TWO_WAY_MELEE_SIDE.M2, TWO_WAY_MELEE_SIDE.M1)} Line Stack, under the boss.`},{t:"NW, under the boss."},{t:"The middle."}],
       why:["The melee bait the Line Stacks under the boss: M1 west, M2 east.", "The others stand behind you."],
       rule:TWO_WAY_RULE}})),
   mq("k-ecl-four", 26.6, P4, "9:31", s=>({prompt:byRole(s, {Healer:"Four-way Fireball. You dropped puddles along the SOUTH wall. Where do you go?", Melee:"Four-way Fireball. Where do you go?",
       Ranged:"Four-way Fireball. You dropped puddles along the SOUTH wall. Where do you go?", Tank:"Four-way Fireball. You took a tether to a corner. Where do you go?"}),
-    options:[{t:byRole(s, {Healer:"NE, under the boss.", Ranged:"NE, under the boss.", Tank:"Your corner's intercardinal, behind the player by the boss.", Melee:partyOf(s).lp === 1 ? "SW, under the boss." : "SE, under the boss."}), ok:true},{t:"NW, under the boss."},{t:"The east Line Stack."},{t:"The SW corner."}],
+    options:[{t:byRole(s, {Healer:"NE, under the boss.", Ranged:"NE, under the boss.", Tank:"Your corner's intercardinal, behind the player by the boss.", Melee:`${byLp(s, ECL_MELEE_WAIT.M1, ECL_MELEE_WAIT.M2)}, under the boss.`}), ok:true},{t:"NW, under the boss."},{t:"The east Line Stack."},{t:"The SW corner."}],
     why:["M1 is always SW, and M2 always SE.", "The two puddle droppers take NW and NE."],
     rule:FOUR_WAY_RULE})),
   mq("k-hb", 28, P4, "9:53", s=>({prompt:"Heartbreak Kick: what is your job?",
@@ -360,7 +366,7 @@ export const LEARN_CARDS: QuizItem[] = [
       Tank:"Soak it with the party, or with invulns: you and your co-tank decide who takes each set."}), ok:true},{t:byRole(s, {Healer:"Soak the tower alone.", Melee:"Soak the tower alone.", Ranged:"Soak the tower alone.", Tank:"Stay out of the tower, far from it."})},{t:"Raise the party."},{t:"Nothing. It is the enrage."}],
     why:["Two ways: the tanks soak it with invulns, or the party soaks it.", "Ask your lead which one you use.",
       "The tower hits 5, then 6, then 7 times.", "The real enrage is at 11:00."],
-    rule:["The tanks soak it with invulns, or the party soaks it.", byRole(s, {Healer:"Heal between the hits.", Melee:"Tanks invuln it? Stay in max melee.", Ranged:"Tanks invuln it? Stay out of the tower.", Tank:"Invulns? You and your co-tank decide who soaks each set."})]}))
+    rule:kickRule(s)}))
 ];
 
 /* ---------- generated timeline questions ---------- */

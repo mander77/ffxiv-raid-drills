@@ -218,10 +218,11 @@ notes/<fight>/videos/<video id>.json  a guide video's chapters, written by npm r
                      check". Never edit it by hand.
 src/types.ts         drills, steps, zones, overlays, questions, abilities, the full fight (Fight,
                      FightSeg, Hit, Choices) and the Cheat Sheet's ReferenceEntry
-src/party.ts         party slots: roles, light parties, slot names. READY_ROLES are the roles you can
-                     pick; add a role there and the type check lists each bySlot that lacks its slots
-src/lib/slots.ts     answers by slot or role (bySlot, byRole, byHealer), and assertEveryKey (a record
-                     built step by step has a value for every key)
+src/party.ts         party slots: roles, light parties, slot names, isSupport (a tank or a healer).
+                     READY_ROLES are the roles you can pick; add a role there and the type check lists
+                     each bySlot that lacks its slots
+src/lib/slots.ts     answers by slot, role or light party (bySlot, byRole, byHealer, byLp), and
+                     assertEveryKey (a record built step by step has a value for every key)
 src/lib/random.ts    seeded random (random, withSeed), pattern codes (newCode, isCode), shuffle
 src/geometry.ts      arena geometry: zones, rotation, inZone, thrownTo (where a knockback lands)
 src/fightScope.ts    the fight in the address (scopeOf, withoutFight, inFight) and FightContext
@@ -245,6 +246,8 @@ src/data/fights/m11s/  M11S, one folder per fight:
   fightInfo.ts       the fight's names and the strats (FIGHT_INFO), for the header and Home
   drills.ts          Practice drills (DRILLS), scenes, safe spots, stack and spread rules
   rules.ts           rule lines that a drill and a Learn card both show, written once
+  spots.ts           each slot's spot in words, for the mechanics whose spots a drill, a Learn card
+                     and the timeline all name (Comet, the meteor drops, Ecliptic Stampede)
   pictures.ts        Learn card pictures (LEARN_PICTURES)
   questions.ts       Learn cards (LEARN_CARDS, LEARN_GROUPS) and Timeline cards (TIMELINE_CARDS)
   fight.ts           the full fight: segments, due and jump times, pattern picks and codes

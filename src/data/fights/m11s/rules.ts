@@ -1,5 +1,8 @@
-// Rule lines that a Practice drill and a Learn card both show, written once so the two stay the same.
-import type { Lines } from "../../../types";
+// Rule lines that a Practice drill and a Learn card both show (the timeline too, for some), written
+// once so they stay the same.
+import { byRole } from "../../../lib/slots";
+import type { Lines, SlotName } from "../../../types";
+import { METEOR_DROP } from "./spots";
 
 export const RAW_STEEL_RULE: Lines = [
   "Raw Steel Trophy: he holds the weapon.",
@@ -14,7 +17,23 @@ export const ORBITAL_RULE: Lines = [
   "After #2: cross back and stay.",
 ];
 
+export const FIRST_WEAPON_RULE: Lines = ["First: the weapon he faces. Then clockwise."];
+
+export const DANCE_NORTH_RULE: Lines = ["Open side = new south."];
+
+export const FLATLINER_RULE: Lines = ["Light party 1 west, light party 2 east.", "Tanks and ranged north, healers and melee south."];
+
+export const SCYTHE_RULE: Lines = ["Scythe: three cleaves.", "The tanks spread to the front: MT NW, OT NE.", "The party stacks behind."];
+
+export const TORNADO_RULE: Lines = ["Face in from your tornado.", "Supports (tanks and healers) left, DPS right."];
+
 export const METEOR_ORDER_RULE: Lines = ["Meteor bait order: melee, then healers, then ranged."];
+
+export const MELEE_METEOR_RULE: Lines = [`M1: ${METEOR_DROP.M1}.`, `M2: ${METEOR_DROP.M2}.`];
+
+export const RANGED_METEOR_RULE: Lines = [`R1: ${METEOR_DROP.R1}.`, `R2: ${METEOR_DROP.R2}.`];
+
+export const TRIPLE_RULE: Lines = ["Hide SW behind the row of three rocks.", "Stay until the third hit."];
 
 export const LINE_STACK_RULE: Lines = ["Stack behind a rock to break it.", "The broken rock explodes: walk out.", "Keep the SW row of rocks whole."];
 
@@ -23,5 +42,12 @@ export const TWO_WAY_RULE: Lines = ["Two-way: north puddles = west, south puddle
 export const FOUR_WAY_RULE: Lines = ["Four-way: north puddles = NW, south puddles = NE.", "M1 is always SW, M2 always SE.", "Tethered: your corner's intercardinal, farther out."];
 
 export const VOID_2_START_RULE: Lines = ["Void Stardust (Second Time): the boss stays on the third weapon.", "Puddles start directly behind the boss, in max melee."];
+
+export const AVALANCHE_RULE: Lines = ["Get knocked to the platform he does not face.", "Go to its far outer corner, away from his turn."];
+
+export const massiveRule = (s: SlotName): Lines => ["Massive Meteor: all four stack.", byRole(s, {Healer:"Mitigate and heal.", Melee:"Mitigate it.", Ranged:"Mitigate it.", Tank:"Mitigate it."})];
+
+export const kickRule = (s: SlotName): Lines => ["The tanks soak it with invulns, or the party soaks it.",
+  byRole(s, {Healer:"Heal between the hits.", Melee:"Tanks invuln it? Stay in max melee.", Ranged:"Tanks invuln it? Stay out of the tower.", Tank:"Invulns? You and your co-tank decide who soaks each set."})];
 
 export const VOID_2_SPREAD_RULE: Lines = ["Spread: the first spread's spots, turned with the boss.", "His front is relative north."];
