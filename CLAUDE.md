@@ -263,8 +263,9 @@ src/data/fights/m11s/  M11S, one folder per fight:
                      area of the fight: scenes, safe spots, stack and spread rules
     shared.ts        the boss, the arena center, the slots, the party (partyBy), the tanks
     areas.ts         correct areas drawn one ray at a time (rayArea, cutOut), nearestTo
-    weapons.ts       jump sets (JumpWeapon, buildJumpSet): Assault Evolved, Ultimate Trophy
-                     Weapons and its tornadoes, the held weapon and Raw Steel Trophy
+    weapons/         jump sets (JumpWeapon, buildJumpSet): Assault Evolved, Ultimate Trophy
+                     Weapons and its tornadoes, the held weapon and Raw Steel Trophy: plan.ts,
+                     zones.ts, scenes.ts and index.ts
     void.ts          Void Stardust (puddles, Comet, Crushing Comet) and Orbital Omen
     dance.ts         Dance of Domination: the floor cuts and the pair spots
     ecliptic/        Ecliptic Stampede for every role, and Heartbreak Kick: plan.ts, zones.ts,
@@ -464,7 +465,7 @@ rebase, run CI or approve a preview again when `main` moves.
 - New attack sizes go in `src/data/fights/m11s/attacks.ts`, not in a drill or a picture.
 - A large mechanic file: a file in a fight's `mechanics/` holds one area of the fight. When it
   grows past about 400 lines, it becomes a folder of the same name with the same three files,
-  as `mechanics/split/` and `mechanics/ecliptic/` show:
+  as `mechanics/split/`, `mechanics/ecliptic/` and `mechanics/weapons/` show:
   - `plan.ts`: the types, the fixed spots, who goes where, and the random rolls.
   - `zones.ts`: the correct areas a step asks for.
   - `scenes.ts`: the scenes, with their text and the pieces they draw.

@@ -1,33 +1,21 @@
-// The boss's weapons: the jump sets of Assault Evolved and Ultimate Trophy Weapons, the tornadoes and
-// their gusts, and the weapon he holds for Raw Steel Trophy.
+// The boss's weapons: the jump sets with their steps, the Assault Evolved and Ultimate Trophy
+// Weapons scenes, the held weapon, the cleaves and gusts, and Raw Steel Trophy for a tank.
 
-import { addVec, angOf, dist, inArena, leftOf, polar, unit } from "../../../../geometry";
-import { packAround, stackedAt } from "../../../../lib/partyRoute";
-import { random, shuffle } from "../../../../lib/random";
-import { byLp, byRole, bySlot } from "../../../../lib/slots";
-import { partyOf } from "../../../../party";
-import type { Boss, Lines, Overlay, PartySpot, PartySpots, Point, Scene, SlotName, Step, Zone } from "../../../../types";
-import { axeHit, axeStack, gust, RAW_STACK_HALF, rawSteelBuster, rawSteelImpact, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, SPREAD_R, SWORD_HALF, safeRing, scytheDonut, scytheProteans, sharedCone, swordCross, swordLine, swordPocket, TORNADO_R, tankCone } from "../attacks";
-import { FIRST_WEAPON_RULE, RAW_STEEL_RULE, SCYTHE_RULE } from "../rules";
-import { crossCircle, cutOut, far, rayArea, type Stretch } from "./areas";
-import { BOSS, byTank, otherTank, POINT_AT, partyBy, SLOT_NAMES } from "./shared";
+import { addVec, angOf, dist, inArena, leftOf, polar, unit } from "../../../../../geometry";
+import { stackedAt } from "../../../../../lib/partyRoute";
+import { random, shuffle } from "../../../../../lib/random";
+import { byLp, byRole, bySlot } from "../../../../../lib/slots";
+import type { Boss, Lines, Overlay, Point, Scene, SlotName, Step, Zone } from "../../../../../types";
+import { axeHit, axeStack, gust, rawSteelBuster, rawSteelImpact, SCYTHE_SAFE, SWORD_HALF, safeRing, scytheDonut, scytheProteans, sharedCone, swordCross, swordLine, swordPocket, TORNADO_R, tankCone } from "../../attacks";
+import { FIRST_WEAPON_RULE, RAW_STEEL_RULE, SCYTHE_RULE } from "../../rules";
+import { BOSS, byTank, otherTank, partyBy } from "../shared";
+import { AXE_SPREAD_SPOTS, AXE_TANK_SPOTS, AXE_TANKS, assaultWeapons, atAngle, CLOCK, faceApproach, type JumpSet, type JumpWeapon, type JumpWeaponType, SCYTHE_CLOCK_R, SCYTHE_STACK_AT, SCYTHE_TANK_SPOTS, TORNADO_BAITS, tornadoNear, WEAPON_TYPES, weaponParty } from "./plan";
+import { scytheSpot } from "./zones";
 
-export type JumpWeaponType = "axe" | "sword" | "scythe";
-/** One weapon in a jump set. `a` is its direction from the arena center, in degrees clockwise from north.
-    `axis`, when set, turns the icon: it is the long side, from the handle end to the tip. */
-export interface JumpWeapon { a: number; p: Point; type: JumpWeaponType; where?: string; tornado?: boolean; axis?: Point }
-/** Everything a jump-set drill needs: the weapons, where the boss stands after each jump, the steps and the drawing. */
-export interface JumpSet { W: JumpWeapon[]; states: Boss[]; steps: Step[]; overlays: Overlay[]; slot: SlotName }
-
-const WEAPON_TYPES: JumpWeaponType[] = ["axe", "sword", "scythe"];
 const ORDINALS = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"];
 // TS note: `as const` makes the array read-only and keeps each entry as its exact text type.
 /** A weapon spot's direction as the text says it: a cardinal as a word, an intercardinal short. */
 export const WHERE = ["north", "NE", "east", "SE", "south", "SW", "west", "NW"] as const;
-/** A weapon spot: 29 units (11.6 yalms) from the arena center, `a` degrees clockwise from north.
-    No source gives the distance: it is the app's choice, close to the spots in Hector's diagram. */
-export const atAngle = (a: number): Point => polar(a, 29);
-
 /** How far a weapon's name sits from its spot, out to the side of the line it rests along. The
     app's choice: clear of the weapon's icon and line. */
 const TAG_OUT = 11;
@@ -154,47 +142,6 @@ export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
   return {W, states, steps, overlays, slot:s};
 }
 
-/** How far from the boss the party takes its clock spots for the scythe: the healers' spot, 9.5
-    units out (the app's choice). */
-const SCYTHE_CLOCK_R = 9.5;
-/* Where the other players go for a weapon at P (wtfdig): the axe's Party Stack is with you; the
-   sword's Light Party stacks are with you for your light party, and for the other one on the
-   other healer in the pocket on his other side (`pocket`), the others around them; the scythe's
-   proteans put each player on their clock spot (CLOCK) around him, from his front (`front`,
-   degrees clockwise from north). */
-function weaponParty(s: SlotName, type: JumpWeaponType, P: Point, front: number, pocket: Point, inPocket: (p: Point) => boolean): PartySpots {
-  const mine = partyOf(s).lp;
-  // The other light party stacks on its healer, inside their pocket.
-  const theirs = type === "sword" ? packAround(SLOT_NAMES.filter(x => partyOf(x).lp !== mine && partyOf(x).role !== "Healer"), pocket, inPocket) : new Map<SlotName, Point>();
-  return Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map((x): [SlotName, PartySpot] => [x,
-    type === "axe" ? "you" : type === "sword" ? (partyOf(x).lp === mine ? "you" : theirs.get(x) ?? pocket)
-      : polar(front + CLOCK[x], SCYTHE_CLOCK_R, P)]));
-}
-
-/** How far from the scythe spot a click still counts, before the safe ground cuts it down: the
-    app's choice. */
-const SCYTHE_REACH = 5;
-
-/* The scythe's correct area: within SCYTHE_REACH of your spot (its best spot), but only where
-   nothing else hits you. The donut leaves only SCYTHE_SAFE around him, and the next player's
-   protean cone starts SCYTHE_CLEAR_DEG off your clock spot. The map draws the same area. */
-function scytheSpot(P: Point, spot: Point): Zone {
-  const mine = angOf([spot[0] - P[0], spot[1] - P[1]]);
-  /** How many degrees the direction from him to p is off your clock spot. */
-  const off = (p: Point): number => Math.abs(((angOf([p[0] - P[0], p[1] - P[1]]) - mine + 540) % 360) - 180);
-  const fn = (p: Point): boolean => dist(p, spot) <= SCYTHE_REACH && dist(p, P) <= SCYTHE_SAFE && off(p) < SCYTHE_CLEAR_DEG;
-  // Each ray from him: the stretch of it that is near the spot and inside the safe ring.
-  const part = (deg: number): Stretch | null => {
-    const x = crossCircle(P, deg, spot, SCYTHE_REACH);
-    if(!x) return null;
-    const f: Stretch = [Math.max(0, x[0]), Math.min(x[1], SCYTHE_SAFE)];
-    return f[1] - f[0] > 0.3 ? f : null;
-  };
-  const edge = Math.ceil(SCYTHE_CLEAR_DEG) - 1;
-  const degs = Array.from({length:2 * edge + 1}, (_x, k) => mine - edge + k);
-  return {fn, label:spot, show:rayArea(P, degs, part)};
-}
-
 /* Assault Evolved: three weapons. The boss faces the first, then goes clockwise. The weapons face
    his jumps, as in the second set (cactbot reads both sets' order from their facing), but here
    the tell is the boss's facing.
@@ -202,34 +149,6 @@ function scytheSpot(P: Point, spot: Point): Zone {
    the order is random. */
 export function buildAssault(s: SlotName, order?: JumpWeaponType[]): JumpSet {
   return buildJumpSet(s, faceApproach(assaultWeapons(order)));
-}
-
-/** Three weapons in a triangle, in the order he takes them: the first, then clockwise. Two are
-    90 degrees apart and the third is across from the gap between them, so the gaps are 90, 135 and
-    135 (Hector's "triangle format", the owner's choice). No two are ever straight across, so he
-    never jumps across the middle: a weapon reached that way would face the middle, as square as
-    the first one, and cactbot's "R11S Trophy Weapons" trigger finds the first weapon that way. */
-function assaultWeapons(order?: JumpWeaponType[]): JumpWeapon[] {
-  const base = 45 * Math.floor(random() * 8);
-  const spots = [base, base + 90, base + 225].map((a) => a % 360);
-  const a0 = spots[Math.floor(random() * 3)];
-  const angles = [a0].concat(spots.filter((a) => a !== a0).sort((x, y) => ((x - a0 + 360) % 360) - ((y - a0 + 360) % 360)));
-  // A forced order replaces the shuffle's result, but the shuffle still runs, so the random
-  // calls stay the same and a fight code still rebuilds every other part the same way.
-  const shuffled = shuffle([...WEAPON_TYPES]), types = order ?? shuffled;
-  return angles.map((a, i): JumpWeapon => ({a, p:atAngle(a), type:types[i]}));
-}
-
-/** Each weapon faces where the boss jumps to it from: its long side lies square across that
-    jump, with its flat side toward him. The first faces the middle, and each other one faces the
-    weapon before it. He always lands on the flat side, so the scythe's butt is on his left. */
-export function faceApproach(W: JumpWeapon[]): JumpWeapon[] {
-  let prev: Point = [50, 50];
-  return W.map((w): JumpWeapon => {
-    const t = unit([w.p[0] - prev[0], w.p[1] - prev[1]]);
-    prev = w.p;
-    return {...w, axis:[-t[1], t[0]]};
-  });
 }
 
 /* Assault Evolved, second set (1:33, after Void Stardust). The boss does not face a weapon until
@@ -260,10 +179,6 @@ export function buildUltimate(s: SlotName, forceCw?: boolean): JumpSet & {cw: bo
   set.states[0].f = null;   // no facing arrow, so the spawn order is the only clue
   return {...set, cw};
 }
-
-/** A picked weapon order ("sword-axe-scythe") as weapon types, or undefined for Random.
-    The picks were checked against the known orders when they were saved. */
-export const orderFrom = (pick?: string): JumpWeaponType[] | undefined => pick ? pick.split("-") as JumpWeaponType[] : undefined;
 
 /* The scenes around a jump set. Practice and the full fight both use them, so a
    fight can pass in a set built with the player's choices. */
@@ -310,26 +225,6 @@ export function heldWeapon(type: JumpWeaponType): Overlay[] {
   const icon: Overlay = type === "scythe" ? {t:"scythe", x, y, ux:1, uy:0, dx:0, dy:-1, held:true} : {t:type, x, y, ux:1, uy:0, held:true};
   return [icon, {t:"tag", x:HELD_TAG[0], y:HELD_TAG[1], s:type.toUpperCase()}];
 }
-/* Raw Steel Trophy, axe: the tanks stack in front of the boss for a shared buster, and the other
-   six spread, as on wtfdig (Toxic): the melee just outside his hitbox SW and SE, the ranged at the
-   west and east walls, and the healers far out south-southwest and south-southeast. The drill and
-   the Learn card pictures both use these spots. */
-export const AXE_TANKS: Point = [50, 35];
-/** Clock spots, in degrees clockwise from the boss's front: the standard spots on wtfdig and in
-    BossMod's preset. The tanks are front and back, and the healers are on his sides. */
-export const CLOCK: Record<string, number> = {MT:0, R2:45, H2:90, M2:135, OT:180, M1:225, H1:270, R1:315};
-export const AXE_SPREAD_SPOTS: Record<string, Point> = {M1:[37.5, 62.5], M2:[62.5, 62.5], R1:[9, 68.5], R2:[91, 68.5], H1:[34, 84.5], H2:[66, 84.5]};
-/** How far from your axe spread spot a click still counts: the app's choice. */
-const AXE_SPOT_REACH = 10;
-/* Your axe spread area: near your spot, but a spread (6 yalms) away from the other five spread
-   spots, so your AoE misses them and theirs misses you. */
-export function axeSpread(s: SlotName): Zone {
-  const c = AXE_SPREAD_SPOTS[s];
-  const holes = Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== s).map(([, q]) => ({q, r:SPREAD_R}));
-  const fn = (p: Point): boolean => dist(p, c) <= AXE_SPOT_REACH && holes.every(h => far(p, h.q, h.r));
-  const part = (deg: number): Stretch | null => cutOut([[0, AXE_SPOT_REACH]], c, deg, holes)[0] ?? null;
-  return {fn, label:c, show:rayArea(c, Array.from({length:361}, (_x, d) => d), part)};
-}
 /** The axe going off, as you (s) see it: the Shared Tank Buster on the tanks, and a spread on
     each of the other six on their spots. `hits` leaves out your own spread: you take it, and only
     the others must miss you. */
@@ -338,64 +233,15 @@ export function axeHits(s: SlotName): {reveal: Overlay[]; hits: Overlay[]} {
   const hits = [rawSteelBuster(AXE_TANKS), ...others.map(([, p]) => rawSteelImpact(p))];
   return {reveal:[...hits, rawSteelImpact(AXE_SPREAD_SPOTS[s])], hits};
 }
-/** The tanks side by side in front of the boss, for the axe's Shared Tank Buster. */
-export const AXE_TANK_SPOTS: Record<"MT" | "OT", Point> = {MT:[AXE_TANKS[0] - 3, AXE_TANKS[1]], OT:[AXE_TANKS[0] + 3, AXE_TANKS[1]]};
-/** The tanks' spots for the scythe's two tank cones, NW and NE (wtfdig). */
-export const SCYTHE_TANK_SPOTS: Record<"MT" | "OT", Point> = {MT:[37, 36], OT:[63, 36]};
-/** Where the others go for the axe: the tanks together in front, the other six on their spread spots. */
-export const axeParty = (s: SlotName): PartySpots => ({...AXE_TANK_SPOTS, ...Object.fromEntries(Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== s))});
-/** Where the others go for the scythe: the tanks on their cones, the other five stacked with you. */
-export const scytheParty = (s: SlotName): PartySpots =>
-  ({...SCYTHE_TANK_SPOTS, ...Object.fromEntries(SLOT_NAMES.filter(x => x !== s && partyOf(x).role !== "Tank").map((x): [SlotName, PartySpot] => [x, "you"]))});
 /* Raw Steel Trophy, scythe: three cleaves. A 90-degree cone on each tank (MT at 317 degrees, OT
    at 43), and a 45-degree cone behind him that the rest of the party shares. The party's spot is
    inside that shared cone, outside his hitbox. */
 export const SCYTHE_CLEAVES: Overlay[] = [tankCone([50, 50], 317), tankCone([50, 50], 43), sharedCone([50, 50], 180)];
-/* Ultimate Trophy Weapons: the four tornadoes on the cardinals, and each one's two baits. Facing
-   in from the tornado, the support stands on its left and the DPS on its right, at its edge. */
-export const TORNADO_BAITS: readonly {tornado: Point; support: Point; dps: Point}[] = [
-  {tornado:[50, 16], support:[58, 8], dps:[42, 8]},
-  {tornado:[80, 50], support:[88, 58], dps:[88, 42]},
-  {tornado:[50, 84], support:[42, 92], dps:[58, 92]},
-  {tornado:[20, 50], support:[12, 42], dps:[12, 58]}];
-/** The tornado a weapon at p leaves: the one of TORNADO_BAITS on its cardinal. */
-function tornadoNear(p: Point): Point {
-  const near = TORNADO_BAITS.find(b => dist(b.tornado, p) < 10);
-  if(!near) throw new Error("no tornado spot near the weapon at " + p.join(","));
-  return near.tornado;
-}
 /** Powerful Gust: each tornado cones its two baits. */
 export const GUST_CONES: Overlay[] = TORNADO_BAITS.flatMap(({tornado, support, dps}) => [...gust(tornado, support), ...gust(tornado, dps)]);
-/** How far from its middle a click on a tornado bait spot still counts. The app's choice. */
-const TORNADO_BAIT_R = 6.5;
-/** Your tornado bait spot: around `bait`, but never inside the tornado, where you would be knocked
-    back. After the answer it shows as the circle with the tornado cut out of it. */
-export function tornadoBait(bait: Point, tornado: Point): Zone {
-  const outline = Array.from({length:48}, (_, i) => polar(i * 7.5, TORNADO_BAIT_R, bait)).map(p =>
-    dist(p, tornado) < TORNADO_R ? addVec(tornado, unit([p[0] - tornado[0], p[1] - tornado[1]]), TORNADO_R) : p);
-  return {fn:p => dist(p, bait) <= TORNADO_BAIT_R && dist(p, tornado) >= TORNADO_R, label:bait, show:[{poly:outline}]};
-}
 /** The Powerful Gust cones on every bait spot but `bait`: the cones that must miss you there. */
 export const gustsBut = (bait: Point): Overlay[] =>
   TORNADO_BAITS.flatMap(({tornado, support, dps}) => [support, dps].filter(p => p !== bait).flatMap(p => gust(tornado, p)));
-/** The shown spot of the scythe's party stack, south behind the boss. */
-const SCYTHE_STACK_AT: Point = [50, 69];
-const STACK_EDGE = [-1, -0.5, 0, 0.5, 1].map(k => 180 + k * RAW_STACK_HALF);
-export const SCYTHE_STACK: Zone = {
-  fn:p => { const v: Point = [p[0] - 50, p[1] - 50], r = Math.hypot(v[0], v[1]); return r >= 11 && r <= 40 && Math.abs(angOf(v) - 180) <= RAW_STACK_HALF; },
-  label:SCYTHE_STACK_AT, show:[{poly:[...STACK_EDGE.map(a => POINT_AT(a, 11)), ...[...STACK_EDGE].reverse().map(a => POINT_AT(a, 34))]}]};
-/** Each player's tornado bait (Hector's video, 6:25): north MT and R1, east H2 and R2, south OT
-    and M2, west H1 and M1. The support stands on the left facing in, the DPS on the right. */
-export const TORNADO_BAIT_OF: Record<SlotName, Point> = {
-  MT:TORNADO_BAITS[0].support, R1:TORNADO_BAITS[0].dps, H2:TORNADO_BAITS[1].support, R2:TORNADO_BAITS[1].dps,
-  OT:TORNADO_BAITS[2].support, M2:TORNADO_BAITS[2].dps, H1:TORNADO_BAITS[3].support, M1:TORNADO_BAITS[3].dps};
-/** The tornado a slot baits. */
-export const tornadoOf = (x: SlotName): Point => {
-  const b = TORNADO_BAIT_OF[x], own = TORNADO_BAITS.find(t => t.support === b || t.dps === b);
-  if (!own) throw new Error("no tornado for " + x);
-  return own.tornado;
-};
-
 /* Raw Steel Trophy's axe for a tank: you and the other tank stack in front of the boss for the
    Shared Tank Buster, while the other six spread (wtfdig: "Stack for TB"). */
 export function tankRawAxe(s: SlotName): Scene {
