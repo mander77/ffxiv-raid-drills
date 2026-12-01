@@ -160,12 +160,18 @@ src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, click
                      attack, weapon or mark), Weapon (a boss weapon: its icon on the line it rests along), BossMark, ZoneArea (a zone's coloured area), HeadMarker (a stack, spread or meteor marker on a player),
                      ArenaLabel (a name tag), ZoneLabel (a label placed over a zone), LearnPicture
                      (a Learn picture), LiveArena (the live arena), ArenaFrame (the one size rule for
-                     every arena you play on), TurningBoss, sizes.ts (drawing sizes the pieces
-                     share, such as SAFE_INSET, and the rock's outline), arena.css
+                     every arena you play on), TurningBoss, Tether (a tether from its portal to a
+                     player), sizes.ts (drawing sizes the pieces share, such as SAFE_INSET, and the
+                     rock's outline), svg.ts (pt, the "x,y" text of a path), arena.css
+src/components/arena/marks/  the small pieces Shape draws with, one file each: StackMark,
+                     MeteorMark, SoakMark (a tower's soak dots), Push (a knockback's arrow),
+                     LineStackArrows, Aim (a cone's arrow), Turn (the boss turning)
 src/components/ui/   shadcn/ui components, as the shadcn CLI writes them
 src/pages/           React pages, one per route: HomePage (/), LearnPage (/learn), PracticePage
                      (/practice), TimelinePage (/timeline), PressurePage (/pressure),
                      CheatSheetPage (/sheet), StylesPage (/styles, linked from the footer)
+src/pages/styles/samples.tsx  the styles page's sample tables: categories, mechanic kinds, icons,
+                     weapons, arena pieces, attacks and answer styles
 src/components/practice/  Practice: DrillScreen (one drill's screen, in the layout of Pressure's
                      player: clicks, Show Me, the prompt, the panel, the bar and the list),
                      MechanicList (the mechanics under their phases: a click opens one)
@@ -180,8 +186,14 @@ src/components/pressure/  Pressure: PressureStart, QuickRound, FightScreen (the 
                      and its sheet of pattern picks), RunOverlays (over the arena: a hit's name, and the
                      run's result, 3-2-1 and progress),
                      RunScore and WatchDone (the end screens)
-src/lib/fight.ts     the fight clock's rules as plain functions: newFightState, tickFight, seek,
-                     answerFightStep, viewOf, promptOf, castOf, castsAhead, castPositions
+src/lib/fight/       the fight clock's rules as plain functions; index.ts re-exports them all:
+  times.ts           the clock's times, in seconds (LEAD, RESULT_HOLD, CASTS_AHEAD...)
+  clock.ts           the state of one run (newFightState), where the fight is (activeSeg,
+                     askAt), and moving the clock (seek, answerFightStep, tickFight)
+  view.ts            what the arena shows (viewOf)
+  prompt.ts          the prompt above the arena (promptOf) and the cast bar (castOf)
+  casts.ts           the casts coming up (castsAhead, castPositions, castFade)
+  party.ts           where you, the other players and the tanks stand (youAt, partyRoutesOf)
 src/lib/fightBuild.ts  the shared steps from a fight's data to what the site uses: buildHits,
                      categoriesAt, tlAbilities and timelineCategories (the ability list's
                      categories), finishFight (a fight's build into the Fight the engine uses) and
@@ -216,8 +228,10 @@ notes/<fight>/videos/<video id>.json  a guide video's chapters, written by npm r
                      (one every 3 seconds, in .cache/video/). Only for understanding: never a fight
                      time or an attack size from it, and every position read from it is "owner to
                      check". Never edit it by hand.
-src/types.ts         drills, steps, zones, overlays, questions, abilities, the full fight (Fight,
-                     FightSeg, Hit, Choices) and the Cheat Sheet's ReferenceEntry
+src/types/          the shared types, one file per area; index.ts re-exports them all: party
+                     (slots, roles), zones (Point, Zone), overlays (Overlay, Boss), drills (Step,
+                     Scene, Drill), quiz (QuizItem, Picture), abilities (TimelineEvent, Ability),
+                     fight (Fight, FightSeg, Hit, Choices) and reference (ReferenceEntry)
 src/party.ts         party slots: roles, light parties, slot names, isSupport (a tank or a healer).
                      READY_ROLES are the roles you can pick; add a role there and the type check lists
                      each bySlot that lacks its slots
@@ -259,9 +273,15 @@ src/data/fights/m11s/  M11S, one folder per fight:
   rules.ts           rule lines that a drill and a Learn card both show, written once
   spots.ts           each slot's spot in words, for the mechanics whose spots a drill, a Learn card
                      and the timeline all name (Comet, the meteor drops, Ecliptic Stampede)
-  pictures.ts        Learn card pictures (LEARN_PICTURES)
-  questions.ts       Learn cards (LEARN_CARDS, LEARN_GROUPS) and Timeline cards (TIMELINE_CARDS)
-  fight.ts           the full fight: segments, due and jump times, pattern picks and codes
+  pictures/          Learn card pictures: index.ts (LEARN_PICTURES), helpers.ts (what they
+                     share, and fromDrill), phase1.ts to phase4.ts (each phase's pictures, and
+                     where the other players stand on them)
+  cards/             the quiz cards: learn.ts (LEARN_CARDS), timeline.ts (TIMELINE_CARDS),
+                     groups.ts (LEARN_GROUPS), index.ts
+  fight/             the full fight: index.ts (buildFight), picks.ts (Picks, CHOICE_ROWS),
+                     shared.ts, phase1.ts to phase4.ts (each phase's segments, due and jump times),
+                     events.ts (the timeline lines). fightFor calls the phases in the order they
+                     roll their random parts: keep that order, or fight codes change
   timeline.ts        the fight timeline and "what you do" per row
   reference.ts       the Cheat Sheet's mechanics in fight order (REFERENCE): a Learn picture
                      and the Learn cards whose rules each one lists, its drills and Timeline card
@@ -420,7 +440,7 @@ rebase, run CI or approve a preview again when `main` moves.
     text, the way a player would.
   - Biome checks every file in `src/`, `test/`, `e2e/` and `scripts/` by itself (globs in
     `files.includes` in `biome.json`), so a new file needs no entry. Biome lints M11S's data
-    files (`src/data/fights/m11s/` and its `mechanics/`) but does not format them, except `index.ts`, `fightInfo.ts`
+    files (`src/data/fights/m11s/` and every folder in it) but does not format them, except the top-level `index.ts`, `fightInfo.ts`
     and `reference.ts`; there it also skips `useTemplate` and `noComponentHookFactories` (a
     `byRole` key such as `Melee` is a role, not a React component). Every fight's
     `sources.json` and generated files stay out: the scripts write them.
@@ -480,7 +500,7 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   kind of head marker.
 - **Bait circle**: a circle on you the size of the attack you bait, while its step is asked
   (`Step.bait`). The full fight draws it on your moving marker.
-- **Tether**: a line from a portal to a player (`{t:"tether"}`, `Tether` in `Shape.tsx`), red until
+- **Tether**: a line from a portal to a player (`{t:"tether"}`, `Tether.tsx`), red until
   it is **stretched** (`TETHER_STRETCH`), then blue. A scene's `tether` is your own: it follows
   you. A **guide** is a move, not a tether.
 - **Kind**: what you do in a Practice mechanic: spread, a stack (party, pair, light party or role
@@ -539,7 +559,7 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   the lookups, bound to the fight's own `source.gen.ts` with `sourceLookups`.
 - A number the app chooses for itself is not a fight time. Examples: how long the clock runs past
   the enrage (`AFTER_ENRAGE`), and the made-up attacks in incorrect answers (`FAKE` in
-  `src/data/fights/m11s/pictures.ts`). Give it a name and a comment that says it is the app's choice.
+  `src/data/fights/m11s/pictures/helpers.ts`). Give it a name and a comment that says it is the app's choice.
 - Never change a strat, a position or a rule without the owner. When a source and the owner
   disagree, ask.
 - Words: "pattern", not "layout". "Look Ahead" is a mechanic that the boss shows early and

@@ -64,7 +64,6 @@ export function phase1(s: SlotName, c: M11sChoices) {
 }
 
 /** Phase 1's random parts, as phase1 rolled them. */
-// TS note: ReturnType<typeof phase1> is the type phase1 returns, without writing it out again.
 export type Phase1 = ReturnType<typeof phase1>;
 
 /** The healer with Crushing Comet's stack marker, in the Void Stardust that ends in a stack. It is

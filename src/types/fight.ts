@@ -94,7 +94,7 @@ export interface FightBuild extends FightCore {
   events: TLEvent[];
 }
 
-/** One full fight on the clock, as the engine (lib/fight.ts) and the screens use it. `hits` is
+/** One full fight on the clock, as the engine (lib/fight/) and the screens use it. `hits` is
     every hit in time order. Each line of `events` carries the categories of the abilities at its
     time, and whether it is a raidwide. */
 export interface Fight extends FightCore {

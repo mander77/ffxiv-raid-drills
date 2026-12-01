@@ -64,9 +64,9 @@ src/lib/                 the rules as plain functions (Practice, the fight clock
 src/hooks/               custom React hooks
 src/stores/              state kept in the browser (Zustand)
 src/app.css              Tailwind CSS and the shadcn/ui theme
-src/types.ts             shared types for drills, questions and overlays
+src/types/               shared types for drills, questions and overlays
 src/geometry.ts          arena geometry
-src/data/fights/         one folder per fight (m11s/: drills, pictures, questions, timeline, attacks, sources)
+src/data/fights/         one folder per fight (m11s/: drills, pictures, cards, timeline, attacks, sources)
 src/data/                data every fight shares: ability categories, the source lookups, the vocabulary
 test/                    Vitest tests
 scripts/                 setup, publish, wait-deploy, import-sources, find-sources, import-strat and import-video (plain Node.js)

@@ -90,12 +90,12 @@ The fight's data is in `src/data/fights/<id>/`. In M11S's shape:
 |------|---------------|
 | `sources.json`, `source.gen.ts`, `sources.extra.gen.json`, `sources.ts` | the pinned sources and the lookups |
 | `drills.ts`, `mechanics/*.ts`, `rules.ts`, `attacks.ts` | Practice drills (the `DRILLS` list in `drills.ts`, the scenes they build from in `mechanics/`, one file per area of the fight): steps (`q`, `a`, `z`, `reveal`, `revealAt`, `cue`, `hits`, `lookAhead`, `drop`, `knock`), scenes, attack sizes |
-| `pictures.ts`, `questions.ts` | Learn pictures and cards, Timeline cards |
-| `fight.ts`, `timeline.ts`, `abilities.ts` | the full fight on the clock, the picks, the timeline rows, the ability list |
+| `pictures/`, `cards/` | Learn pictures (one file per phase), Learn cards and Timeline cards |
+| `fight/`, `timeline.ts`, `abilities.ts` | the full fight on the clock (one file per phase, the picks in `fight/picks.ts`), the timeline rows, the ability list |
 | `reference.ts` | the Cheat Sheet |
 
 Shared code that also decides what a player sees: `src/lib/route.ts` (the moving marker),
-`src/lib/fight.ts`, `src/lib/practice.ts`, `src/lib/attacks.ts`, `src/geometry.ts`, and the
+`src/lib/fight/`, `src/lib/practice.ts`, `src/lib/attacks.ts`, `src/geometry.ts`, and the
 arena drawing in `src/components/arena/` (what each overlay looks like, and which layer is on
 top).
 
