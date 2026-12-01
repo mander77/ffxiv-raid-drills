@@ -6,7 +6,7 @@ import { bossFor } from "../../lib/practice";
 import { cn } from "../../lib/utils";
 import { markRole, partyOf } from "../../party";
 import type { Boss, Overlay, Point, Scene, SlotName, StepResult, Zone } from "../../types";
-import { Arena, pieceLayers, type SplitView, splitViewOf, withoutChangedRocks } from "./Arena";
+import { Arena, pastEndsOf, pieceLayers, type SplitView, splitViewOf, withoutChangedRocks } from "./Arena";
 import { HeadMarker } from "./HeadMarker";
 import { Shape, Tether, tagBox } from "./Shape";
 import { TurningBoss } from "./TurningBoss";
@@ -260,6 +260,7 @@ export function LiveArena({
       label={arenaLabel(done, pickSpot && onPointClick !== undefined)}
       split={sc.split && (sc.splitAfter === undefined || n > sc.splitAfter)}
       view={view ?? splitViewOf(keep, reach.split)}
+      pastEnds={pastEndsOf([...scenePieces, ...revealed, ...cuePieces])}
       gone={sc.gone && n > sc.gone.after ? sc.gone.side : undefined}
       className={cn("live", done && "locked", sc.spawnPlay && "play", className)}
       onPointClick={done ? undefined : onPointClick}
