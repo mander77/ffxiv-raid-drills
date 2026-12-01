@@ -1,0 +1,371 @@
+// Arena Split, Massive Meteor and Arcadion Avalanche: the scenes, with their text and what they draw.
+
+import { addVec, attackHits, dist, inZone, zoneCenter } from "../../../../../geometry";
+import { stackedAt } from "../../../../../lib/partyRoute";
+import { random } from "../../../../../lib/random";
+import { byRole, bySlot } from "../../../../../lib/slots";
+import { markRole, partyOf } from "../../../../../party";
+import type { Lines, Overlay, PartySpot, PartySpots, Point, Scene, SlotName, Step, StepResult, Zone } from "../../../../../types";
+import { fireBreath, isStretched, LINE_PORTAL_OUT, MAJESTIC_PUDDLE, massiveMeteor, PLATFORM_X, soakTower, TOWER_KNOCKBACK, TOWER_R, towerHit, towerThrow, wrathLine } from "../../attacks";
+import { AVALANCHE_RULE, massiveRule } from "../../rules";
+import { BOSS, CENTER, partyBy, SLOT_NAMES } from "../shared";
+import { cornersAfter, ENDS, firstTowerEnd, firstTowers, halfX, homeSide, type Knock, knockFor, otherEnd, otherHalf, otherSide, platformMid, portalAt, type Quad, quadCorner, randomPath, SIDES, SPLIT_BACK, SPLIT_INNER, SPLIT_SOAK, SPLIT_TOWER, SPLIT_TOWER_SPOTS, type SplitEnd, type SplitHalf, type SplitPlan, type SplitPlans, type SplitRound, type SplitSide, type StackWearer, splitPlans, WAYMARK, whoAt } from "./plan";
+import { type Band, clearOf, INNER_STRIP, knockDir, lineupSpot, lineWouldHit, markerBest, markerCorner, markerRect, markerSpot, splitPuddleAfter, tetherBest, tetherSpot, towerHalf, WALL_STRIP } from "./zones";
+
+/** The answers before Flatliner and at the lineup, for the healers and melee, who go south. */
+export const FLATLINER_WEST = ["Close to the boss, on his west side, a little south.", "You get knocked to the west platform, south end."];
+export const FLATLINER_EAST = ["Close to the boss, on his east side, a little south.", "You get knocked to the east platform, south end."];
+export const LINEUP_WEST = ["West platform (light party 1), south end.", "Healers and melee go south."];
+export const LINEUP_EAST = ["East platform (light party 2), south end.", "Healers and melee go south."];
+/** The same for the ranged, who go north with the tanks. */
+export const FLATLINER_NW = ["Close to the boss, on his west side, a little north.", "You get knocked to the west platform, north end."];
+export const FLATLINER_NE = ["Close to the boss, on his east side, a little north.", "You get knocked to the east platform, north end."];
+export const LINEUP_NW = ["West platform (light party 1), north end.", "Tanks and ranged go north."];
+export const LINEUP_NE = ["East platform (light party 2), north end.", "Tanks and ranged go north."];
+const SPLIT_TOWERS: Overlay[] = SPLIT_TOWER_SPOTS.map(p => soakTower(p, SPLIT_SOAK));
+/** What your tower step shows after the answer: the four towers going off (Explosion) and your
+    knockback, from the best spot of your tower. The other three towers must miss you. */
+function towerReveal(side: SplitSide, end: SplitEnd, knock: Knock): Pick<Step, "reveal" | "hits"> {
+  const c = SPLIT_TOWER[side][end], best = addVec(c, knockDir(side, end, knock), TOWER_R / 2);
+  return {reveal:[...SPLIT_TOWER_SPOTS.map(towerHit), ...towerThrow(c, best)], hits:SPLIT_TOWER_SPOTS.filter(p => p !== c).map(towerHit)};
+}
+const quadrant = (side: SplitSide, end: SplitEnd): string => (end === "north" ? "N" : "S") + (side === "west" ? "W" : "E");
+/** Your mark on the arena, where you stood at the end of the last tethers and markers: the outer
+    corner at that end of the platform, clear of its tower and of the tower's label. */
+const lastSpot = (s: SlotName, side: SplitSide, end: SplitEnd): Extract<Overlay, {t: "mark"}> =>
+  ({t:"mark", x:side === "west" ? PLATFORM_X.west[0] + 5 : PLATFORM_X.east[1] - 5, y:end === "north" ? 5 : 95, l:s, r:markRole(partyOf(s).role)});
+/** The four tether portals, as the arena draws them. */
+export const portalsOf = (endsSide: SplitSide): Overlay[] =>
+  SIDES.flatMap(sd => ENDS.map((h): Overlay => { const [x, y] = portalAt(sd, h, endsSide); return {t:"portal", x, y, vert:false}; }));
+/** Where each player soaks their tower, on the side that knocks them to `to`: across to the other
+    platform, or along to the other end. Two in one tower with the same knock stand side by side. */
+function towerParty(s: SlotName, towers: Record<SlotName, Quad>, to: (x: SlotName) => Quad): {party: PartySpots; from: Partial<Record<SlotName, Point>>} {
+  const mine = towers[s], myTo = to(s), myZone = towerHalf(mine.side, mine.end, myTo.side !== mine.side ? "across" : "along");
+  const party: PartySpots = {}, from: Partial<Record<SlotName, Point>> = {}, used: Point[] = ["fn" in myZone ? myZone.label : zoneCenter(myZone)];
+  for (const x of SLOT_NAMES.filter(y => y !== s)) {
+    const t = towers[x], d = to(x), knock: Knock = d.side !== t.side ? "across" : "along";
+    from[x] = SPLIT_TOWER[t.side][t.end];
+    if (t.side === mine.side && t.end === mine.end && d.side === myTo.side && d.end === myTo.end) { party[x] = "you"; continue; }
+    const z = towerHalf(t.side, t.end, knock), at = "fn" in z ? z.label : zoneCenter(z);
+    const p = used.some(q => dist(q, at) < 4) ? stackedAt(x, at) : at;
+    used.push(p);
+    party[x] = p;
+  }
+  return {party, from};
+}
+
+/** The side portal lines (Majestic Meteorain): one line covers a half of each platform's width,
+    along its whole length. When it covers the inner half of one platform, it covers the outer
+    half of the other (Hector's video and wtfdig). `covered` is the half of `side` it covers. */
+export function portalLines(side: SplitSide, covered: SplitHalf): Overlay[] {
+  const band = (sd: SplitSide, h: SplitHalf): Overlay => {
+    const [x0, x1] = halfX(sd, h);
+    return {t:"lane", rect:[x0, 0, x1, 100], soft:true};
+  };
+  const [x0, x1] = halfX(side, covered);
+  // The tag sits north of the middle, clear of waymarks B and D and of the first puddle.
+  return [band(side, covered), band(otherSide(side), otherHalf(covered)), {t:"tag", x:(x0 + x1) / 2, y:33, s:"PORTAL LINES"}];
+}
+/** The portals of the side portal lines, before they go off: one per line, LINE_PORTAL_OUT outside
+    the north or the south wall (`lineEnd`: "either north or south", Hector's video, 12:39). Each
+    line runs from its portal along the whole platform. You work out from them which half is hit. */
+export function portalLinePortals(side: SplitSide, covered: SplitHalf, lineEnd: SplitEnd): Overlay[] {
+  const y = lineEnd === "north" ? -LINE_PORTAL_OUT : 100 + LINE_PORTAL_OUT;
+  const at = (sd: SplitSide, h: SplitHalf): Overlay => {
+    const [x0, x1] = halfX(sd, h);
+    return {t:"portal", x:(x0 + x1) / 2, y, vert:true};
+  };
+  return [at(side, covered), at(otherSide(side), otherHalf(covered))];
+}
+
+/** How to read the side portal lines before they go off. */
+const PORTAL_LINES_WHY = "Each portal line runs from its portal along the whole platform.";
+const SPLIT_ROUND_RULE: Lines = ["No tether: go in close to bait Fire Breath.", "Tether: wait a step back until the markers are out.",
+  "Everyone baits the first puddle in close.",
+  "Then each puddle just outside the last, toward your end.",
+  "Tether: your end is away from your portal.", "No tether: your end is where you got knocked.",
+  "Then a tether goes to the wall, a marker to the waymark's wall-side corner.",
+  "Both stay out of the portal lines."];
+
+/** The tethers of the other players at the lineup. Each platform has two tethered players, one
+    at each end, each stretched from a portal on the other side, at the opposite end. */
+function otherTethers(r: SplitRound): Overlay[] {
+  return othersAtLineup(r).map(({p, portal}): Overlay => ({t:"tether", x:portal[0], y:portal[1], x2:p[0], y2:p[1]}));
+}
+/** Each other tethered player at the lineup: who, where, and their tether's portal. */
+function othersAtLineup(r: SplitRound): {who: SlotName; p: Point; portal: Point}[] {
+  const spots = SIDES.flatMap(sd => ENDS.map(e => ({sd, e}))).filter(({sd, e}) => !(r.tether && sd === r.side && e === r.end));
+  return spots.flatMap(({sd, e}) => {
+    const who = whoAt(r.plan, {side:sd, end:e}, true);
+    if (!who) return [];
+    return [{who, p:tetherBest(sd, e, sd === r.side ? r.covered : otherHalf(r.covered)), portal:portalAt(otherSide(sd), otherEnd(e), r.endsSide)}];
+  });
+}
+/** The other players' tethers going off (Majestic Meteowrath): a line from each portal through
+    its player. They must miss you. Drawn faint, so your own line and your spot read first (the
+    owner, issue 151). */
+const otherWraths = (r: SplitRound): Band[] => othersAtLineup(r).map(({p, portal}) => ({...wrathLine(portal, p), faint:true}));
+/** Every tether's line at the lineup, yours too when you have one, with each player at the best
+    spot. */
+const allWraths = (r: SplitRound): Band[] =>
+  [...(r.tether ? [wrathLine(portalAt(otherSide(r.side), otherEnd(r.end), r.endsSide), tetherBest(r.side, r.end, r.covered))] : []), ...otherWraths(r)];
+/** Where each Fire Breath marker stands at the lineup, you too without a tether: the best spot
+    by the number waymark at its end, clear of the tethers' lines. In the order of SIDES, then
+    ENDS. */
+function markerSpots(r: SplitRound): {sd: SplitSide; e: SplitEnd; p: Point}[] {
+  // A round is built often and the spots take a while to find, so each pattern is found once.
+  const key = [r.tether, r.side, r.end, r.covered, r.endsSide].join(), known = MARKER_SPOTS.get(key);
+  if (known) return known;
+  const spots = SIDES.flatMap(sd => ENDS.map(e => ({sd, e, p:markerBest(sd, e, sd === r.side ? r.covered : otherHalf(r.covered), allWraths(r))})));
+  MARKER_SPOTS.set(key, spots);
+  return spots;
+}
+const MARKER_SPOTS = new Map<string, {sd: SplitSide; e: SplitEnd; p: Point}[]>();
+/** Where each Fire Breath marker other than you stands at the lineup. With a tether you have no
+    marker, so all four stand there. */
+const markersAtLineup = (r: SplitRound): Point[] => markersWho(r).map(({p}) => p);
+/** The other markers at the lineup: who, and where. */
+const markersWho = (r: SplitRound): {who: SlotName | undefined; p: Point}[] =>
+  markerSpots(r).filter(({sd, e}) => r.tether || sd !== r.side || e !== r.end).map(({sd, e, p}) => ({who:whoAt(r.plan, {side:sd, end:e}, false), p}));
+/** The markers' Fire Breath: a line from the boss through each marked player. */
+const otherBreaths = (r: SplitRound): Band[] => markersAtLineup(r).map(p => fireBreath(CENTER, p));
+/** The other markers at the lineup: the players with no tether, other than you, each with its
+    Fire Breath. Drawn faint, so your own line and your spot read first (the owner, issue 151). */
+function otherMarkers(r: SplitRound): Overlay[] {
+  return markersWho(r).map(({p}) => ({...fireBreath(CENTER, p), faint:true}));
+}
+/** Your own Fire Breath, without a tether: through your best spot. */
+const yourBreath = (r: SplitRound): Band => {
+  const mine = markerSpots(r).find(({sd, e}) => sd === r.side && e === r.end);
+  return fireBreath(CENTER, mine ? mine.p : markerCorner(r.side, r.end, r.covered));
+};
+
+/** Why a lineup spot at p is not correct, as one sentence, for the screen after an incorrect click:
+    the wrong platform or end, the third puddle, the portal lines, another marker's Fire Breath or
+    another tether's line, or (with a tether) a tether that is not stretched. Undefined when none
+    of these says it. */
+function lineupWhyNot(r: SplitRound, portal: Point | null): (p: Point, results: StepResult[]) => string | undefined {
+  return (p, results) => {
+    const [x0, x1] = PLATFORM_X[r.side];
+    if (p[0] < x0 || p[0] > x1) return "That is not your platform.";
+    if (r.end === "north" ? p[1] > 50 : p[1] < 50) return "Your end is the " + r.end + " end.";
+    const puddle = results.at(-1)?.drop;
+    if (puddle && dist(p, puddle) < MAJESTIC_PUDDLE.r) return "The third puddle is still there.";
+    if (portalLines(r.side, r.covered).some(o => o.t === "lane" && attackHits(o, p))) return "The portal lines hit you there.";
+    const breath = markersWho(r).find(m => attackHits(fireBreath(CENTER, m.p), p));
+    if (breath?.who) return breath.who + "'s Fire Breath hits you there.";
+    const line = othersAtLineup(r).find(o => attackHits(wrathLine(o.portal, o.p), p));
+    if (line) return line.who + "'s tether line hits you there.";
+    if (!portal) return inZone(p, {rect:markerRect(r.side, r.end, r.covered)}) ? undefined : "Stand at waymark " + WAYMARK[r.side][r.end].n + "'s wall-side corner.";
+    if (!isStretched(portal, p)) return "Your tether is not stretched there.";
+    if (Math.min(p[1], 100 - p[1]) > WALL_STRIP) return "Go right up to the " + r.end + " wall.";
+    // Your own line runs from your portal through you: it must miss the other players.
+    const own = wrathLine(portal, tetherBest(r.side, r.end, r.covered)).w;
+    const players = [...othersAtLineup(r).map(o => ({who:o.who, p:o.p})), ...markersWho(r)];
+    const hit = players.find(o => o.who && !clearOf(p, lineWouldHit(portal, o.p, own)));
+    return hit ? "From there, your tether line hits " + hit.who + "." : undefined;
+  };
+}
+
+/* Where the others stand through a round (Hector's video, 13:35 to 15:15): the tethered ones a
+   step back and the markers in close for Fire Breath; everyone in close for the first puddle; then
+   in pairs toward their end, one tethered and one marker; then each tethered player at the wall
+   and each marker by their waymark. Your pair is the other player of your quadrant. Where in a
+   spot each stands, so every mark shows, is the app's choice. `knocked` is the end the towers
+   threw you to, and `mate` with you: your tower mate, when neither of you has a tether (roundPair). */
+function roundParty(s: SlotName, r: SplitRound, knocked: SplitEnd, mate?: SlotName): {you: Point; start: Partial<Record<SlotName, Point>>; wait: PartySpots; first: PartySpots; puddle: (k: number) => PartySpots; lineup: PartySpots} {
+  const others = SLOT_NAMES.filter(x => x !== s), mine = r.plan[s];
+  const thrown = (x: SlotName): SplitEnd => x === s || x === mate ? knocked : r.plan[x].end;
+  /** Where the towers threw a player: in their quadrant, toward its end. */
+  const landed = (x: SlotName): Point => inPair(x, [platformMid(r.plan[x].side), thrown(x) === "north" ? 20 : 80]);
+  const pair = (x: SlotName): boolean => r.plan[x].side === mine.side && r.plan[x].end === mine.end;
+  const y = (e: SplitEnd): number => e === "north" ? 45 : 55;
+  const by = (at: (x: SlotName) => PartySpot): PartySpots => Object.fromEntries(others.map(x => [x, at(x)]));
+  /** The pair of quadrant q: its tethered player on the spot, its marker beside them. */
+  const inPair = (x: SlotName, p: Point): Point => r.plan[x].tether ? p : stackedAt(x, p);
+  const strip = (sd: SplitSide): number => (INNER_STRIP[sd][0] + INNER_STRIP[sd][1]) / 2;
+  const lineup = new Map<SlotName, Point>([...othersAtLineup(r).map(o => [o.who, o.p] as const),
+    ...markersWho(r).flatMap(m => m.who ? [[m.who, m.p] as const] : [])]);
+  return {
+    you:landed(s),
+    start:Object.fromEntries(others.map(x => [x, landed(x)])),
+    wait:by(x => [zoneCenter(r.plan[x].tether ? SPLIT_BACK[r.plan[x].side] : SPLIT_INNER[r.plan[x].side])[0], y(r.plan[x].end)]),
+    first:by(x => r.plan[x].side === mine.side ? "you" : stackedAt(x, zoneCenter(SPLIT_INNER[r.plan[x].side]))),
+    puddle:k => by(x => pair(x) ? "you" : inPair(x, [strip(r.plan[x].side), 50 + (r.plan[x].end === "north" ? -1 : 1) * k * (MAJESTIC_PUDDLE.r + 1)])),
+    lineup:by(x => lineup.get(x) ?? zoneCenter(SPLIT_INNER[r.plan[x].side])),
+  };
+}
+
+/** One round of tethers and Fire Breath markers, on your platform, ending at your end. Without a
+    tether you bait Fire Breath and get a marker. */
+export function splitRound(s: SlotName, r: SplitRound): Scene {
+  const {tether, side, end, covered} = r, wm = WAYMARK[side][end], next = splitPuddleAfter(side, end);
+  const far = otherSide(side), toward = otherEnd(end), portal = portalAt(far, toward, r.endsSide);
+  // Your end changes each round, so a tag marks it from the first puddle on. Its spot is the app's.
+  const yourEnd: Overlay = {t:"tag", x:platformMid(side), y:end === "north" ? 10 : 90, s:"YOUR END"};
+  const pair = tether ? undefined : r.pair, knocked = pair?.walk ? otherEnd(end) : end;
+  const whyEnd = tether ? "Your end is away from your portal."
+    : pair ? (pair.walk ? `${pair.who} stayed at the other end, so you took this one.` : `${pair.who} walked to the other end.`)
+    : "Your end is where you got knocked.";
+  // Before your first answer you stand where the towers threw you, like the others.
+  const party = roundParty(s, r, knocked, pair?.who);
+  const you: Extract<Overlay, {t: "mark"}> = {t:"mark", x:party.you[0], y:party.you[1], l:s, r:markRole(partyOf(s).role)};
+  return {setup:[tether ? "You have a tether. You are on the " + side + " platform." : "No tether. You are on the " + side + " platform.",
+      tether ? "Your portal is on the " + far + " side, toward the " + toward + "."
+        : pair ? `${pair.who} has no tether either: you were both knocked to the ${knocked} end.` : "You got knocked to the " + end + " end.",
+      ...(pair ? [pair.walk ? `${pair.who} stays there, so you walk to the ${end} end.` : `${pair.who} walks to the ${otherEnd(end)} end, so you stay.`,
+        "No fixed rule: show where you go with body language."] : []),
+      "Three puddles drop on the party, one after another."], ordered:true,
+    split:true, boss:BOSS, overlays:portalsOf(r.endsSide), ...(tether ? {tether:{portal, you}} : {}), party:{slot:s, start:{...party.start, [s]:party.you}},
+    steps:[
+      ...(tether
+        ? [{q:"Where do you wait for the Fire Breath markers?", z:SPLIT_BACK[side], party:party.wait,
+          a:["A step back from the middle of the platform's inner edge.", "Fire Breath marks the four players closest to the boss."]},
+          {q:"Where do you bait the first puddle?", z:SPLIT_INNER[side], drop:MAJESTIC_PUDDLE, cue:[yourEnd], party:party.first,
+            a:["In close, at the middle of the platform's inner edge.", "Bait the puddles with the party."]}]
+        : [{q:"No tether. Where do you go?", z:SPLIT_INNER[side], drop:MAJESTIC_PUDDLE, cue:[yourEnd], party:party.first,
+          a:["In close, at the middle of the platform's inner edge.", "Bait Fire Breath and the first puddle there."]}]),
+      {q:"Second puddle?", zf:next, drop:MAJESTIC_PUDDLE, party:party.puddle(1),
+        a:["Just outside the first puddle, toward the " + end + " end.", whyEnd, "Stay tight against the inner edge."]},
+      {q:"Third puddle?", zf:next, drop:MAJESTIC_PUDDLE, party:party.puddle(2),
+        a:["Just outside the second puddle, toward the " + end + " end again.", "Stay tight against the inner edge."]},
+      tether
+        ? {q:"The portal lines cover half of each platform. Where do you stretch your tether?", zf:tetherSpot(side, end, covered, portal, [...otherWraths(r), ...otherBreaths(r)], [...othersAtLineup(r).map(o => o.p), ...markersAtLineup(r)]),
+          // Your own line goes through you, as it should; the others' lines and Fire Breath must miss you.
+          whyNot:lineupWhyNot(r, portal), cue:portalLinePortals(side, covered, r.lineEnd ?? "north"), reveal:[...portalLines(side, covered), wrathLine(portal, tetherBest(side, end, covered)), ...otherWraths(r), ...otherTethers(r), ...otherMarkers(r)], hits:[...otherWraths(r), ...otherBreaths(r)], party:party.lineup,
+          a:["The " + end + " wall, just outside the portal lines.", "That end is away from your portal.", PORTAL_LINES_WHY, "Stay out of the third puddle."]}
+        : {q:"The portal lines cover half of each platform. You have a marker. Where do you stand?", zf:markerSpot(side, end, covered, [...otherWraths(r), ...otherBreaths(r)]),
+          // Your own Fire Breath goes through you, as it should; the others' lines must miss you.
+          whyNot:lineupWhyNot(r, null), cue:portalLinePortals(side, covered, r.lineEnd ?? "north"), reveal:[...portalLines(side, covered), yourBreath(r), ...otherWraths(r), ...otherTethers(r), ...otherMarkers(r)], hits:[...otherWraths(r), ...otherBreaths(r)], party:party.lineup,
+          a:["The wall-side corner of waymark " + wm.n + ", out of the portal lines.", PORTAL_LINES_WHY, "Stay out of the third puddle."]}],
+    rule:SPLIT_ROUND_RULE};
+}
+
+/** "east", "south"...: the way a unit vector points. */
+const way = (d: Point): string => d[0] > 0.5 ? "east" : d[0] < -0.5 ? "west" : d[1] > 0 ? "south" : "north";
+/** The answer for a tower: which side of it, and why. */
+function towerAnswer(side: SplitSide, end: SplitEnd, knock: Knock, tether: boolean): Lines {
+  const at = "The " + way(knockDir(side, end, knock)) + " side of the " + quadrant(side, end) + " tower";
+  if (knock === "across") return [at + ", facing the other platform.", "Your tether's portal is on your side: get knocked across."];
+  return [at + ", facing the platform's middle.",
+    tether ? "Your tether's portal is already across: stay on this platform." : "No tether: stay, and land at the other end."];
+}
+const TOWER_RULE: Lines = ["A tower knocks you straight away from its middle.", "Tether, portal on your side: stand facing the other platform.",
+  "Tether, portal already across: stand facing the platform's middle.", "No tether: stand facing the platform's middle."];
+
+/** The first towers: your light party's tower, at your role's end (Hector No Buddies). With a
+    tether, it runs from its portal to you from the start, so you see before the knockback which
+    way to go. In the full fight the tethers come with the towers (cactbot's "--tethers--"). */
+export function firstTowersScene(s: SlotName, tether: {portal: Point} | null, plans?: SplitPlans): Scene {
+  const home = homeSide(s), end = firstTowerEnd(s), at = SPLIT_TOWER[home][end], knock = knockFor(home, tether?.portal ?? null);
+  const mark: Extract<Overlay, {t: "mark"}> = {t:"mark", x:at[0], y:at[1], l:s, r:markRole(partyOf(s).role)};
+  // Everyone soaks their first tower and lands where they resolve the first round.
+  const you1: Quad = knock === "across" ? {side:otherSide(home), end} : {side:home, end:otherEnd(end)};
+  const r1 = (plans ?? splitPlans(s, tether !== null, you1, randomPath(s, tether !== null).you2)).r1;
+  const towers = towerParty(s, firstTowers(), x => x === s ? you1 : r1[x]);
+  return {setup:["Four towers appear: two on each platform.", "Every player soaks a tower.", tether ? "You have a tether this time." : "No tether this time."],
+    split:true, boss:BOSS, overlays:[...SPLIT_TOWERS, ...(tether ? [{t:"portal", x:tether.portal[0], y:tether.portal[1], vert:false} as const] : [])],
+    ...(tether ? {tether:{portal:tether.portal, you:mark}} : {}),
+    // Each player starts at their tower, as the lineup left them (Hector's video, 12:53). You start
+    // in its middle, your tether's end, which is in neither half: your lineup spot can be in the answer.
+    party:{slot:s, start:{...Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map(x => [x, lineupSpot(x)])), [s]:at}},
+    steps:[{q:"Where in your tower do you stand?", zf:() => towerHalf(home, end, knock), knock:{from:at, dist:TOWER_KNOCKBACK}, ...towerReveal(home, end, knock),
+      party:towers.party, partyKnock:towers.from,
+      a:[...towerAnswer(home, end, knock, tether !== null), bySlot(s, {H1:"Your tower is the SW one, with M1.", H2:"Your tower is the SE one, with M2.", M1:"Your tower is the SW one, with H1.", M2:"Your tower is the SE one, with H2.",
+        R1:"Your tower is the NW one, with MT.", R2:"Your tower is the NE one, with OT.",
+        MT:"Your tower is the NW one, with R1.", OT:"Your tower is the NE one, with R2."})]}],
+    rule:TOWER_RULE};
+}
+
+/** The second towers: soak the tower in the quadrant where you ended the first round. With a
+    tether, it runs from its portal to your mark. */
+export function splitTowers(s: SlotName, side: SplitSide, end: SplitEnd, tether: {portal: Point} | null, plans?: SplitPlans): Scene {
+  const mark = lastSpot(s, side, end), knock = knockFor(side, tether?.portal ?? null);
+  const mine = tether && mark.t === "mark" ? {portal:tether.portal, you:mark} : undefined;
+  // Everyone soaks the tower where they ended the first round, and lands where they resolve the second.
+  const you2: Quad = knock === "across" ? {side:otherSide(side), end} : {side, end:otherEnd(end)};
+  const {r1, r2} = plans ?? splitPlans(s, tether === null, {side, end}, you2);
+  const towers = towerParty(s, r1, x => x === s ? you2 : r2[x]);
+  return {setup:["Four towers again, one in each quadrant.", tether ? "You have a tether this time." : "No tether this time."],
+    split:true, boss:BOSS,
+    // With a tether, your mark is the tether's end, drawn with it.
+    overlays:mine ? [...SPLIT_TOWERS, {t:"portal", x:mine.portal[0], y:mine.portal[1], vert:false}] : [...SPLIT_TOWERS, mark],
+    ...(mine ? {tether:mine} : {}), party:{slot:s, start:{...cornersAfter(s, r1), [s]:[mark.x, mark.y]}},
+    steps:[{q:"Which tower, and which side of it?", zf:() => towerHalf(side, end, knock), knock:{from:SPLIT_TOWER[side][end], dist:TOWER_KNOCKBACK}, ...towerReveal(side, end, knock),
+      party:towers.party, partyKnock:towers.from,
+      a:[...towerAnswer(side, end, knock, tether !== null), "Your tower is in the quadrant you ended in."]}],
+    rule:["Towers: the quadrant you ended the last tethers and markers in.", ...TOWER_RULE]};
+}
+
+/** How many times Massive Meteor hits: cactbot's "Massive Meteor x5". */
+const MASSIVE_HITS = 5;
+/** Massive Meteor: the four players on a platform stack in close, at the middle of its inner edge.
+    The stack goes on one player of each platform and hits five times. Before it, the player with
+    the marker stands near the outer corner of one end, where the last towers left them, with
+    room for the marker's arrows: the app's choice. */
+export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan: SplitPlan): Scene {
+  const you = w.who === s, IN = 8;
+  // The four on each platform stack in close at its inner edge (Hector's video, 16:40).
+  const party = partyBy(s, x => plan[x].side === side ? "you" : stackedAt(x, zoneCenter(SPLIT_INNER[plan[x].side])));
+  const on: Extract<Overlay, {t: "mark"}> = {t:"mark", x:side === "west" ? PLATFORM_X.west[0] + IN : PLATFORM_X.east[1] - IN, y:w.end === "north" ? IN : 100 - IN,
+    l:w.who, r:markRole(partyOf(w.who).role)};
+  return {setup:["Massive Meteor: a five-hit stack on one player of each platform.", "You are on the " + side + " platform.",
+      you ? "You have the stack marker." : w.who + " has the stack marker."],
+    // You start where the last tethers and markers left you: in your quadrant's corner, or with the marker.
+    split:true, boss:BOSS, overlays:[], headMark:{on, you, n:MASSIVE_HITS},
+    party:{slot:s, start:{...cornersAfter(s, plan), [s]:you ? [on.x, on.y] : quadCorner(plan[s], plan[s].tether)}},
+    steps:[{q:"Where do you stack?", z:SPLIT_INNER[side], party,
+      a:["In close, at the middle of the platform's inner edge.", "All four on the platform stack, so the melee can hit the boss.", ...byRole(s, {Healer:["Both healers may end on one platform: stay near the middle."], Melee:[], Ranged:[], Tank:[]})],
+      // You take the stack on purpose, so it is not an attack you must miss. The player with the
+      // marker came to the stack with the others, and it goes off on them.
+      revealAt:p => {
+        const [x, y] = you ? p : stackedAt(w.who, p);
+        return [massiveMeteor([x, y]), {t:"stackMark", x, y, n:MASSIVE_HITS}];
+      }, hits:[]}],
+    rule:massiveRule(s)};
+}
+
+/** Arcadion Avalanche: the boss faces one platform and grabs it. The towers knock you to the
+    other platform, behind him. He turns to it over the north or the south side and slams the
+    platform down on most of it; the far end, away from his turn, is safe (wtfdig). */
+/* The slam (cactbot names its four casts by the safe corner: "NE Safe", "SW Safe"...). BossMod
+   gives a 40 x 40 yalm rect with no origin or angle, so the shape is the app's choice, from the
+   telegraph in FFXIVSiggy's video (https://youtu.be/TWoeJotgc3U, 8:07) as the owner read it: its
+   edge runs from the platform's far corner closest to the boss to the outer wall, AVALANCHE_CUT
+   in from the far end (10 yalms, about 27 degrees). The far outer corner is safe. */
+const AVALANCHE_CUT = 25;
+
+export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face: SplitSide, swing: SplitEnd, plan?: SplitPlan): Scene {
+  const back = otherSide(face), safe = otherEnd(swing), wm = WAYMARK[back][safe], mine = lastSpot(s, side, end);
+  // Everyone soaks the tower of their quadrant and lands on the back platform (Hector's video, 17:00).
+  const r2 = plan ?? splitPlans(s, random() < 0.5, randomPath(s).you1, {side, end}).r2;
+  const land = (q: Quad): Quad => q.side === back ? {side:back, end:otherEnd(q.end)} : {side:back, end:q.end};
+  const towers = towerParty(s, {...r2, [s]:{side, end, tether:false}}, x => land(x === s ? {side, end} : r2[x]));
+  const f = face === "west" ? 270 : 90, dir = (f === 270) === (swing === "north") ? 1 : -1;
+  // His turn: half a circle around him, 17 units out, with an arrowhead at its end. The app's choice.
+  const turn: Overlay[] = [{t:"turn", x:50, y:50, r:17, from:f, to:f + dir * 180}];
+  // Your platform's edges: the inner one by the boss, the outer one at the wall, the far end
+  // away from his turn and the near end.
+  const [x0, x1] = PLATFORM_X[back], inner = back === "west" ? x1 : x0, outer = back === "west" ? x0 : x1;
+  const far = safe === "north" ? 0 : 100, near = 100 - far, cut = safe === "north" ? AVALANCHE_CUT : 100 - AVALANCHE_CUT;
+  const tri: Point[] = [[inner, far], [outer, far], [outer, cut]];
+  const corner: Zone = {fn:p => attackHits({t:"poly", pts:tri}, p), label:[(inner + 2 * outer) / 3, (2 * far + cut) / 3], show:[{poly:tri}]};
+  // The slam: the rest of your platform.
+  const slam: Overlay = {t:"poly", pts:[[inner, far], [outer, cut], [outer, near], [inner, near]]};
+  return {setup:["Towers appear, one in each quadrant.", "The boss faces the " + face + " platform: he grabs it.", "Then he turns and slams the platform down."], ordered:true,
+    // The towers go off at the first step, and the platform he grabs is gone once he throws it.
+    split:true, gone:{side:face, after:1}, boss:{x:50, y:50, f}, overlays:[...SPLIT_TOWERS.map(o => ({...o, until:0})), mine],
+    party:{slot:s, start:{...cornersAfter(s, r2), [s]:[mine.x, mine.y]}},
+    steps:[
+      {q:"Which tower, and which side of it?", party:towers.party, partyKnock:towers.from, zf:() => towerHalf(side, end, side === back ? "along" : "across"), knock:{from:SPLIT_TOWER[side][end], dist:TOWER_KNOCKBACK}, ...towerReveal(side, end, side === back ? "along" : "across"),
+        a:[side === back
+          ? "The " + way(knockDir(side, end, "along")) + " side of the " + quadrant(side, end) + " tower: stay on this platform."
+          : "The " + way(knockDir(side, end, "across")) + " side of the " + quadrant(side, end) + " tower: get knocked across.",
+        "Your tower is in the quadrant you ended in.", "End on the " + back + " platform, behind him."]},
+      {q:"He turns over the " + swing + " side. Where do you go?", z:corner, cue:turn,
+        a:["The " + (safe === "north" ? "N" : "S") + (back === "west" ? "W" : "E") + " corner of the " + back + " platform, past waymark " + wm.n + ", at the outer wall.",
+          "He turns from the " + swing + ", so go to the other end.",
+          "Then step inside the square before Crown of Arcadia."],
+        reveal:[slam], hits:[slam], party:partyBy(s, () => "you")}],
+    rule:AVALANCHE_RULE};
+}
