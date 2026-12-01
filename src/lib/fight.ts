@@ -552,14 +552,26 @@ export interface CastMark {
 }
 
 /** The casts in view: from `past` seconds ago (CASTS_PAST unless you say) to CASTS_AHEAD seconds
-    ahead, in time order. */
+    ahead, in time order. The lines are in time order, so it looks only at the lines in view: it
+    finds the first one by halves, and stops after the last. It runs on every frame. */
 export function castsAhead(s: FightState, past = CASTS_PAST): CastMark[] {
-  return s.lines.flatMap((e, i) => {
+  const lines = s.lines;
+  // The first line not more than `past` seconds ago.
+  let lo = 0,
+    hi = lines.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >> 1;
+    if (lines[mid].t - s.t < -past) lo = mid + 1;
+    else hi = mid;
+  }
+  const out: CastMark[] = [];
+  for (let i = lo; i < lines.length; i++) {
+    const e = lines[i];
     const left = e.t - s.t;
-    return left >= -past && left <= CASTS_AHEAD
-      ? [{ i, name: e.name, t: e.t, cats: e.cats, raidwide: Boolean(e.raidwide), cast: Boolean(e.cast), left }]
-      : [];
-  });
+    if (left > CASTS_AHEAD) break;
+    out.push({ i, name: e.name, t: e.t, cats: e.cats, raidwide: Boolean(e.raidwide), cast: Boolean(e.cast), left });
+  }
+  return out;
 }
 
 /** The hits among `marks` that went off since the last frame, when the clock was at `was`: those
@@ -617,8 +629,22 @@ export function partyRoutesOf(s: FightState): Map<SlotName, Stop[]> {
 /** Where a player's marker is at the fight time: yours on your route, each other player's on
     theirs (from partyRoutesOf). */
 export function playerAt(s: FightState, who: SlotName, routes: Map<SlotName, Stop[]>): Point {
-  const route = who === s.fight.slot ? s.route : (routes.get(who) ?? []);
-  return runnerAt(route, s.t, restOf(s.fight, who)).at;
+  if (who === s.fight.slot) return youAt(s).at;
+  return runnerAt(routes.get(who) ?? [], s.t, restOf(s.fight, who)).at;
+}
+
+/** The last answer of youAt, for each fight clock. */
+const youCache = new WeakMap<FightState, { t: number; route: Stop[]; out: ReturnType<typeof runnerAt> }>();
+
+/** Where your marker is at the fight time, and the stop it runs to. More than one part of the
+    screen asks on each frame (the arena's framing, your marker), so it is worked out once per
+    moment of the clock and route. */
+export function youAt(s: FightState): ReturnType<typeof runnerAt> {
+  const was = youCache.get(s);
+  if (was && was.t === s.t && was.route === s.route) return was.out;
+  const out = runnerAt(s.route, s.t, restOf(s.fight, s.fight.slot));
+  youCache.set(s, { t: s.t, route: s.route, out });
+  return out;
 }
 
 /** Where the two tanks' markers are at the fight time, for the hit of a tank buster. */

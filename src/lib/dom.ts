@@ -21,3 +21,15 @@ export function isPageKey(e: KeyboardEvent, { buttons = false }: PageKeyOptions 
 export function prefersLessMotion(): boolean {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 }
+
+/** Set an element's attribute only when its value changes. The fight's frame loop writes on every
+    frame, and each write, even of the same value, makes the browser work out the styles again. */
+export function setAttr(el: Element, name: string, value: string): void {
+  if (el.getAttribute(name) !== value) el.setAttribute(name, value);
+}
+
+/** Show or hide an element (its inline display) only when that changes. */
+export function setShown(el: HTMLElement | SVGElement, shown: boolean): void {
+  const display = shown ? "" : "none";
+  if (el.style.display !== display) el.style.display = display;
+}

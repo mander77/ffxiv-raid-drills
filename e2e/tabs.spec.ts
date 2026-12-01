@@ -270,6 +270,36 @@ test("Pressure: a shared link opens the player paused at its moment, and Space p
   await expect(page).toHaveURL(/\/pressure\/K7Q2$/);
 });
 
+test("Pressure: the paused player writes nothing on the page, and a seek while paused still moves every cast", async ({ page }) => {
+  await page.goto("/pressure/K7Q2?t=20");
+  const casts = page.getByRole("region", { name: "Casts coming up" }).getByRole("listitem");
+  await expect(casts.filter({ hasText: "Assault Evolved" }).first()).toHaveText("29Assault Evolved");
+  // Paused, nothing moves, so nothing is written: count the changes over half a second, until the
+  // page has settled after it opened.
+  const changes = () =>
+    page.evaluate(
+      () =>
+        new Promise<number>((done) => {
+          let n = 0;
+          const observer = new MutationObserver((list) => {
+            n += list.length;
+          });
+          observer.observe(document, { attributes: true, childList: true, characterData: true, subtree: true });
+          setTimeout(() => {
+            observer.disconnect();
+            done(n);
+          }, 500);
+        }),
+    );
+  await expect.poll(changes).toBe(0);
+  // On 5 seconds, still before the first mechanic: casts come into view, and each one moves to
+  // its place, though the clock stands still.
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(/\/pressure\/K7Q2\?t=25$/);
+  await expect(casts.filter({ hasText: "Assault Evolved 1" })).toHaveText("26Assault Evolved 1");
+  await expect.poll(() => casts.evaluateAll((items) => items.filter((li) => (li as HTMLElement).style.transform === "").length)).toBe(0);
+});
+
 test("Pressure: in the player on a wide screen, the step chips' ring fits inside the scrolling panel", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/pressure/2FFV?t=73.7");

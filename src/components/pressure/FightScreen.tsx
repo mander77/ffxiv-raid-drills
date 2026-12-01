@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { CastControls } from "../../hooks/useCastTimeline";
 import { useFight } from "../../hooks/useFight";
-import { FightFrameContext, type FrameFn } from "../../hooks/useFightFrame";
+import { FightFrameContext, FightFrames } from "../../hooks/useFightFrame";
 import { useFightKeys } from "../../hooks/useFightKeys";
 import { useIsWide } from "../../hooks/useIsWide";
 import {
@@ -90,7 +90,7 @@ export function FightScreen({
   const sim = useRef(first);
   /** The fight the clock runs, to see when the fight prop changes. */
   const built = useRef(fight);
-  const [frames] = useState(() => new Set<FrameFn>());
+  const [frames] = useState(() => new FightFrames());
   const [view, setView] = useState<FightView>(() => viewOf(first));
   const [hit, setHit] = useState<ShownHit | null>(null);
   const [result, setResult] = useState<{ n: number; kind: Answered["kind"] } | null>(null);
@@ -110,7 +110,7 @@ export function FightScreen({
     const s = sim.current;
     const v = viewOf(s);
     setView((was) => (was.key === v.key ? was : v));
-    for (const f of frames) f(s);
+    frames.run(s);
   }
   /** The run: show the result of an answer over the arena, and count a finished mechanic. */
   function showAnswer(a: Answered | null): void {
@@ -123,7 +123,12 @@ export function FightScreen({
   const step = useEffectEvent((dt: number) => {
     if (ended.current) return;
     const s = sim.current;
+    const was = s.t;
     const tick = tickFight(s, dt, speed);
+    // Paused, nothing moves, so the frame is skipped, unless a part of the screen asked for one
+    // (frames.dirty). A seek, an answer or a click draws at once (refresh), so it needs no frame.
+    const still = s.paused && s.t === was && tick.hits.length === 0 && tick.answers.length === 0 && !tick.done;
+    if (still && !frames.dirty) return;
     const last = tick.hits.at(-1);
     if (last) {
       const v = viewOf(s);

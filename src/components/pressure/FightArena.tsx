@@ -3,10 +3,10 @@ import { cn } from "@/lib/utils";
 import { dist } from "../../geometry";
 import { useArenaSizes, useFight } from "../../hooks/useFight";
 import { useFightFrame } from "../../hooks/useFightFrame";
+import { setAttr, setShown } from "../../lib/dom";
 import type { FightView } from "../../lib/fight";
-import { partyRoutesOf, playerAt, promptOf } from "../../lib/fight";
-import { restOf } from "../../lib/rest";
-import { runnerAt, type Stop } from "../../lib/route";
+import { partyRoutesOf, playerAt, promptOf, youAt } from "../../lib/fight";
+import type { Stop } from "../../lib/route";
 import { markRole, partyOf, SLOT_NAMES } from "../../party";
 import type { Hit, Marker, Overlay, Point, Scene, SlotName, TankSpots } from "../../types";
 import { type SplitView, splitViewOf } from "../arena/Arena";
@@ -64,7 +64,7 @@ export function FightArena({ view: v, slot, correctLabel, pickSpot, hit, replay,
   const split = useArenaSizes().split;
   const [view, setView] = useState<SplitView>("whole");
   useFightFrame((s) => {
-    const { at, target } = runnerAt(s.route, s.t, restOf(s.fight, s.fight.slot));
+    const { at, target } = youAt(s);
     const next = splitViewOf(target ? [at, target.p] : [at], split);
     // A state setter draws again only when the value changes: when the marker crosses the gap.
     setView(next);
@@ -131,7 +131,8 @@ function PartyRunners({ slot, marker }: PartyRunnersProps) {
     if (cache.current?.key !== key) cache.current = { key, routes: partyRoutesOf(s) };
     for (const who of others) {
       const at = playerAt(s, who, cache.current.routes);
-      marks.current.get(who)?.setAttribute("transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`);
+      const mark = marks.current.get(who);
+      if (mark) setAttr(mark, "transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`);
     }
   });
   return (
@@ -233,10 +234,11 @@ function CountdownRing({ at }: CountdownRingProps) {
     const el = ring.current;
     if (!el) return;
     const r = promptOf(s).ring;
-    el.style.display = r ? "" : "none";
+    setShown(el, r != null);
     if (r) {
-      el.setAttribute("stroke-dashoffset", (100 * r.empty).toFixed(1));
-      el.style.stroke = r.urgent ? "var(--arena-miss)" : "";
+      setAttr(el, "stroke-dashoffset", (100 * r.empty).toFixed(1));
+      const stroke = r.urgent ? "var(--arena-miss)" : "";
+      if (el.style.stroke !== stroke) el.style.stroke = stroke;
     }
   });
   // It starts at the top, so it turns -90 degrees round its middle.
@@ -281,9 +283,11 @@ function Runner({ slot, portal, fixed = false, head, bait }: RunnerProps) {
   /** How long a tether is before it counts as stretched. */
   const reach = useArenaSizes().split?.tetherStretch ?? Number.POSITIVE_INFINITY;
   useFightFrame((s) => {
-    const { at, target } = runnerAt(s.route, s.t, restOf(s.fight, s.fight.slot));
+    const { at, target } = youAt(s);
     const to = target?.p;
-    me.current?.setAttribute("transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`);
+    const x = at[0].toFixed(2),
+      y = at[1].toFixed(2);
+    if (me.current) setAttr(me.current, "transform", `translate(${x} ${y})`);
     if (portal) {
       const stretched = !fixed && dist(portal, at) >= reach;
       for (const [g, show] of [
@@ -291,28 +295,28 @@ function Runner({ slot, portal, fixed = false, head, bait }: RunnerProps) {
         [long.current, stretched],
       ] as const) {
         if (!g) continue;
-        g.style.display = show ? "" : "none";
+        setShown(g, show);
         for (const line of g.querySelectorAll("line")) {
-          line.setAttribute("x2", at[0].toFixed(2));
-          line.setAttribute("y2", at[1].toFixed(2));
+          setAttr(line, "x2", x);
+          setAttr(line, "y2", y);
         }
       }
     }
     const away = to != null && Math.hypot(to[0] - at[0], to[1] - at[1]) > 0.5;
     if (path.current) {
-      path.current.style.display = away ? "" : "none";
+      setShown(path.current, away);
       if (to) {
-        path.current.setAttribute("x1", at[0].toFixed(2));
-        path.current.setAttribute("y1", at[1].toFixed(2));
-        path.current.setAttribute("x2", to[0].toFixed(2));
-        path.current.setAttribute("y2", to[1].toFixed(2));
+        setAttr(path.current, "x1", x);
+        setAttr(path.current, "y1", y);
+        setAttr(path.current, "x2", to[0].toFixed(2));
+        setAttr(path.current, "y2", to[1].toFixed(2));
       }
     }
     if (next.current) {
-      next.current.style.display = to ? "" : "none";
+      setShown(next.current, to != null);
       if (to) {
-        next.current.setAttribute("cx", to[0].toFixed(2));
-        next.current.setAttribute("cy", to[1].toFixed(2));
+        setAttr(next.current, "cx", to[0].toFixed(2));
+        setAttr(next.current, "cy", to[1].toFixed(2));
       }
     }
   });
