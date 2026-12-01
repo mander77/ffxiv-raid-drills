@@ -18,6 +18,8 @@ import { withYouAt } from "../../../src/lib/partyRoute";
 import { buildPattern, drillFor } from "../../../src/lib/practice";
 import { restSpot } from "../../../src/lib/rest";
 import type { StepResult } from "../../../src/types";
+import { CODES, eachOf } from "../../codes";
+import { slotsOf } from "../../slots";
 
 /** Assault Evolved for H1, with the first weapon answered correctly. */
 function afterFirstJump() {
@@ -479,4 +481,35 @@ test("Practice: before your first click every mechanic shows your own mark once"
         assert.lengthOf(screen.queryAllByText(slot), 1, `${drill.id} ${slot} ${code}`);
         cleanup();
       }
+});
+
+test("Meteorain: Last Line Stack: the tethers and their portals are gone once they hit", () => {
+  // The last tethers hit at the third Foregone Fatality, before the fourth Line Stack's answer is
+  // due. From then on, through Triple Tyrannhilation, no tether or portal is on the arena.
+  const drill = DRILLS.find((d) => d.id === "m-meteor-4");
+  if (!drill) throw new Error("no m-meteor-4");
+  for (const slot of slotsOf(drill.id))
+    eachOf(CODES.slice(0, 8), (code) => {
+      const { scene, k } = buildPattern(drill, slot, code);
+      const results: StepResult[] = [];
+      scene.steps.forEach((st, i) => {
+        // While the first step is asked, the tethers are there to take or to see.
+        const name = `${slot} step ${i + 1}`;
+        for (const showLast of i === 0 ? [false] : [true, false]) {
+          const { container, unmount } = render(<LiveArena scene={scene} k={k} results={[...results]} showLast={showLast} hint={false} />);
+          // A portal has no name of its own, so it is found by its class.
+          const tethers = screen.queryAllByLabelText(/^Tether/).length,
+            portals = container.querySelectorAll(".portal").length;
+          if (i === 0) assert.isAbove(tethers, 0, `${name}: the tethers show`);
+          else {
+            assert.equal(tethers, 0, `${name}: no tether`);
+            assert.equal(portals, 0, `${name}: no portal`);
+          }
+          unmount();
+        }
+        const z = stepZone(st, results);
+        if (!z) throw new Error(`${name}: no zone`);
+        results.push({ p: st.stand ?? zoneCenter(z), ok: true, z, drop: null });
+      });
+    });
 });
