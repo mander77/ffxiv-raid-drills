@@ -322,6 +322,13 @@ make sure that each one still matches the code before you start it.
     `geometry.ts`, `types.ts`).
   - The bundle is 129 kB (gzip), from 61.5 kB for the old site with every tab. React DOM is about
     65 kB of that, and Radix and floating-ui, behind the tooltip and the toggles, about 35 kB.
+  - Every page but Home loads only when you first open it (issue 257): `React.lazy` in `App.tsx`,
+    under one `Suspense` around the routes. React Router's route `lazy` works only with a data
+    router (`createBrowserRouter`), and the site uses the declarative `BrowserRouter`. The router
+    changes the address in a transition, so a tab switch keeps the old page up until the new one
+    is ready; the empty fallback (`PageLoading`, a screen tall) shows only on the first page of a
+    visit. Home went from one 886 kB file (277 kB gzip) to 732 kB (236 kB gzip) in six files. The
+    fight data stays with Home, because Home's picture needs it.
   - Keep the `TS note:` comments, and add notes for the React features too.
   - Rebuild 2 (#19): the arena pictures are React components in `src/components/arena/`. Before
     the old `arena.ts` was removed, a test drew every Learn picture (before, after and with each

@@ -84,7 +84,10 @@ test("on a wide screen, Next stays in view after a Learn card's answer", async (
 test("on a wide screen the header stays at the top", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto("/sheet");
+  // The page loads from its own file: wait for it, so there is something to scroll.
+  await expect(page.getByRole("navigation", { name: "Sections on this page" })).toBeVisible();
   await page.evaluate(() => window.scrollBy(0, 600));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   await expect(page.getByRole("banner")).toBeInViewport();
 });
 

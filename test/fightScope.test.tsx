@@ -33,18 +33,19 @@ function open(path: string): void {
   );
 }
 
-test("with one fight, the tabs link with no fight in the address, and there is no picker", () => {
+test("with one fight, the tabs link with no fight in the address, and there is no picker", async () => {
   open("/learn/k-sword");
-  assert.ok(screen.getByText("The boss jumps to the SWORD. Where do you go?"));
+  // The Learn page loads from its own file, so it draws a moment after the header.
+  assert.ok(await screen.findByText("The boss jumps to the SWORD. Where do you go?"));
   const tabs = within(screen.getAllByRole("navigation", { name: "Tabs" })[0]).getAllByRole("link");
   assert.equal(tabs[1].getAttribute("href"), "/learn");
   assert.isNull(screen.queryByRole("button", { name: /Fight:/ }));
   assert.ok(within(screen.getByRole("list", { name: "Fight and strats" })).getByText("M11S The Tyrant (Savage)"));
 });
 
-test("with one fight, its own address opens the same page", () => {
+test("with one fight, its own address opens the same page", async () => {
   open("/m11s/learn/k-sword");
-  assert.ok(screen.getByText("The boss jumps to the SWORD. Where do you go?"));
+  assert.ok(await screen.findByText("The boss jumps to the SWORD. Where do you go?"));
   const tabs = within(screen.getAllByRole("navigation", { name: "Tabs" })[0]).getAllByRole("link");
   assert.equal(tabs[1].getAttribute("href"), "/m11s/learn");
 });

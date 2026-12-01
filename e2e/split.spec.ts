@@ -76,7 +76,10 @@ for (const [screen, width] of [
         await page.setViewportSize({ width, height: 900 });
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.goto(`/practice/${drill}/R4DZ`);
-        const steps = await page.getByRole("list", { name: "Steps" }).getByRole("listitem").count();
+        // count() does not wait, so wait for the page (it loads from its own file) to draw. A drill
+        // with one step has no step chips.
+        await expect(page.getByRole("button", { name: "Show Me" })).toBeVisible();
+        const steps = Math.max(1, await page.getByRole("list", { name: "Steps" }).getByRole("listitem").count());
         let checked = 0;
         for (let step = 1; step <= steps; step++) {
           const { frame, view, mine } = await splitPieces(page);
