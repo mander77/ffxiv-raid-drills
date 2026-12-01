@@ -12,7 +12,8 @@ import type { Hit, Marker, Overlay, Point, Scene, SlotName, TankSpots } from "..
 import { type SplitView, splitViewOf } from "../arena/Arena";
 import { HeadMarker } from "../arena/HeadMarker";
 import { LiveArena } from "../arena/LiveArena";
-import { Shape, Tether } from "../arena/Shape";
+import { Shape } from "../arena/Shape";
+import { Tether } from "../arena/Tether";
 
 /** A hit to show over the arena: `n` counts the hits, so each one draws (and animates) anew. */
 export interface ShownHit {

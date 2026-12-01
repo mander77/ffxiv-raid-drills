@@ -61,3 +61,8 @@ export const CRACKED_ROCK: readonly (readonly Point[])[] = CRACK_ENDS.map((from,
     len = Math.hypot(sx, sy);
   return piece.map(([x, y]): Point => [x + (sx / len) * CRACK_SHIFT, y + (sy / len) * CRACK_SHIFT]);
 });
+
+/** How long the arrowhead of an aim is, and how wide each side of it is, in arena units. The
+    app's choice, for the picture. A turn's arrowhead is as wide. */
+export const HEAD_LEN = 4.2;
+export const HEAD_HALF = 2.8;
