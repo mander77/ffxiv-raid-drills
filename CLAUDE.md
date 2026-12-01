@@ -258,7 +258,8 @@ src/data/fights/m11s/  M11S, one folder per fight:
   index.ts           M11S's FightData: joins the files below for the site. The shared code reads
                      only this.
   fightInfo.ts       the fight's names and the strats (FIGHT_INFO), for the header and Home
-  drills.ts          the Practice drills (DRILLS) only: each one's id, title, kind and scene
+  drills.ts          the Practice drills (DRILLS) only: each one's id, title, kind and roles, and
+                     its build: one function from its mechanic's scenes.ts (danceDrill...)
   mechanics/         what the drills, the pictures and the full fight build from, one folder per
                      area of the fight, each with plan.ts, zones.ts, scenes.ts and index.ts (see "A mechanic
                      folder" below), and two files they all share:
@@ -465,7 +466,9 @@ rebase, run CI or approve a preview again when `main` moves.
   with the same files (`mechanics/dance/` is the smallest, `mechanics/split/` the largest):
   - `plan.ts`: the types, the fixed spots, who goes where, and the random rolls.
   - `zones.ts`: the correct areas a step asks for.
-  - `scenes.ts`: the scenes, with their text and the pieces they draw.
+  - `scenes.ts`: the scenes, with their text and the pieces they draw, and each Practice drill's
+    build function, `<name>Drill` (a `Drill["build"]`). `drills.ts` holds no scene of its own:
+    each entry's `build` names one of these.
   - `index.ts`: re-exports what the other files of the fight use, so their imports stay the same.
   The files import one way only: `zones.ts` from `plan.ts`, `scenes.ts` from both. A new area,
   in this fight or the next, starts as such a folder. Moving code between them must never change the order of the

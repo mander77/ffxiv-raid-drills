@@ -3,14 +3,14 @@
 import { dist, inArena } from "../../../../../geometry";
 import { shuffle } from "../../../../../lib/random";
 import { markRole, partyOf } from "../../../../../party";
-import type { Boss, Lines, Overlay, PartySpot, Point, RectZone, Scene, SlotName, Step, Zone } from "../../../../../types";
+import type { Boss, Drill, Lines, Overlay, PartySpot, Point, RectZone, Scene, SlotName, Step, Zone } from "../../../../../types";
 import { crushingComet, fireAndFury, ORBITAL_LANE, SPREAD_R, spreadHit, VOID_PUDDLE } from "../../attacks";
-import { VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "../../rules";
+import { ORBITAL_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "../../rules";
 import { COMET_FIXED_LIST } from "../../spots";
 import { cutOut, far, rayArea, type Stretch, toEdge } from "../areas";
-import { CENTER, SLOT_NAMES } from "../shared";
-import { type JumpSet, WHERE } from "../weapons";
-import { behind, cometParty, FIRST_PUDDLE, fixedAround } from "./plan";
+import { BOSS, CENTER, partyBy, SLOT_NAMES } from "../shared";
+import { buildAssault2, type JumpSet, orderFrom, WHERE } from "../weapons";
+import { behind, cometParty, FIRST_PUDDLE, fixedAround, randomStackHealer } from "./plan";
 import { COMET_SPOT_REACH, cometSpread, firstPuddle, puddleAfter } from "./zones";
 
 /** The tank and melee marks on their spread spots around a boss at c, facing f. */
@@ -183,3 +183,19 @@ export function voidAgain(s: SlotName, spread: boolean, boss: Boss, stackOn: Slo
       ...(spread ? VOID_2_SPREAD_RULE : ["Stack one more step clockwise, just past the third puddle."]),
       "The second Void Stardust is always the opposite of the first."]};
 }
+
+/** Practice's Void Stardust into the Second Weapons (m-void). */
+export const voidDrill: Drill["build"] = (s, v, pick)=>voidIntoWeapons(s, v === "spread", buildAssault2(s, orderFrom(pick)), randomStackHealer(s));
+/** Practice's Void Stardust (Second Time) (m-void-2). */
+export const voidAgainDrill: Drill["build"] = (s, v, pick)=>{ const A = buildAssault2(s, orderFrom(pick)); return voidAgain(s, v === "spread", A.states[A.states.length - 1], randomStackHealer(s)); };
+/** Practice's Orbital Omen (m-orbital). */
+export const orbitalDrill: Drill["build"] = s=>{ const O = buildOrbital(); return {
+  setup:["The main tank points the boss north.",
+    "Portals on the north and east edges fire lines across the arena.", "They fire in the order shown, 1 to 4.",
+    "Fire and Fury cleaves his front and back just after the #1 lines.",
+    "Hector's dodge: stay in max melee.", "Cross under the boss to the middle square the next lines miss."],
+  // The whole party does the dodge together (Hector's video, 8:00: "everyone's going to go into the same quadrant").
+  // The MT does the same dodge, and keeps the boss facing north (the owner, 2026-11-29; Hector's video, 8:15).
+  boss:BOSS, overlays:O.overlays, steps:O.steps.map((st, i) => ({...st, party:partyBy(s, () => "you"),
+    ...(i === 0 && s === "MT" ? {a:[...st.a, "Keep the boss facing north while you dodge."]} : {})})), party:{slot:s},
+  rule:ORBITAL_RULE}; };

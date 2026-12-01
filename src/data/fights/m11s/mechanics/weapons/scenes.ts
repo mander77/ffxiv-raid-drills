@@ -5,12 +5,13 @@ import { addVec, angOf, dist, inArena, leftOf, polar, unit } from "../../../../.
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
 import { byLp, byRole, bySlot } from "../../../../../lib/slots";
-import type { Boss, Lines, Overlay, Point, Scene, SlotName, Step, Zone } from "../../../../../types";
+import { partyOf } from "../../../../../party";
+import type { Boss, Drill, Lines, Overlay, Point, Scene, SlotName, Step, Zone } from "../../../../../types";
 import { axeHit, axeStack, gust, rawSteelBuster, rawSteelImpact, SCYTHE_SAFE, SWORD_HALF, safeRing, scytheDonut, scytheProteans, sharedCone, swordCross, swordLine, swordPocket, TORNADO_R, tankCone } from "../../attacks";
-import { FIRST_WEAPON_RULE, RAW_STEEL_RULE, SCYTHE_RULE } from "../../rules";
+import { FIRST_WEAPON_RULE, RAW_STEEL_RULE, SCYTHE_RULE, TORNADO_RULE } from "../../rules";
 import { BOSS, byTank, otherTank, partyBy } from "../shared";
-import { AXE_SPREAD_SPOTS, AXE_TANK_SPOTS, AXE_TANKS, assaultWeapons, atAngle, CLOCK, faceApproach, type JumpSet, type JumpWeapon, type JumpWeaponType, SCYTHE_CLOCK_R, SCYTHE_STACK_AT, SCYTHE_TANK_SPOTS, TORNADO_BAITS, tornadoNear, WEAPON_TYPES, weaponParty } from "./plan";
-import { scytheSpot } from "./zones";
+import { AXE_SPREAD_SPOTS, AXE_TANK_SPOTS, AXE_TANKS, assaultWeapons, atAngle, axeParty, CLOCK, faceApproach, type JumpSet, type JumpWeapon, type JumpWeaponType, orderFrom, SCYTHE_CLOCK_R, SCYTHE_STACK_AT, SCYTHE_TANK_SPOTS, scytheParty, TORNADO_BAIT_OF, TORNADO_BAITS, tornadoNear, tornadoOf, WEAPON_TYPES, weaponParty } from "./plan";
+import { axeSpread, SCYTHE_STACK, scytheSpot, tornadoBait } from "./zones";
 
 const ORDINALS = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"];
 // TS note: `as const` makes the array read-only and keeps each entry as its exact text type.
@@ -269,3 +270,37 @@ export function tankRawScythe(s: SlotName): Scene {
       party:partyBy(s, x => x === other ? byTank(other, SCYTHE_TANK_SPOTS) : stackedAt(x, SCYTHE_STACK_AT))}],
     rule:SCYTHE_RULE};
 }
+
+/** Practice's Raw Steel Trophy: Axe (m-raw-axe). */
+// TS note: Drill["build"] is the type of the build field of a Drill: the function a drill calls
+// to build its scene. The function below gets that type, so it checks like an inline build.
+export const rawAxeDrill: Drill["build"] = s=>partyOf(s).role === "Tank" ? tankRawAxe(s) : ({setup:["The boss pulls out an axe.", "The two tanks stack for a Shared Tank Buster.", "The other six players each get an AoE, so they spread."],
+  boss:BOSS, overlays:heldWeapon("axe"),
+  // The tanks stand together in front from the start: their spot gives nothing away.
+  party:{slot:s, start:AXE_TANK_SPOTS},
+  steps:[{q:"Click your spread spot.", z:axeSpread(s), a:bySlot(s, {H1:["SSW, far out."], H2:["SSE, far out."], M1:["SW, in max melee."], M2:["SE, in max melee."], R1:["WSW, at the west wall."], R2:["ESE, at the east wall."],
+    // A tank plays tankRawAxe; these are the same lines.
+    MT:["In front of the boss, stacked with OT."], OT:["In front of the boss, stacked with MT."]}), ...axeHits(s), party:axeParty(s)}],
+  rule:RAW_STEEL_RULE});
+/** Practice's Raw Steel Trophy: Scythe (m-raw-scythe). */
+export const rawScytheDrill: Drill["build"] = s=>partyOf(s).role === "Tank" ? tankRawScythe(s) : ({setup:["The boss pulls out a scythe.", "He cleaves three times.", "One cone on each tank, and one cone the rest of the party shares.", "So the tanks spread, and the rest of the party stacks."],
+  boss:BOSS, overlays:heldWeapon("scythe"),
+  // The tanks stand on their cones from the start: their spots give nothing away.
+  party:{slot:s, start:SCYTHE_TANK_SPOTS},
+  // The party takes the shared cone (the third), so only the two tank cones must miss it.
+  steps:[{q:"Click where the party stacks.", z:SCYTHE_STACK, a:["South, directly behind the boss, inside the shared cone."], reveal:SCYTHE_CLEAVES, hits:SCYTHE_CLEAVES.slice(0, 2), party:scytheParty(s)}],
+  rule:SCYTHE_RULE});
+/** Practice's Assault Evolved: Three Weapons (m-assault). */
+export const assaultDrill: Drill["build"] = (s, _v, pick)=>assaultScene(buildAssault(s, orderFrom(pick)), s);
+/** Practice's Ultimate Trophy Weapons: Six Weapons (m-ultimate). */
+export const ultimateDrill: Drill["build"] = (s, _v, pick)=>ultimateScene(buildUltimate(s, pick ? pick === "cw" : undefined));
+/** Practice's Ultimate Trophy Weapons: Tornadoes (m-tornado). */
+export const tornadoDrill: Drill["build"] = s=>({setup:["The sixth weapon resolved.", "Four tornadoes sit on the cardinals.", "Each one cones its two closest players."],
+  boss:BOSS, overlays:TORNADO_BAITS.map(({tornado:[x, y]}): Overlay => ({t:"tornado", x, y})), party:{slot:s},
+  steps:[{q:"Click your tornado bait spot.", party:partyBy(s, x => TORNADO_BAIT_OF[x]), z:tornadoBait(TORNADO_BAIT_OF[s], tornadoOf(s)),
+    a:bySlot(s, {H1:["West tornado, on its north side."], H2:["East tornado, on its south side."], M1:["West tornado, on its south side."], M2:["South tornado, on its east side."],
+      R1:["North tornado, on its west side."], R2:["East tornado, on its north side."],
+      MT:["North tornado, on its east side."], OT:["South tornado, on its west side."]}),
+    // You bait the cone of your own tornado; the other seven must miss you.
+    reveal:GUST_CONES, hits:gustsBut(TORNADO_BAIT_OF[s])}],
+  rule:TORNADO_RULE});
