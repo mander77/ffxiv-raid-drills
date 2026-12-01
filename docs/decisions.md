@@ -593,6 +593,12 @@ Do not propose these again unless the owner brings them up.
   Less (owner's choice: the player must see every step at a glance, with no click). This replaces
   the Collapsible from issue #29.
 - A rule that a drill and a Learn card both show is written once, in `src/data/fights/m11s/rules.ts`.
+  A slot's spot that a drill, a Learn card and the timeline all name is written once, in
+  `src/data/fights/m11s/spots.ts`. Where two copies had drifted apart, the owner picked one wording
+  (issue #258): the Learn card's for the melee and ranged meteor drops, Tornado, Arcadion Avalanche,
+  Triple Tyrannhilation, Massive Meteor and Heartbreak Kick's tank line; the scythe rule with the tank
+  spots (MT NW, OT NE) for every role; and H2's meteor spot "in a row with the first SW rock, about
+  halfway to the edge" in the timeline too.
 - Mechanic names are in Title Case everywhere, on the icons and in the text (owner's choice, issue #110
   #58). The rule is in `docs/vocabulary.md`.
 - One idea has one phrase on screen (owner's choices, issue #58). The list is in `docs/vocabulary.md`. The owner chose "under the boss" and "max melee" as the only hitbox words, "light party

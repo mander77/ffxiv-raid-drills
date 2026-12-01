@@ -1,4 +1,4 @@
-// Answers that depend on your slot or role: bySlot, byRole and byHealer.
+// Answers that depend on your slot, role or light party: bySlot, byRole, byHealer and byLp.
 import { partyOf, type ReadyRole, type ReadySlot } from "../party";
 import type { Role, SlotName } from "../types";
 
@@ -36,6 +36,9 @@ export function byRole<T>(s: SlotName, v: ByRole<T>): T {
   if (value === undefined) throw new Error(`No answer for ${role} yet`);
   return value;
 }
+
+/** Pick your light party's version of a value: byLp(s, "west", "east") is "west" in light party 1. */
+export const byLp = <T>(s: SlotName, lp1: T, lp2: T): T => (partyOf(s).lp === 1 ? lp1 : lp2);
 
 /** Check that a record built step by step has a value for every key, and throw if one is missing.
     After the call, the compiler treats `r` as complete: assertEveryKey(SLOT_NAMES, plan). */

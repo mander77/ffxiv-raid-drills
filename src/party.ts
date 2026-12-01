@@ -59,6 +59,9 @@ export const otherLightParty = (s: SlotName): SlotName => {
   return slotName({ lp: lp === 1 ? 2 : 1, role });
 };
 
+/** True for a support: a tank or a healer. */
+export const isSupport = (s: SlotName): boolean => partyOf(s).role === "Tank" || partyOf(s).role === "Healer";
+
 /** True when a value is the name of a slot you can pick. A saved setting can hold any value, so
     the slot store checks it with this. */
 // TS note: the return type `s is ReadySlot` makes this a type guard. Where it returns true, the

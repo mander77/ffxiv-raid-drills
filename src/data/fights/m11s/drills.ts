@@ -4,12 +4,13 @@ import { addVec, angOf, attackHits, DEG, dist, inArena, inZone, leftOf, polar, t
 import { packAround, stackedAt } from "../../../lib/partyRoute";
 import { random, shuffle } from "../../../lib/random";
 import { restSpot } from "../../../lib/rest";
-import { assertEveryKey, byHealer, byRole, bySlot } from "../../../lib/slots";
-import { markRole, otherLightParty, partyOf } from "../../../party";
+import { assertEveryKey, byHealer, byLp, byRole, bySlot } from "../../../lib/slots";
+import { isSupport, markRole, otherLightParty, partyOf } from "../../../party";
 import type { Boss, CircleZone, Drill, Lines, Overlay, PartySpot, PartySpots, Point, PolyShape, RectZone, RuleZone, Scene, SlotName, Step, StepResult, Zone } from "../../../types";
 import { ATOMIC_PUDDLE, atomicPuddle, axeHit, axeStack, behindRock, crushingComet, eclipticWrath, eclTowerHit, eyeOfTheHurricane, FLATLINER_KNOCKBACK, FOUR_WAY_HALF, fireAndFury, fireBreath, flatlinerThrow, fourWayFireball, gust, HITBOX, hurricaneLine, isStretched, kickTower, LINE_PORTAL_OUT, lineStack, MAJESTIC_PUDDLE, MELEE_R, massiveMeteor, meteorHit, ORBITAL_LANE, PLATFORM_X, PORTAL_OUT, PUDDLE_R, pairTower, proximityDot, RAW_STACK_HALF, REACH, ROCK_BLAST, ROCK_GAP, rawSteelBuster, rawSteelImpact, rockExplosion, rockShadow, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, SPLIT_HALF_W, SPREAD_R, SWORD_HALF, safeRing, scytheDonut, scytheProteans, sharedCone, shockwave, soakTower, soloTower, spreadHit, swordCross, swordLine, swordPocket, TANK_TOWER_R, TETHER_STRETCH, TORNADO_R, TOWER_KNOCKBACK, TOWER_R, tankCone, towerHit, towerThrow, twoWayFireball, VOID_PUDDLE, WALL_SECOND_FACING, WALL_SPOTS, wallOfFire, wallTrail, wrathLine } from "./attacks";
-import { FOUR_WAY_RULE, LINE_STACK_RULE, METEOR_ORDER_RULE, ORBITAL_RULE, RAW_STEEL_RULE, TWO_WAY_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "./rules";
+import { AVALANCHE_RULE, DANCE_NORTH_RULE, FIRST_WEAPON_RULE, FLATLINER_RULE, FOUR_WAY_RULE, kickRule, LINE_STACK_RULE, MELEE_METEOR_RULE, METEOR_ORDER_RULE, massiveRule, ORBITAL_RULE, RANGED_METEOR_RULE, RAW_STEEL_RULE, SCYTHE_RULE, TORNADO_RULE, TRIPLE_RULE, TWO_WAY_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "./rules";
 import { bossmod } from "./sources";
+import { asLine, COMET_FIXED, COMET_FIXED_LIST, ECL_MELEE_WAIT, ECL_START_AT, ECL_TOWER_WAY, H2_METEOR_OUT, METEOR_DROP, spotOf, TWO_WAY_MELEE_SIDE } from "./spots";
 import { P1, P2, P3, P4 } from "./timeline";
 
 export type WeaponType = "axe" | "sword" | "scythe";
@@ -77,7 +78,7 @@ export function buildJumpSet(s: SlotName, W: Weapon[]): JumpSet {
     }
   });
   // Light party 1 takes the sword pocket on his left, light party 2 the one on his right (wtfdig).
-  const HW = SWORD_HALF, side = partyOf(s).lp === 1 ? 1 : -1, own = side === 1 ? "left" : "right";
+  const HW = SWORD_HALF, side = byLp(s, 1, -1), own = side === 1 ? "left" : "right";
   // The tornadoes the weapons before this one left on the floor. Walking into one sends you
   // flying, so no later correct area takes in its voidzone (BossMod's Maelstrom).
   const tornadoes: Point[] = [];
@@ -285,8 +286,8 @@ export function assaultScene(A: JumpSet, s: SlotName): Scene {
     overlays:A.overlays,
     bossAt:n => A.states[Math.min(n, A.states.length - 1)],
     steps:A.steps, party:{slot:s},
-    rule:["First: the weapon he faces. Then clockwise.",
-      "Sword: the pocket on the side he jumped from, " + (partyOf(s).lp === 1 ? "on his left" : "on his right") + ".", "Stand a few steps in from its inner corner.",
+    rule:[...FIRST_WEAPON_RULE,
+      "Sword: the pocket on the side he jumped from, " + byLp(s, "on his left", "on his right") + ".", "Stand a few steps in from its inner corner.",
       "Scythe: " + bySlot(s, {H1:"H1 at the butt", H2:"H2 at the point", M1:"M1 relative SW, between the butt and his back", M2:"M2 relative SE, between the point and his back",
         R1:"R1 relative NW, between the butt and his front", R2:"R2 relative NE, between the point and his front",
         MT:"MT directly in front of him", OT:"OT directly behind him"}) + ", close in.",
@@ -407,8 +408,8 @@ function firstPuddle(start: Point, c: Point): Zone {
    cast) and then it is gone. The last one goes off 2 seconds before Comet, so by the spread
    every puddle is gone: the spread does not check them, and the map fades them (puddlesOff). */
 const FIXED_SPREAD: {l: string; r: "T" | "D"; off: Point; dir: string}[] = [
-  {l:"MT", r:"T", off:[-15, -15], dir:"NW"}, {l:"OT", r:"T", off:[15, -15], dir:"NE"},
-  {l:"M1", r:"D", off:[-15, 15], dir:"SW"}, {l:"M2", r:"D", off:[15, 15], dir:"SE"}];
+  {l:"MT", r:"T", off:[-15, -15], dir:COMET_FIXED.MT}, {l:"OT", r:"T", off:[15, -15], dir:COMET_FIXED.OT},
+  {l:"M1", r:"D", off:[-15, 15], dir:COMET_FIXED.M1}, {l:"M2", r:"D", off:[15, 15], dir:COMET_FIXED.M2}];
 /** How far from a fixed Comet spot a click still counts: the app's choice. */
 const COMET_SPOT_REACH = 6;
 /** The offset o, turned f degrees clockwise. */
@@ -663,7 +664,7 @@ export function voidIntoWeapons(s: SlotName, spread: boolean, A: JumpSet, stackO
     steps, party:{slot:s},
     rule:["Look Ahead: find the first weapon before the puddles.", "Its flat side is square to the boss.",
       "Puddles: start north. Each one just outside the last, clockwise, in max melee.",
-      spread ? "Comet spread fixed spots: MT NW, OT NE, M1 SW, M2 SE." : "Stack one more step clockwise, just past the third puddle.",
+      spread ? `Comet spread fixed spots: ${COMET_FIXED_LIST}.` : "Stack one more step clockwise, just past the third puddle.",
       "If the first weapon is far: use Expedient, Sprint or a movement ability.",
       "Then the other two weapons, clockwise. Use the normal rule for each."]};
 }
@@ -891,8 +892,7 @@ function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
   return {setup:["One tower in the middle, hit 5, then 6, then 7 times.",
       ...(way === "party" ? ["Here the party soaks it."] : ["Here the tanks soak it with invulns, one set each.", ...(partyOf(s).role === "Tank" ? ["Here MT takes the 5 and 7 hits, OT the 6. Tanks pick their order."] : [])])],
     boss:BOSS, overlays:[tower], steps, party:{slot:s},
-    rule:["The tanks soak it with invulns, or the party soaks it.", ...byRole(s, {Healer:["Heal between the hits."], Melee:["Tanks invuln it? Stay in max melee."], Ranged:["Tanks invuln it? Stay out of the tower."],
-      Tank:["Invulns? One tank soaks each set; you and your co-tank pick the order."]})]};
+    rule:kickRule(s)};
 }
 
 /* Ecliptic Stampede for a marked player: your start spot as the markers come, then your six
@@ -939,15 +939,15 @@ export function eclipticScene(s: EclBaiter, {meteors, partner}: EclStart): Scene
     // The towers go off just after the sixth puddle (Cosmic Kiss, a second after Atomic Impact 6).
     ...(i === 5 ? {reveal:towerHits(ECL_TOWERS, [0, 1])} : {})
   }));
-  return {setup:["Tanks and melee stack under the boss.", "Healers and ranged stay out to bait the markers.",
+  return {setup:[...ECL_SETUP_START,
       "Two get markers. Two proximity AoEs land in opposite corners.",
       "Marked? Drop four fire puddles along your wall, then two just inside them.", "Then wait by the boss while the others soak the towers."],
     // The others wait in the rest formation, and go to their corners as you answer: three corners
     // taken would leave only yours.
     boss:BOSS, overlays:[], party:{slot:s}, ecl:plan,
     steps:[
-      {q:"Where do you stand?", z:{c:ECL_START[s], r:9}, a:[START_CORNER[s].toUpperCase() + ", outside."],
-        party:partyBy(s, x => partyOf(x).role === "Tank" || partyOf(x).role === "Melee" ? underBoss(x) : ECL_START[x as EclBaiter]),
+      {q:"Where do you stand?", z:{c:ECL_START[s], r:9}, a:[asLine(ECL_START_AT[s])],
+        party:eclStartParty(s, underBoss),
         // The markers come as you get there, on you and on one other player.
         reveal:startMarkers([s, partner]), hits:[]},
       ...drops,
@@ -989,6 +989,11 @@ export const CORNER_STAND: Record<EclCorner, Point> = {ne:[95, 5], se:[95, 95], 
 const eclWrathAt = (c: EclCorner): Overlay => eclipticWrath(ECL_PORTAL[PORTAL_FOR[c]], CORNER_STAND[c]);
 /** All four Majestic Meteowrath lines, as they go off together. */
 const eclWraths = (): Overlay[] => ECL_CORNERS.map(eclWrathAt);
+/** The four Ecliptic tether portals, as the arena draws them. */
+const eclPortals = (): Overlay[] => (Object.keys(ECL_PORTAL) as Wall[]).map((w): Overlay => {
+  const [x, y] = ECL_PORTAL[w];
+  return {t:"portal", x, y, vert:w === "north" || w === "south"};
+});
 /** The Ecliptic towers going off: the towers at `spots`, the ones at the indexes in `solo` solo towers. */
 const towerHits = (spots: readonly Point[], solo: readonly number[]): Overlay[] => spots.map((p, i) => eclTowerHit(p, solo.includes(i)));
 /** A corner at random, for a Practice try with no puddles. */
@@ -1139,6 +1144,31 @@ function eclEnd(plan: EclPlan, x: SlotName): Point {
   return x === plan.north ? ECL_WAIT.north.c : x === plan.south ? ECL_WAIT.south.c : POINT_AT(x === "M1" ? 225 : 135, 5);
 }
 
+/** The first two lines of every Ecliptic Stampede drill's setup. */
+const ECL_SETUP_START: Lines = ["Tanks and melee stack under the boss.", "Healers and ranged stay out to bait the markers."];
+/** The pairs of Ecliptic towers that can be the tank towers, as indexes of ECL_CORNERS. */
+const TANK_PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] as const;
+/** Which two towers are the tank towers, at random. A drill draws it before the marked players,
+    so each pattern code keeps its pattern. */
+const randomTankTowers = (): readonly number[] => TANK_PAIRS[Math.floor(random() * TANK_PAIRS.length)];
+/** Two of the healers and ranged at random: the ones the puddle markers go on. */
+const randomMarked = (): [EclBaiter, EclBaiter] => shuffle([...BAITERS]).slice(0, 2) as [EclBaiter, EclBaiter];
+const isEclBaiter = (x: SlotName): x is EclBaiter => BAITERS.some(b => b === x);
+/** Where everyone stands as Ecliptic Stampede starts: the healers and ranged on their start
+    spots, the tanks and melee at `inner`, under the boss. */
+const eclStartParty = (s: SlotName, inner: (x: SlotName) => PartySpot): PartySpots => partyBy(s, x => isEclBaiter(x) ? ECL_START[x] : inner(x));
+/** The Ecliptic towers, once the tank towers, the marked players and the proximity AoEs are known:
+    the plan for the others, who soaks which tower, the towers on the floor and their hits. */
+function eclTowerRound(s: SlotName, tanks: readonly number[], marked: readonly [EclBaiter, EclBaiter], meteors: EclMeteors, corner?: EclCorner) {
+  const plan = eclPlan(s, marked, meteors, corner), soakers = eclSoakers(plan, tanks);
+  return {plan, soakers,
+    towers:ECL_CORNERS.map((c, i): Overlay => tanks.includes(i) ? soloTower(ECL_TOWER_AT[c]) : pairTower(ECL_TOWER_AT[c])),
+    hitsOf:towerHits(ECL_CORNERS.map(c => ECL_TOWER_AT[c]), tanks),
+    isMarked:(x: SlotName): boolean => x === plan.north || x === plan.south,
+    /** A marked player's puddle spot i along their wall. */
+    onWall:(x: SlotName, i: number): Point => wallSpots(x === plan.north ? "north" : "south", meteors)[i]};
+}
+
 /* Ecliptic Stampede for a player with no puddles (Hector's Fixed Stampede mini-guide,
    https://www.youtube.com/watch?v=p8cL88OKEWE, 0:24 to 2:20). Your start spot, then under the
    boss with the tanks and melee while the two marked players drop their puddles. Then you soak
@@ -1151,39 +1181,29 @@ function eclEnd(plan: EclPlan, x: SlotName): Point {
    - `corner` is where your tether ends, which sets your portal (PORTAL_FOR), and `meteors` where
      the proximity AoEs land, which sets where the marked players drop their puddles. */
 export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclMeteors): Scene & {ecl: EclPlan} {
-  const TANK_PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] as const;
-  const tanks: readonly number[] = TANK_PAIRS[Math.floor(random() * TANK_PAIRS.length)];
+  const tanks = randomTankTowers();
   const others = BAITERS.filter(w => w !== s);
   const mate = others[Math.floor(random() * others.length)];
-  const marked = others.filter(w => w !== mate);
+  const [m1, m2] = others.filter(w => w !== mate), marked = [m1, m2] as const;
   // The two-player towers, clockwise from A: you take the first, or the second when you go counterclockwise.
   const pairSpots = ECL_CORNERS.filter((_c, i) => !tanks.includes(i));
   const cw = BAITERS.indexOf(s) < BAITERS.indexOf(mate), mine = pairSpots[cw ? 0 : 1], tower = ECL_TOWER_AT[mine];
-  const towers = ECL_CORNERS.map((c, i): Overlay => tanks.includes(i) ? soloTower(ECL_TOWER_AT[c]) : pairTower(ECL_TOWER_AT[c]));
   const wall = PORTAL_FOR[corner], portal = ECL_PORTAL[wall], stand = CORNER_STAND[corner];
-  const portals = (Object.keys(ECL_PORTAL) as Wall[]).map((w): Overlay => {
-    const [x, y] = ECL_PORTAL[w];
-    return {t:"portal", x, y, vert:w === "north" || w === "south"};
-  });
   // The plan for the others: the marked players' walls (northOf), and the other tethers' corners.
-  const plan = eclPlan(s, [marked[0], marked[1]], meteors, corner), soakers = eclSoakers(plan, tanks);
-  /** A marked player's puddle spot i along their wall. */
-  const onWall = (x: SlotName, i: number): Point => wallSpots(x === plan.north ? "north" : "south", meteors)[i];
-  const isMarked = (x: SlotName): boolean => x === plan.north || x === plan.south;
+  const {plan, soakers, towers, hitsOf, isMarked, onWall} = eclTowerRound(s, tanks, marked, meteors, corner);
   const why = s === "H1" ? "H1 always takes the first two-player tower clockwise from A."
     : s === "R2" ? "R2 always takes the first two-player tower counterclockwise from A."
     : cw ? `${mate} is in the middle with you. You come first, so you go clockwise.`
     : `${mate} is in the middle too: ${mate} comes first and goes clockwise, so you go counterclockwise.`;
-  const towerSpots = ECL_CORNERS.map(c => ECL_TOWER_AT[c]), hitsOf = towerHits(towerSpots, tanks);
-  return {setup:["Tanks and melee stack under the boss.", "Healers and ranged stay out to bait the markers.",
+  return {setup:[...ECL_SETUP_START,
       "Not marked? Join them under the boss, then soak a two-player tower dead center.", "Its tether goes to you: stretch it to a corner."],
     boss:BOSS, overlays:[], party:{slot:s}, ecl:plan,
     // Your tether shows from the tether step (index 3) and follows you. No stretch distance is
     // known for it (BossMod only baits the line), so it never shows as stretched.
     tether:{portal, you:{t:"mark", x:tower[0], y:tower[1], l:s, r:markRole(partyOf(s).role)}, from:3, fixed:true},
     steps:[
-      {q:"Where do you stand?", z:{c:ECL_START[s], r:9}, a:[START_CORNER[s].toUpperCase() + ", outside."],
-        party:partyBy(s, x => partyOf(x).role === "Tank" || partyOf(x).role === "Melee" ? underBoss(x) : ECL_START[x as EclBaiter]),
+      {q:"Where do you stand?", z:{c:ECL_START[s], r:9}, a:[asLine(ECL_START_AT[s])],
+        party:eclStartParty(s, underBoss),
         // The markers come as you get there, on two of the others.
         reveal:startMarkers(marked), hits:[]},
       {q:`${marked[0]} and ${marked[1]} are marked. You are not. Where do you go?`, z:{c:CENTER, r:HITBOX}, cue:proximityDots(meteors),
@@ -1195,7 +1215,7 @@ export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclM
         a:[`The ${mine.toUpperCase()} two-player tower, dead center.`, why, "A melee stands on its edge, by the boss."],
         // The towers go off: you soak your own, and the other three must miss you.
         reveal:hitsOf, hits:hitsOf.filter((_h, i) => ECL_CORNERS[i] !== mine)},
-      {q:`A tether from the ${wall} portal. Where do you stretch it?`, z:CORNER_BOX[corner], stand, cue:portals,
+      {q:`A tether from the ${wall} portal. Where do you stretch it?`, z:CORNER_BOX[corner], stand, cue:eclPortals(),
         a:[`The ${corner.toUpperCase()} corner.`, `Opposite your portal is the ${OPPOSITE[wall]} wall. Then clockwise, to the corner.`],
         // All four lines go off. Yours goes through you; the other three must miss you.
         reveal:eclWraths(), hits:ECL_CORNERS.filter(c => c !== corner).map(eclWrathAt), party:partyBy(s, x => eclEnd(plan, x))}],
@@ -1284,11 +1304,6 @@ export function eclFourWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan)
    hitbox, M1 SW and M2 SE (Hector's video, 20:40), while the others take the tethers. A melee
    never gets puddles or a tether. Which towers are the tank towers, who is marked and where the
    proximity AoEs land are random. */
-/** The four Ecliptic tether portals, as the arena draws them. */
-const eclPortals = (): Overlay[] => (Object.keys(ECL_PORTAL) as Wall[]).map((w): Overlay => {
-  const [x, y] = ECL_PORTAL[w];
-  return {t:"portal", x, y, vert:w === "north" || w === "south"};
-});
 /** A melee's spot in a two-player tower: near its edge spot, but out of the dead-center spot of
     the healer or ranged (ECL_SOAK_R from the middle), so the tether goes to them. */
 function meleeTowerZone(tower: Point, edge: Point): Zone {
@@ -1297,23 +1312,17 @@ function meleeTowerZone(tower: Point, edge: Point): Zone {
   return {fn:p => dist(p, edge) <= ECL_SOAK_R && dist(p, tower) > ECL_SOAK_R, label:edge, show:rayArea(edge, Array.from({length:361}, (_x, d) => d), part)};
 }
 export function meleeEclScene(s: SlotName, meteors: EclMeteors = ECL_METEORS[Math.floor(random() * ECL_METEORS.length)]): Scene & {ecl: EclPlan} {
-  const TANK_PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] as const;
-  const tanks: readonly number[] = TANK_PAIRS[Math.floor(random() * TANK_PAIRS.length)];
-  const marked = shuffle([...BAITERS]).slice(0, 2) as [EclBaiter, EclBaiter];
-  const plan = eclPlan(s, marked, meteors), soakers = eclSoakers(plan, tanks);
+  const tanks = randomTankTowers(), marked = randomMarked();
+  const {plan, soakers, towers, hitsOf, isMarked, onWall} = eclTowerRound(s, tanks, marked, meteors);
   const cw = partyOf(s).lp === 1, pairSpots = ECL_CORNERS.filter((_c, i) => !tanks.includes(i)), mine = pairSpots[cw ? 0 : 1];
   const edge = towerEdge(ECL_TOWER_AT[mine]), wait = POINT_AT(cw ? 225 : 135, 5);
-  const towers = ECL_CORNERS.map((c, i): Overlay => tanks.includes(i) ? soloTower(ECL_TOWER_AT[c]) : pairTower(ECL_TOWER_AT[c]));
-  const isMarked = (x: SlotName): boolean => x === plan.north || x === plan.south;
-  const onWall = (x: SlotName, i: number): Point => wallSpots(x === plan.north ? "north" : "south", meteors)[i];
-  const towerSpots = ECL_CORNERS.map(c => ECL_TOWER_AT[c]), hitsOf = towerHits(towerSpots, tanks);
-  return {setup:["Tanks and melee stack under the boss.", "Healers and ranged stay out to bait the markers.",
+  return {setup:[...ECL_SETUP_START,
       "Then soak a two-player tower, on its edge by the boss.", "The others take the tethers: wait under the boss."],
     boss:BOSS, overlays:[], party:{slot:s, start:Object.fromEntries(BAITERS.map(w => [w, ECL_START[w]]))}, ecl:plan,
     steps:[
       {q:"Ecliptic Stampede starts. Where do you stand?", z:{c:CENTER, r:HITBOX},
-        a:["Under the boss, with the tanks.", "Melee never get the puddle markers."],
-        party:partyBy(s, x => partyOf(x).role === "Tank" || partyOf(x).role === "Melee" ? "you" : ECL_START[x as EclBaiter]),
+        a:[asLine(ECL_START_AT[s]), "Melee never get the puddle markers."],
+        party:eclStartParty(s, () => "you"),
         // The markers come as you get there, on two of the healers and ranged.
         reveal:startMarkers(marked), hits:[]},
       {q:`${marked[0]} and ${marked[1]} are marked. Where do you stay while they drop their puddles?`, z:{c:CENTER, r:HITBOX}, cue:proximityDots(meteors),
@@ -1322,12 +1331,12 @@ export function meleeEclScene(s: SlotName, meteors: EclMeteors = ECL_METEORS[Mat
       {q:"Towers. Which one do you soak?", z:meleeTowerZone(ECL_TOWER_AT[mine], edge), stand:edge, cue:[...allPuddles(meteors), ...towers],
         party:partyBy(s, x => isMarked(x) ? onWall(x, 5) : soakers[x] ?? underBoss(x)),
         a:[`The ${mine.toUpperCase()} two-player tower, on its edge by the boss.`,
-          cw ? "M1 takes the first two-player tower clockwise from A." : "M2 takes the first two-player tower counterclockwise from A.",
+          `${s} takes the first two-player tower ${spotOf(ECL_TOWER_WAY, s)} from A.`,
           "A healer or ranged stands dead center, so the tether goes to them."],
         // The towers go off: you soak your own, and the other three must miss you.
         reveal:hitsOf, hits:hitsOf.filter((_h, i) => ECL_CORNERS[i] !== mine)},
       {q:"The others take the tethers. Where do you wait?", z:{c:wait, r:3.5}, cue:eclPortals(),
-        a:[cw ? "SW, under the boss." : "SE, under the boss.", "No tether goes to you, and the four tether lines miss you."],
+        a:[`${spotOf(ECL_MELEE_WAIT, s)}, under the boss.`, "No tether goes to you, and the four tether lines miss you."],
         party:partyBy(s, x => eclEnd(plan, x)), reveal:eclWraths(), hits:eclWraths()}],
     rule:["Melee: stack under the boss with the tanks.", "Two-player tower: on its edge by the boss. M1 clockwise from A, M2 counterclockwise.",
       "Then wait under the boss: M1 SW, M2 SE."]};
@@ -1336,7 +1345,7 @@ export function meleeEclScene(s: SlotName, meteors: EclMeteors = ECL_METEORS[Mat
 /** The fireballs for a melee: the start is random, as a melee has no wall or corner of its own. */
 function meleeFireTry(s: SlotName): [EclMeteors, EclPlan] {
   const meteors = ECL_METEORS[Math.floor(random() * ECL_METEORS.length)];
-  return [meteors, eclPlan(s, shuffle([...BAITERS]).slice(0, 2) as [EclBaiter, EclBaiter], meteors)];
+  return [meteors, eclPlan(s, randomMarked(), meteors)];
 }
 /** How far out from the boss a melee baits a Two-way Fireball Line Stack: on his hitbox (12.5),
     in front of the marked player (13.5 and out). The inner end is the app's choice. */
@@ -1348,18 +1357,18 @@ export function meleeTwoWayScene(s: SlotName, [meteors, plan]: [EclMeteors, EclP
   return {setup:["You waited by the boss.", "The boss casts Two-way Fireball: two Line Stacks, east and west."], ordered:true,
     boss:BOSS, overlays:allPuddles(meteors), party:{slot:s, start:eclEnds(plan)},
     steps:[{q:"Which Line Stack do you bait? Click it.", party:fireballParty(plan, false), z:twoWaySpot(!west, TWO_WAY_MELEE),
-      a:[west ? "The west Line Stack, under the boss." : "The east Line Stack, under the boss.", "You bait it: the others stand behind you."],
+      a:[`The ${spotOf(TWO_WAY_MELEE_SIDE, s)} Line Stack, under the boss.`, "You bait it: the others stand behind you."],
       reveal:[twoWayFireball([50, 50], [0, 50]), twoWayFireball([50, 50], [100, 50])], hits:[twoWayFireball([50, 50], west ? [100, 50] : [0, 50])]}],
     rule:TWO_WAY_RULE};
 }
 /** Four-way Fireball for a melee: bait SW (M1) or SE (M2) on the edge of his hitbox (wtfdig). */
 export function meleeFourWayScene(s: SlotName, [meteors, plan]: [EclMeteors, EclPlan] = meleeFireTry(s)): Scene {
-  const deg = partyOf(s).lp === 1 ? 225 : 135;
+  const deg = byLp(s, 225, 135);
   return {setup:["You waited by the boss.", "The boss casts Four-way Fireball: Pair Stacks on the four closest players."], ordered:true,
     boss:BOSS, overlays:allPuddles(meteors), party:{slot:s, start:eclEnds(plan)},
     steps:[{q:"Which Pair Stack do you take?", party:fireballParty(plan, true),
       z:fourWayNear(deg, {c:POINT_AT(deg, dist(FOUR_WAY_NEAR.north.c, CENTER)), r:FOUR_WAY_NEAR.north.r}),
-      a:[deg === 225 ? "SW, under the boss." : "SE, under the boss."],
+      a:[`${spotOf(ECL_MELEE_WAIT, s)}, under the boss.`],
       reveal:[315, 45, 225, 135].map(a => fourWayFireball([50, 50], POINT_AT(a, 10))),
       hits:[315, 45, 225, 135].filter(a => a !== deg).map(a => fourWayFireball([50, 50], POINT_AT(a, 10)))}],
     rule:FOUR_WAY_RULE};
@@ -1387,7 +1396,7 @@ const FLATLINER_NE = ["Close to the boss, on his east side, a little north.", "Y
 const LINEUP_NW = ["West platform (light party 1), north end.", "Tanks and ranged go north."];
 const LINEUP_NE = ["East platform (light party 2), north end.", "Tanks and ranged go north."];
 /** Your platform for the first towers: light party 1 west, light party 2 east (Hector No Buddies). */
-export const homeSide = (s: SlotName): SplitSide => partyOf(s).lp === 1 ? "west" : "east";
+export const homeSide = (s: SlotName): SplitSide => byLp(s, "west", "east");
 export const otherSide = (p: SplitSide): SplitSide => p === "west" ? "east" : "west";
 export const otherEnd = (e: SplitEnd): SplitEnd => e === "north" ? "south" : "north";
 const otherHalf = (h: SplitHalf): SplitHalf => h === "inner" ? "outer" : "inner";
@@ -1470,7 +1479,7 @@ export type SplitPlan = Record<SlotName, Quad & {tether: boolean}>;
 export interface SplitPlans { r1: SplitPlan; r2: SplitPlan }
 /** The first towers (Hector No Buddies): light party 1 west, light party 2 east; tanks and ranged
     north, healers and melee south. */
-const firstTower = (x: SlotName): Quad => ({side:partyOf(x).lp === 1 ? "west" : "east", end:partyOf(x).role === "Tank" || partyOf(x).role === "Ranged" ? "north" : "south"});
+const firstTower = (x: SlotName): Quad => ({side:homeSide(x), end:partyOf(x).role === "Tank" || partyOf(x).role === "Ranged" ? "north" : "south"});
 /** Everyone's first tower. */
 function firstTowers(): Record<SlotName, Quad> {
   const towers: Partial<Record<SlotName, Quad>> = Object.fromEntries(SLOT_NAMES.map(x => [x, firstTower(x)]));
@@ -2013,12 +2022,12 @@ const lineupZone = (side: SplitSide, end: SplitEnd = "south"): RectZone =>
     DPS beside them (Hector's video, 12:23: "stay roughly in pairs"). */
 const lineupSpot = (x: SlotName): Point => {
   const q = firstTower(x), c = zoneCenter(lineupZone(q.side, q.end));
-  return partyOf(x).role === "Tank" || partyOf(x).role === "Healer" ? c : stackedAt(x, c);
+  return isSupport(x) ? c : stackedAt(x, c);
 };
 /** Where a player stands before Flatliner, so it throws them to their lineup spot. */
 const flatlinerSpotOf = (x: SlotName): Point => {
   const q = firstTower(x), z = flatlinerSpot(q.side, q.end), c = "fn" in z ? z.label : zoneCenter(z);
-  return partyOf(x).role === "Tank" || partyOf(x).role === "Healer" ? c : stackedAt(x, c);
+  return isSupport(x) ? c : stackedAt(x, c);
 };
 /** Before Flatliner: the spots up to max melee from which its knockback, straight out from the
     arena's center, lands you in your lineup spot. The best one lands you in its middle. */
@@ -2130,7 +2139,7 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
         const [x, y] = you ? p : stackedAt(w.who, p);
         return [massiveMeteor([x, y]), {t:"stackMark", x, y, n:MASSIVE_HITS}];
       }, hits:[]}],
-    rule:["All four on a platform stack.", byRole(s, {Healer:"Mitigate and heal between the hits.", Melee:"Mitigate between the hits.", Ranged:"Mitigate between the hits.", Tank:"Mitigate between the hits."})]};
+    rule:massiveRule(s)};
 }
 
 /** Arcadion Avalanche: the boss faces one platform and grabs it. The towers knock you to the
@@ -2175,7 +2184,7 @@ export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face
           "He turns from the " + swing + ", so go to the other end.",
           "Then step inside the square before Crown of Arcadia."],
         reveal:[slam], hits:[slam], party:partyBy(s, () => "you")}],
-    rule:["He grabs the platform he faces.", "Get knocked to the other platform.", "Go to its far outer corner, away from his turn."]};
+    rule:AVALANCHE_RULE};
 }
 // TS note: the `Drill[]` annotation is what checks every drill below. Each build function
 // must return a Scene, so a missing field or a misspelled one is a compile error.
@@ -2297,7 +2306,7 @@ const lineThrough = (deg: number): Overlay => lineStack(CENTER, stackBehind(deg)
     stands with you. */
 const DANCE_PARTNER: Record<SlotName, SlotName> = {MT:"M1", M1:"MT", OT:"M2", M2:"OT", H1:"R1", R1:"H1", H2:"R2", R2:"H2"};
 /** The support of a slot's Dance of Domination pair: the tank or healer, whose spot is the pair's. */
-const danceSupport = (x: SlotName): SlotName => partyOf(x).role === "Tank" || partyOf(x).role === "Healer" ? x : DANCE_PARTNER[x];
+const danceSupport = (x: SlotName): SlotName => isSupport(x) ? x : DANCE_PARTNER[x];
 function danceParty(s: SlotName): PartySpots {
   return partyBy(s, x => {
     if (DANCE_PARTNER[x] === s) return "you";
@@ -2371,12 +2380,12 @@ function meleeFirstMeteor(s: SlotName): Scene {
       {q:"The melee bait the first meteors. Where do you go?", z:{c:CENTER, r:MELEE_BAIT_R},
         a:["Under the boss.", "Be one of the two closest players, so the marker goes to you."], party:partyBy(s, x => party(x, "you"))},
       {q:"You have a meteor marker. Where do you drop it?", z:ne ? M1_METEOR : M2_METEOR,
-        a:ne ? ["NE, in max melee."] : ["SW, at the inner edge of max melee.", "It starts the SW row of rocks."],
+        a:ne ? [asLine(METEOR_DROP.M1)] : [asLine(METEOR_DROP.M2), "It starts the SW row of rocks."],
         party:partyBy(s, x => party(x, otherRock)),
         revealAt:p => [meteorHit(p), rock(p)],
         // The first Line Stack goes NW through the party as the meteors land.
         reveal:[lineThrough(315), meteorHit(otherRock), rock(otherRock)], hits:[lineThrough(315), meteorHit(otherRock)]}],
-    rule:[...METEOR_ORDER_RULE, "M1 drops NE, M2 drops SW, both in max melee.", "M2's rock starts the SW row: drop it at the inner edge of max melee."]};
+    rule:[...METEOR_ORDER_RULE, ...MELEE_METEOR_RULE]};
 }
 
 /* Meteorain's second set, for a melee or a ranged: the healers bait and drop theirs, and you stack
@@ -2433,13 +2442,13 @@ function rangedThirdMeteor(s: SlotName): Scene {
         a:["Under the boss, away from the NE rock.", "Be one of the two closest players, so the marker goes to you.", "The broken NE rock explodes now: stay out of it."],
         party:partyBy(s, x => party(x, "you")), reveal:[rockExplosion(METEOR_ROCKS.ne)], hits:[rockExplosion(METEOR_ROCKS.ne)]},
       {q:"You have a meteor marker. Where do you drop it?", z:sw ? R1_METEOR : R2_METEOR,
-        a:sw ? ["Far SW, at the end of the SW row.", "In line with the other two SW rocks."] : ["NE, in max melee.", "The last Line Stack breaks it."],
+        a:sw ? [asLine(METEOR_DROP.R1), "In line with the other two SW rocks."] : [asLine(METEOR_DROP.R2), "The last Line Stack breaks it."],
         party:partyBy(s, x => party(x, otherRock)),
         revealAt:p => [meteorHit(p), rock(p)],
         // The third Line Stack breaks the NW rock as the meteors land; it explodes 3 seconds later.
         reveal:[lineThrough(315), rockExplosion(METEOR_ROCKS.nw), meteorHit(otherRock), rock(otherRock)],
         hits:[lineThrough(315), rockExplosion(METEOR_ROCKS.nw), meteorHit(otherRock)]}],
-    rule:[...METEOR_ORDER_RULE, "R1 drops far SW, at the end of the SW row.", "R2 drops NE, in max melee."]};
+    rule:[...METEOR_ORDER_RULE, ...RANGED_METEOR_RULE]};
 }
 
 /** The other tank. */
@@ -2475,7 +2484,7 @@ function tankRawScythe(s: SlotName): Scene {
       a:[byTank(s, {MT:"NW, in front of the boss, for your own tank cone.", OT:"NE, in front of the boss, for your own tank cone."}), `${other} takes the other cone. The party stacks south.`],
       reveal:SCYTHE_CLEAVES, hits:SCYTHE_CLEAVES.filter((_c, i) => i !== mine),
       party:partyBy(s, x => x === other ? byTank(other, SCYTHE_TANK_SPOTS) : stackedAt(x, SCYTHE_STACK_AT))}],
-    rule:["Scythe: three cleaves.", "The tanks spread to the front: MT NW, OT NE.", "The party stacks behind."]};
+    rule:SCYTHE_RULE};
 }
 
 /* Great Wall of Fire: two line busters the tanks share, one in front and one behind on the line
@@ -2619,32 +2628,26 @@ function tankTetherScene(s: SlotName, set: 2 | 3 | 4, given?: ReturnType<typeof 
    corner. Which towers are the tank towers, who is marked, the proximity AoEs and your portal are
    random. */
 export function tankEclScene(s: SlotName, corner: EclCorner, meteors: EclMeteors): Scene & {ecl: EclPlan} {
-  const TANK_PAIRS = [[0, 1], [0, 2], [0, 3], [1, 2], [1, 3], [2, 3]] as const;
-  const tanks: readonly number[] = TANK_PAIRS[Math.floor(random() * TANK_PAIRS.length)];
-  const marked = shuffle([...BAITERS]).slice(0, 2) as [EclBaiter, EclBaiter];
-  const plan = eclPlan(s, marked, meteors, corner), soakers = eclSoakers(plan, tanks);
+  const tanks = randomTankTowers(), marked = randomMarked();
+  const {plan, soakers, towers, hitsOf, isMarked, onWall} = eclTowerRound(s, tanks, marked, meteors, corner);
   const cw = s === "MT", tankSpots = ECL_CORNERS.filter((_c, i) => tanks.includes(i)), mine = tankSpots[cw ? 0 : 1], tower = ECL_TOWER_AT[mine];
-  const towers = ECL_CORNERS.map((c, i): Overlay => tanks.includes(i) ? soloTower(ECL_TOWER_AT[c]) : pairTower(ECL_TOWER_AT[c]));
-  const isMarked = (x: SlotName): boolean => x === plan.north || x === plan.south;
-  const onWall = (x: SlotName, i: number): Point => wallSpots(x === plan.north ? "north" : "south", meteors)[i];
-  const towerSpots = ECL_CORNERS.map(c => ECL_TOWER_AT[c]), hitsOf = towerHits(towerSpots, tanks);
   const wall = PORTAL_FOR[corner], portal = ECL_PORTAL[wall], stand = CORNER_STAND[corner];
-  return {setup:["Tanks and melee stack under the boss.", "Healers and ranged stay out to bait the markers.",
+  return {setup:[...ECL_SETUP_START,
       "Then soak your tank tower alone.", "Its tether goes to you: stretch it to a corner."],
     boss:BOSS, overlays:[], party:{slot:s, start:Object.fromEntries(BAITERS.map(w => [w, ECL_START[w]]))}, ecl:plan,
     // Your tether shows from the tether step (index 3) and follows you, as for a healer or ranged.
     tether:{portal, you:{t:"mark", x:tower[0], y:tower[1], l:s, r:"T"}, from:3, fixed:true},
     steps:[
       {q:"Ecliptic Stampede starts. Where do you stand?", z:{c:CENTER, r:HITBOX},
-        a:["Under the boss, with the melee.", "Tanks never get the puddle markers."],
-        party:partyBy(s, x => partyOf(x).role === "Tank" || partyOf(x).role === "Melee" ? "you" : ECL_START[x as EclBaiter]),
+        a:[asLine(ECL_START_AT[s]), "Tanks never get the puddle markers."],
+        party:eclStartParty(s, () => "you"),
         reveal:startMarkers(marked), hits:[]},
       {q:`${marked[0]} and ${marked[1]} are marked. Where do you stay while they drop their puddles?`, z:{c:CENTER, r:HITBOX}, cue:proximityDots(meteors),
         a:["Under the boss, with the melee.", "The marked players drop their puddles along the north and south walls."],
         party:partyBy(s, x => isMarked(x) ? onWall(x, 0) : "you")},
       {q:"Towers. Which one do you soak?", z:tankTowerZone(tower, meteors), stand:tower, cue:[...allPuddles(meteors), ...towers],
         party:partyBy(s, x => isMarked(x) ? onWall(x, 5) : soakers[x] ?? underBoss(x)),
-        a:[`The ${mine.toUpperCase()} tank tower, alone: anywhere in it.`, cw ? "MT takes the first tank tower clockwise from A." : "OT takes the first tank tower counterclockwise from A."],
+        a:[`The ${mine.toUpperCase()} tank tower, alone: anywhere in it.`, `${s} takes the first tank tower ${spotOf(ECL_TOWER_WAY, s)} from A.`],
         reveal:hitsOf, hits:hitsOf.filter((_h, i) => ECL_CORNERS[i] !== mine)},
       {q:`A tether from the ${wall} portal. Where do you stretch it?`, z:CORNER_BOX[corner], stand, cue:eclPortals(),
         a:[`The ${corner.toUpperCase()} corner.`, `Opposite your portal is the ${OPPOSITE[wall]} wall. Then clockwise, to the corner.`],
@@ -2662,7 +2665,7 @@ function tankTowerZone(tower: Point, meteors: EclMeteors): Zone {
 /** The fireballs for a tank: your tether's corner and the rest of the start at random. */
 function tankFireTry(s: SlotName): [EclPlace, EclMeteors, EclPlan] {
   const corner = randomCorner(), meteors = ECL_METEORS[Math.floor(random() * ECL_METEORS.length)];
-  return [corner, meteors, eclPlan(s, shuffle([...BAITERS]).slice(0, 2) as [EclBaiter, EclBaiter], meteors, corner)];
+  return [corner, meteors, eclPlan(s, randomMarked(), meteors, corner)];
 }
 
 export const DRILLS: readonly Drill[] = [
@@ -2682,7 +2685,7 @@ export const DRILLS: readonly Drill[] = [
       party:{slot:s, start:SCYTHE_TANK_SPOTS},
       // The party takes the shared cone (the third), so only the two tank cones must miss it.
       steps:[{q:"Click where the party stacks.", z:SCYTHE_STACK, a:["South, directly behind the boss, inside the shared cone."], reveal:SCYTHE_CLEAVES, hits:SCYTHE_CLEAVES.slice(0, 2), party:scytheParty(s)}],
-      rule:["Scythe: three cleaves.", "The tanks spread to the front.", "The party stacks behind."]})},
+      rule:SCYTHE_RULE})},
   {id:"m-assault", order:3, random:true, follows:{pick:"set1"}, phase:P1, time:"0:48", title:"Assault Evolved: Three Weapons", kind:["stack", "protean", "lightPartyStack"],
     build:(s, _v, pick)=>assaultScene(buildAssault(s, orderFrom(pick)), s)},
   // One drill for the whole stretch: the weapons spawn at 1:13, Void Stardust runs, then the boss
@@ -2704,7 +2707,7 @@ export const DRILLS: readonly Drill[] = [
         // The lines explode as the pairs land (Hurricane Explosion, 10 yalms wide), and the pair
         // shares its stack where it stands.
         reveal:DANCE_LINES.map(l => hurricaneLine([l.x, l.y], [l.x2, l.y2])), revealAt:p => [eyeOfTheHurricane(p)]}],
-      rule:["Open side = new south.", ...byRole(s, {Healer:DANCE_SUPPORT_RULE, Melee:DANCE_MELEE_RULE, Ranged:DANCE_SUPPORT_RULE, Tank:DANCE_MELEE_RULE})]})},
+      rule:[...DANCE_NORTH_RULE, ...byRole(s, {Healer:DANCE_SUPPORT_RULE, Melee:DANCE_MELEE_RULE, Ranged:DANCE_SUPPORT_RULE, Tank:DANCE_MELEE_RULE})]})},
   {id:"m-ultimate", order:11.5, random:true, follows:{pick:"ult"}, phase:P1, time:"3:05 to 3:40", title:"Ultimate Trophy Weapons: Six Weapons", kind:["stack", "protean", "lightPartyStack"],
     build:(s, _v, pick)=>ultimateScene(buildUltimate(s, pick ? pick === "cw" : undefined))},
   {id:"m-tornado", order:12, phase:P1, time:"3:46", title:"Ultimate Trophy Weapons: Tornadoes", kind:"bait",
@@ -2716,7 +2719,7 @@ export const DRILLS: readonly Drill[] = [
           MT:["North tornado, on its east side."], OT:["South tornado, on its west side."]}),
         // You bait the cone of your own tornado; the other seven must miss you.
         reveal:GUST_CONES, hits:gustsBut(TORNADO_BAIT_OF[s])}],
-      rule:["Face in from your tornado.", "Supports (tanks and healers) stand on the left, DPS on the right."]})},
+      rule:TORNADO_RULE})},
   {id:"m-gwof", order:14, roles:["Tank"], phase:P2, time:"4:13 and 8:11", title:"Great Wall of Fire", kind:"sharedTankBuster",
     build:s=>wallOfFireScene(s)},
   {id:"m-orbital", order:15, random:true, phase:P2, time:"4:26 and 8:24", title:"Orbital Omen", kind:"sequence",
@@ -2766,7 +2769,7 @@ export const DRILLS: readonly Drill[] = [
           party:partyBy(s, x => x === "MT" || x === "OT" ? FIRST_STACK_TANKS[x] : partyOf(x).role === "Healer" ? "you" : NE_STACK_AT(x))},
         {q:"You have a meteor marker. Where do you drop it?",
         z:byHealer(s, {H1:H1_METEOR, H2:H2_METEOR}),
-        a:byHealer(s, {H1:["NW, in max melee."], H2:["SW, in a row with the first SW rock.", "About halfway to the edge."]}),
+        a:byHealer(s, {H1:[asLine(METEOR_DROP.H1)], H2:[asLine(METEOR_DROP.H2), asLine(H2_METEOR_OUT)]}),
         // The tank tethers to M1's and M2's rocks come just after the markers. The second Line
         // Stack goes off NE, through the party, just before the meteors land, so it shows only
         // once you answer: drawn early, it would give away where the Line Stacks go. The NE rock
@@ -2818,7 +2821,7 @@ export const DRILLS: readonly Drill[] = [
         {q:"Triple Tyrannhilation is next. Where do you hide?", z:TRIPLE_HIDE, a:["SW, behind the row of three rocks.", "Stay until the third hit."], reveal:tripleHit(1), party:hide},
         {q:"The first Shockwave broke the nearest rock. Where now?", z:TRIPLE_HIDE, a:["Stay behind the row of rocks.", "Each Shockwave breaks the nearest rock."], reveal:tripleHit(2), party:hide},
         {q:"Only the last rock is left. Where now?", z:TRIPLE_HIDE, a:["Stay behind the last rock.", "It blocks the third and last Shockwave."], reveal:tripleHit(3), party:hide}],
-      rule:["After the fourth Line Stack: run SW.", "Hide behind the row of three rocks.", "Stay until the third hit."]};
+      rule:TRIPLE_RULE};
       // A tank takes the last tether instead of the Line Stack, then hides with everyone.
       if (partyOf(s).role !== "Tank") return scene;
       const tank = tankTetherScene(s, 4, tethers);
@@ -2836,7 +2839,7 @@ export const DRILLS: readonly Drill[] = [
           a:bySlot(s, {H1:FLATLINER_WEST, H2:FLATLINER_EAST, M1:FLATLINER_WEST, M2:FLATLINER_EAST, R1:FLATLINER_NW, R2:FLATLINER_NE, MT:FLATLINER_NW, OT:FLATLINER_NE})},
         {q:"Click your lineup spot.", z:lineupZone(home, end), party:partyBy(s, x => x === pair ? "you" : lineupSpot(x)),
           a:bySlot(s, {H1:LINEUP_WEST, H2:LINEUP_EAST, M1:LINEUP_WEST, M2:LINEUP_EAST, R1:LINEUP_NW, R2:LINEUP_NE, MT:LINEUP_NW, OT:LINEUP_NE})}],
-      rule:["Before Flatliner: stand close to the boss, on your side.", "Light party 1 west, light party 2 east.", "Tanks and ranged north, healers and melee south."]}; }},
+      rule:["Before Flatliner: stand close to the boss, on your side.", ...FLATLINER_RULE]}; }},
   {id:"m-split-tower", order:19, phase:P3, time:"6:29", title:"Arena Split: First Towers", kind:"towerKnockback", soak:SPLIT_SOAK,
     variants:["tether", "marker"], random:true,
     // A tether's portal is on either side, so the tether may need the knockback across or not.
