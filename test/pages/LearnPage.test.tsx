@@ -4,7 +4,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { assert, beforeEach, test } from "vitest";
-import { LEARN_CARDS, TIMELINE_CARDS } from "../../src/data/fights/m11s/questions";
+import { LEARN_CARDS, TIMELINE_CARDS } from "../../src/data/fights/m11s/cards";
 import { LearnPage } from "../../src/pages/LearnPage";
 import { TimelinePage } from "../../src/pages/TimelinePage";
 import { useProgressStore } from "../../src/stores/progress";

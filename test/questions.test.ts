@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
 import { ABILITIES } from "../src/data/fights/m11s/abilities";
-import { LEARN_CARDS, LEARN_GROUPS, TIMELINE_CARDS } from "../src/data/fights/m11s/questions";
+import { LEARN_CARDS, LEARN_GROUPS, TIMELINE_CARDS } from "../src/data/fights/m11s/cards";
 import { TIMELINE } from "../src/data/fights/m11s/timeline";
 import { tlAbilities } from "../src/lib/fightBuild";
 import { readingMs } from "../src/lib/pressure";

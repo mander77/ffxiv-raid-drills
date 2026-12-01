@@ -7,7 +7,7 @@ import { BossMark } from "../../../src/components/arena/BossMark";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
 import { ZoneLabel } from "../../../src/components/arena/ZoneLabel";
 import { LEARN_PICTURES } from "../../../src/data/fights/m11s/pictures";
-import { LEARN_CARDS } from "../../../src/data/fights/m11s/questions";
+import { LEARN_CARDS } from "../../../src/data/fights/m11s/cards";
 import type { Overlay } from "../../../src/types";
 
 test("an arena is a labelled picture with its layers in order, your own marks on top", () => {

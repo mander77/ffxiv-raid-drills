@@ -22,7 +22,7 @@ import { DRILLS } from "./drills";
 import { buildFight, CHOICE_ROWS, m11sChoices, RANDOM, TURN_AFTER } from "./fight";
 import { FIGHT_INFO } from "./fightInfo";
 import { LEARN_PICTURES } from "./pictures";
-import { LEARN_CARDS, LEARN_GROUPS, TIMELINE_CARDS } from "./questions";
+import { LEARN_CARDS, LEARN_GROUPS, TIMELINE_CARDS } from "./cards";
 import { REFERENCE } from "./reference";
 import { BOSSMOD, CACTBOT, SOURCES, WTFDIG } from "./sources";
 import { TIMELINE } from "./timeline";
