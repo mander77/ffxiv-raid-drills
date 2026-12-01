@@ -1,0 +1,57 @@
+// Questions: Learn and Timeline cards, their pictures and answers.
+
+import type { Lines, Phase } from "./drills";
+import type { Boss, Overlay } from "./overlays";
+import type { SlotName } from "./party";
+import type { Point, ZoneShape } from "./zones";
+
+/** What one answer looks like on the arena, correct or incorrect: the pieces it adds, and the spots
+    it marks. All answers draw in the same neutral colour, so a preview never gives away the answer. */
+export interface Preview {
+  pieces: Overlay[];
+  zones?: ZoneShape[];
+}
+
+/** An arena picture for a quiz question. `overlays` and `boss` always show. `before` shows
+    until you answer, unless an answer preview replaces it. After the answer, `after` draws what
+    the mechanic does and the green `answer` zones show the correct spot. `options` holds one
+    preview per answer, in the order the question lists them. `note` is a caption. */
+export interface Picture {
+  overlays: Overlay[];
+  boss?: Boss;
+  split?: boolean;
+  before?: Overlay[];
+  after?: Overlay[];
+  answer?: ZoneShape[];
+  options?: Preview[];
+  note?: string;
+  /** Where the other players stand on the answer picture. A player the picture draws itself keeps
+      their own mark. */
+  party?: Partial<Record<SlotName, Point>>;
+}
+
+export interface Option {
+  t: string;
+  ok?: boolean;
+}
+export interface Question {
+  prompt: string;
+  options: Option[];
+  why: Lines;
+  rule: Lines;
+  src?: string;
+}
+export interface QuizItem {
+  id: string;
+  order: number;
+  /** The phase of a Learn card, or "Timeline" on every Timeline card. */
+  phase: Phase | "Timeline";
+  time: string;
+  build: (s: SlotName) => Question;
+}
+
+/** How often you answered one question or drill (`seen`), and how often you were correct. */
+export interface Score {
+  seen: number;
+  correct: number;
+}
