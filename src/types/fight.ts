@@ -1,0 +1,112 @@
+// The full fight on the clock.
+
+import type { Category } from "./abilities";
+import type { Scene } from "./drills";
+import type { Overlay, Reach } from "./overlays";
+import type { SlotName } from "./party";
+import type { CircleZone, Point } from "./zones";
+
+/** One line on the fight timeline: `name` happens at `t`, in seconds into the fight. */
+export interface TLEvent {
+  t: number;
+  name: string;
+  cast?: boolean;
+}
+
+/** One stretch of the fight with a scene on the arena. `due[i]` is when step i resolves. */
+export interface FightSeg {
+  title: string;
+  /** The Practice drills this stretch tests. Its result counts toward the first one's score,
+      and the end screen links to it with "Practice It". */
+  drills: string[];
+  scene: Scene;
+  /** Quarter turns of the arena, for mechanics that turn (Dance of Domination). */
+  k: number;
+  /** When the scene appears on the arena. */
+  from: number;
+  /** When each step resolves, in seconds into the fight: `due[i]` is step i's hit. */
+  due: number[];
+  /** While the boss stands in the middle: no facing arrow until `at`, when his cast starts
+      and he turns to the first weapon (facing `f`, degrees clockwise from north). The last
+      `weapons` steps are the weapons: before he turns, the player cannot know where to go for
+      them, so the watched run shows no spot for them until then. */
+  turn?: { at: number; f: number; weapons: number };
+  /** When the boss lands on each weapon he jumps to, in seconds into the fight: one time for
+      each of the last `jumps.length` steps (the weapons). He lands before the weapon hits. */
+  jumps?: readonly number[];
+  /** When each weapon spawns, in seconds into the fight, for a scene whose weapons come in one
+      at a time (Ultimate Trophy Weapons). A weapon shows from its time, and nobody can know its
+      spot before then. Left out, the scene's spawnAhead rule shows them. */
+  spawns?: readonly number[];
+  /** Where to pre-position before this stretch, when the first move is known in advance (the
+      first Void Stardust puddle is always north, the second one is at the boss's butt). The
+      player goes there just after the last hit before it. Without it, after a quiet stretch the
+      player goes to their spot in the rest formation (see lib/route.ts and lib/rest.ts). */
+  pre?: Point;
+  /** The first hit of an attack that hits several times until the last due (Massive Meteor's
+      five): Watch the Correct Moves shows the last answer from then, while the attack goes off. */
+  firstHit?: number;
+}
+
+/** How the full fight shows a hit: a raidwide flashes the arena floor, a tank buster draws the
+    hit on the tanks, a shared hit (a stack or a tower the party shares) flashes softer,
+    the enrage flashes long and dark, and any other AoE only shows its name. A hit with an `area`
+    flashes only that circle. */
+export type HitKind = "raid" | "tank" | "shared" | "enrage" | "aoe";
+/** Where the two tanks stand at a moment of the full fight. */
+export type TankSpots = Readonly<Record<"MT" | "OT", Point>>;
+export interface Hit {
+  t: number;
+  name: string;
+  kind: HitKind;
+  cat: Category;
+  area?: CircleZone;
+}
+
+/** Your pattern picks for the full fight: each pick's key and its value, or "random". The
+    fight's pick rows say which keys and values it knows. */
+export type Choices = Readonly<Record<string, string>>;
+
+/** The parts of a full fight that the fight's own build gives and the engine keeps as they are.
+    `code` rebuilds the same fight. `split` is when the arena is two platforms, in seconds
+    ([0, 0] when it never splits). `choices` is what the player asked for, so a link can carry it. */
+export interface FightCore {
+  segs: FightSeg[];
+  /** Mechanics you do not play, which the other players still do (Great Wall of Fire, for a
+      player who is not a tank): only their party spots are read, to move the others. */
+  crowd?: FightSeg[];
+  end: number;
+  split: [number, number];
+  /** The arena joining again at the end of the split: from `from` until split[1], these attacks
+      show on the ground that goes (Crown of Arcadia's outer strips). */
+  join?: { from: number; overlays: Overlay[] };
+  /** A platform that is gone from `from` until the arena joins again at split[1]. */
+  gone?: { side: "west" | "east"; from: number };
+  summary: string;
+  code: string;
+  choices: Choices;
+}
+
+/** A full fight as the fight's own build gives it, with plain timeline lines. finishFight (in
+    lib/fightBuild.ts) adds the rest and makes it a Fight. */
+// TS note: an interface can extend another, like a C# class that inherits from a base class.
+export interface FightBuild extends FightCore {
+  events: TLEvent[];
+}
+
+/** One full fight on the clock, as the engine (lib/fight.ts) and the screens use it. `hits` is
+    every hit in time order. Each line of `events` carries the categories of the abilities at its
+    time, and whether it is a raidwide. */
+export interface Fight extends FightCore {
+  events: Array<TLEvent & { cats: Category[]; raidwide?: boolean }>;
+  hits: Hit[];
+  /** Your slot: the fight is built for it, and you rest at its spot of the rest formation. */
+  slot: SlotName;
+  /** The boss's reach, for the rest formation (restSpot in lib/rest.ts). */
+  reach: Reach;
+  /** A rock's radius (ArenaSizes.rock): the players who stand with you keep off every rock. */
+  rock: number;
+  /** How long after a hit the boss turns to face his next spot, in seconds. The fight's own
+      choice: no source gives it. */
+  turnAfter: number;
+}

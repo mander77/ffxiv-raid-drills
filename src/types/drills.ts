@@ -1,0 +1,213 @@
+// Map drills: steps, scenes and drills.
+
+import type { Boss, Overlay } from "./overlays";
+import type { Role, SlotName } from "./party";
+import type { Point, Zone } from "./zones";
+
+/** A phase of a fight, by its full name: "Phase 1: Trophy Weapons". Each fight lists its own. */
+export type Phase = string;
+
+/** One answered step. In the full fight, `missed` means time ran out with no click. */
+export interface StepResult {
+  p: Point;
+  ok: boolean;
+  z: Zone;
+  drop: Point | null;
+  missed?: boolean;
+  /** Why an incorrect click is not correct, when its step can say: what hits you there. */
+  why?: string;
+}
+
+/** A puddle that drops where a player stands: its radius in arena units, and how many seconds it
+    stays on the floor before it goes off. */
+export interface Puddle {
+  r: number;
+  life: number;
+}
+
+export interface Step {
+  q: string;
+  /** The correct move, one short line each. The first line is the move itself: a prompt bar or
+      the HUD shows only that line. The other lines add details. */
+  a: Lines;
+  /** A fixed zone, or zf to build the zone from earlier answers. */
+  z?: Zone;
+  zf?: (results: StepResult[]) => Zone;
+  /** A puddle drops where you click: its size and how long it stays. */
+  drop?: Puddle;
+  /** A circle of this radius on you while this step is asked: the attack you bait drops where you
+      stand. The full fight draws it on your moving marker. Practice has no spot for you before
+      your click, so it draws nothing. */
+  bait?: number;
+  /** A look-ahead step: you click to show what you have spotted (a weapon, for example), but you
+      do not move there. The moving marker in "Watch the Correct Moves" skips it. */
+  lookAhead?: boolean;
+  /** The best spot to stand when the zone has one, for example a few steps in from the
+      sword pocket's inner corner. The moving marker goes there instead of
+      the middle of the zone. */
+  stand?: Point;
+  /** The puddles dropped before this step are gone from the moment it is asked. After Void
+      Stardust, the puddles stay only until the weapons start. */
+  clearDrops?: boolean;
+  /** Every puddle dropped before this step has gone off by the time it is asked, so Practice
+      fades them then. The full fight times each puddle itself. */
+  puddlesOff?: boolean;
+  /** A knockback at this step's hit: it throws you `dist` units straight away from `from`. The
+      full fight's moving marker shows the throw. */
+  knock?: { from: Point; dist: number };
+  /** Drawn after this step is answered. */
+  reveal?: Overlay[];
+  /** Drawn after this step is answered, at the spot the party went: your click when it was
+      correct, else the correct spot. For an attack that follows the party, such as a stack whose
+      spot depends on your earlier answers. */
+  revealAt?: (spot: Point) => Overlay[];
+  /** The attacks of this step that the correct spot must stay out of, when they are not all of
+      `reveal`: `reveal` can also show an attack the player takes on purpose, such as a stack, a
+      bait or their own protean cone. Without it, every attack in `reveal` counts. Only
+      test/answers.test.ts reads it; nothing draws it. */
+  hits?: Overlay[];
+  /** Why a click at p is not correct, as one short sentence ("OT's Fire Breath hits you there."),
+      or undefined when it cannot say. p is in the scene's own units, before the arena turns. */
+  whyNot?: (p: Point, results: StepResult[]) => string | undefined;
+  /** Drawn from the moment this step's question shows until the drill ends, or until a piece's
+      `until`. */
+  cue?: Overlay[];
+  /** A piece this step leaves on the floor once it is answered (a weapon's tornado), drawn from then on. */
+  leave?: Overlay | null;
+  /** Where the other players go once this step is answered. A player left out stays where they
+      were. While the step is asked, they still stand where they were for the step before, so
+      their marks never give the answer away. */
+  party?: PartySpots;
+  /** The players of `party` who go to their spot as soon as the step is asked, because their spot
+      gives nothing away (the tanks' and melee's fixed Comet spots). */
+  early?: readonly SlotName[];
+  /** Where each other player's knockback comes from at this step's hit, when it is not
+      `knock.from`: each Arena Split tower knocks its own soakers. */
+  partyKnock?: Partial<Record<SlotName, Point>>;
+}
+
+/** Where another player stands: a spot in the scene's own units, or "you": with you, where the
+    party went (a stack you share). */
+export type PartySpot = Point | "you";
+// TS note: Partial<Record<K, V>> is an object that may have any of the keys K, each with a V,
+// like a Dictionary<SlotName, PartySpot> that does not need every key.
+export type PartySpots = Partial<Record<SlotName, PartySpot>>;
+
+/** Text in short lines, one step or fact each. A screen shows it as a list.
+    TS note: `readonly string[]` is an array that the code may read but not change, like
+    IReadOnlyList<string> in C#. */
+export type Lines = readonly string[];
+
+export interface Scene {
+  /** What happens in the mechanic, one step per line. */
+  setup: Lines;
+  /** True when the setup lines happen in order: the screen numbers them. */
+  ordered?: boolean;
+  rule: Lines;
+  steps: Step[];
+  overlays: Overlay[];
+  boss?: Boss;
+  bossAt?: (n: number) => Boss;
+  split?: boolean;
+  /** With `split`: one platform is gone once step `after` is answered (Arcadion Avalanche
+      throws it), so the arena draws only the other. -1: gone from the start. */
+  gone?: { side: "west" | "east"; after: number };
+  /** With `split`: the arena stays whole until step `splitAfter` goes off, then splits (Flatliner
+      splits it as its knockback lands). Practice splits it once that step is answered. */
+  splitAfter?: number;
+  spawnPlay?: boolean;
+  /** How many weapons show before the first hit. Each answered step shows one more. The full
+      fight shows them at their spawn times instead (FightSeg.spawns). */
+  spawnAhead?: number;
+  /** Your tether: it runs from its portal to where you stand, from step `from` (the first step
+      when left out). Before your first answer you stand at your mark `you`. A `fixed` tether is
+      never shown as stretched (no source gives its stretch distance). */
+  tether?: { portal: Point; you: Extract<Overlay, { t: "mark" }>; from?: number; fixed?: boolean };
+  /** A marker on one player's head, from when step `at` (0 when left out) is asked until it is
+      answered: then a stack is where the party went, and a meteor is dropped. `on` is the player
+      who has it, where they stand. With `follow`, they stand with the party instead: on your last
+      spot, just north of you when it is not yours. `you` says it is yours: the full fight puts it
+      on your moving marker. `marker` is which one (a stack marker when left out), and `n` a
+      stack's hits. `also` are other players of the party with the same marker (the other
+      healer's meteor), and with `all` every player has one (Comet): each where they stand. */
+  headMark?: {
+    on: Extract<Overlay, { t: "mark" }>;
+    you: boolean;
+    n?: number;
+    at?: number;
+    follow?: boolean;
+    marker?: Marker;
+    also?: readonly SlotName[];
+    all?: boolean;
+  };
+  /** The whole party: the scene draws the other players at their spots (Step.party). `slot` is
+      the player the scene is built for, who is not drawn as one of them. `start` is where they
+      stand before the first step, you too; a player it leaves out stands in the rest formation.
+      A scene that begins away from it (the Arena Split) gives everyone a start, yours where your
+      mark is drawn when the scene draws it. */
+  party?: { slot: SlotName; start?: Partial<Record<SlotName, Point>> };
+}
+
+/** What you do in a Practice mechanic: spread out, stack (the whole party, in pairs, in light
+    parties, with the four on your platform, or by role), stack in a line from the boss, bait an attack (bring it to where it should
+    go), drop puddles in order, take your clock spot for proteans, dodge a set order of attacks, soak a tower (one that knocks
+    you back, or one for a tank), line up behind a blocker for a wild charge, act on what the boss showed earlier
+    (look ahead), get knocked back to your spot, stretch a tether, stay close to the player
+    you are tethered to, or take a tank buster alone or shared. Practice's list of mechanics shows it as an icon. */
+/** A marker on a player's head: a stack marker, a spread marker (a target circle) or a meteor
+    marker (`HeadMarker` draws it). */
+export type Marker = "stack" | "spread" | "meteor";
+
+export type DrillKind =
+  | "spread"
+  | "stack"
+  | "pairStack"
+  | "lightPartyStack"
+  | "platformStack"
+  | "roleStack"
+  | "lineStack"
+  | "bait"
+  | "puddles"
+  | "protean"
+  | "sequence"
+  | "tower"
+  | "towerKnockback"
+  | "tankTower"
+  | "wildCharge"
+  | "later"
+  | "knockback"
+  | "chains"
+  | "pairTether"
+  | "tankBuster"
+  | "sharedTankBuster";
+
+export interface Drill {
+  id: string;
+  order: number;
+  phase: Phase;
+  time: string;
+  title: string;
+  /** What you do in it. A mechanic that can end in more than one way (a weapon is a party stack,
+      proteans or a light party stack) lists each kind it can be, in the order the list shows them.
+      kindsOf (lib/practice.ts) gives the list either way. */
+  // TS note: `A | readonly A[]` is a union type: one value, or a list. C# would need two
+  // properties or an overload; here the code checks which one it has (Array.isArray).
+  kind: DrillKind | readonly DrillKind[];
+  /** A tower: how many players soak each tower. Its icon shows the number. */
+  soak?: number;
+  /** The arena turns a random number of quarter turns. */
+  rotate?: boolean;
+  /** One variant is picked at random for each run. */
+  variants?: string[];
+  /** The roles that play this mechanic; every role when left out. A role that never meets it (a
+      melee never drops Ecliptic Stampede's puddles) does not see it in Practice. */
+  roles?: readonly Role[];
+  /** The build itself picks random parts, such as weapon spots or line patterns. */
+  random?: boolean;
+  /** The fight pattern picks this drill follows (keys of the fight's pick rows): `variant`
+      chooses its variant, and `pick` goes to build as its third argument. */
+  follows?: { variant?: string; pick?: string };
+  // TS note: a drill's build function may take fewer parameters than this type lists.
+  // `s => ({...})` still fits `(s, v, pick) => Scene`, just as JavaScript ignores extra arguments.
+  build: (s: SlotName, v: string | null, pick?: string) => Scene;
+}
