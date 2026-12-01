@@ -3,16 +3,10 @@ import { assert, test } from "vitest";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
 import { M11S } from "../../../src/data/fights/m11s";
 import { crushingComet } from "../../../src/data/fights/m11s/attacks";
-import {
-  avalancheScene,
-  buildAssault2,
-  DRILLS,
-  lineupPlan,
-  splitRound,
-  spreadMarks,
-  voidAgain,
-  voidIntoWeapons,
-} from "../../../src/data/fights/m11s/drills";
+import { DRILLS } from "../../../src/data/fights/m11s/drills";
+import { avalancheScene, lineupPlan, splitRound } from "../../../src/data/fights/m11s/mechanics/split";
+import { spreadMarks, voidAgain, voidIntoWeapons } from "../../../src/data/fights/m11s/mechanics/void";
+import { buildAssault2 } from "../../../src/data/fights/m11s/mechanics/weapons";
 import { round2, stepZone, zoneCenter } from "../../../src/geometry";
 import { withYouAt } from "../../../src/lib/partyRoute";
 import { buildPattern, drillFor } from "../../../src/lib/practice";

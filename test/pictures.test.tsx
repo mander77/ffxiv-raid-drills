@@ -4,7 +4,7 @@ import { WAYMARKS } from "../src/components/arena/Arena";
 import { DOT_R } from "../src/components/arena/BossMark";
 import { LearnPicture } from "../src/components/arena/LearnPicture";
 import { SPLIT_HALF_W } from "../src/data/fights/m11s/attacks";
-import { FIRE_AND_FURY } from "../src/data/fights/m11s/drills";
+import { FIRE_AND_FURY } from "../src/data/fights/m11s/mechanics/void";
 import { LEARN_PICTURES } from "../src/data/fights/m11s/pictures";
 import { LEARN_CARDS } from "../src/data/fights/m11s/questions";
 import { partyOf, READY_SLOTS } from "../src/party";

@@ -244,7 +244,18 @@ src/data/fights/m11s/  M11S, one folder per fight:
   index.ts           M11S's FightData: joins the files below for the site. The shared code reads
                      only this.
   fightInfo.ts       the fight's names and the strats (FIGHT_INFO), for the header and Home
-  drills.ts          Practice drills (DRILLS), scenes, safe spots, stack and spread rules
+  drills.ts          the Practice drills (DRILLS) only: each one's id, title, kind and scene
+  mechanics/         what the drills, the pictures and the full fight build from, one file per
+                     area of the fight: scenes, safe spots, stack and spread rules
+    shared.ts        the boss, the arena center, the slots, the party (partyBy), the tanks
+    areas.ts         correct areas drawn one ray at a time (rayArea, cutOut), nearestTo
+    weapons.ts       jump sets (JumpWeapon, buildJumpSet): Assault Evolved, Ultimate Trophy
+                     Weapons and its tornadoes, the held weapon and Raw Steel Trophy
+    void.ts          Void Stardust (puddles, Comet, Crushing Comet) and Orbital Omen
+    dance.ts         Dance of Domination: the floor cuts and the pair spots
+    ecliptic.ts      Ecliptic Stampede for every role, and Heartbreak Kick
+    split.ts         Arena Split (plans, towers, portal lines), Massive Meteor, Arcadion Avalanche
+    meteorain.ts     Meteorain (rocks, Fatality tethers, line stacks) and Great Wall of Fire
   rules.ts           rule lines that a drill and a Learn card both show, written once
   spots.ts           each slot's spot in words, for the mechanics whose spots a drill, a Learn card
                      and the timeline all name (Comet, the meteor drops, Ecliptic Stampede)
@@ -409,7 +420,7 @@ rebase, run CI or approve a preview again when `main` moves.
     text, the way a player would.
   - Biome checks every file in `src/`, `test/`, `e2e/` and `scripts/` by itself (globs in
     `files.includes` in `biome.json`), so a new file needs no entry. Biome lints M11S's data
-    files (`src/data/fights/m11s/`) but does not format them, except `index.ts`, `fightInfo.ts`
+    files (`src/data/fights/m11s/` and its `mechanics/`) but does not format them, except `index.ts`, `fightInfo.ts`
     and `reference.ts`; there it also skips `useTemplate` and `noComponentHookFactories` (a
     `byRole` key such as `Melee` is a role, not a React component). Every fight's
     `sources.json` and generated files stay out: the scripts write them.

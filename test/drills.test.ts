@@ -15,17 +15,9 @@ import {
   TOWER_R,
   wrathLine,
 } from "../src/data/fights/m11s/attacks";
+import { DRILLS } from "../src/data/fights/m11s/drills";
+import { DANCE_LINES, DANCE_PAIRS } from "../src/data/fights/m11s/mechanics/dance";
 import {
-  assaultScene,
-  avalancheScene,
-  buildAssault,
-  buildAssault2,
-  buildOrbital,
-  buildUltimate,
-  cometSpread,
-  DANCE_LINES,
-  DANCE_PAIRS,
-  DRILLS,
   ECL_CORNERS,
   eclFourWayScene,
   eclipticFreeScene,
@@ -34,12 +26,12 @@ import {
   eclStarts,
   eclTwoWayScene,
   eclWallOf,
+} from "../src/data/fights/m11s/mechanics/ecliptic";
+import { METEOR_ROCKS } from "../src/data/fights/m11s/mechanics/meteorain";
+import {
+  avalancheScene,
   firstTowersScene,
-  GUST_CONES,
-  type JumpSet,
   lineupPlan,
-  METEOR_ROCKS,
-  nextPuddle,
   portalAt,
   randomSplit,
   roundPair,
@@ -51,11 +43,18 @@ import {
   type SplitSide,
   splitRound,
   splitTowers,
+} from "../src/data/fights/m11s/mechanics/split";
+import { buildOrbital, cometSpread, nextPuddle, voidAgain, voidIntoWeapons } from "../src/data/fights/m11s/mechanics/void";
+import {
+  assaultScene,
+  buildAssault,
+  buildAssault2,
+  buildUltimate,
+  GUST_CONES,
+  type JumpSet,
   TORNADO_BAITS,
   ultimateScene,
-  voidAgain,
-  voidIntoWeapons,
-} from "../src/data/fights/m11s/drills";
+} from "../src/data/fights/m11s/mechanics/weapons";
 import { bossmod } from "../src/data/fights/m11s/sources";
 import { angOf, attackHits, dist, inPoly, inZone, stepZone, zoneCenter } from "../src/geometry";
 import { answerStep, buildPattern, changes, drillFor } from "../src/lib/practice";

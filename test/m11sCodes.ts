@@ -1,8 +1,10 @@
 // M11S's fixed pattern codes for the tests: together they reach every pattern of a random part,
 // so a test needs no random repeats. test/codes.test.ts checks each list.
 import { test } from "vitest";
-import { buildAssault, buildOrbital, buildUltimate, DRILLS } from "../src/data/fights/m11s/drills";
+import { DRILLS } from "../src/data/fights/m11s/drills";
 import { buildFight, CHOICE_ROWS, type M11sBuild, type M11sChoices, RANDOM } from "../src/data/fights/m11s/fight";
+import { buildOrbital } from "../src/data/fights/m11s/mechanics/void";
+import { buildAssault, buildUltimate } from "../src/data/fights/m11s/mechanics/weapons";
 import { choicesText } from "../src/lib/pressure";
 import type { SlotName } from "../src/types";
 import { CODES, everyPattern, fixedCodes } from "./codes";

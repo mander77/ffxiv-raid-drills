@@ -14,7 +14,14 @@ import { byLp, byRole, bySlot } from "../../../lib/slots";
 import { markRole, otherLightParty, partyOf, SLOT_NAMES, slotName } from "../../../party";
 import type { Boss, MarkRole, Overlay, Picture, Point, Preview, RectZone, Scene, SlotName, StepResult, Zone, ZoneShape } from "../../../types";
 import { ATTACK, axeHit, crushingComet, eyeOfTheHurricane, FLATLINER_KNOCKBACK, fireBreath, flatlinerThrow, fourWayFireball, gust, inYalms, kickTower, lineStack, meteorHit, PLATFORM_X, PUDDLE_R, pairTower, proteanCone, proximityDot, REACH, raidwide, rawSteelBuster, rawSteelImpact, SPREAD_R, sharedCone, soloTower, spreadHit, swordCross, TANK_TOWER_R, TOWER_KNOCKBACK, TOWER_R, tankCone, towerHit, twoWayFireball, voidPuddle, WALL_SECOND_FACING, WALL_SPOTS, wallOfFire } from "./attacks";
-import { AXE_SPREAD_SPOTS, AXE_TANKS, atAngle, avalancheScene, BEHIND_ROCK, BOSS, behind, buildJumpSet, buildOrbital, CLOCK, CORNER_STAND, cometSpread, DANCE_PAIRS, DRILLS, ECL_PORTAL, ECL_START, ECL_TOWER_AT, FIRE_AND_FURY, FIRST_PUDDLE, FIRST_STACK_TANKS, FIXED_SPREAD_MARKS, faceApproach, firstTowerEnd, firstTowersScene, HELD_TAG, heldWeapon, homeSide, lineupPlan, METEOR_ROCKS, markerCorner, nextPuddle, otherEnd, otherHealer, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, SCYTHE_CLEAVES, SPLIT_INNER, SPLIT_TOWER, type SplitEnd, type SplitSide, splitRound, splitTowers, spreadMarks, TORNADO_BAITS, voidAgain, type Weapon, type WeaponType, wallSpots } from "./drills";
+import { DRILLS } from "./drills";
+import { DANCE_PAIRS } from "./mechanics/dance";
+import { CORNER_STAND, ECL_PORTAL, ECL_START, ECL_TOWER_AT, wallSpots } from "./mechanics/ecliptic";
+import { BEHIND_ROCK, FIRST_STACK_TANKS, METEOR_ROCKS } from "./mechanics/meteorain";
+import { BOSS } from "./mechanics/shared";
+import { avalancheScene, firstTowerEnd, firstTowersScene, homeSide, lineupPlan, markerCorner, otherEnd, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, SPLIT_INNER, SPLIT_TOWER, type SplitEnd, type SplitSide, splitRound, splitTowers } from "./mechanics/split";
+import { behind, buildOrbital, cometSpread, FIRE_AND_FURY, FIRST_PUDDLE, FIXED_SPREAD_MARKS, nextPuddle, otherHealer, spreadMarks, voidAgain } from "./mechanics/void";
+import { AXE_SPREAD_SPOTS, AXE_TANKS, atAngle, buildJumpSet, CLOCK, faceApproach, HELD_TAG, heldWeapon, type JumpWeapon, type JumpWeaponType, SCYTHE_CLEAVES, TORNADO_BAITS } from "./mechanics/weapons";
 
 type Who = [string, MarkRole];
 const tag = (x: number, y: number, s: string): Overlay => ({t:"tag", x, y, s});
@@ -163,7 +170,7 @@ function sceneParty(sc: Scene, k: number, youAt?: Point): Partial<Record<SlotNam
 const around = (s: SlotName, p: Point): Partial<Record<SlotName, Point>> =>
   Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map(x => [x, stackedAt(x, p)]));
 /** The other players for one weapon, from the jump set's own step. */
-function jumpParty(s: SlotName, type: WeaponType, a: number): Partial<Record<SlotName, Point>> {
+function jumpParty(s: SlotName, type: JumpWeaponType, a: number): Partial<Record<SlotName, Point>> {
   const st = buildJumpSet(s, [{a, p:atAngle(a), type}]).steps[0], me = st.stand ?? (st.z ? zoneCenter(st.z) : CENTER);
   const stack = withYouAt(st, {p:me, z:st.z});
   return Object.fromEntries(Object.entries(st.party ?? {}).map(([x, p]) => [x, p === "you" ? stack.get(x as SlotName) ?? me : p]));
@@ -173,8 +180,8 @@ function jumpParty(s: SlotName, type: WeaponType, a: number): Partial<Record<Slo
     same role in the other light party,
     and `hits` what the weapon really does. The question names the weapon, so its name tag is
     left out: the boss stands on it anyway. */
-function jump(s: SlotName, type: WeaponType, a: number) {
-  const W: Weapon[] = [{a, p:atAngle(a), type}], R = buildJumpSet(s, W), st = R.steps[0], b = R.states[1], st2 = buildJumpSet(otherLightParty(s), W).steps[0];
+function jump(s: SlotName, type: JumpWeaponType, a: number) {
+  const W: JumpWeapon[] = [{a, p:atAngle(a), type}], R = buildJumpSet(s, W), st = R.steps[0], b = R.states[1], st2 = buildJumpSet(otherLightParty(s), W).steps[0];
   if(!st.z || !st2.z) throw new Error("a weapon step has no zone");
   // The answer shows you on your spot, on top of the boss's ring: a close spot is under it.
   const fig: Picture = {overlays:[guide(CENTER, [b.x, b.y]), ...R.overlays.filter(o => o.t !== "tag")], boss:b,
@@ -182,19 +189,19 @@ function jump(s: SlotName, type: WeaponType, a: number) {
   return {fig, b, at:[b.x, b.y] as Point, zone:st.z, zoneOther:st2.z, hits:st.reveal ?? [], stand:st.stand, standOther:st2.stand};
 }
 
-// TS note: Array<[number, WeaponType]> is an array of pairs. Each `[a, type]` in map() unpacks
+// TS note: Array<[number, JumpWeaponType]> is an array of pairs. Each `[a, type]` in map() unpacks
 // one pair, so the code reads like the data.
-const weapons = (list: Array<[number, WeaponType]>): Weapon[] => list.map(([a, type]): Weapon => ({a, p:atAngle(a), type}));
+const weapons = (list: Array<[number, JumpWeaponType]>): JumpWeapon[] => list.map(([a, type]): JumpWeapon => ({a, p:atAngle(a), type}));
 /** A second-set weapon, turned `turn` degrees away from lying square across the line to the boss. */
 /** A label between weapon w and the boss: its place in the order, or "?". */
-const numAt = (w: Weapon, l: string): Overlay => tag(...at(w.a, 16), l);
+const numAt = (w: JumpWeapon, l: string): Overlay => tag(...at(w.a, 16), l);
 /** The boss's jumps, from the middle through the given spots in turn. */
 const path = (spots: Point[]): Overlay[] => spots.map((p, i) => guide(i ? spots[i - 1] : CENTER, p));
 /** Order labels on weapons, given as places in W (order[0] goes first), and his jumps in that order. */
-const inOrder = (W: Weapon[], order: number[]): Overlay[] => [...path(order.map(i => W[i].p)), ...order.map((i, n) => numAt(W[i], String(n + 1)))];
+const inOrder = (W: JumpWeapon[], order: number[]): Overlay[] => [...path(order.map(i => W[i].p)), ...order.map((i, n) => numAt(W[i], String(n + 1)))];
 
 /* Ultimate Trophy Weapons, clockwise: the first spawns south and slightly west, the last north. */
-const ULT: Array<[number, WeaponType]> = [[200, "sword"], [315, "axe"], [90, "scythe"], [180, "axe"], [270, "sword"], [0, "scythe"]];
+const ULT: Array<[number, JumpWeaponType]> = [[200, "sword"], [315, "axe"], [90, "scythe"], [180, "axe"], [270, "sword"], [0, "scythe"]];
 const ultSet = (s: SlotName) => buildJumpSet(s, weapons(ULT));
 /** The pieces of the weapons whose spawn index passes `keep`, with their order numbers. */
 function ultPart(s: SlotName, keep: (i: number) => boolean): Overlay[] {
@@ -271,7 +278,7 @@ const meteorMarks = (os: Overlay[]): Overlay[] => spotsOf(os).map(([x, y]): Over
 /* Raw Steel Trophy: where the tanks and the party stand for each weapon. */
 const TANKS_APART = [mark(37, 36, "MT", "T"), mark(63, 36, "OT", "T")];
 const TANKS_TOGETHER = [mark(AXE_TANKS[0] - 3, AXE_TANKS[1], "MT", "T"), mark(AXE_TANKS[0] + 3, AXE_TANKS[1], "OT", "T")];
-/** The axe spread: each of the six at their wtfdig spot (see drills.ts). */
+/** The axe spread: each of the six at their wtfdig spot (see mechanics/weapons.ts). */
 const AXE_SPREAD = NONTANK.map(([l, r]) => mark(...AXE_SPREAD_SPOTS[l], l, r));
 /** The axe: the tanks share one buster, and the other six spread. */
 const AXE_HITS = [rawSteelBuster(AXE_TANKS), ...spreadHits(AXE_SPREAD, rawSteelImpact)];

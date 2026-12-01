@@ -11,7 +11,12 @@ import { nearClock } from "../../../time";
 import type { FightBuild, FightSeg, Role, Scene, SlotName, TLEvent } from "../../../types";
 import { ENRAGE, FIGHT_END } from "./abilities";
 import { CROWN_STRIPS } from "./attacks";
-import { assaultScene, avalancheScene, behind, buildAssault, buildAssault2, buildUltimate, DRILLS, ECL_CORNERS, type EclBaiter, type EclMeteors, type EclStart, type EclWall, eclBaiter, eclFourWayScene, eclipticFreeScene, eclipticScene, eclStarts, eclTwoWayScene, eclWallOf, FIRST_PUDDLE, firstRound, firstTowerEnd, firstTowersScene, homeSide, massiveScene, meleeEclScene, meleeFourWayScene, meleeTwoWayScene, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, randomStackHealer, randomStackWearer, roundPair, SPLIT_INNER, type SplitEnd, type SplitSide, splitPlans, splitRound, splitTowers, tankEclScene, ultimateScene, voidAgain, voidIntoWeapons, type WeaponType, wallOfFireCrowd } from "./drills";
+import { DRILLS } from "./drills";
+import { ECL_CORNERS, type EclBaiter, type EclMeteors, type EclStart, type EclWall, eclBaiter, eclFourWayScene, eclipticFreeScene, eclipticScene, eclStarts, eclTwoWayScene, eclWallOf, meleeEclScene, meleeFourWayScene, meleeTwoWayScene, tankEclScene } from "./mechanics/ecliptic";
+import { wallOfFireCrowd } from "./mechanics/meteorain";
+import { avalancheScene, firstRound, firstTowerEnd, firstTowersScene, homeSide, massiveScene, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, randomStackWearer, roundPair, SPLIT_INNER, type SplitEnd, type SplitSide, splitPlans, splitRound, splitTowers } from "./mechanics/split";
+import { behind, FIRST_PUDDLE, randomStackHealer, voidAgain, voidIntoWeapons } from "./mechanics/void";
+import { assaultScene, buildAssault, buildAssault2, buildUltimate, type JumpWeaponType, ultimateScene } from "./mechanics/weapons";
 import { bossmod, cactbot, castStart, type LineName, lineEnd, numberedAfter, tenth, ultimateSpawns } from "./sources";
 
 /** One M11S full fight, as buildFight builds it. `code` rebuilds the same fight: the same
@@ -29,7 +34,7 @@ export const TURN_AFTER = 1.0;
 // interpolated string builds a value. A WeaponOrder is three weapon names joined by "-",
 // for example "sword-axe-scythe".
 /** The weapons of one Assault Evolved set, in the order the boss takes them. */
-type WeaponOrder = `${WeaponType}-${WeaponType}-${WeaponType}`;
+type WeaponOrder = `${JumpWeaponType}-${JumpWeaponType}-${JumpWeaponType}`;
 
 /** How each random part of a fight comes out. `set1` and `set2` are the weapon orders of the
     Assault Evolved sets at 0:48 and 1:33. */
@@ -92,8 +97,8 @@ export function buildFight(s: SlotName, code = newCode(), choices: M11sChoices =
    left on "random" come out the same as without the choice, and a code keeps its meaning. */
 const choose = <T extends string>(choice: T | "random", rolled: T): T => choice === "random" ? rolled : choice;
 // cleanChoices already checked the order against the six known ones, so the split is safe.
-const orderOf = (choice: WeaponOrder | "random"): WeaponType[] | undefined => choice === "random" ? undefined : choice.split("-") as WeaponType[];
-const orderIn = (A: {W: Array<{type: WeaponType}>}): WeaponOrder => A.W.map(w => w.type).join("-") as WeaponOrder;
+const orderOf = (choice: WeaponOrder | "random"): JumpWeaponType[] | undefined => choice === "random" ? undefined : choice.split("-") as JumpWeaponType[];
+const orderIn = (A: {W: Array<{type: JumpWeaponType}>}): WeaponOrder => A.W.map(w => w.type).join("-") as WeaponOrder;
 
 /* Where the proximity AoEs land, and who is marked with a healer: every start is as likely
    (eclStarts), less those the picks rule out. The wall follows from them, so a healer gets the

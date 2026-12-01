@@ -14,8 +14,10 @@
 
 import { describe, expect, test } from "vitest";
 import { ATOMIC_PUDDLE } from "../src/data/fights/m11s/attacks";
-import { DRILLS, ECL_SOAK_R, FIRST_PUDDLE } from "../src/data/fights/m11s/drills";
+import { DRILLS } from "../src/data/fights/m11s/drills";
 import { buildFight } from "../src/data/fights/m11s/fight";
+import { ECL_SOAK_R } from "../src/data/fights/m11s/mechanics/ecliptic";
+import { FIRST_PUDDLE } from "../src/data/fights/m11s/mechanics/void";
 import { dist, attackHits as hits, inZone, isAttack, stepZone, zoneCenter } from "../src/geometry";
 import { buildPattern } from "../src/lib/practice";
 import { withSeed } from "../src/lib/random";

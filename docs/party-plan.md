@@ -63,7 +63,7 @@ Sources, short:
 
 ### Phase 3: the Arena Split
 
-One plan for all eight players through both rounds (`splitPlans` in `drills.ts`), around your own
+One plan for all eight players through both rounds (`splitPlans` in `mechanics/split.ts`), around your own
 path as the fight already builds it (V 12:04 to 16:58, W):
 
 - Flatliner and the lineup: light party 1 west, light party 2 east; tanks and ranged north,
