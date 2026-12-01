@@ -13,7 +13,7 @@ import { restSpot } from "../../../lib/rest";
 import { byLp, byRole, bySlot } from "../../../lib/slots";
 import { markRole, otherLightParty, partyOf, SLOT_NAMES, slotName } from "../../../party";
 import type { Boss, MarkRole, Overlay, Picture, Point, Preview, RectZone, Scene, SlotName, StepResult, Zone, ZoneShape } from "../../../types";
-import { ATTACK, axeHit, crushingComet, eyeOfTheHurricane, FLATLINER_KNOCKBACK, fireBreath, flatlinerThrow, fourWayFireball, gust, inYalms, kickTower, lineStack, meteorHit, PLATFORM_X, PUDDLE_R, pairTower, proteanCone, proximityDot, REACH, raidwide, rawSteelBuster, rawSteelImpact, SPREAD_R, sharedCone, soloTower, spreadHit, swordCross, TANK_TOWER_R, TOWER_KNOCKBACK, TOWER_R, tankCone, towerHit, twoWayFireball, voidPuddle, WALL_SECOND_FACING, WALL_SPOTS, wallOfFire } from "./attacks";
+import { ATTACK, axeHit, COMET_R, crushingComet, eyeOfTheHurricane, FLATLINER_KNOCKBACK, fireBreath, flatlinerThrow, fourWayFireball, gust, inYalms, kickTower, lineStack, meteorHit, PLATFORM_X, PUDDLE_R, pairTower, proteanCone, proximityDot, REACH, raidwide, rawSteelBuster, rawSteelImpact, SPREAD_R, sharedCone, soloTower, spreadHit, swordCross, TANK_TOWER_R, TOWER_KNOCKBACK, TOWER_R, tankCone, towerHit, twoWayFireball, voidPuddle, WALL_SECOND_FACING, WALL_SPOTS, wallOfFire } from "./attacks";
 import { DRILLS } from "./drills";
 import { DANCE_PAIRS } from "./mechanics/dance";
 import { CORNER_STAND, ECL_PORTAL, ECL_START, ECL_TOWER_AT, wallSpots } from "./mechanics/ecliptic";
@@ -164,7 +164,7 @@ function sceneParty(sc: Scene, k: number, youAt?: Point): Partial<Record<SlotNam
     const p = j === k && youAt ? youAt : st.stand ?? zoneCenter(z);
     results.push({p, ok:true, z, drop:st.drop ? p : null});
   });
-  return Object.fromEntries(partyNow(sc, 0, results, REACH));
+  return Object.fromEntries(partyNow(sc, 0, results, REACH, COMET_R));
 }
 /** Everyone else stacked with you at p. */
 const around = (s: SlotName, p: Point): Partial<Record<SlotName, Point>> =>

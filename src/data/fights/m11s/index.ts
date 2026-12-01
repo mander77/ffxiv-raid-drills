@@ -67,7 +67,12 @@ export const M11S: FightData = {
     help: "Pick a part to practice it on purpose. For a weapon order, press Set order, then drag the cards into the order the boss takes them.",
     clean: m11sChoices,
     build: (s, code, choices) =>
-      finishFight(buildFight(s, code, m11sChoices(choices)), s, { abilities: ABILITIES, reach: REACH, turnAfter: TURN_AFTER }),
+      finishFight(buildFight(s, code, m11sChoices(choices)), s, {
+        abilities: ABILITIES,
+        reach: REACH,
+        rock: COMET_R,
+        turnAfter: TURN_AFTER,
+      }),
     busterPieces,
     floorAttacks,
   },

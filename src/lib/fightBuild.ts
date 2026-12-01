@@ -67,6 +67,8 @@ export interface FightRules {
   abilities: readonly Ability[];
   /** The boss's reach, for the rest formation. */
   reach: Reach;
+  /** A rock's radius (Fight.rock). */
+  rock: number;
   /** How long after a hit the boss turns to face his next spot (Fight.turnAfter). */
   turnAfter: number;
 }
@@ -95,6 +97,7 @@ export function finishFight(f: FightBuild, s: SlotName, rules: FightRules): Figh
     choices: f.choices,
     slot: s,
     reach: rules.reach,
+    rock: rules.rock,
     turnAfter: rules.turnAfter,
   };
 }

@@ -29,15 +29,22 @@ const RINGS = [TIGHT, APART, WITH_YOU, 9, 12, 15, 18],
 
 /** Where the players `who` stand in a stack at `spot`: each on the free spot nearest to it, at
     least APART from the others and from the middle, and inside `inside` (the step's correct area)
-    so they share the answer and stay out of what it dodges. Where the area has no room, a player
-    stands on their own ring spot (stackedAt). */
-export function packAround(who: readonly SlotName[], spot: Point, inside?: (p: Point) => boolean): Map<SlotName, Point> {
+    so they share the answer and stay out of what it dodges. `clear` is where they would rather
+    stand (off the wall and the rocks): a player leaves it only when the area has no room there.
+    Where the area has no room at all, a player stands on their own ring spot (stackedAt). */
+export function packAround(
+  who: readonly SlotName[],
+  spot: Point,
+  inside?: (p: Point) => boolean,
+  clear: (p: Point) => boolean = () => true,
+): Map<SlotName, Point> {
   // The plain ring around the stack, when it fits in the area.
   const plain = who.map((x): [SlotName, Point] => [x, stackedAt(x, spot)]);
-  if (!inside || plain.every(([, p]) => inside(p))) return new Map(plain);
-  // The spots on each ring, nearest ring first; and those of them inside the area.
+  if (!inside || plain.every(([, p]) => inside(p) && clear(p))) return new Map(plain);
+  // The spots on each ring, nearest ring first; those of them inside the area; and those clear too.
   const ring = RINGS.map((r) => Array.from({ length: 360 / ARC }, (_x, i) => polar(i * ARC, r, spot)));
-  const free = ring.map((ps) => ps.filter((p) => inside(p)));
+  const free = ring.map((ps) => ps.filter((p) => inside(p))),
+    best = free.map((ps) => ps.filter((p) => clear(p)));
   const taken: Point[] = [spot],
     out = new Map<SlotName, Point>();
   for (const x of who) {
@@ -52,9 +59,10 @@ export function packAround(who: readonly SlotName[], spot: Point, inside?: (p: P
       }
       return undefined;
     };
-    // Inside the area, closer together if it is tight (a rock's shadow): out of it is where the
-    // attack hits. Only an area with no room at all sends a player around it.
-    const p = open(free, APART) ?? open(free, TIGHT) ?? open(ring, APART) ?? own;
+    // Inside the area and clear, closer together if it is tight (a rock's shadow); then anywhere in
+    // the area: out of it is where the attack hits. Only an area with no room at all sends a
+    // player around it.
+    const p = open(best, APART) ?? open(best, TIGHT) ?? open(free, TIGHT) ?? open(ring, APART) ?? own;
     taken.push(p);
     out.set(x, p);
   }
@@ -73,12 +81,29 @@ export const partyWent = (r: StepResult): Point => (r.ok ? r.p : zoneCenter(r.z)
 /** The players drawn with you: every slot but yours. */
 const othersOf = (sc: Scene): SlotName[] => (sc.party ? SLOT_NAMES.filter((x) => x !== sc.party?.slot) : []);
 
+/** How far a player who stands with you keeps from the wall and from a rock's edge, so their mark
+    shows on the floor, not over the wall or on the rock. The owner's choice: a mark is 4.8 units
+    across. */
+const OFF_WALL = 2;
+/** True when a player at p stands on the arena, OFF_WALL inside its wall. */
+const offWall = ([x, y]: Point): boolean => x >= OFF_WALL && x <= 100 - OFF_WALL && y >= OFF_WALL && y <= 100 - OFF_WALL;
+
+/** The rocks on the floor once step j of the scene is answered, turned k quarter turns: the
+    scene's own, and those the steps up to j drop, less those gone. */
+export function rocksAt(sc: Scene, j: number, k: number): Point[] {
+  const rocks = [...sc.overlays, ...sc.steps.slice(0, j + 1).flatMap((st) => st.reveal ?? [])].filter((o) => o.t === "rock");
+  const gone = (o: (typeof rocks)[number]): boolean => rocks.some((g) => g.state === "gone" && g.x === o.x && g.y === o.y);
+  return rocks.filter((o) => !gone(o)).map((o) => rot([o.x, o.y], k));
+}
+
 /** Where every player who stands with you at step `st` goes: packed around where you went,
-    inside the step's correct area. */
-export const withYouAt = (st: Step, you: YouAt): Map<SlotName, Point> => {
+    inside the step's correct area. They keep OFF_WALL from the wall and from every rock (`rocks`,
+    each `rockR` from its middle to its edge) while the area has room for it. */
+export const withYouAt = (st: Step, you: YouAt, rocks: readonly Point[] = [], rockR = 0): Map<SlotName, Point> => {
   const who = SLOT_NAMES.filter((x) => st.party?.[x] === "you");
   const z = you.z;
-  return packAround(who, you.p, z ? (p) => inArena(p) && inZone(p, z) : inArena);
+  const clear = (p: Point): boolean => offWall(p) && rocks.every((c) => dist(p, c) >= rockR + OFF_WALL);
+  return packAround(who, you.p, z ? (p) => inArena(p) && inZone(p, z) : inArena, clear);
 };
 
 /** A party spot on the arena, turned k quarter turns; "you" from the stack around you. */
@@ -104,14 +129,15 @@ function startOf(sc: Scene, who: SlotName, k: number, reach: Reach): Point {
 
 /** Where each other player stands once `results` are in, in arena units: their spot for the last
     step answered, and the `early` players of the step asked already at theirs. Empty when the
-    scene does not draw the party. `reach` builds the rest formation (restSpot). */
-export function partyNow(sc: Scene, k: number, results: readonly StepResult[], reach: Reach): Map<SlotName, Point> {
+    scene does not draw the party. `reach` builds the rest formation (restSpot); `rockR` is a
+    rock's radius, which the players who stand with you keep off. */
+export function partyNow(sc: Scene, k: number, results: readonly StepResult[], reach: Reach, rockR: number): Map<SlotName, Point> {
   const at = partyStart(sc, k, reach);
   const move = (j: number, only?: readonly SlotName[]): void => {
     const st = sc.steps[j],
       party = st?.party ?? {};
     const r = results[j],
-      stack = st && r ? withYouAt(st, { p: partyWent(r), z: r.z }) : null;
+      stack = st && r ? withYouAt(st, { p: partyWent(r), z: r.z }, rocksAt(sc, j, k), rockR) : null;
     for (const who of at.keys()) {
       const spot = party[who];
       if (spot == null || (only && !only.includes(who))) continue;
@@ -139,12 +165,12 @@ export function partyRoutes(
   const routes = new Map<SlotName, Stop[]>(SLOT_NAMES.map((who) => [who, []]));
   f.segs.forEach((g, si) => {
     if (!g.scene.party) return;
-    for (const who of othersOf(g.scene)) routes.get(who)?.push(...segStops(g, si, who, youAt, answeredAt));
+    for (const who of othersOf(g.scene)) routes.get(who)?.push(...segStops(g, si, who, f.rock, youAt, answeredAt));
   });
   // A mechanic you do not play: nothing waits for your answer. Its index follows the segments, so
   // each mechanic keeps its own.
   f.crowd?.forEach((g, i) => {
-    for (const who of othersOf(g.scene)) routes.get(who)?.push(...segStops(g, f.segs.length + i, who, () => null));
+    for (const who of othersOf(g.scene)) routes.get(who)?.push(...segStops(g, f.segs.length + i, who, f.rock, () => null));
   });
   for (const r of routes.values()) r.sort((a, b) => a.hit - b.hit);
   return routes;
@@ -157,6 +183,7 @@ function segStops(
   g: FightSeg,
   si: number,
   who: SlotName,
+  rockR: number,
   youAt: (si: number, j: number) => YouAt | null,
   answeredAt?: (si: number, j: number) => number | undefined,
 ): Stop[] {
@@ -170,7 +197,7 @@ function segStops(
     const spot = st.party?.[who];
     if (spot == null) return;
     const you = spot === "you" ? youAt(si, j) : null;
-    const p = placed(who, spot, g.k, you && withYouAt(st, you));
+    const p = placed(who, spot, g.k, you && withYouAt(st, you, rocksAt(g.scene, j, g.k), rockR));
     if (!p) return;
     const early = st.early?.includes(who) ?? false;
     // In the run a player goes only once you answered the step; until then they wait.

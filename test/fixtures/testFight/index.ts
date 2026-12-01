@@ -57,6 +57,7 @@ function build(s: SlotName, code: string): Fight {
     choices: {},
     slot: s,
     reach: { hitbox: 10, melee: 18 },
+    rock: 5,
     turnAfter: 1,
   };
 }

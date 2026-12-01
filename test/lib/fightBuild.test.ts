@@ -1,12 +1,12 @@
 import { describe, expect, test } from "vitest";
 import { ABILITIES } from "../../src/data/fights/m11s/abilities";
-import { REACH } from "../../src/data/fights/m11s/attacks";
+import { COMET_R, REACH } from "../../src/data/fights/m11s/attacks";
 import { buildFight, CHOICE_ROWS, RANDOM, TURN_AFTER } from "../../src/data/fights/m11s/fight";
 import { TIMELINE } from "../../src/data/fights/m11s/timeline";
 import { categoriesAt, cleanChoices, finishFight, timelineCategories, tlAbilities } from "../../src/lib/fightBuild";
 
 describe("finishFight", () => {
-  const f = finishFight(buildFight("H1", "ABCD"), "H1", { abilities: ABILITIES, reach: REACH, turnAfter: TURN_AFTER });
+  const f = finishFight(buildFight("H1", "ABCD"), "H1", { abilities: ABILITIES, reach: REACH, rock: COMET_R, turnAfter: TURN_AFTER });
 
   test("a line is a raidwide when it is a hit of raid damage, or the enrage", () => {
     const names = [...new Set(f.events.filter((e) => e.raidwide).map((e) => e.name))];

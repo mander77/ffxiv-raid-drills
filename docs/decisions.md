@@ -1163,6 +1163,11 @@ static wins.
   is as wide as the rock and a hidden player looks hidden. The owner chose this over a small rock
   with its shadow drawn while the step is asked, which would show the answer before the click. A
   raidwide's edge glow leaves its shadow out too.
+- Where the party stands with you (owner, December 1): the players packed around your spot keep 2
+  units from the wall and from each rock's edge (`OFF_WALL` in `lib/partyRoute.ts`), so their
+  marks show on the floor. Where the correct area has no room for that, they stand closer, still in
+  the area. In Triple Tyrannhilation the last rock's shadow in the SW corner is that small, and the
+  party piles up there: the owner is fine with that.
 - Meteorain, your meteor: H1 drops it NW, in max melee. H2 drops it SW, in line with the first SW
   rock, farther out. Icy Veins swaps H1 and H2 here. The site follows wtfdig.
 - Meteorain rocks (owner, November 25, after a fight review): the rocks near the boss land in his
