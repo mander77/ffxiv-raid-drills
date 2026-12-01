@@ -327,8 +327,11 @@ make sure that each one still matches the code before you start it.
     router (`createBrowserRouter`), and the site uses the declarative `BrowserRouter`. The router
     changes the address in a transition, so a tab switch keeps the old page up until the new one
     is ready; the empty fallback (`PageLoading`, a screen tall) shows only on the first page of a
-    visit. Home went from one 886 kB file (277 kB gzip) to 732 kB (236 kB gzip) in six files. The
-    fight data stays with Home, because Home's picture needs it.
+    visit. The fight data stays with Home, because Home's picture needs it.
+  - Sonner, the toasts, loads with the first toast, such as Share's "Link copied", not with the
+    page (the owner's choice, issue 257, though issue 29 plans more toasts): `toastSuccess` in
+    `stores/toast.ts` tells `Toasts` to draw the Toaster, then loads sonner. Sonner shows a toast
+    sent before its Toaster is drawn once the Toaster is there.
   - Keep the `TS note:` comments, and add notes for the React features too.
   - Rebuild 2 (#19): the arena pictures are React components in `src/components/arena/`. Before
     the old `arena.ts` was removed, a test drew every Learn picture (before, after and with each
