@@ -559,6 +559,8 @@ export interface Fight extends FightCore {
   slot: SlotName;
   /** The boss's reach, for the rest formation (restSpot in lib/rest.ts). */
   reach: Reach;
+  /** A rock's radius (ArenaSizes.rock): the players who stand with you keep off every rock. */
+  rock: number;
   /** How long after a hit the boss turns to face his next spot, in seconds. The fight's own
       choice: no source gives it. */
   turnAfter: number;

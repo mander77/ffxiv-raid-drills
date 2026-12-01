@@ -1,10 +1,10 @@
 import { assert, test } from "vitest";
-import { REACH } from "../src/data/fights/m11s/attacks";
+import { COMET_R, REACH } from "../src/data/fights/m11s/attacks";
 import { DRILLS } from "../src/data/fights/m11s/drills";
 import { ECL_START } from "../src/data/fights/m11s/mechanics/ecliptic";
 import { platformZone } from "../src/data/fights/m11s/mechanics/split";
 import { attackHits, dist, inZone, rot, rotOverlay, stepZone, zoneCenter } from "../src/geometry";
-import { partyNow, partyRoutes, partyStart, partyWent, withYouAt, youStart } from "../src/lib/partyRoute";
+import { partyNow, partyRoutes, partyStart, partyWent, rocksAt, withYouAt, youStart } from "../src/lib/partyRoute";
 import { buildPattern } from "../src/lib/practice";
 import { restOf } from "../src/lib/rest";
 import { correctRoute, runnerAt } from "../src/lib/route";
@@ -99,16 +99,21 @@ test("no other player stands on a step's spot before you answer it, unless their
         for (let i = j - 1; i >= 0; i--) {
           const spot = sc.steps[i].party?.[who];
           if (spot != null)
-            return spot === "you" ? withYouAt(sc.steps[i], { p: partyWent(results[i]), z: results[i].z }).get(who) : rot(spot, k);
+            return spot === "you"
+              ? withYouAt(sc.steps[i], { p: partyWent(results[i]), z: results[i].z }, rocksAt(sc, i, k), COMET_R).get(who)
+              : rot(spot, k);
         }
         return start.get(who);
       };
       sc.steps.forEach((st, j) => {
-        const before = partyNow(sc, k, results.slice(0, j), REACH),
-          after = partyNow(sc, k, results.slice(0, j + 1), REACH);
+        const before = partyNow(sc, k, results.slice(0, j), REACH, COMET_R),
+          after = partyNow(sc, k, results.slice(0, j + 1), REACH, COMET_R);
         for (const [l, spot] of Object.entries(st.party ?? {})) {
           const who = l as SlotName,
-            at = spot === "you" ? (withYouAt(st, { p: partyWent(results[j]), z: results[j].z }).get(who) ?? [0, 0]) : rot(spot, k);
+            at =
+              spot === "you"
+                ? (withYouAt(st, { p: partyWent(results[j]), z: results[j].z }, rocksAt(sc, j, k), COMET_R).get(who) ?? [0, 0])
+                : rot(spot, k);
           const where = `${d.id} ${code} step ${j}: ${who}`;
           // Once you answer, they go there, unless the next step already sends them on early.
           if (!sc.steps[j + 1]?.early?.includes(who)) assert.isTrue(near(after.get(who), at), `${where} goes once you answer`);
@@ -189,7 +194,7 @@ test("no two players stand on one spot, so every mark shows", () => {
       for (let j = 0; j <= sc.steps.length; j++) {
         // A player who goes early can pass the stack they just left: that is where they are.
         const early = sc.steps[j]?.early ?? [];
-        const spots = [...partyNow(sc, k, results.slice(0, j), REACH).entries()];
+        const spots = [...partyNow(sc, k, results.slice(0, j), REACH, COMET_R).entries()];
         for (let a = 0; a < spots.length; a++)
           for (let b = a + 1; b < spots.length; b++)
             if (early.includes(spots[a][0]) === early.includes(spots[b][0]))
@@ -229,11 +234,31 @@ test("the players who stack with you stand inside the step's correct area, so th
         const marker = sc.headMark && (sc.headMark.marker ?? "stack") === "stack" && (sc.headMark.at ?? 0) === j;
         if (st.drop || marker) return;
         const r = results[j],
-          stack = withYouAt(st, { p: partyWent(r), z: r.z });
+          stack = withYouAt(st, { p: partyWent(r), z: r.z }, rocksAt(sc, j, k), COMET_R);
         for (const [who, p] of stack) assert.isTrue(inZone(p, r.z), `${d.id} ${code} step ${j}: ${who} in the area`);
       });
       void k;
     }
+});
+
+test("the players who stand with you keep 2 units from the wall and from every rock, where the area has room", () => {
+  const bad = new Set<string>();
+  for (const d of DRILLS.filter((x) => WITH_PARTY.includes(x.id)))
+    for (const { sc, k } of scenesOf(d)) {
+      const results = correctResults(sc);
+      sc.steps.forEach((st, j) => {
+        const r = results[j],
+          rocks = rocksAt(sc, j, k);
+        const near = [...withYouAt(st, { p: partyWent(r), z: r.z }, rocks, COMET_R)].filter(
+          ([, [x, y]]) => x < 2 || x > 98 || y < 2 || y > 98 || rocks.some((c) => dist([x, y], c) < COMET_R + 2),
+        );
+        if (near.length) bad.add(`${d.id} step ${j}`);
+      });
+    }
+  // Triple Tyrannhilation: the last rock's shadow, in the SW corner, has no room for seven marks
+  // off the wall and the rock, so some stand closer, still hidden (owner, December 1: a pile there
+  // is fine).
+  assert.sameMembers([...bad], ["m-meteor-4 step 1", "m-meteor-4 step 2", "m-meteor-4 step 3"]);
 });
 
 test("after each weapon, nobody stands in the sword's cross, the axe's hit or the scythe's donut", () => {
@@ -245,7 +270,7 @@ test("after each weapon, nobody stands in the sword's cross, the axe's hit or th
           kind = st.a[0].split(",")[0];
         // The attacks everyone dodges: the cross (the reveal less its two Line Stacks), or the weapon's first piece.
         const dodge = kind === "Sword" ? reveal.slice(0, -2) : kind === "Axe" || kind === "Scythe" ? reveal.slice(0, 1) : [];
-        for (const [who, p] of partyNow(sc, k, results.slice(0, j + 1), REACH))
+        for (const [who, p] of partyNow(sc, k, results.slice(0, j + 1), REACH, COMET_R))
           for (const o of dodge) assert.isFalse(attackHits(rotOverlay(o, k), p), `${d.id} ${code} step ${j} (${kind}): ${who}`);
       });
     }
