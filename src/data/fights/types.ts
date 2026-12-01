@@ -49,6 +49,9 @@ export interface ArenaSizes {
   scytheSafe: number;
   /** A tornado's radius: the voidzone it puts on the floor. */
   tornado: number;
+  /** A rock's radius: as far out from its middle as it blocks a line of sight. The arena draws
+      every rock this size. */
+  rock: number;
   /** When the arena splits in two: each platform's left and right edge, the half width of the
       drawing that shows both, how far outside the outer walls the tether portals stand, and how
       long a tether is before it counts as stretched. */

@@ -105,7 +105,7 @@ test("the styles page shows a rock's three stages: whole, cracked and gone", () 
     [...rocks.querySelectorAll("h3")].map((h) => h.textContent),
     ["Rock", "Cracked Rock", "Gone"],
   );
-  assert.equal(rocks.querySelectorAll("path.rock").length, 1);
+  assert.equal(rocks.querySelectorAll("polygon.rock").length, 1);
   assert.equal(rocks.querySelectorAll("g.rock.broken").length, 1);
 });
 

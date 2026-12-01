@@ -5,6 +5,7 @@ import type { FightData } from "../types";
 import { ABILITIES, ENRAGE, PHASES } from "./abilities";
 import {
   busterPieces,
+  COMET_R,
   floorAttacks,
   HITBOX,
   MELEE_R,
@@ -44,6 +45,7 @@ export const M11S: FightData = {
     tower: TOWER_R,
     scytheSafe: SCYTHE_SAFE,
     tornado: TORNADO_R,
+    rock: COMET_R,
     split: { platformX: PLATFORM_X, halfWidth: SPLIT_HALF_W, portalOut: PORTAL_OUT, tetherStretch: TETHER_STRETCH },
   },
   drills: DRILLS,
