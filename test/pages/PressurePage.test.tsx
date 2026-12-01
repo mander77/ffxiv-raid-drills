@@ -153,7 +153,8 @@ test("in the player the step chips are buttons: a click goes to that step, pause
   assert.equal(steps.getByRole("button", { name: "Step 1" }).getAttribute("aria-current"), "step", "the step asked");
   await userEvent.setup().click(steps.getByRole("button", { name: "Step 3" }));
   assert.ok(screen.getByRole("heading", { name: "Assault Evolved" }));
-  assert.ok(screen.getByText("Step 3 of 3", { exact: false }));
+  // The player shows the step on the next frame of the fight clock, so wait for it.
+  assert.ok(await screen.findByText("Step 3 of 3", { exact: false }));
   assert.ok(screen.getByRole("button", { name: "Play" }), "paused");
   assert.equal(steps.getByRole("button", { name: /^Step 3/ }).getAttribute("aria-current"), "step");
 });
