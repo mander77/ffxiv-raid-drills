@@ -9,11 +9,10 @@ import { FightGate } from "./components/FightGate";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { ThemeProvider } from "./components/ThemeProvider";
-import { Toaster } from "./components/ui/sonner";
+import { Toasts } from "./components/Toasts";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { FightContext, scopeOf } from "./fightScope";
 import { useScrollToTopOnNewTab } from "./hooks/useScrollToTopOnNewTab";
-import { useTheme } from "./hooks/useTheme";
 import { HomePage } from "./pages/HomePage";
 
 // TS note: import() loads a module when the code runs, not when the app starts, and Vite builds
@@ -66,7 +65,7 @@ export function App() {
             <Footer />
           </div>
         </FightContext>
-        <ThemedToaster />
+        <Toasts />
       </TooltipProvider>
     </ThemeProvider>
   );
@@ -76,11 +75,4 @@ export function App() {
     the screen, where it is once the page draws. */
 function PageLoading() {
   return <div className="min-h-dvh" aria-busy="true" />;
-}
-
-/** The toasts, such as "Link copied", in the light or dark mode on screen. shadcn's Toaster asks
-    next-themes for the mode, which this site does not use, so the mode is passed in here. */
-function ThemedToaster() {
-  const { resolved } = useTheme();
-  return <Toaster theme={resolved} />;
 }

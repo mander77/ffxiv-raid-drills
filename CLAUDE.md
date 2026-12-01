@@ -136,12 +136,13 @@ src/share.ts         sharing the address of the page
 src/stores/slot.ts   your slot (one you can pick: a ReadySlot), a Zustand store kept in the browser
 src/stores/progress.ts  your scores (kept in the browser) and the round of Learn, Practice and Timeline
 src/stores/pressure.ts  your Pressure settings: seconds to decide, stops, pattern picks, speed
+src/stores/toast.ts  the toasts (toastSuccess): sonner loads with the first toast, not with the page
 src/components/      React components: Header, Footer (links to the pages that are not tabs),
                      FightGate (the fight's pages: an unknown fight opens Home), FightChooser
                      (Pick a Fight, for an address with no fight when there are several),
                      FightPicker (the header's fight menu, only with more than one fight),
                      PageContainer, SlotSwitch, ShareButton (a toast
-                     says the link was copied), TabNav, TabMenu (the tabs as one button below lg), ThemeProvider and ModeToggle (light and
+                     says the link was copied), Toasts (the Toaster, drawn from the first toast on), TabNav, TabMenu (the tabs as one button below lg), ThemeProvider and ModeToggle (light and
                      dark mode),
                      CategoryIcons and CategoryKey (the ability category icons, in their colours), icons (every icon
                      the site uses, named by its meaning, and the rules they follow), MechanicIcon
