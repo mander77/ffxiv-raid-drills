@@ -1,0 +1,108 @@
+// Meteorain and Great Wall of Fire: where the rocks land, the Fatality tethers, where the party
+// stacks and the tanks stand, and the random rolls.
+
+import { addVec, dist, polar } from "../../../../../geometry";
+import { stackedAt } from "../../../../../lib/partyRoute";
+import { shuffle } from "../../../../../lib/random";
+import { assertEveryKey, byHealer } from "../../../../../lib/slots";
+import type { Overlay, Point, SlotName } from "../../../../../types";
+import { HITBOX, MELEE_R, ROCK_GAP, WALL_SECOND_FACING, WALL_SPOTS } from "../../attacks";
+import { ECL_PORTAL, type Wall } from "../ecliptic";
+import { CENTER } from "../shared";
+
+/* Meteorain: where each meteor lands, as a rock. The spots are the app's choice, on the intercard
+   lines, at the distances measured in Hector's guide video (https://youtu.be/w1uuwzhyf5A, 9:02 to
+   12:04) and close to wtfdig's picture of the second set: the rocks near the boss are in his max
+   melee, not under him (the owner, November 25). The SW row runs out along one line, so the
+   three rocks there block Triple Tyrannhilation together. */
+export const METEOR_ROCKS = {
+  /** M1's, the first set. */
+  ne: polar(45, 20),
+  /** M2's, the first set: the start of the SW row. */
+  sw: polar(225, 15.5),
+  /** The best spot for H1's, the second set. Any spot NW in max melee is correct. */
+  nw: polar(315, 20),
+  /** H2's, the second set: farther out on the SW row. */
+  sw2: [26, 74] as Point,
+  /** R1's, the third set: the end of the SW row. */
+  sw3: [10, 90] as Point,
+  /** R2's, the third set. */
+  ne2: polar(45, 18),
+} as const;
+/** How far from the boss the party stacks behind a rock to break it. The app's choice, from the video. */
+export const BEHIND_ROCK = 30;
+/** The SW row's rocks, nearest the boss first: the order the Shockwaves break them. */
+export const SW_ROW = [METEOR_ROCKS.sw, METEOR_ROCKS.sw2, METEOR_ROCKS.sw3] as const;
+/* Two rocks closer than ROCK_GAP explode. The melee drop the first set close to METEOR_ROCKS.ne
+   (M1) and METEOR_ROCKS.sw (M2), within these radii; the healers' areas keep ROCK_GAP from every
+   spot a melee may have dropped on (the owner, 2026-11-28). The radii are the app's choice. */
+export const M1_METEOR_R = 5, M2_METEOR_R = 2.5;
+/** How far from the SW row's end R1 drops the third set (R1_METEOR). The app's choice. */
+export const R1_METEOR_R = 5;
+/** True when a meteor dropped at p lands far enough from R1's rock at the SW row's end, wherever
+    R1 dropped it (the owner, 2026-11-29: the ranged keep ROCK_GAP from the healers too). */
+export const clearOfRowEnd = (p: Point): boolean => dist(p, METEOR_ROCKS.sw3) >= ROCK_GAP + R1_METEOR_R;
+/** True when a meteor dropped at p lands far enough from M2's SW rock, wherever M2 dropped it. */
+export const clearOfSwRock = (p: Point): boolean => dist(p, METEOR_ROCKS.sw) >= ROCK_GAP + M2_METEOR_R;
+/** True when a meteor dropped at p lands far enough from M1's NE rock, wherever M1 dropped it. */
+export const clearOfNeRock = (p: Point): boolean => dist(p, METEOR_ROCKS.ne) >= ROCK_GAP + M1_METEOR_R;
+/** The two melee rocks as holes, for the pictures of the healers' areas. */
+export const MELEE_ROCK_HOLES = [{q:METEOR_ROCKS.sw, r:ROCK_GAP + M2_METEOR_R}, {q:METEOR_ROCKS.ne, r:ROCK_GAP + M1_METEOR_R}];
+/** Foregone Fatality's tethers: two portals on random cardinals, each tethered to one of the two
+    newest rocks. The MT picks up the tether to the northern rock and the OT the southern one
+    (Hector's guide video, 9:51 to 11:40). Each tank stands TANK_ALONG of the way from the portal
+    to the rock: the app's choice, clear of the rocks and of the party. When the tether runs past
+    the boss, that spot can be inside his hitbox, where the tank would take a meteor marker from the
+    players who bait under him; then the tank stands closer to the portal, out of the hitbox. The hits do not cleave, so the tanks' spots do not matter to the party. */
+const TANK_ALONG = 0.7;
+/** How far outside the boss's hitbox a tank on a tether stands at least: the app's choice. */
+const TANK_CLEAR = 2.5;
+/** The two tanks, who each pick up a tether. */
+const TANKS = ["MT", "OT"] as const;
+export function fatality(north: Point, south: Point): {overlays: Overlay[]; tanks: Record<"MT" | "OT", Point>; lines: Record<"MT" | "OT", {portal: Point; rock: Point}>} {
+  const [a, b] = shuffle<Wall>(["north", "east", "south", "west"]);
+  const tanks: Partial<Record<"MT" | "OT", Point>> = {}, lines: Partial<Record<"MT" | "OT", {portal: Point; rock: Point}>> = {};
+  const overlays = ([[a, north, "MT"], [b, south, "OT"]] as const).flatMap(([w, rockAt, l]): Overlay[] => {
+    const p = ECL_PORTAL[w], along = (k: number): Point => addVec(p, [rockAt[0] - p[0], rockAt[1] - p[1]], k);
+    let k = TANK_ALONG;
+    while (dist(along(k), CENTER) < HITBOX + TANK_CLEAR) k -= 0.05;
+    const tank = along(k);
+    tanks[l] = tank;
+    lines[l] = {portal:p, rock:rockAt};
+    return [{t:"portal", x:p[0], y:p[1], vert:w === "north" || w === "south"}, {t:"tether", x:p[0], y:p[1], x2:tank[0], y2:tank[1], fixed:true}];
+  });
+  assertEveryKey(TANKS, tanks);
+  assertEveryKey(TANKS, lines);
+  return {overlays, tanks, lines};
+}
+/** The tanks in front of the party for the first Line Stack, under the boss, so they are the
+    first hit and clear of the party behind them (wtfdig puts them inside his hitbox). The spots
+    are the app's choice. */
+export const FIRST_STACK_TANKS: Record<"MT" | "OT", Point> = {MT:polar(300, 9), OT:polar(330, 9)};
+/** Where the melee and ranged stand in the second set's Line Stack, behind the NE rock (wtfdig;
+    Hector's video, 10:41: "everyone else is going to take the line stack in the northeast"). */
+export const NE_STACK_AT = (x: SlotName): Point => stackedAt(x, stackBehind(45));
+/** The two healers' meteors, for the one who is not you. */
+export const otherHealerRock = (s: SlotName): Point => byHealer(s, {H1:METEOR_ROCKS.sw2, H2:METEOR_ROCKS.nw});
+/** Where the party stands for a Line Stack behind the rock at angle `deg`, and the line through it. */
+export const stackBehind = (deg: number): Point => polar(deg, BEHIND_ROCK);
+/** How far from the boss's middle the melee bait the first meteors: closer than the tanks in
+    front of him (FIRST_STACK_TANKS, 9 units), so the markers go to the melee. The app's choice. */
+export const MELEE_BAIT_R = 7;
+/** Where the party waits for the first Line Stack, NW behind the tanks, while the melee bait. */
+export const FIRST_STACK: Point = polar(315, MELEE_R);
+
+/* Great Wall of Fire: two line busters the tanks share, one in front and one behind on the line
+   (BossMod Firewall, a wild charge). The first goes north with the MT in front, the second 45
+   degrees clockwise with the OT in front (the owner, 2026-11-29). Each line leaves a fire trail
+   that goes off a few seconds later (WallExplosion). */
+/** Where each tank stands at each step of Great Wall of Fire: in front and behind on the first line
+    (north, MT in front), then on the second (45 degrees clockwise, OT in front), then off the line,
+    back to his front (the owner, 2026-11-29). */
+export const WALL_TANKS: ReadonlyArray<Record<"MT" | "OT", Point>> = [
+  {MT:polar(0, WALL_SPOTS.front), OT:polar(0, WALL_SPOTS.back)},
+  {MT:polar(WALL_SECOND_FACING, WALL_SPOTS.back), OT:polar(WALL_SECOND_FACING, WALL_SPOTS.front)},
+  {MT:polar(330, 17), OT:polar(300, 17)},
+];
+/** A tank, or a player who is not one. */
+export const isTank = (x: SlotName): x is "MT" | "OT" => x === "MT" || x === "OT";
