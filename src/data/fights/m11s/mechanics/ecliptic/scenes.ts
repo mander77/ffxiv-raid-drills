@@ -5,13 +5,13 @@ import { random } from "../../../../../lib/random";
 import { restSpot } from "../../../../../lib/rest";
 import { byLp, byRole } from "../../../../../lib/slots";
 import { markRole, partyOf } from "../../../../../party";
-import type { Lines, Overlay, PartySpots, Point, RectZone, Scene, SlotName, Step, Zone } from "../../../../../types";
+import type { Drill, Lines, Overlay, PartySpots, Point, RectZone, Scene, SlotName, Step, Zone } from "../../../../../types";
 import { ATOMIC_PUDDLE, atomicPuddle, eclipticWrath, eclTowerHit, fourWayFireball, HITBOX, kickTower, MELEE_R, pairTower, proximityDot, REACH, soloTower, TOWER_R, towerHit, twoWayFireball } from "../../attacks";
 import { FOUR_WAY_RULE, kickRule, TWO_WAY_RULE } from "../../rules";
 import { asLine, ECL_MELEE_WAIT, ECL_START_AT, ECL_TOWER_WAY, spotOf, TWO_WAY_MELEE_SIDE } from "../../spots";
 import { rayArea, type Stretch, toEdge } from "../areas";
 import { BOSS, CENTER, POINT_AT, partyBy } from "../shared";
-import { BAITERS, CORNER_BOX, CORNER_DEG, CORNER_STAND, ECL_CORNERS, ECL_METEORS, ECL_PORTAL, ECL_SOAK_R, ECL_START, ECL_TOWER_AT, ECL_TOWERS, ECL_WAIT, type EclBaiter, type EclCorner, type EclMeteors, type EclPlace, type EclPlan, type EclStart, type EclWall, eclEnd, eclEnds, eclPlan, eclSoakers, eclStartParty, eclWallOf, FOUR_WAY_NEAR, fireballParty, isEclCorner, isNorth, METEOR_AT, meleeFireTry, meteorCorners, OPPOSITE, PORTAL_FOR, randomMarked, randomTankTowers, START_CORNER, TWO_WAY_MARKED, TWO_WAY_MELEE, TWO_WAY_TETHERED, towerEdge, underBoss, type Wall, wallSpots } from "./plan";
+import { BAITERS, CORNER_BOX, CORNER_DEG, CORNER_STAND, ECL_CORNERS, ECL_METEORS, ECL_PORTAL, ECL_SOAK_R, ECL_START, ECL_TOWER_AT, ECL_TOWERS, ECL_WAIT, type EclBaiter, type EclCorner, type EclMeteors, type EclPlace, type EclPlan, type EclStart, type EclWall, eclBaiter, eclEnd, eclEnds, eclFireTry, eclPlan, eclSoakers, eclStartParty, eclWallOf, FOUR_WAY_NEAR, fireballParty, isEclCorner, isNorth, METEOR_AT, meleeFireTry, meteorCorners, OPPOSITE, PORTAL_FOR, randomCorner, randomMarked, randomStart, randomTankTowers, START_CORNER, TWO_WAY_MARKED, TWO_WAY_MELEE, TWO_WAY_TETHERED, tankFireTry, towerEdge, underBoss, type Wall, wallSpots } from "./plan";
 import { fourWayNear, fourWayOut, innerPuddle, meleeTowerZone, tankTowerZone, twoWaySpot } from "./zones";
 
 /** Both walls' fire puddles, once every one is down. */
@@ -337,3 +337,19 @@ export function tankEclScene(s: SlotName, corner: EclCorner, meteors: EclMeteors
     rule:["Tanks: stack under the boss.", "Tank tower: MT the first clockwise from A, OT the first counterclockwise.",
       "Tether: go to the wall opposite your portal, then clockwise to the corner."]};
 }
+
+/** Practice's Ecliptic Stampede: Puddles (m-ecl-start). */
+// With no variant (a Learn picture), the example start: proximity AoEs NW and SE, marked with R2
+// (with R1 when you are R2).
+export const eclStartDrill: Drill["build"] = (s, v)=>{ const b = eclBaiter(s); return eclipticScene(b, v === "north" || v === "south" ? randomStart(b, v) : {meteors:"nw-se", partner:b === "R2" ? "R1" : "R2"}); };
+/** Practice's Ecliptic Stampede: Towers and Tether (m-ecl-towers). */
+export const eclTowersDrill: Drill["build"] = s=>{ const baiter = () => { const b = eclBaiter(s); return eclipticFreeScene(b, randomCorner(), randomStart(b, "none").meteors); };
+  return byRole(s, {Melee:() => meleeEclScene(s), Healer:baiter, Ranged:baiter, Tank:() => tankEclScene(s, randomCorner(), ECL_METEORS[Math.floor(random() * ECL_METEORS.length)])})(); };
+/** Practice's Ecliptic Stampede: Two-way Fireball (m-ecl-two). */
+export const eclTwoWayDrill: Drill["build"] = (s, v)=>{ const baiter = () => eclTwoWayScene(...eclFireTry(eclBaiter(s), v));
+  return byRole(s, {Melee:() => meleeTwoWayScene(s), Healer:baiter, Ranged:baiter, Tank:() => eclTwoWayScene(...tankFireTry(s))})(); };
+/** Practice's Ecliptic Stampede: Four-way Fireball (m-ecl-four). */
+export const eclFourWayDrill: Drill["build"] = (s, v)=>{ const baiter = () => eclFourWayScene(...eclFireTry(eclBaiter(s), v));
+  return byRole(s, {Melee:() => meleeFourWayScene(s), Healer:baiter, Ranged:baiter, Tank:() => eclFourWayScene(...tankFireTry(s))})(); };
+/** Practice's Heartbreak Kick (m-hb). */
+export const kickDrill: Drill["build"] = (s, v)=>kickScene(s, v === "tanks" ? "tanks" : "party");

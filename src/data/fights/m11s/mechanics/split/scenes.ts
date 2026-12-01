@@ -5,12 +5,12 @@ import { stackedAt } from "../../../../../lib/partyRoute";
 import { random } from "../../../../../lib/random";
 import { byRole, bySlot } from "../../../../../lib/slots";
 import { markRole, partyOf } from "../../../../../party";
-import type { Lines, Overlay, PartySpot, PartySpots, Point, Scene, SlotName, Step, StepResult, Zone } from "../../../../../types";
-import { fireBreath, isStretched, LINE_PORTAL_OUT, MAJESTIC_PUDDLE, massiveMeteor, PLATFORM_X, soakTower, TOWER_KNOCKBACK, TOWER_R, towerHit, towerThrow, wrathLine } from "../../attacks";
-import { AVALANCHE_RULE, massiveRule } from "../../rules";
+import type { Drill, Lines, Overlay, PartySpot, PartySpots, Point, Scene, SlotName, Step, StepResult, Zone } from "../../../../../types";
+import { FLATLINER_KNOCKBACK, fireBreath, flatlinerThrow, isStretched, LINE_PORTAL_OUT, MAJESTIC_PUDDLE, massiveMeteor, PLATFORM_X, soakTower, TOWER_KNOCKBACK, TOWER_R, towerHit, towerThrow, wrathLine } from "../../attacks";
+import { AVALANCHE_RULE, FLATLINER_RULE, massiveRule } from "../../rules";
 import { BOSS, CENTER, partyBy, SLOT_NAMES } from "../shared";
-import { cornersAfter, ENDS, firstTowerEnd, firstTowers, halfX, homeSide, type Knock, knockFor, otherEnd, otherHalf, otherSide, platformMid, portalAt, type Quad, quadCorner, randomPath, SIDES, SPLIT_BACK, SPLIT_INNER, SPLIT_SOAK, SPLIT_TOWER, SPLIT_TOWER_SPOTS, type SplitEnd, type SplitHalf, type SplitPlan, type SplitPlans, type SplitRound, type SplitSide, type StackWearer, splitPlans, WAYMARK, whoAt } from "./plan";
-import { type Band, clearOf, INNER_STRIP, knockDir, lineupSpot, lineWouldHit, markerBest, markerCorner, markerRect, markerSpot, splitPuddleAfter, tetherBest, tetherSpot, towerHalf, WALL_STRIP } from "./zones";
+import { cornersAfter, ENDS, firstTower, firstTowerEnd, firstTowers, halfX, homeSide, type Knock, knockFor, otherEnd, otherHalf, otherSide, platformMid, portalAt, type Quad, quadCorner, randomEnd, randomEndsSide, randomHalf, randomPath, randomSide, randomSplit, randomStackWearer, roundPair, SIDES, SPLIT_BACK, SPLIT_INNER, SPLIT_SOAK, SPLIT_TOWER, SPLIT_TOWER_SPOTS, type SplitEnd, type SplitHalf, type SplitPlan, type SplitPlans, type SplitRound, type SplitSide, type StackWearer, splitPlans, towerPortal, WAYMARK, whoAt } from "./plan";
+import { type Band, clearOf, flatlinerSpot, flatlinerSpotOf, INNER_STRIP, knockDir, lineupSpot, lineupZone, lineWouldHit, markerBest, markerCorner, markerRect, markerSpot, splitPuddleAfter, tetherBest, tetherSpot, towerHalf, WALL_STRIP } from "./zones";
 
 /** The answers before Flatliner and at the lineup, for the healers and melee, who go south. */
 export const FLATLINER_WEST = ["Close to the boss, on his west side, a little south.", "You get knocked to the west platform, south end."];
@@ -369,3 +369,36 @@ export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face
         reveal:[slam], hits:[slam], party:partyBy(s, () => "you")}],
     rule:AVALANCHE_RULE};
 }
+
+/** Practice's Arena Split: Lineup (m-split-line). */
+export const lineupDrill: Drill["build"] = s=>{ const home = homeSide(s), end = firstTower(s).end;
+  // Your lineup pair: healer and melee, or tank and ranged (Hector No Buddies).
+  const pair = bySlot<SlotName>(s, {H1:"M1", H2:"M2", M1:"H1", M2:"H2", R1:"MT", R2:"OT", MT:"R1", OT:"R2"});
+  return {setup:["Flatliner knocks the party back from the middle.", "It splits the arena into two platforms."], ordered:true,
+  split:true, splitAfter:0, boss:BOSS, overlays:[], party:{slot:s},
+  steps:[
+    // Light party 1 goes west and light party 2 east; your melee goes with you (Hector's video, 12:05).
+    {q:"Flatliner is coming. Where do you stand?", z:flatlinerSpot(home, end), knock:{from:CENTER, dist:FLATLINER_KNOCKBACK}, revealAt:flatlinerThrow,
+      party:partyBy(s, x => x === pair ? "you" : flatlinerSpotOf(x)),
+      a:bySlot(s, {H1:FLATLINER_WEST, H2:FLATLINER_EAST, M1:FLATLINER_WEST, M2:FLATLINER_EAST, R1:FLATLINER_NW, R2:FLATLINER_NE, MT:FLATLINER_NW, OT:FLATLINER_NE})},
+    {q:"Click your lineup spot.", z:lineupZone(home, end), party:partyBy(s, x => x === pair ? "you" : lineupSpot(x)),
+      a:bySlot(s, {H1:LINEUP_WEST, H2:LINEUP_EAST, M1:LINEUP_WEST, M2:LINEUP_EAST, R1:LINEUP_NW, R2:LINEUP_NE, MT:LINEUP_NW, OT:LINEUP_NE})}],
+  rule:["Before Flatliner: stand close to the boss, on your side.", ...FLATLINER_RULE]}; };
+/** Practice's Arena Split: First Towers (m-split-tower). */
+// A tether's portal is on either side, so the tether may need the knockback across or not.
+export const firstTowersDrill: Drill["build"] = (s, v)=>{ const t = v === "tether", {you1, plans} = randomSplit(s, t), home = homeSide(s);
+  // Your portal: on your side to send you across, across to keep you on your platform.
+  return firstTowersScene(s, t ? {portal:towerPortal(home, firstTowerEnd(s), you1.side === home ? otherSide(home) : home)} : null, plans); };
+/** Practice's Arena Split: Fire Breath (m-split-fire). */
+export const fireBreathDrill: Drill["build"] = (s, v)=>{ const tether = v === "tether";
+  const {you1, plans} = randomSplit(s, tether);
+  return splitRound(s, {tether, side:you1.side, end:you1.end, covered:randomHalf(), endsSide:randomEndsSide(), plan:plans.r1, lineEnd:randomEnd(), pair:roundPair(s, plans)}); };
+/** Practice's Arena Split: Second Towers (m-split-towers2). */
+export const secondTowersDrill: Drill["build"] = (s, v)=>{ const t2 = v === "tether", {you1, you2, plans} = randomSplit(s, !t2), {side, end} = you1;
+  return splitTowers(s, side, end, t2 ? {portal:towerPortal(side, end, you2.side !== side ? side : otherSide(side))} : null, plans); };
+/** Practice's Massive Meteor (m-massive). */
+export const massiveDrill: Drill["build"] = s=>{ const {you2, plans} = randomSplit(s); return massiveScene(s, you2.side, randomStackWearer(s, plans.r2), plans.r2); };
+/** Practice's Arcadion Avalanche (m-avalanche). */
+// Your platform is random, as it is after the two rounds of tethers. It is drawn last, so the
+// codes from before keep their tower end, facing and turn.
+export const avalancheDrill: Drill["build"] = s=>{ const face = randomSide(), swing = randomEnd(), {you2, plans} = randomSplit(s); return avalancheScene(s, you2.side, you2.end, face, swing, plans.r2); };
