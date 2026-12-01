@@ -373,7 +373,7 @@ make sure that each one still matches the code before you start it.
     `LiveArena`, since the fight uses it too. The unused `LS`, `esc` and `el` helpers are gone.
     "Run" now means only the scored full fight, with the owner's OK: Practice's `DrillRun` is
     `DrillScreen` (one go at a drill is a try), the quick round ends with Go again like the other
-    rounds, and a weapon run in `src/data/fights/m11s/drills.ts` is a jump set (`JumpSet`, `buildJumpSet`).
+    rounds, and a weapon run in `src/data/fights/m11s/mechanics/weapons.ts` is a jump set (`JumpSet`, `buildJumpSet`).
     Names only, never a value.
   - Rebuild 5, after review: the player's Settings opens in a shadcn/ui Sheet, from the right on a
     wide screen (the arena stays in view) and from the bottom on a phone. The owner chose Sheet

@@ -1,6 +1,8 @@
 import { assert, test } from "vitest";
 import { REACH } from "../src/data/fights/m11s/attacks";
-import { DRILLS, ECL_START, platformZone } from "../src/data/fights/m11s/drills";
+import { DRILLS } from "../src/data/fights/m11s/drills";
+import { ECL_START } from "../src/data/fights/m11s/mechanics/ecliptic";
+import { platformZone } from "../src/data/fights/m11s/mechanics/split";
 import { attackHits, dist, inZone, rot, rotOverlay, stepZone, zoneCenter } from "../src/geometry";
 import { partyNow, partyRoutes, partyStart, partyWent, withYouAt, youStart } from "../src/lib/partyRoute";
 import { buildPattern } from "../src/lib/practice";

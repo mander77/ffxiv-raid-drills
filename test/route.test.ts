@@ -1,7 +1,7 @@
 import { assert, test } from "vitest";
 import { rockExplosion } from "../src/data/fights/m11s/attacks";
-import { METEOR_ROCKS } from "../src/data/fights/m11s/drills";
 import { RANDOM } from "../src/data/fights/m11s/fight";
+import { METEOR_ROCKS } from "../src/data/fights/m11s/mechanics/meteorain";
 import { cactbot } from "../src/data/fights/m11s/sources";
 import { attackHits, dist, inZone, rotZone, thrownTo } from "../src/geometry";
 import { restOf } from "../src/lib/rest";

@@ -51,7 +51,7 @@ const extras = import.meta.glob<{ states?: { phases: State[] } }>("../src/data/f
   eager: true,
   import: "default",
 });
-const sources = import.meta.glob<string>("../src/data/fights/*/*.ts", { eager: true, query: "?raw", import: "default" });
+const sources = import.meta.glob<string>("../src/data/fights/*/**/*.ts", { eager: true, query: "?raw", import: "default" });
 const gen = gens[`../src/data/fights/${fight.id}/source.gen.ts`];
 const extra = extras[`../src/data/fights/${fight.id}/sources.extra.gen.json`];
 /** The fight's own files, as text, without the generated ones. */

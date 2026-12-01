@@ -70,7 +70,7 @@ Each kind of text has a place in the code and a job.
 
 | Text | Code | Job | Form |
 |------|------|-----|------|
-| Setup | `Scene.setup` (`src/data/fights/m11s/drills.ts`) | What happens in the mechanic. | `Lines`. Numbered when `Scene.ordered` is true. |
+| Setup | `Scene.setup` (`src/data/fights/m11s/drills.ts` and `mechanics/`) | What happens in the mechanic. | `Lines`. Numbered when `Scene.ordered` is true. |
 | Rule | `Scene.rule`, `Question.rule`, shared lines in `src/data/fights/m11s/rules.ts` | Why the correct spot is correct. | `Lines`. A rule that a drill and a card both show is written once in `rules.ts`. |
 | Step question | `Step.q` | The question for one click. | One sentence. Ends with "?" or "Click it." |
 | Step answer | `Step.a` | The correct move. | `Lines`. The first line is the move itself. The prompt bar and the HUD show only the first line. |
