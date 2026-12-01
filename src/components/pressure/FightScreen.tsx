@@ -60,7 +60,7 @@ export interface FightScreenProps {
   onNewFight?: (t: number) => void;
 }
 
-/** The full fight on the fight clock. The clock and its rules live in src/lib/fight.ts; this
+/** The full fight on the fight clock. The clock and its rules live in src/lib/fight/; this
     component runs the frame loop, takes your clicks and keys, and draws the screen. The arena and
     the panel draw again only when what they show changes (viewOf's key); the parts that move on
     every frame (the cast bar, the timeline, your marker) move through refs (useFightFrame).

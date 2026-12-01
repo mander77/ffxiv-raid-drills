@@ -1,4 +1,4 @@
-// Party slots: the light party and the role, and the short name they make (see types.ts).
+// Party slots: the light party and the role, and the short name they make (see types/party.ts).
 import type { MarkRole, PartySlot, Role, SlotName } from "./types";
 
 /** The roles whose drills are done, in party list order: you can pick their slots in the header. */

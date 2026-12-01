@@ -18,7 +18,7 @@ C# keeps type information at run time. TypeScript does not. When the code runs, 
 ## Feature map
 
 - String unions, such as `type SlotName = "MT" | "OT" | "H1" | ...`. The closest C# match is an enum, but the values stay plain strings. See `src/types.ts`.
-- Tuples, such as `type Point = [number, number]`. The closest C# match is a value tuple, `(double X, double Y)`. See `src/types.ts`.
+- Tuples, such as `type Point = [number, number]`. The closest C# match is a value tuple, `(double X, double Y)`. See `src/types/zones.ts`.
 - Labeled tuples, such as `[t: number, name: string, cats: Category[], note: string, hit?: HitRule]`. The labels only name the positions for the reader. A `?` makes a position optional. See `Row` in `src/data/fights/m11s/abilities.ts`.
 - `as const`. It keeps a literal value as narrow as possible: an array becomes a fixed, read-only tuple, and text keeps its exact value. `new Map(list.map(m => [m.id, m.title] as const))` needs it, because without it each pair is a plain `string[]`. See `COMPASS` in `src/geometry.ts`.
 - A union made from a list, such as `type Phase = (typeof PHASE_NAMES)[number]`. `typeof` reads the type of the list, and `[number]` takes the type of any one entry. With `as const` on the list, that is the union of its exact values, so the list and the type never drift apart. The closest C# match is an enum, but the values stay plain strings. See `Phase` in `src/data/fights/m11s/timeline.ts`.
@@ -27,9 +27,9 @@ C# keeps type information at run time. TypeScript does not. When the code runs, 
 - Indexed access types, such as `Drill["phase"]`. They read the type of one field of another type, like the type of a property. C# has no direct match. See `MechanicList` in `src/components/practice/MechanicList.tsx`.
 - Interfaces, such as `interface CircleZone { c: Point; r: number }`. They describe the shape of an object, like a C# interface or record. TypeScript compares shapes, not names: any object with the right fields fits. See `src/types.ts`.
 - Interfaces that extend another, such as `interface Fight extends FightCore`. The new interface has every field of the one it extends, plus its own, like a C# class that inherits from a base class. See `FightCore` in `src/types.ts`.
-- Optional fields, such as `cls?: string`. The type is `string | undefined`, like `string? Cls` in C#. See `src/types.ts`.
+- Optional fields, such as `cls?: string`. The type is `string | undefined`, like `string? Cls` in C#. See `src/types/overlays.ts`.
 - Null in the type, such as `f: number | null`. With `"strict": true` in `tsconfig.json`, null is not a valid number. This works like C# nullable reference types with warnings treated as errors. See `Boss` in `src/types.ts`.
-- Function types, such as `(p: Point) => boolean`. The closest C# match is `Func<Point, bool>`. See `RuleZone` in `src/types.ts`.
+- Function types, such as `(p: Point) => boolean`. The closest C# match is `Func<Point, bool>`. See `RuleZone` in `src/types/zones.ts`.
 - Arrow functions, such as `(v: Point): Point => ...`. They are lambdas. The part after the second colon is the return type. See `src/geometry.ts`.
 - Generics, such as `bySlot<T>(s: SlotName, v: BySlot<T>): T`. They work like C# generics, and the compiler usually infers `T` from the arguments. See `src/lib/slots.ts`.
 - `Extract<U, X>`, the members of union `U` that fit `X`. C# has no direct match. See `Screen` below.
@@ -50,6 +50,7 @@ C# keeps type information at run time. TypeScript does not. When the code runs, 
 - `?.`, `??` and `??=`. They work as in C#. See `o.r ?? sizes.tower` in `src/components/arena/Shape.tsx` and `groups[o.spawn] ??= []` in `src/components/arena/LiveArena.tsx`.
 - `unknown` and `any`. `unknown` is like `object`: you must check the value before you use it. `any` is like `dynamic`: it turns checking off. This project does not use `any`. See `isReadySlot` in `src/party.ts`.
 - Modules. Each file is a module. `export` makes a name public, and `import { name } from "./file"` brings it in. There are no namespaces. The closest C# match is a file-scoped namespace plus `using`.
+- Re-exports, such as `export * from "./clock"` and `export type * from "./zones"`. A folder's `index.ts` passes on the names its files export, so `import { seek } from "../lib/fight"` works whichever file `seek` lives in. Like a C# namespace spread over several files. `export type *` passes on types only. See `src/lib/fight/index.ts` and `src/types/index.ts`.
 - JSX, the HTML-like tags in `.tsx` files, such as `<li><b>{name}:</b> {text}</li>`. The compiler turns each tag into a call to React and checks every tag and attribute. `{...}` inside a tag runs TypeScript. A CSS class is `className`, not `class`. The closest C# match is a Razor component. See `src/pages/CheatSheetPage.tsx`.
 - Components and props. A React component is a function that takes one props object and returns JSX. An interface named `<Name>Props` types the props, like a method's parameter list: `function Rule({ name, text, card }: RuleProps)`. See `Rule` in `src/pages/CheatSheetPage.tsx` and `CategoryIcons` in `src/components/CategoryIcons.tsx`.
 - Hooks, such as `const [confirm, setConfirm] = useState(false)`. A hook keeps a value between draws of a component, and calling the setter draws it again. The type comes from the first value. The closest C# match is a field in a Blazor component plus `StateHasChanged()`. See `CheatSheetPage` in `src/pages/CheatSheetPage.tsx`.
@@ -74,7 +75,7 @@ export function inZone(p: Point, z: Zone): boolean {
 }
 ```
 
-The `Overlay` type in `src/types.ts` is a discriminated union. Every member has a `t` field with a different value. In `Shape` in `src/components/arena/Shape.tsx`, each `case` of `switch (o.t)` knows its exact member. In C#, you get the same result with a sealed record hierarchy and a switch expression.
+The `Overlay` type in `src/types/overlays.ts` is a discriminated union. Every member has a `t` field with a different value. In `Shape` in `src/components/arena/Shape.tsx`, each `case` of `switch (o.t)` knows its exact member. In C#, you get the same result with a sealed record hierarchy and a switch expression.
 
 `Screen` in `src/pages/PressurePage.tsx` is one too: after `screen.kind === "run"`, TypeScript knows `screen.code`. `Extract<Screen, { kind: "run" }>` names that one member.
 

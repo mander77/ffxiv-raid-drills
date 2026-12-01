@@ -5,6 +5,7 @@
 // so nothing here exists at run time. Other files bring these names in with
 // `import type { ... }`, which tells the compiler that the import is for type checking only.
 
+// TS note: `export type *` passes on every type a file exports, and nothing that runs.
 export type * from "./abilities";
 export type * from "./drills";
 export type * from "./fight";

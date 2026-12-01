@@ -32,7 +32,7 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
 - The M11S files kept their names and shapes; `m11s/index.ts` only joins them up. The moves came
   in a commit of their own, so branches that change the M11S files rebase over them.
 - Parts that every fight uses moved out of the M11S files: the category names
-  (`src/data/categories.ts`), the fight types (`src/types.ts`), the boss's moves in a scene
+  (`src/data/categories.ts`), the fight types (`src/types/`), the boss's moves in a scene
   (`src/lib/scene.ts`), the source lookups (`src/data/sourceLookups.ts`), the Cheat Sheet lookups
   (`src/lib/reference.ts`) and the moving marker (`src/data/route.ts`, which stayed where it was).
   No data value changed: every pattern, picture, card and fight builds the same as before.
@@ -515,7 +515,7 @@ make sure that each one still matches the code before you start it.
     Evolved 1"). A cast is a dashed, outlined square with its name in plain text; a hit is a filled
     square with its name in bold; a small key says Cast and Hit. Which lines are casts comes from
     BossMod: the abilities it lists as "Boss->self, N s cast, single-target", matched by the
-    ability id on each cactbot line (`BOSS_CAST` in `src/data/fights/m11s/fight.ts`). A Cometite puddle's
+    ability id on each cactbot line (`BOSS_CAST` in `src/data/fights/m11s/fight/events.ts`). A Cometite puddle's
     "drops" line is the start of its cast, so it counts as a cast too.
   - When a hit crosses the now mark in a playing fight, the mark flashes in the hit's category
     colour (it glows and grows for 0.6 s) and the hit's square pops (owner's idea: show that it went
@@ -619,7 +619,7 @@ Do not propose these again unless the owner brings them up.
   the boss does, not only where you stand.
 - After an answer, the correct answer holds its explanation, and an incorrect pick gets a "Your pick" tag.
 - Cards whose answer is your own spot show your role marker on the answer picture.
-- Back, Next and one chip per mechanic (`LEARN_GROUPS` in `src/data/fights/m11s/questions.ts`). A test makes sure
+- Back, Next and one chip per mechanic (`LEARN_GROUPS` in `src/data/fights/m11s/cards/groups.ts`). A test makes sure
   that each card is in exactly one chip.
 - One prompt bar on every tab that asks something (owner's choice, November 23, "Option A"): Learn,
   Timeline, Pressure's quick round and Practice share `PromptBar`. It holds the question (with
@@ -655,7 +655,7 @@ Do not propose these again unless the owner brings them up.
 - The incorrect answers are random rows of the timeline. A row whose name points back to an
   earlier row ("the other weapon", "second set", "second time") is not offered before that
   earlier row has happened, because the name gives it away (`POINTS_BACK` in
-  `src/data/fights/m11s/questions.ts`).
+  `src/data/fights/m11s/cards/timeline.ts`).
 - The phase on a card is the phase of the ability nearest the card's time. The timeline's times
   are rounded, so Orbital Omen (4:26) was shown in Phase 1 before.
 
@@ -783,7 +783,7 @@ Do not propose these again unless the owner brings them up.
 - A replay. A marker with your role runs the correct spots. You do not click answers.
 - The HUD gives the correct move (the step's answer text), and nothing turns red.
 - You do not click in the player, so its step box drops "Click" from the question: "Click where
-  the party stacks." shows as "Where the party stacks." (`watchQuestion` in `src/lib/fight.ts`).
+  the party stacks." shows as "Where the party stacks." (`watchQuestion` in `src/lib/fight/prompt.ts`).
 - Each mechanic's tick under the slider is a 12 x 16 px target. The ticks can be 4 px apart, so a
   wider target would cover the next one.
 - Click the map, or press Space, to pause or play. A "Paused" badge shows above the map.
