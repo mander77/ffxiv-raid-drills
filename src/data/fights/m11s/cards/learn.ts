@@ -2,11 +2,11 @@
 
 import { byHealer, byLp, byRole, bySlot } from "../../../../lib/slots";
 import { otherLightParty, partyOf } from "../../../../party";
-import type { Question, QuizItem, SlotName, } from "../../../../types";
+import type { Question, QuizItem, SlotName } from "../../../../types";
 import { TRAIL_DELAY } from "../attacks";
 import { AVALANCHE_RULE, DANCE_NORTH_RULE, FIRST_WEAPON_RULE, FLATLINER_RULE, FOUR_WAY_RULE, kickRule, MELEE_METEOR_RULE, METEOR_ORDER_RULE, massiveRule, ORBITAL_RULE, RANGED_METEOR_RULE, RAW_STEEL_RULE, TORNADO_RULE, TRIPLE_RULE, TWO_WAY_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "../rules";
 import { asLine, COMET_FIXED_LIST, cometFixed, ECL_MELEE_WAIT, ECL_START_AT, METEOR_DROP, meteorDropOf, spotOf, TWO_WAY_MELEE_SIDE } from "../spots";
-import { P1, P2, P3, P4, type Phase, } from "../timeline";
+import { P1, P2, P3, P4, type Phase } from "../timeline";
 
 /* ---------- mechanic questions ---------- */
 function mq(id: string, order: number, phase: Phase, time: string, build: (s: SlotName) => Question): QuizItem {
