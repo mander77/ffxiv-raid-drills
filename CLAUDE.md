@@ -267,8 +267,10 @@ src/data/fights/m11s/  M11S, one folder per fight:
                      Weapons and its tornadoes, the held weapon and Raw Steel Trophy
     void.ts          Void Stardust (puddles, Comet, Crushing Comet) and Orbital Omen
     dance.ts         Dance of Domination: the floor cuts and the pair spots
-    ecliptic.ts      Ecliptic Stampede for every role, and Heartbreak Kick
-    split.ts         Arena Split (plans, towers, portal lines), Massive Meteor, Arcadion Avalanche
+    ecliptic/        Ecliptic Stampede for every role, and Heartbreak Kick: plan.ts, zones.ts,
+                     scenes.ts and index.ts (see "A large mechanic file" below)
+    split/           Arena Split (plans, towers, portal lines), Massive Meteor, Arcadion Avalanche:
+                     plan.ts, zones.ts, scenes.ts and index.ts
     meteorain.ts     Meteorain (rocks, Fatality tethers, line stacks) and Great Wall of Fire
   rules.ts           rule lines that a drill and a Learn card both show, written once
   spots.ts           each slot's spot in words, for the mechanics whose spots a drill, a Learn card
@@ -460,6 +462,16 @@ rebase, run CI or approve a preview again when `main` moves.
   `cue` of that step or an earlier one. Draw it in `reveal`, never as a cue.
 - The player marks are always the top layer of an arena picture.
 - New attack sizes go in `src/data/fights/m11s/attacks.ts`, not in a drill or a picture.
+- A large mechanic file: a file in a fight's `mechanics/` holds one area of the fight. When it
+  grows past about 400 lines, it becomes a folder of the same name with the same three files,
+  as `mechanics/split/` and `mechanics/ecliptic/` show:
+  - `plan.ts`: the types, the fixed spots, who goes where, and the random rolls.
+  - `zones.ts`: the correct areas a step asks for.
+  - `scenes.ts`: the scenes, with their text and the pieces they draw.
+  - `index.ts`: re-exports what the other files of the fight use, so their imports stay the same.
+  The files import one way only: `zones.ts` from `plan.ts`, `scenes.ts` from both. A file under
+  about 400 lines stays one file. Moving code between them must never change the order of the
+  `random()` calls a scene makes, so pattern codes keep their patterns.
 - A drill pattern comes from a seeded code (`withSeed`), so the same code builds the same pattern.
   Keep every random choice inside `random()`, or old codes change.
 
