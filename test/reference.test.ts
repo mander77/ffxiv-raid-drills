@@ -1,8 +1,8 @@
 import { assert, test } from "vitest";
 import { M11S } from "../src/data/fights/m11s";
+import { LEARN_CARDS } from "../src/data/fights/m11s/cards";
 import { DRILLS } from "../src/data/fights/m11s/drills";
 import { LEARN_PICTURES } from "../src/data/fights/m11s/pictures";
-import { LEARN_CARDS } from "../src/data/fights/m11s/questions";
 import { REFERENCE } from "../src/data/fights/m11s/reference";
 import { TIMELINE } from "../src/data/fights/m11s/timeline";
 import * as ref from "../src/lib/reference";

@@ -7,9 +7,9 @@
 import { assert, test } from "vitest";
 import { ABILITIES, ENRAGE } from "../src/data/fights/m11s/abilities";
 import * as ATTACKS from "../src/data/fights/m11s/attacks";
+import { LEARN_CARDS, TIMELINE_CARDS } from "../src/data/fights/m11s/cards";
 import { DRILLS } from "../src/data/fights/m11s/drills";
 import { buildFight, m11sChoices } from "../src/data/fights/m11s/fight";
-import { LEARN_CARDS, TIMELINE_CARDS } from "../src/data/fights/m11s/questions";
 import {
   BOSSMOD_ABILITIES,
   BOSSMOD_ACTORS,
