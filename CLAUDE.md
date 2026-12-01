@@ -125,7 +125,9 @@ npm run import:video -- m11s                                  # again, for every
 ```text
 index.html           the page: React draws into #root
 src/main.tsx         start-up: draws the React app (App.tsx) into #root
-src/App.tsx          the header and the routes (React Router): one page per path
+src/App.tsx          the header and the routes (React Router): one page per path. Every page but
+                     Home loads from its own file when first opened (React.lazy), so a page test
+                     that draws App waits for it with findBy
 src/app.css          Tailwind and the shadcn/ui theme colours, light and dark (ink, slate header,
                      celery highlight; success, danger, warning and later answers; the blue hint),
                      the fonts, the ability category colours
