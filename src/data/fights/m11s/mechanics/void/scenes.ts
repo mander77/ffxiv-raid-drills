@@ -1,165 +1,21 @@
-// Void Stardust: the puddles, then Comet (the spread) or Crushing Comet (the stack). And Orbital Omen.
+// Void Stardust and Orbital Omen: the scenes, with their text and what they draw.
 
-import { addVec, angOf, DEG, dist, inArena, polar } from "../../../../geometry";
-import { random, shuffle } from "../../../../lib/random";
-import { assertEveryKey, byHealer } from "../../../../lib/slots";
-import { markRole, partyOf } from "../../../../party";
-import type { Boss, Lines, Overlay, PartySpot, PartySpots, Point, RectZone, RuleZone, Scene, SlotName, Step, StepResult, Zone } from "../../../../types";
-import { crushingComet, fireAndFury, HITBOX, MELEE_R, ORBITAL_LANE, PUDDLE_R, SPREAD_R, spreadHit, VOID_PUDDLE } from "../attacks";
-import { VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "../rules";
-import { COMET_FIXED, COMET_FIXED_LIST } from "../spots";
-import { crossCircle, cutOut, far, nearestTo, rayArea, type Stretch, toEdge } from "./areas";
-import { CENTER, OUTSIDE, SLOT_NAMES } from "./shared";
-import { type JumpSet, WHERE } from "./weapons";
+import { dist, inArena } from "../../../../../geometry";
+import { shuffle } from "../../../../../lib/random";
+import { markRole, partyOf } from "../../../../../party";
+import type { Boss, Lines, Overlay, PartySpot, Point, RectZone, Scene, SlotName, Step, Zone } from "../../../../../types";
+import { crushingComet, fireAndFury, ORBITAL_LANE, SPREAD_R, spreadHit, VOID_PUDDLE } from "../../attacks";
+import { VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "../../rules";
+import { COMET_FIXED_LIST } from "../../spots";
+import { cutOut, far, rayArea, type Stretch, toEdge } from "../areas";
+import { CENTER, SLOT_NAMES } from "../shared";
+import { type JumpSet, WHERE } from "../weapons";
+import { behind, cometParty, FIRST_PUDDLE, fixedAround } from "./plan";
+import { COMET_SPOT_REACH, cometSpread, firstPuddle, puddleAfter } from "./zones";
 
-/** The first Void Stardust puddle: north of the boss, just outside his hitbox. */
-export const FIRST_PUDDLE: Point = [50, 50 - OUTSIDE];
-/* Void Stardust: each puddle goes just outside the previous one, one small step clockwise
-   around the boss at c, in his max melee range. The next spot is judged from where the last
-   puddle actually dropped. The stack after the third puddle takes the same next spot. */
-
-function puddleAfter(c: Point = CENTER): (results: StepResult[]) => Zone {
-  const rel = (p: Point): Point => [p[0] - c[0], p[1] - c[1]];
-  return results => {
-    const q: Point = results[results.length - 1].drop ?? [c[0], c[1] - OUTSIDE];
-    const rq = Math.min(MELEE_R - 2.5, Math.max(8, Math.hypot(...rel(q))));
-    const step = 2 * Math.asin(Math.min(1, (PUDDLE_R + 2.5) / (2 * rq))) / DEG, ia = (angOf(rel(q)) + step) * DEG;
-    const ideal: Point = [c[0] + rq * Math.sin(ia), c[1] - rq * Math.cos(ia)];
-    const fn = (p: Point): boolean => {
-      const dq = dist(p, q), r = Math.hypot(...rel(p)), cw = (angOf(rel(p)) - angOf(rel(q)) + 360) % 360;
-      return inArena(p) && dq >= PUDDLE_R && dq <= PUDDLE_R + 6 && r >= 6 && r <= MELEE_R && cw > 3 && cw < 110;
-    };
-    // Next to a wall the ideal spot can be off the arena. Then the shown spot is the nearest correct one.
-    const label = fn(ideal) ? ideal : nearestTo(ideal, fn) ?? ideal;
-    return {fn, label, show:[{c:label, r:4.5}]};
-  };
-}
-/** The next puddle around the arena center, as in the first Void Stardust. */
-export const nextPuddle = puddleAfter();
-
-/** The first puddle: within 9 units of `start`, and in the boss's max melee range. */
-function firstPuddle(start: Point, c: Point): Zone {
-  const fn = (p: Point): boolean => inArena(p) && dist(p, start) <= 9 && dist(p, c) <= MELEE_R;
-  const part = (deg: number): Stretch | null => {
-    const x = crossCircle(c, deg, start, 9);
-    if(!x) return null;
-    const f: Stretch = [Math.max(0, x[0]), Math.min(x[1], MELEE_R, toEdge(c, deg))];
-    return f[1] - f[0] > 0.3 ? f : null;
-  };
-  const degs = Array.from({length:361}, (_x, d) => d);
-  // Start from a ray that misses, so the area is drawn as one piece.
-  const from = degs.find(d => !part(d)) ?? 0;
-  return {fn, label:start, show:rayArea(c, degs.map(d => d + from), part)};
-}
-
-/* Comet, the spread that can end Void Stardust. Only the tanks and melee have fixed spots,
-   at the intercardinals just outside the hitbox. Healers and ranged take any open spot.
-   The spots go by the boss's facing f (degrees clockwise from north): MT front left, OT front
-   right, M1 back left, M2 back right. In the first Void Stardust he counts as facing north, so
-   that is MT NW, OT NE, M1 SW, M2 SE. In the second the spots turn with him (owner, 2026-11-25).
-   Each puddle goes off VOID_PUDDLE.life (3) seconds after it drops (BossMod: Cometite, 3.0 s
-   cast) and then it is gone. The last one goes off 2 seconds before Comet, so by the spread
-   every puddle is gone: the spread does not check them, and the map fades them (puddlesOff). */
-const FIXED_SPREAD: {l: string; r: "T" | "D"; off: Point; dir: string}[] = [
-  {l:"MT", r:"T", off:[-15, -15], dir:COMET_FIXED.MT}, {l:"OT", r:"T", off:[15, -15], dir:COMET_FIXED.OT},
-  {l:"M1", r:"D", off:[-15, 15], dir:COMET_FIXED.M1}, {l:"M2", r:"D", off:[15, 15], dir:COMET_FIXED.M2}];
-/** How far from a fixed Comet spot a click still counts: the app's choice. */
-const COMET_SPOT_REACH = 6;
-/** The offset o, turned f degrees clockwise. */
-const turned = (o: Point, f: number): Point => {
-  const a = f * DEG;
-  return [o[0] * Math.cos(a) - o[1] * Math.sin(a), o[0] * Math.sin(a) + o[1] * Math.cos(a)];
-};
-/** p, moved onto the arena edge if it is past it. A turned spread spot can reach past the wall
-    by a fraction of a unit; it stays on the edge, since nobody stands past the wall. */
-const onArena = (p: Point): Point => [Math.min(100, Math.max(0, p[0])), Math.min(100, Math.max(0, p[1]))];
-/** The tank and melee spread spots around a boss at c, facing f. */
-const fixedAround = (c: Point, f = 0): Array<{l: string; r: "T" | "D"; p: Point; dir: string}> => FIXED_SPREAD.map(m => ({...m, p:onArena(addVec(c, turned(m.off, f)))}));
 /** The tank and melee marks on their spread spots around a boss at c, facing f. */
 export const spreadMarks = (c: Point = CENTER, f = 0): Overlay[] => fixedAround(c, f).map((m): Overlay => ({t:"mark", x:m.p[0], y:m.p[1], l:m.l, r:m.r}));
 export const FIXED_SPREAD_MARKS = spreadMarks();
-/** The open ground in front of, right of, behind and left of a boss at c facing f, between the fixed spots. */
-const gapsAround = (c: Point, f = 0): Point[] => ([[0, -33], [33, 0], [0, 33], [-33, 0]] as Point[]).map(o => addVec(c, turned(o, f)));
-
-/* The healers and ranged spread anywhere open: out of the hitbox and not on a tank or melee
-   spot. A spread is 6 yalms (15 units), so a spot closer than that to a tank or
-   melee spot hits them. The map draws the open ground as four slices, one for each side of the
-   boss (front, right, back and left, between the fixed spots), out to the arena edge. The shown
-   spot, where the moving marker runs, is H1's gap on his left or H2's on his right: west and
-   east when he faces north. */
-/** True when p is open ground for Comet's spread around a boss at c facing f: out of his hitbox
-    and a spread away from every tank and melee spot. */
-const cometOpen = (c: Point, f: number): (p: Point) => boolean => {
-  const fixed = fixedAround(c, f);
-  return p => inArena(p) && far(p, c, HITBOX + 2.5) && fixed.every(m => far(p, m.p, SPREAD_R));
-};
-/** An open spot near t: the first one on rings going out from it, half a unit apart. Quicker than
-    nearestTo, for the other players' spots, which need no exact nearest. */
-function nearOpen(t: Point, fn: (p: Point) => boolean): Point | null {
-  for (let r = 0.5; r <= 60; r += 0.5)
-    for (let a = 0; a < 360; a += 10) { const p = polar(a, r, t); if (fn(p)) return p; }
-  return null;
-}
-/** Where the other players spread for Comet: the tanks and melee on their fixed spots, each
-    healer in their own gap, R1 in the gap in front of him and R2 in the gap behind him (owner,
-    2026-11-27). */
-/** The other healer, for a healer's answer. A melee's answer needs its own value here before its
-    role is ready (bySlot makes that a type error). */
-export const otherHealer = (s: SlotName): SlotName => byHealer<SlotName>(s, {H1:"H2", H2:"H1"});
-
-function cometParty(s: SlotName, c: Point, f: number): PartySpots {
-  const spots: PartySpots = {...openSpots(c, f)};
-  delete spots[s];
-  for (const m of fixedAround(c, f)) if (m.l !== s) spots[m.l as SlotName] = m.p;
-  return spots;
-}
-/** The players who spread to the open gaps, in the order they pick one. */
-const OPEN_SLOTS = ["H1", "H2", "R1", "R2"] as const;
-/** The Comet spots of the healers and ranged around a boss at c facing f: each in their first open
-    gap that nobody before them took (H1, H2, R1, then R2), or the open spot nearest it. Next to a
-    wall a gap can be off the arena, so two players could fall back to one gap: each takes a spot
-    of their own, and a player's drill shows the same spot the others see them on. A gap next to a
-    wall takes a search, so each pattern is found once. */
-function openSpots(c: Point, f: number): Record<"H1" | "H2" | "R1" | "R2", Point> {
-  const key = [c[0], c[1], f].join(), known = OPEN_SPOTS.get(key);
-  if (known) return known;
-  const open = cometOpen(c, f), gaps = gapsAround(c, f), spots: Partial<Record<"H1" | "H2" | "R1" | "R2", Point>> = {};
-  // A mark a little in from the wall, so all of it shows: the app's choice.
-  const free = (p: Point): boolean => open(p) && Math.min(p[0], p[1], 100 - p[0], 100 - p[1]) >= MARK_APART / 2 && Object.values(spots).every(q => !q || dist(p, q) >= MARK_APART);
-  for (const x of OPEN_SLOTS) {
-    const pref = OPEN_GAPS[x].map(i => gaps[i]);
-    spots[x] = pref.find(free) ?? nearOpen(pref[0], free) ?? pref[0];
-  }
-  assertEveryKey(OPEN_SLOTS, spots);
-  OPEN_SPOTS.set(key, spots);
-  return spots;
-}
-const OPEN_SPOTS = new Map<string, Record<"H1" | "H2" | "R1" | "R2", Point>>();
-
-/** How far apart two players' Comet spots are at least, so both marks show: a mark is 4.8 units
-    across. The app's choice. */
-const MARK_APART = 5;
-/** The gaps each healer and ranged prefers for Comet, first choice first: H1 the one on his left,
-    H2 on his right, R1 the one in front of him, R2 behind him (owner, 2026-11-27). */
-const OPEN_GAPS = {H1:[3, 1, 0, 2], H2:[1, 3, 0, 2], R1:[0, 2, 3, 1], R2:[2, 0, 1, 3]} as const;
-/** Your slot as one who spreads in the gaps for Comet: a healer or a ranged. */
-const openSpotter = (s: SlotName): "H1" | "H2" | "R1" | "R2" => {
-  if (s !== "H1" && s !== "H2" && s !== "R1" && s !== "R2") throw new Error(`${s} has a fixed Comet spot`);
-  return s;
-};
-
-export function cometSpread(s: SlotName, c: Point = CENTER, f = 0): (results: StepResult[]) => RuleZone {
-  const fixed = fixedAround(c, f);
-  const fn = cometOpen(c, f);
-  const holes = fixed.map(m => ({q:m.p, r:SPREAD_R}));
-  const part = (deg: number): Stretch | null => cutOut([[HITBOX + 2.5, toEdge(c, deg)]], c, deg, holes)[0] ?? null;
-  const slices = [0, 90, 180, 270].flatMap(a => rayArea(c, Array.from({length:91}, (_x, i) => f + a - 45 + i), part));
-  // Your shown spot: the one the others see you on (openSpots).
-  const label = openSpots(c, f)[openSpotter(s)];
-  const zone: RuleZone = {fn, label, show:slices};
-  return () => zone;
-}
-
 /** Fire and Fury: the boss, facing north, cleaves his front and back. */
 export const FIRE_AND_FURY: Overlay[] = fireAndFury([50, 50], 0);
 
@@ -262,14 +118,6 @@ function fixedCometStep(s: SlotName, mine: {p: Point; dir: string}, c: Point, f:
     a:[`Your fixed spot: ${f ? "relative " : ""}${mine.dir}, in max melee.`, "Tanks and melee have fixed spread spots.", ...spreadMore]};
 }
 
-/** Who has Crushing Comet's stack marker: one of the two healers, at random (cactbot's
-    stackMarkerOn; the owner: always a healer). */
-export const randomStackHealer = (s: SlotName): SlotName => {
-  const yours = random() < 0.5;
-  if (partyOf(s).role === "Healer") return yours ? s : otherHealer(s);
-  return yours ? "H1" : "H2";
-};
-
 /** Crushing Comet's stack marker on the healer `on`, from the stack step (`at`) until the party
     stacks. The party drops its puddles together, so the healer stands with you. */
 function cometMark(s: SlotName, on: SlotName, at: number): Scene["headMark"] {
@@ -319,17 +167,6 @@ export function voidIntoWeapons(s: SlotName, spread: boolean, A: JumpSet, stackO
       "Then the other two weapons, clockwise. Use the normal rule for each."]};
 }
 
-/* The second Void Stardust: the same puddles, ending the other way from the first one. The boss
-   stays on the third weapon of the second set: he does not jump to the middle until Dance of
-   Domination (cactbot's "--middle--"). The first puddle drops 2.3 seconds after the third weapon,
-   so the group stands at his butt, directly behind him, and drops it there. The puddles then go
-   clockwise around him. A spread uses the same tank and melee spots as the first time, turned
-   with him: his front is relative north (owner, 2026-11-25). */
-/** The spot directly behind the boss, at his butt, just outside his hitbox. */
-export function behind(boss: Boss): Point {
-  const f = (boss.f ?? 0) * DEG;
-  return [boss.x - OUTSIDE * Math.sin(f), boss.y + OUTSIDE * Math.cos(f)];
-}
 export function voidAgain(s: SlotName, spread: boolean, boss: Boss, stackOn: SlotName = s): Scene {
   const c: Point = [boss.x, boss.y], butt = behind(boss);
   return {

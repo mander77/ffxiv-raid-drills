@@ -1,0 +1,6 @@
+// Meteorain: the rocks, the Fatality tethers and the line stacks. And Great Wall of Fire.
+// plan.ts says where everyone goes, zones.ts draws the correct areas, scenes.ts builds the scenes.
+
+export { BEHIND_ROCK, FIRST_STACK_TANKS, fatality, METEOR_ROCKS, NE_STACK_AT, otherHealerRock, stackBehind } from "./plan";
+export { lineThrough, meleeFirstMeteor, meteorBaiters, rangedThirdMeteor, rock, secondLineStack, tankFirstStack, tankTetherScene, tripleHit, wallOfFireCrowd, wallOfFireScene } from "./scenes";
+export { H1_METEOR, H2_METEOR, TRIPLE_HIDE } from "./zones";
