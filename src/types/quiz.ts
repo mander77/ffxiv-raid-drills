@@ -32,7 +32,7 @@ export interface Picture {
 
 export interface Option {
   t: string;
-  ok?: boolean;
+  correct?: boolean;
 }
 export interface Question {
   prompt: string;

@@ -66,7 +66,7 @@ test("Practice and Pressure score every click of every drill and variant the sam
       for (const code of changes(drill) ? CODES : CODES.slice(0, 1)) {
         const { scene, quarterTurns } = buildPattern(drill, slot, code);
         // The fight with the drill's pattern as its only mechanic. Answering reads only its segments.
-        s.fight = { ...s.fight, segs: [{ ...s.fight.segs[0], scene, quarterTurns: quarterTurns }] };
+        s.fight = { ...s.fight, segs: [{ ...s.fight.segs[0], scene, quarterTurns }] };
         s.results = [[]];
         checkSeg(s, 0, `${drill.id}, ${slot}, code ${code}`);
       }

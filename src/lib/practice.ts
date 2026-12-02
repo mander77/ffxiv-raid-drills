@@ -52,7 +52,7 @@ export function answerStep(scene: Scene, quarterTurns: number, results: readonly
 /** The status after an answer: a correct spot stays on screen until the next click; an incorrect one waits
     for Next step; the last answer ends the mechanic. */
 export const statusAfter = (scene: Scene, results: readonly StepResult[]): StepStatus =>
-  results.length >= scene.steps.length ? "ask" : results[results.length - 1]?.ok ? "correct" : "incorrect";
+  results.length >= scene.steps.length ? "ask" : results[results.length - 1]?.correct ? "correct" : "incorrect";
 
 /** The boss for the picture: where the scene puts him after n answers. While the next step is
     asked, he has already turned to face its weapon. */

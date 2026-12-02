@@ -130,7 +130,7 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
       slot={slot}
       previewAnswers={previewAnswers}
       top={top}
-      onAnswer={(ok) => record(fight, item.id, ok, tab, slot)}
+      onAnswer={(correct) => record(fight, item.id, correct, tab, slot)}
       onNext={goNext}
     />
   );

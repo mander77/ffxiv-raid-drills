@@ -109,7 +109,7 @@ export function DrillScreen({
     if (!r) return;
     const next = [...results, r];
     update({ results: next, status: statusAfter(sc, next), shown: false });
-    if (next.length >= sc.steps.length && !helped) onScore(next.every((x) => x.ok));
+    if (next.length >= sc.steps.length && !helped) onScore(next.every((x) => x.correct));
   }
   function handleShowMe(): void {
     // Show me makes the try a helped one, and Hide does not undo that.
@@ -146,7 +146,7 @@ export function DrillScreen({
     }
   });
 
-  const correct = results.filter((r) => r.ok).length;
+  const correct = results.filter((r) => r.correct).length;
   const allCorrect = correct === sc.steps.length;
   /** Reset: the same pattern from its first step. Always in the bar at the top of the left side. */
   const reset = (
@@ -166,7 +166,7 @@ export function DrillScreen({
   const hud = seen ? (
     <PromptBar
       key="review"
-      tone={seen.r.ok ? "correct" : "incorrect"}
+      tone={seen.r.correct ? "correct" : "incorrect"}
       actions={
         <>
           <Button size="sm" variant="outline" onClick={handleTryFromHere}>
@@ -182,7 +182,7 @@ export function DrillScreen({
         <span className="block">
           Step {seen.at + 1}/{sc.steps.length}
         </span>{" "}
-        <span className="font-semibold">{seen.r.ok ? "Correct" : "Not there"}</span>
+        <span className="font-semibold">{seen.r.correct ? "Correct" : "Not there"}</span>
       </p>
     </PromptBar>
   ) : done ? (
@@ -258,9 +258,9 @@ export function DrillScreen({
       {multi && <StepChips count={sc.steps.length} results={results} at={at ?? undefined} onPick={done ? goToStep : undefined} />}
       {/* Your answer goes under the chips: the last one, or the step the chips show. */}
       {seen ? (
-        <LastAnswer ok={seen.r.ok} answer={sc.steps[seen.at].a} why={seen.r.why} />
+        <LastAnswer correct={seen.r.correct} answer={sc.steps[seen.at].a} why={seen.r.why} />
       ) : (
-        last && <LastAnswer ok={last.ok} answer={sc.steps[n - 1].a} why={last.why} />
+        last && <LastAnswer correct={last.correct} answer={sc.steps[n - 1].a} why={last.why} />
       )}
       {/* The rule says why the spot is correct: at the end, and with Show me, which gives where. */}
       {(done || shown) && <RuleBox rule={sc.rule} />}

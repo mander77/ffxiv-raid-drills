@@ -40,9 +40,9 @@ export function QuickRound({ onBack }: QuickRoundProps) {
     setI(0);
     setCounts(NO_COUNTS);
   }
-  function handleAnswer(id: string, ok: boolean): void {
-    score(fight.id, id, ok, slot);
-    setCounts((c) => (ok ? { ...c, correct: c.correct + 1 } : { ...c, incorrect: c.incorrect + 1 }));
+  function handleAnswer(id: string, correct: boolean): void {
+    score(fight.id, id, correct, slot);
+    setCounts((c) => (correct ? { ...c, correct: c.correct + 1 } : { ...c, incorrect: c.incorrect + 1 }));
   }
   function handleTimeout(id: string): void {
     score(fight.id, id, false, slot);
@@ -94,7 +94,7 @@ export function QuickRound({ onBack }: QuickRoundProps) {
           </Button>
         </div>
       }
-      onAnswer={(ok) => handleAnswer(item.id, ok)}
+      onAnswer={(correct) => handleAnswer(item.id, correct)}
       onTimeout={() => handleTimeout(item.id)}
       onNext={() => setI(i + 1)}
     />

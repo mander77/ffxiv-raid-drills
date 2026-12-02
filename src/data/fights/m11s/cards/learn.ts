@@ -44,7 +44,7 @@ function mq(id: string, order: number, phase: Phase, time: string, build: (s: Sl
 const CHARYB_DPS: Question = {
   prompt: "Charybdistopia goes off at 2:59. What does it do?",
   options: [
-    { t: "Every player goes to 1 HP. Take no damage until the healers heal you.", ok: true },
+    { t: "Every player goes to 1 HP. Take no damage until the healers heal you.", correct: true },
     { t: "It kills the tank." },
     { t: "It is a Tank Buster." },
     { t: "Nothing happens." },
@@ -56,7 +56,7 @@ const CHARYB_DPS: Question = {
 const ECL_CENTER_SUPPORT: Question = {
   prompt: "Ecliptic towers: where in the tower do you stand?",
   options: [
-    { t: "Dead center. The melee stand on the edge.", ok: true },
+    { t: "Dead center. The melee stand on the edge.", correct: true },
     { t: "On the edge." },
     { t: "Just outside it." },
     { t: "Half in, half out." },
@@ -67,7 +67,7 @@ const ECL_CENTER_SUPPORT: Question = {
 const ECL_TETHER_SUPPORT: Question = {
   prompt: "Ecliptic Stampede: a tether from a portal goes to you in your tower. Where do you take it?",
   options: [
-    { t: "To the wall opposite your portal, then clockwise into the corner.", ok: true },
+    { t: "To the wall opposite your portal, then clockwise into the corner.", correct: true },
     { t: "Stay in the tower." },
     { t: "Into the middle." },
     { t: "Counterclockwise into the corner." },
@@ -78,7 +78,7 @@ const ECL_TETHER_SUPPORT: Question = {
 const ECL_TWO_SUPPORT: Question = {
   prompt: "Two-way Fireball. You dropped puddles along the NORTH wall. Where do you go?",
   options: [
-    { t: "The west Line Stack, in max melee.", ok: true },
+    { t: "The west Line Stack, in max melee.", correct: true },
     { t: "The east Line Stack, in max melee." },
     { t: "NW, under the boss." },
     { t: "The middle." },
@@ -95,7 +95,7 @@ const ADJUST_RULE = ["Same side? The one closer to the proximity AoE adjusts."];
 const ADJUST_HEALERS: Question = {
   prompt: "Ecliptic Stampede: both healers get marked on the south side. Who moves?",
   options: [
-    { t: "The one closer to the proximity AoE moves to the other side.", ok: true },
+    { t: "The one closer to the proximity AoE moves to the other side.", correct: true },
     { t: "H1 always moves." },
     { t: "Nobody moves." },
     { t: "Both move north." },
@@ -106,7 +106,7 @@ const ADJUST_HEALERS: Question = {
 const ADJUST_RANGED: Question = {
   prompt: "Ecliptic Stampede: both ranged get marked on the north side. Who moves?",
   options: [
-    { t: "The one closer to the proximity AoE moves to the other side.", ok: true },
+    { t: "The one closer to the proximity AoE moves to the other side.", correct: true },
     { t: "R2 always moves." },
     { t: "Nobody moves." },
     { t: "Both move south." },
@@ -118,7 +118,7 @@ const ADJUST_RANGED: Question = {
 const RAW_AXE_TANK: Question = {
   prompt: "Raw Steel Trophy: the boss pulls out an axe. Where do you go?",
   options: [
-    { t: "Stack with the other tank in front of the boss.", ok: true },
+    { t: "Stack with the other tank in front of the boss.", correct: true },
     { t: "Spread far out, like the party." },
     { t: "Stack south behind the boss with the party." },
     { t: "Spread NW and NE, one tank each." },
@@ -132,7 +132,7 @@ const RAW_AXE_TANK: Question = {
 };
 /** Comet's spread for a healer or a ranged: any open spot. */
 const OPEN_SPREAD_OPTIONS: Question["options"] = [
-  { t: "Any open spot, away from the tanks and melee.", ok: true },
+  { t: "Any open spot, away from the tanks and melee.", correct: true },
   { t: "The SW intercardinal, next to the boss." },
   { t: "Stay stacked with the party." },
   { t: "Under the boss." },
@@ -142,7 +142,7 @@ function cometOptions(s: SlotName): Question["options"] {
   const spot = cometFixed(s);
   return spot
     ? [
-        { t: "Your fixed spot: " + spot + ", in max melee.", ok: true },
+        { t: "Your fixed spot: " + spot + ", in max melee.", correct: true },
         { t: "Any open spot, away from the tanks and melee." },
         { t: "Stay stacked with the party." },
         { t: "Under the boss." },
@@ -156,7 +156,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-raw-first", 1, P1, "0:18", () => ({
     prompt: "Raw Steel Trophy: the boss pulls out a scythe. What happens?",
     options: [
-      { t: "Tanks spread, and the party stacks south behind the boss.", ok: true },
+      { t: "Tanks spread, and the party stacks south behind the boss.", correct: true },
       { t: "Tanks stack, and the party spreads." },
       { t: "Every player takes a clock spot." },
       { t: "The party stacks north, in front of the boss." },
@@ -186,7 +186,7 @@ export const LEARN_CARDS: QuizItem[] = [
                 MT: "",
                 OT: "",
               }),
-              ok: true,
+              correct: true,
             },
             {
               t: bySlot(s, {
@@ -230,7 +230,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-raw-second", 9, P1, "2:36", () => ({
     prompt: "The first Raw Steel Trophy was an axe. What is the second one, at 2:36?",
     options: [
-      { t: "A scythe. It is always the opposite of the first.", ok: true },
+      { t: "A scythe. It is always the opposite of the first.", correct: true },
       { t: "An axe again." },
       { t: "It is random." },
       { t: "A sword." },
@@ -241,7 +241,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-raw-second-axe", 9.1, P1, "2:36", () => ({
     prompt: "The first Raw Steel Trophy was a scythe. What is the second one, at 2:36?",
     options: [
-      { t: "An axe. It is always the opposite of the first.", ok: true },
+      { t: "An axe. It is always the opposite of the first.", correct: true },
       { t: "A scythe again." },
       { t: "It is random." },
       { t: "A sword." },
@@ -252,7 +252,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-first-weapon", 3, P1, "0:48", () => ({
     prompt: "Trophy Weapons: three weapons are on the floor. Which one does the boss do first?",
     options: [
-      { t: "The one he turns to face. Then the other two, clockwise.", ok: true },
+      { t: "The one he turns to face. Then the other two, clockwise.", correct: true },
       { t: "Always the sword first." },
       { t: "The one closest to the tank, then counterclockwise." },
       { t: "A random one each time." },
@@ -274,7 +274,7 @@ export const LEARN_CARDS: QuizItem[] = [
           MT: "The pocket behind him on his left, on the side he jumped from. Stack with H1.",
           OT: "The pocket behind him on his right, on the side he jumped from. Stack with H2.",
         }),
-        ok: true,
+        correct: true,
       },
       {
         t: bySlot(s, {
@@ -316,7 +316,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-axe", 3.2, P1, "0:50 to 1:45", () => ({
     prompt: "The boss jumps to the AXE. Where do you go?",
     options: [
-      { t: "Party Stack in the middle, out of the axe AoE.", ok: true },
+      { t: "Party Stack in the middle, out of the axe AoE.", correct: true },
       { t: "Take your clock spot." },
       { t: "Light Party Stacks, left and right." },
       { t: "Inside the axe AoE, next to the boss." },
@@ -342,7 +342,7 @@ export const LEARN_CARDS: QuizItem[] = [
           MT: "Close in, directly in front of the boss (relative north).",
           OT: "Close in, directly behind the boss (relative south).",
         }),
-        ok: true,
+        correct: true,
       },
       {
         t: bySlot(s, {
@@ -385,7 +385,7 @@ export const LEARN_CARDS: QuizItem[] = [
     options: [
       {
         t: "Bait 3 puddles in max melee: start north of the boss, then drop each one just outside the last, clockwise. Then spread or stack.",
-        ok: true,
+        correct: true,
       },
       { t: "Spread at max range and stand still." },
       { t: "Stack on the tank and do not move." },
@@ -404,7 +404,7 @@ export const LEARN_CARDS: QuizItem[] = [
   })),
   mq("k-void-target", 4.1, P1, "1:30", () => ({
     prompt: "Void Stardust ends with Crushing Comet, the stack. Who is the stack on?",
-    options: [{ t: "A healer.", ok: true }, { t: "The main tank." }, { t: "A random DPS." }, { t: "Every player has one." }],
+    options: [{ t: "A healer.", correct: true }, { t: "The main tank." }, { t: "A random DPS." }, { t: "Every player has one." }],
     why: [
       "Comet puts a spread marker on every player.",
       "Crushing Comet puts one Party Stack on a healer.",
@@ -434,7 +434,7 @@ export const LEARN_CARDS: QuizItem[] = [
             Ranged: "Spread at any open spot as usual, then run.",
             Tank: "Spread at your fixed spot as usual, then run.",
           }) + " Use Sprint or a movement ability if needed. A scholar can use Expedient for the party.",
-        ok: true,
+        correct: true,
       },
       { t: "Spread anywhere, then wait for the boss to face the scythe." },
       { t: "Stay at the third puddle until the boss lands." },
@@ -451,7 +451,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-assault-2", 5, P1, "1:33", () => ({
     prompt: "Void Stardust is over and the second set of three weapons hangs around the boss. Which weapon does he go to first?",
     options: [
-      { t: "The one with its flat side square to the boss. Then clockwise.", ok: true },
+      { t: "The one with its flat side square to the boss. Then clockwise.", correct: true },
       { t: "The one he faced for the first set. Then clockwise." },
       { t: "The north one. Then counterclockwise." },
       { t: "The one closest to you." },
@@ -466,7 +466,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-void-2-start", 5.9, P1, "1:50", () => ({
     prompt: "The third weapon of the second set went off. Void Stardust starts again. Where do you drop the first puddle?",
     options: [
-      { t: "Directly behind the boss, in max melee, where he stands now.", ok: true },
+      { t: "Directly behind the boss, in max melee, where he stands now.", correct: true },
       { t: "North of the boss, as in the first Void Stardust." },
       { t: "North of the middle of the arena, where the first one started." },
       { t: "Directly in front of the boss, in max melee." },
@@ -480,7 +480,7 @@ export const LEARN_CARDS: QuizItem[] = [
   })),
   mq("k-void-2", 6, P1, "1:56", () => ({
     prompt: "The first Void Stardust ended with a STACK. How does the second one end?",
-    options: [{ t: "Spread.", ok: true }, { t: "Stack again." }, { t: "Pair Stacks." }, { t: "A Tank Buster only." }],
+    options: [{ t: "Spread.", correct: true }, { t: "Stack again." }, { t: "Pair Stacks." }, { t: "A Tank Buster only." }],
     why: [
       "The ending is always the opposite of the first Void Stardust.",
       "Tanks and melee take the first spread's spots, turned with the boss.",
@@ -489,14 +489,19 @@ export const LEARN_CARDS: QuizItem[] = [
   })),
   mq("k-void-2-stack", 6.1, P1, "1:56", () => ({
     prompt: "The first Void Stardust ended with a SPREAD. How does the second one end?",
-    options: [{ t: "Party Stack on a healer.", ok: true }, { t: "Spread again." }, { t: "Pair Stacks." }, { t: "A Tank Buster only." }],
+    options: [
+      { t: "Party Stack on a healer.", correct: true },
+      { t: "Spread again." },
+      { t: "Pair Stacks." },
+      { t: "A Tank Buster only." },
+    ],
     why: ["The ending is always the opposite of the first Void Stardust.", "Stack one more step clockwise, just past the third puddle."],
     rule: ["The second Void Stardust is always the opposite of the first.", "Stack one more step clockwise, just past the third puddle."],
   })),
   mq("k-dance", 8, P1, "2:15", (s) => ({
     prompt: "Dance of Domination Trophy: what does it do to the party?",
     options: [
-      { t: "Seven raidwide hits, and the last one is the biggest. Then Pair Stacks.", ok: true },
+      { t: "Seven raidwide hits, and the last one is the biggest. Then Pair Stacks.", correct: true },
       { t: "One big Tank Buster." },
       { t: "It sets every player to 1 HP." },
       { t: "Nothing. It only draws lines." },
@@ -515,7 +520,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-dance-north", 8.05, P1, "2:31", () => ({
     prompt: "Dance of Domination: the lines are on the floor. How do you find new north?",
     options: [
-      { t: "The open side, with no outer line, is new south. New north is across from it.", ok: true },
+      { t: "The open side, with no outer line, is new south. New north is across from it.", correct: true },
       { t: "New north is always true north." },
       { t: "New north is where the boss faces." },
       { t: "New north is the side with two outer lines." },
@@ -537,7 +542,7 @@ export const LEARN_CARDS: QuizItem[] = [
           MT: "Relative west, the inner spot, with M1.",
           OT: "Relative east, the inner spot, with M2.",
         }),
-        ok: true,
+        correct: true,
       },
       {
         t: bySlot(s, {
@@ -586,7 +591,7 @@ export const LEARN_CARDS: QuizItem[] = [
       Healer: {
         prompt: "Charybdistopia goes off at 2:59. What does it do, and what is your job?",
         options: [
-          { t: "Every player goes to 1 HP. Heal the party immediately, yourself too.", ok: true },
+          { t: "Every player goes to 1 HP. Heal the party immediately, yourself too.", correct: true },
           { t: "It kills the tank. Raise them." },
           { t: "It is a Tank Buster. Shield the tank." },
           { t: "Nothing. Keep doing damage." },
@@ -613,7 +618,7 @@ export const LEARN_CARDS: QuizItem[] = [
           MT: "The north tornado (A), on its east side.",
           OT: "The south tornado (C), on its west side.",
         }),
-        ok: true,
+        correct: true,
       },
       {
         t: bySlot(s, {
@@ -643,7 +648,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-ult-spawn", 11.1, P1, "3:05", () => ({
     prompt: "Ultimate Trophy Weapons: the first weapon spawns south, slightly west. Where do the next ones spawn?",
     options: [
-      { t: "NW, then clockwise: east, south, west, and north last.", ok: true },
+      { t: "NW, then clockwise: east, south, west, and north last.", correct: true },
       { t: "NE, then counterclockwise around the cardinals." },
       { t: "In random spots." },
       { t: "All six spawn immediately, and he faces the first." },
@@ -659,7 +664,12 @@ export const LEARN_CARDS: QuizItem[] = [
   })),
   mq("k-ult-touch", 12.1, P1, "3:46", () => ({
     prompt: "What happens if you walk into a tornado?",
-    options: [{ t: "Knockback and Damage Down.", ok: true }, { t: "Nothing." }, { t: "You die immediately." }, { t: "You get healed." }],
+    options: [
+      { t: "Knockback and Damage Down.", correct: true },
+      { t: "Nothing." },
+      { t: "You die immediately." },
+      { t: "You get healed." },
+    ],
     why: ["Bait at the edge of your tornado.", "Do not stand in it."],
     rule: ["Never stand in a tornado."],
   })),
@@ -673,7 +683,7 @@ export const LEARN_CARDS: QuizItem[] = [
           Ranged: "Two Shared Tank Busters on the tanks. Stay out of the fire trail it leaves.",
           Tank: "Two Shared Tank Busters: one tank in front, one behind on the line.",
         }),
-        ok: true,
+        correct: true,
       },
       { t: "A raidwide. Mitigate it." },
       { t: "A Party Stack on a healer." },
@@ -697,7 +707,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-orbital", 15, P2, "4:26", () => ({
     prompt: "Orbital Omen with Fire and Fury. Where are you safe from Fire and Fury?",
     options: [
-      { t: "At the boss's sides. It hits his front and back.", ok: true },
+      { t: "At the boss's sides. It hits his front and back.", correct: true },
       { t: "Directly behind the boss." },
       { t: "Directly in front of the boss." },
       { t: "Anywhere far away." },
@@ -710,7 +720,7 @@ export const LEARN_CARDS: QuizItem[] = [
     options: [
       {
         t: "Stay in max melee at his side. Before each set of lines, cross under the boss to the middle square those lines miss.",
-        ok: true,
+        correct: true,
       },
       { t: "Run to the arena edge and wait it out." },
       { t: "Stand in front of the boss and do not move." },
@@ -726,7 +736,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-meteor-order", 16, P2, "4:52", (s) => ({
     prompt: "Meteorain: who baits each set of meteors?",
     options: [
-      { t: "Melee, then healers, then ranged.", ok: true },
+      { t: "Melee, then healers, then ranged.", correct: true },
       { t: "Healers, then ranged, then melee." },
       { t: "Tanks only." },
       { t: "Ranged, then melee, then healers." },
@@ -748,7 +758,7 @@ export const LEARN_CARDS: QuizItem[] = [
       Melee: () => ({
         prompt: "Meteorain, first set: you have a meteor marker. Where do you drop it?",
         options: [
-          { t: dropIt(meteorDropOf(s)), ok: true },
+          { t: dropIt(meteorDropOf(s)), correct: true },
           { t: dropIt(spotOf(METEOR_DROP, otherLightParty(s))) },
           { t: "Drop it NW, in max melee." },
           { t: "Drop it on the Party Stack." },
@@ -763,7 +773,7 @@ export const LEARN_CARDS: QuizItem[] = [
       Healer: () => ({
         prompt: "Meteorain, second set: you have a meteor marker. Where do you drop it?",
         options: [
-          { t: dropIt(meteorDropOf(s)), ok: true },
+          { t: dropIt(meteorDropOf(s)), correct: true },
           { t: dropIt(spotOf(METEOR_DROP, otherLightParty(s))) },
           { t: "Drop it NE, next to the first rock." },
           { t: "Drop it on the Party Stack." },
@@ -779,7 +789,7 @@ export const LEARN_CARDS: QuizItem[] = [
       Ranged: () => ({
         prompt: "Meteorain, third set: you have a meteor marker. Where do you drop it?",
         options: [
-          { t: dropIt(meteorDropOf(s)), ok: true },
+          { t: dropIt(meteorDropOf(s)), correct: true },
           { t: dropIt(spotOf(METEOR_DROP, otherLightParty(s))) },
           { t: "Drop it NW, in max melee." },
           { t: "Drop it on the Party Stack." },
@@ -796,7 +806,7 @@ export const LEARN_CARDS: QuizItem[] = [
         options: [
           {
             t: s === "MT" ? "The tether to the northern rock. Stand on its line." : "The tether to the southern rock. Stand on its line.",
-            ok: true,
+            correct: true,
           },
           { t: s === "MT" ? "The tether to the southern rock." : "The tether to the northern rock." },
           { t: "Neither: stack with the party." },
@@ -814,7 +824,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-meteor-stack", 16.2, P2, "5:10", () => ({
     prompt: "Meteorain, second set (healers baiting). Where does the rest of the party stack?",
     options: [
-      { t: "Behind the NE rock, to break it.", ok: true },
+      { t: "Behind the NE rock, to break it.", correct: true },
       { t: "Behind the SW rocks." },
       { t: "Under the boss." },
       { t: "They spread." },
@@ -825,7 +835,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-triple", 17, P2, "5:43", () => ({
     prompt: "Triple Tyrannhilation: where do you go?",
     options: [
-      { t: "SW, behind the row of three rocks.", ok: true },
+      { t: "SW, behind the row of three rocks.", correct: true },
       { t: "Under the boss." },
       { t: "NE, behind the last rock." },
       { t: "Spread at max range." },
@@ -847,7 +857,7 @@ export const LEARN_CARDS: QuizItem[] = [
           MT: "West (light party 1), north end of the lineup.",
           OT: "East (light party 2), north end of the lineup.",
         }),
-        ok: true,
+        correct: true,
       },
       {
         t: bySlot(s, {
@@ -881,7 +891,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-split-kb", 19, P3, "6:29", () => ({
     prompt: "Arena Split towers: your tether's portal is on your side. Where do you get knocked?",
     options: [
-      { t: "To the other platform, so the tether stretches.", ok: true },
+      { t: "To the other platform, so the tether stretches.", correct: true },
       { t: "To the same platform." },
       { t: "Do not soak a tower." },
       { t: "Into the middle." },
@@ -900,7 +910,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-split-fb", 19.1, P3, "6:35", () => ({
     prompt: "Fire Breath: you do NOT have a tether. What do you do?",
     options: [
-      { t: "Go close to the boss to bait a Fire Breath.", ok: true },
+      { t: "Go close to the boss to bait a Fire Breath.", correct: true },
       { t: "Stay at the far edge." },
       { t: "Stack with a tethered player." },
       { t: "Stand still." },
@@ -914,7 +924,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-split-corner", 19.2, P3, "6:44", () => ({
     prompt: "Lineup: you have a Fire Breath marker. Where do you stand?",
     options: [
-      { t: "On the wall-side corner of your number waymark, out of the portal lines.", ok: true },
+      { t: "On the wall-side corner of your number waymark, out of the portal lines.", correct: true },
       { t: "At the platform edge." },
       { t: "Next to a tethered player." },
       { t: "In the middle of the platform." },
@@ -930,7 +940,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-split-towers23", 19.3, P3, "7:01", () => ({
     prompt: "Arena Split towers 2 and 3: which tower do you soak?",
     options: [
-      { t: "The tower in the quadrant where you did your last tether or marker.", ok: true },
+      { t: "The tower in the quadrant where you did your last tether or marker.", correct: true },
       { t: "Always your first tower." },
       { t: "The tower closest to the boss." },
       { t: "Any free tower." },
@@ -945,7 +955,7 @@ export const LEARN_CARDS: QuizItem[] = [
         t:
           "A five-hit stack on one player per platform. All four on the platform stack. " +
           byRole(s, { Healer: "Mitigate and heal.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
-        ok: true,
+        correct: true,
       },
       { t: "A Tank Buster." },
       { t: "Spread markers." },
@@ -966,7 +976,7 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-slab", 21, P3, "7:39", () => ({
     prompt: "Arcadion Avalanche: the boss faces one platform. What do you do?",
     options: [
-      { t: "Get knocked to the platform he is NOT facing. Then run to the side away from where he swings.", ok: true },
+      { t: "Get knocked to the platform he is NOT facing. Then run to the side away from where he swings.", correct: true },
       { t: "Stay on the platform he faces." },
       { t: "Stand in the middle." },
       { t: "Get knocked to the platform he faces." },
@@ -982,25 +992,25 @@ export const LEARN_CARDS: QuizItem[] = [
     prompt: "Ecliptic Stampede starts. Where do you go?",
     options: byRole(s, {
       Healer: () => [
-        { t: ECL_START_AT[s] + ", to bait the markers.", ok: true },
+        { t: ECL_START_AT[s] + ", to bait the markers.", correct: true },
         { t: asLine(ECL_START_AT[otherLightParty(s)]) },
         { t: "Under the boss with the melee." },
         { t: "North, with the ranged." },
       ],
       Melee: () => [
-        { t: asLine(ECL_START_AT[s]), ok: true },
+        { t: asLine(ECL_START_AT[s]), correct: true },
         { t: "SW, outside, to bait the markers." },
         { t: "SE, outside." },
         { t: "North, with the ranged." },
       ],
       Tank: () => [
-        { t: asLine(ECL_START_AT[s]), ok: true },
+        { t: asLine(ECL_START_AT[s]), correct: true },
         { t: "SW, outside, to bait the markers." },
         { t: "SE, outside." },
         { t: "North, with the ranged." },
       ],
       Ranged: () => [
-        { t: ECL_START_AT[s] + ", to bait the markers.", ok: true },
+        { t: ECL_START_AT[s] + ", to bait the markers.", correct: true },
         { t: asLine(ECL_START_AT[otherLightParty(s)]) },
         { t: "Under the boss with the melee." },
         { t: "South, with the healers." },
@@ -1018,8 +1028,8 @@ export const LEARN_CARDS: QuizItem[] = [
       Tank: () => ({
         prompt: "Ecliptic towers: two are tank towers. Which one do you soak?",
         options: [
-          { t: "The first tank tower clockwise from A.", ok: s === "MT" },
-          { t: "The first tank tower counterclockwise from A.", ok: s === "OT" },
+          { t: "The first tank tower clockwise from A.", correct: s === "MT" },
+          { t: "The first tank tower counterclockwise from A.", correct: s === "OT" },
           { t: "A two-player tower, on its edge." },
           { t: "None. Tanks stay under the boss." },
         ],
@@ -1033,8 +1043,8 @@ export const LEARN_CARDS: QuizItem[] = [
       Melee: () => ({
         prompt: "Ecliptic towers: R1 and R2 have puddles. Which tower do you soak?",
         options: [
-          { t: "The first two-player tower clockwise from A, on its edge.", ok: partyOf(s).lp === 1 },
-          { t: "The first two-player tower counterclockwise from A, on its edge.", ok: partyOf(s).lp === 2 },
+          { t: "The first two-player tower clockwise from A, on its edge.", correct: partyOf(s).lp === 1 },
+          { t: "The first two-player tower counterclockwise from A, on its edge.", correct: partyOf(s).lp === 2 },
           { t: "The first tower clockwise from A." },
           { t: "None. Melee stay under the boss." },
         ],
@@ -1048,8 +1058,8 @@ export const LEARN_CARDS: QuizItem[] = [
       Healer: () => ({
         prompt: "Ecliptic towers: R1 and R2 have puddles. Which tower do you soak?",
         options: [
-          { t: "The first two-player tower clockwise from A, with M1.", ok: byHealer(s, { H1: true, H2: false }) },
-          { t: "The first two-player tower counterclockwise from A, with M2.", ok: byHealer(s, { H1: false, H2: true }) },
+          { t: "The first two-player tower clockwise from A, with M1.", correct: byHealer(s, { H1: true, H2: false }) },
+          { t: "The first two-player tower counterclockwise from A, with M2.", correct: byHealer(s, { H1: false, H2: true }) },
           { t: "The first tower clockwise from A." },
           { t: "None. Healers stay out of the towers." },
         ],
@@ -1071,8 +1081,8 @@ export const LEARN_CARDS: QuizItem[] = [
         prompt: "Ecliptic towers: H1 and H2 have puddles. Which tower do you soak?",
         // The answer holds only when H1 and H2 are the marked ones, so it says so: the Cheat Sheet shows it alone.
         options: [
-          { t: "H1 and H2 marked: the first two-player tower clockwise from A, with M1.", ok: partyOf(s).lp === 1 },
-          { t: "H1 and H2 marked: the first two-player tower counterclockwise from A, with M2.", ok: partyOf(s).lp === 2 },
+          { t: "H1 and H2 marked: the first two-player tower clockwise from A, with M1.", correct: partyOf(s).lp === 1 },
+          { t: "H1 and H2 marked: the first two-player tower counterclockwise from A, with M2.", correct: partyOf(s).lp === 2 },
           { t: "The first tower clockwise from A." },
           { t: "None. Ranged stay out of the towers." },
         ],
@@ -1100,7 +1110,7 @@ export const LEARN_CARDS: QuizItem[] = [
       Tank: {
         prompt: "Ecliptic towers: where in your tank tower do you stand?",
         options: [
-          { t: "Anywhere in it, alone. Its tether goes to you.", ok: true },
+          { t: "Anywhere in it, alone. Its tether goes to you.", correct: true },
           { t: "Just outside it." },
           { t: "On the edge of a two-player tower." },
           { t: "Under the boss." },
@@ -1111,7 +1121,7 @@ export const LEARN_CARDS: QuizItem[] = [
       Melee: {
         prompt: "Ecliptic towers: where in the tower do you stand?",
         options: [
-          { t: "On the edge, by the boss. A healer or ranged stands dead center.", ok: true },
+          { t: "On the edge, by the boss. A healer or ranged stands dead center.", correct: true },
           { t: "Dead center." },
           { t: "Just outside it." },
           { t: "Half in, half out." },
@@ -1129,7 +1139,7 @@ export const LEARN_CARDS: QuizItem[] = [
       Melee: () => ({
         prompt: "Ecliptic Stampede: the others take the tethers. Where do you wait?",
         options: [
-          { t: `${spotOf(ECL_MELEE_WAIT, s)}, under the boss.`, ok: true },
+          { t: `${spotOf(ECL_MELEE_WAIT, s)}, under the boss.`, correct: true },
           { t: `${spotOf(ECL_MELEE_WAIT, otherLightParty(s))}, under the boss.` },
           { t: "In a corner." },
           { t: "On the wall opposite a portal." },
@@ -1146,7 +1156,7 @@ export const LEARN_CARDS: QuizItem[] = [
       Tank: {
         prompt: "Two-way Fireball. You took a tether to a corner. Where do you go?",
         options: [
-          { t: "The Line Stack on your corner's side, behind the players by the boss.", ok: true },
+          { t: "The Line Stack on your corner's side, behind the players by the boss.", correct: true },
           { t: "The Line Stack on the other side." },
           { t: "NW, under the boss." },
           { t: "The middle." },
@@ -1157,7 +1167,7 @@ export const LEARN_CARDS: QuizItem[] = [
       Melee: {
         prompt: "Two-way Fireball. Where do you go?",
         options: [
-          { t: `The ${byLp(s, TWO_WAY_MELEE_SIDE.M1, TWO_WAY_MELEE_SIDE.M2)} Line Stack, under the boss.`, ok: true },
+          { t: `The ${byLp(s, TWO_WAY_MELEE_SIDE.M1, TWO_WAY_MELEE_SIDE.M2)} Line Stack, under the boss.`, correct: true },
           { t: `The ${byLp(s, TWO_WAY_MELEE_SIDE.M2, TWO_WAY_MELEE_SIDE.M1)} Line Stack, under the boss.` },
           { t: "NW, under the boss." },
           { t: "The middle." },
@@ -1182,7 +1192,7 @@ export const LEARN_CARDS: QuizItem[] = [
           Tank: "Your corner's intercardinal, behind the player by the boss.",
           Melee: `${byLp(s, ECL_MELEE_WAIT.M1, ECL_MELEE_WAIT.M2)}, under the boss.`,
         }),
-        ok: true,
+        correct: true,
       },
       { t: "NW, under the boss." },
       { t: "The east Line Stack." },
@@ -1201,7 +1211,7 @@ export const LEARN_CARDS: QuizItem[] = [
           Ranged: "Soak it with the party, or stay out of the tower if the tanks invuln it.",
           Tank: "Soak it with the party, or with invulns: you and your co-tank decide who takes each set.",
         }),
-        ok: true,
+        correct: true,
       },
       {
         t: byRole(s, {

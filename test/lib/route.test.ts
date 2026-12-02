@@ -57,7 +57,7 @@ test("every spot of the correct route is a correct answer, so the watched run sc
             if (!base) throw new Error(`${seg.title} step ${st.j + 1} has no zone`);
             const z = rotZone(base, seg.quarterTurns);
             assert.isTrue(inZone(st.p, z), `${seg.title} step ${st.j + 1}: ${st.p}`);
-            res.push({ p: st.p, ok: true, z, drop: step.drop ? st.p : null });
+            res.push({ p: st.p, correct: true, z, drop: step.drop ? st.p : null });
           });
       });
     });

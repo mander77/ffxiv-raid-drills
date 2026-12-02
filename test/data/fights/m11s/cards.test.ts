@@ -17,7 +17,7 @@ test("every question has one correct answer and no repeated options", () => {
   for (const item of ALL)
     for (const s of slotsOf(item.id)) {
       const q = item.build(s);
-      assert.equal(q.options.filter((o) => o.ok).length, 1, item.id);
+      assert.equal(q.options.filter((o) => o.correct).length, 1, item.id);
       assert.equal(new Set(q.options.map((o) => o.t)).size, q.options.length, item.id);
       assert.ok(q.prompt, item.id);
       assertLines(q.why, `${item.id} why`);
@@ -72,7 +72,7 @@ test("next-raidwide questions ask for the name, not the exact time", () => {
     for (const o of q.options) assert.notMatch(o.t, /\d+:\d\d/, `${item.id}: ${o.t}`);
     // The correct answer is a row with raid damage in the fight list. When it is the same
     // raidwide as the one that just happened, it ends with " again".
-    const correct = (q.options.find((o) => o.ok)?.t ?? "").replace(/ again$/, "");
+    const correct = (q.options.find((o) => o.correct)?.t ?? "").replace(/ again$/, "");
     assert.ok(
       TIMELINE.some((e, i) => rowAbilities(i).some((a) => a.cats.includes("raid")) && e.n === correct),
       item.id,
@@ -97,7 +97,7 @@ test("every raidwide on the ability list is a next-raidwide answer, in fight ord
       return;
     }
     assert.ok(card, `${id} is a next-raidwide card`);
-    const correct = (card.build("H1").options.find((o) => o.ok)?.t ?? "").replace(/ again$/, "");
+    const correct = (card.build("H1").options.find((o) => o.correct)?.t ?? "").replace(/ again$/, "");
     assert.equal(correct, TIMELINE[rowOf(next)].n, `${id}: next is ${next.name}`);
     answered.add(next);
   }

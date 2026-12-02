@@ -98,7 +98,7 @@ export function PracticePage() {
           i={i}
           count={inOrder.length}
           canChange={changes(item)}
-          onScore={(ok) => record(fight, item.id, ok, "practice", slot)}
+          onScore={(correct) => record(fight, item.id, correct, "practice", slot)}
           onNextMechanic={goNext}
           onReset={() => setTries((t) => t + 1)}
           onNewPattern={() => navigate(withNewCode(item.id))}

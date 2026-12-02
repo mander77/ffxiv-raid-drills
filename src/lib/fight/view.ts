@@ -119,7 +119,7 @@ export function viewOf(s: FightState): FightView {
     key,
     si,
     scene: sc,
-    quarterTurns: quarterTurns,
+    quarterTurns,
     results: [...res],
     showAnswer,
     boss,

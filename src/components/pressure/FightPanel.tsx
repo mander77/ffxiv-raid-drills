@@ -80,7 +80,7 @@ function Mechanic({ view: v, fight, seg, onGoTo, onGoToStep, onSpawns }: Mechani
           <LineList lines={seg.scene.steps[j].a} />
         </div>
       )}
-      {j > 0 && <LastAnswer ok={res[j - 1].ok} answer={seg.scene.steps[j - 1].a} why={res[j - 1].why} />}
+      {j > 0 && <LastAnswer correct={res[j - 1].correct} answer={seg.scene.steps[j - 1].a} why={res[j - 1].why} />}
       {done ? (
         <>
           {seg.scene.rule.length > 0 && <RuleBox rule={seg.scene.rule} />}

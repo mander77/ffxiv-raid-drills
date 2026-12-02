@@ -65,7 +65,7 @@ function raidwideCard(id: string, order: number, i: number, after: string, time:
       // answer does not read as the one that just happened.
       return {
         prompt: "It is just after " + after + " (" + time + "). Which raidwide comes next, so you can plan a mitigation for it?",
-        options: [{ t: correct.n + (j > i && correct.n === after ? " again" : ""), ok: true }, ...others.map((n) => ({ t: n }))],
+        options: [{ t: correct.n + (j > i && correct.n === after ? " again" : ""), correct: true }, ...others.map((n) => ({ t: n }))],
         why: [...when, ...correct.job(s)],
         rule: ["Know the next raidwide and whether it is soon, so your mitigation is ready."],
       };
@@ -91,7 +91,7 @@ TIMELINE.slice(0, -1).forEach((ev, i) => {
       });
       return {
         prompt: ev.n + " (" + ev.t + ") just happened. What comes next?",
-        options: [{ t: correct.n, ok: true }, ...picks.map((p) => ({ t: p.n }))],
+        options: [{ t: correct.n, correct: true }, ...picks.map((p) => ({ t: p.n }))],
         why: ["Next is " + correct.n + " at " + correct.t + ".", ...correct.job(s)],
         rule: ["Know the next thing, and you know how long you have."],
       };

@@ -8,7 +8,7 @@ export interface StepChipsProps {
   /** How many steps the mechanic has. */
   count: number;
   /** The steps answered so far, in order. */
-  results: readonly { ok: boolean }[];
+  results: readonly { correct: boolean }[];
   /** In review: the step on screen, marked with a ring. */
   at?: number;
   /** Go to a step. Given, the chips are buttons (review); left out, they only show progress. */
@@ -37,14 +37,14 @@ export function StepChips({ count, results, at, onPick }: StepChipsProps) {
           Enumerable.Range(0, n).Select(...) in C#. */}
       {Array.from({ length: count }, (_x, i) => {
         const r = results[i];
-        const result = r ? (r.ok ? ", correct" : ", incorrect") : "";
-        const icon = r && (r.ok ? <CorrectIcon aria-hidden="true" /> : <IncorrectIcon aria-hidden="true" />);
+        const result = r ? (r.correct ? ", correct" : ", incorrect") : "";
+        const icon = r && (r.correct ? <CorrectIcon aria-hidden="true" /> : <IncorrectIcon aria-hidden="true" />);
         return onPick ? (
           // biome-ignore lint/suspicious/noArrayIndexKey: steps are numbered by their place.
           <li key={i}>
             <Button
               size="sm"
-              variant={r ? (r.ok ? "correct" : "incorrect") : "outline"}
+              variant={r ? (r.correct ? "correct" : "incorrect") : "outline"}
               // The step on screen gets a ring, apart from its check or cross.
               className={cn("rounded-full", i === at && "ring-2 ring-foreground ring-offset-2 ring-offset-background")}
               aria-label={`Step ${i + 1}${result}`}
@@ -59,7 +59,7 @@ export function StepChips({ count, results, at, onPick }: StepChipsProps) {
         ) : (
           // biome-ignore lint/suspicious/noArrayIndexKey: steps are numbered by their place.
           <li key={i} aria-label={`Step ${i + 1}${result || (i === now ? ", now" : "")}`}>
-            <Badge variant={r ? (r.ok ? "secondary" : "destructive") : i === now ? "default" : "outline"}>
+            <Badge variant={r ? (r.correct ? "secondary" : "destructive") : i === now ? "default" : "outline"}>
               {i + 1}
               {icon}
             </Badge>

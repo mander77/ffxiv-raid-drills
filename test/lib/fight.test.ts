@@ -97,7 +97,7 @@ describe("the run", () => {
     const s = newFightState("run", fight());
     const seg = s.fight.segs[1];
     s.t = s.fight.segs[0].due[s.fight.segs[0].due.length - 1] + 3.5;
-    s.results[0] = s.fight.segs[0].due.map(() => ({ p: [0, 0], ok: true, z: { c: [0, 0], r: 1 }, drop: null }));
+    s.results[0] = s.fight.segs[0].due.map(() => ({ p: [0, 0], correct: true, z: { c: [0, 0], r: 1 }, drop: null }));
     tickFight(s, 0.016, 1);
     expect(s.t).toBeGreaterThanOrEqual(seg.from - LEAD - 0.001);
     expect(s.t).toBeLessThan(seg.from);
@@ -156,7 +156,7 @@ describe("Watch the Correct Moves", () => {
     let done = false;
     for (let i = 0; i < 100_000 && !done; i++) done = tickFight(s, 0.05, 2).done;
     expect(done).toBe(true);
-    for (const res of s.results) expect(res.every((r) => r.ok)).toBe(true);
+    for (const res of s.results) expect(res.every((r) => r.correct)).toBe(true);
   });
 
   test("a step chip goes to its step, a few seconds before its correct move, back or on", () => {
