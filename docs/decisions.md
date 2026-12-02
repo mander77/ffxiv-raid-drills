@@ -985,6 +985,17 @@ static wins.
   tethers it drew there before. The Learn pictures of the towers and the rounds show them too, on
   the answer picture with the other players (`Picture.partyTethers`), from the same scene as the
   players; the towers pictures now show all four portals.
+- Meteorain, a tether a tank takes (issue 316): each Fatality tether runs from its portal to its
+  rock until its tank stands on its line, then to the tank, and follows them (`Scene.takeTethers`,
+  `takeTetherEnd`). No source gives when a tank takes it (cactbot has only "--tethers--" and
+  Foregone Fatality; BossMod's ForegoneFatality only counts casts), so the arena uses the game's
+  rule: a tether goes to whoever stands in it. "On its line" is `TETHER_HALF` each side, the same
+  width a tank's correct answer has. While a tank's step is asked, the other tank has not moved,
+  so both tethers run to their rocks and the answer does not show. On the fight clock the tethers
+  go at the hit of `tethersResolve` (the tank's step, and the Last Line Stack's first step);
+  Practice keeps them on the answer only while no next question is asked, so they never reach
+  Triple Tyrannhilation (issue 279). The tank's Learn picture is built under the picture's own
+  seed, so you and the other tank stand on the tethers it draws.
 - Meteorain rocks (owner, 2026-11-28): every correct melee drop keeps 6 yalms (`ROCK_GAP`) from
   every correct healer drop. The melee drop within 5 units (M1) or 2.5 units (M2) of their rock
   spots, and the healers' areas keep `ROCK_GAP` from all of those spots. A melee baits the first

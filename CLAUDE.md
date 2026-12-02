@@ -164,7 +164,7 @@ src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, click
                      ArenaLabel (a name tag), ZoneLabel (a label placed over a zone), LearnPicture
                      (a Learn picture), LiveArena (the live arena), ArenaFrame (the one size rule for
                      every arena you play on), TurningBoss, Tether (a tether from its portal to a
-                     player), sizes.ts (drawing sizes the pieces share, such as SAFE_INSET, and the
+                     player), TakenTether (a tether a player takes, with its portal), sizes.ts (drawing sizes the pieces share, such as SAFE_INSET, and the
                      rock's outline), svg.ts (pt, the "x,y" text of a path), arena.css
 src/components/arena/marks/  the small pieces Shape draws with, one file each: StackMark,
                      MeteorMark, SoakMark (a tower's soak dots), Push (a knockback's arrow),
@@ -564,8 +564,10 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Tether**: a line from a portal to a player (`{t:"tether"}`, `Tether.tsx`), red until
   it is **stretched** (`TETHER_STRETCH`), then blue. A scene's `tether` is your own: it follows
   you. Its `partyTethers` are the other players' (each one's portal): each follows its player.
-  On the fight clock every tether goes at the hit of the step `tethersResolve`. A **guide** is a
-  move, not a tether.
+  A **taken tether** (`Scene.takeTethers`, `TakeTether`) runs from its portal to its rock until
+  its player stands on its line (`takeTetherEnd`), then to that player (Meteorain's Fatality
+  tethers, which the tanks take). On the fight clock every tether goes at the hit of the step
+  `tethersResolve`. A **guide** is a move, not a tether.
 - **Rock**: a meteor on the floor (`{t:"rock"}`). A hit **cracks** it (`state: "broken"`) or
   removes it (`"gone"`); a Line Stack leaves it **burning** (`"burning"`, glowing cracks) until
   it explodes; it keeps the last state a cue or an answer gave it (`latestRocks`). A **burst**

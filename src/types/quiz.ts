@@ -1,6 +1,6 @@
 // Questions: Learn and Timeline cards, their pictures and answers.
 
-import type { Lines, Phase } from "./drills";
+import type { Lines, Phase, TakeTether } from "./drills";
 import type { Boss, Overlay } from "./overlays";
 import type { SlotName } from "./party";
 import type { Point, ZoneShape } from "./zones";
@@ -31,6 +31,9 @@ export interface Picture {
   /** The other players' tethers on the answer picture: each tethered player's portal. Each runs
       to where that player stands in `party`, lighter than yours. */
   partyTethers?: Partial<Record<SlotName, Point>>;
+  /** Tethers a player takes: each runs to its player once the picture has them on its line
+      (their mark, or on the answer their spot in `party`), else to its rock. */
+  takeTethers?: readonly TakeTether[];
 }
 
 export interface Option {

@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
-import { angOf, dist, inZone, leftOf, polar, rot, rotZone, stepZone } from "../../src/lib/geometry";
-import type { Step, StepResult } from "../../src/types";
+import { angOf, dist, inZone, leftOf, polar, rot, rotZone, stepZone, takeTetherEnd } from "../../src/lib/geometry";
+import type { Step, StepResult, TakeTether } from "../../src/types";
 
 test("rot turns a point a quarter turn clockwise about the arena center", () => {
   assert.deepEqual(rot([50, 10], 1), [90, 50]);
@@ -48,4 +48,12 @@ test("stepZone gives a step's fixed zone, or builds it from the answers so far",
   const res: StepResult[] = [{ p: [10, 20], correct: true, z: { c: [10, 20], r: 3 }, drop: null }];
   assert.deepEqual(stepZone(built, res), { c: [10, 20], r: 3 });
   assert.isUndefined(stepZone({ q: "", a: [] }, []));
+});
+
+test("takeTetherEnd: a taken tether ends at its player on its line, else at its rock", () => {
+  const t: TakeTether = { portal: { t: "portal", x: 0, y: 50, vert: false }, rock: [40, 50], by: "MT", reach: 3 };
+  assert.deepEqual(takeTetherEnd(t, undefined), [40, 50], "nobody there: at the rock");
+  assert.deepEqual(takeTetherEnd(t, [20, 52]), [20, 52], "on the line: at the player");
+  assert.deepEqual(takeTetherEnd(t, [20, 54]), [40, 50], "too far to the side: at the rock");
+  assert.deepEqual(takeTetherEnd(t, [45, 50]), [40, 50], "past the rock: at the rock");
 });

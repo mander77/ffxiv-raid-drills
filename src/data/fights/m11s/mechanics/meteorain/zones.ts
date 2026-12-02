@@ -17,6 +17,7 @@ import {
   MELEE_ROCK_HOLES,
   METEOR_ROCKS,
   R1_METEOR_R,
+  TETHER_HALF,
 } from "./plan";
 
 /** Where you hide from Triple Tyrannhilation: in the shadow of the last rock of the SW row. Each
@@ -155,9 +156,8 @@ export const FIRST_STACK_FRONT: Zone = (() => {
     show: [{ poly: [at(lo, -W), at(hi, -W), at(hi, W), at(lo, W)] }],
   };
 })();
-/** How far each side of a tether's line a tank may stand, and how far from its rock: the app's choice. */
-const TETHER_HALF = 3,
-  TETHER_ROCK_GAP = 5;
+/** How far from its rock a tank may stand on a tether: the app's choice. */
+const TETHER_ROCK_GAP = 5;
 /** Where a tank takes a Meteorain tether: anywhere on its line from the portal to the rock (the
     owner, 2026-11-29), TETHER_HALF each side, clear of the rock and of what goes off (`away`). The
     longest clear stretch of the line counts. `best` is the spot to show when it is in it. */

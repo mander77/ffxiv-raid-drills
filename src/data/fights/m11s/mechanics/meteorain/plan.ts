@@ -5,7 +5,7 @@ import { addVec, dist, polar } from "../../../../../lib/geometry";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { shuffle } from "../../../../../lib/random";
 import { assertEveryKey, byHealer } from "../../../../../lib/slots";
-import type { Overlay, Point, SlotName } from "../../../../../types";
+import type { Point, SlotName, TakeTether } from "../../../../../types";
 import { HITBOX, MELEE_R, ROCK_GAP, WALL_SECOND_FACING, WALL_SPOTS } from "../../attacks";
 import { ECL_PORTAL, type Wall } from "../ecliptic";
 import { CENTER } from "../shared";
@@ -59,6 +59,9 @@ export const MELEE_ROCK_HOLES = [
     the boss, that spot can be inside his hitbox, where the tank would take a meteor marker from the
     players who bait under him; then the tank stands closer to the portal, out of the hitbox. The hits do not cleave, so the tanks' spots do not matter to the party. */
 const TANK_ALONG = 0.7;
+/** How far each side of a tether's line a tank stands on it, to take it and as a correct answer:
+    the app's choice. */
+export const TETHER_HALF = 3;
 /** How far outside the boss's hitbox a tank on a tether stands at least: the app's choice. */
 const TANK_CLEAR = 2.5;
 /** The two tanks, who each pick up a tether. */
@@ -66,16 +69,16 @@ const TANKS = ["MT", "OT"] as const;
 export function fatality(
   north: Point,
   south: Point,
-): { overlays: Overlay[]; tanks: Record<"MT" | "OT", Point>; lines: Record<"MT" | "OT", { portal: Point; rock: Point }> } {
+): { takes: TakeTether[]; tanks: Record<"MT" | "OT", Point>; lines: Record<"MT" | "OT", { portal: Point; rock: Point }> } {
   const [a, b] = shuffle<Wall>(["north", "east", "south", "west"]);
   const tanks: Partial<Record<"MT" | "OT", Point>> = {},
     lines: Partial<Record<"MT" | "OT", { portal: Point; rock: Point }>> = {};
-  const overlays = (
+  const takes = (
     [
       [a, north, "MT"],
       [b, south, "OT"],
     ] as const
-  ).flatMap(([w, rockAt, l]): Overlay[] => {
+  ).map(([w, rockAt, l]): TakeTether => {
     const p = ECL_PORTAL[w],
       along = (k: number): Point => addVec(p, [rockAt[0] - p[0], rockAt[1] - p[1]], k);
     let k = TANK_ALONG;
@@ -83,14 +86,11 @@ export function fatality(
     const tank = along(k);
     tanks[l] = tank;
     lines[l] = { portal: p, rock: rockAt };
-    return [
-      { t: "portal", x: p[0], y: p[1], vert: w === "north" || w === "south" },
-      { t: "tether", x: p[0], y: p[1], x2: tank[0], y2: tank[1], fixed: true },
-    ];
+    return { portal: { t: "portal", x: p[0], y: p[1], vert: w === "north" || w === "south" }, rock: rockAt, by: l, reach: TETHER_HALF };
   });
   assertEveryKey(TANKS, tanks);
   assertEveryKey(TANKS, lines);
-  return { overlays, tanks, lines };
+  return { takes, tanks, lines };
 }
 /** The tanks in front of the party for the first Line Stack, under the boss, so they are the
     first hit and clear of the party behind them (wtfdig puts them inside his hitbox). The spots

@@ -1,10 +1,11 @@
 import { useArenaSizes } from "../../hooks/useArenaSizes";
-import { zoneCorners } from "../../lib/geometry";
+import { takeTetherEnd, zoneCorners } from "../../lib/geometry";
 import { markRole, partyOf } from "../../lib/party";
 import type { Picture, Point, Preview, SlotName } from "../../types";
 import { Arena, pastEndsOf, pieceLayers, splitViewOf, withoutChangedRocks } from "./Arena";
 import { BossMark } from "./BossMark";
 import { Shape } from "./Shape";
+import { TakenTether } from "./TakenTether";
 import { Tether } from "./Tether";
 import { ZoneArea } from "./ZoneArea";
 
@@ -47,6 +48,12 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
       ]
     : [];
   const layers = pieceLayers(withoutChangedRocks(pieces, pieces));
+  // A tether a player takes runs to its player once the picture has them on its line: their mark,
+  // or on the answer their spot.
+  const placed = new Map<string, Point>([
+    ...party,
+    ...pieces.flatMap((o): [string, Point][] => (o.t === "mark" ? [[o.label, [o.x, o.y]]] : [])),
+  ]);
   return (
     <Arena
       label={label}
@@ -63,6 +70,9 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
               const portal = f.partyTethers?.[who];
               return portal ? [<Tether key={who} portal={portal} to={at} other />] : [];
             })}
+            {f.takeTethers?.map((t) => (
+              <TakenTether key={t.by} tether={t} to={takeTetherEnd(t, placed.get(t.by))} other={you !== undefined && t.by !== you} />
+            ))}
           </>
         ),
         zones,
