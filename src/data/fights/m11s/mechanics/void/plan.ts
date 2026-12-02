@@ -25,9 +25,12 @@ export const FIRST_PUDDLE: Point = [50, 50 - OUTSIDE];
    Each puddle goes off VOID_PUDDLE.life (3) seconds after it drops (BossMod: Cometite, 3.0 s
    cast) and then it is gone. The last one goes off 2 seconds before Comet, so by the spread
    every puddle is gone: the spread does not check them, and the map fades them (puddlesOff). */
-const FIXED_SPREAD: {l: string; r: "T" | "D"; off: Point; dir: string}[] = [
-  {l:"MT", r:"T", off:[-15, -15], dir:COMET_FIXED.MT}, {l:"OT", r:"T", off:[15, -15], dir:COMET_FIXED.OT},
-  {l:"M1", r:"D", off:[-15, 15], dir:COMET_FIXED.M1}, {l:"M2", r:"D", off:[15, 15], dir:COMET_FIXED.M2}];
+const FIXED_SPREAD: { l: string; r: "T" | "D"; off: Point; dir: string }[] = [
+  { l: "MT", r: "T", off: [-15, -15], dir: COMET_FIXED.MT },
+  { l: "OT", r: "T", off: [15, -15], dir: COMET_FIXED.OT },
+  { l: "M1", r: "D", off: [-15, 15], dir: COMET_FIXED.M1 },
+  { l: "M2", r: "D", off: [15, 15], dir: COMET_FIXED.M2 },
+];
 /** The offset o, turned f degrees clockwise. */
 const turned = (o: Point, f: number): Point => {
   const a = f * DEG;
@@ -37,9 +40,18 @@ const turned = (o: Point, f: number): Point => {
     by a fraction of a unit; it stays on the edge, since nobody stands past the wall. */
 const onArena = (p: Point): Point => [Math.min(100, Math.max(0, p[0])), Math.min(100, Math.max(0, p[1]))];
 /** The tank and melee spread spots around a boss at c, facing f. */
-export const fixedAround = (c: Point, f = 0): Array<{l: string; r: "T" | "D"; p: Point; dir: string}> => FIXED_SPREAD.map(m => ({...m, p:onArena(addVec(c, turned(m.off, f)))}));
+export const fixedAround = (c: Point, f = 0): Array<{ l: string; r: "T" | "D"; p: Point; dir: string }> =>
+  FIXED_SPREAD.map((m) => ({ ...m, p: onArena(addVec(c, turned(m.off, f))) }));
 /** The open ground in front of, right of, behind and left of a boss at c facing f, between the fixed spots. */
-const gapsAround = (c: Point, f = 0): Point[] => ([[0, -33], [33, 0], [0, 33], [-33, 0]] as Point[]).map(o => addVec(c, turned(o, f)));
+const gapsAround = (c: Point, f = 0): Point[] =>
+  (
+    [
+      [0, -33],
+      [33, 0],
+      [0, 33],
+      [-33, 0],
+    ] as Point[]
+  ).map((o) => addVec(c, turned(o, f)));
 
 /* The healers and ranged spread anywhere open: out of the hitbox and not on a tank or melee
    spot. A spread is 6 yalms (15 units), so a spot closer than that to a tank or
@@ -49,15 +61,18 @@ const gapsAround = (c: Point, f = 0): Point[] => ([[0, -33], [33, 0], [0, 33], [
    east when he faces north. */
 /** True when p is open ground for Comet's spread around a boss at c facing f: out of his hitbox
     and a spread away from every tank and melee spot. */
-export const cometOpen = (c: Point, f: number): (p: Point) => boolean => {
+export const cometOpen = (c: Point, f: number): ((p: Point) => boolean) => {
   const fixed = fixedAround(c, f);
-  return p => inArena(p) && far(p, c, HITBOX + 2.5) && fixed.every(m => far(p, m.p, SPREAD_R));
+  return (p) => inArena(p) && far(p, c, HITBOX + 2.5) && fixed.every((m) => far(p, m.p, SPREAD_R));
 };
 /** An open spot near t: the first one on rings going out from it, half a unit apart. Quicker than
     nearestTo, for the other players' spots, which need no exact nearest. */
 function nearOpen(t: Point, fn: (p: Point) => boolean): Point | null {
   for (let r = 0.5; r <= 60; r += 0.5)
-    for (let a = 0; a < 360; a += 10) { const p = polar(a, r, t); if (fn(p)) return p; }
+    for (let a = 0; a < 360; a += 10) {
+      const p = polar(a, r, t);
+      if (fn(p)) return p;
+    }
   return null;
 }
 /** Where the other players spread for Comet: the tanks and melee on their fixed spots, each
@@ -65,10 +80,10 @@ function nearOpen(t: Point, fn: (p: Point) => boolean): Point | null {
     2026-11-27). */
 /** The other healer, for a healer's answer. A melee's answer needs its own value here before its
     role is ready (bySlot makes that a type error). */
-export const otherHealer = (s: SlotName): SlotName => byHealer<SlotName>(s, {H1:"H2", H2:"H1"});
+export const otherHealer = (s: SlotName): SlotName => byHealer<SlotName>(s, { H1: "H2", H2: "H1" });
 
 export function cometParty(s: SlotName, c: Point, f: number): PartySpots {
-  const spots: PartySpots = {...openSpots(c, f)};
+  const spots: PartySpots = { ...openSpots(c, f) };
   delete spots[s];
   for (const m of fixedAround(c, f)) if (m.l !== s) spots[m.l as SlotName] = m.p;
   return spots;
@@ -81,13 +96,19 @@ const OPEN_SLOTS = ["H1", "H2", "R1", "R2"] as const;
     of their own, and a player's drill shows the same spot the others see them on. A gap next to a
     wall takes a search, so each pattern is found once. */
 export function openSpots(c: Point, f: number): Record<"H1" | "H2" | "R1" | "R2", Point> {
-  const key = [c[0], c[1], f].join(), known = OPEN_SPOTS.get(key);
+  const key = [c[0], c[1], f].join(),
+    known = OPEN_SPOTS.get(key);
   if (known) return known;
-  const open = cometOpen(c, f), gaps = gapsAround(c, f), spots: Partial<Record<"H1" | "H2" | "R1" | "R2", Point>> = {};
+  const open = cometOpen(c, f),
+    gaps = gapsAround(c, f),
+    spots: Partial<Record<"H1" | "H2" | "R1" | "R2", Point>> = {};
   // A mark a little in from the wall, so all of it shows: the app's choice.
-  const free = (p: Point): boolean => open(p) && Math.min(p[0], p[1], 100 - p[0], 100 - p[1]) >= MARK_APART / 2 && Object.values(spots).every(q => !q || dist(p, q) >= MARK_APART);
+  const free = (p: Point): boolean =>
+    open(p) &&
+    Math.min(p[0], p[1], 100 - p[0], 100 - p[1]) >= MARK_APART / 2 &&
+    Object.values(spots).every((q) => !q || dist(p, q) >= MARK_APART);
   for (const x of OPEN_SLOTS) {
-    const pref = OPEN_GAPS[x].map(i => gaps[i]);
+    const pref = OPEN_GAPS[x].map((i) => gaps[i]);
     spots[x] = pref.find(free) ?? nearOpen(pref[0], free) ?? pref[0];
   }
   assertEveryKey(OPEN_SLOTS, spots);
@@ -101,7 +122,7 @@ const OPEN_SPOTS = new Map<string, Record<"H1" | "H2" | "R1" | "R2", Point>>();
 const MARK_APART = 5;
 /** The gaps each healer and ranged prefers for Comet, first choice first: H1 the one on his left,
     H2 on his right, R1 the one in front of him, R2 behind him (owner, 2026-11-27). */
-const OPEN_GAPS = {H1:[3, 1, 0, 2], H2:[1, 3, 0, 2], R1:[0, 2, 3, 1], R2:[2, 0, 1, 3]} as const;
+const OPEN_GAPS = { H1: [3, 1, 0, 2], H2: [1, 3, 0, 2], R1: [0, 2, 3, 1], R2: [2, 0, 1, 3] } as const;
 /** Your slot as one who spreads in the gaps for Comet: a healer or a ranged. */
 export const openSpotter = (s: SlotName): "H1" | "H2" | "R1" | "R2" => {
   if (s !== "H1" && s !== "H2" && s !== "R1" && s !== "R2") throw new Error(`${s} has a fixed Comet spot`);

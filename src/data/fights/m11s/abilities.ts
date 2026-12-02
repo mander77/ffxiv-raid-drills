@@ -24,10 +24,12 @@ export const FIGHT_END = Math.round((ENRAGE + AFTER_ENRAGE) * 10) / 10;
 const N = {
   crown: "Raid damage on the party.",
   rawTrophy: "The boss picks up an axe or a scythe. The hit that follows depends on which one.",
-  rawSteel: "Axe: the tanks share a Tank Buster and the rest of the party spreads. Scythe: three cleaves, one cone on each tank and one cone the rest of the party shares behind him.",
+  rawSteel:
+    "Axe: the tanks share a Tank Buster and the rest of the party spreads. Scythe: three cleaves, one cone on each tank and one cone the rest of the party shares behind him.",
   trophy: "Three weapons appear around the arena: a sword, an axe and a scythe.",
   assaultCast: "The boss turns to his first weapon when this cast starts. Then he jumps to each weapon in turn, clockwise.",
-  assault: "The boss uses a weapon. Sword: a cross under him and a Light Party Stack on each healer. Axe: a circle under him and a Party Stack on a healer. Scythe: a cone on every player (proteans), so every player takes a clock spot close around him.",
+  assault:
+    "The boss uses a weapon. Sword: a cross under him and a Light Party Stack on each healer. Axe: a circle under him and a Party Stack on a healer. Scythe: a cone on every player (proteans), so every player takes a clock spot close around him.",
   voidCast: "Void Stardust: three sets of puddles to bait, then a spread or a stack.",
   voidBaits: "Three sets of baited circles. Drop each one just outside the last, clockwise.",
   voidEnd: "Comet: every player spreads. Crushing Comet: a Party Stack. The second Void Stardust is the opposite of the first.",
@@ -54,7 +56,8 @@ const N = {
   majestic: "Majestic Meteor starts the two-platform part: towers, meteor baits and tethers.",
   towers: "Towers to soak. A player in a tower gets knocked away from it.",
   meteorBaits: "Three meteors to bait.",
-  wrath: "Majestic Meteowrath hits the players tethered to a portal with a line. Fire Breath puts a line on marked players, and the side portals fire lines.",
+  wrath:
+    "Majestic Meteowrath hits the players tethered to a portal with a line. Fire Breath puts a line on marked players, and the side portals fire lines.",
   massive: "A five-hit stack on one player per platform. All four on the platform stack.",
   avalanche: "The boss lifts one platform and slams it down on the other.",
   ecliptic: "Ecliptic Stampede starts.",
@@ -65,119 +68,137 @@ const N = {
   wrath4: "Line AoEs on the players tethered to the portals.",
   wayFireball: "Two-way Fireball: Line Stacks on the two closest players. Four-way Fireball: Pair Stacks on the four closest players.",
   kick: "A tower in the middle, hit many times: the party soaks it, or the tanks with invulns. Each set has one more hit than the last: 5, 6, then 7.",
-  enrage: "The enrage. The boss must be dead before this."
+  enrage: "The enrage. The boss must be dead before this.",
 };
 
 // TS note: Row is a tuple type: a fixed-length array where each position has its own type. The
 // names (t:, name:, ...) only label the positions for the reader and the editor. The `?` makes the
 // last position optional. Tuples keep the long list below short.
 type Row = [t: number, name: string, cats: Category[], note: string, hit?: HitRule];
-const rows = (list: Row[]): Ability[] => list.map(([t, name, cats, note, hit]) => ({t, name, cats, note, ...(hit ? {hit} : {})}));
+const rows = (list: Row[]): Ability[] => list.map(([t, name, cats, note, hit]) => ({ t, name, cats, note, ...(hit ? { hit } : {}) }));
 
 /** Dance of Domination: seven raidwide hits, each at its own cactbot line (the gaps are not even). */
-const DANCE_HITS = ["Dance of Domination 1", "Dance of Domination 2", "Dance of Domination 3", "Dance of Domination 4",
-  "Dance of Domination 5", "Dance of Domination 6", "Dance of Domination 7"] as const;
-const DANCE: HitRule = {times:DANCE_HITS.map((name) => ({t:cactbot(name), name}))};
+const DANCE_HITS = [
+  "Dance of Domination 1",
+  "Dance of Domination 2",
+  "Dance of Domination 3",
+  "Dance of Domination 4",
+  "Dance of Domination 5",
+  "Dance of Domination 6",
+  "Dance of Domination 7",
+] as const;
+const DANCE: HitRule = { times: DANCE_HITS.map((name) => ({ t: cactbot(name), name })) };
 /** Triple Tyrannhilation: its three Shockwaves, each its own cactbot line. */
-const TRIPLE: HitRule = {lines:"Shockwave"};
+const TRIPLE: HitRule = { lines: "Shockwave" };
 /** Heartbreak Kick: each hit on the tower is its own cactbot line. Only the tower flashes: in the
     middle (BossMod), its size from BossMod. */
-const KICK: HitRule = {shared:true, lines:"Heartbreak Kick", area:{c:[50, 50], r:TOWER_R}};
+const KICK: HitRule = { shared: true, lines: "Heartbreak Kick", area: { c: [50, 50], r: TOWER_R } };
 
 /** The ability list, one entry per phase. The phases use this app's names. */
-export const PHASES: readonly {name: Phase; rows: Ability[]}[] = [
-  {name:P1, rows:rows([
-    [cactbot("Crown of Arcadia"), "Crown of Arcadia", ["raid"], N.crown],
-    [cactbot("Raw Steel Trophy (Scythe/Axe)"), "Raw Steel Trophy", ["mech"], N.rawTrophy],
-    [cactbot("Heavy Hitter (Scythe)/Impact x6 (Axe)"), "Raw Steel", ["spot", "tank"], N.rawSteel],
-    [cactbot("Trophy Weapons"), "Trophy Weapons", ["mech"], N.trophy],
-    [cactbot("Assault Evolved"), "Assault Evolved", ["mech"], N.assaultCast],
-    [cactbot("Assault Evolved 1"), "Assault Evolved #1", ["mech"], N.assault],
-    [cactbot("Assault Evolved 2"), "Assault Evolved #2", ["mech"], N.assault],
-    [cactbot("Assault Evolved 3"), "Assault Evolved #3", ["mech"], N.assault],
-    [cactbot("Trophy Weapons", 2), "Trophy Weapons", ["mech"], N.trophy],
-    [cactbot("Void Stardust"), "Void Stardust", ["dodge"], N.voidCast],
-    [cactbot("Cometite 1"), "Void Stardust baits x3", ["dodge"], N.voidBaits],
-    [cactbot("Comet/Crushing Comet?"), "Void Stardust spread or stack", ["target"], N.voidEnd],
-    [cactbot("Assault Evolved", 2), "Assault Evolved", ["mech"], N.assaultCast],
-    [cactbot("Assault Evolved 1", 2), "Assault Evolved #1", ["mech"], N.assault],
-    [cactbot("Assault Evolved 2", 2), "Assault Evolved #2", ["mech"], N.assault],
-    [cactbot("Assault Evolved 3", 2), "Assault Evolved #3", ["mech"], N.assault],
-    [cactbot("Cometite 1", 2), "Void Stardust baits x3", ["dodge"], N.voidBaits],
-    [cactbot("Comet", 2), "Void Stardust spread or stack", ["target"], N.voidEnd],
-    [cactbot("Crown of Arcadia", 2), "Crown of Arcadia", ["raid"], N.crown],
-    [cactbot("Dance of Domination Trophy"), "Dance of Domination Trophy", ["mech"], N.danceTrophy],
-    [cactbot("Dance of Domination 1"), "Dance of Domination hits", ["raid"], N.danceHits, DANCE],
-    [cactbot("Eye of the Hurricane"), "Explosion + Eye of the Hurricane", ["dodge", "target"], N.eye],
-    [cactbot("Raw Steel Trophy Axe", 2), "Raw Steel Trophy", ["mech"], N.rawTrophy],
-    [cactbot("Heavy Hitter (Scythe)", 2), "Raw Steel", ["spot", "tank"], N.rawSteel],
-    [cactbot("Charybdistopia"), "Charybdistopia", ["mech"], N.charyb],
-    [cactbot("Ultimate Trophy Weapons"), "Ultimate Trophy Weapons", ["mech"], N.ultimate],
-    [cactbot("Assault Apex"), "Assault Apex", ["mech"], N.apex],
-    [cactbot("Assault Evolved 1", 3), "Assault Evolved #1", ["mech"], N.assault],
-    [cactbot("Assault Evolved 2", 3), "Assault Evolved #2", ["mech"], N.assault],
-    [cactbot("Assault Evolved 3", 3), "Assault Evolved #3", ["mech"], N.assault],
-    [cactbot("Assault Evolved 4"), "Assault Evolved #4", ["mech"], N.assault],
-    [cactbot("Assault Evolved 5"), "Assault Evolved #5", ["mech"], N.assault],
-    [cactbot("Assault Evolved 6"), "Assault Evolved #6", ["mech"], N.assault],
-    [cactbot("Powerful Gust"), "Powerful Gust", ["target"], N.gust],
-    [cactbot("One and Only"), "One and Only", ["raid"], N.oneOnly],
-    [cactbot("Great Wall of Fire 1"), "Great Wall of Fire #1", ["tank"], N.wall1],
-    [cactbot("Great Wall of Fire 2"), "Great Wall of Fire #2 + line dodge", ["tank", "dodge"], N.wall2],
-    [cactbot("Explosion 2"), "Line dodge", ["dodge"], N.lineDodge]
-  ])},
-  {name:P2, rows:rows([
-    [cactbot("Orbital Omen (castbar)"), "Orbital Omen", ["mech"], N.orbital],
-    [cactbot("Fire and Fury"), "Fire and Fury", ["dodge"], N.fury],
-    [cactbot("Meteorain"), "Meteorain", ["mech"], N.meteorain],
-    [cactbot("Fearsome Fireball"), "Fearsome Fireball + Cosmic Kiss #1", ["target"], N.fireballKiss],
-    [cactbot("Foregone Fatality"), "Foregone Fatality #1", ["tank"], N.fatality],
-    [cactbot("Fearsome Fireball", 2), "Fearsome Fireball + Cosmic Kiss #2", ["target"], N.fireballKiss],
-    [cactbot("Explosion", 3), "Rock explodes", ["dodge"], N.rockExplodes],
-    [cactbot("Foregone Fatality", 2), "Foregone Fatality #2", ["tank"], N.fatality],
-    [cactbot("Fearsome Fireball", 3), "Fearsome Fireball + Cosmic Kiss #3", ["target"], N.fireballKiss],
-    [cactbot("Explosion", 4), "Rock explodes", ["dodge"], N.rockExplodes],
-    [cactbot("Foregone Fatality", 3), "Foregone Fatality #3", ["tank"], N.fatality],
-    [cactbot("Fearsome Fireball", 4), "Fearsome Fireball", ["target"], N.fireball],
-    [cactbot("Explosion", 5), "Rock explodes", ["dodge"], N.rockExplodes],
-    [cactbot("Triple Tyrannhilation"), "Triple Tyrannhilation", ["raid", "spot"], N.triple, TRIPLE]
-  ])},
-  {name:P3, rows:rows([
-    [cactbot("Flatliner (split)"), "Flatliner", ["raid", "spot"], N.flatliner],
-    [cactbot("Majestic Meteor"), "Majestic Meteor", ["mech"], N.majestic],
-    [cactbot("Explosion", 6), "Meteor towers", ["spot"], N.towers],
-    [cactbot("Majestic Meteor 1"), "Meteor baits x3", [], N.meteorBaits],
-    [cactbot("Majestic Meteowrath/Majestic Meteorain/Fire Breath"), "Majestic Meteowrath + Fire Breath", ["target", "spot"], N.wrath],
-    [cactbot("Explosion", 7), "Meteor towers", ["spot"], N.towers],
-    [cactbot("Majestic Meteor 1", 2), "Meteor baits x3", [], N.meteorBaits],
-    [cactbot("Majestic Meteowrath/Majestic Meteorain/Fire Breath", 2), "Majestic Meteowrath + Fire Breath", ["target", "spot"], N.wrath],
-    [cactbot("Massive Meteor x5"), "Massive Meteor x5", ["target"], N.massive, {shared:true}],
-    [cactbot("Explosion", 8), "Meteor towers", ["spot"], N.towers],
-    [cactbot("Arcadion Avalanche"), "Arcadion Avalanche", ["dodge"], N.avalanche]
-  ])},
-  {name:P4, rows:rows([
-    [cactbot("Crown of Arcadia", 3), "Crown of Arcadia", ["raid"], N.crown],
-    [cactbot("Great Wall of Fire 1", 2), "Great Wall of Fire #1", ["tank"], N.wall1],
-    [cactbot("Great Wall of Fire 2", 2), "Great Wall of Fire #2 + line dodge", ["tank", "dodge"], N.wall2],
-    [cactbot("Explosion 2", 2), "Line dodge", ["dodge"], N.lineDodge],
-    [cactbot("Orbital Omen (castbar)", 2), "Orbital Omen", ["mech"], N.orbital],
-    [cactbot("Fire and Fury", 2), "Fire and Fury", ["dodge"], N.fury],
-    [cactbot("Crown of Arcadia", 4), "Crown of Arcadia", ["raid"], N.crown],
-    [cactbot("Ecliptic Stampede"), "Ecliptic Stampede", ["mech"], N.ecliptic],
-    [cactbot("Mammoth Meteor x2"), "Mammoth Meteor x2", ["raid"], N.mammoth],
-    [cactbot("Atomic Impact 1"), "Atomic Impact + meteor baits start", ["target"], N.atomicStart],
-    [cactbot("Atomic Impact 6"), "Atomic Impact + meteor baits end", ["target"], N.atomicEnd],
-    [cactbot("Cosmic Kiss", 4), "Ecliptic towers", ["spot"], N.eclTowers],
-    [cactbot("Majestic Meteowrath x4"), "Majestic Meteowrath", ["target"], N.wrath4],
-    [cactbot("Two-way Fireball / Four-way Fireball"), "Two-way / Four-way Fireball", ["target"], N.wayFireball],
-    [cactbot("Crown of Arcadia", 5), "Crown of Arcadia", ["raid"], N.crown],
-    [cactbot("Heartbreak Kick"), "Heartbreak Kick x5", ["spot"], N.kick, KICK],
-    [cactbot("Heartbreak Kick", 2), "Heartbreak Kick x6", ["spot"], N.kick, KICK],
-    [cactbot("Heartbreak Kick", 3), "Heartbreak Kick x7", ["spot"], N.kick, KICK],
-    [ENRAGE, "Heartbreaker (enrage)", ["enrage"], N.enrage]
-  ])}
+export const PHASES: readonly { name: Phase; rows: Ability[] }[] = [
+  {
+    name: P1,
+    rows: rows([
+      [cactbot("Crown of Arcadia"), "Crown of Arcadia", ["raid"], N.crown],
+      [cactbot("Raw Steel Trophy (Scythe/Axe)"), "Raw Steel Trophy", ["mech"], N.rawTrophy],
+      [cactbot("Heavy Hitter (Scythe)/Impact x6 (Axe)"), "Raw Steel", ["spot", "tank"], N.rawSteel],
+      [cactbot("Trophy Weapons"), "Trophy Weapons", ["mech"], N.trophy],
+      [cactbot("Assault Evolved"), "Assault Evolved", ["mech"], N.assaultCast],
+      [cactbot("Assault Evolved 1"), "Assault Evolved #1", ["mech"], N.assault],
+      [cactbot("Assault Evolved 2"), "Assault Evolved #2", ["mech"], N.assault],
+      [cactbot("Assault Evolved 3"), "Assault Evolved #3", ["mech"], N.assault],
+      [cactbot("Trophy Weapons", 2), "Trophy Weapons", ["mech"], N.trophy],
+      [cactbot("Void Stardust"), "Void Stardust", ["dodge"], N.voidCast],
+      [cactbot("Cometite 1"), "Void Stardust baits x3", ["dodge"], N.voidBaits],
+      [cactbot("Comet/Crushing Comet?"), "Void Stardust spread or stack", ["target"], N.voidEnd],
+      [cactbot("Assault Evolved", 2), "Assault Evolved", ["mech"], N.assaultCast],
+      [cactbot("Assault Evolved 1", 2), "Assault Evolved #1", ["mech"], N.assault],
+      [cactbot("Assault Evolved 2", 2), "Assault Evolved #2", ["mech"], N.assault],
+      [cactbot("Assault Evolved 3", 2), "Assault Evolved #3", ["mech"], N.assault],
+      [cactbot("Cometite 1", 2), "Void Stardust baits x3", ["dodge"], N.voidBaits],
+      [cactbot("Comet", 2), "Void Stardust spread or stack", ["target"], N.voidEnd],
+      [cactbot("Crown of Arcadia", 2), "Crown of Arcadia", ["raid"], N.crown],
+      [cactbot("Dance of Domination Trophy"), "Dance of Domination Trophy", ["mech"], N.danceTrophy],
+      [cactbot("Dance of Domination 1"), "Dance of Domination hits", ["raid"], N.danceHits, DANCE],
+      [cactbot("Eye of the Hurricane"), "Explosion + Eye of the Hurricane", ["dodge", "target"], N.eye],
+      [cactbot("Raw Steel Trophy Axe", 2), "Raw Steel Trophy", ["mech"], N.rawTrophy],
+      [cactbot("Heavy Hitter (Scythe)", 2), "Raw Steel", ["spot", "tank"], N.rawSteel],
+      [cactbot("Charybdistopia"), "Charybdistopia", ["mech"], N.charyb],
+      [cactbot("Ultimate Trophy Weapons"), "Ultimate Trophy Weapons", ["mech"], N.ultimate],
+      [cactbot("Assault Apex"), "Assault Apex", ["mech"], N.apex],
+      [cactbot("Assault Evolved 1", 3), "Assault Evolved #1", ["mech"], N.assault],
+      [cactbot("Assault Evolved 2", 3), "Assault Evolved #2", ["mech"], N.assault],
+      [cactbot("Assault Evolved 3", 3), "Assault Evolved #3", ["mech"], N.assault],
+      [cactbot("Assault Evolved 4"), "Assault Evolved #4", ["mech"], N.assault],
+      [cactbot("Assault Evolved 5"), "Assault Evolved #5", ["mech"], N.assault],
+      [cactbot("Assault Evolved 6"), "Assault Evolved #6", ["mech"], N.assault],
+      [cactbot("Powerful Gust"), "Powerful Gust", ["target"], N.gust],
+      [cactbot("One and Only"), "One and Only", ["raid"], N.oneOnly],
+      [cactbot("Great Wall of Fire 1"), "Great Wall of Fire #1", ["tank"], N.wall1],
+      [cactbot("Great Wall of Fire 2"), "Great Wall of Fire #2 + line dodge", ["tank", "dodge"], N.wall2],
+      [cactbot("Explosion 2"), "Line dodge", ["dodge"], N.lineDodge],
+    ]),
+  },
+  {
+    name: P2,
+    rows: rows([
+      [cactbot("Orbital Omen (castbar)"), "Orbital Omen", ["mech"], N.orbital],
+      [cactbot("Fire and Fury"), "Fire and Fury", ["dodge"], N.fury],
+      [cactbot("Meteorain"), "Meteorain", ["mech"], N.meteorain],
+      [cactbot("Fearsome Fireball"), "Fearsome Fireball + Cosmic Kiss #1", ["target"], N.fireballKiss],
+      [cactbot("Foregone Fatality"), "Foregone Fatality #1", ["tank"], N.fatality],
+      [cactbot("Fearsome Fireball", 2), "Fearsome Fireball + Cosmic Kiss #2", ["target"], N.fireballKiss],
+      [cactbot("Explosion", 3), "Rock explodes", ["dodge"], N.rockExplodes],
+      [cactbot("Foregone Fatality", 2), "Foregone Fatality #2", ["tank"], N.fatality],
+      [cactbot("Fearsome Fireball", 3), "Fearsome Fireball + Cosmic Kiss #3", ["target"], N.fireballKiss],
+      [cactbot("Explosion", 4), "Rock explodes", ["dodge"], N.rockExplodes],
+      [cactbot("Foregone Fatality", 3), "Foregone Fatality #3", ["tank"], N.fatality],
+      [cactbot("Fearsome Fireball", 4), "Fearsome Fireball", ["target"], N.fireball],
+      [cactbot("Explosion", 5), "Rock explodes", ["dodge"], N.rockExplodes],
+      [cactbot("Triple Tyrannhilation"), "Triple Tyrannhilation", ["raid", "spot"], N.triple, TRIPLE],
+    ]),
+  },
+  {
+    name: P3,
+    rows: rows([
+      [cactbot("Flatliner (split)"), "Flatliner", ["raid", "spot"], N.flatliner],
+      [cactbot("Majestic Meteor"), "Majestic Meteor", ["mech"], N.majestic],
+      [cactbot("Explosion", 6), "Meteor towers", ["spot"], N.towers],
+      [cactbot("Majestic Meteor 1"), "Meteor baits x3", [], N.meteorBaits],
+      [cactbot("Majestic Meteowrath/Majestic Meteorain/Fire Breath"), "Majestic Meteowrath + Fire Breath", ["target", "spot"], N.wrath],
+      [cactbot("Explosion", 7), "Meteor towers", ["spot"], N.towers],
+      [cactbot("Majestic Meteor 1", 2), "Meteor baits x3", [], N.meteorBaits],
+      [cactbot("Majestic Meteowrath/Majestic Meteorain/Fire Breath", 2), "Majestic Meteowrath + Fire Breath", ["target", "spot"], N.wrath],
+      [cactbot("Massive Meteor x5"), "Massive Meteor x5", ["target"], N.massive, { shared: true }],
+      [cactbot("Explosion", 8), "Meteor towers", ["spot"], N.towers],
+      [cactbot("Arcadion Avalanche"), "Arcadion Avalanche", ["dodge"], N.avalanche],
+    ]),
+  },
+  {
+    name: P4,
+    rows: rows([
+      [cactbot("Crown of Arcadia", 3), "Crown of Arcadia", ["raid"], N.crown],
+      [cactbot("Great Wall of Fire 1", 2), "Great Wall of Fire #1", ["tank"], N.wall1],
+      [cactbot("Great Wall of Fire 2", 2), "Great Wall of Fire #2 + line dodge", ["tank", "dodge"], N.wall2],
+      [cactbot("Explosion 2", 2), "Line dodge", ["dodge"], N.lineDodge],
+      [cactbot("Orbital Omen (castbar)", 2), "Orbital Omen", ["mech"], N.orbital],
+      [cactbot("Fire and Fury", 2), "Fire and Fury", ["dodge"], N.fury],
+      [cactbot("Crown of Arcadia", 4), "Crown of Arcadia", ["raid"], N.crown],
+      [cactbot("Ecliptic Stampede"), "Ecliptic Stampede", ["mech"], N.ecliptic],
+      [cactbot("Mammoth Meteor x2"), "Mammoth Meteor x2", ["raid"], N.mammoth],
+      [cactbot("Atomic Impact 1"), "Atomic Impact + meteor baits start", ["target"], N.atomicStart],
+      [cactbot("Atomic Impact 6"), "Atomic Impact + meteor baits end", ["target"], N.atomicEnd],
+      [cactbot("Cosmic Kiss", 4), "Ecliptic towers", ["spot"], N.eclTowers],
+      [cactbot("Majestic Meteowrath x4"), "Majestic Meteowrath", ["target"], N.wrath4],
+      [cactbot("Two-way Fireball / Four-way Fireball"), "Two-way / Four-way Fireball", ["target"], N.wayFireball],
+      [cactbot("Crown of Arcadia", 5), "Crown of Arcadia", ["raid"], N.crown],
+      [cactbot("Heartbreak Kick"), "Heartbreak Kick x5", ["spot"], N.kick, KICK],
+      [cactbot("Heartbreak Kick", 2), "Heartbreak Kick x6", ["spot"], N.kick, KICK],
+      [cactbot("Heartbreak Kick", 3), "Heartbreak Kick x7", ["spot"], N.kick, KICK],
+      [ENRAGE, "Heartbreaker (enrage)", ["enrage"], N.enrage],
+    ]),
+  },
 ];
 
 /** Every row in one list, with its phase. The ability list numbers its rows by this order. */
-export const ABILITIES: Array<Ability & {phase: Phase}> = PHASES.flatMap(p => p.rows.map(a => ({...a, phase:p.name})));
-
+export const ABILITIES: Array<Ability & { phase: Phase }> = PHASES.flatMap((p) => p.rows.map((a) => ({ ...a, phase: p.name })));

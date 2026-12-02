@@ -25,7 +25,11 @@ export { CHOICE_ROWS, type M11sChoices, m11sChoices, type Picks, RANDOM } from "
     weapons, the same stack or spread, and so on. `split` runs from Flatliner to the Crown of
     Arcadia that joins the arena again. `picks` says how each random part came out; `choices` is
     what the player asked for, so a link can carry it. */
-export interface M11sBuild extends FightBuild { crowd: FightSeg[]; picks: Picks; choices: M11sChoices }
+export interface M11sBuild extends FightBuild {
+  crowd: FightSeg[];
+  picks: Picks;
+  choices: M11sChoices;
+}
 
 /** How long after a weapon hits the boss turns to face the next one. The app's choice, not a fight
     time: cactbot has only the jump, 2 seconds before the next hit, and the hits are about 5
@@ -49,7 +53,7 @@ function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
   const segs: FightSeg[] = [...p1.segs, ...phase2(s), ...phase3(s), ...phase4(s, ecl)];
   const split = arenaSplit(s, c, segs);
   segs.push(...split.rounds);
-  const {seg:kickSeg, kick} = heartbreakKick(s, c);
+  const { seg: kickSeg, kick } = heartbreakKick(s, c);
   segs.push(kickSeg);
   drawEcliptic(s, segs, ecl);
   drawMassiveStack(s, segs, split);
@@ -58,22 +62,78 @@ function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
   segs.sort((a, b) => a.from - b.from);
   /* A Practice scene can mark where you stand (Arena Split's towers mark where you ended the
      last round). The fight draws you as the moving marker, so it drops your own mark. */
-  for(const g of segs) g.scene = {...g.scene, overlays:g.scene.overlays.filter(o => !(o.t === "mark" && o.l === s))};
-  const {w1, w2, stackFirst, U} = p1, {t1} = split, {fireball, meteors, wall, corner} = ecl;
-  const melee = partyOf(s).role === "Melee", tank = partyOf(s).role === "Tank";
+  for (const g of segs) g.scene = { ...g.scene, overlays: g.scene.overlays.filter((o) => !(o.t === "mark" && o.l === s)) };
+  const { w1, w2, stackFirst, U } = p1,
+    { t1 } = split,
+    { fireball, meteors, wall, corner } = ecl;
+  const melee = partyOf(s).role === "Melee",
+    tank = partyOf(s).role === "Tank";
   const events = fightEvents(w1, w2, fireball);
-  const picks: Picks = {raw:w1, void:stackFirst ? "stack" : "spread", set1:orderIn(p1.A1), set2:orderIn(p1.A2),
-    ult:U.cw ? "cw" : "ccw", tether:t1 ? "first" : "second", fireball:ecl.four ? "four" : "two", meteors, wall, kick};
-  const summary = "Raw Steel Trophy: " + w1 + " first, then " + w2 + ". Assault Evolved at " + nearClock(cactbot("Assault Evolved")) + ": " + orderText(picks.set1).toLowerCase() +
-    ". At " + nearClock(cactbot("Assault Evolved", 2)) + ": " + orderText(picks.set2).toLowerCase() + ". Void Stardust: " + (stackFirst ? "stack first, then spread." : "spread first, then stack.") +
-    " Ultimate Trophy Weapons: " + (U.cw ? "clockwise." : "counterclockwise.") +
-    " Arena Split: your tether in the " + (t1 ? "first" : "second") + " round." +
-    " Ecliptic Stampede: " + fireball + ", proximity AoEs " + meteors.toUpperCase().replace("-", " and ") + (melee ? ": you soak a two-player tower on its edge." : tank ? ": your tank tower, then your tether to the " + corner.toUpperCase() + " corner." : wall === "none" ? ", with no puddles: your tether to the " + corner.toUpperCase() + " corner." : ", with your puddles along the " + wall + " wall.") +
-    " Heartbreak Kick: " + (kick === "party" ? "the party soaks it." : "the tanks soak it with invulns.");
+  const picks: Picks = {
+    raw: w1,
+    void: stackFirst ? "stack" : "spread",
+    set1: orderIn(p1.A1),
+    set2: orderIn(p1.A2),
+    ult: U.cw ? "cw" : "ccw",
+    tether: t1 ? "first" : "second",
+    fireball: ecl.four ? "four" : "two",
+    meteors,
+    wall,
+    kick,
+  };
+  const summary =
+    "Raw Steel Trophy: " +
+    w1 +
+    " first, then " +
+    w2 +
+    ". Assault Evolved at " +
+    nearClock(cactbot("Assault Evolved")) +
+    ": " +
+    orderText(picks.set1).toLowerCase() +
+    ". At " +
+    nearClock(cactbot("Assault Evolved", 2)) +
+    ": " +
+    orderText(picks.set2).toLowerCase() +
+    ". Void Stardust: " +
+    (stackFirst ? "stack first, then spread." : "spread first, then stack.") +
+    " Ultimate Trophy Weapons: " +
+    (U.cw ? "clockwise." : "counterclockwise.") +
+    " Arena Split: your tether in the " +
+    (t1 ? "first" : "second") +
+    " round." +
+    " Ecliptic Stampede: " +
+    fireball +
+    ", proximity AoEs " +
+    meteors.toUpperCase().replace("-", " and ") +
+    (melee
+      ? ": you soak a two-player tower on its edge."
+      : tank
+        ? ": your tank tower, then your tether to the " + corner.toUpperCase() + " corner."
+        : wall === "none"
+          ? ", with no puddles: your tether to the " + corner.toUpperCase() + " corner."
+          : ", with your puddles along the " + wall + " wall.") +
+    " Heartbreak Kick: " +
+    (kick === "party" ? "the party soaks it." : "the tanks soak it with invulns.");
   // The platform Arcadion Avalanche throws is gone from the slam until Crown of Arcadia.
-  const avalanche = segs.find(g => g.drills[0] === "m-avalanche"), gone = avalanche?.scene.gone ? {side:avalanche.scene.gone.side, from:cactbot("Arcadion Avalanche")} : undefined;
+  const avalanche = segs.find((g) => g.drills[0] === "m-avalanche"),
+    gone = avalanche?.scene.gone ? { side: avalanche.scene.gone.side, from: cactbot("Arcadion Avalanche") } : undefined;
   // Crown of Arcadia's outer strips show from its cast start until it joins the arena again: the
   // one on the platform that stayed (the other platform is gone).
-  const join = {from:castStart("CrownOfArcadia", "Crown of Arcadia", 3), overlays:CROWN_STRIPS.filter((_o, i) => ["west", "east"][i] !== gone?.side)};
-  return {segs, crowd, events, end:FIGHT_END, split:[cactbot("Flatliner (split)"), cactbot("Crown of Arcadia", 3)], join, gone, summary, code, picks, choices:c};
+  const join = {
+    from: castStart("CrownOfArcadia", "Crown of Arcadia", 3),
+    overlays: CROWN_STRIPS.filter((_o, i) => ["west", "east"][i] !== gone?.side),
+  };
+  return {
+    segs,
+    crowd,
+    events,
+    end: FIGHT_END,
+    split: [cactbot("Flatliner (split)"), cactbot("Crown of Arcadia", 3)],
+    join,
+    gone,
+    summary,
+    code,
+    picks,
+    choices: c,
+  };
 }

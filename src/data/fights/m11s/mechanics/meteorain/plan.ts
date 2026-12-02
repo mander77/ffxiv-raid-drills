@@ -36,7 +36,8 @@ export const SW_ROW = [METEOR_ROCKS.sw, METEOR_ROCKS.sw2, METEOR_ROCKS.sw3] as c
 /* Two rocks closer than ROCK_GAP explode. The melee drop the first set close to METEOR_ROCKS.ne
    (M1) and METEOR_ROCKS.sw (M2), within these radii; the healers' areas keep ROCK_GAP from every
    spot a melee may have dropped on (the owner, 2026-11-28). The radii are the app's choice. */
-export const M1_METEOR_R = 5, M2_METEOR_R = 2.5;
+export const M1_METEOR_R = 5,
+  M2_METEOR_R = 2.5;
 /** How far from the SW row's end R1 drops the third set (R1_METEOR). The app's choice. */
 export const R1_METEOR_R = 5;
 /** True when a meteor dropped at p lands far enough from R1's rock at the SW row's end, wherever
@@ -47,7 +48,10 @@ export const clearOfSwRock = (p: Point): boolean => dist(p, METEOR_ROCKS.sw) >= 
 /** True when a meteor dropped at p lands far enough from M1's NE rock, wherever M1 dropped it. */
 export const clearOfNeRock = (p: Point): boolean => dist(p, METEOR_ROCKS.ne) >= ROCK_GAP + M1_METEOR_R;
 /** The two melee rocks as holes, for the pictures of the healers' areas. */
-export const MELEE_ROCK_HOLES = [{q:METEOR_ROCKS.sw, r:ROCK_GAP + M2_METEOR_R}, {q:METEOR_ROCKS.ne, r:ROCK_GAP + M1_METEOR_R}];
+export const MELEE_ROCK_HOLES = [
+  { q: METEOR_ROCKS.sw, r: ROCK_GAP + M2_METEOR_R },
+  { q: METEOR_ROCKS.ne, r: ROCK_GAP + M1_METEOR_R },
+];
 /** Foregone Fatality's tethers: two portals on random cardinals, each tethered to one of the two
     newest rocks. The MT picks up the tether to the northern rock and the OT the southern one
     (Hector's guide video, 9:51 to 11:40). Each tank stands TANK_ALONG of the way from the portal
@@ -59,31 +63,44 @@ const TANK_ALONG = 0.7;
 const TANK_CLEAR = 2.5;
 /** The two tanks, who each pick up a tether. */
 const TANKS = ["MT", "OT"] as const;
-export function fatality(north: Point, south: Point): {overlays: Overlay[]; tanks: Record<"MT" | "OT", Point>; lines: Record<"MT" | "OT", {portal: Point; rock: Point}>} {
+export function fatality(
+  north: Point,
+  south: Point,
+): { overlays: Overlay[]; tanks: Record<"MT" | "OT", Point>; lines: Record<"MT" | "OT", { portal: Point; rock: Point }> } {
   const [a, b] = shuffle<Wall>(["north", "east", "south", "west"]);
-  const tanks: Partial<Record<"MT" | "OT", Point>> = {}, lines: Partial<Record<"MT" | "OT", {portal: Point; rock: Point}>> = {};
-  const overlays = ([[a, north, "MT"], [b, south, "OT"]] as const).flatMap(([w, rockAt, l]): Overlay[] => {
-    const p = ECL_PORTAL[w], along = (k: number): Point => addVec(p, [rockAt[0] - p[0], rockAt[1] - p[1]], k);
+  const tanks: Partial<Record<"MT" | "OT", Point>> = {},
+    lines: Partial<Record<"MT" | "OT", { portal: Point; rock: Point }>> = {};
+  const overlays = (
+    [
+      [a, north, "MT"],
+      [b, south, "OT"],
+    ] as const
+  ).flatMap(([w, rockAt, l]): Overlay[] => {
+    const p = ECL_PORTAL[w],
+      along = (k: number): Point => addVec(p, [rockAt[0] - p[0], rockAt[1] - p[1]], k);
     let k = TANK_ALONG;
     while (dist(along(k), CENTER) < HITBOX + TANK_CLEAR) k -= 0.05;
     const tank = along(k);
     tanks[l] = tank;
-    lines[l] = {portal:p, rock:rockAt};
-    return [{t:"portal", x:p[0], y:p[1], vert:w === "north" || w === "south"}, {t:"tether", x:p[0], y:p[1], x2:tank[0], y2:tank[1], fixed:true}];
+    lines[l] = { portal: p, rock: rockAt };
+    return [
+      { t: "portal", x: p[0], y: p[1], vert: w === "north" || w === "south" },
+      { t: "tether", x: p[0], y: p[1], x2: tank[0], y2: tank[1], fixed: true },
+    ];
   });
   assertEveryKey(TANKS, tanks);
   assertEveryKey(TANKS, lines);
-  return {overlays, tanks, lines};
+  return { overlays, tanks, lines };
 }
 /** The tanks in front of the party for the first Line Stack, under the boss, so they are the
     first hit and clear of the party behind them (wtfdig puts them inside his hitbox). The spots
     are the app's choice. */
-export const FIRST_STACK_TANKS: Record<"MT" | "OT", Point> = {MT:polar(300, 9), OT:polar(330, 9)};
+export const FIRST_STACK_TANKS: Record<"MT" | "OT", Point> = { MT: polar(300, 9), OT: polar(330, 9) };
 /** Where the melee and ranged stand in the second set's Line Stack, behind the NE rock (wtfdig;
     Hector's video, 10:41: "everyone else is going to take the line stack in the northeast"). */
 export const NE_STACK_AT = (x: SlotName): Point => stackedAt(x, stackBehind(45));
 /** The two healers' meteors, for the one who is not you. */
-export const otherHealerRock = (s: SlotName): Point => byHealer(s, {H1:METEOR_ROCKS.sw2, H2:METEOR_ROCKS.nw});
+export const otherHealerRock = (s: SlotName): Point => byHealer(s, { H1: METEOR_ROCKS.sw2, H2: METEOR_ROCKS.nw });
 /** Where the party stands for a Line Stack behind the rock at angle `deg`, and the line through it. */
 export const stackBehind = (deg: number): Point => polar(deg, BEHIND_ROCK);
 /** How far from the boss's middle the melee bait the first meteors: closer than the tanks in
@@ -100,9 +117,9 @@ export const FIRST_STACK: Point = polar(315, MELEE_R);
     (north, MT in front), then on the second (45 degrees clockwise, OT in front), then off the line,
     back to his front (the owner, 2026-11-29). */
 export const WALL_TANKS: ReadonlyArray<Record<"MT" | "OT", Point>> = [
-  {MT:polar(0, WALL_SPOTS.front), OT:polar(0, WALL_SPOTS.back)},
-  {MT:polar(WALL_SECOND_FACING, WALL_SPOTS.back), OT:polar(WALL_SECOND_FACING, WALL_SPOTS.front)},
-  {MT:polar(330, 17), OT:polar(300, 17)},
+  { MT: polar(0, WALL_SPOTS.front), OT: polar(0, WALL_SPOTS.back) },
+  { MT: polar(WALL_SECOND_FACING, WALL_SPOTS.back), OT: polar(WALL_SECOND_FACING, WALL_SPOTS.front) },
+  { MT: polar(330, 17), OT: polar(300, 17) },
 ];
 /** A tank, or a player who is not one. */
 export const isTank = (x: SlotName): x is "MT" | "OT" => x === "MT" || x === "OT";

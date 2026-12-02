@@ -30,7 +30,7 @@ export const TORNADO_R = yalms(BOSSMOD_VOIDZONES.Maelstrom.radius);
     0.5 (BossMod's melee hint is 8.5 yalms). */
 export const MELEE_R = yalms(8.5);
 /** The boss's reach, for the rest formation: from his hitbox out to max melee. */
-export const REACH: Reach = {hitbox:HITBOX, melee:MELEE_R};
+export const REACH: Reach = { hitbox: HITBOX, melee: MELEE_R };
 /** Half the width of each arm of the sword cross ("range 40 width 10 cross"). */
 export const SWORD_HALF = yalms(bossmod("AssaultEvolvedSwordAOE").width / 2);
 /** The width of one Orbital Omen lane ("range 60 width 10 rect"). Four lanes span the arena. */
@@ -42,13 +42,13 @@ export const SPREAD_R = yalms(bossmod("CometSpread").range);
 export const PUDDLE_R = yalms(bossmod("Cometite").range);
 /** A Void Stardust puddle as it drops. It stays on the floor for its cast (Cometite, 3.0 s),
     goes off once, and then it is gone. */
-export const VOID_PUDDLE: Puddle = {r:PUDDLE_R, life:bossmod("Cometite").cast};
+export const VOID_PUDDLE: Puddle = { r: PUDDLE_R, life: bossmod("Cometite").cast };
 /** A Majestic Meteor puddle in Arena Split (MajesticMeteorAOE, "range 6 circle", 3.0 s cast). */
-export const MAJESTIC_PUDDLE: Puddle = {r:yalms(bossmod("MajesticMeteorAOE").range), life:bossmod("MajesticMeteorAOE").cast};
+export const MAJESTIC_PUDDLE: Puddle = { r: yalms(bossmod("MajesticMeteorAOE").range), life: bossmod("MajesticMeteorAOE").cast };
 /** An Atomic Impact fire puddle in Ecliptic Stampede, as the marked player drops it ("range 5
     circle"). It stays on the floor: BossMod draws it as a voidzone (AtomicImpactPuddle) that does
     not go off. */
-export const ATOMIC_PUDDLE: Puddle = {r:yalms(bossmod("AtomicImpact").range), life:Number.POSITIVE_INFINITY};
+export const ATOMIC_PUDDLE: Puddle = { r: yalms(bossmod("AtomicImpact").range), life: Number.POSITIVE_INFINITY };
 /** The weapon scythe's donut: safe only within 5 yalms of him ("range 5-60 donut"). Its
     proteans hit at the same time. */
 export const SCYTHE_SAFE = yalms(bossmod("AssaultEvolvedScytheAOE").inner);
@@ -121,7 +121,7 @@ export const LINE_PORTAL_OUT = yalms(SPLIT.lineFrom - SPLIT.platformHalfLength);
 
 /** The edge of the ground an attack does not reach: a green ring of radius r units around c (the
     inside of the scythe's donut, where the proteans still hit each player). Not an attack. */
-export const safeRing = (c: Point, r: number): Overlay => ({t:"safe", x:c[0], y:c[1], r});
+export const safeRing = (c: Point, r: number): Overlay => ({ t: "safe", x: c[0], y: c[1], r });
 
 /* ---------- the attacks, each a standard attack at its BossMod size ---------- */
 
@@ -134,7 +134,8 @@ export const COMET_R = yalms(BOSSMOD_LOS.cometRadius);
 /** True when the rock at `rock` hides p from an attack sent out from `from` (BossMod's line of
     sight): the straight line from `from` to p passes through the rock. */
 export function behindRock(from: Point, rock: Point, p: Point): boolean {
-  const v: Point = [p[0] - from[0], p[1] - from[1]], len2 = v[0] * v[0] + v[1] * v[1];
+  const v: Point = [p[0] - from[0], p[1] - from[1]],
+    len2 = v[0] * v[0] + v[1] * v[1];
   const k = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((rock[0] - from[0]) * v[0] + (rock[1] - from[1]) * v[1]) / len2));
   return dist(addVec(from, v, k), rock) < COMET_R;
 }
@@ -177,7 +178,8 @@ export const TANK_TOWER_R = yalms(bossmod("CosmicKissEcliptic").range);
 export const pairTower = (p: Point): Overlay => ATTACK.tower(p, bossmod("WeightyImpact").range, 2);
 /** An Ecliptic Stampede tower going off: a solo tower (Cosmic Kiss) or a pair tower (Weighty
     Impact), both "range 4 circle". */
-export const eclTowerHit = (p: Point, solo: boolean): Overlay => ATTACK.circle(p, bossmod(solo ? "CosmicKissEcliptic" : "WeightyImpact").range);
+export const eclTowerHit = (p: Point, solo: boolean): Overlay =>
+  ATTACK.circle(p, bossmod(solo ? "CosmicKissEcliptic" : "WeightyImpact").range);
 /** The Heartbreak Kick tower ("range 4 circle"). BossMod lets up to 8 soak it; the app shows all 8
     (the owner's choice): either the whole party soaks it, or the tanks do with invulns. */
 export const kickTower = (p: Point): Overlay => ATTACK.tower(p, bossmod("HeartbreakKickTower").range, 8);
@@ -232,7 +234,8 @@ export const sharedCone = (from: Point, facing: number): Overlay => {
 /** Fire and Fury: one cone in front of the boss at c (who faces `facing`) and one behind him
     ("range 60 90-degree cone" each). */
 export const fireAndFury = (c: Point, facing: number): Overlay[] => {
-  const front = bossmod("FireAndFuryFront"), back = bossmod("FireAndFuryBack");
+  const front = bossmod("FireAndFuryFront"),
+    back = bossmod("FireAndFuryBack");
   return [ATTACK.cone(c, facing, front.angle, front.range), ATTACK.cone(c, facing + 180, back.angle, back.range)];
 };
 /** Half a line stack's width (Fearsome Fireball), in arena units: a spot this far or further
@@ -302,14 +305,15 @@ export function gust(from: Point, to: Point): Overlay[] {
   const d = unit([to[0] - from[0], to[1] - from[1]]);
   const [a, b] = [addVec(from, d, AIM_FROM), addVec(from, d, AIM_TO)];
   const s = bossmod("PowerfulGust");
-  return [ATTACK.cone(from, angOf(d), s.angle, s.range), {t:"aim", x:a[0], y:a[1], x2:b[0], y2:b[1]}];
+  return [ATTACK.cone(from, angOf(d), s.angle, s.range), { t: "aim", x: a[0], y: a[1], x2: b[0], y2: b[1] }];
 }
 
 /** The safe pocket for a sword: behind the boss at c (who faces d) on side sv (a unit vector
     across d), outside both arms of the cross. The arms reach past the arena, so the pocket does
     too: anywhere in it inside the arena is safe. */
 export function swordPocket(c: Point, d: Point, sv: Point): Point[] {
-  const corner = addVec(addVec(c, d, -SWORD_HALF), sv, SWORD_HALF), far = 150;
+  const corner = addVec(addVec(c, d, -SWORD_HALF), sv, SWORD_HALF),
+    far = 150;
   return [corner, addVec(corner, d, -far), addVec(addVec(corner, d, -far), sv, far), addVec(corner, sv, far)];
 }
 
@@ -335,22 +339,29 @@ export const WALL_SECOND_FACING = 45;
     Fatality hits each tethered tank alone (single-target, no AoE): a target circle on each.
     Raw Steel draws nothing here: its drill draws its buster and cleaves when its step is answered. */
 export function busterPieces(name: string, boss: Point, tanks: TankSpots): Overlay[] {
-  const onTanks: Overlay[] = [tanks.MT, tanks.OT].map(([x, y]) => ({t:"target", x, y}));
-  if(name.startsWith("Great Wall of Fire")) return [wallOfFire(boss, name.includes("#2") ? WALL_SECOND_FACING : 0), ...onTanks];
-  if(name.startsWith("Foregone Fatality")) return onTanks;
+  const onTanks: Overlay[] = [tanks.MT, tanks.OT].map(([x, y]) => ({ t: "target", x, y }));
+  if (name.startsWith("Great Wall of Fire")) return [wallOfFire(boss, name.includes("#2") ? WALL_SECOND_FACING : 0), ...onTanks];
+  if (name.startsWith("Foregone Fatality")) return onTanks;
   return [];
 }
 
 /** The Great Wall of Fire fire trails: each one goes off ("Explosion 1" and "Explosion 2" in
     cactbot) on the line its Great Wall of Fire hit, after a cast of its own (WallExplosion,
     "range 60 width 6 rect"). Both times the fight casts Great Wall of Fire. */
-const WALL_TRAILS = [1, 2].flatMap(n => (["Explosion 1", "Explosion 2"] as const).map((line, k) => ({
-  from:castStart("WallExplosion", line, n), to:cactbot(line, n), facing:k === 0 ? 0 : WALL_SECOND_FACING,
-})));
+const WALL_TRAILS = [1, 2].flatMap((n) =>
+  (["Explosion 1", "Explosion 2"] as const).map((line, k) => ({
+    from: castStart("WallExplosion", line, n),
+    to: cactbot(line, n),
+    facing: k === 0 ? 0 : WALL_SECOND_FACING,
+  })),
+);
 /** A Great Wall of Fire fire trail on the line from `from` toward `facing` (WallExplosion). */
-export const wallTrail = (from: Point, facing: number): Overlay => { const s = bossmod("WallExplosion"); return ATTACK.line(from, facing, s.range, s.width); };
+export const wallTrail = (from: Point, facing: number): Overlay => {
+  const s = bossmod("WallExplosion");
+  return ATTACK.line(from, facing, s.range, s.width);
+};
 /** How far the tanks stand from the boss for Great Wall of Fire: the front tank and the back one. */
-export const WALL_SPOTS = {front:WALL_FRONT, back:WALL_BACK} as const;
+export const WALL_SPOTS = { front: WALL_FRONT, back: WALL_BACK } as const;
 /** How long after its Great Wall of Fire a fire trail goes off, in whole seconds, for the text. */
 export const TRAIL_DELAY = Math.round(cactbot("Explosion 1") - cactbot("Great Wall of Fire 1"));
 
@@ -358,5 +369,5 @@ export const TRAIL_DELAY = Math.round(cactbot("Explosion 1") - cactbot("Great Wa
     until it goes off. */
 export function floorAttacks(t: number, boss: Point): Overlay[] {
   const s = bossmod("WallExplosion");
-  return WALL_TRAILS.filter(w => t >= w.from && t < w.to).map(w => ATTACK.line(boss, w.facing, s.range, s.width));
+  return WALL_TRAILS.filter((w) => t >= w.from && t < w.to).map((w) => ATTACK.line(boss, w.facing, s.range, s.width));
 }

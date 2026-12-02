@@ -23,13 +23,13 @@ export function scytheSpot(P: Point, spot: Point): Zone {
   // Each ray from him: the stretch of it that is near the spot and inside the safe ring.
   const part = (deg: number): Stretch | null => {
     const x = crossCircle(P, deg, spot, SCYTHE_REACH);
-    if(!x) return null;
+    if (!x) return null;
     const f: Stretch = [Math.max(0, x[0]), Math.min(x[1], SCYTHE_SAFE)];
     return f[1] - f[0] > 0.3 ? f : null;
   };
   const edge = Math.ceil(SCYTHE_CLEAR_DEG) - 1;
-  const degs = Array.from({length:2 * edge + 1}, (_x, k) => mine - edge + k);
-  return {fn, label:spot, show:rayArea(P, degs, part)};
+  const degs = Array.from({ length: 2 * edge + 1 }, (_x, k) => mine - edge + k);
+  return { fn, label: spot, show: rayArea(P, degs, part) };
 }
 
 /** How far from your axe spread spot a click still counts: the app's choice. */
@@ -38,21 +38,38 @@ const AXE_SPOT_REACH = 10;
    spots, so your AoE misses them and theirs misses you. */
 export function axeSpread(s: SlotName): Zone {
   const c = AXE_SPREAD_SPOTS[s];
-  const holes = Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== s).map(([, q]) => ({q, r:SPREAD_R}));
-  const fn = (p: Point): boolean => dist(p, c) <= AXE_SPOT_REACH && holes.every(h => far(p, h.q, h.r));
+  const holes = Object.entries(AXE_SPREAD_SPOTS)
+    .filter(([l]) => l !== s)
+    .map(([, q]) => ({ q, r: SPREAD_R }));
+  const fn = (p: Point): boolean => dist(p, c) <= AXE_SPOT_REACH && holes.every((h) => far(p, h.q, h.r));
   const part = (deg: number): Stretch | null => cutOut([[0, AXE_SPOT_REACH]], c, deg, holes)[0] ?? null;
-  return {fn, label:c, show:rayArea(c, Array.from({length:361}, (_x, d) => d), part)};
+  return {
+    fn,
+    label: c,
+    show: rayArea(
+      c,
+      Array.from({ length: 361 }, (_x, d) => d),
+      part,
+    ),
+  };
 }
 /** How far from its middle a click on a tornado bait spot still counts. The app's choice. */
 const TORNADO_BAIT_R = 6.5;
 /** Your tornado bait spot: around `bait`, but never inside the tornado, where you would be knocked
     back. After the answer it shows as the circle with the tornado cut out of it. */
 export function tornadoBait(bait: Point, tornado: Point): Zone {
-  const outline = Array.from({length:48}, (_, i) => polar(i * 7.5, TORNADO_BAIT_R, bait)).map(p =>
-    dist(p, tornado) < TORNADO_R ? addVec(tornado, unit([p[0] - tornado[0], p[1] - tornado[1]]), TORNADO_R) : p);
-  return {fn:p => dist(p, bait) <= TORNADO_BAIT_R && dist(p, tornado) >= TORNADO_R, label:bait, show:[{poly:outline}]};
+  const outline = Array.from({ length: 48 }, (_, i) => polar(i * 7.5, TORNADO_BAIT_R, bait)).map((p) =>
+    dist(p, tornado) < TORNADO_R ? addVec(tornado, unit([p[0] - tornado[0], p[1] - tornado[1]]), TORNADO_R) : p,
+  );
+  return { fn: (p) => dist(p, bait) <= TORNADO_BAIT_R && dist(p, tornado) >= TORNADO_R, label: bait, show: [{ poly: outline }] };
 }
-const STACK_EDGE = [-1, -0.5, 0, 0.5, 1].map(k => 180 + k * RAW_STACK_HALF);
+const STACK_EDGE = [-1, -0.5, 0, 0.5, 1].map((k) => 180 + k * RAW_STACK_HALF);
 export const SCYTHE_STACK: Zone = {
-  fn:p => { const v: Point = [p[0] - 50, p[1] - 50], r = Math.hypot(v[0], v[1]); return r >= 11 && r <= 40 && Math.abs(angOf(v) - 180) <= RAW_STACK_HALF; },
-  label:SCYTHE_STACK_AT, show:[{poly:[...STACK_EDGE.map(a => POINT_AT(a, 11)), ...[...STACK_EDGE].reverse().map(a => POINT_AT(a, 34))]}]};
+  fn: (p) => {
+    const v: Point = [p[0] - 50, p[1] - 50],
+      r = Math.hypot(v[0], v[1]);
+    return r >= 11 && r <= 40 && Math.abs(angOf(v) - 180) <= RAW_STACK_HALF;
+  },
+  label: SCYTHE_STACK_AT,
+  show: [{ poly: [...STACK_EDGE.map((a) => POINT_AT(a, 11)), ...[...STACK_EDGE].reverse().map((a) => POINT_AT(a, 34))] }],
+};
