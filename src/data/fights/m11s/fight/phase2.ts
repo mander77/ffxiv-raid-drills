@@ -4,7 +4,7 @@
 import { partyOf } from "../../../../lib/party";
 import type { FightSeg, RockChange, Scene, SlotName } from "../../../../types";
 import { rockBlast } from "../attacks";
-import { METEOR_ROCKS, wallOfFireCrowd } from "../mechanics/meteorain";
+import { METEOR_ROCKS, SW_ROW, wallOfFireCrowd } from "../mechanics/meteorain";
 import { cactbot, castStart } from "../sources";
 import { drill } from "./shared";
 
@@ -24,20 +24,42 @@ export const wallOfFire = (n: number, s: SlotName): FightSeg[] => (partyOf(s).ro
 export const wallOfFireCrowds = (s: SlotName): FightSeg[] =>
   partyOf(s).role === "Tank" ? [] : [1, 2].map((n) => wallSeg(n, wallOfFireCrowd(s)));
 
-/** Meteorain's broken rocks on the clock: the second, third and fourth Line Stacks (Fearsome
-    Fireball) each break the rock they go off behind, which explodes a few seconds later (Explosion,
-    BossMod's ExplosionComet). The rock burns (glowing cracks) until then. */
-export const meteorRocks = (): RockChange[] =>
-  (
-    [
-      [METEOR_ROCKS.ne, 2, 3],
-      [METEOR_ROCKS.nw, 3, 4],
-      [METEOR_ROCKS.ne2, 4, 5],
-    ] as const
-  ).flatMap(([rock, stack, explosion]): RockChange[] => [
-    { at: cactbot("Fearsome Fireball", stack), rock, state: "burning" },
-    { at: cactbot("Explosion", explosion), rock, state: "gone", overlays: rockBlast(rock) },
-  ]);
+/** How long the last rock of the SW row stays after the third Shockwave cracks it, in seconds. The
+    app's choice (no source says; the owner, 2026-12-02): as long as that segment runs on after its
+    last hit. */
+const ROW_END_STAYS = 3;
+
+/** Every Meteorain rock on the clock, so the arena draws each one from when it lands until it
+    leaves, whatever segment is on the clock:
+    - each set's two meteors land as rocks with that set's Cosmic Kiss;
+    - the second, third and fourth Line Stacks (Fearsome Fireball) each break the rock they go off
+      behind, which burns (glowing cracks) until it explodes (Explosion, BossMod's ExplosionComet);
+    - each Shockwave of Triple Tyrannhilation cracks the nearest rock of the SW row, and the next
+      one clears it. */
+export const meteorRocks = (): RockChange[] => {
+  const sets = [
+    [METEOR_ROCKS.ne, METEOR_ROCKS.sw],
+    [METEOR_ROCKS.nw, METEOR_ROCKS.sw2],
+    [METEOR_ROCKS.sw3, METEOR_ROCKS.ne2],
+  ] as const;
+  const lineStacks = [
+    [METEOR_ROCKS.ne, 2, 3],
+    [METEOR_ROCKS.nw, 3, 4],
+    [METEOR_ROCKS.ne2, 4, 5],
+  ] as const;
+  const last = SW_ROW.length;
+  return [
+    ...sets.flatMap((set, i) => set.map((rock): RockChange => ({ at: cactbot("Cosmic Kiss", i + 1), rock, state: "whole" }))),
+    ...lineStacks.flatMap(([rock, stack, explosion]): RockChange[] => [
+      { at: cactbot("Fearsome Fireball", stack), rock, state: "burning" },
+      { at: cactbot("Explosion", explosion), rock, state: "gone", overlays: rockBlast(rock) },
+    ]),
+    ...SW_ROW.flatMap((rock, i): RockChange[] => [
+      { at: cactbot("Shockwave", i + 1), rock, state: "broken" },
+      { at: i + 1 < last ? cactbot("Shockwave", i + 2) : cactbot("Shockwave", last) + ROW_END_STAYS, rock, state: "gone" },
+    ]),
+  ].sort((a, b) => a.at - b.at);
+};
 
 /* Orbital Omen checks you as each set of lines (#1 to #4) goes off. The cross after #1 runs
    through the boss's middle, out of both Fire and Fury cones, so it can start before Fire and

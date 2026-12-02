@@ -655,8 +655,22 @@ function rockWatch(name: string): (now: Rocks, when: string) => void {
   };
 }
 
+/** How long the last rock of the SW row stays after the third Shockwave cracks it: the app's
+    choice (no source says), as long as that segment runs on after its last hit. */
+const ROW_END_STAYS = 3;
+/** When each Meteorain rock is on the floor, from cactbot: it lands with its set's Cosmic Kiss and
+    leaves when it explodes (Explosion) or when the next Shockwave clears it. */
+const ON_FLOOR: readonly (readonly [keyof typeof METEOR_ROCKS, number, number])[] = [
+  ["ne", cactbot("Cosmic Kiss"), cactbot("Explosion", 3)],
+  ["sw", cactbot("Cosmic Kiss"), cactbot("Shockwave", 2)],
+  ["nw", cactbot("Cosmic Kiss", 2), cactbot("Explosion", 4)],
+  ["sw2", cactbot("Cosmic Kiss", 2), cactbot("Shockwave", 3)],
+  ["sw3", cactbot("Cosmic Kiss", 3), cactbot("Shockwave", 3) + ROW_END_STAYS],
+  ["ne2", cactbot("Cosmic Kiss", 3), cactbot("Explosion", 5)],
+];
+
 test(
-  "Pressure: a rock a hit broke never shows whole again, for every pick and slot",
+  "Pressure: every Meteorain rock shows from when it lands until it leaves, and a broken one never shows whole again, for every pick and slot",
   () => {
     // The player's frames through Meteorain and Triple Tyrannhilation, drawn each time the view
     // changes. Most picks leave Meteorain as it is, so a frame drawn before is not drawn again.
@@ -665,25 +679,33 @@ test(
       for (const row of CHOICE_ROWS)
         for (const [value] of row.options) {
           const fight = M11S.fullFight.build(slot, CODES[0], { ...RANDOM, [row.key]: value });
-          const rocky = fight.segs.filter((sg) =>
-            [...sg.scene.overlays, ...sg.scene.steps.flatMap((st) => st.reveal ?? [])].some((o) => o.t === "rock"),
-          );
           const name = `${slot}, ${row.key} ${value}`;
           const check = rockWatch(name);
           const s = newFightState("watch", fight);
-          seek(s, rocky[0].from - 1);
-          const end = Math.max(...rocky.map((sg) => sg.due[sg.due.length - 1])) + 5;
-          let key = "";
+          seek(s, cactbot("Cosmic Kiss") - 1);
+          const end = cactbot("Shockwave", 3) + ROW_END_STAYS + 2;
+          let key = "",
+            now: Rocks = new Map();
+          // Each frame: every rock on the floor is drawn, in the picture of the last view change.
+          const onFloor = (when: string): void => {
+            for (const [rock, from, to] of ON_FLOOR)
+              if (s.t > from + 0.01 && s.t < to - 0.01) assert.isTrue(now.has(rock), `${name}, ${when}: the ${rock} rock is missing`);
+          };
           while (s.t < end) {
             tickFight(s, 0.05, 1);
             const v = viewOf(s);
-            if (v.key === key) continue;
+            if (v.key === key) {
+              onFloor(`t=${s.t.toFixed(2)}`);
+              continue;
+            }
             key = v.key;
             const props = { scene: v.scene, quarterTurns: v.quarterTurns, results: v.results, showLast: v.showAnswer, hint: false };
             const same = JSON.stringify([v.scene.overlays, v.scene.steps.map((st) => st.reveal), v.results, v.showAnswer, v.quarterTurns]);
             const rocks = drawn.get(same) ?? drawnRocks(props);
             drawn.set(same, rocks);
             check(rocks, `t=${s.t.toFixed(2)}`);
+            now = rocks;
+            onFloor(`t=${s.t.toFixed(2)}`);
           }
         }
   },

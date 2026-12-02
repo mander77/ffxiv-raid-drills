@@ -80,14 +80,15 @@ export interface FightPlatforms {
 }
 
 /** A rock that changes on the fight clock at its own time, apart from the answers: in M11S, a rock
-    a Line Stack breaks, which explodes a few seconds later. From `at` (seconds into the fight)
-    the rock at `rock` takes `state` (a rock's state: burning, broken or gone), and `overlays` (its explosion) show for a
-    moment. On the clock, the scenes' own pieces for that rock and those overlays are left out:
-    Practice, which has no clock, shows them with its steps. */
+    lands, a Line Stack makes it burn, and it explodes a few seconds later. From `at` (seconds into
+    the fight) the rock at `rock` takes `state` (whole, burning, broken or gone), and `overlays`
+    (its explosion) show for a moment. On the clock, the scenes' own pieces for that rock and those
+    overlays are left out, so the clock alone draws it. Practice, which has no clock, shows them
+    with its steps. */
 export interface RockChange {
   at: number;
   rock: Point;
-  state: "broken" | "burning" | "gone";
+  state: "whole" | "broken" | "burning" | "gone";
   overlays?: Overlay[];
 }
 

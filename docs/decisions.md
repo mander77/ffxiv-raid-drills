@@ -1248,6 +1248,12 @@ static wins.
   "It explodes 3.8 seconds later: walk out." (from cactbot), and its explosion shows while the
   next step is asked. The owner asked for the real timing in Practice too, so a player learns how
   little time they have to walk out. A countdown tag on the rock was tried and dropped (owner).
+- Every Meteorain rock is on the clock (owner, December 2, issue #314): `Fight.rocks` lands each
+  set's two rocks with its Cosmic Kiss, burns and explodes the ones the Line Stacks break, and has
+  each Shockwave crack the nearest rock of the SW row and clear the one before. The clock alone
+  draws them, so they stay on the arena between segments. Before, a tank's Meteorain segments left
+  gaps where the whole rocks vanished. No source says when the last cracked rock leaves: it goes 3
+  seconds after the third Shockwave, when that segment ends, as before (the owner's choice).
 - Where the party stands with you (owner, December 1): the players packed around your spot keep 2
   units from the wall and from each rock's edge (`OFF_WALL` in `lib/partyRoute.ts`), so their
   marks show on the floor. Where the correct area has no room for that, they stand closer, still in

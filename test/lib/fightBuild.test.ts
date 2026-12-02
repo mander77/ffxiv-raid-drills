@@ -78,11 +78,8 @@ test("withoutClockRocks takes the pieces the clock draws out of a scene, but kee
     },
   };
   const sc = withoutClockRocks(seg, changes).scene;
-  // The whole rock stays until the clock changes it; a rock the clock does not know keeps its state.
-  expect(sc.overlays).toEqual([
-    { t: "rock", x: 20, y: 20 },
-    { t: "rock", x: 30, y: 30, state: "broken" },
-  ]);
+  // The clock alone draws a rock it knows, whole or not; a rock it does not know keeps its state.
+  expect(sc.overlays).toEqual([{ t: "rock", x: 30, y: 30, state: "broken" }]);
   expect(sc.steps[0].cue).toEqual([]);
   expect(sc.steps[0].reveal).toEqual([]);
   expect(sc.steps[0].hits).toEqual([blast]);

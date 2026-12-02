@@ -166,7 +166,10 @@ export function rocksAt(changes: readonly RockChange[], t: number): { pieces: Ov
   const last = new Map(past.map((c) => [String(c.rock), c]));
   return {
     pieces: [
-      ...[...last.values()].map((c): Overlay => ({ t: "rock", x: c.rock[0], y: c.rock[1], state: c.state })),
+      ...[...last.values()].map(
+        (c): Overlay =>
+          c.state === "whole" ? { t: "rock", x: c.rock[0], y: c.rock[1] } : { t: "rock", x: c.rock[0], y: c.rock[1], state: c.state },
+      ),
       ...now.flatMap((c) => c.overlays ?? []),
     ],
     key: `${past.length}/${now.length}`,

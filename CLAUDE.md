@@ -569,8 +569,8 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Rock**: a meteor on the floor (`{t:"rock"}`). A hit **cracks** it (`state: "broken"`) or
   removes it (`"gone"`); a Line Stack leaves it **burning** (`"burning"`, glowing cracks) until
   it explodes; it keeps the last state a cue or an answer gave it (`latestRocks`). A **burst**
-  (`{t:"burst"}`) is a cracked rock in the act of exploding, drawn in its explosion. On the fight clock, `Fight.rocks` cracks and
-  explodes rocks at their own times.
+  (`{t:"burst"}`) is a cracked rock in the act of exploding, drawn in its explosion. On the fight clock, `Fight.rocks` alone draws
+  each rock, from when it lands until it leaves, at its own times.
 - **Kind**: what you do in a Practice mechanic: spread, a stack (party, pair, light party or role
   stack), line stack, bait, puddle drop sequence, proteans (clock spots), dodge sequence, tower,
   knockback tower, tank tower, wild charge, look ahead, knockback, chains, pair

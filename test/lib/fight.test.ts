@@ -606,28 +606,44 @@ test("rocksAt: each rock as its last change left it, and what goes off with a ch
   expect(new Set([9, 10, 14, 14 + GREEN_FOR].map((t) => rocksAt(changes, t).key)).size).toBe(4);
 });
 
-test("Meteorain: each rock a Line Stack breaks is cracked from that Line Stack until it explodes", () => {
+test("Meteorain: each rock lands, burns or cracks, and leaves on the clock, at its cactbot time", () => {
   const s = newFightState("watch", fight(), { paused: true });
   const rockAt = (t: number, [x, y]: Point) => {
     seek(s, t);
     return viewOf(s)
-      .scene.overlays.filter((o) => o.t === "rock" && o.x === x && o.y === y && o.state)
+      .scene.overlays.filter((o) => o.t === "rock" && o.x === x && o.y === y)
       .at(-1);
   };
   const changes = s.fight.rocks ?? [];
-  expect(changes).toHaveLength(6);
+  expect(changes).toHaveLength(18);
   for (const c of changes) {
-    expect(rockAt(c.at + 0.05, c.rock)).toMatchObject({ state: c.state });
+    const drawn = rockAt(c.at + 0.05, c.rock);
+    if (c.state === "whole") expect(drawn).toEqual({ t: "rock", x: c.rock[0], y: c.rock[1] });
+    else expect(drawn).toMatchObject({ state: c.state });
     const v = viewOf(s);
     for (const o of c.overlays ?? []) expect(v.scene.overlays).toContainEqual(o);
   }
-  // Fearsome Fireball (the Line Stack), then Explosion: from cactbot.
+  // Each set lands with its Cosmic Kiss; a Line Stack (Fearsome Fireball) makes a rock burn until
+  // it explodes (Explosion); each Shockwave cracks a rock of the SW row and clears the one before.
+  // The last one leaves 3 seconds after the last Shockwave: the app's choice.
   expect(changes.map((c) => c.at)).toEqual([
+    cactbot("Cosmic Kiss"),
+    cactbot("Cosmic Kiss"),
     cactbot("Fearsome Fireball", 2),
+    cactbot("Cosmic Kiss", 2),
+    cactbot("Cosmic Kiss", 2),
     cactbot("Explosion", 3),
     cactbot("Fearsome Fireball", 3),
+    cactbot("Cosmic Kiss", 3),
+    cactbot("Cosmic Kiss", 3),
     cactbot("Explosion", 4),
     cactbot("Fearsome Fireball", 4),
     cactbot("Explosion", 5),
+    cactbot("Shockwave"),
+    cactbot("Shockwave", 2),
+    cactbot("Shockwave", 2),
+    cactbot("Shockwave", 3),
+    cactbot("Shockwave", 3),
+    cactbot("Shockwave", 3) + 3,
   ]);
 });
