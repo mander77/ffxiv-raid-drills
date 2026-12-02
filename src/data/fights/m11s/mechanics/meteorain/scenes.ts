@@ -136,6 +136,8 @@ export function secondLineStack(s: SlotName): Scene {
     ],
     boss: BOSS,
     overlays: [rock(METEOR_ROCKS.ne), rock(METEOR_ROCKS.sw)],
+    // The tank tethers, which each tank takes on its line.
+    takeTethers: { lines: tethers.takes },
     // The melee are still by the rocks they dropped, and the healers go in for the markers.
     party: {
       slot: s,
@@ -161,7 +163,6 @@ export function secondLineStack(s: SlotName): Scene {
         q: "Healers bait the second meteors. Where do you stand for the Line Stack?",
         z: { c: stackBehind(45), r: 7 },
         a: ["NE, behind the NE rock.", "The Line Stack breaks the rock.", walkOut(3, cactbot("Fearsome Fireball", 2))],
-        cue: tethers.overlays,
         party: partyBy(s, (x) => (x === "MT" || x === "OT" ? tethers.tanks[x] : x === "H1" || x === "H2" ? healerRock[x] : "you")),
         reveal: [
           lineThrough(45),
@@ -204,8 +205,8 @@ export function rangedThirdMeteor(s: SlotName): Scene {
       rock(METEOR_ROCKS.nw),
       rock(METEOR_ROCKS.sw),
       rock(METEOR_ROCKS.sw2),
-      ...tethers.overlays,
     ],
+    takeTethers: { lines: tethers.takes },
     // The healers are by their rocks and the melee behind the NE rock, where the second set left them.
     party: {
       slot: s,
@@ -381,14 +382,7 @@ export function tankTetherScene(s: SlotName, set: 2 | 3 | 4, given?: ReturnType<
       : set === 3
         ? [METEOR_ROCKS.nw, METEOR_ROCKS.sw, METEOR_ROCKS.sw2]
         : [METEOR_ROCKS.ne2, METEOR_ROCKS.sw, METEOR_ROCKS.sw2, METEOR_ROCKS.sw3];
-  // The portals, the other tank's tether to them, and yours to its rock until you take it. All go
-  // once the tethers hit (Foregone Fatality), when your step is due.
-  const portals = (["MT", "OT"] as const).map((l): Overlay => {
-    const p = tethers.lines[l].portal;
-    return { t: "portal", x: p[0], y: p[1], vert: Math.abs(p[0] - 50) < 1, until: 0 };
-  });
-  const otherLine = tethers.lines[other],
-    otherSpot = tethers.tanks[other];
+  const otherSpot = tethers.tanks[other];
   const where = (x: SlotName): PartySpot =>
     x === other
       ? otherSpot
@@ -408,27 +402,18 @@ export function tankTetherScene(s: SlotName, set: 2 | 3 | 4, given?: ReturnType<
       "The hits do not cleave.",
     ],
     boss: BOSS,
-    overlays: [...onFloor.map(rock), ...portals],
+    overlays: onFloor.map(rock),
+    // Both tethers run to their rocks until each tank stands on its own, so the other tank's spot
+    // shows only once you answer. They go once they hit (Foregone Fatality), when your step is due.
+    takeTethers: { lines: tethers.takes },
+    tethersResolve: 0,
     party: { slot: s },
     steps: [
       {
         q: "Take your tether. Where do you stand?",
         z: tetherLine(mine.portal, mine.rock, byTank(s, tethers.tanks), away),
-        // Both tethers run to their rocks until you answer: the other tank's spot on theirs gives yours away.
-        cue: [
-          { t: "tether", x: mine.portal[0], y: mine.portal[1], x2: mine.rock[0], y2: mine.rock[1], fixed: true, until: 0 },
-          // The rock the last set broke explodes while you wait on your tether.
-          ...(earlier ? rockBlast(earlier).map((o) => ({ ...o, until: 0 })) : []),
-          {
-            t: "tether",
-            x: otherLine.portal[0],
-            y: otherLine.portal[1],
-            x2: otherLine.rock[0],
-            y2: otherLine.rock[1],
-            fixed: true,
-            until: 0,
-          },
-        ],
+        // The rock the last set broke explodes while you wait on your tether.
+        cue: earlier ? rockBlast(earlier).map((o) => ({ ...o, until: 0 })) : [],
         a: [
           north ? "On the tether to the northern rock." : "On the tether to the southern rock.",
           "Anywhere on its line, clear of the Line Stack.",
@@ -492,6 +477,8 @@ export const meteorSecondDrill: Drill["build"] = (s) =>
         ],
         boss: BOSS,
         overlays: [rock(METEOR_ROCKS.ne), rock(METEOR_ROCKS.sw)],
+        // The tank tethers come just after the markers, with the second step.
+        takeTethers: { from: 1, lines: tethers.takes },
         party: { slot: s, start: { ...FIRST_STACK_TANKS, M1: METEOR_ROCKS.ne, M2: METEOR_ROCKS.sw } },
         // Both healers carry a meteor marker from the markers until the drop: you, and the other
         // healer, who stands with you, then runs to their drop.
@@ -524,7 +511,6 @@ export const meteorSecondDrill: Drill["build"] = (s) =>
             // Stack goes off NE, through the party, just before the meteors land, so it shows only
             // once you answer: drawn early, it would give away where the Line Stacks go. The NE rock
             // it breaks explodes 2.6 seconds after the meteors land (Explosion).
-            cue: tethers.overlays,
             // The other healer drops theirs; MT takes the tether to the northern rock, OT the southern (Hector's video, 10:12).
             party: partyBy(s, (x) =>
               x === "MT" || x === "OT" ? tethers.tanks[x] : partyOf(x).role === "Healer" ? otherHealerRock(s) : NE_STACK_AT(x),
@@ -563,7 +549,8 @@ export const meteorThirdDrill: Drill["build"] = (s) =>
               "Each stack breaks the rock in front of it.",
             ],
             boss: BOSS,
-            overlays: [rock(METEOR_ROCKS.nw), rock(METEOR_ROCKS.sw), rock(METEOR_ROCKS.sw2), ...tethers.overlays],
+            overlays: [rock(METEOR_ROCKS.nw), rock(METEOR_ROCKS.sw), rock(METEOR_ROCKS.sw2)],
+            takeTethers: { lines: tethers.takes },
             // R1 and R2 carry their meteor markers until the meteors land (cactbot's "--Meteor Markers 3--").
             headMark: meteorBaiters("R1", "R2", METEOR_ROCKS.sw3),
             // The tanks are on their tethers, and the ranged in close for the meteor markers (Hector's
@@ -611,16 +598,12 @@ export const meteorLastDrill: Drill["build"] = (s) => {
   const hide = partyBy(s, () => "you");
   const scene: Scene = {
     setup: ["The last stack has no meteor baits.", "Rocks: NE (from R2), and a row of three SW."],
-    // The tethers hit at the third Foregone Fatality, before the first step is due: they and their
-    // portals go once you answer it (BossMod turns ForegoneFatality off with that Line Stack).
     boss: BOSS,
-    overlays: [
-      rock(METEOR_ROCKS.ne2),
-      rock(METEOR_ROCKS.sw),
-      rock(METEOR_ROCKS.sw2),
-      rock(METEOR_ROCKS.sw3),
-      ...tethers.overlays.map((o) => ({ ...o, until: 0 })),
-    ],
+    overlays: [rock(METEOR_ROCKS.ne2), rock(METEOR_ROCKS.sw), rock(METEOR_ROCKS.sw2), rock(METEOR_ROCKS.sw3)],
+    // The tethers hit at the third Foregone Fatality, before the first step is due: they and their
+    // portals go with that step's hit (BossMod turns ForegoneFatality off with that Line Stack).
+    takeTethers: { lines: tethers.takes },
+    tethersResolve: 0,
     // The ranged are on the rocks they dropped, the others where the third Line Stack was.
     party: {
       slot: s,

@@ -22,6 +22,7 @@ import {
   NE_STACK,
   NO_HEALERS,
   NONTANK,
+  pictureSeed,
   proteans,
   RAIDWIDE,
   ring,
@@ -103,10 +104,12 @@ function rangedMeteorDrop(s: SlotName): Picture {
   };
 }
 
-/** Meteorain, a tank's tether: the drill's second set, your tether to your rock. */
+/** Meteorain, a tank's tether: the drill's second set, your tether to your rock. Built under the
+    picture's own seed, so you stand on the tether it draws. */
 function tankTetherPic(s: SlotName): Picture {
-  const d = withSeed("k-meteor-drop", () => fromDrill("m-meteor-2", s)),
-    d2 = withSeed("k-meteor-drop", () => fromDrill("m-meteor-2", s === "MT" ? "OT" : "MT")),
+  const seed = pictureSeed("m-meteor-2"),
+    d = withSeed(seed, () => fromDrill("m-meteor-2", s)),
+    d2 = withSeed(seed, () => fromDrill("m-meteor-2", s === "MT" ? "OT" : "MT")),
     stack = cluster(NE_STACK, [...NO_HEALERS.filter(([l]) => l !== "MT" && l !== "OT"), [s, "T"]], 3);
   return {
     ...d,

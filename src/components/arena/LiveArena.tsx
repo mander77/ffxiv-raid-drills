@@ -1,6 +1,18 @@
 import type { ReactNode } from "react";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
-import { rot, rotOverlay, rotZone, round2, stepZone, thrownTo, unit, zoneCenter, zoneCorners } from "../../lib/geometry";
+import {
+  rot,
+  rotOverlay,
+  rotTakeTether,
+  rotZone,
+  round2,
+  stepZone,
+  takeTetherEnd,
+  thrownTo,
+  unit,
+  zoneCenter,
+  zoneCorners,
+} from "../../lib/geometry";
 import { markRole, partyOf } from "../../lib/party";
 import { partyNow, youStart } from "../../lib/partyRoute";
 import { bossFor } from "../../lib/practice";
@@ -10,6 +22,7 @@ import type { Boss, Overlay, Point, Scene, SlotName, StepResult, Zone } from "..
 import { Arena, latestRocks, pastEndsOf, pieceLayers, type SplitView, splitViewOf } from "./Arena";
 import { HeadMarker } from "./HeadMarker";
 import { Shape, tagBox } from "./Shape";
+import { TakenTether } from "./TakenTether";
 import { Tether } from "./Tether";
 import { TurningBoss } from "./TurningBoss";
 import { ZoneArea } from "./ZoneArea";
@@ -192,6 +205,21 @@ export function LiveArena({
   const head = sc.headMark;
   // The other players, where they stand now (Practice). On the fight clock they move by themselves.
   const others = runner === undefined ? partyNow(sc, quarterTurns, results, reach, reach.rock) : new Map<SlotName, Point>();
+  // The tethers a player takes (Practice; the fight clock moves them with its players): each to
+  // its player once they stand on its line, else to its rock. They show from their step until the
+  // step whose hit resolves them is answered, and on that answer while no next question is asked
+  // (at the end, or after an incorrect answer), to show who took each one.
+  const takes = runner === undefined ? sc.takeTethers : undefined;
+  const resolve = sc.tethersResolve;
+  const onResolveAnswer = showLast && n === (resolve ?? -1) + 1 && (asked < n || n === sc.steps.length);
+  const takesShown = Boolean(takes && asked >= (takes.from ?? 0) && (resolve == null || n <= resolve || onResolveAnswer));
+  const youNow = lastSpot ?? youStart(sc, quarterTurns, reach) ?? undefined;
+  const taken = takesShown
+    ? (takes?.lines ?? []).map((t) => {
+        const line = rotTakeTether(t, quarterTurns);
+        return { line, to: takeTetherEnd(line, t.by === sc.party?.slot ? youNow : others.get(t.by)) };
+      })
+    : [];
   // The other players' tethers, each from its portal to where its player stands now.
   const otherTethers = [...others].flatMap(([who, at]) => {
     const portal = sc.partyTethers?.[who];
@@ -324,6 +352,9 @@ export function LiveArena({
               <Tether key={who} portal={portal} to={at} other />
             ))}
             {mine && tetherTo && asked >= (mine.from ?? 0) && <Tether portal={mine.portal} to={tetherTo} fixed={mine.fixed} />}
+            {taken.map(({ line, to }) => (
+              <TakenTether key={line.by} tether={line} to={to} other={line.by !== sc.party?.slot} />
+            ))}
           </>
         ),
         zones: (

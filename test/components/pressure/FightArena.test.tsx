@@ -4,7 +4,10 @@ import { assert, test } from "vitest";
 import { FightArena } from "../../../src/components/pressure/FightArena";
 import { TOWER_R } from "../../../src/data/fights/m11s/attacks";
 import { type FightMode, newFightState, seek, tickFight, viewOf } from "../../../src/lib/fight";
+import { SLOT_NAMES } from "../../../src/lib/party";
 import { newCode } from "../../../src/lib/random";
+import type { TakeTether } from "../../../src/types";
+import { CODES } from "../../codes";
 import { buildFight } from "../../m11s";
 import { render, renderOnClock } from "../../render";
 
@@ -198,6 +201,99 @@ test("Arena Split: every tethered player's tether follows their marker, and all 
       if (resolve != null) {
         const { party, mine } = tethersAt(seg.due[resolve] + 0.5);
         assert.equal(party.length + mine.length, 0, `${mode} ${seg.title}: the tethers are gone once they resolve`);
+      }
+    }
+  }
+});
+
+/** Whether a player at p stands on a tether they take: within its reach of its line, between its
+    portal and its rock. */
+function onLine(l: TakeTether, p: readonly number[]): boolean {
+  const a = [l.portal.x, l.portal.y],
+    d = [l.rock[0] - a[0], l.rock[1] - a[1]],
+    len = Math.hypot(d[0], d[1]),
+    v = [p[0] - a[0], p[1] - a[1]];
+  const along = (v[0] * d[0] + v[1] * d[1]) / len;
+  return along >= 0 && along <= len && Math.abs(v[0] * d[1] - v[1] * d[0]) / len <= l.reach;
+}
+/** The tanks who are not on their tether yet as it hits, so it still runs to its rock. With this
+    code the OT holds its third tether in the north until the NW rock explodes, and its last tether
+    runs to the SW row's end: your marker gets there just after the tether hits. A question for the
+    owner. */
+const KNOWN_LATE = ["OT 2222 Meteorain: Last Line Stack OT"];
+/** Where your moving marker is, from its transform. */
+const youMark = (container: HTMLElement): number[] =>
+  (container.querySelector(".runner > g[transform]")?.getAttribute("transform") ?? "").match(/-?[\d.]+/g)?.map(Number) ?? [];
+
+test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until it hits", () => {
+  const late: string[] = [];
+  let held = 0;
+  for (const slot of SLOT_NAMES)
+    for (const code of CODES.slice(0, 3)) {
+      const s = newFightState("watch", buildFight(slot, code), { paused: true });
+      const segs = s.fight.segs.filter((x) => x.scene.takeTethers);
+      assert.lengthOf(segs, 3, "the second, third and last sets");
+      for (const seg of segs) {
+        const lines = seg.scene.takeTethers?.lines ?? [];
+        const resolve = seg.scene.tethersResolve;
+        const tethersAt = (t: number) => {
+          seek(s, t);
+          tickFight(s, 0, 1);
+          const frame = renderOnClock(
+            <FightArena view={viewOf(s)} slot={slot} correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+          );
+          frame(s);
+          const container = document.body as HTMLElement;
+          const out = { cords: shownTethers(container, ""), marks: partyMarks(container), me: youMark(container) };
+          cleanup();
+          return out;
+        };
+        const name = `${slot} ${code} ${seg.title}`;
+        // Just before the hit, each tank stands on its tether, which runs from its portal to them.
+        const { cords, marks, me } = tethersAt(seg.due[resolve ?? seg.due.length - 1] - 0.1);
+        for (const l of lines) {
+          const cord = cords.find((c) => near(c.from, [l.portal.x, l.portal.y]));
+          assert.ok(cord, `${name}: ${l.by}'s tether shows`);
+          const holder = l.by === slot ? me : marks.get(l.by);
+          assert.ok(holder, `${name}: ${l.by} is drawn`);
+          if (!cord || !holder) continue;
+          if (onLine(l, holder)) {
+            held++;
+            assert.ok(near(cord.to, holder), `${name}: ${l.by}'s tether ends at ${l.by}, not at the rock`);
+          } else {
+            late.push(`${name} ${l.by}`);
+            assert.ok(near(cord.to, l.rock), `${name}: ${l.by} is not on it yet, so it runs on to the rock`);
+          }
+        }
+        // They go when they hit.
+        if (resolve != null) {
+          const after = tethersAt(seg.due[resolve] + 0.5).cords;
+          assert.isFalse(
+            lines.some((l) => after.some((c) => near(c.from, [l.portal.x, l.portal.y]))),
+            `${name}: the tethers are gone once they hit`,
+          );
+        }
+      }
+    }
+  assert.isAbove(held, 100, "the tanks hold their tethers");
+  assert.deepEqual(late, KNOWN_LATE, "a tank who is not on its tether as it hits");
+});
+
+test("Meteorain: in the run, the other tank's tether runs to its rock until you answer", () => {
+  for (const slot of ["MT", "OT"] as const) {
+    const s = newFightState("run", buildFight(slot, "K7Q2"), { paused: true });
+    for (const seg of s.fight.segs.filter((x) => x.scene.takeTethers && x.scene.tethersResolve === 0)) {
+      seek(s, seg.due[0] - 0.5);
+      tickFight(s, 0, 1);
+      const frame = renderOnClock(
+        <FightArena view={viewOf(s)} slot={slot} correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+      );
+      frame(s);
+      const cords = shownTethers(document.body as HTMLElement, "");
+      cleanup();
+      for (const l of seg.scene.takeTethers?.lines ?? []) {
+        const cord = cords.find((c) => near(c.from, [l.portal.x, l.portal.y]));
+        assert.ok(cord && near(cord.to, l.rock), `${slot} ${seg.title}: ${l.by}'s tether still runs to its rock`);
       }
     }
   }

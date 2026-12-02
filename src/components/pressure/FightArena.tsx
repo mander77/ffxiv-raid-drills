@@ -6,15 +6,16 @@ import { useFightFrame } from "../../hooks/useFightFrame";
 import { setAttr, setShown } from "../../lib/dom";
 import type { FightView } from "../../lib/fight";
 import { partyRoutesOf, playerAt, promptOf, tethersResolved, youAt } from "../../lib/fight";
-import { dist } from "../../lib/geometry";
+import { dist, rotTakeTether, takeTetherEnd } from "../../lib/geometry";
 import { markRole, partyOf, SLOT_NAMES } from "../../lib/party";
 import type { Stop } from "../../lib/route";
 import { SplitEase } from "../../lib/splitFrame";
-import type { Hit, Marker, Overlay, Point, Scene, SlotName, TankSpots } from "../../types";
+import type { Hit, Marker, Overlay, Point, Scene, SlotName, TakeTether, TankSpots } from "../../types";
 import { type SplitView, splitViewOf } from "../arena/Arena";
 import { HeadMarker } from "../arena/HeadMarker";
 import { LiveArena } from "../arena/LiveArena";
 import { Shape } from "../arena/Shape";
+import { TakenTether } from "../arena/TakenTether";
 import { Tether } from "../arena/Tether";
 
 /** A hit to show over the arena: `n` counts the hits, so each one draws (and animates) anew. */
@@ -48,6 +49,9 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
   const segIndex = view.si;
   const bossAt: Point = view.boss ? [view.boss.x, view.boss.y] : [50, 50];
   const tether = view.scene.tether;
+  // The tethers a player takes, once their step is asked.
+  const takes = view.scene.takeTethers;
+  const taken = takes && view.results.length >= (takes.from ?? 0) ? takes.lines.map((t) => rotTakeTether(t, view.quarterTurns)) : undefined;
   // Your head marker (stack, spread or meteor) rides on your moving marker while its step is asked.
   const head = view.scene.headMark;
   const myMarker = head?.you && view.results.length === (head.at ?? 0) ? head : undefined;
@@ -112,7 +116,7 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
       }
       party={
         // A mechanic that does not draw the party yet leaves them off the arena.
-        (segIndex < 0 || view.scene.party) && <PartyRunners slot={slot} marker={marked} tethers={view.scene.partyTethers} />
+        (segIndex < 0 || view.scene.party) && <PartyRunners slot={slot} marker={marked} tethers={view.scene.partyTethers} takes={taken} />
       }
     />
   );
@@ -126,15 +130,19 @@ interface PartyRunnersProps {
   marker?: { on: readonly string[] | null; marker?: Marker; n?: number };
   /** The other players' tethers: each tethered player's portal. */
   tethers?: Partial<Record<SlotName, Point>>;
+  /** The tethers a player takes, you or another: each runs to its player once they stand on its
+      line, else to its rock, until the tethers resolve. */
+  takes?: readonly TakeTether[];
 }
 
 /** The other players. Each runs their own route: on the player, to their correct spots with the
     clock; in the run, to each spot only once you have answered its step. A tethered player's
-    tether follows them. */
-function PartyRunners({ slot, marker, tethers }: PartyRunnersProps) {
+    tether follows them, and so does a tether one of them, or you, took. */
+function PartyRunners({ slot, marker, tethers, takes }: PartyRunnersProps) {
   const others = SLOT_NAMES.filter((who) => who !== slot);
   const marks = useRef(new Map<SlotName, SVGGElement>());
   const cords = useRef(new Map<SlotName, SVGGElement>());
+  const takeCords = useRef(new Map<SlotName, SVGGElement>());
   const reach = useArenaSizes().split?.tetherStretch ?? Number.POSITIVE_INFINITY;
   // The routes change only when an answer comes in, so they are built again only then.
   const cache = useRef<{ key: string; routes: Map<SlotName, Stop[]> } | null>(null);
@@ -142,18 +150,44 @@ function PartyRunners({ slot, marker, tethers }: PartyRunnersProps) {
     const key = s.mode + s.results.map((r) => r.length).join();
     if (cache.current?.key !== key) cache.current = { key, routes: partyRoutesOf(s) };
     const resolved = tethersResolved(s);
+    const where = new Map<SlotName, Point>([[slot, youAt(s).at]]);
     for (const who of others) {
       const at = playerAt(s, who, cache.current.routes);
+      where.set(who, at);
       const mark = marks.current.get(who);
       if (mark) setAttr(mark, "transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`);
       const cord = cords.current.get(who);
       const portal = tethers?.[who];
       if (cord && portal) moveTether(cord, portal, at, reach, false, resolved);
     }
+    for (const t of takes ?? []) {
+      const el = takeCords.current.get(t.by);
+      if (!el) continue;
+      setShown(el, !resolved);
+      const [x, y] = takeTetherEnd(t, where.get(t.by)).map((v) => v.toFixed(2));
+      for (const line of el.lastElementChild?.querySelectorAll("line") ?? []) {
+        setAttr(line, "x2", x);
+        setAttr(line, "y2", y);
+      }
+    }
   });
   return (
     <g className="party">
       {/* The tethers go under every player's mark. */}
+      {takes?.map((t) => (
+        <TakenTether
+          key={`take-${t.by}`}
+          tether={t}
+          to={t.rock}
+          other={t.by !== slot}
+          ref={(el) => {
+            if (el) takeCords.current.set(t.by, el);
+            return () => {
+              takeCords.current.delete(t.by);
+            };
+          }}
+        />
+      ))}
       {others.flatMap((who) => {
         const portal = tethers?.[who];
         if (!portal) return [];

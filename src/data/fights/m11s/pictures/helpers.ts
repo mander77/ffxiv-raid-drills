@@ -219,6 +219,10 @@ export const youIn = (s: SlotName, z: Zone, p?: Point): Preview => show([you(s, 
     the start, and for some after the answer too. */
 export const LEGACY_MARKS: Record<string, { after: boolean }> = { "m-raw-axe": { after: true }, "m-raw-scythe": { after: true } };
 
+/** The seed of a picture's own build of its drill (fromDrill): the other players, and the tethers
+    they take. A picture built under the same seed draws you on the same tethers. */
+export const pictureSeed = (id: string): string => `picture ${id}`;
+
 /** One step of a map drill as a picture: its floor, boss and pieces, then what it hits and its
     answer zone, with you on your spot (on top of the boss's ring, which can cover a close spot). */
 export function fromDrill(id: string, s: SlotName, v: string | null = null, k = 0): Picture & { zone: Zone; hits: Overlay[] } {
@@ -243,10 +247,13 @@ export function fromDrill(id: string, s: SlotName, v: string | null = null, k = 
       );
   // The other players after the step, from a build of its own with a fixed seed, so the picture is
   // the same every time. A drill's random parts move only the others.
-  const party = sceneParty(
-    withSeed("picture " + id, () => m.build(s, v)),
-    k,
-  );
+  const seeded = withSeed(pictureSeed(id), () => m.build(s, v));
+  const party = sceneParty(seeded, k);
+  // The tethers a player takes, from their step until the hit that resolves them, from the same
+  // build as the other players, so each one's player stands on its line.
+  const takes = seeded.takeTethers,
+    resolve = seeded.tethersResolve;
+  const takeTethers = takes && k >= (takes.from ?? 0) && (resolve === undefined || k <= resolve) ? takes.lines : undefined;
   return {
     overlays: [...sc.overlays, ...start],
     boss: sc.boss ?? sc.bossAt?.(k),
@@ -256,6 +263,7 @@ export function fromDrill(id: string, s: SlotName, v: string | null = null, k = 
     zone: st.z,
     hits,
     party,
+    takeTethers,
   };
 }
 

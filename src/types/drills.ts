@@ -4,6 +4,16 @@ import type { Boss, Overlay } from "./overlays";
 import type { Role, SlotName } from "./party";
 import type { PlatformSide, Point, Zone } from "./zones";
 
+/** A tether that one player takes: it runs from its portal to its rock until `by` stands on its
+    line (within `reach` of it, between the portal and the rock), then to `by`, and follows them.
+    It is never shown as stretched. Its portal is drawn with it. */
+export interface TakeTether {
+  portal: Extract<Overlay, { t: "portal" }>;
+  rock: Point;
+  by: SlotName;
+  reach: number;
+}
+
 /** A phase of a fight, by its full name: "Phase 1: Trophy Weapons". Each fight lists its own. */
 export type Phase = string;
 
@@ -133,8 +143,13 @@ export interface Scene {
   /** The other players' tethers (the Arena Split): each tethered player's portal. Each runs from
       its portal to where that player stands, red until it is stretched, as yours does. */
   partyTethers?: Partial<Record<SlotName, Point>>;
-  /** The step whose hit resolves the scene's tethers, yours and the others': the fight clock takes
-      them off at that hit. Practice keeps them on the answer, to show where each one stretched to. */
+  /** Tethers a player takes (Meteorain's Foregone Fatality), shown from when step `from` is asked
+      (the first step when left out). */
+  takeTethers?: { from?: number; lines: readonly TakeTether[] };
+  /** The step whose hit resolves the scene's tethers, yours and the others' and those a player
+      takes: the fight clock takes them off at that hit. Practice keeps them on the answer, to show
+      where each one stretched to or who took it; one a player takes goes once the next question is
+      asked. */
   tethersResolve?: number;
   /** A marker on one player's head, from when step `at` (0 when left out) is asked until it is
       answered: then a stack is where the party went, and a meteor is dropped. `on` is the player

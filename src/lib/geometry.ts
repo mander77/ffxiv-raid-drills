@@ -1,5 +1,5 @@
 // Arena geometry. The arena is 100 x 100 units, north is up, y grows south.
-import type { Overlay, Point, Step, StepResult, Zone, ZoneShape } from "../types";
+import type { Overlay, Point, Step, StepResult, TakeTether, Zone, ZoneShape } from "../types";
 
 /** Turn a point a quarter turn clockwise about the arena center, `quarterTurns` times. */
 export function rot(p: Point, quarterTurns: number): Point {
@@ -110,6 +110,25 @@ export const thrownTo = (from: Point, d: number, p: Point): Point => {
   const r = dist(p, from);
   return r < 1e-6 ? p : addVec(p, [(p[0] - from[0]) / r, (p[1] - from[1]) / r], d);
 };
+/** Where a tether a player takes ends: at its player when they stand on its line (within its
+    `reach`, between its portal and its rock), else at its rock. `at` is where its player stands,
+    or undefined when they are not on the arena. */
+export function takeTetherEnd(t: TakeTether, at: Point | undefined): Point {
+  if (!at) return t.rock;
+  const portal: Point = [t.portal.x, t.portal.y],
+    d: Point = [t.rock[0] - portal[0], t.rock[1] - portal[1]],
+    len = Math.hypot(d[0], d[1]),
+    v: Point = [at[0] - portal[0], at[1] - portal[1]];
+  const along = (v[0] * d[0] + v[1] * d[1]) / len,
+    off = Math.abs(v[0] * d[1] - v[1] * d[0]) / len;
+  return along >= 0 && along <= len && off <= t.reach ? at : t.rock;
+}
+/** A tether a player takes, turned with the arena. */
+export const rotTakeTether = (t: TakeTether, quarterTurns: number): TakeTether => ({
+  ...t,
+  portal: rotOverlay(t.portal, quarterTurns),
+  rock: rot(t.rock, quarterTurns),
+});
 /** The zone a step asks for: its fixed zone, or the zone built from the answers so far. */
 export const stepZone = (step: Step, results: StepResult[]): Zone | undefined => (step.zf ? step.zf(results) : step.z);
 export const inArena = (p: Point): boolean => p[0] >= 0 && p[0] <= 100 && p[1] >= 0 && p[1] <= 100;

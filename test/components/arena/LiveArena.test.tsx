@@ -762,3 +762,49 @@ test("Practice: Meteorain: Last Line Stack: the Line Stack cracks the NE rock, w
       );
   }
 });
+
+test("Meteorain: in Practice, a tank's tether runs to its rock until the tank takes it, then to the tank", () => {
+  // Each tether by its portal: where its cord ends.
+  const endsOf = (props: LiveArenaProps): Map<string, number[]> => {
+    const { container, unmount } = render(<LiveArena {...props} />);
+    const cords = new Map(
+      [...container.querySelectorAll("g.tether line.cord")].map((c) => {
+        const n = (a: string): number => Number(c.getAttribute(a));
+        return [`${n("x1")},${n("y1")}`, [n("x2"), n("y2")]];
+      }),
+    );
+    unmount();
+    return cords;
+  };
+  const near = (a: readonly number[] | undefined, b: readonly number[]): boolean =>
+    a !== undefined && Math.abs(a[0] - b[0]) < 0.02 && Math.abs(a[1] - b[1]) < 0.02;
+  for (const id of ["m-meteor-2", "m-meteor-3"]) {
+    const drill = DRILLS.find((d) => d.id === id);
+    if (!drill) throw new Error(`no ${id}`);
+    for (const slot of ["MT", "OT"] as const)
+      eachOf(CODES.slice(0, 8), (code) => {
+        const { scene, quarterTurns } = buildPattern(drill, slot, code);
+        const lines = scene.takeTethers?.lines ?? [];
+        assert.lengthOf(lines, 2, `${id} ${slot}: both tethers`);
+        const props = { scene, quarterTurns, hint: false };
+        // While you are asked, nobody has taken one: your answer does not show.
+        const asked = endsOf({ ...props, results: [], showLast: false });
+        for (const l of lines)
+          assert.ok(near(asked.get(`${round2(l.portal.x)},${round2(l.portal.y)}`), l.rock), `${id} ${slot}: ${l.by}'s runs to its rock`);
+        // Once you answer on your tether, it runs to you, and the other tank's to them.
+        const st = scene.steps[0],
+          z = stepZone(st, []);
+        if (!z) throw new Error(`${id}: no zone`);
+        const p = st.stand ?? zoneCenter(z);
+        const answered = endsOf({ ...props, results: [{ p, correct: true, z, drop: null }], showLast: true });
+        for (const l of lines) {
+          const spot = l.by === slot ? p : st.party?.[l.by];
+          if (!Array.isArray(spot)) throw new Error(`${id} ${slot}: ${l.by} has no spot of their own`);
+          assert.ok(
+            near(answered.get(`${round2(l.portal.x)},${round2(l.portal.y)}`), spot),
+            `${id} ${slot}: ${l.by}'s tether ends at ${l.by}`,
+          );
+        }
+      });
+  }
+});
