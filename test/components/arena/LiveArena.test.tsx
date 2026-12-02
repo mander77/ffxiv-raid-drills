@@ -620,7 +620,8 @@ test("Meteorain: Last Line Stack: the tethers and their portals are gone once th
 
 type Rocks = Map<string, "whole" | "broken">;
 
-/** The rocks LiveArena draws with these props, each by its spot in METEOR_ROCKS, whole or broken. */
+/** The rocks LiveArena draws with these props, each by its spot in METEOR_ROCKS, whole or broken
+    (cracked or burning). */
 function drawnRocks(props: LiveArenaProps): Rocks {
   const { container, unmount } = render(<LiveArena {...props} />);
   const spots = Object.entries(METEOR_ROCKS);
@@ -633,6 +634,8 @@ function drawnRocks(props: LiveArenaProps): Rocks {
   const out = new Map<string, "whole" | "broken">();
   for (const p of container.querySelectorAll("polygon.rock")) out.set(nameOf([p]), "whole");
   for (const g of container.querySelectorAll("g.rock.broken")) out.set(nameOf([...g.querySelectorAll("polygon")]), "broken");
+  // A burning rock (a Line Stack broke it) counts as broken too: it must never be whole again.
+  for (const g of container.querySelectorAll("g.rock.burning")) out.set(nameOf([...g.querySelectorAll("polygon")]), "broken");
   unmount();
   return out;
 }

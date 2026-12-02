@@ -62,33 +62,13 @@ export const CRACKED_ROCK: readonly (readonly Point[])[] = CRACK_ENDS.map((from,
   return piece.map(([x, y]): Point => [x + (sx / len) * CRACK_SHIFT, y + (sy / len) * CRACK_SHIFT]);
 });
 
-/** One small jagged shard of a rock, for a shard of radius 1. */
-const SHARD: readonly Point[] = [
-  [0, -1],
-  [0.75, -0.45],
-  [0.55, 0.65],
-  [-0.25, 0.9],
-  [-0.9, 0.15],
-];
-/** Where each small shard of a rock that explodes flies, for a rock of radius 1: its direction
-    from the rock (degrees clockwise from north), how far out, its size and how far it is turned.
-    The app's choice, for the picture: thrown every way, past the bursting rock, inside the
-    explosion. */
-const SHARDS = [
-  [48, 2.5, 0.26, 140],
-  [128, 2.9, 0.22, 300],
-  [160, 2.0, 0.3, 200],
-  [238, 2.7, 0.24, 45],
-  [318, 2.2, 0.28, 165],
-  [345, 3.1, 0.2, 95],
-] as const;
-/** The small shards of a rock that explodes, each turned its own way. */
-export const ROCK_SHARDS: readonly (readonly Point[])[] = SHARDS.map(([dir, out, size, turn]) => {
-  const cx = out * Math.sin(dir * DEG),
-    cy = -out * Math.cos(dir * DEG),
-    c = Math.cos(turn * DEG),
-    s = Math.sin(turn * DEG);
-  return SHARD.map(([x, y]): Point => [cx + (x * c - y * s) * size, cy + (x * s + y * c) * size]);
+/** The corners of ROCK_OUTLINE the glowing cracks of a burning rock run out to. */
+const BURN_ENDS = [0, 2, 3, 5, 7, 8] as const;
+/** A burning rock's glowing cracks, for a rock of radius 1: jagged lines from the middle out to
+    the edge, as a Line Stack leaves the rock before it explodes. */
+export const BURNING_CRACKS: readonly (readonly Point[])[] = BURN_ENDS.map((end) => {
+  const [x, y] = ROCK_OUTLINE[end];
+  return [CRACK_MIDDLE, ...crack(end), [x * 0.92, y * 0.92]];
 });
 
 /** How far each piece of a bursting rock is pushed out, and how far it tips (degrees, each piece
@@ -112,6 +92,24 @@ export const BURSTING_ROCK: readonly (readonly Point[])[] = CRACKED_ROCK.map((pi
       cy + (x - cx) * s + (y - cy) * c + (cy / len) * BURST_SHIFT,
     ],
   );
+});
+
+/** The motion lines of a bursting rock, for a rock of radius 1: two short lines past each piece,
+    a little to each side of the way it flies, from STREAK_FROM out to STREAK_TO. The app's choice,
+    for the picture: they show the pieces flying out. */
+const STREAK_FROM = 1.45;
+const STREAK_TO = 2.05;
+const STREAK_SPREAD = 11;
+export const BURST_STREAKS: readonly (readonly [Point, Point])[] = BURSTING_ROCK.flatMap((piece) => {
+  const [cx, cy] = piece.reduce(([a, b], [x, y]) => [a + x, b + y], [0, 0]);
+  const dir = Math.atan2(cy, cx);
+  return [-STREAK_SPREAD, STREAK_SPREAD].map((d): [Point, Point] => {
+    const a = dir + d * DEG;
+    return [
+      [Math.cos(a) * STREAK_FROM, Math.sin(a) * STREAK_FROM],
+      [Math.cos(a) * STREAK_TO, Math.sin(a) * STREAK_TO],
+    ];
+  });
 });
 
 /** How long the arrowhead of an aim is, and how wide each side of it is, in arena units. The
