@@ -23,3 +23,26 @@ test("Home links to the tabs that exist, in order, and shows your slot", () => {
   assert.equal(screen.getByRole("link", { name: "wtfdig strat" }).getAttribute("target"), "_blank");
   assert.ok(screen.getByText("Today: M11S tanks, healers, melee and ranged. Coming later: more fights."));
 });
+
+test("each Start Here card has a faded sketch of its tab, hidden from screen readers", () => {
+  render(
+    <MemoryRouter>
+      <HomePage />
+    </MemoryRouter>,
+  );
+  const sketches = screen.getAllByRole("listitem").map((li) => {
+    const sketch = li.querySelector("[aria-hidden='true']");
+    assert.ok(sketch, "the card has a sketch");
+    return sketch;
+  });
+  // Learn, Practice and Pressure each draw one arena picture; Timeline draws the casts coming up,
+  // with no arena; the Cheat Sheet draws a page of pictures.
+  assert.deepEqual(
+    sketches.map((s) => s.querySelectorAll("svg.arena").length),
+    [1, 1, 0, 1, 6],
+  );
+  // Practice shows the pointer that clicks a spot.
+  assert.ok(sketches[1]?.querySelector("svg.lucide-mouse-pointer-2"));
+  // The card's link is still named by its text alone.
+  assert.ok(screen.getByRole("link", { name: /^1\s*Learn/ }));
+});

@@ -72,6 +72,7 @@ export const TEST_FIGHT: FightData = {
   learnCards: [LEARN],
   learnGroups: [{ name: "Test", ids: [LEARN.id] }],
   hero: { card: LEARN.id, label: "Test Spread on the arena" },
+  startPictures: { learn: LEARN.id, practice: LEARN.id, pressure: LEARN.id, sheet: [LEARN.id] },
   pictures: { [LEARN.id]: () => ({ overlays: [], boss: { x: 50, y: 50, f: 0 }, answer: [{ c: [50, 80], r: 10 }] }) },
   timelineCards: [TIMELINE_CARD],
   timeline: [

@@ -7,6 +7,7 @@ import { Shape } from "../../components/arena/Shape";
 import { Tether } from "../../components/arena/Tether";
 import type { Weapon } from "../../components/arena/Weapon";
 import {
+  ClickSpotIcon,
   DarkModeIcon,
   DragHandleIcon,
   LightModeIcon,
@@ -94,6 +95,10 @@ export const INTERFACE_GROUPS: readonly { title: string; icons: readonly Interfa
       { icon: DarkModeIcon, name: "Dark Mode", meaning: "Switch to dark mode." },
       { icon: PickedIcon, name: "Picked", meaning: "The choice that is picked in a menu." },
     ],
+  },
+  {
+    title: "Home",
+    icons: [{ icon: ClickSpotIcon, name: "Click a Spot", meaning: "Click where you stand: Practice, on its Start Here card." }],
   },
 ];
 
