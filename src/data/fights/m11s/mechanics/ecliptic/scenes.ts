@@ -298,9 +298,10 @@ const cornerPair = (m: EclMeteors): string =>
   meteorCorners(m)
     .map((c) => c.toUpperCase())
     .join(" and ");
-/** The two proximity AoEs, where they land. They show from the step after your start spot to
-    the end, so you can read your safe corner at any time. */
-const proximityDots = (m: EclMeteors): Overlay[] => meteorCorners(m).map((c) => proximityDot(METEOR_AT[c]));
+/** The two proximity AoEs, where they land. They show from the step after your start spot (step
+    1). They go off with the first fire puddle (Mammoth Meteor x2 and Atomic Impact 1 come
+    together), so they leave the arena once step 1 is answered. */
+const proximityDots = (m: EclMeteors): Overlay[] => meteorCorners(m).map((c): Overlay => ({ ...proximityDot(METEOR_AT[c]), until: 1 }));
 /** A marker on each marked player, where they stand as the markers come. */
 const startMarkers = (marked: readonly EclBaiter[]): Overlay[] =>
   marked.map((w): Overlay => ({ t: "target", x: ECL_START[w][0], y: ECL_START[w][1] }));

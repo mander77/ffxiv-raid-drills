@@ -222,8 +222,10 @@ November 24: every fight draws its attacks with one set of functions, `src/lib/a
     NW (north wall) and NE (south wall): the raidplan says ALWAYS.
   - The drill's question names who is marked with you and where the proximity AoEs land, and you
     work out your wall. Both markers show as they come (the first step's reveal). The proximity
-    AoEs show from that question to the end (a cue), at spots that are the app's choice
-    (`METEOR_AT`), so a wrong first answer does not hide them.
+    AoEs show from that question (a cue), at spots that are the app's choice (`METEOR_AT`).
+    They go off with the first puddle (Mammoth Meteor x2 and Atomic Impact 1 come together), so
+    they leave the arena once that step is answered (the owner, December 2). In the drills with
+    no puddles they leave once the step under the boss is answered.
   - Pressure: a new pick, "Ecliptic proximity AoEs". Every start (where the AoEs land, and who is
     marked with you) is as likely, so you have puddles half the time and the north wall one time
     in twelve. A north wall pick wins over a proximity AoE pick that cannot give it.

@@ -26,6 +26,8 @@ import {
   eclStarts,
   eclTwoWayScene,
   eclWallOf,
+  meleeEclScene,
+  tankEclScene,
 } from "../../../../src/data/fights/m11s/mechanics/ecliptic";
 import { METEOR_ROCKS } from "../../../../src/data/fights/m11s/mechanics/meteorain";
 import {
@@ -1245,6 +1247,27 @@ test("Ecliptic: the puddles start at the safe corner's end of the wall and walk 
             [false, true],
             [true, false],
           ],
+    );
+  }
+});
+
+// The proximity AoEs go off with the first puddle, so no later step draws them.
+test("Ecliptic: the proximity AoEs show on step 1 only, in every Ecliptic Stampede drill", () => {
+  const scenes: [string, Scene][] = [
+    ["marked", eclipticScene("H1", { meteors: "nw-se", partner: "R1" })],
+    ["not marked", withSeed("P1", () => eclipticFreeScene("H2", "ne", "ne-sw"))],
+    ["melee", withSeed("P2", () => meleeEclScene("M1", "nw-se"))],
+    ["tank", withSeed("P3", () => tankEclScene("MT", "sw", "ne-sw"))],
+  ];
+  for (const [name, sc] of scenes) {
+    const cued = sc.steps.flatMap((st, i) => (st.cue ?? []).flatMap((o) => (o.t === "aoe" ? [{ i, until: o.until }] : [])));
+    assert.deepEqual(
+      cued,
+      [
+        { i: 1, until: 1 },
+        { i: 1, until: 1 },
+      ],
+      name,
     );
   }
 });
