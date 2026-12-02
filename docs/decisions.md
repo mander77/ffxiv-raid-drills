@@ -52,9 +52,54 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   the speed and the slot stay shared. The owner said old links and saved data need not keep
   working while the app has no real users, so saved progress of version 1 is dropped. The
   pattern codes still build the same patterns: every `random()` call stays in its order.
-- Not done yet: the full fight's engine still knows the Arena Split (`Fight.split`, and `ArenaSizes.split` with its
-  platforms, portals and tether stretch distance) and the boss
-  weapons (`ArenaSizes.scytheSafe`); a fight without them gives `[0, 0]` and leaves `split` out.
+- Fight-only fields (issue #263, December 2): the shared types name no M11S mechanic. The Arena
+  Split is `Fight.platforms?` (its span, the strips that join the arena, the platform that is
+  gone) and `Scene.platforms?` (the scene is on two platforms; its gone platform and the step
+  that splits it). A fight whose arena never splits leaves both out. The sword, axe and scythe are
+  `WeaponOverlay` in `Weapon.tsx`, which `Overlay` includes; a scythe on the floor carries its
+  safe square (`safe`). `FightSeg.turn.weapons` became `turn.hidden`. `ArenaSizes.split` stays:
+  a generic split arena with its platforms, portals and tether stretch. The rock, the tornado and
+  the portals are still shared overlay kinds; the plugin system below would move them.
+- A plugin system, later, not now (owner's choice, December 1): the site is meant to hold many
+  fights, so in time each fight may bring its own overlay kinds (with the components that draw
+  them), its own arena features (such as the Arena Split's platforms) and its own hooks into the
+  engine, through a registry, so the shared code names no fight. Not built yet, because one
+  fight is too few to know which extension points the next ones need, and a registry makes the
+  code harder to follow. Until then a fight is a `FightData` in `FIGHTS`, and a fight-only field
+  sits in an optional group in the shared types (`Fight.platforms?`), or in its component's own
+  type (`WeaponOverlay` in `Weapon.tsx`), never loose among the shared fields. Build the
+  registry when fight 2 or 3 shows the need: when each new fight adds members to `Overlay` and
+  cases to `Shape.tsx`, fills the shared types with groups that only one fight uses, or puts
+  `if (the fight has X)` branches in the engine. Start with the overlays, where fights differ most.
+
+## Each fight loads on its own (issue #263)
+
+December 2: a fight's data is no longer in the first file a visit loads.
+
+- `FIGHTS` is a light catalogue: each fight's id, names (`fightInfo.ts`) and `load`, an
+  `import()` of its folder. The header, the fight picker and the chooser read only the catalogue.
+- `FightGate` loads the fight of the address once (`loadFight`, a promise cached per fight) and
+  waits for it with React's `use`, behind App's Suspense: the same empty space a page shows while
+  its own file loads, so the layout does not jump. `useFight` reads the loaded data
+  (`FightDataContext`). The cached promise carries `status` and `value` once it settles, as
+  React's docs show, so `use` gives a loaded fight at once, with no wait.
+- No quiet fallback to the first fight. With one fight, every address is in it (`scopeOf`). A
+  component outside a fight's pages has no fight: `useFight` throws. The styles page loads every
+  fight (`loadEveryFight`) and draws its samples at the first fight's sizes, on purpose.
+- The Pressure store keeps each fight's saved picks as they are; the fight cleans them when the
+  page reads them (`choicesOf`), so the store needs no fight's data at start-up.
+- Home and its picture: Home is a fight page, so it waits for the fight like the others, and its
+  banner draws from the fight's Learn pictures. With one fight, `/` loads M11S beside the first
+  file: the same bytes as before, in two files. With two or more, `/` is the fight chooser and
+  loads no fight. Rejected: a picture made in advance for Home (a second copy of a picture to
+  keep in step) and M11S in the first file (what the issue removes).
+- Measured with the test fight added as a second fight, a production build, Chromium at 4x CPU
+  slowdown, median of 7 loads of `/`: before, 685 kB of script (220 kB gzip) and 231 ms of
+  script time; after, 453 kB (152 kB gzip) and 187 ms. M11S alone is 224 kB (65 kB gzip). With
+  M11S as the only fight, `/` loads 684 kB (221 kB gzip) before and after.
+- Tests: `test/render.tsx`'s `render` and `staticMarkup` draw a component inside a fight (M11S
+  unless a test names another), and `renderAppAt` draws the whole app in an awaited `act`, as
+  React asks when a draw waits for data. `test/fights.ts` loads every fight (`FIGHT_DATA`).
 
 ## Standard attacks (issue #110)
 

@@ -1,9 +1,9 @@
 // FightChooser, with two fights: M11S and a made-up test fight (test/fixtures/testFight). An
 // address with no fight asks you to pick one.
-import { screen } from "@testing-library/react";
+import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeAll, test, vi } from "vitest";
-import { FIGHTS, type FightEntry, loadFight } from "../../src/data/fights";
+import type { FightEntry } from "../../src/data/fights";
 import { renderAppAt, stubScreenMatrix, where } from "../render";
 
 // The catalogue lists both fights; loading one still goes through the real loadFight.
@@ -17,16 +17,12 @@ vi.mock("../../src/data/fights", async (importOriginal) => {
 });
 
 beforeAll(stubScreenMatrix);
-// A click opens the other fight. Its data is loaded first, so the new page draws at once: a test
-// cannot await the router's wait for a load that starts inside a click.
-beforeAll(async () => {
-  await Promise.all(FIGHTS.map(loadFight));
-});
 
 test("an address with no fight asks for one, then opens the same page in it", async () => {
   await renderAppAt("/learn/k-sword");
   assert.ok(screen.getByRole("heading", { name: "Pick a Fight" }));
-  await userEvent.setup().click(screen.getByRole("link", { name: /M11S/ }));
+  // The link opens the fight, which waits for its data: React asks for an awaited act.
+  await act(() => userEvent.setup().click(screen.getByRole("link", { name: /M11S/ })));
   // Every page but Home loads from its own file, so the tests wait for the page to draw.
   assert.ok(await screen.findByText("The boss jumps to the SWORD. Where do you go?"));
   assert.equal(where(), "/m11s/learn/k-sword");

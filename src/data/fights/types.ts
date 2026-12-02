@@ -1,7 +1,7 @@
 // What a fight gives the site: everything the tabs, the arena and the full fight read from it.
 // Each fight has its own folder in src/data/fights/ and builds one FightData in its index.ts. The
 // shared code never imports a fight's files; it reads the fight you are on (useFight) or the
-// list of fights (FIGHTS in index.ts).
+// catalogue of fights (FIGHTS in index.ts), which loads each fight's data when it opens.
 import type {
   Ability,
   Category,

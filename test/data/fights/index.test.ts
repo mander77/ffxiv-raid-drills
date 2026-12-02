@@ -1,7 +1,7 @@
 // The catalogue of fights (src/data/fights/index.ts): its light entries name the same fights as
 // their data, and each fight's data loads once.
 import { assert, test } from "vitest";
-import { FIGHTS, fightById, loadEveryFight, loadedFight, loadFight } from "../../../src/data/fights";
+import { FIGHTS, fightById, loadEveryFight, loadFight } from "../../../src/data/fights";
 import { FIGHT_DATA } from "../../fights";
 
 test("each entry has the id and the names of the fight its load gives", () => {
@@ -23,7 +23,7 @@ test("a fight loads once: every call gives the same promise, and its data once l
   const entry = FIGHTS[0];
   assert.equal(loadFight(entry), loadFight(entry));
   const data = await loadFight(entry);
-  assert.equal(loadedFight(entry), data);
+  assert.equal(data.id, entry.id);
   assert.equal(loadEveryFight(), loadEveryFight());
   assert.deepEqual(await loadEveryFight(), FIGHT_DATA);
 });

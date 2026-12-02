@@ -1,6 +1,6 @@
 import { use } from "react";
 import { Navigate, Outlet, useParams } from "react-router";
-import { fightById, loadedFight, loadFight } from "../data/fights";
+import { fightById, loadFight } from "../data/fights";
 import { useFightScope } from "../hooks/useFightScope";
 import { FightDataContext } from "../lib/fightScope";
 import { FightChooser } from "./FightChooser";
@@ -14,10 +14,10 @@ export function FightGate() {
   const { fight } = useFightScope();
   if (id !== undefined && !fightById(id)) return <Navigate to="/" replace />;
   if (!fight) return <FightChooser />;
-  // Once the fight has loaded, its data is read at once, so a later draw never waits. Before
-  // that, `use` waits for it: the same promise on every draw (loadFight), so it loads once.
-  // `use` may come after an early return, unlike a hook.
-  const data = loadedFight(fight) ?? use(loadFight(fight));
+  // `use` waits for the fight's data: the same promise on every draw (loadFight), so it loads
+  // once, and once it has loaded, `use` gives it at once. `use` may come after an early return,
+  // unlike a hook, but it must run on every draw that reaches it.
+  const data = use(loadFight(fight));
   return (
     <FightDataContext value={data}>
       <Outlet />
