@@ -60,8 +60,8 @@ type OverlayShape =
   | ({ t: "puddle"; r: number; life?: number } & At)
   // An attack whose size no source gives yet: a dashed grey ring with a "?".
   | ({ t: "unknown" } & At)
-  | ({ t: "tag"; s: string } & At)
-  | ({ t: "mark"; l: string; r: MarkRole } & At)
+  | ({ t: "tag"; text: string } & At)
+  | ({ t: "mark"; label: string; role: MarkRole } & At)
   /** `n` numbers Orbital Omen's portals; the Arena Split's tether portals have none. */
   | ({ t: "portal"; vert: boolean; n?: number } & At)
   | ({ t: "scythe"; ux: number; uy: number; dx: number; dy: number; held?: boolean } & At)
@@ -83,7 +83,9 @@ export interface Reach {
   melee: number;
 }
 
-/** The boss marker. `f` is the facing in degrees clockwise from north; null hides the arrow. */
+/** The boss marker. `f` is the facing in degrees clockwise from north; null hides the arrow.
+    `d` is the direction of the jump that brought him here, as a unit vector (a jump set's
+    weapons): he faces the way he jumped. */
 // TS note: `number | null` must be stated. With "strict" on, null is not a valid number,
 // much like C# nullable reference types with warnings treated as errors.
 export interface Boss {

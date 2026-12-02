@@ -349,7 +349,7 @@ function meleeEclTetherPic(s: SlotName): Picture {
     otherWait = at(lp1 ? 135 : 225, 5);
   return {
     ...d,
-    after: [...(d.after ?? []).filter((o) => !(o.t === "mark" && o.l === s)), you(s, me)],
+    after: [...(d.after ?? []).filter((o) => !(o.t === "mark" && o.label === s)), you(s, me)],
     options: [youIn(s, d.zone, me), youAt(s, otherWait, 3.5), youAt(s, CORNER_STAND.sw, 6), youAt(s, [50, 94], 6)],
   };
 }
@@ -529,8 +529,8 @@ export const ECLIPTIC_PICTURES: Partial<Record<string, (s: SlotName) => Picture>
       tower = CENTER,
       out = fromDrill("m-hb", s, "tanks").zone;
     // As a tank you are one of the two in the tower: your mark shows only with the answer.
-    const tanks = tank ? [...all.filter((o) => !(o.t === "mark" && o.l === s)), you(s, s === "MT" ? [46, 58.5] : [54, 58.5])] : all,
-      before = tank ? all.filter((o) => !(o.t === "mark" && o.l === s)) : all;
+    const tanks = tank ? [...all.filter((o) => !(o.t === "mark" && o.label === s)), you(s, s === "MT" ? [46, 58.5] : [54, 58.5])] : all,
+      before = tank ? all.filter((o) => !(o.t === "mark" && o.label === s)) : all;
     return {
       overlays: [kickTower(tower)],
       boss: BOSS,

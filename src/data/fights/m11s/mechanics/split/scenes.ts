@@ -116,8 +116,8 @@ const lastSpot = (s: SlotName, side: SplitSide, end: SplitEnd): Extract<Overlay,
   t: "mark",
   x: side === "west" ? PLATFORM_X.west[0] + 5 : PLATFORM_X.east[1] - 5,
   y: end === "north" ? 5 : 95,
-  l: s,
-  r: markRole(partyOf(s).role),
+  label: s,
+  role: markRole(partyOf(s).role),
 });
 /** The four tether portals, as the arena draws them. */
 export const portalsOf = (endsSide: SplitSide): Overlay[] =>
@@ -168,7 +168,7 @@ export function portalLines(side: SplitSide, covered: SplitHalf): Overlay[] {
   };
   const [x0, x1] = halfX(side, covered);
   // The tag sits north of the middle, clear of waymarks B and D and of the first puddle.
-  return [band(side, covered), band(otherSide(side), otherHalf(covered)), { t: "tag", x: (x0 + x1) / 2, y: 33, s: "PORTAL LINES" }];
+  return [band(side, covered), band(otherSide(side), otherHalf(covered)), { t: "tag", x: (x0 + x1) / 2, y: 33, text: "PORTAL LINES" }];
 }
 /** The portals of the side portal lines, before they go off: one per line, LINE_PORTAL_OUT outside
     the north or the south wall (`lineEnd`: "either north or south", Hector's video, 12:39). Each
@@ -348,7 +348,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
     toward = otherEnd(end),
     portal = portalAt(far, toward, r.endsSide);
   // Your end changes each round, so a tag marks it from the first puddle on. Its spot is the app's.
-  const yourEnd: Overlay = { t: "tag", x: platformMid(side), y: end === "north" ? 10 : 90, s: "YOUR END" };
+  const yourEnd: Overlay = { t: "tag", x: platformMid(side), y: end === "north" ? 10 : 90, text: "YOUR END" };
   const pair = tether ? undefined : r.pair,
     knocked = pair?.walk ? otherEnd(end) : end;
   const whyEnd = tether
@@ -360,7 +360,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
       : "Your end is where you got knocked.";
   // Before your first answer you stand where the towers threw you, like the others.
   const party = roundParty(s, r, knocked, pair?.who);
-  const you: Extract<Overlay, { t: "mark" }> = { t: "mark", x: party.you[0], y: party.you[1], l: s, r: markRole(partyOf(s).role) };
+  const you: Extract<Overlay, { t: "mark" }> = { t: "mark", x: party.you[0], y: party.you[1], label: s, role: markRole(partyOf(s).role) };
   return {
     setup: [
       tether ? "You have a tether. You are on the " + side + " platform." : "No tether. You are on the " + side + " platform.",
@@ -503,7 +503,7 @@ export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, 
     end = firstTowerEnd(s),
     at = SPLIT_TOWER[home][end],
     knock = knockFor(home, tether?.portal ?? null);
-  const mark: Extract<Overlay, { t: "mark" }> = { t: "mark", x: at[0], y: at[1], l: s, r: markRole(partyOf(s).role) };
+  const mark: Extract<Overlay, { t: "mark" }> = { t: "mark", x: at[0], y: at[1], label: s, role: markRole(partyOf(s).role) };
   // Everyone soaks their first tower and lands where they resolve the first round.
   const you1: Quad = knock === "across" ? { side: otherSide(home), end } : { side: home, end: otherEnd(end) };
   const r1 = (plans ?? splitPlans(s, tether !== null, you1, randomPath(s, tether !== null).you2)).r1;
@@ -596,8 +596,8 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
     t: "mark",
     x: side === "west" ? PLATFORM_X.west[0] + IN : PLATFORM_X.east[1] - IN,
     y: w.end === "north" ? IN : 100 - IN,
-    l: w.who,
-    r: markRole(partyOf(w.who).role),
+    label: w.who,
+    role: markRole(partyOf(w.who).role),
   };
   return {
     setup: [

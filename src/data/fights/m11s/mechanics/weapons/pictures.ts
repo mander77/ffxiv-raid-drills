@@ -55,7 +55,7 @@ function rawAxePic(s: SlotName): Picture {
     co = AXE_SPREAD_SPOTS[otherLightParty(s)];
   // On the other light party's spot for your role, a step to its side: their spread and yours
   // both hit you both.
-  const onThem = [...AXE_SPREAD.filter((o) => !(o.t === "mark" && o.l === s)), you(s, [co[0] - 7, co[1]])];
+  const onThem = [...AXE_SPREAD.filter((o) => !(o.t === "mark" && o.label === s)), you(s, [co[0] - 7, co[1]])];
   const south = cluster([50, 66], NONTANK, 3),
     front = cluster([50, 14], NONTANK, 3);
   return {
@@ -74,7 +74,7 @@ function tankAxePic(s: SlotName): Picture {
   const d = fromDrill("m-raw-axe", s),
     far: Point = [50, 92],
     south = [...cluster([50, 66], NONTANK, 3), you(s, [61.5, 66])];
-  const others = (marks: Overlay[]): Overlay[] => marks.filter((o) => !(o.t === "mark" && o.l === s));
+  const others = (marks: Overlay[]): Overlay[] => marks.filter((o) => !(o.t === "mark" && o.label === s));
   const mine = s === "MT" ? TANKS_APART[0] : TANKS_APART[1],
     apart: Point = mine.t === "mark" ? [mine.x, mine.y] : CENTER;
   return {

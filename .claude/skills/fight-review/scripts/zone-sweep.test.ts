@@ -120,14 +120,14 @@ test(`every point of each correct area in ${fight.id} is out of its step's attac
   for (const s of SLOTS)
     for (const code of CODES) {
       for (const drill of fight.drills.filter((d) => drillFor(d, s))) sweep(s, `Practice ${drill.id}`, buildPattern(drill, s, code).scene, worst);
-      for (const seg of fight.clock.build(s, code, fight.clock.random).segs) sweep(s, `Pressure "${seg.title}"`, seg.scene, worst);
+      for (const seg of fight.fullFight.build(s, code, fight.fullFight.random).segs) sweep(s, `Pressure "${seg.title}"`, seg.scene, worst);
     }
   // Every value of every pick, so a pattern that random codes rarely build is checked too.
   for (const s of SLOTS)
-    for (const row of fight.clock.rows)
+    for (const row of fight.fullFight.rows)
       for (const [value] of row.options)
         for (const code of CODES.slice(0, 3))
-          for (const seg of fight.clock.build(s, code, { ...fight.clock.random, [row.key]: value }).segs)
+          for (const seg of fight.fullFight.build(s, code, { ...fight.fullFight.random, [row.key]: value }).segs)
             sweep(s, `Pressure "${seg.title}"`, seg.scene, worst);
   const found = [...worst]
     .sort(([a], [b]) => a.localeCompare(b))

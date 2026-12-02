@@ -35,7 +35,7 @@ export interface FightSettingsProps {
     the bottom on a phone. */
 export function FightSettings({ code, choices, onChange }: FightSettingsProps) {
   const wide = useMediaQuery("(min-width: 768px)");
-  const { clock } = useFight();
+  const { fullFight: clock } = useFight();
   const slot = useSlotStore((s) => s.slot);
   /** The picks that matter to your role (ChoiceRow.roles): a melee has no Ecliptic puddles. */
   const rows = clock.rows.filter((r) => !r.roles || r.roles.includes(partyOf(slot).role));

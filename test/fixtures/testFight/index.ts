@@ -44,7 +44,7 @@ const TIMELINE_CARD: QuizItem = {
 
 function build(s: SlotName, code: string): Fight {
   return {
-    segs: [{ title: "Test Spread", drills: [DRILL.id], scene: scene(), k: 0, from: 5, due: [10] }],
+    segs: [{ title: "Test Spread", drills: [DRILL.id], scene: scene(), quarterTurns: 0, from: 5, due: [10] }],
     events: [
       { t: 10, name: "Test Spread", cats: ["spot"] },
       { t: 30, name: "Test Enrage", cats: ["enrage"] },
@@ -95,7 +95,7 @@ export const TEST_FIGHT: FightData = {
   ],
   timelineCategories: (row) => (row === 0 ? ["spot"] : ["enrage"]),
   enrage: 30,
-  clock: {
+  fullFight: {
     random: {},
     rows: [],
     help: "The test fight has no picks.",

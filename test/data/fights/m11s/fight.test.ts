@@ -27,14 +27,14 @@ test("every mechanic has one hit time per step, in order, inside the fight", { t
   for (const s of SLOTS)
     eachFight(fights(s), (f) => {
       let prevFrom = -1;
-      for (const g of f.segs) {
-        assert.equal(g.due.length, g.scene.steps.length, `${g.title}: one hit time per step`);
-        assert.isAbove(g.from, prevFrom, `${g.title}: mechanics in fight order`);
-        g.due.forEach((d, j) => {
-          assert.isAbove(d, j ? g.due[j - 1] : g.from - 0.01, `${g.title}: hit times in order`);
+      for (const seg of f.segs) {
+        assert.equal(seg.due.length, seg.scene.steps.length, `${seg.title}: one hit time per step`);
+        assert.isAbove(seg.from, prevFrom, `${seg.title}: mechanics in fight order`);
+        seg.due.forEach((d, j) => {
+          assert.isAbove(d, j ? seg.due[j - 1] : seg.from - 0.01, `${seg.title}: hit times in order`);
         });
-        assert.isBelow(g.due[g.due.length - 1], f.end, `${g.title}: before the end`);
-        prevFrom = g.from;
+        assert.isBelow(seg.due[seg.due.length - 1], f.end, `${seg.title}: before the end`);
+        prevFrom = seg.from;
       }
     });
 });
@@ -56,11 +56,11 @@ test("the fights these tests build reach every value of every pick, for every sl
 test("no full-fight scene marks your own slot: the moving marker is you", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
   for (const s of SLOTS)
     eachFight(fights(s), (f) => {
-      for (const g of f.segs) {
-        const drawn = [...g.scene.overlays, ...g.scene.steps.flatMap((st) => [...(st.cue ?? []), ...(st.reveal ?? [])])];
+      for (const seg of f.segs) {
+        const drawn = [...seg.scene.overlays, ...seg.scene.steps.flatMap((st) => [...(st.cue ?? []), ...(st.reveal ?? [])])];
         assert.isFalse(
-          drawn.some((o) => o.t === "mark" && o.l === s),
-          `${g.title}: a mark for ${s}`,
+          drawn.some((o) => o.t === "mark" && o.label === s),
+          `${seg.title}: a mark for ${s}`,
         );
       }
     });
@@ -69,7 +69,7 @@ test("no full-fight scene marks your own slot: the moving marker is you", { time
 test("Practice's second towers still mark where you ended the last round", () => {
   for (const s of SLOTS) {
     const scene = DRILLS.find((d) => d.id === "m-split-towers2")?.build(s, null);
-    assert.isTrue(scene?.overlays.some((o) => o.t === "mark" && o.l === s));
+    assert.isTrue(scene?.overlays.some((o) => o.t === "mark" && o.label === s));
   }
 });
 
@@ -78,11 +78,11 @@ test("every click is due on a timeline line, and the lines run in time order", {
     f.events.forEach((e, j) => {
       assert.isAtLeast(e.t, j ? f.events[j - 1].t : 0, e.name);
     });
-    for (const g of f.segs)
-      for (const d of g.due)
+    for (const seg of f.segs)
+      for (const d of seg.due)
         assert.ok(
           f.events.some((e) => Math.abs(e.t - d) < 0.05),
-          `${g.title}: nothing on the timeline at ${d}`,
+          `${seg.title}: nothing on the timeline at ${d}`,
         );
   });
 });
@@ -91,8 +91,8 @@ test("the boss turns to the first weapon when his cast starts, at least 6 second
   fights,
 }) => {
   eachFight(fights("H1"), (f) => {
-    const set1 = f.segs.find((g) => g.title === "Assault Evolved"),
-      set2 = f.segs.find((g) => g.title.startsWith("Void Stardust into"));
+    const set1 = f.segs.find((seg) => seg.title === "Assault Evolved"),
+      set2 = f.segs.find((seg) => seg.title.startsWith("Void Stardust into"));
     if (!set1?.turn || !set2?.turn) throw new Error("both Assault Evolved sets need a turn time");
     assert.closeTo(set1.turn.at, 42.2, 0.05, "first set: 0:48.2 minus the 6.0 s cast");
     assert.closeTo(set2.turn.at, 86.7, 0.05, "second set: 1:32.7 minus the 6.0 s cast");
@@ -109,7 +109,7 @@ test("every drill has a place on the fight clock", { timeout: MANY_FIGHTS_TIMEOU
   // Two-way and Four-way Fireball take turns from fight to fight, so check over many fights.
   for (const s of ["H1", "MT"] as const)
     eachFight(fights(s), (f) => {
-      for (const id of f.segs.flatMap((g) => g.drills)) {
+      for (const id of f.segs.flatMap((seg) => seg.drills)) {
         assert.ok(ids.has(id), `the fight names a drill that does not exist: ${id}`);
         seen.add(id);
       }
@@ -123,23 +123,23 @@ test("the arena is split from Flatliner until the Crown of Arcadia that joins it
     f.split.map((t) => f.events.find((e) => Math.abs(e.t - t) < 0.05)?.name),
     ["Flatliner", "Crown of Arcadia"],
   );
-  for (const g of f.segs) {
+  for (const seg of f.segs) {
     // A scene that splits the arena at one of its hits (Flatliner, in the lineup) splits it then.
-    const splits = g.scene.splitAfter === undefined ? g.from : g.due[g.scene.splitAfter];
+    const splits = seg.scene.splitAfter === undefined ? seg.from : seg.due[seg.scene.splitAfter];
     assert.equal(
-      Boolean(g.scene.split),
+      Boolean(seg.scene.split),
       splits >= f.split[0] && splits < f.split[1],
-      `${g.title}: split arena only between Flatliner and the Crown`,
+      `${seg.title}: split arena only between Flatliner and the Crown`,
     );
   }
 });
 
 test("the second Raw Steel Trophy and the second Void Stardust go the other way", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
   eachFight(fights("H1"), (f) => {
-    const raw = f.segs.filter((g) => g.title.startsWith("Raw Steel Trophy")).map((g) => g.title.split(": ")[1]);
+    const raw = f.segs.filter((seg) => seg.title.startsWith("Raw Steel Trophy")).map((seg) => seg.title.split(": ")[1]);
     assert.sameMembers(raw, ["Axe", "Scythe"]);
-    const first = f.segs.find((g) => g.title.startsWith("Void Stardust into"))?.scene.steps[4].q ?? "";
-    const again = f.segs.find((g) => g.title === "Void Stardust (Second Time)")?.scene.steps[3].q ?? "";
+    const first = f.segs.find((seg) => seg.title.startsWith("Void Stardust into"))?.scene.steps[4].q ?? "";
+    const again = f.segs.find((seg) => seg.title === "Void Stardust (Second Time)")?.scene.steps[3].q ?? "";
     assert.notEqual(/Comet/.test(first), /Comet/.test(again), "one spread and one stack");
   });
 });
@@ -159,14 +159,14 @@ test("Raw Steel Trophy: the casts list each weapon's tank hit, and the hits mark
 test("Watch the Correct Moves: the spot it clicks is correct for every step", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
   for (const s of SLOTS)
     eachFight(fights(s), (f) => {
-      for (const g of f.segs) {
+      for (const seg of f.segs) {
         const results: StepResult[] = [];
-        g.scene.steps.forEach((st, j) => {
+        seg.scene.steps.forEach((st, j) => {
           const base = st.zf ? st.zf(results) : st.z;
-          if (!base) throw new Error(`${g.title}: step ${j + 1} has no zone`);
-          const zone = rotZone(base, g.k),
+          if (!base) throw new Error(`${seg.title}: step ${j + 1} has no zone`);
+          const zone = rotZone(base, seg.quarterTurns),
             p = zoneCenter(zone);
-          assert.ok(inZone(p, zone), `${g.title}: step ${j + 1}`);
+          assert.ok(inZone(p, zone), `${seg.title}: step ${j + 1}`);
           results.push({ p, ok: true, z: zone, drop: st.drop ? p : null });
         });
       }
@@ -178,9 +178,9 @@ test("no two mechanics run at once: each one's last click is due before the next
 }) => {
   for (const s of ["H1", "H2"] as const)
     eachFight(fights(s), (f) => {
-      f.segs.slice(1).forEach((g, k) => {
+      f.segs.slice(1).forEach((seg, k) => {
         const prev = f.segs[k];
-        assert.isAtMost(Math.max(...prev.due), g.from, `${prev.title} runs into ${g.title}`);
+        assert.isAtMost(Math.max(...prev.due), seg.from, `${prev.title} runs into ${seg.title}`);
       });
     });
 });

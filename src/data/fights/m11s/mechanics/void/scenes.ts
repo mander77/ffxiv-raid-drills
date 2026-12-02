@@ -15,7 +15,7 @@ import { COMET_SPOT_REACH, cometSpread, firstPuddle, puddleAfter } from "./zones
 
 /** The tank and melee marks on their spread spots around a boss at c, facing f. */
 export const spreadMarks = (c: Point = CENTER, f = 0): Overlay[] =>
-  fixedAround(c, f).map((m): Overlay => ({ t: "mark", x: m.p[0], y: m.p[1], l: m.l, r: m.r }));
+  fixedAround(c, f).map((m): Overlay => ({ t: "mark", x: m.p[0], y: m.p[1], label: m.l, role: m.r }));
 export const FIXED_SPREAD_MARKS = spreadMarks();
 /** Fire and Fury: the boss, facing north, cleaves his front and back. */
 export const FIRE_AND_FURY: Overlay[] = fireAndFury([50, 50], 0);
@@ -200,13 +200,20 @@ function fixedCometStep(s: SlotName, mine: { p: Point; dir: string }, c: Point, 
 /** Crushing Comet's stack marker on the healer `on`, from the stack step (`at`) until the party
     stacks. The party drops its puddles together, so the healer stands with you. */
 function cometMark(s: SlotName, on: SlotName, at: number): Scene["headMark"] {
-  return { on: { t: "mark", x: 50, y: 50, l: on, r: "H" }, you: on === s, n: 1, at, follow: true };
+  return { on: { t: "mark", x: 50, y: 50, label: on, role: "H" }, you: on === s, n: 1, at, follow: true };
 }
 
 /** Comet's spread marker on you, from the spread step (`at`) until you spread. It shows on your
     last spot (cactbot's head marker 008B: a spread marker on every player). */
 function spreadMarker(s: SlotName, at: number): Scene["headMark"] {
-  return { on: { t: "mark", x: 50, y: 50, l: s, r: markRole(partyOf(s).role) }, you: true, at, follow: true, marker: "spread", all: true };
+  return {
+    on: { t: "mark", x: 50, y: 50, label: s, role: markRole(partyOf(s).role) },
+    you: true,
+    at,
+    follow: true,
+    marker: "spread",
+    all: true,
+  };
 }
 
 /* The first Void Stardust runs straight into the second weapon set: the weapons are already

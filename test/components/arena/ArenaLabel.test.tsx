@@ -12,7 +12,7 @@ const draw = (look: LabelLook) =>
   );
 
 test("its box is centred on the spot, with the text in the middle", () => {
-  draw("ok");
+  draw("correct");
   const text = screen.getByText("MT");
   assert.equal(text.getAttribute("x"), "50");
   const box = text.previousElementSibling;
@@ -21,7 +21,7 @@ test("its box is centred on the spot, with the text in the middle", () => {
 });
 
 test("your own spot has the plain look; another look adds its class", () => {
-  draw("ok");
+  draw("correct");
   assert.equal(screen.getByText("MT").parentElement?.getAttribute("class"), "zlabel");
   draw("later");
   assert.equal(screen.getAllByText("MT")[1].parentElement?.getAttribute("class"), "zlabel later");

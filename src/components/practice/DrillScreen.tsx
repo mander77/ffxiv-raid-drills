@@ -86,7 +86,7 @@ export function DrillScreen({
   onReplaySpawns,
   onPick,
 }: DrillScreenProps) {
-  const { scene: sc, k } = pattern;
+  const { scene: sc, quarterTurns } = pattern;
   // The state of a try is kept with the try it belongs to. A new try reads fresh state from its
   // first draw, so the screen never draws a new mechanic with the last one's answers. The screen
   // is not given a key for a new try, so the list of mechanics stays where it is, under your pointer.
@@ -105,7 +105,7 @@ export function DrillScreen({
   function handleArenaClick(p: Point): void {
     // After an incorrect spot the mechanic waits for Next step, so a click does not answer by accident.
     if (done || status === "incorrect") return;
-    const r = answerStep(sc, k, results, p);
+    const r = answerStep(sc, quarterTurns, results, p);
     if (!r) return;
     const next = [...results, r];
     update({ results: next, status: statusAfter(sc, next), shown: false });
@@ -321,7 +321,7 @@ export function DrillScreen({
       <LiveArena
         key={tryKey}
         scene={sc}
-        k={k}
+        quarterTurns={quarterTurns}
         // A step under review: the arena as it was when you answered it, and no clicks.
         results={seen ? results.slice(0, seen.at + 1) : results}
         showLast={status !== "ask" || done}

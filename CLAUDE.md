@@ -247,7 +247,8 @@ src/lib/scene.ts     the boss's moves in a scene (jumpsNext, facingNext), and wh
                      mechanics (bossAfter), for every fight
 src/lib/reference.ts the Cheat Sheet lookups (learnCard, practiceDrill, slotAnswer, referenceByPhase)
 src/data/fights/index.ts  the fights (FIGHTS) and fightById. Add a new fight here.
-src/data/fights/types.ts  FightData: what a fight gives the site (its data, arena sizes, full fight)
+src/data/fights/types.ts  FightData: what a fight gives the site (its data, arena sizes, and its
+                     full fight, `fullFight`)
 src/data/categories.ts    the ability categories' names (CATEGORIES), shared by every fight
 src/data/sourceLookups.ts the lookups a fight binds to its source.gen.ts (cactbot, bossmod...)
 src/lib/route.ts     the moving marker's route (correctRoute, clickRoute, runnerAt, showOf), shared
@@ -509,16 +510,23 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   drill. A **try** is one go at a drill, on its screen (`DrillScreen`).
 - **Pattern**: the random parts of a drill, built from a **code** (`buildPattern`).
 - **Correct** and **incorrect**: an answer that was or was not the one to give. Not "right" or
-  "wrong": "right" is only a direction, so write "directly behind", not "right behind".
+  "wrong": "right" is only a direction, so write "directly behind", not "right behind". In the
+  code too: not "ok" or "bad". A step in the run is `"correct"`, `"incorrect"` or `"slow"`
+  (`Answered.kind`).
 - **Step**: one question of a drill. Its **status** (`StepStatus`) is ask, correct or incorrect.
 - **Phase**: a phase of the fight (Phase 1 to 4), and nothing else.
 - **Look ahead**: a step where you spot something early and act on it later (`Step.lookAhead`).
   The screen says "Look Ahead", at the start of the line, every time.
-- **Look**: the colour of a zone's area or a label (`ZoneLook`, `LabelLook`).
+- **Look**: the colour of a zone's area or a label (`ZoneLook`, `LabelLook`), and nothing else.
+  `"correct"` is the correct spot; `"missedCorrect"` is the correct spot after an incorrect click,
+  a lighter green. The prompt's colours are its **tone** (`Prompt.tone`); the run stopped at a new
+  mechanic is **waiting for Go** (`FightState.waitingForGo`); the runner's wait before it moves
+  is `SHOW_DELAY`.
 - **Zone**: a spot on the arena. `ZoneArea` draws its area, `ZoneLabel` its label.
 - **Overlay**: a piece drawn on the arena (an attack, a weapon, a tag, a player mark); `Shape`
   draws one.
-- **Mark**: a player's mark on the arena, or the boss (`BossMark`).
+- **Mark**: a player's mark on the arena, or the boss (`BossMark`). A player mark
+  (`{t:"mark"}`) has its `label` (the slot name it shows) and its `role`.
 - **Party**: the other seven players on the arena, each at their spot (`Step.party`,
   `Scene.party`). They go to a step's spot once you answer it; `early` players go when it is asked.
   The **rest formation** is where everyone, you too, stands between mechanics (`restSpot`): the
@@ -556,7 +564,14 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Fight**: the full fight on the clock (`Fight`, `FightScreen`), in two modes (`FightMode`):
   **the run** (`"run"`), where you click your spots and get a score ("run" means only this), and **Watch the Correct Moves**
   (`"watch"`), the player. A **frame** is one step of the fight clock (`tickFight`,
-  `useFightFrame`).
+  `useFightFrame`). The clock's state is a `FightState`, held in `clockRef` on the fight screen;
+  `setClock` moves it to a time. A fight's builder of the full fight is `FightData.fullFight`.
+- **Segment**: one stretch of the full fight with a mechanic on the arena (`FightSeg`). In the
+  code a segment is `seg` and its place in `Fight.segs` is `si` (or `segIndex`).
+- **Quarter turns**: how far the arena is turned, in quarter turns clockwise (`quarterTurns`, on a
+  `Pattern` and a `FightSeg`; `rot` turns a point by it).
+- **Stop**: one spot on the moving marker's route (`Stop`, `lib/route.ts`). Its times end in
+  `At`: `hitAt`, `showAt`, `clickAt`.
 - **Jump set**: the weapons the boss jumps to in order, in Assault Evolved and Ultimate Trophy
   Weapons (`JumpSet`, `buildJumpSet`).
 - **Pick**: one random part of the full fight, such as the first weapon order. `Picks` are the

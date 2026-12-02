@@ -70,11 +70,11 @@ export const choicesText = (rows: readonly ChoiceRow[], c: Choices): string =>
 
 /** The choices in a link's text, checked by the fight's `clean`. */
 export const parseChoices = (fight: FightData, text: string): Choices =>
-  fight.clock.clean(Object.fromEntries(text.split(",").map((p) => p.split("="))));
+  fight.fullFight.clean(Object.fromEntries(text.split(",").map((p) => p.split("="))));
 
 /** The address of the player for a fight, after the fight's base: its code, its picks (when any
     is set) and the moment. */
 export function playerLink(fight: FightData, code: string, choices: Choices, t?: number): string {
-  const picks = choicesText(fight.clock.rows, choices);
+  const picks = choicesText(fight.fullFight.rows, choices);
   return `/pressure/${code}${picks ? `/${picks}` : ""}${t ? `?t=${Math.round(t * 10) / 10}` : ""}`;
 }

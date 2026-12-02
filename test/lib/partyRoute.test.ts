@@ -47,8 +47,8 @@ const WITH_PARTY = [
 function scenesOf(d: Drill): Array<{ sc: Scene; k: number; s: SlotName; code: string }> {
   return slotsOf(d.id).flatMap((s) =>
     CODES.map((code) => {
-      const { scene, k } = buildPattern(d, s, code);
-      return { sc: scene, k, s, code };
+      const { scene, quarterTurns } = buildPattern(d, s, code);
+      return { sc: scene, k: quarterTurns, s, code };
     }),
   );
 }
@@ -130,7 +130,7 @@ test("no other player stands on a step's spot before you answer it, unless their
 function drawnYou(sc: Scene): Point | undefined {
   if (sc.tether && !sc.tether.from) return [sc.tether.you.x, sc.tether.you.y];
   if (sc.headMark?.you && !sc.headMark.at) return [sc.headMark.on.x, sc.headMark.on.y];
-  const mark = sc.overlays.find((o) => o.t === "mark" && o.l === sc.party?.slot);
+  const mark = sc.overlays.find((o) => o.t === "mark" && o.label === sc.party?.slot);
   return mark?.t === "mark" ? [mark.x, mark.y] : undefined;
 }
 
@@ -168,7 +168,7 @@ test("Pressure: on the player each other player runs to their spots; in the run 
   const correct = correctRoute(f);
   const youAt = (si: number, j: number) => correct.find((x) => x.si === si && x.j === j) ?? null;
   const watch = partyRoutes(f, youAt);
-  const withParty = f.segs.filter((g) => g.scene.party).length;
+  const withParty = f.segs.filter((seg) => seg.scene.party).length;
   assert.isAbove(withParty, 0);
   for (const who of SLOT_NAMES.filter((x) => x !== "H1")) assert.isNotEmpty(watch.get(who), `${who} has a route`);
   assert.isEmpty(watch.get("H1") ?? [], "you run your own route");
@@ -176,10 +176,10 @@ test("Pressure: on the player each other player runs to their spots; in the run 
   const mt = watch.get("MT") ?? [];
   const first = mt.find((x, i) => i > 0 && dist(x.p, mt[i - 1].p) > 5 && !x.pre);
   if (!first) throw new Error("the main tank never moves");
-  assert.isTrue(near(runnerAt(mt, first.hit, restOf(f, "MT")).at, first.p), "on the player, there at the hit");
+  assert.isTrue(near(runnerAt(mt, first.hitAt, restOf(f, "MT")).at, first.p), "on the player, there at the hit");
   // In the run with no answers yet, they never leave for it.
   const run = partyRoutes(f, youAt, () => undefined).get("MT") ?? [];
-  const waiting = runnerAt(run, first.hit + 5, restOf(f, "MT")).at;
+  const waiting = runnerAt(run, first.hitAt + 5, restOf(f, "MT")).at;
   assert.isFalse(near(waiting, first.p), "in the run, they wait for your answer");
 });
 
@@ -208,17 +208,17 @@ test("Pressure: nobody takes a mechanic's start spot before the mechanic appears
     const f = buildFight("H1", code);
     const correct = correctRoute(f);
     const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null);
-    f.segs.forEach((g) => {
-      for (const [l, p] of Object.entries(g.scene.party?.start ?? {})) {
+    f.segs.forEach((seg) => {
+      for (const [l, p] of Object.entries(seg.scene.party?.start ?? {})) {
         const who = l as SlotName;
         // On the split arena they wait in their quadrant, which gives nothing away.
-        if (g.scene.split) continue;
+        if (seg.scene.split) continue;
         const route = routes.get(who) ?? [];
         // A player who is there already from the mechanic before gives nothing away.
-        const before = route.filter((x) => x.hit <= g.from).at(-1);
+        const before = route.filter((x) => x.hitAt <= seg.from).at(-1);
         if (before && near(before.p, p)) continue;
-        const at = runnerAt(route, g.from - 0.01, restOf(f, who)).at;
-        assert.isFalse(near(at, p), `${code} ${g.title}: ${who} waits for the mechanic`);
+        const at = runnerAt(route, seg.from - 0.01, restOf(f, who)).at;
+        assert.isFalse(near(at, p), `${code} ${seg.title}: ${who} waits for the mechanic`);
       }
     });
   }
@@ -279,17 +279,17 @@ test("after each weapon, nobody stands in the sword's cross, the axe's hit or th
 test("Pressure: in Ecliptic Stampede's puddles, the others take their corners only once you answer", () => {
   for (const s of ["H1", "H2"] as const) {
     const fights = CODES.map((code) => buildFight(s, code));
-    const f = fights.find((x) => x.segs.some((g) => g.drills[0] === "m-ecl-start"));
+    const f = fights.find((x) => x.segs.some((seg) => seg.drills[0] === "m-ecl-start"));
     if (!f) throw new Error("no fight with Ecliptic Stampede's puddles");
-    const si = f.segs.findIndex((g) => g.drills[0] === "m-ecl-start");
-    const g = f.segs[si];
+    const si = f.segs.findIndex((seg) => seg.drills[0] === "m-ecl-start");
+    const seg = f.segs[si];
     const correct = correctRoute(f);
     // In the run you have answered every mechanic before this one, and not its first step yet.
     const answeredAt = (i: number, j: number): number | undefined => (i < si ? f.segs[i].due[j] : undefined);
     const routes = partyRoutes(f, (i, j) => correct.find((x) => x.si === i && x.j === j) ?? null, answeredAt);
     for (const who of (["H1", "H2", "R1", "R2"] as const).filter((x) => x !== s)) {
-      const at = runnerAt(routes.get(who) ?? [], g.due[0] + 5, restOf(f, who)).at;
-      assert.isAbove(dist(at, rot(ECL_START[who], g.k)), 9, `${s}: ${who} waits off their corner`);
+      const at = runnerAt(routes.get(who) ?? [], seg.due[0] + 5, restOf(f, who)).at;
+      assert.isAbove(dist(at, rot(ECL_START[who], seg.quarterTurns)), 9, `${s}: ${who} waits off their corner`);
     }
   }
 });

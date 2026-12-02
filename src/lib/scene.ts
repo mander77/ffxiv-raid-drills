@@ -30,12 +30,12 @@ export function bossAfter(f: Fight, t: number): { si: number; boss: Boss; since:
   let si = f.segs.length - 1;
   while (si >= 0 && endOf(si) > t) si--;
   if (si < 0) return { si, boss: MIDDLE, since: Number.NEGATIVE_INFINITY };
-  const g = f.segs[si];
+  const seg = f.segs[si];
   const end = endOf(si);
   const middle = f.events.find((e) => e.name === "--middle--" && e.t > end && e.t <= t);
   if (middle) return { si, boss: MIDDLE, since: middle.t };
-  const sc = g.scene;
-  const boss = sc.bossAt ? sc.bossAt(g.due.length) : sc.boss ? rotOverlay(sc.boss, g.k) : MIDDLE;
+  const sc = seg.scene;
+  const boss = sc.bossAt ? sc.bossAt(seg.due.length) : sc.boss ? rotOverlay(sc.boss, seg.quarterTurns) : MIDDLE;
   // In the middle the arena draws him facing no way, as before the first mechanic.
   return { si, boss: boss.x === 50 && boss.y === 50 ? MIDDLE : boss, since: end };
 }

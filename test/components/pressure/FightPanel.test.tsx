@@ -20,9 +20,9 @@ function panelAt(t: number) {
 }
 
 test("during a mechanic it names the mechanic", () => {
-  const g = FIGHT.segs[0];
-  panelAt(g.from + 0.1);
-  assert.ok(screen.getByRole("heading", { name: g.title }));
+  const seg = FIGHT.segs[0];
+  panelAt(seg.from + 0.1);
+  assert.ok(screen.getByRole("heading", { name: seg.title }));
 });
 
 test("between mechanics it names the next one, and its button goes there", async () => {

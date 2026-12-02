@@ -90,7 +90,7 @@ export function FightScreen({
     if (startAt !== undefined) seek(s, startAt);
     return s;
   });
-  const sim = useRef(first);
+  const clockRef = useRef(first);
   /** The fight the clock runs, to see when the fight prop changes. */
   const built = useRef(fight);
   const [frames] = useState(() => new FightFrames());
@@ -110,7 +110,7 @@ export function FightScreen({
 
   /** Draw what changed: the view when its key changed, and every part that moves. */
   function refresh(): void {
-    const s = sim.current;
+    const s = clockRef.current;
     const v = viewOf(s);
     setView((was) => (was.key === v.key ? was : v));
     frames.run(s);
@@ -125,7 +125,7 @@ export function FightScreen({
   // One step of the clock per animation frame.
   const step = useEffectEvent((dt: number) => {
     if (ended.current) return;
-    const s = sim.current;
+    const s = clockRef.current;
     const was = s.t;
     const tick = tickFight(s, dt, speed);
     // Paused, nothing moves, so the frame is skipped, unless a part of the screen asked for one
@@ -161,42 +161,42 @@ export function FightScreen({
   }, []);
 
   function togglePause(): void {
-    const s = sim.current;
+    const s = clockRef.current;
     s.paused = !s.paused;
     // Go, after a stop at a new mechanic, works the same way.
-    s.look = false;
+    s.waitingForGo = false;
     onPause?.(s.paused ? s.t : null);
     refresh();
   }
   function seekTo(t: number): void {
-    const s = sim.current;
+    const s = clockRef.current;
     seek(s, t);
     if (s.paused) onPause?.(s.t);
     refresh();
   }
   /** The player: go to a mechanic. Paused, it opens where its first step is asked. */
-  function goToSeg(g: FightSeg): void {
-    seekTo(sim.current.paused ? askAt(sim.current.fight, g, 0) : g.from);
+  function goToSeg(seg: FightSeg): void {
+    seekTo(clockRef.current.paused ? askAt(clockRef.current.fight, seg, 0) : seg.from);
   }
   /** The player: a click on a step chip goes to that step, paused. */
-  function goToStep(g: FightSeg, j: number): void {
-    const s = sim.current;
+  function goToStep(seg: FightSeg, j: number): void {
+    const s = clockRef.current;
     s.paused = true;
-    s.look = false;
-    seekTo(stepGoAt(s.fight, g, j));
+    s.waitingForGo = false;
+    seekTo(stepGoAt(s.fight, seg, j));
   }
   /** The player: what the casts coming up let you do. A click on a cast pauses a few seconds
       before it, so you see it come; a drag moves the clock, which waits while you hold the timer
       and plays on after if it was playing. */
   const castControls: CastControls = {
     goTo(t) {
-      const s = sim.current;
+      const s = clockRef.current;
       s.paused = true;
-      s.look = false;
+      s.waitingForGo = false;
       seekTo(t - CAST_GO_LEAD);
     },
     hold(holding) {
-      const s = sim.current;
+      const s = clockRef.current;
       if (holding) {
         pausedBeforeHold.current = s.paused;
         s.paused = true;
@@ -209,8 +209,8 @@ export function FightScreen({
     scrub: seekTo,
   };
   function restart(): void {
-    sim.current = newFightState(mode, fight, { paused: sim.current.paused, stops });
-    onPause?.(sim.current.paused ? 0 : null);
+    clockRef.current = newFightState(mode, fight, { paused: clockRef.current.paused, stops });
+    onPause?.(clockRef.current.paused ? 0 : null);
     refresh();
   }
   function handlePointClick(p: Point): void {
@@ -219,7 +219,7 @@ export function FightScreen({
       togglePause();
       return;
     }
-    const s = sim.current;
+    const s = clockRef.current;
     const si = clickTarget(s);
     if (si < 0) return;
     showAnswer(answerFightStep(s, si, p));
@@ -230,7 +230,7 @@ export function FightScreen({
   // paused at the end of a mechanic, Enter goes to the next one.
   /** The player, paused at the end of a mechanic: go to the next one. Returns whether it went. */
   function goToNextSeg(): boolean {
-    const s = sim.current;
+    const s = clockRef.current;
     const si = activeSeg(s.fight, s.t);
     const nx = si >= 0 ? nextSeg(s.fight, si) : null;
     if (!s.paused || !nx || s.results[si].length < s.fight.segs[si].due.length) return false;
@@ -239,7 +239,7 @@ export function FightScreen({
   }
   useFightKeys({
     onPlayPause: togglePause,
-    onSkip: mode === "watch" ? (seconds) => seekTo(sim.current.t + seconds) : undefined,
+    onSkip: mode === "watch" ? (seconds) => seekTo(clockRef.current.t + seconds) : undefined,
     onEnter: mode === "watch" ? goToNextSeg : undefined,
   });
   // A new fight (new picks, another slot) is built again at the same moment, paused or playing.
@@ -247,10 +247,10 @@ export function FightScreen({
   const rebuild = useEffectEvent((next: Fight) => {
     if (built.current === next) return;
     built.current = next;
-    const was = sim.current;
+    const was = clockRef.current;
     const s = newFightState(mode, next, { paused: was.paused, stops });
     seek(s, was.t);
-    sim.current = s;
+    clockRef.current = s;
     refresh();
   });
   useEffect(() => rebuild(fight), [fight]);
@@ -260,9 +260,9 @@ export function FightScreen({
     <div className="flex items-center gap-2 rounded-lg border bg-card py-1.5 pr-1.5 pl-3">
       <RunProgress />
       <Button variant="outline" size="sm" onClick={togglePause}>
-        {view.look ? "Go" : view.paused ? "Resume" : "Pause"}
+        {view.waitingForGo ? "Go" : view.paused ? "Resume" : "Pause"}
       </Button>
-      <Button variant="outline" size="sm" onClick={() => onQuit?.(sim.current)}>
+      <Button variant="outline" size="sm" onClick={() => onQuit?.(clockRef.current)}>
         Quit
       </Button>
     </div>
@@ -270,7 +270,7 @@ export function FightScreen({
   const playBar = (
     <FightPlayBar
       end={fight.end}
-      marks={fight.segs.map((g) => ({ t: g.from, name: g.title }))}
+      marks={fight.segs.map((seg) => ({ t: seg.from, name: seg.title }))}
       paused={view.paused}
       speed={speed}
       onPlay={togglePause}
@@ -278,7 +278,7 @@ export function FightScreen({
       onSpeed={(v) => onSpeed?.(v)}
       settings={settings}
       onRestart={restart}
-      onNewFight={() => onNewFight?.(sim.current.t)}
+      onNewFight={() => onNewFight?.(clockRef.current.t)}
     />
   );
   const mechanicPanel = (
@@ -364,12 +364,12 @@ export function FightScreen({
         <>
           {result && <RunResult key={result.n} kind={result.kind} />}
           <Countdown />
-          {view.paused && !view.look && (
+          {view.paused && !view.waitingForGo && (
             <div className="absolute inset-0 grid place-items-center bg-background/75">
               <Button onClick={togglePause}>Resume</Button>
             </div>
           )}
-          {view.look && view.si >= 0 && (
+          {view.waitingForGo && view.si >= 0 && (
             // A stop at a new mechanic: a bar at the bottom of the arena, which leaves the floor in view.
             <div className="absolute inset-x-2 bottom-2 flex items-center gap-3 rounded-lg border bg-card p-3 text-sm shadow-md">
               <span className="flex-1">

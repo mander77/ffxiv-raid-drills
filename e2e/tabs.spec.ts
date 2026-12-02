@@ -178,7 +178,7 @@ test("Practice: a correct click and an incorrect click on the arena", async ({ p
   const pattern = buildPattern(drill, "H1", code);
   const zone = stepZone(pattern.scene.steps[0], []);
   if (!zone) throw new Error("no zone");
-  const correct = zoneCenter(rotZone(zone, pattern.k));
+  const correct = zoneCenter(rotZone(zone, pattern.quarterTurns));
 
   const arena = page.getByRole("img", { name: "Arena map. Click where you stand." });
   /** Click a spot given in arena units: the picture's own screen matrix turns it into pixels. */

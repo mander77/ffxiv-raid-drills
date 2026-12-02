@@ -26,8 +26,8 @@ test("every Mechanics question has an arena picture for both slots", () => {
         before = figSVG(f, false, ""),
         after = figSVG(f, true, "");
       assert.include(before, "<svg", item.id);
-      assert.notInclude(before, 'class="zone ok"', `${item.id}: the answer shows before you answer`);
-      if (f.answer?.length) assert.include(after, 'class="zone ok"', `${item.id}: the answer does not show after you answer`);
+      assert.notInclude(before, 'class="zone correct"', `${item.id}: the answer shows before you answer`);
+      if (f.answer?.length) assert.include(after, 'class="zone correct"', `${item.id}: the answer does not show after you answer`);
     }
   }
 });
@@ -42,7 +42,7 @@ test("every answer has a preview, and no preview looks like the correct answer",
       assert.equal(f.options?.length, answers.length, `${item.id} ${s}: one preview for each answer`);
       f.options?.forEach((p, k) => {
         const svg = figSVG(f, false, "", p);
-        assert.notInclude(svg, 'class="zone ok"', `${item.id} answer ${k + 1}: a preview shows the green answer zone`);
+        assert.notInclude(svg, 'class="zone correct"', `${item.id} answer ${k + 1}: a preview shows the green answer zone`);
         assert.isAbove(p.pieces.length + (p.zones?.length ?? 0), 0, `${item.id} answer ${k + 1}: the preview draws nothing`);
         if (p.zones?.length) assert.include(svg, 'class="zone pick"', item.id);
       });
@@ -53,7 +53,7 @@ test("every answer has a preview, and no preview looks like the correct answer",
 type Box = [number, number, number, number];
 const boxOf = (o: Overlay): Box | null => {
   if (o.t === "tag") {
-    const w = o.s.length * 1.75 + 2.4;
+    const w = o.text.length * 1.75 + 2.4;
     return [o.x - w / 2, o.y - 1.9, o.x + w / 2, o.y + 1.9];
   }
   if (o.t === "mark") return [o.x - 2.4, o.y - 2.4, o.x + 2.4, o.y + 2.4];

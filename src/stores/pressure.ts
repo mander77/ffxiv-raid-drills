@@ -56,7 +56,7 @@ export const usePressureStore = create<PressureState>()(
           ...current,
           secs: pick(DECIDE_SECONDS, s.secs, current.secs),
           stops: s.stops === true,
-          choices: Object.fromEntries(FIGHTS.map((f) => [f.id, f.clock.clean(s.choices?.[f.id])])),
+          choices: Object.fromEntries(FIGHTS.map((f) => [f.id, f.fullFight.clean(s.choices?.[f.id])])),
           speed: pick(SPEEDS, s.speed, current.speed),
         };
       },
@@ -65,4 +65,4 @@ export const usePressureStore = create<PressureState>()(
 );
 
 /** Your picks for a fight, for a selector: usePressureStore((s) => choicesOf(s, fight)). */
-export const choicesOf = (st: Pick<PressureState, "choices">, fight: FightData): Choices => st.choices[fight.id] ?? fight.clock.random;
+export const choicesOf = (st: Pick<PressureState, "choices">, fight: FightData): Choices => st.choices[fight.id] ?? fight.fullFight.random;

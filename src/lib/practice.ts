@@ -10,10 +10,10 @@ import { scoreClick } from "./scoring";
 /** True when a new try at this drill can look different: random parts, a variant or a turn. */
 export const changes = (m: Drill): boolean => Boolean(m.random || m.variants || m.rotate);
 
-/** A mechanic's pattern: its scene, and `k`, how many quarter turns the arena is turned. */
+/** A mechanic's pattern: its scene, and `quarterTurns`, how many quarter turns the arena is turned. */
 export interface Pattern {
   scene: Scene;
-  k: number;
+  quarterTurns: number;
 }
 
 /** Each kind a mechanic can be, in order: one for most, several for a weapon mechanic (each
@@ -30,8 +30,8 @@ export const drillFor = (d: Drill, s: SlotName): boolean => !d.roles || d.roles.
 export function buildPattern(item: Drill, slot: SlotName, code: string): Pattern {
   return withSeed(code, () => {
     const v = item.variants ? item.variants[Math.floor(random() * item.variants.length)] : null;
-    const k = item.rotate ? Math.floor(random() * 4) : 0;
-    return { scene: item.build(slot, v), k };
+    const quarterTurns = item.rotate ? Math.floor(random() * 4) : 0;
+    return { scene: item.build(slot, v), quarterTurns };
   });
 }
 
@@ -44,9 +44,9 @@ export type StepStatus = "ask" | "correct" | "incorrect";
 
 /** Answer the next step with a click at p, in arena units. Returns the result, or null when there
     is no step left to answer. scoreClick (lib/scoring.ts) scores it, as on every tab. */
-export function answerStep(scene: Scene, k: number, results: readonly StepResult[], p: Point): StepResult | null {
+export function answerStep(scene: Scene, quarterTurns: number, results: readonly StepResult[], p: Point): StepResult | null {
   const step = scene.steps[results.length];
-  return step ? scoreClick(step, results, k, p) : null;
+  return step ? scoreClick(step, results, quarterTurns, p) : null;
 }
 
 /** The status after an answer: a correct spot stays on screen until the next click; an incorrect one waits
@@ -56,7 +56,7 @@ export const statusAfter = (scene: Scene, results: readonly StepResult[]): StepS
 
 /** The boss for the picture: where the scene puts him after n answers. While the next step is
     asked, he has already turned to face its weapon. */
-export function bossFor(scene: Scene, k: number, n: number, showLast: boolean): Boss | null {
-  const boss = scene.bossAt ? scene.bossAt(n) : scene.boss ? rotOverlay(scene.boss, k) : null;
+export function bossFor(scene: Scene, quarterTurns: number, n: number, showLast: boolean): Boss | null {
+  const boss = scene.bossAt ? scene.bossAt(n) : scene.boss ? rotOverlay(scene.boss, quarterTurns) : null;
   return boss && n > 0 && !showLast ? facingNext(scene, n, boss) : boss;
 }

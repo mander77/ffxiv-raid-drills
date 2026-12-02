@@ -88,12 +88,12 @@ const OFF_WALL = 2;
 /** True when a player at p stands on the arena, OFF_WALL inside its wall. */
 const offWall = ([x, y]: Point): boolean => x >= OFF_WALL && x <= 100 - OFF_WALL && y >= OFF_WALL && y <= 100 - OFF_WALL;
 
-/** The rocks on the floor once step j of the scene is answered, turned k quarter turns: the
+/** The rocks on the floor once step j of the scene is answered, turned `quarterTurns` quarter turns: the
     scene's own, and those the steps up to j drop, less those gone. */
-export function rocksAt(sc: Scene, j: number, k: number): Point[] {
+export function rocksAt(sc: Scene, j: number, quarterTurns: number): Point[] {
   const rocks = [...sc.overlays, ...sc.steps.slice(0, j + 1).flatMap((st) => st.reveal ?? [])].filter((o) => o.t === "rock");
   const gone = (o: (typeof rocks)[number]): boolean => rocks.some((g) => g.state === "gone" && g.x === o.x && g.y === o.y);
-  return rocks.filter((o) => !gone(o)).map((o) => rot([o.x, o.y], k));
+  return rocks.filter((o) => !gone(o)).map((o) => rot([o.x, o.y], quarterTurns));
 }
 
 /** Where every player who stands with you at step `st` goes: packed around where you went,
@@ -106,42 +106,49 @@ export const withYouAt = (st: Step, you: YouAt, rocks: readonly Point[] = [], ro
   return packAround(who, you.p, z ? (p) => inArena(p) && inZone(p, z) : inArena, clear);
 };
 
-/** A party spot on the arena, turned k quarter turns; "you" from the stack around you. */
-const placed = (who: SlotName, spot: PartySpot, k: number, stack: Map<SlotName, Point> | null): Point | null =>
-  spot === "you" ? (stack?.get(who) ?? null) : rot(spot, k);
+/** A party spot on the arena, turned `quarterTurns` quarter turns; "you" from the stack around you. */
+const placed = (who: SlotName, spot: PartySpot, quarterTurns: number, stack: Map<SlotName, Point> | null): Point | null =>
+  spot === "you" ? (stack?.get(who) ?? null) : rot(spot, quarterTurns);
 
 /** Where each other player stands before the first step: the scene's start, or the rest formation
-    around the boss, built from his `reach`. In arena units, turned k quarter turns. */
-export function partyStart(sc: Scene, k: number, reach: Reach): Map<SlotName, Point> {
-  return new Map(othersOf(sc).map((who) => [who, startOf(sc, who, k, reach)]));
+    around the boss, built from his `reach`. In arena units, turned `quarterTurns` quarter turns. */
+export function partyStart(sc: Scene, quarterTurns: number, reach: Reach): Map<SlotName, Point> {
+  return new Map(othersOf(sc).map((who) => [who, startOf(sc, who, quarterTurns, reach)]));
 }
 
 /** Where you stand before the first step, the same way as the others (partyStart): the scene's
     start for your slot, or your spot of the rest formation. Null when the scene does not draw the
     party. */
-export const youStart = (sc: Scene, k: number, reach: Reach): Point | null => (sc.party ? startOf(sc, sc.party.slot, k, reach) : null);
+export const youStart = (sc: Scene, quarterTurns: number, reach: Reach): Point | null =>
+  sc.party ? startOf(sc, sc.party.slot, quarterTurns, reach) : null;
 
 /** One player's start: the scene's start for them, or their rest spot around the boss. */
-function startOf(sc: Scene, who: SlotName, k: number, reach: Reach): Point {
+function startOf(sc: Scene, who: SlotName, quarterTurns: number, reach: Reach): Point {
   const boss = sc.bossAt ? sc.bossAt(0) : (sc.boss ?? { x: 50, y: 50, f: 0 });
-  return rot(sc.party?.start?.[who] ?? restSpot(who, boss, reach), k);
+  return rot(sc.party?.start?.[who] ?? restSpot(who, boss, reach), quarterTurns);
 }
 
 /** Where each other player stands once `results` are in, in arena units: their spot for the last
     step answered, and the `early` players of the step asked already at theirs. Empty when the
     scene does not draw the party. `reach` builds the rest formation (restSpot); `rockR` is a
     rock's radius, which the players who stand with you keep off. */
-export function partyNow(sc: Scene, k: number, results: readonly StepResult[], reach: Reach, rockR: number): Map<SlotName, Point> {
-  const at = partyStart(sc, k, reach);
+export function partyNow(
+  sc: Scene,
+  quarterTurns: number,
+  results: readonly StepResult[],
+  reach: Reach,
+  rockR: number,
+): Map<SlotName, Point> {
+  const at = partyStart(sc, quarterTurns, reach);
   const move = (j: number, only?: readonly SlotName[]): void => {
     const st = sc.steps[j],
       party = st?.party ?? {};
     const r = results[j],
-      stack = st && r ? withYouAt(st, { p: partyWent(r), z: r.z }, rocksAt(sc, j, k), rockR) : null;
+      stack = st && r ? withYouAt(st, { p: partyWent(r), z: r.z }, rocksAt(sc, j, quarterTurns), rockR) : null;
     for (const who of at.keys()) {
       const spot = party[who];
       if (spot == null || (only && !only.includes(who))) continue;
-      const p = placed(who, spot, k, stack);
+      const p = placed(who, spot, quarterTurns, stack);
       if (p) at.set(who, p);
     }
   };
@@ -163,16 +170,16 @@ export function partyRoutes(
   answeredAt?: (si: number, j: number) => number | undefined,
 ): Map<SlotName, Stop[]> {
   const routes = new Map<SlotName, Stop[]>(SLOT_NAMES.map((who) => [who, []]));
-  f.segs.forEach((g, si) => {
-    if (!g.scene.party) return;
-    for (const who of othersOf(g.scene)) routes.get(who)?.push(...segStops(g, si, who, f.rock, youAt, answeredAt));
+  f.segs.forEach((seg, si) => {
+    if (!seg.scene.party) return;
+    for (const who of othersOf(seg.scene)) routes.get(who)?.push(...segStops(seg, si, who, f.rock, youAt, answeredAt));
   });
   // A mechanic you do not play: nothing waits for your answer. Its index follows the segments, so
   // each mechanic keeps its own.
-  f.crowd?.forEach((g, i) => {
-    for (const who of othersOf(g.scene)) routes.get(who)?.push(...segStops(g, f.segs.length + i, who, f.rock, () => null));
+  f.crowd?.forEach((seg, i) => {
+    for (const who of othersOf(seg.scene)) routes.get(who)?.push(...segStops(seg, f.segs.length + i, who, f.rock, () => null));
   });
-  for (const r of routes.values()) r.sort((a, b) => a.hit - b.hit);
+  for (const r of routes.values()) r.sort((a, b) => a.hitAt - b.hitAt);
   return routes;
 }
 
@@ -180,33 +187,51 @@ export function partyRoutes(
     there once the mechanic appears, not before, since the spot can tell what the mechanic is (the
     tanks' spots for the scythe). */
 function segStops(
-  g: FightSeg,
+  seg: FightSeg,
   si: number,
   who: SlotName,
   rockR: number,
   youAt: (si: number, j: number) => YouAt | null,
   answeredAt?: (si: number, j: number) => number | undefined,
 ): Stop[] {
-  const start = g.scene.party?.start?.[who];
+  const start = seg.scene.party?.start?.[who];
   // On the split arena the rest formation is the gap between the platforms, so there they go
   // straight to their start, where the last mechanic left them, and never rest.
   const out: Stop[] = start
-    ? [{ p: rot(start, g.k), hit: g.from, show: g.from, si, j: -1, ...(g.scene.split ? { pre: rot(start, g.k) } : {}) }]
+    ? [
+        {
+          p: rot(start, seg.quarterTurns),
+          hitAt: seg.from,
+          showAt: seg.from,
+          si,
+          j: -1,
+          ...(seg.scene.split ? { pre: rot(start, seg.quarterTurns) } : {}),
+        },
+      ]
     : [];
-  g.scene.steps.forEach((st, j) => {
+  seg.scene.steps.forEach((st, j) => {
     const spot = st.party?.[who];
     if (spot == null) return;
     const you = spot === "you" ? youAt(si, j) : null;
-    const p = placed(who, spot, g.k, you && withYouAt(st, you, rocksAt(g.scene, j, g.k), rockR));
+    const p = placed(who, spot, seg.quarterTurns, you && withYouAt(st, you, rocksAt(seg.scene, j, seg.quarterTurns), rockR));
     if (!p) return;
     const early = st.early?.includes(who) ?? false;
     // In the run a player goes only once you answered the step; until then they wait.
     const click = answeredAt && !early ? (answeredAt(si, j) ?? Number.POSITIVE_INFINITY) : undefined;
     // The pre-position of the whole party, known in advance, when they go with you first.
-    const pre = out.length === 0 && spot === "you" ? g.pre : undefined;
+    const pre = out.length === 0 && spot === "you" ? seg.pre : undefined;
     // A knockback throws them too, from the step's source or from their own (each tower its soakers).
-    const knock = st.knock ? { knock: { from: rot(st.partyKnock?.[who] ?? st.knock.from, g.k), dist: st.knock.dist } } : {};
-    out.push({ p, hit: g.due[j], show: showOf(g, j), si, j, ...(pre ? { pre } : {}), ...(click != null ? { click } : {}), ...knock });
+    const knock = st.knock ? { knock: { from: rot(st.partyKnock?.[who] ?? st.knock.from, seg.quarterTurns), dist: st.knock.dist } } : {};
+    out.push({
+      p,
+      hitAt: seg.due[j],
+      showAt: showOf(seg, j),
+      si,
+      j,
+      ...(pre ? { pre } : {}),
+      ...(click != null ? { clickAt: click } : {}),
+      ...knock,
+    });
   });
   return out;
 }

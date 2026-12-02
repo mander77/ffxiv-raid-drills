@@ -38,21 +38,21 @@ function viaFight(s: FightState, si: number, results: readonly StepResult[], p: 
     through both paths, and checks that they agree. It moves on with Practice's answer at the
     middle. The state is in Watch the Correct Moves, where an answer keeps no clicks and no route. */
 function checkSeg(s: FightState, si: number, name: string): void {
-  const { scene, k } = s.fight.segs[si];
+  const { scene, quarterTurns } = s.fight.segs[si];
   const results: StepResult[] = [];
   for (let j = 0; j < scene.steps.length; j++) {
     const base = stepZone(scene.steps[j], results);
     if (!base) throw new Error(`${name} step ${j + 1}: no zone`);
-    const middle = zoneCenter(rotZone(base, k));
+    const middle = zoneCenter(rotZone(base, quarterTurns));
     for (const p of [middle, ...GRID])
-      expect(viaFight(s, si, results, p), `${name} step ${j + 1} at ${p}`).toEqual(scoreOf(answerStep(scene, k, results, p)));
-    const r = answerStep(scene, k, results, middle);
+      expect(viaFight(s, si, results, p), `${name} step ${j + 1} at ${p}`).toEqual(scoreOf(answerStep(scene, quarterTurns, results, p)));
+    const r = answerStep(scene, quarterTurns, results, middle);
     if (!r) throw new Error(`${name} step ${j + 1}: no answer`);
     // Watch the Correct Moves answers with the zone's middle.
     expect(viaFight(s, si, results, null), `${name} step ${j + 1}, the correct spot`).toEqual(scoreOf(r));
     results.push(r);
   }
-  assert.isNull(answerStep(scene, k, results, [50, 50]), `${name}: Practice has nothing left to answer`);
+  assert.isNull(answerStep(scene, quarterTurns, results, [50, 50]), `${name}: Practice has nothing left to answer`);
   assert.isNull(viaFight(s, si, results, [50, 50]), `${name}: Pressure has nothing left to answer`);
 }
 
@@ -64,9 +64,9 @@ test("Practice and Pressure score every click of every drill and variant the sam
       states.set(slot, s);
       // A drill with no random part, variant or turn builds the same pattern from every code.
       for (const code of changes(drill) ? CODES : CODES.slice(0, 1)) {
-        const { scene, k } = buildPattern(drill, slot, code);
+        const { scene, quarterTurns } = buildPattern(drill, slot, code);
         // The fight with the drill's pattern as its only mechanic. Answering reads only its segments.
-        s.fight = { ...s.fight, segs: [{ ...s.fight.segs[0], scene, k }] };
+        s.fight = { ...s.fight, segs: [{ ...s.fight.segs[0], scene, quarterTurns: quarterTurns }] };
         s.results = [[]];
         checkSeg(s, 0, `${drill.id}, ${slot}, code ${code}`);
       }
@@ -77,8 +77,8 @@ test("Practice and Pressure score every click of a full fight for every pick the
   for (const slot of READY_SLOTS)
     for (const c of FIGHT_CASES.filter((x) => x.choices !== RANDOM)) {
       const s = newFightState("watch", buildFight(slot, c.code, c.choices));
-      s.fight.segs.forEach((g, si) => {
-        checkSeg(s, si, `${slot}, code ${c.code}, ${g.title}`);
+      s.fight.segs.forEach((seg, si) => {
+        checkSeg(s, si, `${slot}, code ${c.code}, ${seg.title}`);
       });
     }
 });

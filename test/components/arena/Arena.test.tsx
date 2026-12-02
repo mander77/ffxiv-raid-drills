@@ -34,8 +34,8 @@ test("pieces go to their layers: attacks on the ground, weapons over the waymark
   const os: Overlay[] = [
     { t: "sword", x: 30, y: 30 },
     { t: "aoe", x: 50, y: 50, r: 10 },
-    { t: "tag", x: 20, y: 20, s: "SWORD" },
-    { t: "mark", x: 40, y: 40, l: "H1", r: "H" },
+    { t: "tag", x: 20, y: 20, text: "SWORD" },
+    { t: "mark", x: 40, y: 40, label: "H1", role: "H" },
   ];
   render(<Arena label="x" layers={pieceLayers(os)} />);
   const layer = (l: string): Element | null => document.querySelector(`[data-layer="${l}"]`);
@@ -134,7 +134,7 @@ test("an arena label is a box with its text, centred on its spot, in its colour"
     html,
     '<g class="zlabel pick"><rect x="33" y="17.9" width="14" height="4.2" rx=".9"></rect><text x="40" y="20">Go here</text></g>',
   );
-  assert.include(renderToStaticMarkup(<ArenaLabel at={[40, 20]} text="G1 / H1" w={16} h={4.6} look="ok" />), 'class="zlabel"');
+  assert.include(renderToStaticMarkup(<ArenaLabel at={[40, 20]} text="G1 / H1" w={16} h={4.6} look="correct" />), 'class="zlabel"');
 });
 
 test("a zone label sits above its zone, or below it at the top edge, and inside the picture", () => {

@@ -12,10 +12,10 @@ beforeAll(stubScreenMatrix);
 const FIGHT = buildFight("H1", "K7Q2");
 
 test("the player opens paused at its moment, on the mechanic there", () => {
-  const g = FIGHT.segs[0];
-  render(<FightScreen mode="watch" fight={FIGHT} slot="H1" startAt={g.from + 0.1} onDone={() => {}} />, { wrapper: TooltipProvider });
+  const seg = FIGHT.segs[0];
+  render(<FightScreen mode="watch" fight={FIGHT} slot="H1" startAt={seg.from + 0.1} onDone={() => {}} />, { wrapper: TooltipProvider });
   assert.ok(screen.getByRole("button", { name: "Play" }), "paused");
-  assert.ok(screen.getByRole("heading", { name: g.title }));
+  assert.ok(screen.getByRole("heading", { name: seg.title }));
 });
 
 test("the run shows your progress, and Quit hands back the fight so far", async () => {

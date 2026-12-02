@@ -92,7 +92,7 @@ export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
     const out = unit([w.p[0] - 50, w.p[1] - 50]);
     const u: Point = w.type === "scythe" ? scytheAxis(w, i) : (w.axis ?? [-out[1], out[0]]);
     const at = weaponTagAt(w.p, u);
-    const tag: Overlay = { t: "tag", spawn: i, x: at[0], y: at[1], s: w.type.toUpperCase() };
+    const tag: Overlay = { t: "tag", spawn: i, x: at[0], y: at[1], text: w.type.toUpperCase() };
     if (w.type === "scythe") {
       const d: Point = [u[1], -u[0]];
       overlays.push({ t: "scythe", spawn: i, x: w.p[0], y: w.p[1], ux: u[0], uy: u[1], dx: d[0], dy: d[1] }, tag);
@@ -349,7 +349,7 @@ export function heldWeapon(type: JumpWeaponType): Overlay[] {
   // matching members of the Overlay union, so one line covers both weapons.
   const icon: Overlay =
     type === "scythe" ? { t: "scythe", x, y, ux: 1, uy: 0, dx: 0, dy: -1, held: true } : { t: type, x, y, ux: 1, uy: 0, held: true };
-  return [icon, { t: "tag", x: HELD_TAG[0], y: HELD_TAG[1], s: type.toUpperCase() }];
+  return [icon, { t: "tag", x: HELD_TAG[0], y: HELD_TAG[1], text: type.toUpperCase() }];
 }
 /** The axe going off, as you (s) see it: the Shared Tank Buster on the tanks, and a spread on
     each of the other six on their spots. `hits` leaves out your own spread: you take it, and only

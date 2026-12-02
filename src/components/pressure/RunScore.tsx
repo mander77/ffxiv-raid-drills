@@ -26,7 +26,7 @@ export function RunScore({ fight, results, stopped, onAgain, onWatch }: RunScore
   const correct = all.filter((x) => x.ok).length;
   const slow = all.filter((x) => x.missed).length;
   const incorrect = all.length - correct - slow;
-  const misses = fight.segs.filter((_g, si) => results[si].some((x) => !x.ok));
+  const misses = fight.segs.filter((_seg, si) => results[si].some((x) => !x.ok));
   // After Quit: how far you got, counted in mechanics you answered at least once.
   const reached = results.filter((x) => x.length).length;
   return (
@@ -45,17 +45,17 @@ export function RunScore({ fight, results, stopped, onAgain, onWatch }: RunScore
               Practice These
             </h3>
             <ItemGroup aria-labelledby="practice-these" className="rounded-lg border">
-              {misses.map((g, i) => (
-                <Fragment key={g.title}>
+              {misses.map((seg, i) => (
+                <Fragment key={seg.title}>
                   {i > 0 && <ItemSeparator />}
                   <Item size="sm" role="listitem">
                     <ItemContent>
-                      <ItemTitle>{g.title}</ItemTitle>
+                      <ItemTitle>{seg.title}</ItemTitle>
                     </ItemContent>
-                    {g.drills[0] && (
+                    {seg.drills[0] && (
                       <ItemActions>
                         <Button variant="outline" size="sm" asChild>
-                          <Link to={link(`/practice/${g.drills[0]}`)}>Practice It</Link>
+                          <Link to={link(`/practice/${seg.drills[0]}`)}>Practice It</Link>
                         </Button>
                       </ItemActions>
                     )}

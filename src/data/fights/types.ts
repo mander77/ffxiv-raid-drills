@@ -76,7 +76,7 @@ export interface ChoiceRow {
 }
 
 /** The full fight on the clock, for Pressure. */
-export interface FightClock {
+export interface FullFightData {
   /** Every pick on "random". */
   random: Choices;
   /** The picks, in fight order. */
@@ -129,5 +129,5 @@ export interface FightData {
   /** The enrage, in seconds into the fight. */
   enrage: number;
   /** The full fight on the clock. */
-  clock: FightClock;
+  fullFight: FullFightData;
 }

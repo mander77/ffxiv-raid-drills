@@ -61,7 +61,7 @@ export const M11S: FightData = {
   abilities: ABILITIES,
   timelineCategories: (row) => timelineCategories(ABILITIES, TIMELINE, row),
   enrage: ENRAGE,
-  clock: {
+  fullFight: {
     random: RANDOM,
     rows: CHOICE_ROWS.map((r) => (r.key === "set1" || r.key === "set2" ? { ...r, order: WEAPONS } : r)),
     help: "Pick a part to practice it on purpose. For a weapon order, press Set order, then drag the cards into the order the boss takes them.",

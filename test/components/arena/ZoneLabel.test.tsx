@@ -54,8 +54,8 @@ test("a label keeps clear of the name tags on the arena", () => {
 test("Show Me draws the area's outline again over the players' marks, under your own", () => {
   const drill = DRILLS.find((d) => d.id === "m-split-tower");
   if (!drill) throw new Error("no m-split-tower");
-  const { scene, k } = buildPattern(drill, "H1", "2222");
-  const { container } = render(<LiveArena scene={scene} k={k} results={[]} showLast={false} hint />);
+  const { scene, quarterTurns } = buildPattern(drill, "H1", "2222");
+  const { container } = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint />);
   const layerOf = (el: Element | null) => el?.closest("[data-layer]")?.getAttribute("data-layer");
   assert.equal(layerOf(container.querySelector(".zone.pick:not(.edge)")), "zones", "the filled area under the marks");
   assert.equal(layerOf(container.querySelector(".zone.pick.edge")), "labels", "its outline over them");

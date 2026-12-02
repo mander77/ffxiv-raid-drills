@@ -6,7 +6,17 @@ import { cactbot } from "../../src/data/fights/m11s/sources";
 import { attackHits, dist, inZone, rotZone, thrownTo } from "../../src/lib/geometry";
 import { partyOf, READY_SLOTS } from "../../src/lib/party";
 import { restOf } from "../../src/lib/rest";
-import { clickRoute, correctRoute, LOOK, MOVEMENT_SPEED, REACT, REST_GAP, runnerAt, type Stop, THROW_TIME } from "../../src/lib/route";
+import {
+  clickRoute,
+  correctRoute,
+  MOVEMENT_SPEED,
+  REACT,
+  REST_GAP,
+  runnerAt,
+  SHOW_DELAY,
+  type Stop,
+  THROW_TIME,
+} from "../../src/lib/route";
 import type { Point, StepResult } from "../../src/types";
 import { eachCode } from "../codes";
 import { buildFight, MANY_FIGHTS_TIMEOUT } from "../m11s";
@@ -23,10 +33,10 @@ test("the correct route has one stop for every step of the fight, in time order"
         route = correctRoute(f);
       assert.equal(
         route.length,
-        f.segs.reduce((n, g) => n + g.due.length, 0),
+        f.segs.reduce((n, seg) => n + seg.due.length, 0),
       );
       route.forEach((st, k) => {
-        if (k) assert.isAtLeast(st.hit, route[k - 1].hit);
+        if (k) assert.isAtLeast(st.hitAt, route[k - 1].hitAt);
       });
     });
 });
@@ -36,17 +46,17 @@ test("every spot of the correct route is a correct answer, so the watched run sc
     eachCode(20, (code) => {
       const f = buildFight(s, code, RANDOM),
         route = correctRoute(f);
-      f.segs.forEach((g, si) => {
+      f.segs.forEach((seg, si) => {
         const res: StepResult[] = [];
         route
           .filter((st) => st.si === si)
           .sort((a, b) => a.j - b.j)
           .forEach((st) => {
-            const step = g.scene.steps[st.j],
+            const step = seg.scene.steps[st.j],
               base = step.zf ? step.zf(res) : step.z;
-            if (!base) throw new Error(`${g.title} step ${st.j + 1} has no zone`);
-            const z = rotZone(base, g.k);
-            assert.isTrue(inZone(st.p, z), `${g.title} step ${st.j + 1}: ${st.p}`);
+            if (!base) throw new Error(`${seg.title} step ${st.j + 1} has no zone`);
+            const z = rotZone(base, seg.quarterTurns);
+            assert.isTrue(inZone(st.p, z), `${seg.title} step ${st.j + 1}: ${st.p}`);
             res.push({ p: st.p, ok: true, z, drop: step.drop ? st.p : null });
           });
       });
@@ -55,15 +65,15 @@ test("every spot of the correct route is a correct answer, so the watched run sc
 
 test("the runner waits on a spot until its hit, then runs straight to the next spot", () => {
   const route: Stop[] = [
-    { p: [50, 34], hit: 10, show: 5, si: 0, j: 0 },
-    { p: [80, 34], hit: 20, show: 5, si: 0, j: 1 },
+    { p: [50, 34], hitAt: 10, showAt: 5, si: 0, j: 0 },
+    { p: [80, 34], hitAt: 20, showAt: 5, si: 0, j: 1 },
   ];
   // Before the mechanic shows: at the start, with no target yet.
   assert.deepEqual(runnerAt(route, 1, START), { at: START, target: null });
   // The mechanic is on the arena: still waiting, and the target is the spot for the first hit.
   assert.deepEqual(runnerAt(route, 5.5, START), { at: START, target: route[0] });
-  // It leaves LOOK seconds after the mechanic shows, and gets there at run speed.
-  const leave = 5 + LOOK,
+  // It leaves SHOW_DELAY seconds after the mechanic shows, and gets there at run speed.
+  const leave = 5 + SHOW_DELAY,
     arrive = leave + dist(START, [50, 34]) / MOVEMENT_SPEED;
   const mid = runnerAt(route, (leave + arrive) / 2, START);
   assert.isTrue(near(mid.at, [(START[0] + 50) / 2, (START[1] + 34) / 2]), `halfway: ${mid.at}`);
@@ -94,12 +104,12 @@ test("at run speed the runner is never more than half a second late to a correct
         route = correctRoute(f);
       // A look-ahead stop is never reached on purpose, so it does not count.
       for (const st of route.filter((x) => !x.lookAhead)) {
-        const g = f.segs[st.si];
+        const seg = f.segs[st.si];
         // How far short the runner is at the hit, in seconds of running. A Void Stardust puddle
         // counts when it drops, 3 seconds before it goes off, so the runner leaves it then.
-        const short = dist(runnerAt(route, st.hit, restOf(f, f.slot)).at, st.p) / MOVEMENT_SPEED;
-        if (short > 0.5 && !LATE_KNOWN.some((k) => k.slot === s && g.title === k.title && short <= k.max))
-          late.push(`${g.title} step ${st.j + 1}: ${short.toFixed(2)} s`);
+        const short = dist(runnerAt(route, st.hitAt, restOf(f, f.slot)).at, st.p) / MOVEMENT_SPEED;
+        if (short > 0.5 && !LATE_KNOWN.some((k) => k.slot === s && seg.title === k.title && short <= k.max))
+          late.push(`${seg.title} step ${st.j + 1}: ${short.toFixed(2)} s`);
       }
     });
   // The route runs to the middle of each spot, so a few tight spots are reached a little after
@@ -112,15 +122,15 @@ test("the spread after the puddles goes to the middle of the nearest open gap", 
     eachCode(20, (code) => {
       const f = buildFight(s, code, RANDOM),
         route = correctRoute(f);
-      f.segs.forEach((g, si) => {
-        const steps = g.scene.steps,
+      f.segs.forEach((seg, si) => {
+        const steps = seg.scene.steps,
           j = steps.findIndex((st) => st.q.startsWith("Puddles done. Comet"));
         if (j < 0) return;
         const spread = route.find((st) => st.si === si && st.j === j),
           last = route.find((st) => st.si === si && st.j === j - 1);
         if (!spread || !last) throw new Error("missing stops");
         // The spread spot is at most as far from the last puddle as the farthest gap (no long detour).
-        assert.isBelow(dist(spread.p, last.p), 50, `${g.title}: the spread spot is far from the last puddle`);
+        assert.isBelow(dist(spread.p, last.p), 50, `${seg.title}: the spread spot is far from the last puddle`);
       });
     });
 });
@@ -148,12 +158,12 @@ test("in a quiet stretch the runner pre-positions for the next mechanic", () => 
         moves = route.filter((st) => !st.lookAhead);
       let quiet = 0;
       moves.forEach((st, k) => {
-        if (k && st.show - moves[k - 1].hit < REST_GAP) return;
+        if (k && st.showAt - moves[k - 1].hitAt < REST_GAP) return;
         quiet++;
         // When the mechanic shows, the runner already stands on its pre-position. The runner does
         // not take a step of half a unit or less, so it can stand that close instead.
-        const at = runnerAt(route, st.show, restOf(f, f.slot)).at;
-        const pre = st.pre ?? restOf(f, f.slot)(st.show).p;
+        const at = runnerAt(route, st.showAt, restOf(f, f.slot)).at;
+        const pre = st.pre ?? restOf(f, f.slot)(st.showAt).p;
         assert.isAtMost(dist(at, pre), 0.5, `${f.segs[st.si].title}: at ${at}, not ${pre}`);
       });
       assert.isAbove(quiet, 2, "the fight has quiet stretches");
@@ -174,33 +184,33 @@ test("a look-ahead step has an answer, but the runner does not go there", () => 
     eachCode(10, (code) => {
       const f = buildFight(s, code, RANDOM),
         route = correctRoute(f),
-        si = f.segs.findIndex((g) => g.drills.includes("m-void"));
+        si = f.segs.findIndex((seg) => seg.drills.includes("m-void"));
       const pick = route.find((st) => st.si === si && st.j === 0),
         puddle = route.find((st) => st.si === si && st.j === 1);
       if (!pick || !puddle) throw new Error("missing Void Stardust stops");
       assert.isTrue(pick.lookAhead, "the weapon pick is a look-ahead");
       // From the moment the mechanic shows until the first puddle drops, the runner never goes to
       // the weapon, and its target is the first puddle spot (north, by A), never the weapon.
-      for (let t = pick.show; t < puddle.hit; t += 0.25) {
+      for (let t = pick.showAt; t < puddle.hitAt; t += 0.25) {
         const r = runnerAt(route, t, restOf(f, f.slot));
         assert.isAbove(dist(r.at, pick.p), 8, `at ${t.toFixed(2)} s the runner is on the weapon`);
         assert.equal(r.target, puddle, `at ${t.toFixed(2)} s the target is not the first puddle`);
       }
-      assert.isTrue(near(runnerAt(route, puddle.hit, restOf(f, f.slot)).at, puddle.p), "on the first puddle spot when it drops");
+      assert.isTrue(near(runnerAt(route, puddle.hitAt, restOf(f, f.slot)).at, puddle.p), "on the first puddle spot when it drops");
     });
 });
 
 test("a played-back run follows your clicks, each one at the hit of the step it answered", () => {
   const f = buildFight("H1", "K3PZ", RANDOM),
-    g = f.segs[1];
+    seg = f.segs[1];
   const route = clickRoute(f, [
     { si: 1, j: 1, p: [30, 30] },
     { si: 1, j: 0, p: [60, 60] },
     { si: 99, j: 0, p: [0, 0] },
   ]);
   assert.deepEqual(
-    route.map((st) => st.hit),
-    [g.due[0], g.due[1]],
+    route.map((st) => st.hitAt),
+    [seg.due[0], seg.due[1]],
     "in time order, and an unknown mechanic is left out",
   );
   assert.deepEqual(route[0].p, [60, 60]);
@@ -211,36 +221,36 @@ test("the watched run shows no weapon spot before the boss turns to the first we
     eachCode(20, (code) => {
       const f = buildFight(s, code, RANDOM),
         route = correctRoute(f);
-      f.segs.forEach((g, si) => {
-        if (!g.turn) return;
-        const first = g.scene.steps.length - g.turn.weapons;
-        for (const st of route.filter((x) => x.si === si && x.j >= first)) assert.isAtLeast(st.show, g.turn.at, g.title);
+      f.segs.forEach((seg, si) => {
+        if (!seg.turn) return;
+        const first = seg.scene.steps.length - seg.turn.weapons;
+        for (const st of route.filter((x) => x.si === si && x.j >= first)) assert.isAtLeast(st.showAt, seg.turn.at, seg.title);
         // Just before he turns, the target (and its blue area) is not a weapon spot yet.
-        const before = runnerAt(route, g.turn.at - 0.05, restOf(f, f.slot)).target;
-        assert.isFalse(before?.si === si && before.j >= first, `${g.title}: a weapon spot shows before he turns`);
+        const before = runnerAt(route, seg.turn.at - 0.05, restOf(f, f.slot)).target;
+        assert.isFalse(before?.si === si && before.j >= first, `${seg.title}: a weapon spot shows before he turns`);
       });
     });
 });
 
 test("your own click: the marker runs to the spot when you click it, not before", () => {
   const f = buildFight("H1", "K3PZ", RANDOM),
-    g = f.segs[1]; // the first Assault Evolved set
-  const tClick = g.due[0] - 4,
+    seg = f.segs[1]; // the first Assault Evolved set
+  const tClick = seg.due[0] - 4,
     p: Point = [30, 30];
   const route = clickRoute(f, [{ si: 1, j: 0, p, t: tClick }]);
-  assert.equal(route[0].click, tClick);
+  assert.equal(route[0].clickAt, tClick);
   assert.isUndefined(route[0].pre, "your own route takes no pre-position");
   assert.isTrue(near(runnerAt(route, tClick - 0.1, restOf(f, f.slot)).at, restOf(f, f.slot)(0).p), "before the click it stands still");
   // Half a second after the click it is half a second of running on its way.
   assert.closeTo(dist(runnerAt(route, tClick + 0.5, restOf(f, f.slot)).at, restOf(f, f.slot)(0).p), MOVEMENT_SPEED * 0.5, 1e-6);
-  assert.isTrue(near(runnerAt(route, g.due[0], restOf(f, f.slot)).at, p), "on the spot when the weapon hits");
+  assert.isTrue(near(runnerAt(route, seg.due[0], restOf(f, f.slot)).at, p), "on the spot when the weapon hits");
 });
 
 test("a tower's knockback throws the runner straight away from the tower, to where it lands", () => {
   const tower: Point = [11, 77],
     route: Stop[] = [
-      { p: [16, 77], hit: 10, show: 0, si: 0, j: 0, knock: { from: tower, dist: 57.5 } },
-      { p: [80, 50], hit: 20, show: 10, si: 1, j: 0 },
+      { p: [16, 77], hitAt: 10, showAt: 0, si: 0, j: 0, knock: { from: tower, dist: 57.5 } },
+      { p: [80, 50], hitAt: 20, showAt: 10, si: 1, j: 0 },
     ],
     land: Point = [16 + 57.5, 77];
   assert.ok(near(runnerAt(route, 9.9, START).at, [16, 77]), "on the spot until the hit");
@@ -258,7 +268,7 @@ test("in the full fight, Flatliner and every Arena Split tower throw the runner 
         knocks = correctRoute(f).filter((st) => st.knock);
       assert.equal(knocks.length, 4, `${s}: Flatliner, the first towers, the second towers and Arcadion Avalanche`);
       for (const st of knocks) {
-        const at = runnerAt(correctRoute(f), st.hit + THROW_TIME + 0.01, restOf(f, f.slot)).at,
+        const at = runnerAt(correctRoute(f), st.hitAt + THROW_TIME + 0.01, restOf(f, f.slot)).at,
           onPlatform = at[1] >= 0 && at[1] <= 100 && (at[0] <= 35 ? at[0] >= -15 : at[0] >= 65 && at[0] <= 115);
         assert.ok(onPlatform, `${s}: lands on a platform at (${at.map((v) => v.toFixed(1))})`);
       }
@@ -270,10 +280,10 @@ test("after each tower's throw, the next round's puddles go toward your end: whe
     eachCode(40, (code) => {
       const f = buildFight(s, code, RANDOM),
         route = correctRoute(f),
-        rounds = f.segs.filter((g) => g.drills[0] === "m-split-fire"),
+        rounds = f.segs.filter((seg) => seg.drills[0] === "m-split-fire"),
         throws = route.filter((st) => st.knock && f.segs[st.si].drills[0] !== "m-split-line").slice(0, 2);
       throws.forEach((st, r) => {
-        const at = runnerAt(route, st.hit + THROW_TIME + 0.01, restOf(f, f.slot)).at,
+        const at = runnerAt(route, st.hitAt + THROW_TIME + 0.01, restOf(f, f.slot)).at,
           setup = rounds[r].scene.setup.join(" "),
           side = setup.match(/on the (west|east) platform/)?.[1],
           // The round's puddles run toward its end: the second puddle's spot shows which way.
@@ -296,10 +306,10 @@ test("the watched run shows no Ultimate Trophy Weapons spot before its weapon sp
     eachCode(1, (code) => {
       const f = buildFight(s, code, RANDOM),
         route = correctRoute(f);
-      const si = f.segs.findIndex((g) => g.title === "Ultimate Trophy Weapons");
+      const si = f.segs.findIndex((seg) => seg.title === "Ultimate Trophy Weapons");
       const spawns = f.segs[si].spawns ?? [];
       assert.lengthOf(spawns, 6);
-      for (const st of route.filter((x) => x.si === si)) assert.isAtLeast(st.show, spawns[st.j], `weapon ${st.j + 1}`);
+      for (const st of route.filter((x) => x.si === si)) assert.isAtLeast(st.showAt, spawns[st.j], `weapon ${st.j + 1}`);
       const before = runnerAt(route, spawns[0] - 0.05, restOf(f, f.slot)).target;
       assert.isFalse(before?.si === si, "the first weapon's spot shows before it spawns");
     });
@@ -309,14 +319,14 @@ test("Watch the Correct Moves stands on your side before Flatliner, and it throw
   for (const s of SLOTS)
     eachCode(1, (code) => {
       const f = buildFight(s, code, RANDOM),
-        si = f.segs.findIndex((g) => g.drills[0] === "m-split-line"),
-        g = f.segs[si],
+        si = f.segs.findIndex((seg) => seg.drills[0] === "m-split-line"),
+        seg = f.segs[si],
         route = correctRoute(f),
-        [flatliner, lineup] = [0, 1].map((j) => g.scene.steps[j].z),
+        [flatliner, lineup] = [0, 1].map((j) => seg.scene.steps[j].z),
         west = partyOf(s).lp === 1;
       if (!flatliner || !lineup) throw new Error("the lineup steps have no zone");
-      const before = runnerAt(route, g.due[0] - 0.01, restOf(f, f.slot)).at,
-        after = runnerAt(route, g.due[0] + THROW_TIME + 0.01, restOf(f, f.slot)).at;
+      const before = runnerAt(route, seg.due[0] - 0.01, restOf(f, f.slot)).at,
+        after = runnerAt(route, seg.due[0] + THROW_TIME + 0.01, restOf(f, f.slot)).at;
       assert.ok(inZone(before, flatliner), `${s}: before Flatliner at (${before.map((v) => v.toFixed(1))})`);
       assert.equal(before[0] < 50, west, `${s}: on your own side of the boss`);
       assert.ok(inZone(after, lineup), `${s}: thrown to the lineup spot, at (${after.map((v) => v.toFixed(1))})`);

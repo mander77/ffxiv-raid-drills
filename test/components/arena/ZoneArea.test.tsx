@@ -8,7 +8,7 @@ function draw(zone: ZoneShape): Element {
   const { container } = render(
     <svg>
       <title>zone</title>
-      <ZoneArea zone={zone} look="ok" />
+      <ZoneArea zone={zone} look="correct" />
     </svg>,
   );
   const el = container.querySelector(".zone");

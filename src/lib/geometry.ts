@@ -1,11 +1,11 @@
 // Arena geometry. The arena is 100 x 100 units, north is up, y grows south.
 import type { Overlay, Point, Step, StepResult, Zone, ZoneShape } from "../types";
 
-/** Turn a point a quarter turn clockwise about the arena center, k times. */
-export function rot(p: Point, k: number): Point {
+/** Turn a point a quarter turn clockwise about the arena center, `quarterTurns` times. */
+export function rot(p: Point, quarterTurns: number): Point {
   let x = p[0],
     y = p[1];
-  for (let i = 0; i < k; i++) {
+  for (let i = 0; i < quarterTurns; i++) {
     const nx = 100 - y,
       ny = x;
     x = nx;
@@ -14,37 +14,37 @@ export function rot(p: Point, k: number): Point {
   return [x, y];
 }
 
-export function rotZone(z: Zone, k: number): Zone {
+export function rotZone(z: Zone, quarterTurns: number): Zone {
   // TS note: `"fn" in z` checks for a field at run time. TypeScript also uses it to narrow
   // the type: after this line, z is a CircleZone or a RectZone, never a RuleZone.
   // It plays the same role as `if (z is RuleZone r)` pattern matching in C#.
-  if ("fn" in z || !k) return z;
-  if ("c" in z) return { c: rot(z.c, k), r: z.r };
-  const a = rot([z.rect[0], z.rect[1]], k),
-    b = rot([z.rect[2], z.rect[3]], k);
+  if ("fn" in z || !quarterTurns) return z;
+  if ("c" in z) return { c: rot(z.c, quarterTurns), r: z.r };
+  const a = rot([z.rect[0], z.rect[1]], quarterTurns),
+    b = rot([z.rect[2], z.rect[3]], quarterTurns);
   return { rect: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])] };
 }
 
-/** Turn anything with x/y (and x2/y2, or a facing f) a quarter turn k times. */
+/** Turn anything with x/y (and x2/y2, or a facing f) a quarter turn `quarterTurns` times. */
 // TS note: `as Record<string, unknown>` is a type assertion. It changes what the compiler
 // believes about a value, and it changes nothing at run time. A C# cast can throw;
 // a TypeScript assertion never checks. Use assertions only where the code checks the value itself,
 // as the typeof tests below do.
-export function rotOverlay<T extends object>(o: T, k: number): T {
-  if (!k) return o;
+export function rotOverlay<T extends object>(o: T, quarterTurns: number): T {
+  if (!quarterTurns) return o;
   const src = o as Record<string, unknown>,
     n: Record<string, unknown> = { ...src };
   if (typeof src.x === "number" && typeof src.y === "number") {
-    const p = rot([src.x, src.y], k);
+    const p = rot([src.x, src.y], quarterTurns);
     n.x = p[0];
     n.y = p[1];
   }
   if (typeof src.x2 === "number" && typeof src.y2 === "number") {
-    const p = rot([src.x2, src.y2], k);
+    const p = rot([src.x2, src.y2], quarterTurns);
     n.x2 = p[0];
     n.y2 = p[1];
   }
-  if (typeof src.f === "number") n.f = (src.f + 90 * k) % 360;
+  if (typeof src.f === "number") n.f = (src.f + 90 * quarterTurns) % 360;
   return n as T;
 }
 
@@ -174,7 +174,7 @@ export function attackHits(o: Overlay, p: Point): boolean {
 }
 
 /** Why a click at p is not correct, when its step can say (`Step.whyNot`): for example the attack
-    that hits you there. p is on the arena as drawn, turned k quarter turns, so it is turned back
+    that hits you there. p is on the arena as drawn, turned `quarterTurns` quarter turns, so it is turned back
     first. */
-export const whyNotAt = (step: Step, results: StepResult[], p: Point, k: number): string | undefined =>
-  step.whyNot?.(rot(p, (4 - k) % 4), results);
+export const whyNotAt = (step: Step, results: StepResult[], p: Point, quarterTurns: number): string | undefined =>
+  step.whyNot?.(rot(p, (4 - quarterTurns) % 4), results);

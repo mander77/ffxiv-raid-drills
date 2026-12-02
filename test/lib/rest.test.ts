@@ -66,12 +66,12 @@ test("the rest formation turns and moves with the boss", () => {
 test("in the full fight's quiet stretches each player rests around the boss where he stands", () => {
   const f = buildFight("H1", "K7Q2");
   let away = 0;
-  for (const g of f.segs) {
+  for (const seg of f.segs) {
     // Just after the mechanic's last hit, the boss stays where it left him.
-    const t = g.due[g.due.length - 1] + 1;
+    const t = seg.due[seg.due.length - 1] + 1;
     const { boss } = bossAfter(f, t);
     if (boss.x !== 50 || boss.y !== 50) away++;
-    for (const who of SLOT_NAMES) assert.deepEqual(restOf(f, who)(t).p, restSpot(who, boss, f.reach), `${g.title}: ${who}`);
+    for (const who of SLOT_NAMES) assert.deepEqual(restOf(f, who)(t).p, restSpot(who, boss, f.reach), `${seg.title}: ${who}`);
   }
   assert.isAbove(away, 0, "the boss is off the middle after some mechanic");
 });
@@ -86,8 +86,8 @@ test("while the arena is split, nobody goes to rest in the gap between the platf
     const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null);
     let quiet = 0;
     // The quiet seconds of the split: after a mechanic's last hit and before the arena joins.
-    for (const g of f.segs) {
-      const end = g.due[g.due.length - 1];
+    for (const seg of f.segs) {
+      const end = seg.due[seg.due.length - 1];
       if (end < f.split[0] || end >= f.split[1]) continue;
       for (let t = end + 0.5; t < f.split[1]; t += 0.5) {
         if (activeSeg(f, t) >= 0) continue;

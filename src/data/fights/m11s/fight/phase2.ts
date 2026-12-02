@@ -13,7 +13,7 @@ const wallSeg = (n: number, scene: Scene): FightSeg => ({
   title: "Great Wall of Fire",
   drills: ["m-gwof"],
   scene,
-  k: 0,
+  quarterTurns: 0,
   from: castStart("GreatWallOfFireCast", "Great Wall of Fire (castbar)", n),
   due: [cactbot("Great Wall of Fire 1", n), cactbot("Great Wall of Fire 2", n), cactbot("Explosion 2", n)],
 });
@@ -38,7 +38,7 @@ export function phase2(s: SlotName): FightSeg[] {
       title: "Orbital Omen",
       drills: ["m-orbital"],
       scene: drill("m-orbital", s),
-      k: 0,
+      quarterTurns: 0,
       from: cactbot("Orbital Omen (castbar)"),
       due: [cactbot("Orbital Omen 1"), cactbot("Orbital Omen 2"), cactbot("Orbital Omen 3"), cactbot("Orbital Omen 4")],
     },
@@ -49,7 +49,7 @@ export function phase2(s: SlotName): FightSeg[] {
       title: "Meteorain: First Set",
       drills: ["m-meteor-1"],
       scene: drill("m-meteor-1", s),
-      k: 0,
+      quarterTurns: 0,
       from: cactbot("Meteorain"),
       due: melee ? [cactbot("--Meteor Markers 1--"), cactbot("Cosmic Kiss")] : [cactbot("Fearsome Fireball")],
     },
@@ -57,7 +57,7 @@ export function phase2(s: SlotName): FightSeg[] {
       title: "Meteorain: Second Set",
       drills: ["m-meteor-2"],
       scene: drill("m-meteor-2", s),
-      k: 0,
+      quarterTurns: 0,
       from: tank ? cactbot("--tethers--") : cactbot("Cosmic Kiss"),
       // A tank takes the tether to its rock, due as it hits (Foregone Fatality).
       due:
@@ -75,7 +75,7 @@ export function phase2(s: SlotName): FightSeg[] {
       title: "Meteorain: Third Set",
       drills: ["m-meteor-3"],
       scene: drill("m-meteor-3", s),
-      k: 0,
+      quarterTurns: 0,
       from: melee || ranged ? cactbot("Fearsome Fireball", 2) : cactbot("--tethers--", 2),
       due: ranged
         ? [cactbot("Explosion", 3), cactbot("Cosmic Kiss", 3)]
@@ -87,7 +87,7 @@ export function phase2(s: SlotName): FightSeg[] {
       title: "Meteorain: Last Line Stack",
       drills: ["m-meteor-4"],
       scene: drill("m-meteor-4", s),
-      k: 0,
+      quarterTurns: 0,
       // A tank's last tethers have no cactbot line. A tank waits on its third tether, out of the NW
       // rock, until that rock explodes, then walks to the last one (the owner, 2026-11-29).
       from: tank ? cactbot("Explosion", 4) : cactbot("Cosmic Kiss", 3),
