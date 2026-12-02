@@ -7,9 +7,10 @@ import { Shape } from "../../components/arena/Shape";
 import { Tether } from "../../components/arena/Tether";
 import type { Weapon } from "../../components/arena/Weapon";
 import {
-  ClickSpotIcon,
+  CheatSheetTabIcon,
   DarkModeIcon,
   DragHandleIcon,
+  LearnTabIcon,
   LightModeIcon,
   type LucideIcon,
   NewFightIcon,
@@ -19,11 +20,14 @@ import {
   PauseIcon,
   PickedIcon,
   PlayIcon,
+  PracticeTabIcon,
+  PressureTabIcon,
   PreviousCardIcon,
   ResetIcon,
   SettingsIcon,
   ShareIcon,
   TabMenuIcon,
+  TimelineTabIcon,
 } from "../../components/icons";
 import { LastAnswer } from "../../components/LastAnswer";
 import { PromptBar } from "../../components/PromptBar";
@@ -97,8 +101,14 @@ export const INTERFACE_GROUPS: readonly { title: string; icons: readonly Interfa
     ],
   },
   {
-    title: "Home",
-    icons: [{ icon: ClickSpotIcon, name: "Click a Spot", meaning: "Click where you stand: Practice, on its Start Here card." }],
+    title: "The Tabs",
+    icons: [
+      { icon: LearnTabIcon, name: "Learn", meaning: "A question card: Learn, on its Start Here card." },
+      { icon: PracticeTabIcon, name: "Practice", meaning: "Walk to where you stand: Practice, on its Start Here card." },
+      { icon: TimelineTabIcon, name: "Timeline", meaning: "What plays next: Timeline, on its Start Here card." },
+      { icon: PressureTabIcon, name: "Pressure", meaning: "The whole fight: Pressure, on its Start Here card." },
+      { icon: CheatSheetTabIcon, name: "Cheat Sheet", meaning: "Everything on one page: the Cheat Sheet, on its Start Here card." },
+    ],
   },
 ];
 

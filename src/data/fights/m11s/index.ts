@@ -52,12 +52,6 @@ export const M11S: FightData = {
   learnCards: LEARN_CARDS,
   learnGroups: LEARN_GROUPS,
   hero: { card: "k-raw-first", label: "Raw Steel Trophy on the arena: your spot is the green area" },
-  startPictures: {
-    learn: "k-scythe",
-    practice: "k-void-spread",
-    pressure: "k-sword",
-    sheet: ["k-raw-first", "k-axe", "k-dance-pair", "k-void", "k-meteor-stack", "k-orbital"],
-  },
   pictures: LEARN_PICTURES,
   timelineCards: TIMELINE_CARDS,
   timeline: TIMELINE,
