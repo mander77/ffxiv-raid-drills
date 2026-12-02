@@ -1,18 +1,24 @@
 import { cleanup, screen } from "@testing-library/react";
 import { assert, test } from "vitest";
-import { LiveArena } from "../../../src/components/arena/LiveArena";
+import { LiveArena, type LiveArenaProps } from "../../../src/components/arena/LiveArena";
 import { M11S } from "../../../src/data/fights/m11s";
 import { crushingComet } from "../../../src/data/fights/m11s/attacks";
 import { DRILLS } from "../../../src/data/fights/m11s/drills";
+import { CHOICE_ROWS, RANDOM } from "../../../src/data/fights/m11s/fight/picks";
+import { METEOR_ROCKS } from "../../../src/data/fights/m11s/mechanics/meteorain";
 import { avalancheScene, lineupPlan, splitRound } from "../../../src/data/fights/m11s/mechanics/split";
 import { spreadMarks, voidAgain, voidIntoWeapons } from "../../../src/data/fights/m11s/mechanics/void";
 import { buildAssault2 } from "../../../src/data/fights/m11s/mechanics/weapons";
+import { cactbot } from "../../../src/data/fights/m11s/sources";
+import { newFightState, seek, tickFight, viewOf } from "../../../src/lib/fight";
 import { round2, stepZone, zoneCenter } from "../../../src/lib/geometry";
+import { partyOf, READY_SLOTS } from "../../../src/lib/party";
 import { withYouAt } from "../../../src/lib/partyRoute";
 import { buildPattern, drillFor } from "../../../src/lib/practice";
 import { restSpot } from "../../../src/lib/rest";
 import type { StepResult } from "../../../src/types";
 import { CODES, eachOf, variantOf } from "../../codes";
+import { MANY_FIGHTS_TIMEOUT } from "../../m11s";
 import { render } from "../../render";
 import { slotsOf } from "../../slots";
 
@@ -610,4 +616,124 @@ test("Meteorain: Last Line Stack: the tethers and their portals are gone once th
         results.push({ p: st.stand ?? zoneCenter(z), correct: true, z, drop: null });
       });
     });
+});
+
+type Rocks = Map<string, "whole" | "broken">;
+
+/** The rocks LiveArena draws with these props, each by its spot in METEOR_ROCKS, whole or broken. */
+function drawnRocks(props: LiveArenaProps): Rocks {
+  const { container, unmount } = render(<LiveArena {...props} />);
+  const spots = Object.entries(METEOR_ROCKS);
+  const nameOf = (ps: Element[]): string => {
+    const pts = ps.flatMap((p) => (p.getAttribute("points") ?? "").split(" ").map((xy) => xy.split(",").map(Number)));
+    const c = [pts.reduce((a, p) => a + p[0], 0) / pts.length, pts.reduce((a, p) => a + p[1], 0) / pts.length];
+    const near = spots.find(([, [x, y]]) => Math.hypot(x - c[0], y - c[1]) < 1);
+    return near ? near[0] : `${round2(c[0])},${round2(c[1])}`;
+  };
+  const out = new Map<string, "whole" | "broken">();
+  for (const p of container.querySelectorAll("polygon.rock")) out.set(nameOf([p]), "whole");
+  for (const g of container.querySelectorAll("g.rock.broken")) out.set(nameOf([...g.querySelectorAll("polygon")]), "broken");
+  unmount();
+  return out;
+}
+
+/** Follows the rocks over the pictures of one fight or drill: a rock drawn broken is never drawn
+    whole again, and once it has left the arena it never comes back. */
+function rockWatch(name: string): (now: Rocks, when: string) => void {
+  const seen = new Map<string, "whole" | "broken" | "left">();
+  return (now, when) => {
+    for (const [rock, st] of now) {
+      const before = seen.get(rock);
+      assert.notEqual(before, "left", `${name}, ${when}: the ${rock} rock came back after it left`);
+      if (before === "broken") assert.equal(st, "broken", `${name}, ${when}: the broken ${rock} rock is whole again`);
+      seen.set(rock, st);
+    }
+    for (const [rock, st] of seen) if (st === "broken" && !now.has(rock)) seen.set(rock, "left");
+  };
+}
+
+test(
+  "Pressure: a rock a hit broke never shows whole again, for every pick and slot",
+  () => {
+    // The player's frames through Meteorain and Triple Tyrannhilation, drawn each time the view
+    // changes. Most picks leave Meteorain as it is, so a frame drawn before is not drawn again.
+    const drawn = new Map<string, Rocks>();
+    for (const slot of READY_SLOTS)
+      for (const row of CHOICE_ROWS)
+        for (const [value] of row.options) {
+          const fight = M11S.fullFight.build(slot, CODES[0], { ...RANDOM, [row.key]: value });
+          const rocky = fight.segs.filter((sg) =>
+            [...sg.scene.overlays, ...sg.scene.steps.flatMap((st) => st.reveal ?? [])].some((o) => o.t === "rock"),
+          );
+          const name = `${slot}, ${row.key} ${value}`;
+          const check = rockWatch(name);
+          const s = newFightState("watch", fight);
+          seek(s, rocky[0].from - 1);
+          const end = Math.max(...rocky.map((sg) => sg.due[sg.due.length - 1])) + 5;
+          let key = "";
+          while (s.t < end) {
+            tickFight(s, 0.05, 1);
+            const v = viewOf(s);
+            if (v.key === key) continue;
+            key = v.key;
+            const props = { scene: v.scene, quarterTurns: v.quarterTurns, results: v.results, showLast: v.showAnswer, hint: false };
+            const same = JSON.stringify([v.scene.overlays, v.scene.steps.map((st) => st.reveal), v.results, v.showAnswer, v.quarterTurns]);
+            const rocks = drawn.get(same) ?? drawnRocks(props);
+            drawn.set(same, rocks);
+            check(rocks, `t=${s.t.toFixed(2)}`);
+          }
+        }
+  },
+  MANY_FIGHTS_TIMEOUT,
+);
+
+test("Practice: Meteorain: Last Line Stack: a rock a Shockwave broke never shows whole again, while asked or reviewed", () => {
+  const drill = DRILLS.find((d) => d.id === "m-meteor-4");
+  if (!drill) throw new Error("no m-meteor-4");
+  for (const slot of slotsOf(M11S, drill.id)) {
+    const { scene, quarterTurns } = buildPattern(drill, slot, CODES[0]);
+    const results: StepResult[] = [];
+    // Each step asked, then answered: the way a try goes, and the way the review chips step through it.
+    const check = rockWatch(slot);
+    scene.steps.forEach((st, i) => {
+      for (const showLast of i === 0 ? [false] : [true, false]) {
+        check(
+          drawnRocks({ scene, quarterTurns, results: [...results], showLast, hint: false }),
+          `step ${i + 1}${showLast ? ", answer shown" : ""}`,
+        );
+      }
+      const z = stepZone(st, results);
+      if (!z) throw new Error(`${slot} step ${i + 1}: no zone`);
+      results.push({ p: st.stand ?? zoneCenter(z), correct: true, z, drop: null });
+    });
+    for (const showLast of [true, false]) {
+      check(drawnRocks({ scene, quarterTurns, results, showLast, hint: false }), `done${showLast ? ", answer shown" : ""}`);
+    }
+  }
+});
+
+test("Practice: Meteorain: Last Line Stack: the Line Stack cracks the NE rock, which explodes with the next step", () => {
+  const drill = DRILLS.find((d) => d.id === "m-meteor-4");
+  if (!drill) throw new Error("no m-meteor-4");
+  for (const slot of slotsOf(M11S, drill.id)) {
+    const { scene, quarterTurns } = buildPattern(drill, slot, CODES[0]);
+    const st = scene.steps[0];
+    const z = stepZone(st, []);
+    if (!z) throw new Error(`${slot}: no zone`);
+    const results: StepResult[] = [{ p: st.stand ?? zoneCenter(z), correct: true, z, drop: null }];
+    // The answer: cracked. The next step asked: its explosion, with the rock's pieces in it.
+    assert.equal(drawnRocks({ scene, quarterTurns, results, showLast: true, hint: false }).get("ne2"), "broken", slot);
+    const { container, unmount } = render(
+      <LiveArena scene={scene} quarterTurns={quarterTurns} results={results} showLast={false} hint={false} />,
+    );
+    assert.equal(container.querySelectorAll("g.burst").length, 1, slot);
+    unmount();
+    // The Line Stack's answer says how long until it explodes: from cactbot.
+    if (partyOf(slot).role !== "Tank")
+      assert.include(
+        st.a,
+        `It explodes ${(cactbot("Explosion", 5) - cactbot("Fearsome Fireball", 4)).toFixed(1)} seconds later: walk out.`,
+        slot,
+      );
+  }
 });

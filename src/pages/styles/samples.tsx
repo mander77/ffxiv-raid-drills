@@ -241,8 +241,11 @@ export interface AttackSample {
   view?: string;
 }
 
-/** A rock's three stages, close up: whole, cracked by a hit, and gone after the next hit. */
+/** A rock's stages, close up: whole, cracked by a hit, its explosion when a Line Stack cracked it,
+    and gone. */
 export const ROCK_VIEW = "42 42 16 16";
+/** A wider view, for a rock's explosion. */
+const ROCK_WIDE_VIEW = "28 28 44 44";
 export const ROCKS: readonly AttackSample[] = [
   {
     name: "Rock",
@@ -255,6 +258,15 @@ export const ROCKS: readonly AttackSample[] = [
     meaning: "A hit cracked it. It blocks nothing more.",
     overlays: [{ t: "rock", x: 50, y: 50, state: "broken" }],
     view: ROCK_VIEW,
+  },
+  {
+    name: "Exploding Rock",
+    meaning: "A cracked rock explodes: it bursts apart inside its explosion. Then it is gone.",
+    overlays: [
+      { t: "aoe", x: 50, y: 50, r: 20 },
+      { t: "burst", x: 50, y: 50 },
+    ],
+    view: ROCK_WIDE_VIEW,
   },
   { name: "Gone", meaning: "The next hit clears a cracked rock: nothing is left.", overlays: [], view: ROCK_VIEW },
 ];

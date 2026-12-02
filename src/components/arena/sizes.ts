@@ -62,6 +62,58 @@ export const CRACKED_ROCK: readonly (readonly Point[])[] = CRACK_ENDS.map((from,
   return piece.map(([x, y]): Point => [x + (sx / len) * CRACK_SHIFT, y + (sy / len) * CRACK_SHIFT]);
 });
 
+/** One small jagged shard of a rock, for a shard of radius 1. */
+const SHARD: readonly Point[] = [
+  [0, -1],
+  [0.75, -0.45],
+  [0.55, 0.65],
+  [-0.25, 0.9],
+  [-0.9, 0.15],
+];
+/** Where each small shard of a rock that explodes flies, for a rock of radius 1: its direction
+    from the rock (degrees clockwise from north), how far out, its size and how far it is turned.
+    The app's choice, for the picture: thrown every way, past the bursting rock, inside the
+    explosion. */
+const SHARDS = [
+  [48, 2.5, 0.26, 140],
+  [128, 2.9, 0.22, 300],
+  [160, 2.0, 0.3, 200],
+  [238, 2.7, 0.24, 45],
+  [318, 2.2, 0.28, 165],
+  [345, 3.1, 0.2, 95],
+] as const;
+/** The small shards of a rock that explodes, each turned its own way. */
+export const ROCK_SHARDS: readonly (readonly Point[])[] = SHARDS.map(([dir, out, size, turn]) => {
+  const cx = out * Math.sin(dir * DEG),
+    cy = -out * Math.cos(dir * DEG),
+    c = Math.cos(turn * DEG),
+    s = Math.sin(turn * DEG);
+  return SHARD.map(([x, y]): Point => [cx + (x * c - y * s) * size, cy + (x * s + y * c) * size]);
+});
+
+/** How far each piece of a bursting rock is pushed out, and how far it tips (degrees, each piece
+    the other way from the last), for a rock of radius 1: the app's choice, for the picture. */
+const BURST_SHIFT = 0.35;
+const BURST_TILT = 14;
+/** The flash in the middle of a bursting rock, for a rock of radius 1. */
+export const BURST_FLASH = 0.8;
+/** A cracked rock in the act of exploding: its four pieces pushed apart and tipped outward, the
+    flash showing between them. Every exploding rock looks the same. */
+export const BURSTING_ROCK: readonly (readonly Point[])[] = CRACKED_ROCK.map((piece, i) => {
+  const [cx, cy] = piece.reduce(([a, b], [x, y]) => [a + x / piece.length, b + y / piece.length], [0, 0]),
+    len = Math.hypot(cx, cy),
+    tilt = (i % 2 ? -BURST_TILT : BURST_TILT) * DEG,
+    c = Math.cos(tilt),
+    s = Math.sin(tilt);
+  // Tipped around its own middle, then pushed out from the rock's.
+  return piece.map(
+    ([x, y]): Point => [
+      cx + (x - cx) * c - (y - cy) * s + (cx / len) * BURST_SHIFT,
+      cy + (x - cx) * s + (y - cy) * c + (cy / len) * BURST_SHIFT,
+    ],
+  );
+});
+
 /** How long the arrowhead of an aim is, and how wide each side of it is, in arena units. The
     app's choice, for the picture. A turn's arrowhead is as wide. */
 export const HEAD_LEN = 4.2;

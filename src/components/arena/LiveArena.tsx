@@ -7,7 +7,7 @@ import { bossFor } from "../../lib/practice";
 import type { SplitEase } from "../../lib/splitFrame";
 import { cn } from "../../lib/utils";
 import type { Boss, Overlay, Point, Scene, SlotName, StepResult, Zone } from "../../types";
-import { Arena, pastEndsOf, pieceLayers, type SplitView, splitViewOf, withoutChangedRocks } from "./Arena";
+import { Arena, latestRocks, pastEndsOf, pieceLayers, type SplitView, splitViewOf } from "./Arena";
 import { HeadMarker } from "./HeadMarker";
 import { Shape, tagBox } from "./Shape";
 import { Tether } from "./Tether";
@@ -142,22 +142,44 @@ export function LiveArena({
     );
   });
 
-  // What the last answer revealed (the attack) goes under the weapons, so their icons stay sharp.
+  // What answer i revealed: its attack, and the rocks it broke. An attack that follows the party
+  // (revealAt) goes where the party went: your click when it was correct, else the correct spot. A
+  // result is already turned by k, so it is not turned again.
+  const revealOf = (i: number): Overlay[] => {
+    const r = results[i];
+    const st = sc.steps[i];
+    return [
+      ...(st.reveal?.map((o) => rotOverlay(o, quarterTurns)) ?? []),
+      ...(st.revealAt ? st.revealAt(r.correct ? r.p : zoneCenter(r.z)) : []),
+    ];
+  };
+  // What the last answer revealed goes under the weapons, so their icons stay sharp.
   const last = showLast ? results[n - 1] : undefined;
   const lastStep = last ? sc.steps[n - 1] : undefined;
-  // An attack that follows the party (revealAt) goes where the party went: your click when it
-  // was correct, else the correct spot. A result is already turned by k, so it is not turned again.
-  const partyAt: Point | undefined = last && (last.correct ? last.p : zoneCenter(last.z));
-  const revealed = [
-    ...(lastStep?.reveal?.map((o) => rotOverlay(o, quarterTurns)) ?? []),
-    ...(lastStep?.revealAt && partyAt ? lastStep.revealAt(partyAt) : []),
-  ];
-  const reveal = pieceLayers(revealed);
-  // The scene's other pieces. A rock the reveal breaks or removes is left out.
-  const scenePieces = withoutChangedRocks(
-    sc.overlays.filter((o) => o.spawn == null && (o.until == null || n <= o.until)).map((o) => rotOverlay(o, quarterTurns)),
-    revealed,
-  );
+  const revealed = last ? revealOf(n - 1) : [];
+  const reveal = pieceLayers(revealed.filter((o) => o.t !== "rock"));
+  // After a correct answer the next question is already asked; after an incorrect one it waits
+  // for Next step.
+  const asked = showLast && !results[n - 1]?.correct ? n - 1 : n;
+  // Cues show with their step's question and stay, each piece in its layer, unless `until` takes
+  // it off as it does a scene piece. Their floor pieces go over the puddles.
+  const cueOf = (i: number): Overlay[] => (sc.steps[i].cue ?? []).map((o) => rotOverlay(o, quarterTurns));
+  const cuePieces = sc.steps
+    .slice(0, asked + 1)
+    .flatMap((_, i) => cueOf(i))
+    .filter((o) => o.until == null || n <= o.until);
+  // The scene's pieces, but its rocks.
+  const sceneOverlays = sc.overlays
+    .filter((o) => o.spawn == null && (o.until == null || n <= o.until))
+    .map((o) => rotOverlay(o, quarterTurns));
+  // Each rock as it is now: the scene's, then each step's cue and answer in turn, the last piece at
+  // a spot winning. A rock stays as the last cue or answer left it, so once a hit breaks or removes
+  // it, it never comes back whole.
+  const rocks = latestRocks([
+    ...sceneOverlays,
+    ...sc.steps.slice(0, Math.max(asked + 1, n)).flatMap((_, i) => [...(i <= asked ? cueOf(i) : []), ...(i < n ? revealOf(i) : [])]),
+  ]);
+  const scenePieces = [...sceneOverlays.filter((o) => o.t !== "rock"), ...rocks];
   const base = pieceLayers(scenePieces);
 
   // Your tether, from its portal to where you stand: your last click, or your mark before the first.
@@ -194,10 +216,6 @@ export function LiveArena({
   const headAsked = head && results.length === (head.at ?? 0);
   const marked = headAsked ? [...others].filter(([who]) => head.all || (onParty && who === head.on.label) || head.also?.includes(who)) : [];
 
-  // After a correct answer the next question is already asked; after an incorrect one it waits
-  // for Next step.
-  const asked = showLast && !results[n - 1]?.correct ? n - 1 : n;
-
   // The puddles dropped before the last step with clearDrops (up to the one asked) are gone. A
   // puddle goes off two steps after it drops, or when a step with puddlesOff is asked: it fades
   // out then. A puddle with no end to its life (an Ecliptic fire puddle) stays.
@@ -224,14 +242,7 @@ export function LiveArena({
         <Shape key={`leave-${i}`} overlay={leave} />,
       );
   });
-  // Cues show with their step's question and stay, each piece in its layer, unless `until` takes
-  // it off as it does a scene piece. Their floor pieces go over the puddles.
-  const cuePieces = sc.steps
-    .slice(0, asked + 1)
-    .flatMap((st) => st.cue ?? [])
-    .filter((o) => o.until == null || n <= o.until)
-    .map((o) => rotOverlay(o, quarterTurns));
-  const cues = pieceLayers(cuePieces);
+  const cues = pieceLayers(cuePieces.filter((o) => o.t !== "rock"));
   // The name tags on the arena: a zone's label keeps clear of them too.
   const tags = [...scenePieces, ...revealed, ...cuePieces].flatMap((o) => (o.t === "tag" ? [tagBox(o)] : []));
 

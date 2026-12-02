@@ -24,6 +24,7 @@ import {
   playerAt,
   promptOf,
   RESULT_HOLD,
+  rocksAt,
   seek,
   stepGoAt,
   TELL_HOLD,
@@ -33,12 +34,13 @@ import {
   watchQuestion,
   youAt,
 } from "../../src/lib/fight";
+import { GREEN_FOR } from "../../src/lib/fight/times";
 import { dist } from "../../src/lib/geometry";
 import { READY_SLOTS, SLOT_NAMES } from "../../src/lib/party";
 import { choicesText } from "../../src/lib/pressure";
 import { restOf } from "../../src/lib/rest";
 import { correctRoute, MOVEMENT_SPEED, runnerAt, type Stop, THROW_TIME } from "../../src/lib/route";
-import type { Choices, Point, SlotName } from "../../src/types";
+import type { Choices, Point, RockChange, SlotName } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 import { buildFight, MANY_FIGHTS_TIMEOUT } from "../m11s";
 
@@ -588,4 +590,44 @@ test("your marker's place is worked out once per moment, and moves with the cloc
   s.route = [...s.route];
   expect(youAt(s)).not.toBe(was);
   expect(youAt(s)).toEqual(was);
+});
+
+test("rocksAt: each rock as its last change left it, and what goes off with a change, for a moment", () => {
+  const blast = { t: "aoe", x: 20, y: 20, r: 5 } as const;
+  const changes: RockChange[] = [
+    { at: 10, rock: [20, 20], state: "broken" },
+    { at: 14, rock: [20, 20], state: "gone", overlays: [blast] },
+  ];
+  expect(rocksAt(changes, 9).pieces).toEqual([]);
+  expect(rocksAt(changes, 10).pieces).toEqual([{ t: "rock", x: 20, y: 20, state: "broken" }]);
+  expect(rocksAt(changes, 14).pieces).toEqual([{ t: "rock", x: 20, y: 20, state: "gone" }, blast]);
+  expect(rocksAt(changes, 14 + GREEN_FOR).pieces).toEqual([{ t: "rock", x: 20, y: 20, state: "gone" }]);
+  // The key changes with each change, and when its explosion goes.
+  expect(new Set([9, 10, 14, 14 + GREEN_FOR].map((t) => rocksAt(changes, t).key)).size).toBe(4);
+});
+
+test("Meteorain: each rock a Line Stack breaks is cracked from that Line Stack until it explodes", () => {
+  const s = newFightState("watch", fight(), { paused: true });
+  const rockAt = (t: number, [x, y]: Point) => {
+    seek(s, t);
+    return viewOf(s)
+      .scene.overlays.filter((o) => o.t === "rock" && o.x === x && o.y === y && o.state)
+      .at(-1);
+  };
+  const changes = s.fight.rocks ?? [];
+  expect(changes).toHaveLength(6);
+  for (const c of changes) {
+    expect(rockAt(c.at + 0.05, c.rock)).toMatchObject({ state: c.state });
+    const v = viewOf(s);
+    for (const o of c.overlays ?? []) expect(v.scene.overlays).toContainEqual(o);
+  }
+  // Fearsome Fireball (the Line Stack), then Explosion: from cactbot.
+  expect(changes.map((c) => c.at)).toEqual([
+    cactbot("Fearsome Fireball", 2),
+    cactbot("Explosion", 3),
+    cactbot("Fearsome Fireball", 3),
+    cactbot("Explosion", 4),
+    cactbot("Fearsome Fireball", 4),
+    cactbot("Explosion", 5),
+  ]);
 });

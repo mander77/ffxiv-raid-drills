@@ -304,6 +304,20 @@
   .arena .rock.broken polygon {
     stroke-linejoin: miter;
   }
+  /* A rock exploding: a hot flash between its pieces. */
+  .arena .burst .flash {
+    fill: oklch(0.96 0.13 95 / 0.9);
+    stroke: oklch(0.85 0.17 70);
+    stroke-width: 0.4;
+  }
+  /* Its pieces and shards, their edges aflame from the flash: a hot orange rim with a red glow. */
+  .arena .burst polygon {
+    fill: var(--arena-rock);
+    stroke: oklch(0.72 0.19 50);
+    stroke-width: 0.6;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 0.8px oklch(0.63 0.24 30));
+  }
   .arena .tower circle.out {
     fill: oklch(1 0 0 / 0.35);
     stroke: var(--arena-text);

@@ -566,6 +566,10 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   you. Its `partyTethers` are the other players' (each one's portal): each follows its player.
   On the fight clock every tether goes at the hit of the step `tethersResolve`. A **guide** is a
   move, not a tether.
+- **Rock**: a meteor on the floor (`{t:"rock"}`). A hit **cracks** it (`state: "broken"`) or
+  removes it (`"gone"`); it keeps the last state a cue or an answer gave it (`latestRocks`). A **burst**
+  (`{t:"burst"}`) is a cracked rock in the act of exploding, drawn in its explosion. On the fight clock, `Fight.rocks` cracks and
+  explodes rocks at their own times.
 - **Kind**: what you do in a Practice mechanic: spread, a stack (party, pair, light party or role
   stack), line stack, bait, puddle drop sequence, proteans (clock spots), dodge sequence, tower,
   knockback tower, tank tower, wild charge, look ahead, knockback, chains, pair

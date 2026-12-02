@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { assert, expect, test } from "vitest";
-import { Arena, LAYERS, pieceLayers, withoutChangedRocks } from "../../../src/components/arena/Arena";
+import { Arena, LAYERS, latestRocks, pieceLayers, withoutChangedRocks } from "../../../src/components/arena/Arena";
 import { ArenaLabel } from "../../../src/components/arena/ArenaLabel";
 import { BossMark } from "../../../src/components/arena/BossMark";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
@@ -169,4 +169,19 @@ test("a rock shown broken or gone replaces the whole rock at its spot, and no ot
   const html = staticMarkup(<LearnPicture fig={{ overlays: rocks, after: changed }} answered={true} label="rocks" />);
   assert.equal(html.match(/class="rock"/g)?.length, 1);
   assert.equal(html.match(/class="rock broken"/g)?.length, 1);
+});
+
+test("latestRocks keeps the last piece at each rock's spot", () => {
+  const rocks: Overlay[] = [
+    { t: "rock", x: 10, y: 90 },
+    { t: "aoe", x: 10, y: 90, r: 5 },
+    { t: "rock", x: 26, y: 74 },
+    { t: "rock", x: 10, y: 90, state: "broken" },
+    { t: "rock", x: 26, y: 74, state: "gone" },
+    { t: "rock", x: 10, y: 90, state: "broken" },
+  ];
+  assert.deepEqual(latestRocks(rocks), [
+    { t: "rock", x: 10, y: 90, state: "broken" },
+    { t: "rock", x: 26, y: 74, state: "gone" },
+  ]);
 });

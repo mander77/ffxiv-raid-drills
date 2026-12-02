@@ -2,8 +2,9 @@
 // comes again in Phase 4, so its segments are built here for both.
 
 import { partyOf } from "../../../../lib/party";
-import type { FightSeg, Scene, SlotName } from "../../../../types";
-import { wallOfFireCrowd } from "../mechanics/meteorain";
+import type { FightSeg, RockChange, Scene, SlotName } from "../../../../types";
+import { rockBlast } from "../attacks";
+import { METEOR_ROCKS, wallOfFireCrowd } from "../mechanics/meteorain";
 import { cactbot, castStart } from "../sources";
 import { drill } from "./shared";
 
@@ -22,6 +23,21 @@ export const wallOfFire = (n: number, s: SlotName): FightSeg[] => (partyOf(s).ro
 /** Both Great Walls of Fire for a player who is not a tank: they only move the tanks. */
 export const wallOfFireCrowds = (s: SlotName): FightSeg[] =>
   partyOf(s).role === "Tank" ? [] : [1, 2].map((n) => wallSeg(n, wallOfFireCrowd(s)));
+
+/** Meteorain's broken rocks on the clock: the second, third and fourth Line Stacks (Fearsome
+    Fireball) each break the rock they go off behind, which explodes a few seconds later (Explosion,
+    BossMod's ExplosionComet). The rock is cracked until then. */
+export const meteorRocks = (): RockChange[] =>
+  (
+    [
+      [METEOR_ROCKS.ne, 2, 3],
+      [METEOR_ROCKS.nw, 3, 4],
+      [METEOR_ROCKS.ne2, 4, 5],
+    ] as const
+  ).flatMap(([rock, stack, explosion]): RockChange[] => [
+    { at: cactbot("Fearsome Fireball", stack), rock, state: "broken" },
+    { at: cactbot("Explosion", explosion), rock, state: "gone", overlays: rockBlast(rock) },
+  ]);
 
 /* Orbital Omen checks you as each set of lines (#1 to #4) goes off. The cross after #1 runs
    through the boss's middle, out of both Fire and Fury cones, so it can start before Fire and

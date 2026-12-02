@@ -79,6 +79,18 @@ export interface FightPlatforms {
   gone?: { side: PlatformSide; from: number };
 }
 
+/** A rock that changes on the fight clock at its own time, apart from the answers: in M11S, a rock
+    a Line Stack breaks, which explodes a few seconds later. From `at` (seconds into the fight)
+    the rock at `rock` is broken (drawn cracked) or gone, and `overlays` (its explosion) show for a
+    moment. On the clock, the scenes' own pieces for that rock and those overlays are left out:
+    Practice, which has no clock, shows them with its steps. */
+export interface RockChange {
+  at: number;
+  rock: Point;
+  state: "broken" | "gone";
+  overlays?: Overlay[];
+}
+
 /** The parts of a full fight that the fight's own build gives and the engine keeps as they are.
     `code` rebuilds the same fight. `choices` is what the player asked for, so a link can carry it. */
 export interface FightCore {
@@ -89,6 +101,8 @@ export interface FightCore {
   end: number;
   /** The arena's two platforms, for a fight whose arena splits. Left out, it is always one square. */
   platforms?: FightPlatforms;
+  /** The rocks that change on the clock, in time order. Left out, only the answers change rocks. */
+  rocks?: readonly RockChange[];
   summary: string;
   code: string;
   choices: Choices;

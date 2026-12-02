@@ -44,6 +44,9 @@ type OverlayShape =
   /* A rock: a meteor on the floor. `state` changes the rock at the same spot: "broken" draws it
      cracked, as a hit breaks it; "gone" leaves it off the arena, after the next hit. */
   | ({ t: "rock"; state?: "broken" | "gone" } & At)
+  /** A cracked rock at (x, y) in the act of exploding: its pieces pushed apart around a flash, and
+      small shards flying out. It shows with its explosion. */
+  | ({ t: "burst" } & At)
   /** `soak` is how many players the tower needs: one dot on its ring for each. `tank` is a tower
       only tanks soak: a "T" in place of each dot. */
   | ({ t: "tower"; r?: number; soak?: number; tank?: boolean } & At)
