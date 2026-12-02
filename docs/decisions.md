@@ -1302,7 +1302,7 @@ static wins.
   - The split arena is drawn to scale from BossMod's Flatliner file (`BOSSMOD_SPLIT`, issue #89):
     each platform is 20 yalms wide and 40 long, 16 yalms from the boss to its middle, with a
     12-yalm gap. Together the platforms are wider than the square arena, so the arena draws the
-    whole split smaller about its center to fit the same box (`splitTransform` in `Arena.tsx`).
+    whole split smaller about its center to fit the same box (`splitFrameOf` in `Arena.tsx`).
     Before #89 the platforms were drawn half as wide, and the third puddle covered every lineup
     spot.
   - Follow your platform (the owner, issue 240): drawn whole, the split is 62% of the square
@@ -1314,7 +1314,11 @@ static wins.
     your last click and the correct spot when it was not, Show Me's spot, where a knockback
     throws you, and in Pressure where your marker runs to. When they are on both platforms, the
     whole split shows, drawn smaller as before. The picture slides between views, unless the
-    player asks for less motion. A click is read through the transform, so it lands where it is
+    player asks for less motion. Into the split and back out it slides too (the owner, issue
+    302: jumping there in one frame lost track of where you were). In Pressure it eases over the
+    fight clock (`SplitEase`, `SPLIT_EASE` = 0.75 s of fight time, the app's choice), so it
+    pauses with the clock, runs faster at 2x, and lands at once on a seek or a paused `?t=`
+    address. Elsewhere it is a 0.5 s CSS transition. A click is read through the transform, so it lands where it is
     drawn. The cost, accepted by the owner: the far platform and its portals are off the
     picture (a tether to them runs off the edge).
   - Nothing of the split draws past the floor's square (issues 270 and 274): the split picture

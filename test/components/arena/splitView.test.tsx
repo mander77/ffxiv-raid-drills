@@ -1,14 +1,18 @@
 // The Arena Split frames your platform at the square arena's size (smaller while portals past its
 // north or south wall show), or shows the whole split smaller when your spots are on both platforms.
-import { assert, test } from "vitest";
-import { pastEndsOf, splitViewOf } from "../../../src/components/arena/Arena";
+import { act } from "@testing-library/react";
+import { assert, describe, test, vi } from "vitest";
+import { Arena, type ArenaProps, pastEndsOf, splitViewOf } from "../../../src/components/arena/Arena";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
 import { M11S } from "../../../src/data/fights/m11s";
 import { DRILLS } from "../../../src/data/fights/m11s/drills";
 import { LEARN_PICTURES } from "../../../src/data/fights/m11s/pictures";
+import { FightFrameContext, FightFrames } from "../../../src/hooks/useFightFrame";
+import type { FightState } from "../../../src/lib/fight";
 import { stepZone, zoneCenter } from "../../../src/lib/geometry";
 import { buildPattern } from "../../../src/lib/practice";
+import { SPLIT_EASE, SplitEase } from "../../../src/lib/splitFrame";
 import type { StepResult } from "../../../src/types";
 import { render } from "../../render";
 
@@ -145,4 +149,93 @@ test("a square arena has no split transform", () => {
   if (!fig) throw new Error("no k-hb");
   const { container } = render(<LearnPicture fig={fig} answered you="H1" label="x" />);
   assert.equal(transformOf(container), "");
+});
+
+/** The floor's group of the arena in `container`. */
+const worldOf = (container: HTMLElement): HTMLElement | null =>
+  (container.querySelector("rect.floor")?.parentElement as HTMLElement | null) ?? null;
+
+test("off the fight clock, the arena keeps its floor's group when it splits, so it slides there", () => {
+  const { container, rerender } = render(<Arena label="x" layers={{}} />);
+  const square = worldOf(container);
+  assert.equal(square?.style.transform, "", "the square arena is not moved");
+  rerender(<Arena label="x" layers={{}} split view="west" />);
+  assert.equal(worldOf(container), square, "the same group");
+  assert.equal(square?.style.transform, WEST);
+  assert.include(square?.getAttribute("class") ?? "", "motion-safe:transition-transform");
+});
+
+describe("on the fight clock", () => {
+  /** Draws an arena on a fight clock; returns its container, a frame at fight time t, and a
+      redraw with new props. */
+  function onClock(props: Partial<ArenaProps>, ease = new SplitEase()) {
+    const frames = new FightFrames();
+    const ui = (p: Partial<ArenaProps>) => (
+      <FightFrameContext value={frames}>
+        <Arena label="x" layers={{}} ease={ease} {...p} />
+      </FightFrameContext>
+    );
+    const { container, rerender, unmount } = render(ui(props));
+    const frame = (t: number) =>
+      act(() => {
+        frames.run({ t } as FightState);
+      });
+    return { container, frame, redraw: (p: Partial<ArenaProps>) => rerender(ui(p)), unmount };
+  }
+
+  /** The x the floor's group is moved by, in arena units. */
+  const shiftOf = (container: HTMLElement): number =>
+    Number(/translate\(([-\d.]+)px/.exec(worldOf(container)?.style.transform ?? "")?.[1] ?? 0);
+
+  test("the arena moves into the split over the clock: midway it lies between the two views", () => {
+    const { container, frame, redraw } = onClock({});
+    frame(361);
+    frame(361.8);
+    assert.equal(shiftOf(container), 0);
+    redraw({ split: true, view: "west" });
+    frame(361.8 + 1 / 60);
+    frame(361.8 + SPLIT_EASE / 2);
+    const mid = shiftOf(container);
+    assert.isTrue(mid > 0 && mid < 30.5, `midway x ${mid}`);
+    // No CSS transition: the clock moves it.
+    assert.notInclude(worldOf(container)?.getAttribute("class") ?? "", "transition");
+    frame(361.8 + SPLIT_EASE);
+    frame(361.8 + SPLIT_EASE + 0.1);
+    assert.equal(worldOf(container)?.style.transform, WEST);
+  });
+
+  test("a seek into the split lands on your platform at once", () => {
+    const { container, frame, redraw } = onClock({});
+    frame(358);
+    redraw({ split: true, view: "west" });
+    frame(363);
+    assert.equal(worldOf(container)?.style.transform, WEST);
+  });
+
+  test("with less motion, the arena lands on your platform at once", () => {
+    const less = vi.spyOn(window, "matchMedia").mockReturnValue({ matches: true } as MediaQueryList);
+    const { container, frame, redraw } = onClock({});
+    frame(361.8);
+    redraw({ split: true, view: "west" });
+    frame(361.8 + 1 / 60);
+    assert.equal(worldOf(container)?.style.transform, WEST);
+    less.mockRestore();
+  });
+
+  test("a new arena starts where the last one was, so a new mechanic does not jump", () => {
+    const ease = new SplitEase();
+    const first = onClock({ split: true, view: "west" }, ease);
+    first.frame(479);
+    first.frame(479.4);
+    first.redraw({});
+    first.frame(479.4 + SPLIT_EASE / 2);
+    const mid = shiftOf(first.container);
+    first.unmount();
+    const next = onClock({}, ease);
+    assert.equal(shiftOf(next.container), mid, "drawn where the last arena was");
+    assert.equal(worldOf(next.container)?.parentElement?.getAttribute("clip-path")?.startsWith("url(#"), true, "clipped while moved");
+    next.frame(479.4 + SPLIT_EASE + 0.1);
+    assert.equal(worldOf(next.container)?.style.transform, "", "the square arena, not moved");
+    assert.isNull(worldOf(next.container)?.parentElement?.getAttribute("clip-path") ?? null, "and no longer clipped");
+  });
 });

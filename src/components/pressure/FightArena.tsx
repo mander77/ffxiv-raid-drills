@@ -9,6 +9,7 @@ import { partyRoutesOf, playerAt, promptOf, youAt } from "../../lib/fight";
 import { dist } from "../../lib/geometry";
 import { markRole, partyOf, SLOT_NAMES } from "../../lib/party";
 import type { Stop } from "../../lib/route";
+import { SplitEase } from "../../lib/splitFrame";
 import type { Hit, Marker, Overlay, Point, Scene, SlotName, TankSpots } from "../../types";
 import { type SplitView, splitViewOf } from "../arena/Arena";
 import { HeadMarker } from "../arena/HeadMarker";
@@ -65,6 +66,9 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
   // During the split the arena frames the platform your marker is on, and where it runs to.
   const split = useArenaSizes().split;
   const [splitView, setSplitView] = useState<SplitView>("whole");
+  // One ease for the whole fight: a new mechanic draws a new arena, and the picture keeps
+  // moving from where the last one was.
+  const [ease] = useState(() => new SplitEase());
   useFightFrame((s) => {
     const { at, target } = youAt(s);
     const next = splitViewOf(target ? [at, target.p] : [at], split);
@@ -74,6 +78,7 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
   return (
     <LiveArena
       view={splitView}
+      ease={ease}
       // A new mechanic draws a new arena, so its weapons spawn in again.
       key={`${segIndex >= 0 ? segIndex : view.scene.platforms ? "split" : "idle"}-${replay}`}
       scene={view.scene}

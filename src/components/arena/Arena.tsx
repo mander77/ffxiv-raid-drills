@@ -1,9 +1,12 @@
 import "./arena.css";
-import { Fragment, type MouseEvent, type ReactNode, useId, useRef } from "react";
+import { Fragment, type MouseEvent, type ReactNode, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import type { ArenaSizes } from "../../data/fights/types";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
+import { useFightFrame } from "../../hooks/useFightFrame";
+import { prefersLessMotion } from "../../lib/dom";
 import { round2 } from "../../lib/geometry";
+import { frameTransform, type SplitEase, type SplitFrame, SQUARE_FRAME, sameFrame } from "../../lib/splitFrame";
 import type { Overlay, Point } from "../../types";
 import { hitsFirst, isWeapon, Shape } from "./Shape";
 
@@ -165,7 +168,7 @@ export function splitViewOf(keep: readonly Point[], split: SplitSizes | undefine
   return west ? "west" : east ? "east" : "whole";
 }
 
-/** The split arena's CSS transform. Everything shown fits the square floor's 0 to 100, as the
+/** How the split arena is framed. Everything shown fits the square floor's 0 to 100, as the
     picture is clipped there: what sits beside the floor (Practice's panel and list, Pressure's
     casts) lines up with that square, and covers the picture's room outside it. The whole split
     is wider than the square arena (its platforms reach past 0 and 100, and its portals further),
@@ -173,20 +176,30 @@ export function splitViewOf(keep: readonly Point[], split: SplitSizes | undefine
     size and slides sideways, so its outer portals' room meets the floor's outer edge; with
     portals past its north or south wall (`pastEnds`), it is drawn smaller about the arena's
     middle row too, so they fit. Either way every piece is drawn at one scale, so each size stays
-    true to the others. Both forms list the same functions, so the browser slides from one to
-    the other. */
-function splitTransform(split: SplitSizes, view: SplitView, pastEnds: number): string {
+    true to the others. */
+export function splitFrameOf(split: SplitSizes, view: SplitView, pastEnds: number): SplitFrame {
   const reach = reachOf(split);
   if (view === "whole") {
     const s = round2(50 / reach);
     const t = round2(50 * (1 - s));
-    return `translate(${t}px, ${t}px) scale(${s})`;
+    return { x: t, y: t, s };
   }
   const s = framedScale(pastEnds);
   // The outer edge (50 - reach for the west, 50 + reach for the east) lands on 0 or on 100.
   const x = round2(view === "west" ? s * (reach - 50) : 100 - s * (50 + reach));
   const y = round2(50 * (1 - s));
-  return `translate(${x}px, ${y}px) scale(${s})`;
+  return { x, y, s };
+}
+
+/** Draw `frame` on the floor's group, and clip its wrapper to the floor's width (`clip`, the
+    clip's address) while the picture is moved, so nothing it slides draws under what sits beside
+    the floor. A frame-loop write: it changes only what changed. */
+function drawFrame(world: SVGGElement, wrap: SVGGElement, frame: SplitFrame, clip: string): void {
+  const square = sameFrame(frame, SQUARE_FRAME);
+  const transform = square ? "" : frameTransform(frame);
+  if (world.style.transform !== transform) world.style.transform = transform;
+  if (square) wrap.removeAttribute("clip-path");
+  else if (wrap.getAttribute("clip-path") !== clip) wrap.setAttribute("clip-path", clip);
 }
 /** The picture's width over its height. */
 export const ARENA_ASPECT = ARENA_VIEW.width / ARENA_VIEW.height;
@@ -206,6 +219,9 @@ export interface ArenaProps {
   pastEnds?: number;
   /** With `split`: the platform that is gone, drawn as void. */
   gone?: "west" | "east";
+  /** On the fight clock: moves the picture to a new framing over the clock, kept by the fight
+      screen across arenas. Left out, the picture slides there with a CSS transition. */
+  ease?: SplitEase;
   className?: string;
   /** Called with the spot you click, in arena units (0 to 100 on each side; on a split arena,
       past 0 and 100 on the platforms). */
@@ -214,7 +230,7 @@ export interface ArenaProps {
 
 /** An arena picture: the floor, the compass, the waymarks, then one group per layer in LAYERS order.
     The arena is 100 by 100 units, with a little room around it for the compass. */
-export function Arena({ label, layers, split = false, view = "whole", pastEnds = 0, gone, className, onPointClick }: ArenaProps) {
+export function Arena({ label, layers, split = false, view = "whole", pastEnds = 0, gone, ease, className, onPointClick }: ArenaProps) {
   // Each picture gets its own ids, so two pictures on one page never share a clip or a pattern.
   const id = useId();
   const clip = `${id}-clip`;
@@ -222,26 +238,22 @@ export function Arena({ label, layers, split = false, view = "whole", pastEnds =
   const tiles = `${id}-tiles`;
   // The group that holds the floor and the pieces: a click is read in its units.
   const world = useRef<SVGGElement>(null);
+  // The group around it, which clips a moved picture to the floor's width.
+  const wrap = useRef<SVGGElement>(null);
   /** The split's sizes, when the picture is split and the fight's arena can split. */
   const sizes = useArenaSizes();
   const platforms = split ? sizes.split : undefined;
+  const target = platforms ? splitFrameOf(platforms, view, pastEnds) : SQUARE_FRAME;
+  // On the fight clock the frame loop moves the picture (drawFrame). React draws only the frame
+  // the picture starts at, which never changes, so it never undoes the frame loop's writes.
+  const [start] = useState(() => ease?.shown ?? target);
+  useFightFrame((s) => {
+    if (!ease || !world.current || !wrap.current) return;
+    drawFrame(world.current, wrap.current, ease.at(target, s.t, prefersLessMotion()), `url(#${frame})`);
+  });
+  const drawn = ease ? start : target;
+  const moved = !sameFrame(drawn, SQUARE_FRAME);
   const all: Partial<Record<Layer, ReactNode>> = { ...layers, waymarks: <Waymarks /> };
-  const floorAndPieces = (
-    <g
-      ref={world}
-      // The picture slides when it frames another platform (a CSS transition), unless the
-      // player asks for less motion. A click is read through the transform as it is drawn.
-      className={platforms ? "motion-safe:transition-transform motion-safe:duration-500" : undefined}
-      style={platforms ? { transform: splitTransform(platforms, view, pastEnds) } : undefined}
-    >
-      <Floor split={platforms} tiles={tiles} gone={gone} />
-      {LAYERS.map((l) => (
-        <g key={l} data-layer={l} clipPath={CLIPPED.has(l) ? `url(#${clip})` : undefined}>
-          {all[l]}
-        </g>
-      ))}
-    </g>
-  );
   return (
     // Choosing a spot on the arena is a pointing task with no keyboard form; the page's buttons
     // (Show me, Next step, Again) all work from the keyboard.
@@ -262,8 +274,8 @@ export function Arena({ label, layers, split = false, view = "whole", pastEnds =
             <rect x="0" y="0" width="100" height="100" />
           )}
         </clipPath>
-        {platforms && (
-          // What a split arena shows: the square floor's width, the picture's whole height.
+        {(platforms || ease) && (
+          // What a moved picture shows: the square floor's width, the picture's whole height.
           <clipPath id={frame}>
             <rect x="0" y={ARENA_VIEW.y} width="100" height={ARENA_VIEW.height} />
           </clipPath>
@@ -275,13 +287,26 @@ export function Arena({ label, layers, split = false, view = "whole", pastEnds =
       <text className="compass" x="50" y="-2.2">
         N
       </text>
-      {platforms ? (
-        // A split arena is clipped to the floor's width outside its transform, so nothing it
-        // slides or scales draws under what sits beside the floor.
-        <g clipPath={`url(#${frame})`}>{floorAndPieces}</g>
-      ) : (
-        floorAndPieces
-      )}
+      {/* The floor's group sits in this wrapper whether the arena is split or not, so React keeps
+          it when the arena splits and the picture slides there instead of jumping. A moved
+          picture is clipped to the floor's width outside its transform, so nothing it slides or
+          scales draws under what sits beside the floor. */}
+      <g ref={wrap} clipPath={moved ? `url(#${frame})` : undefined}>
+        <g
+          ref={world}
+          // Off the fight clock the picture slides to a new framing (a CSS transition), unless
+          // the player asks for less motion. A click is read through the transform as it is drawn.
+          className={!ease && moved ? "motion-safe:transition-transform motion-safe:duration-500" : undefined}
+          style={moved ? { transform: frameTransform(drawn) } : undefined}
+        >
+          <Floor split={platforms} tiles={tiles} gone={gone} />
+          {LAYERS.map((l) => (
+            <g key={l} data-layer={l} clipPath={CLIPPED.has(l) ? `url(#${clip})` : undefined}>
+              {all[l]}
+            </g>
+          ))}
+        </g>
+      </g>
     </svg>
   );
 }
