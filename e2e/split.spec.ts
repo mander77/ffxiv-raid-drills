@@ -30,8 +30,9 @@ function drawnAnswer(page: Page): Promise<{ at: [number, number]; w: number; h: 
 type Box = [number, number, number, number];
 
 /** What the arena shows of the split, in page pixels (`frame`: the floor's width, the picture's
-    height, where it is clipped), and the boxes of your platform's portals and tethers. Your
-    platform is the one the picture frames; with the whole split, both are. */
+    height, where it is clipped), and the boxes of your platform's portals and of your tether. Your
+    platform is the one the picture frames; with the whole split, both are. Another player's tether
+    can run to the other platform, out of the frame, so it is left out. */
 function splitPieces(page: Page): Promise<{ frame: Box; view: string; mine: { what: string; box: Box }[] }> {
   return page.locator("svg.arena").evaluate((svg: SVGSVGElement) => {
     const world = svg.querySelector<SVGGElement>("rect.floor")?.parentElement as SVGGElement | null;
@@ -46,7 +47,7 @@ function splitPieces(page: Page): Promise<{ frame: Box; view: string; mine: { wh
     const view = Math.abs(middle) < 1 ? "whole" : middle > 0 ? "west" : "east";
     const ours = (cx: number): boolean => view === "whole" || (view === "west" ? cx < 50 : cx > 50);
     const mine: { what: string; box: Box }[] = [];
-    for (const el of world.querySelectorAll<SVGGraphicsElement>(".portal, .tether")) {
+    for (const el of world.querySelectorAll<SVGGraphicsElement>(".portal, .tether:not(.other)")) {
       // A portal is placed by its translate, a tether starts at its portal.
       const cx = el.classList.contains("portal")
         ? Number(el.getAttribute("transform")?.match(/translate\((-?[\d.]+)/)?.[1])
