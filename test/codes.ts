@@ -3,7 +3,7 @@
 import { newCode, random, withSeed } from "../src/lib/random";
 import type { Drill } from "../src/types";
 
-/** The fixed pattern codes the safety tests build: they reach every variant (test/codes.test.ts
+/** The fixed pattern codes the safety tests build: they reach every variant (test/data/fights/m11s/codes.test.ts
     checks it) and many weapon spots and orders. */
 export const CODES: readonly string[] =
   "2222 2345 3K7Q 4ZZ9 5MPA 6BXR 7HJW 8C3T 9DLE AF4N BG5U CQ6V DR7X ES8Y FT9Z GU2B HV3C JW4D KX5F LY6G MZ7H NA8J PB9K QC2L RD3M SE4N TF5P UG6Q VH7R WJ8S".split(
@@ -34,7 +34,7 @@ export const fixedCodes = (n: number): string[] => {
 /** One code for each pattern that build can make, inside withSeed(code): the first code, in a
     fixed order, that builds it. Two patterns are the same when their JSON is the same. It fails
     unless it finds all `count` patterns, so a list that once reached every pattern cannot quietly
-    lose one; test/codes.test.ts checks that there are no more than `count`. */
+    lose one; test/data/fights/m11s/codes.test.ts checks that there are no more than `count`. */
 export function everyPattern(count: number, build: () => unknown): string[] {
   const seen = new Set<string>(),
     codes: string[] = [];

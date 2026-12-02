@@ -8,7 +8,7 @@ This is the reference for the words the site shows to players. Use it to:
    this site.
 
 `src/data/vocabulary.ts` has this file's conversion table and its Checklist searches as data.
-`test/vocabulary.test.ts` keeps the two the same, and runs the searches on every line of player
+`test/data/vocabulary.test.ts` keeps the two the same, and runs the searches on every line of player
 text. When you change a table here, change `vocabulary.ts` too. The source import
 (`npm run import:sources`) brings in only names from the game, which stay as the game writes them.
 

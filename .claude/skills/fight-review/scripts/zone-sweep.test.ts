@@ -1,4 +1,4 @@
-// The fight review's whole-area check. test/answers.test.ts checks only the center (or `stand`
+// The fight review's whole-area check. test/data/fights/m11s/answers.test.ts checks only the center (or `stand`
 // point) of each correct area. This check samples every point of each area, half a unit apart,
 // and lists the steps where a point that counts as correct stands in an attack of its step.
 //
@@ -8,7 +8,7 @@
 //
 // What it covers: every Practice drill, and every scene of the full fight (Pressure) for every
 // value of every pick, so a mechanic that only the full fight plays is checked too. What it
-// leaves out: puddles dropped at earlier steps (test/answers.test.ts times those), and
+// leaves out: puddles dropped at earlier steps (test/data/fights/m11s/answers.test.ts times those), and
 // look-ahead steps (you do not stand there).
 import { expect, test } from "vitest";
 import { FIGHTS, fightById } from "../src/data/fights";
@@ -51,7 +51,7 @@ function inPoly(p: Point, pts: readonly Point[]): boolean {
   return inside;
 }
 
-/** True when the attack hits a player at p, as test/answers.test.ts decides it. */
+/** True when the attack hits a player at p, as test/data/fights/m11s/answers.test.ts decides it. */
 function hits(o: Overlay, p: Point): boolean {
   switch (o.t) {
     case "aoe":

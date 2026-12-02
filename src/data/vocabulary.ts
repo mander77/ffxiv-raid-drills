@@ -1,5 +1,5 @@
 // The site's vocabulary as data, so code can read it. docs/vocabulary.md is the reference for
-// people; test/vocabulary.test.ts keeps this file and that one the same.
+// people; test/data/vocabulary.test.ts keeps this file and that one the same.
 
 /** One row of the conversion table: outside words (`from`) and the site's words for them (`to`),
     when `when` is true. Go through the rows from the top: the longer phrases come first. */

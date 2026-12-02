@@ -24,7 +24,7 @@
 //
 // - BossMod's state list for the fight (<module>States.cs): the boss's states in fight order,
 //   grouped by phase block, with their delays and the components they turn on and off (for the
-//   draft; cactbot stays the source of every time, and test/importSources.test.ts checks the two
+//   draft; cactbot stays the source of every time, and test/scripts/import-sources.test.ts checks the two
 //   against each other).
 //
 // Each fight gets two generated files in its folder: source.gen.ts (what the site reads) and

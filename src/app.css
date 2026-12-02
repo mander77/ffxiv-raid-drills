@@ -115,7 +115,7 @@
    Condensed for the site name, tabs, headings and big numbers: as Tailwind names, font-sans and
    font-display. Each one has a "fallback" face next to it: a font the computer already has, resized
    to take the same space, so the text does not move when the web font arrives (index.html preloads
-   the files too). test/fonts.test.ts checks these values against the font files. */
+   the files too). test/app.css.test.ts checks these values against the font files. */
 @font-face {
   font-family: "Source Sans 3 Variable fallback";
   src: local("Arial"), local("ArialMT"), local("Helvetica Neue"), local("Roboto");
