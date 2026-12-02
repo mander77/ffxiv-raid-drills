@@ -321,7 +321,7 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      describe.each, so a fight added to FIGHTS runs through them with no test
                      change. Their checks are in test/safety.ts. A fight's own cases (the scythe,
                      Ecliptic, Arena Split...) are in test/data/fights/<id>/, with its sources; the
-                     tests of scripts/ in test/scripts/. The helpers stay in test/ itself.
+                     tests of scripts/ in test/scripts/, the check of docs/how-it-works.md in test/docs/. The helpers stay in test/ itself.
                      test/slots.ts gives
                      the slots each drill of a fight is tested for (slotsOf(fight, id): a role plays
                      only its drills, Drill.roles). test/m11s.ts builds an
@@ -657,6 +657,10 @@ The plans are GitHub issues. Run `gh issue list --repo mander77/ffxiv-raid-drill
 
 ## Where to find more
 
+- `docs/how-it-works.md`: how data flows through the app, for a new developer: units, fight
+  data, scoring a click, the Practice loop, the full fight, routes and stores, with two traced
+  paths. `test/docs/how-it-works.test.ts` fails when a link or a name in it no longer exists, so
+  update the page when you move or rename what it names.
 - `.claude/skills/fight-review/`: `/fight-review <fight id> [mechanic]` reviews a fight against
   its pinned sources and the static's strat, and checks that each screen teaches the correct
   move in the correct order. It lists everything the boss does, finds what the site leaves out
