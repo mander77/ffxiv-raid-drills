@@ -1,15 +1,14 @@
-// The Learn pictures of Phase 2: Great Wall of Fire, Orbital Omen and Meteorain.
-
-import { polar, zoneCenter } from "../../../../lib/geometry";
-import { otherLightParty, partyOf } from "../../../../lib/party";
-import { withSeed } from "../../../../lib/random";
-import { byRole, bySlot } from "../../../../lib/slots";
-import type { Overlay, Picture, Point, Preview, SlotName, Zone } from "../../../../types";
-import { lineStack, meteorHit, WALL_SECOND_FACING, WALL_SPOTS, wallOfFire } from "../attacks";
-import { BEHIND_ROCK, FIRST_STACK_TANKS, METEOR_ROCKS } from "../mechanics/meteorain";
-import { BOSS } from "../mechanics/shared";
-import { buildOrbital, FIRE_AND_FURY, otherHealer } from "../mechanics/void";
-import { ALL, around, CENTER, circle, cluster, FAKE, fakeCircle, fakeDonut, fakeLine, fromDrill, guide, HEALER_METEORS, hit, mark, meteorMarks, NE_STACK, NO_HEALERS, NONTANK, orbitalSide, proteans, RAIDWIDE, ring, say, show, spreadHits, stackHit, TANKS, tag, target, type Who, you, youAt, youIn } from "./helpers";
+// The Learn pictures of Great Wall of Fire, Meteorain and Triple Tyrannhilation.
+import { polar, zoneCenter } from "../../../../../lib/geometry";
+import { otherLightParty, partyOf } from "../../../../../lib/party";
+import { withSeed } from "../../../../../lib/random";
+import { byRole, bySlot } from "../../../../../lib/slots";
+import type { Overlay, Picture, Point, Preview, SlotName, Zone } from "../../../../../types";
+import { lineStack, meteorHit, WALL_SECOND_FACING, WALL_SPOTS, wallOfFire } from "../../attacks";
+import { ALL, CENTER, circle, cluster, FAKE, fakeCircle, fakeDonut, fakeLine, fromDrill, HEALER_METEORS, hit, mark, meteorMarks, NE_STACK, NO_HEALERS, NONTANK, proteans, RAIDWIDE, ring, say, show, spreadHits, stackHit, TANKS, target, type Who, youAt, youIn } from "../../pictures/helpers";
+import { BOSS } from "../shared";
+import { otherHealer } from "../void";
+import { BEHIND_ROCK, FIRST_STACK_TANKS, METEOR_ROCKS } from "./plan";
 
 /** Meteorain, second set: a healer drops their meteor. The drill reveals the second Line Stack
     after the drop. The next card asks where it goes, so this answer leaves it out. */
@@ -18,6 +17,7 @@ function healerMeteorDrop(s: SlotName): Picture { const drop = fromDrill("m-mete
     return {...d, options:[hit(youIn(s, d.zone), [meteor(d.zone)]), hit(youIn(s, d2.zone), [meteor(d2.zone)]),
       hit(youAt(s, byRock), [meteorHit(byRock)]), show([stackHit(stack), meteorHit(NE_STACK), ...stack], [circle(NE_STACK, 10)])]};
 }
+
 /** Meteorain, first set: a melee drops their meteor, NE (M1) or SW (M2). */
 function meleeMeteorDrop(s: SlotName): Picture {
   const d = fromDrill("m-meteor-1", s, null, 1), d2 = fromDrill("m-meteor-1", otherLightParty(s), null, 1), stack = cluster(polar(315, 21), NONTANK, 3);
@@ -43,8 +43,8 @@ function tankTetherPic(s: SlotName): Picture {
     show([stackHit(stack), ...stack], [circle(NE_STACK, 9)]), youAt(s, METEOR_ROCKS.ne, 4)]};
 }
 
-/** The Learn pictures of Phase 2, by question id. */
-export const PHASE2_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
+/** These Learn pictures, by card id. */
+export const METEORAIN_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
   // The tanks for the first hit, as the drill has them: MT in front and OT behind on the north line,
   // a little east of its middle so waymark A stays readable (still inside the line).
   "k-gwof": s => { const lines: Overlay[] = [wallOfFire(CENTER, 0), wallOfFire(CENTER, WALL_SECOND_FACING)], tanks: Point = [56, 50 - (WALL_SPOTS.front + WALL_SPOTS.back) / 2], stack = cluster([30, 66], NONTANK, 3);
@@ -55,18 +55,6 @@ export const PHASE2_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> 
         show([RAIDWIDE, say("RAIDWIDE", 8)]),
         show([stackHit(stack), ...stack, target([30, 66]), say("STACK ON A HEALER", 94)]),
         show([...proteans(CENTER, [...tankMarks, ...spread]), ...spread])]}; },
-  "k-orbital": s => { const sides = [{poly:[[50, 50], [0, 0], [0, 100]] as Point[]}, {poly:[[50, 50], [100, 0], [100, 100]] as Point[]}];
-    return {overlays:[], boss:BOSS, after:[...FIRE_AND_FURY, you(s, orbitalSide(s))], answer:sides, options:[
-      show([...FIRE_AND_FURY, you(s, orbitalSide(s))], sides),
-      hit(youAt(s, [50, 64]), FIRE_AND_FURY), hit(youAt(s, [50, 36]), FIRE_AND_FURY), hit(youAt(s, [50, 94]), FIRE_AND_FURY)]}; },
-  "k-orbital-move": s => {
-    const O = withSeed("HECT", buildOrbital), [a, b] = O.steps.map(st => st.z);
-    if(!a || !b || !("fn" in a) || !("fn" in b)) throw new Error("the Orbital Omen zones are rule zones");
-    const route = [guide(a.label, b.label), tag(a.label[0], a.label[1], "START"), tag(b.label[0], b.label[1], "#2")];
-    const first = O.steps[0].reveal ?? [];
-    return {overlays:O.overlays, boss:BOSS, after:route, answer:[a, b],
-      note:"One pattern. Start where the #2 lines cross. After #1, cross under the boss. After #2, cross back.", options:[
-        show([...first, ...route], [a, b]), hit(youAt(s, [50, 96]), [fakeCircle(CENTER, FAKE.circle)]), youAt(s, [50, 36]), youAt(s, [50, 64])]}; },
   "k-meteor-order": s => {
     // Each set where its drill drops it: the melee NE and SW, the healers NW and SW, the ranged far SW
     // and NE. R2's rock lands about where M1's was, so here M1 stands a little east of its rock spot and
@@ -97,10 +85,9 @@ export const PHASE2_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> 
       hit(youAt(s, [67, 33], 6), [fakeLine([67, 33])]), show([fakeCircle(CENTER, FAKE.bigCircle), ...spread])]}; },
 };
 
-/** Where the other players stand on the answer pictures of Phase 2 (see PARTY_OF in index.ts). */
-export const PHASE2_PARTY: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
-  "k-orbital": s => around(s, orbitalSide(s)),
-  "k-orbital-move": s => { const z = withSeed("HECT", buildOrbital).steps[0].z; return z ? around(s, zoneCenter(z)) : {}; },
+/** Where the other players stand on these answer pictures, for the pictures that do not get it
+    from their drill step (fromDrill). */
+export const METEORAIN_PARTY: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
   "k-meteor-stack": s => fromDrill("m-meteor-2", s, null, byRole(s, {Healer:1, Melee:0, Ranged:0, Tank:0})).party ?? {},
   // The tanks stand in front for the first Line Stack, under the boss (wtfdig).
   "k-meteor-order": () => FIRST_STACK_TANKS,
