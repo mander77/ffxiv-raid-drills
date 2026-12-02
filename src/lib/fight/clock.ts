@@ -32,8 +32,8 @@ export interface FightState {
   stops: boolean;
   /** The run: the last mechanic it stopped at. */
   stoppedAt: number;
-  /** The run: stopped at a new mechanic, waiting for Go. */
-  look: boolean;
+  /** The run: stopped at a new mechanic, waiting for you to press Go. */
+  waitingForGo: boolean;
   /** One list of answers per mechanic. */
   results: StepResult[][];
   /** The run: your clicks, for the route your marker runs. */
@@ -61,7 +61,7 @@ export function newFightState(mode: FightMode, fight: Fight, opts: { paused?: bo
     answeredAt: Number.NEGATIVE_INFINITY,
     stops: mode === "run" && (opts.stops ?? false),
     stoppedAt: -1,
-    look: false,
+    waitingForGo: false,
     results: fight.segs.map(() => []),
     clicks: [],
     hits,
@@ -77,8 +77,8 @@ export function newFightState(mode: FightMode, fight: Fight, opts: { paused?: bo
     its last hit. */
 export function activeSeg(f: Fight, t: number): number {
   for (let i = f.segs.length - 1; i >= 0; i--) {
-    const g = f.segs[i];
-    if (t >= g.from) return t <= g.due[g.due.length - 1] + 3 ? i : -1;
+    const seg = f.segs[i];
+    if (t >= seg.from) return t <= seg.due[seg.due.length - 1] + 3 ? i : -1;
   }
   return -1;
 }
@@ -96,56 +96,56 @@ function firstHitAfter(hits: readonly Hit[], t: number): number {
     mechanic is on the floor (for the weapons, once the boss has turned to the first one), a later
     step once the hit before it landed and the boss turned to the next weapon. Always before the
     step's hit. Used to go to a mechanic while paused. */
-export function askAt(f: Fight, g: FightSeg, j: number): number {
-  const ready = j === 0 ? (g.turn ? g.turn.at + TURN_SHOW : g.from) : g.due[j - 1] + f.turnAfter + TURN_SHOW;
-  return Math.max(g.from, Math.min(g.due[j] - 0.1, ready));
+export function askAt(f: Fight, seg: FightSeg, j: number): number {
+  const ready = j === 0 ? (seg.turn ? seg.turn.at + TURN_SHOW : seg.from) : seg.due[j - 1] + f.turnAfter + TURN_SHOW;
+  return Math.max(seg.from, Math.min(seg.due[j] - 0.1, ready));
 }
 
 /** When the boss lands on the weapon of step j, or undefined when step j is not a weapon he
     jumps to. The fight's jump times are for its last steps. */
-export function jumpAt(g: FightSeg, j: number): number | undefined {
-  if (!g.jumps) return undefined;
-  const k = j - (g.due.length - g.jumps.length);
-  return k >= 0 ? g.jumps[k] : undefined;
+export function jumpAt(seg: FightSeg, j: number): number | undefined {
+  if (!seg.jumps) return undefined;
+  const index = j - (seg.due.length - seg.jumps.length);
+  return index >= 0 ? seg.jumps[index] : undefined;
 }
 
 /** The player: when it gives the correct move of step j. At its hit, or a look-ahead step
     LOOK_SHOW seconds before it, or the last step of an attack that hits several times at its
     first hit (FightSeg.firstHit). */
-export function watchAt(g: FightSeg, j: number): number {
-  if (g.scene.steps[j].lookAhead) return Math.max(g.from, g.due[j] - LOOK_SHOW);
-  if (g.firstHit != null && j === g.due.length - 1) return g.firstHit;
-  return g.due[j];
+export function watchAt(seg: FightSeg, j: number): number {
+  if (seg.scene.steps[j].lookAhead) return Math.max(seg.from, seg.due[j] - LOOK_SHOW);
+  if (seg.firstHit != null && j === seg.due.length - 1) return seg.firstHit;
+  return seg.due[j];
 }
 
 /** The player: where a click on step chip j goes. CAST_GO_LEAD seconds before its correct move,
     as for a cast coming up, but not before the step is asked, and never past its move, so you
     land on step j itself. */
-export function stepGoAt(f: Fight, g: FightSeg, j: number): number {
-  const asked = Math.max(askAt(f, g, j), j > 0 ? watchAt(g, j - 1) : g.from);
-  const move = watchAt(g, j);
+export function stepGoAt(f: Fight, seg: FightSeg, j: number): number {
+  const asked = Math.max(askAt(f, seg, j), j > 0 ? watchAt(seg, j - 1) : seg.from);
+  const move = watchAt(seg, j);
   return Math.min(move - 0.05, Math.max(asked, move - CAST_GO_LEAD));
 }
 
 /** The tell: when step j of a mechanic can be answered in the run. A weapon that waits for the
     boss's turn waits TELL_HOLD seconds more, so you see the arrow swing. */
-export function askFrom(g: FightSeg, j: number): number {
-  const s = showOf(g, j);
-  return s > g.from ? s + TELL_HOLD : s;
+export function askFrom(seg: FightSeg, j: number): number {
+  const s = showOf(seg, j);
+  return s > seg.from ? s + TELL_HOLD : s;
 }
 
 /** The result hold: in the run, after you answer a step that is not the last of its mechanic (n
     steps answered), its result shows for RESULT_SHOW seconds before the next question. */
-export const showingResult = (s: FightState, g: FightSeg, n: number): boolean =>
-  s.mode === "run" && n > 0 && n < g.due.length && s.t < s.answeredAt + RESULT_SHOW;
+export const showingResult = (s: FightState, seg: FightSeg, n: number): boolean =>
+  s.mode === "run" && n > 0 && n < seg.due.length && s.t < s.answeredAt + RESULT_SHOW;
 
 /** Look ahead: on the player, from the early answer of a look-ahead step until its due time,
     the answer holds the screen. Returns that step, or -1. */
 export function lookHold(s: FightState, si: number): number {
   if (s.mode !== "watch" || si < 0) return -1;
-  const g = s.fight.segs[si];
+  const seg = s.fight.segs[si];
   const j = s.results[si].length - 1;
-  return j >= 0 && g.scene.steps[j].lookAhead && s.t < g.due[j] ? j : -1;
+  return j >= 0 && seg.scene.steps[j].lookAhead && s.t < seg.due[j] ? j : -1;
 }
 
 /** The countdown: the 3-2-1 before a mechanic in the run, in its last LEAD seconds, while no step
@@ -153,8 +153,8 @@ export function lookHold(s: FightState, si: number): number {
 export function countdownOf(s: FightState): { n: number; name: string } | null {
   if (s.mode !== "run") return null;
   const si = activeSeg(s.fight, s.t);
-  const g = si >= 0 ? s.fight.segs[si] : null;
-  if (g && s.results[si].length < g.due.length) return null;
+  const seg = si >= 0 ? s.fight.segs[si] : null;
+  if (seg && s.results[si].length < seg.due.length) return null;
   const nx = upcoming(s.fight, s.t);
   const left = nx ? nx.from - s.t : 0;
   return nx && left > 0 && left <= LEAD ? { n: Math.ceil(left), name: nx.title } : null;
@@ -163,7 +163,7 @@ export function countdownOf(s: FightState): { n: number; name: string } | null {
 /* ---------- moving the clock ---------- */
 
 /** Set the clock to `to` without showing the hits in between. */
-function jump(s: FightState, to: number): void {
+function setClock(s: FightState, to: number): void {
   s.t = to;
   s.nextHit = firstHitAfter(s.hits, to);
 }
@@ -173,40 +173,40 @@ function jump(s: FightState, to: number): void {
 export function seek(s: FightState, to: number): void {
   const t = Math.max(0, Math.min(s.fight.end, to));
   if (t < s.t)
-    s.fight.segs.forEach((g, si) => {
+    s.fight.segs.forEach((seg, si) => {
       const res = s.results[si];
       // An answer goes when the time is before it: its hit, or on the player, when it gave it.
-      const at = (j: number): number => (s.mode === "watch" ? watchAt(g, j) : g.due[j]);
+      const at = (j: number): number => (s.mode === "watch" ? watchAt(seg, j) : seg.due[j]);
       while (res.length && at(res.length - 1) > t) res.pop();
     });
-  jump(s, t);
+  setClock(s, t);
 }
 
 /** What answering a step did: correct, incorrect or too slow, and, when it finished a mechanic in the
     run, the drill whose score it counts for. */
 export interface Answered {
-  kind: "ok" | "bad" | "slow";
+  kind: "correct" | "incorrect" | "slow";
   scored: { drill: string; allCorrect: boolean } | null;
 }
 
 /** Answer the next step of mechanic si: a click at p, the correct spot (p null), or a step you were
     too slow for. In the run, your marker runs to each spot you click. */
 export function answerFightStep(s: FightState, si: number, p: Point | null, missed = false): Answered | null {
-  const g = s.fight.segs[si];
+  const seg = s.fight.segs[si];
   const res = s.results[si];
-  const step = g.scene.steps[res.length];
-  const result = step ? scoreClick(step, res, g.k, p, missed) : null;
+  const step = seg.scene.steps[res.length];
+  const result = step ? scoreClick(step, res, seg.quarterTurns, p, missed) : null;
   if (!result) return null;
   const { ok } = result;
   res.push({ ...result, missed });
-  if (s.mode !== "run") return { kind: ok ? "ok" : "bad", scored: null };
+  if (s.mode !== "run") return { kind: ok ? "correct" : "incorrect", scored: null };
   s.answeredAt = s.t;
   if (p) {
     s.clicks.push({ si, j: res.length - 1, t: s.t, p });
     s.route = clickRoute(s.fight, s.clicks);
   }
-  const scored = res.length === g.due.length && g.drills[0] ? { drill: g.drills[0], allCorrect: res.every((x) => x.ok) } : null;
-  return { kind: ok ? "ok" : missed ? "slow" : "bad", scored };
+  const scored = res.length === seg.due.length && seg.drills[0] ? { drill: seg.drills[0], allCorrect: res.every((x) => x.ok) } : null;
+  return { kind: ok ? "correct" : missed ? "slow" : "incorrect", scored };
 }
 
 /** Can a click in the run answer now? Not while paused, not before the question shows (a weapon
@@ -214,9 +214,9 @@ export function answerFightStep(s: FightState, si: number, p: Point | null, miss
 export function clickTarget(s: FightState): number {
   if (s.mode !== "run" || s.paused) return -1;
   const si = activeSeg(s.fight, s.t);
-  const g = si >= 0 ? s.fight.segs[si] : null;
-  const j = g ? s.results[si].length : 0;
-  if (!g || j >= g.due.length || s.t < askFrom(g, j) || showingResult(s, g, j)) return -1;
+  const seg = si >= 0 ? s.fight.segs[si] : null;
+  const j = seg ? s.results[si].length : 0;
+  if (!seg || j >= seg.due.length || s.t < askFrom(seg, j) || showingResult(s, seg, j)) return -1;
   return si;
 }
 
@@ -244,27 +244,27 @@ export function tickFight(s: FightState, dt: number, speed: number): Tick {
   if (!s.paused) s.t += dt * (s.mode === "run" ? 1 : speed);
   if (s.mode === "run" && !s.paused) {
     const si = activeSeg(f, s.t);
-    const g = si >= 0 ? f.segs[si] : null;
-    const last = g ? g.due[g.due.length - 1] : 0;
-    const done = g != null && s.results[si].length >= g.due.length;
-    if (done && s.t < last - 0.05) jump(s, last - 0.05);
-    else if (!g || (done && s.t >= last + RESULT_HOLD)) {
+    const seg = si >= 0 ? f.segs[si] : null;
+    const last = seg ? seg.due[seg.due.length - 1] : 0;
+    const done = seg != null && s.results[si].length >= seg.due.length;
+    if (done && s.t < last - 0.05) setClock(s, last - 0.05);
+    else if (!seg || (done && s.t >= last + RESULT_HOLD)) {
       const nx = upcoming(f, s.t);
       if (!nx) return { ...out, done: true };
-      if (nx.from - s.t > LEAD) jump(s, nx.from - LEAD);
+      if (nx.from - s.t > LEAD) setClock(s, nx.from - LEAD);
     }
   }
   while (s.nextHit < s.hits.length && s.hits[s.nextHit].t <= s.t) out.hits.push(s.hits[s.nextHit++]);
-  f.segs.forEach((g, si) => {
+  f.segs.forEach((seg, si) => {
     const j = s.results[si].length;
-    if (j >= g.due.length || s.t < g.from) return;
-    const at = s.mode === "watch" ? watchAt(g, j) : g.due[j];
+    if (j >= seg.due.length || s.t < seg.from) return;
+    const at = s.mode === "watch" ? watchAt(seg, j) : seg.due[j];
     if (s.mode === "watch" && s.t >= at) {
       const a = answerFightStep(s, si, s.route.find((x) => x.si === si && x.j === j)?.p ?? null);
       if (a) out.answers.push(a);
       return;
     }
-    if (s.t < g.due[j]) return;
+    if (s.t < seg.due[j]) return;
     const a = answerFightStep(s, si, null, true);
     if (a) out.answers.push(a);
   });
@@ -274,7 +274,7 @@ export function tickFight(s: FightState, dt: number, speed: number): Tick {
     if (si > s.stoppedAt && s.results[si].length === 0) {
       s.stoppedAt = si;
       s.paused = true;
-      s.look = true;
+      s.waitingForGo = true;
     }
   }
   return out;

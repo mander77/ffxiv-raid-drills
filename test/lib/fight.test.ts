@@ -50,16 +50,16 @@ test("the player asks without telling you to click", () => {
 describe("where the fight is", () => {
   test("a mechanic is on the arena from its start until 3 seconds after its last hit", () => {
     const f = fight();
-    const g = f.segs[0];
-    const last = g.due[g.due.length - 1];
-    expect(activeSeg(f, g.from - 0.1)).toBe(-1);
-    expect(activeSeg(f, g.from)).toBe(0);
+    const seg = f.segs[0];
+    const last = seg.due[seg.due.length - 1];
+    expect(activeSeg(f, seg.from - 0.1)).toBe(-1);
+    expect(activeSeg(f, seg.from)).toBe(0);
     expect(activeSeg(f, last + 3)).toBe(0);
   });
 
   test("Heartbreak Kick asks at each set's first and last hit, and its tower stays until hit 7", () => {
     const f = fight();
-    const si = f.segs.findIndex((g) => g.title === "Heartbreak Kick");
+    const si = f.segs.findIndex((seg) => seg.title === "Heartbreak Kick");
     expect(f.segs[si].due).toEqual([
       cactbot("Heartbreak Kick 1"),
       cactbot("Heartbreak Kick 5"),
@@ -74,12 +74,12 @@ describe("where the fight is", () => {
 
   test("a step is asked before its hit, and a weapon waits for the boss's turn", () => {
     const f = fight();
-    for (const g of f.segs)
-      g.due.forEach((d, j) => {
-        expect(askAt(f, g, j)).toBeLessThan(d);
-        expect(askAt(f, g, j)).toBeGreaterThanOrEqual(g.from);
+    for (const seg of f.segs)
+      seg.due.forEach((d, j) => {
+        expect(askAt(f, seg, j)).toBeLessThan(d);
+        expect(askAt(f, seg, j)).toBeGreaterThanOrEqual(seg.from);
       });
-    const weapons = f.segs.find((g) => g.turn);
+    const weapons = f.segs.find((seg) => seg.turn);
     if (!weapons?.turn) throw new Error("the fight needs a mechanic where the boss turns");
     const j = weapons.scene.steps.length - weapons.turn.weapons;
     expect(askFrom(weapons, j)).toBeCloseTo(weapons.turn.at + TELL_HOLD);
@@ -95,22 +95,22 @@ describe("the run", () => {
 
   test("with nothing on the floor, skips to LEAD seconds before the next mechanic", () => {
     const s = newFightState("run", fight());
-    const g = s.fight.segs[1];
+    const seg = s.fight.segs[1];
     s.t = s.fight.segs[0].due[s.fight.segs[0].due.length - 1] + 3.5;
     s.results[0] = s.fight.segs[0].due.map(() => ({ p: [0, 0], ok: true, z: { c: [0, 0], r: 1 }, drop: null }));
     tickFight(s, 0.016, 1);
-    expect(s.t).toBeGreaterThanOrEqual(g.from - LEAD - 0.001);
-    expect(s.t).toBeLessThan(g.from);
+    expect(s.t).toBeGreaterThanOrEqual(seg.from - LEAD - 0.001);
+    expect(s.t).toBeLessThan(seg.from);
   });
 
   test("a step not answered by its hit is too slow, and a click answers only once it is asked", () => {
     const s = newFightState("run", fight());
-    const g = s.fight.segs[0];
-    s.t = g.from;
-    if (askFrom(g, 0) > g.from) expect(clickTarget(s)).toBe(-1);
-    s.t = askFrom(g, 0);
+    const seg = s.fight.segs[0];
+    s.t = seg.from;
+    if (askFrom(seg, 0) > seg.from) expect(clickTarget(s)).toBe(-1);
+    s.t = askFrom(seg, 0);
     expect(clickTarget(s)).toBe(0);
-    s.t = g.due[0] - 0.01;
+    s.t = seg.due[0] - 0.01;
     const tick = tickFight(s, 0.02, 1);
     expect(tick.answers[0]?.kind).toBe("slow");
     expect(s.results[0][0].missed).toBe(true);
@@ -118,25 +118,25 @@ describe("the run", () => {
 
   test("a correct click counts, and the last one scores its drill", () => {
     const s = newFightState("run", fight());
-    const g = s.fight.segs[0];
+    const seg = s.fight.segs[0];
     let last = null;
-    for (let j = 0; j < g.due.length; j++) {
-      s.t = askFrom(g, j) + 2;
+    for (let j = 0; j < seg.due.length; j++) {
+      s.t = askFrom(seg, j) + 2;
       last = answerFightStep(s, 0, null);
-      expect(last?.kind).toBe("ok");
+      expect(last?.kind).toBe("correct");
     }
-    expect(last?.scored).toEqual({ drill: g.drills[0], allCorrect: true });
+    expect(last?.scored).toEqual({ drill: seg.drills[0], allCorrect: true });
     expect(s.clicks).toHaveLength(0);
   });
 
   test("after its last click, the mechanic's last hit lands at once and the result holds", () => {
     const s = newFightState("run", fight());
-    const g = s.fight.segs[0];
-    s.t = askFrom(g, 0);
-    for (let j = 0; j < g.due.length; j++) answerFightStep(s, 0, null);
+    const seg = s.fight.segs[0];
+    s.t = askFrom(seg, 0);
+    for (let j = 0; j < seg.due.length; j++) answerFightStep(s, 0, null);
     tickFight(s, 0.016, 1);
-    expect(s.t).toBeCloseTo(g.due[g.due.length - 1] - 0.05);
-    s.t = g.due[g.due.length - 1] + RESULT_HOLD - 0.1;
+    expect(s.t).toBeCloseTo(seg.due[seg.due.length - 1] - 0.05);
+    s.t = seg.due[seg.due.length - 1] + RESULT_HOLD - 0.1;
     tickFight(s, 0.016, 1);
     expect(activeSeg(s.fight, s.t)).toBe(0);
   });
@@ -145,8 +145,8 @@ describe("the run", () => {
     const s = newFightState("run", fight(), { stops: true });
     tickFight(s, LEAD + 0.01, 1);
     expect(s.paused).toBe(true);
-    expect(s.look).toBe(true);
-    expect(viewOf(s).look).toBe(true);
+    expect(s.waitingForGo).toBe(true);
+    expect(viewOf(s).waitingForGo).toBe(true);
   });
 });
 
@@ -162,15 +162,15 @@ describe("Watch the Correct Moves", () => {
   test("a step chip goes to its step, a few seconds before its correct move, back or on", () => {
     for (const from of ["start", "end"] as const) {
       const s = newFightState("watch", fight(), { paused: true });
-      s.fight.segs.forEach((g, si) => {
-        if (g.due.length < 2) return;
-        g.due.forEach((_d, j) => {
+      s.fight.segs.forEach((seg, si) => {
+        if (seg.due.length < 2) return;
+        seg.due.forEach((_d, j) => {
           if (from === "end") seek(s, s.fight.end);
-          seek(s, stepGoAt(s.fight, g, j));
+          seek(s, stepGoAt(s.fight, seg, j));
           tickFight(s, 0, 1);
-          expect(watchAt(g, j) - s.t).toBeLessThanOrEqual(CAST_GO_LEAD);
+          expect(watchAt(seg, j) - s.t).toBeLessThanOrEqual(CAST_GO_LEAD);
           expect(activeSeg(s.fight, s.t)).toBe(si);
-          expect(s.results[si].length, `${from}: ${g.title}, step ${j + 1}`).toBe(j);
+          expect(s.results[si].length, `${from}: ${seg.title}, step ${j + 1}`).toBe(j);
         });
       });
     }
@@ -181,18 +181,18 @@ describe("Watch the Correct Moves", () => {
     seek(s, s.fight.end);
     tickFight(s, 0, 1);
     seek(s, s.fight.segs[2].from);
-    s.fight.segs.forEach((g, si) => {
-      for (let j = 0; j < s.results[si].length; j++) expect(g.due[j]).toBeLessThanOrEqual(s.fight.segs[2].from);
+    s.fight.segs.forEach((seg, si) => {
+      for (let j = 0; j < s.results[si].length; j++) expect(seg.due[j]).toBeLessThanOrEqual(s.fight.segs[2].from);
     });
   });
 
   test("the prompt gives the correct move, and nothing turns red", () => {
     const s = newFightState("watch", fight());
-    const g = s.fight.segs[0];
-    s.t = g.due[0] - 1;
+    const seg = s.fight.segs[0];
+    s.t = seg.due[0] - 1;
     const p = promptOf(s);
-    expect(p.text).toBe(g.scene.steps[0].a[0]);
-    expect(p.look).toBe("ask");
+    expect(p.text).toBe(seg.scene.steps[0].a[0]);
+    expect(p.tone).toBe("ask");
     expect(p.ring?.urgent).toBe(false);
   });
 });
@@ -233,7 +233,7 @@ describe("the HUD", () => {
   });
 
   test("the casts in view are every line in the window, for every pick, though it looks only at those", () => {
-    const picks = M11S.clock.rows.flatMap((row) => row.options.map(([value]) => ({ ...M11S.clock.random, [row.key]: value })));
+    const picks = M11S.fullFight.rows.flatMap((row) => row.options.map(([value]) => ({ ...M11S.fullFight.random, [row.key]: value })));
     for (const choices of picks) {
       const s = newFightState("watch", buildFight("H1", "K7Q2", choices));
       // castsAhead skips to the first line in view, so the lines must be in time order.
@@ -293,7 +293,7 @@ describe("the HUD", () => {
     // well under this in one step. A jump onto a gone cast was 27 pixels or more.
     const maxMove = 12;
     // Every value of every pick, the others random from the code.
-    const picks = M11S.clock.rows.flatMap((row) => row.options.map(([value]) => ({ ...M11S.clock.random, [row.key]: value })));
+    const picks = M11S.fullFight.rows.flatMap((row) => row.options.map(([value]) => ({ ...M11S.fullFight.random, [row.key]: value })));
     for (const choices of picks) {
       const s = newFightState("watch", buildFight("H1", "K7Q2", choices));
       let was = new Map<number, number>();
@@ -317,15 +317,15 @@ describe("the HUD", () => {
 
 test("Watch the Correct Moves shows Massive Meteor's stack from its first hit until its fifth", () => {
   const s = newFightState("watch", fight(), { paused: true });
-  const si = s.fight.segs.findIndex((g) => g.title === "Massive Meteor");
-  const g = s.fight.segs[si];
-  if (g.firstHit == null) throw new Error("Massive Meteor has no first hit");
-  expect(g.firstHit).toBeLessThan(g.due[0]);
+  const si = s.fight.segs.findIndex((seg) => seg.title === "Massive Meteor");
+  const seg = s.fight.segs[si];
+  if (seg.firstHit == null) throw new Error("Massive Meteor has no first hit");
+  expect(seg.firstHit).toBeLessThan(seg.due[0]);
   // A paused frame fills in the correct moves up to now.
-  seek(s, g.firstHit - 0.2);
+  seek(s, seg.firstHit - 0.2);
   tickFight(s, 0, 1);
   expect(viewOf(s).showAnswer).toBe(false);
-  for (const t of [g.firstHit + 0.1, g.due[0] - 0.1]) {
+  for (const t of [seg.firstHit + 0.1, seg.due[0] - 0.1]) {
     seek(s, t);
     tickFight(s, 0, 1);
     const v = viewOf(s);
@@ -337,7 +337,7 @@ test("Watch the Correct Moves shows Massive Meteor's stack from its first hit un
 test("Ultimate Trophy Weapons: each weapon shows on the arena from its spawn, one at a time", () => {
   for (const mode of ["run", "watch"] as const) {
     const s = newFightState(mode, fight(), { paused: true });
-    const si = s.fight.segs.findIndex((g) => g.title === "Ultimate Trophy Weapons");
+    const si = s.fight.segs.findIndex((seg) => seg.title === "Ultimate Trophy Weapons");
     const spawns = s.fight.segs[si].spawns;
     if (!spawns) throw new Error("Ultimate Trophy Weapons has no spawn times");
     const at = (t: number) => {
@@ -361,7 +361,7 @@ test("Ultimate Trophy Weapons: each weapon shows on the arena from its spawn, on
 test("the lineup's arena splits when Flatliner goes off, in the run too", () => {
   for (const mode of ["watch", "run"] as const) {
     const s = newFightState(mode, fight(), { paused: true });
-    const si = s.fight.segs.findIndex((g) => g.title === "Arena Split: Lineup");
+    const si = s.fight.segs.findIndex((seg) => seg.title === "Arena Split: Lineup");
     const flatliner = cactbot("Flatliner (split)");
     expect(s.fight.segs[si].due[0]).toBe(flatliner);
     for (const [t, split] of [
@@ -383,8 +383,8 @@ test("between mechanics, the boss stays on his last weapon until cactbot's --mid
     ["Void Stardust (Second Time)", 3],
   ] as const) {
     const s = newFightState("watch", fight(), { paused: true });
-    const si = s.fight.segs.findIndex((g) => g.title === title);
-    const g = s.fight.segs[si];
+    const si = s.fight.segs.findIndex((seg) => seg.title === title);
+    const seg = s.fight.segs[si];
     const middle = cactbot("--middle--", n);
     // Each frame fills in one correct move that the seek jumped over.
     const at = (t: number) => {
@@ -392,7 +392,7 @@ test("between mechanics, the boss stays on his last weapon until cactbot's --mid
       for (let i = 0; i < 5; i++) tickFight(s, 0, 1);
       return viewOf(s);
     };
-    const last = at(g.due[g.due.length - 1] + 2.9).boss;
+    const last = at(seg.due[seg.due.length - 1] + 2.9).boss;
     if (!last) throw new Error(`${title}: no boss`);
     expect(last.x !== 50 || last.y !== 50, `${title} ends away from the middle`).toBe(true);
     const between = at(middle - 0.1);
@@ -404,34 +404,34 @@ test("between mechanics, the boss stays on his last weapon until cactbot's --mid
 
 test("in the run, an incorrect click keeps what was wrong there, for the answer card", () => {
   const s = newFightState("run", fight(), { paused: true });
-  const si = s.fight.segs.findIndex((g) => g.title === "Arena Split: Fire Breath");
-  const g = s.fight.segs[si];
-  for (let j = 0; j < g.due.length - 1; j++) answerFightStep(s, si, null);
+  const si = s.fight.segs.findIndex((seg) => seg.title === "Arena Split: Fire Breath");
+  const seg = s.fight.segs[si];
+  for (let j = 0; j < seg.due.length - 1; j++) answerFightStep(s, si, null);
   // The gap between the platforms, at the lineup, while it is asked.
-  s.t = askFrom(g, g.due.length - 1) + 0.1;
-  expect(answerFightStep(s, si, [50, 95])?.kind).toBe("bad");
+  s.t = askFrom(seg, seg.due.length - 1) + 0.1;
+  expect(answerFightStep(s, si, [50, 95])?.kind).toBe("incorrect");
   expect(s.results[si].at(-1)?.why).toBe("That is not your platform.");
 });
 
 test("the full fight: the Void Stardust that ends in a stack puts its marker on a healer", () => {
   for (const code of ["K7Q2", "2FFV", "AB12", "ZZ99"]) {
-    const voids = buildFight("H1", code).segs.filter((g) => g.drills[0] === "m-void" || g.drills[0] === "m-void-2");
-    const marked = voids.filter((g) => g.scene.headMark && g.scene.headMark.marker !== "spread");
+    const voids = buildFight("H1", code).segs.filter((seg) => seg.drills[0] === "m-void" || seg.drills[0] === "m-void-2");
+    const marked = voids.filter((seg) => seg.scene.headMark && seg.scene.headMark.marker !== "spread");
     expect(marked, code).toHaveLength(1);
-    expect(["H1", "H2"]).toContain(marked[0].scene.headMark?.on.l);
+    expect(["H1", "H2"]).toContain(marked[0].scene.headMark?.on.label);
   }
 });
 
 test("Arcadion Avalanche: the boss faces the platform he grabs only from his cast start", () => {
   const s = newFightState("watch", fight(), { paused: true });
-  const g = s.fight.segs.find((x) => x.title === "Arcadion Avalanche");
-  if (!g?.turn) throw new Error("Arcadion Avalanche has no turn");
+  const seg = s.fight.segs.find((x) => x.title === "Arcadion Avalanche");
+  if (!seg?.turn) throw new Error("Arcadion Avalanche has no turn");
   const at = castStart("ArcadionAvalancheBoss1", "Arcadion Avalanche (castbar)");
-  expect(g.turn.at).toBe(at);
+  expect(seg.turn.at).toBe(at);
   seek(s, at - 0.5);
   expect(viewOf(s).boss?.f ?? null).toBeNull();
   seek(s, at + 0.1);
-  expect(viewOf(s).boss?.f).toBe(g.turn.f);
+  expect(viewOf(s).boss?.f).toBe(seg.turn.f);
 });
 
 test("Crown of Arcadia: its outer strips show from its cast start until the arena is whole", () => {

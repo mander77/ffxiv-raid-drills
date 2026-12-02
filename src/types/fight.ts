@@ -21,7 +21,7 @@ export interface FightSeg {
   drills: string[];
   scene: Scene;
   /** Quarter turns of the arena, for mechanics that turn (Dance of Domination). */
-  k: number;
+  quarterTurns: number;
   /** When the scene appears on the arena. */
   from: number;
   /** When each step resolves, in seconds into the fight: `due[i]` is step i's hit. */

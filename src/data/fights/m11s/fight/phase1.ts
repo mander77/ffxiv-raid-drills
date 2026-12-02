@@ -60,7 +60,7 @@ export function phase1(s: SlotName, c: M11sChoices) {
       title: "Raw Steel Trophy: " + titleCase(w1),
       drills: ["m-raw-" + w1],
       scene: drill("m-raw-" + w1, s),
-      k: 0,
+      quarterTurns: 0,
       from: castStart("RawSteelTrophyAxe", "Raw Steel Trophy (Scythe/Axe)"),
       due: [cactbot("Heavy Hitter (Scythe)/Impact x6 (Axe)")],
     },
@@ -68,7 +68,7 @@ export function phase1(s: SlotName, c: M11sChoices) {
       title: "Assault Evolved",
       drills: ["m-assault"],
       scene: assault1,
-      k: 0,
+      quarterTurns: 0,
       from: cactbot("Trophy Weapons"),
       turn: face1 != null ? { at: castStart("AssaultEvolvedLongCast", "Assault Evolved"), f: face1, weapons: A1.steps.length } : undefined,
       due: SET1,
@@ -79,7 +79,7 @@ export function phase1(s: SlotName, c: M11sChoices) {
       title: "Void Stardust into the Second Weapons",
       drills: ["m-void"],
       scene: voidIntoWeapons(s, !stackFirst, A2),
-      k: 0,
+      quarterTurns: 0,
       from: cactbot("Trophy Weapons", 2),
       turn: { at: castStart("AssaultEvolvedLongCast", "Assault Evolved", 2), f: A2.W[0].a, weapons: A2.steps.length },
       due: [cactbot("Void Stardust"), ...placed(puddles(1)), cactbot("Comet"), ...SET2],
@@ -92,7 +92,7 @@ export function phase1(s: SlotName, c: M11sChoices) {
       title: "Void Stardust (Second Time)",
       drills: ["m-void-2"],
       scene: voidAgain(s, stackFirst, lastBoss),
-      k: 0,
+      quarterTurns: 0,
       from: 106,
       due: [...placed(puddles(2)), cactbot("Comet", 2)],
       pre: behind(lastBoss),
@@ -103,7 +103,7 @@ export function phase1(s: SlotName, c: M11sChoices) {
       title: "Dance of Domination",
       drills: ["m-dance"],
       scene: drill("m-dance", s),
-      k: Math.floor(random() * 4),
+      quarterTurns: Math.floor(random() * 4),
       from: cactbot("Dance of Domination 7"),
       due: [cactbot("Eye of the Hurricane")],
     },
@@ -111,7 +111,7 @@ export function phase1(s: SlotName, c: M11sChoices) {
       title: "Raw Steel Trophy: " + titleCase(w2),
       drills: ["m-raw-" + w2],
       scene: drill("m-raw-" + w2, s),
-      k: 0,
+      quarterTurns: 0,
       from: cactbot("Raw Steel Trophy Axe", 2),
       due: [cactbot("Heavy Hitter (Scythe)", 2)],
     },
@@ -123,7 +123,7 @@ export function phase1(s: SlotName, c: M11sChoices) {
       title: "Ultimate Trophy Weapons",
       drills: ["m-ultimate"],
       scene: ultimateScene(U, true),
-      k: 0,
+      quarterTurns: 0,
       from: cactbot("Ultimate Trophy Weapons"),
       due: ULTIMATE,
       jumps: JUMPS_ULTIMATE,
@@ -133,7 +133,7 @@ export function phase1(s: SlotName, c: M11sChoices) {
       title: "Tornadoes",
       drills: ["m-tornado"],
       scene: drill("m-tornado", s),
-      k: 0,
+      quarterTurns: 0,
       from: cactbot("--middle--", 5),
       due: [cactbot("Powerful Gust")],
     },
@@ -148,7 +148,8 @@ export type Phase1 = ReturnType<typeof phase1>;
     random too, so it is drawn after every other random part. */
 export function drawVoidStacks(s: SlotName, segs: FightSeg[], p1: Phase1): void {
   const comet = randomStackHealer(s);
-  const voids = segs.filter((g) => g.drills[0] === "m-void" || g.drills[0] === "m-void-2");
-  for (const g of voids)
-    g.scene = g.drills[0] === "m-void" ? voidIntoWeapons(s, !p1.stackFirst, p1.A2, comet) : voidAgain(s, p1.stackFirst, p1.lastBoss, comet);
+  const voids = segs.filter((seg) => seg.drills[0] === "m-void" || seg.drills[0] === "m-void-2");
+  for (const seg of voids)
+    seg.scene =
+      seg.drills[0] === "m-void" ? voidIntoWeapons(s, !p1.stackFirst, p1.A2, comet) : voidAgain(s, p1.stackFirst, p1.lastBoss, comet);
 }

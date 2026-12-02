@@ -39,7 +39,7 @@ function firstRightSpot(): Point {
   const pattern = buildPattern(FIRST, "H1", CODE);
   const base = stepZone(pattern.scene.steps[0], []);
   if (!base) throw new Error("no zone");
-  return zoneCenter(rotZone(base, pattern.k));
+  return zoneCenter(rotZone(base, pattern.quarterTurns));
 }
 
 test("the first mechanic is one step, which these tests rely on", () => {
@@ -81,7 +81,7 @@ test("an incorrect spot says so and counts, and Reset starts over", async () => 
   const user = userEvent.setup();
   clickAt([-40, -40]);
   assert.ok(screen.getAllByText("Not there").length > 0);
-  assert.ok(arena().querySelector(".pick.bad"), "your click shows in red");
+  assert.ok(arena().querySelector(".pick.incorrect"), "your click shows in red");
   assert.deepEqual(useProgressStore.getState().scores.m11s?.H1?.[FIRST.id], { seen: 1, correct: 0 });
   await user.click(screen.getByRole("button", { name: "Reset" }));
   assert.isNull(arena().querySelector(".pick"), "a fresh try");

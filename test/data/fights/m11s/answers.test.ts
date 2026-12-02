@@ -9,7 +9,7 @@
 // `overlays` are on the arena for the whole drill and can go off much later, so only their
 // puddles count, at every step: they stay on the floor.
 //
-// The arena turn (`k`) is left out: it turns the zones and the attacks together, so it moves no
+// The arena turn (`quarterTurns`) is left out: it turns the zones and the attacks together, so it moves no
 // spot into or out of an attack.
 
 import { describe, expect, test } from "vitest";
@@ -67,7 +67,7 @@ const attacksOf = (step: Step): Overlay[] => (step.hits ?? [...(step.reveal ?? [
     every slot, so the fight is built for the first slot you can pick. */
 function dueOf(drill: Drill, steps: number): number[] {
   // A healer drops every kind of puddle the fight has.
-  const seg = buildFight("H1", "2222").segs.find((g) => g.drills[0] === drill.id && g.scene.steps.length === steps);
+  const seg = buildFight("H1", "2222").segs.find((x) => x.drills[0] === drill.id && x.scene.steps.length === steps);
   if (!seg) throw new Error(`${drill.id} drops puddles but the full fight has no stretch for it`);
   return seg.due;
 }

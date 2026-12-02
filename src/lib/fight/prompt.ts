@@ -3,10 +3,10 @@
 import { activeSeg, askFrom, type FightState, lookHold, showingResult, upcoming } from "./clock";
 import { CAST_MAX, TIMELINE_KEEP, URGENT } from "./times";
 
-/** The prompt above the arena: its look, the number on its left, and its text, plus the countdown
+/** The prompt above the arena: its tone (its colours), the number on its left, and its text, plus the countdown
     ring around the boss (null to hide it). */
 export interface Prompt {
-  look: "ask" | "urgent" | "idle" | "ok" | "bad" | "later";
+  tone: "ask" | "urgent" | "idle" | "correct" | "incorrect" | "later";
   count: string;
   text: string;
   /** How much of the ring has emptied, from 0 to 1, and whether it is red. */
@@ -26,13 +26,13 @@ export function watchQuestion(q: string): string {
 export function promptOf(s: FightState): Prompt {
   const f = s.fight;
   const si = activeSeg(f, s.t);
-  const g = si >= 0 ? f.segs[si] : null;
-  const j = g ? s.results[si].length : 0;
+  const seg = si >= 0 ? f.segs[si] : null;
+  const j = seg ? s.results[si].length : 0;
   const held = lookHold(s, si);
-  if (g && showingResult(s, g, j)) {
+  if (seg && showingResult(s, seg, j)) {
     // The run: the result of the step you just answered, before the next question.
     const x = s.results[si][j - 1];
-    const ahead = Boolean(g.scene.steps[j - 1].lookAhead);
+    const ahead = Boolean(seg.scene.steps[j - 1].lookAhead);
     const text = x.ok
       ? "Correct"
       : x.missed
@@ -40,39 +40,39 @@ export function promptOf(s: FightState): Prompt {
         : ahead
           ? "Not there. Look Ahead: the purple one is the first weapon."
           : `Not there. ${x.why ?? "The green area was correct."}`;
-    return { look: x.ok ? "ok" : "bad", count: x.ok ? "✓" : "✗", text, ring: null };
+    return { tone: x.ok ? "correct" : "incorrect", count: x.ok ? "✓" : "✗", text, ring: null };
   }
-  if (g && held >= 0) {
+  if (seg && held >= 0) {
     // Look ahead: the first line of the look-ahead answer, up to its first colon or full stop.
-    const a = g.scene.steps[held].a[0];
+    const a = seg.scene.steps[held].a[0];
     const cut = a.search(/[:.]/);
     const what = cut > 0 ? a.slice(0, cut) : a;
-    return { look: "later", count: "✓", text: `Look ahead: ${what.charAt(0).toLowerCase()}${what.slice(1)}.`, ring: null };
+    return { tone: "later", count: "✓", text: `Look ahead: ${what.charAt(0).toLowerCase()}${what.slice(1)}.`, ring: null };
   }
-  if (g && j < g.due.length && s.t < askFrom(g, j))
+  if (seg && j < seg.due.length && s.t < askFrom(seg, j))
     // The tell: a weapon question waits for the boss to turn to the first weapon.
-    return { look: "idle", count: "", text: "Watch the boss: the arrow on his ring turns to the first weapon.", ring: null };
-  if (g && j < g.due.length) {
-    const left = Math.max(0, g.due[j] - s.t);
-    const start = j ? g.due[j - 1] : g.from;
+    return { tone: "idle", count: "", text: "Watch the boss: the arrow on his ring turns to the first weapon.", ring: null };
+  if (seg && j < seg.due.length) {
+    const left = Math.max(0, seg.due[j] - s.t);
+    const start = j ? seg.due[j - 1] : seg.from;
     // On the player you watch, so the prompt gives the correct move, and nothing turns red.
     const watch = s.mode === "watch";
     const urgent = left <= URGENT && !s.paused && !watch;
     return {
-      look: urgent ? "urgent" : "ask",
-      count: s.paused ? `${j + 1}/${g.due.length}` : left.toFixed(1),
+      tone: urgent ? "urgent" : "ask",
+      count: s.paused ? `${j + 1}/${seg.due.length}` : left.toFixed(1),
       // The HUD has room for the move itself: the first line of the answer.
-      text: watch ? g.scene.steps[j].a[0] : g.scene.steps[j].q,
-      ring: s.paused ? null : { empty: 1 - Math.min(1, left / Math.max(0.1, g.due[j] - start)), urgent: left <= URGENT && !watch },
+      text: watch ? seg.scene.steps[j].a[0] : seg.scene.steps[j].q,
+      ring: s.paused ? null : { empty: 1 - Math.min(1, left / Math.max(0.1, seg.due[j] - start)), urgent: left <= URGENT && !watch },
     };
   }
   const nx = upcoming(f, s.t);
-  const text = g
+  const text = seg
     ? `Done. ${nx ? `Next: ${nx.title}` : "No more mechanics"}`
     : nx
       ? `Next: ${nx.title} in ${Math.ceil(nx.from - s.t)} s`
       : "No more mechanics";
-  return { look: "idle", count: "", text, ring: null };
+  return { tone: "idle", count: "", text, ring: null };
 }
 
 /** The cast bar: the next timeline line. It fills from the line before it, like a cast that
@@ -86,11 +86,11 @@ export interface Cast {
 
 /** The cast bar at the fight state's time (see Cast). */
 export function castOf(s: FightState): Cast {
-  const k = s.lines.findIndex((e) => e.t > s.t - TIMELINE_KEEP);
-  const e = k >= 0 ? s.lines[k] : null;
+  const index = s.lines.findIndex((e) => e.t > s.t - TIMELINE_KEEP);
+  const e = index >= 0 ? s.lines[index] : null;
   if (!e) return { casting: false, fill: 0, name: "No more casts", left: "" };
   const left = e.t - s.t;
-  const span = Math.max(1, Math.min(CAST_MAX, e.t - (k > 0 ? s.lines[k - 1].t : 0)));
+  const span = Math.max(1, Math.min(CAST_MAX, e.t - (index > 0 ? s.lines[index - 1].t : 0)));
   const casting = left <= span;
   return {
     casting,

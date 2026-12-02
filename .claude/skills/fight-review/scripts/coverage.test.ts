@@ -66,12 +66,12 @@ const near = (a: number, b: number): boolean => Math.abs(a - b) <= NEAR;
 
 /** Every pick value of the full fight, one build each, plus the random builds. */
 function allBuilds(s: SlotName): Fight[] {
-  const { clock } = fight;
-  const builds: Fight[] = CODES.map((code) => clock.build(s, code, clock.random));
-  for (const row of clock.rows)
+  const { fullFight } = fight;
+  const builds: Fight[] = CODES.map((code) => fullFight.build(s, code, fullFight.random));
+  for (const row of fullFight.rows)
     for (const [value] of row.options) {
-      const choices: Choices = { ...clock.random, [row.key]: value };
-      for (const code of CODES.slice(0, 3)) builds.push(clock.build(s, code, choices));
+      const choices: Choices = { ...fullFight.random, [row.key]: value };
+      for (const code of CODES.slice(0, 3)) builds.push(fullFight.build(s, code, choices));
     }
   return builds;
 }

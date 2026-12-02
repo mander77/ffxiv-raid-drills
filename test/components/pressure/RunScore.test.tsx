@@ -9,7 +9,7 @@ import { buildFight } from "../../m11s";
 test("after the run: the score, and a Practice link for each mechanic with a miss", () => {
   const fight = buildFight("H1", "K7Q2");
   const miss: StepResult = { p: [0, 0], ok: false, z: { c: [50, 50], r: 1 }, drop: null };
-  const results = fight.segs.map((_g, i) => (i === 0 ? [miss] : []));
+  const results = fight.segs.map((_seg, i) => (i === 0 ? [miss] : []));
   render(
     <MemoryRouter>
       <RunScore fight={fight} results={results} stopped onAgain={() => {}} onWatch={() => {}} />

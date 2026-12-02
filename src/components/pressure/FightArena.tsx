@@ -43,63 +43,63 @@ export interface FightArenaProps {
 
 /** The arena of the full fight: the mechanic on the clock, with the flash of each hit, the
     countdown ring around the boss and your moving marker. */
-export function FightArena({ view: v, slot, correctLabel, pickSpot, hit, replay, onPointClick, className }: FightArenaProps) {
-  const g = v.si;
-  const bossAt: Point = v.boss ? [v.boss.x, v.boss.y] : [50, 50];
-  const tether = v.scene.tether;
+export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, onPointClick, className }: FightArenaProps) {
+  const segIndex = view.si;
+  const bossAt: Point = view.boss ? [view.boss.x, view.boss.y] : [50, 50];
+  const tether = view.scene.tether;
   // Your head marker (stack, spread or meteor) rides on your moving marker while its step is asked.
-  const head = v.scene.headMark;
-  const myMarker = head?.you && v.results.length === (head.at ?? 0) ? head : undefined;
+  const head = view.scene.headMark;
+  const myMarker = head?.you && view.results.length === (head.at ?? 0) ? head : undefined;
   // A bait circle rides on your moving marker while its step is asked.
-  const bait = v.scene.steps[v.results.length]?.bait;
+  const bait = view.scene.steps[view.results.length]?.bait;
   // The other players' markers while their step is asked: on the one who has it and those it
   // `also` names, or on everyone.
-  const headAsked = head && v.results.length === (head.at ?? 0) ? head : undefined;
+  const headAsked = head && view.results.length === (head.at ?? 0) ? head : undefined;
   const marked = headAsked
     ? {
-        on: headAsked.all ? null : [...(headAsked.you ? [] : [headAsked.on.l]), ...(headAsked.also ?? [])],
+        on: headAsked.all ? null : [...(headAsked.you ? [] : [headAsked.on.label]), ...(headAsked.also ?? [])],
         marker: headAsked.marker,
         n: headAsked.n,
       }
     : undefined;
   // During the split the arena frames the platform your marker is on, and where it runs to.
   const split = useArenaSizes().split;
-  const [view, setView] = useState<SplitView>("whole");
+  const [splitView, setSplitView] = useState<SplitView>("whole");
   useFightFrame((s) => {
     const { at, target } = youAt(s);
     const next = splitViewOf(target ? [at, target.p] : [at], split);
     // A state setter draws again only when the value changes: when the marker crosses the gap.
-    setView(next);
+    setSplitView(next);
   });
   return (
     <LiveArena
-      view={view}
+      view={splitView}
       // A new mechanic draws a new arena, so its weapons spawn in again.
-      key={`${g >= 0 ? g : v.scene.split ? "split" : "idle"}-${replay}`}
-      scene={v.scene}
-      k={v.k}
-      results={v.results}
-      showLast={v.showAnswer}
+      key={`${segIndex >= 0 ? segIndex : view.scene.split ? "split" : "idle"}-${replay}`}
+      scene={view.scene}
+      quarterTurns={view.quarterTurns}
+      results={view.results}
+      showLast={view.showAnswer}
       hint={false}
-      boss={v.boss}
-      wentOff={(i) => v.wentOff[i] ?? false}
+      boss={view.boss}
+      wentOff={(i) => view.wentOff[i] ?? false}
       correctLabel={correctLabel}
       pickSpot={pickSpot}
-      target={v.target}
-      spawned={v.spawned}
+      target={view.target}
+      spawned={view.spawned}
       onPointClick={onPointClick}
       className={cn("cursor-pointer", className)}
       floor={<FloorAttacks at={bossAt} />}
       effects={
         <>
-          {hit && <HitEffect key={hit.n} hit={hit.hit} at={hit.at} tanks={hit.tanks} split={v.scene.split ?? false} />}
+          {hit && <HitEffect key={hit.n} hit={hit.hit} at={hit.at} tanks={hit.tanks} split={view.scene.split ?? false} />}
           <CountdownRing at={bossAt} />
         </>
       }
       runner={
         <Runner
           slot={slot}
-          portal={tether && v.results.length >= (tether.from ?? 0) ? tether.portal : undefined}
+          portal={tether && view.results.length >= (tether.from ?? 0) ? tether.portal : undefined}
           fixed={tether?.fixed}
           head={myMarker}
           bait={bait}
@@ -107,7 +107,7 @@ export function FightArena({ view: v, slot, correctLabel, pickSpot, hit, replay,
       }
       party={
         // A mechanic that does not draw the party yet leaves them off the arena.
-        (g < 0 || v.scene.party) && <PartyRunners slot={slot} marker={marked} />
+        (segIndex < 0 || view.scene.party) && <PartyRunners slot={slot} marker={marked} />
       }
     />
   );
@@ -150,7 +150,7 @@ function PartyRunners({ slot, marker }: PartyRunnersProps) {
             };
           }}
         >
-          <Shape overlay={{ t: "mark", x: 0, y: 0, l: who, r: markRole(partyOf(who).role) }} />
+          <Shape overlay={{ t: "mark", x: 0, y: 0, label: who, role: markRole(partyOf(who).role) }} />
           {marker && (marker.on === null || marker.on.includes(who)) && <HeadMarker marker={marker.marker} x={0} y={0} n={marker.n} />}
         </g>
       ))}
@@ -169,7 +169,7 @@ interface HitEffectProps {
 /** Damage going out: a flash over the floor in the category's colour, or for a tank buster, the
     hit on the tanks where they stand. Its CSS animation fades it out. */
 function HitEffect({ hit, at, tanks, split }: HitEffectProps) {
-  const { busterPieces } = useFight().clock;
+  const { busterPieces } = useFight().fullFight;
   const halfWidth = useArenaSizes().split?.halfWidth;
   const clip = useId();
   // The floor: one square, or both platforms of the Arena Split.
@@ -206,7 +206,7 @@ interface FloorAttacksProps {
 /** The attacks on the floor that no mechanic draws, such as a fire trail while it casts. They
     come and go with the fight clock. */
 function FloorAttacks({ at }: FloorAttacksProps) {
-  const { floorAttacks } = useFight().clock;
+  const { floorAttacks } = useFight().fullFight;
   const [shown, setShown] = useState<{ key: string; overlays: Overlay[] }>({ key: "[]", overlays: [] });
   useFightFrame((s) => {
     const overlays = floorAttacks(s.t, at);
@@ -339,7 +339,7 @@ function Runner({ slot, portal, fixed = false, head, bait }: RunnerProps) {
       <g ref={me}>
         {bait != null && <circle className="bait" r={bait} />}
         <circle className="runhalo" r="4.2" />
-        <Shape overlay={{ t: "mark", x: 0, y: 0, l: slot, r: markRole(partyOf(slot).role) }} />
+        <Shape overlay={{ t: "mark", x: 0, y: 0, label: slot, role: markRole(partyOf(slot).role) }} />
         {head && <HeadMarker marker={head.marker} x={0} y={0} n={head.n} />}
       </g>
     </g>

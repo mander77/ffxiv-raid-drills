@@ -488,7 +488,7 @@ test("Meteorain: your meteor marker comes once you are under the boss, and the o
   for (const s of ["H1", "H2"] as const) {
     const sc = drill.build(s, null);
     assert.deepInclude(sc.headMark, { you: true, at: 1, follow: true, marker: "meteor" });
-    assert.equal(sc.headMark?.on.l, s);
+    assert.equal(sc.headMark?.on.label, s);
     assert.deepEqual(sc.headMark?.also, [s === "H1" ? "H2" : "H1"], `${s}: the other healer has one too`);
   }
 });
@@ -515,7 +515,7 @@ test("Meteorain: the melee and the ranged carry their meteor markers until their
     const head = drill.build("H1", null).headMark;
     assert.deepInclude(head, { you: false, marker: "meteor" }, `${id}: until the first step is answered`);
     assert.isUndefined(head?.at, `${id}: from the start`);
-    assert.sameMembers([head?.on.l, ...(head?.also ?? [])], [...who], `${id}: on ${who.join(" and ")}`);
+    assert.sameMembers([head?.on.label, ...(head?.also ?? [])], [...who], `${id}: on ${who.join(" and ")}`);
   }
 });
 
@@ -927,7 +927,7 @@ test("Arena Split: where you stand in a tower sends you where you need to go", (
         // With a tether, it runs from its portal to your mark; without one, none is drawn.
         if (portal) {
           assert.deepEqual(sc.tether?.portal, portal);
-          assert.ok(!sc.overlays.some((o) => o.t === "mark" && o.l === "H1"), `${what}: your mark is the tether's end`);
+          assert.ok(!sc.overlays.some((o) => o.t === "mark" && o.label === "H1"), `${what}: your mark is the tether's end`);
         } else assert.isUndefined(sc.tether, what);
       }
 });
@@ -1351,7 +1351,7 @@ test("Void Stardust ending in a stack: a healer has the marker from the stack st
   const A = buildAssault2("H1");
   const first = voidIntoWeapons("H1", false, A, "H2").headMark;
   assert.deepInclude(first, { you: false, at: 4, follow: true });
-  assert.equal(first?.on.l, "H2");
+  assert.equal(first?.on.label, "H2");
   const second = voidAgain("H1", false, A.states[3], "H1").headMark;
   assert.deepInclude(second, { you: true, at: 3 });
   assert.deepInclude(

@@ -62,7 +62,7 @@ export const tripleHit = (n: number): Overlay[] => [
 /** The meteor markers on two DPS of the party, `a` and `b`, while the first step is asked: they
     go when the meteors land. `at` is where `a` drops theirs. */
 export const meteorBaiters = (a: SlotName, b: SlotName, [x, y]: Point): Scene["headMark"] => ({
-  on: { t: "mark", x, y, l: a, r: "D" },
+  on: { t: "mark", x, y, label: a, role: "D" },
   also: [b],
   you: false,
   marker: "meteor",
@@ -90,7 +90,7 @@ export function meleeFirstMeteor(s: SlotName): Scene {
     overlays: [],
     party: { slot: s },
     // Both melee carry a meteor marker from the markers until the drop (cactbot's "--Meteor Markers 1--").
-    headMark: { on: { t: "mark", x: 50, y: 50, l: s, r: "D" }, also: [other], you: true, at: 1, follow: true, marker: "meteor" },
+    headMark: { on: { t: "mark", x: 50, y: 50, label: s, role: "D" }, also: [other], you: true, at: 1, follow: true, marker: "meteor" },
     steps: [
       {
         q: "The melee bait the first meteors. Where do you go?",
@@ -142,7 +142,7 @@ export function secondLineStack(s: SlotName): Scene {
     },
     // Both healers carry their meteor markers until they drop them.
     headMark: {
-      on: { t: "mark", x: METEOR_ROCKS.nw[0], y: METEOR_ROCKS.nw[1], l: "H1", r: "H" },
+      on: { t: "mark", x: METEOR_ROCKS.nw[0], y: METEOR_ROCKS.nw[1], label: "H1", role: "H" },
       also: ["H2"],
       you: false,
       marker: "meteor",
@@ -203,7 +203,7 @@ export function rangedThirdMeteor(s: SlotName): Scene {
       start: { ...tethers.tanks, H1: METEOR_ROCKS.nw, H2: METEOR_ROCKS.sw2, M1: NE_STACK_AT("M1"), M2: NE_STACK_AT("M2") },
     },
     // Both ranged carry a meteor marker from the markers until the drop (cactbot's "--Meteor Markers 3--").
-    headMark: { on: { t: "mark", x: 50, y: 50, l: s, r: "D" }, also: [other], you: true, at: 1, follow: true, marker: "meteor" },
+    headMark: { on: { t: "mark", x: 50, y: 50, label: s, role: "D" }, also: [other], you: true, at: 1, follow: true, marker: "meteor" },
     steps: [
       {
         q: "The ranged bait the third meteors. Where do you go?",
@@ -481,7 +481,7 @@ export const meteorSecondDrill: Drill["build"] = (s) =>
         // Both healers carry a meteor marker from the markers until the drop: you, and the other
         // healer, who stands with you, then runs to their drop.
         headMark: {
-          on: { t: "mark", x: 50, y: 50, l: s, r: "H" },
+          on: { t: "mark", x: 50, y: 50, label: s, role: "H" },
           also: [otherHealer(s)],
           you: true,
           at: 1,

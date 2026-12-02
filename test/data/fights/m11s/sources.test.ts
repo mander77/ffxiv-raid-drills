@@ -73,12 +73,12 @@ test("every ability in the ability list is at a cactbot line", () => {
 test("every timeline line, hit and turn of the full fight is at a cactbot line, a cast start or a line's end", () => {
   for (const f of everyFight()) {
     for (const e of f.events) assert.ok(isLine(e.t) || isCastStart(e.t) || isLineEnd(e.t), `${e.name} at ${e.t}`);
-    for (const g of f.segs) {
-      for (const d of g.due) assert.ok(isLine(d) || isCastStart(d) || isLineEnd(d), `${g.title}: a hit at ${d}`);
-      if (g.turn) assert.ok(isCastStart(g.turn.at), `${g.title}: the turn at ${g.turn.at}`);
-      if (g.firstHit != null) assert.ok(isLine(g.firstHit), `${g.title}: the first hit at ${g.firstHit}`);
-      const known = isLine(g.from) || isCastStart(g.from) || isLineEnd(g.from);
-      assert.ok(known || SCENE_STARTS.includes(g.from), `${g.title}: appears at ${g.from}`);
+    for (const seg of f.segs) {
+      for (const d of seg.due) assert.ok(isLine(d) || isCastStart(d) || isLineEnd(d), `${seg.title}: a hit at ${d}`);
+      if (seg.turn) assert.ok(isCastStart(seg.turn.at), `${seg.title}: the turn at ${seg.turn.at}`);
+      if (seg.firstHit != null) assert.ok(isLine(seg.firstHit), `${seg.title}: the first hit at ${seg.firstHit}`);
+      const known = isLine(seg.from) || isCastStart(seg.from) || isLineEnd(seg.from);
+      assert.ok(known || SCENE_STARTS.includes(seg.from), `${seg.title}: appears at ${seg.from}`);
     }
     assert.ok(isLine(f.split[0]) && isLine(f.split[1]), "the arena split starts and ends at cactbot lines");
   }
@@ -87,17 +87,17 @@ test("every timeline line, hit and turn of the full fight is at a cactbot line, 
 test("the boss lands on each weapon at a cactbot jump line, before that weapon hits", () => {
   const jumpLines = CACTBOT_LINES.filter((l) => l.name.startsWith("--jump"));
   for (const f of everyFight())
-    for (const g of f.segs)
-      g.due.forEach((d, j) => {
-        const at = jumpAt(g, j);
+    for (const seg of f.segs)
+      seg.due.forEach((d, j) => {
+        const at = jumpAt(seg, j);
         // Every step where the boss moves to a new spot has a jump time.
-        if (jumpsNext(g.scene, j)) assert.isDefined(at, `${g.title}, step ${j + 1}: the boss jumps, so it needs a jump time`);
+        if (jumpsNext(seg.scene, j)) assert.isDefined(at, `${seg.title}, step ${j + 1}: the boss jumps, so it needs a jump time`);
         if (at === undefined) return;
         assert.ok(
           jumpLines.some((l) => Math.abs(l.t - at) < SAME),
-          `${g.title}, step ${j + 1}: the jump at ${at} is a cactbot "--jump--" line`,
+          `${seg.title}, step ${j + 1}: the jump at ${at} is a cactbot "--jump--" line`,
         );
-        assert.isBelow(at, d, `${g.title}, step ${j + 1}: he lands before the weapon hits`);
+        assert.isBelow(at, d, `${seg.title}, step ${j + 1}: he lands before the weapon hits`);
       });
 });
 
@@ -113,9 +113,9 @@ test("Ultimate Trophy Weapons: each weapon spawns its cactbot call before its hi
   assert.deepEqual(spawns, [185.8, 189.8, 193.8, 197.8, 201.8, 205.8]);
   assert.isAbove(spawns[0], cactbot("Ultimate Trophy Weapons"), "after the cast");
   for (const f of everyFight()) {
-    const g = f.segs.find((x) => x.title === "Ultimate Trophy Weapons");
-    assert.deepEqual(g?.spawns, spawns, "the full fight spawns them at these times");
-    g?.due.forEach((d, i) => {
+    const seg = f.segs.find((x) => x.title === "Ultimate Trophy Weapons");
+    assert.deepEqual(seg?.spawns, spawns, "the full fight spawns them at these times");
+    seg?.due.forEach((d, i) => {
       assert.isBelow(spawns[i], d, `weapon ${i + 1} spawns before its hit`);
     });
   }
@@ -126,9 +126,9 @@ test("Massive Meteor appears when its cast starts, not when the cast ends", () =
   const end = CACTBOT_LINES.find((l) => l.name === "Massive Meteor (castbar)");
   assert.ok(end, "cactbot has the cast's end");
   for (const f of everyFight()) {
-    const g = f.segs.find((s) => s.title === "Massive Meteor");
-    assert.ok(g, "the full fight has Massive Meteor");
-    assert.closeTo(g.from, end.t - cast.cast, SAME);
+    const seg = f.segs.find((s) => s.title === "Massive Meteor");
+    assert.ok(seg, "the full fight has Massive Meteor");
+    assert.closeTo(seg.from, end.t - cast.cast, SAME);
   }
 });
 

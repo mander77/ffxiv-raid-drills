@@ -19,24 +19,24 @@ import { slotsOf } from "../../slots";
 function afterFirstJump() {
   const drill = DRILLS.find((d) => d.id === "m-assault");
   if (!drill) throw new Error("no m-assault");
-  const { scene, k } = buildPattern(drill, "H1", "K7Q2");
+  const { scene, quarterTurns } = buildPattern(drill, "H1", "K7Q2");
   const z = stepZone(scene.steps[0], []);
   if (!z) throw new Error("no zone");
   const results: StepResult[] = [{ p: zoneCenter(z), ok: true, z, drop: null }];
-  return { scene, k, results };
+  return { scene, quarterTurns, results };
 }
 
 test("once the boss stands on a weapon, its name goes; the other weapons keep theirs", () => {
-  const { scene, k, results } = afterFirstJump();
-  const names = scene.overlays.flatMap((o) => (o.t === "tag" ? [o.s] : []));
-  render(<LiveArena scene={scene} k={k} results={results} showLast hint={false} />);
+  const { scene, quarterTurns, results } = afterFirstJump();
+  const names = scene.overlays.flatMap((o) => (o.t === "tag" ? [o.text] : []));
+  render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={results} showLast hint={false} />);
   const shown = names.filter((s) => screen.queryByText(s));
   assert.equal(shown.length, names.length - 1, "one weapon name is gone");
 });
 
 test("the Correct spot label stays out of the boss's ring", () => {
-  const { scene, k, results } = afterFirstJump();
-  const { container } = render(<LiveArena scene={scene} k={k} results={results} showLast hint={false} />);
+  const { scene, quarterTurns, results } = afterFirstJump();
+  const { container } = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={results} showLast hint={false} />);
   const label = screen.getByText("Correct spot");
   const box = label.parentElement?.querySelector("rect");
   const ring = container.querySelector(".ring")?.closest("g[transform]");
@@ -52,13 +52,25 @@ test("the Correct spot label stays out of the boss's ring", () => {
 });
 
 test("the arena's name says that a click picks where you stand, only when it does", () => {
-  const { scene, k } = afterFirstJump();
-  const { rerender } = render(<LiveArena scene={scene} k={k} results={[]} showLast={false} hint={false} onPointClick={() => {}} />);
+  const { scene, quarterTurns } = afterFirstJump();
+  const { rerender } = render(
+    <LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} onPointClick={() => {}} />,
+  );
   assert.ok(screen.getByRole("img", { name: "Arena map. Click where you stand." }));
   // Watch the correct moves: a click pauses the player, so the name leaves it out.
-  rerender(<LiveArena scene={scene} k={k} results={[]} showLast={false} hint={false} onPointClick={() => {}} pickSpot={false} />);
+  rerender(
+    <LiveArena
+      scene={scene}
+      quarterTurns={quarterTurns}
+      results={[]}
+      showLast={false}
+      hint={false}
+      onPointClick={() => {}}
+      pickSpot={false}
+    />,
+  );
   assert.ok(screen.getByRole("img", { name: "Arena map." }));
-  rerender(<LiveArena scene={scene} k={k} results={[]} showLast={false} hint={false} />);
+  rerender(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
   assert.ok(screen.getByRole("img", { name: "Arena map." }));
 });
 
@@ -82,11 +94,11 @@ test("the next step's cue shows after a correct answer, and waits after an incor
   }
   const last = puddles[2];
   const answer = (ok: boolean): StepResult[] => [...puddles.slice(0, 2), { ...last, ok, p: ok ? last.p : [50, 90] }];
-  const { rerender } = render(<LiveArena scene={scene} k={0} results={answer(true)} showLast hint={false} />);
+  const { rerender } = render(<LiveArena scene={scene} quarterTurns={0} results={answer(true)} showLast hint={false} />);
   assert.equal(portals(), 6, "shown with the next question");
-  rerender(<LiveArena scene={scene} k={0} results={answer(false)} showLast hint={false} />);
+  rerender(<LiveArena scene={scene} quarterTurns={0} results={answer(false)} showLast hint={false} />);
   assert.equal(portals(), 4, "not before Next step");
-  rerender(<LiveArena scene={scene} k={0} results={answer(false)} showLast={false} hint={false} />);
+  rerender(<LiveArena scene={scene} quarterTurns={0} results={answer(false)} showLast={false} hint={false} />);
   assert.equal(portals(), 6, "shown once the next step is asked");
 });
 
@@ -116,7 +128,7 @@ test("Void Stardust: every puddle fades when Comet is asked, but stays for the s
   ] as const) {
     const { scene, results } = puddlesBefore(variant);
     results[results.length - 1] = { ...results[results.length - 1], ok };
-    const { container, unmount } = render(<LiveArena scene={scene} k={0} results={results} showLast={showLast} hint={false} />);
+    const { container, unmount } = render(<LiveArena scene={scene} quarterTurns={0} results={results} showLast={showLast} hint={false} />);
     const drops = [...container.querySelectorAll("circle.drop")];
     const name = `${variant}, ${ok ? "correct" : "incorrect"}, showLast ${showLast}`;
     assert.equal(drops.length, 3, `${name}: three puddles`);
@@ -146,7 +158,7 @@ test("both Void Stardusts: the stack step shows Crushing Comet where the party s
       [false, [5, 5]],
     ] as const) {
       results[stack] = { ...results[stack], ok, p: [...p] };
-      const { container, unmount } = render(<LiveArena scene={scene} k={0} results={results} showLast hint={false} />);
+      const { container, unmount } = render(<LiveArena scene={scene} quarterTurns={0} results={results} showLast hint={false} />);
       const at = [...container.querySelectorAll("circle.aoe")].map((c) => [
         c.getAttribute("cx"),
         c.getAttribute("cy"),
@@ -170,13 +182,13 @@ test("Arena Split: your tether follows you, red until it is stretched, and the o
       plan: lineupPlan("H1", true, { side: "east", end: "south" }),
     }),
     results: StepResult[] = [];
-  const { rerender } = render(<LiveArena scene={scene} k={0} results={results} showLast={false} hint={false} />);
+  const { rerender } = render(<LiveArena scene={scene} quarterTurns={0} results={results} showLast={false} hint={false} />);
   const answer = (): void => {
     const st = scene.steps[results.length],
       z = st && stepZone(st, results);
     if (!z) throw new Error("no zone");
     results.push({ p: zoneCenter(z), ok: true, z, drop: st.drop ? zoneCenter(z) : null });
-    rerender(<LiveArena scene={scene} k={0} results={[...results]} showLast hint={false} />);
+    rerender(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
   };
   // From the first step: your tether to your mark, at the south end where the towers threw you,
   // away from your portal.
@@ -196,7 +208,7 @@ test("Meteorain: the tanks pick up Foregone Fatality's tethers, which never stre
   const drill = DRILLS.find((m) => m.id === "m-meteor-3");
   if (!drill) throw new Error("missing drill m-meteor-3");
   const scene = drill.build("H1", null);
-  render(<LiveArena scene={scene} k={0} results={[]} showLast={false} hint={false} />);
+  render(<LiveArena scene={scene} quarterTurns={0} results={[]} showLast={false} hint={false} />);
   assert.equal(screen.getAllByLabelText("Tether").length, 2);
   assert.isNull(screen.queryByLabelText("Tether, stretched"));
   assert.ok(screen.getByText("MT"));
@@ -213,7 +225,7 @@ test("Meteorain: the tank tethers stay on the arena after you drop your meteor",
     if (!z) throw new Error("no zone");
     results.push({ p: zoneCenter(z), ok: true, z, drop: null });
   }
-  render(<LiveArena scene={scene} k={0} results={results} showLast hint={false} />);
+  render(<LiveArena scene={scene} quarterTurns={0} results={results} showLast hint={false} />);
   assert.equal(screen.getAllByLabelText("Tether").length, 2);
 });
 
@@ -224,17 +236,17 @@ test("Massive Meteor: the stack marker shows on its player, then the stack goes 
     head = scene.headMark,
     st = scene.steps[0];
   if (!head) throw new Error("no stack marker");
-  const before = render(<LiveArena scene={scene} k={0} results={[]} showLast={false} hint={false} />);
+  const before = render(<LiveArena scene={scene} quarterTurns={0} results={[]} showLast={false} hint={false} />);
   const mark = before.container.querySelector(".stackmk");
   assert.ok(mark, "the marker shows before you answer");
   // On the player who has it: you, at the head mark's spot, or another player, on their mark.
-  const on = head.you ? [round2(head.on.x), round2(head.on.y)] : marksOn(before.container).get(head.on.l);
+  const on = head.you ? [round2(head.on.x), round2(head.on.y)] : marksOn(before.container).get(head.on.label);
   assert.equal(mark.getAttribute("transform"), `translate(${on?.[0]} ${on?.[1]})`);
   before.unmount();
   const z = stepZone(st, []);
   if (!z) throw new Error("no zone");
   const p = zoneCenter(z);
-  const after = render(<LiveArena scene={scene} k={0} results={[{ p, ok: true, z, drop: null }]} showLast hint={false} />);
+  const after = render(<LiveArena scene={scene} quarterTurns={0} results={[{ p, ok: true, z, drop: null }]} showLast hint={false} />);
   // The player with the marker stands with you, or it is you.
   const at = after.container
     .querySelector(".stackmk")
@@ -256,7 +268,7 @@ test("Crushing Comet: the stack marker shows on the other healer, who stands wit
       const p = zoneCenter(z);
       results.push({ p, ok: true, z, drop: p });
     }
-    const view = render(<LiveArena scene={scene} k={0} results={[...results]} showLast hint={false} />);
+    const view = render(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
     const at = view.container.querySelector(".stackmk")?.getAttribute("transform");
     view.unmount();
     return at;
@@ -274,13 +286,15 @@ test("Crushing Comet: the stack marker shows on the other healer, who stands wit
 test("Ultimate Trophy Weapons: Practice shows three weapons, the fight clock shows the ones that spawned", () => {
   const drill = DRILLS.find((d) => d.id === "m-ultimate");
   if (!drill) throw new Error("no m-ultimate");
-  const { scene, k } = buildPattern(drill, "H1", "K7Q2");
+  const { scene, quarterTurns } = buildPattern(drill, "H1", "K7Q2");
   const shown = (container: HTMLElement) => container.querySelectorAll(".spawn:not(.later)");
-  const practice = render(<LiveArena scene={scene} k={k} results={[]} showLast={false} hint={false} />);
+  const practice = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
   assert.lengthOf(shown(practice.container), 3, "Practice: three show before the first hit");
   cleanup();
   for (const spawned of [0, 1, 2, 6]) {
-    const { container } = render(<LiveArena scene={scene} k={k} results={[]} showLast={false} hint={false} spawned={spawned} />);
+    const { container } = render(
+      <LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} spawned={spawned} />,
+    );
     const weapons = [...shown(container)];
     assert.lengthOf(weapons, spawned, `${spawned} spawned`);
     // Each one comes in as it spawns, with no wait of its own.
@@ -302,17 +316,17 @@ test("Ecliptic Stampede: your tether shows from the tether step, follows you to 
     results.push({ p, ok: true, z, drop: null });
     return p;
   };
-  const { container, rerender } = render(<LiveArena scene={scene} k={0} results={results} showLast={false} hint={false} />);
+  const { container, rerender } = render(<LiveArena scene={scene} quarterTurns={0} results={results} showLast={false} hint={false} />);
   // The start, under the boss, the tower: no tether yet.
   for (let i = 0; i < 3; i++) {
     assert.isNull(screen.queryByLabelText(/^Tether/), `no tether before step ${i + 1}`);
     answer();
-    rerender(<LiveArena scene={scene} k={0} results={[...results]} showLast={false} hint={false} />);
+    rerender(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast={false} hint={false} />);
   }
   // The tether step is asked: the tether runs from its portal to you in your tower.
   assert.ok(screen.getByLabelText("Tether"));
   const corner = answer();
-  rerender(<LiveArena scene={scene} k={0} results={[...results]} showLast hint={false} />);
+  rerender(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
   assert.ok(screen.getByLabelText("Tether"));
   assert.isNull(screen.queryByLabelText(/^Tether, /), "never stretched or not stretched");
   const cord = container.querySelector(".tether line");
@@ -326,12 +340,16 @@ test("Ecliptic Stampede: your tether shows from the tether step, follows you to 
 test("Arena Split: Lineup: the arena splits only once you answer where you stand for Flatliner", () => {
   const drill = DRILLS.find((d) => d.id === "m-split-line");
   if (!drill) throw new Error("no m-split-line");
-  const { scene, k } = buildPattern(drill, "H1", "K7Q2");
+  const { scene, quarterTurns } = buildPattern(drill, "H1", "K7Q2");
   const z = stepZone(scene.steps[0], []);
   if (!z) throw new Error("no zone");
-  const { container, rerender } = render(<LiveArena scene={scene} k={k} results={[]} showLast={false} hint={false} />);
+  const { container, rerender } = render(
+    <LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />,
+  );
   assert.isNull(container.querySelector(".voidr"), "whole before Flatliner");
-  rerender(<LiveArena scene={scene} k={k} results={[{ p: zoneCenter(z), ok: true, z, drop: null }]} showLast hint={false} />);
+  rerender(
+    <LiveArena scene={scene} quarterTurns={quarterTurns} results={[{ p: zoneCenter(z), ok: true, z, drop: null }]} showLast hint={false} />,
+  );
   assert.isNotNull(container.querySelector(".voidr"), "split once Flatliner went off");
 });
 
@@ -344,7 +362,7 @@ test("Arcadion Avalanche: the towers go once they go off, and the platform he th
       if (!z) throw new Error("no zone");
       results.push({ p: zoneCenter(z), ok: true, z, drop: null });
     }
-    const { container, unmount } = render(<LiveArena scene={scene} k={0} results={[...results]} showLast hint={false} />);
+    const { container, unmount } = render(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
     const seen = { towers: container.querySelectorAll(".tower").length, floors: container.querySelectorAll("rect.floor").length };
     unmount();
     return seen;
@@ -355,9 +373,9 @@ test("Arcadion Avalanche: the towers go once they go off, and the platform he th
 });
 
 test("an attack the fight draws on the floor is clipped to the arena, as the ground is", () => {
-  const { scene, k } = afterFirstJump();
+  const { scene, quarterTurns } = afterFirstJump();
   const { container } = render(
-    <LiveArena scene={scene} k={k} results={[]} showLast={false} hint={false} floor={<g data-testid="trail" />} />,
+    <LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} floor={<g data-testid="trail" />} />,
   );
   const ground = container.querySelector('[data-layer="ground"]');
   assert.ok(ground?.querySelector('[data-testid="trail"]'), "in the ground layer");
@@ -374,7 +392,7 @@ test("Comet: a spread marker shows on every player once the puddles are done, an
       const p = zoneCenter(z);
       results.push({ p, ok: true, z, drop: p });
     }
-    const view = render(<LiveArena scene={scene} k={0} results={[...results]} showLast hint={false} />);
+    const view = render(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
     const spots = [...view.container.querySelectorAll("circle.target")].map((c) => [c.getAttribute("cx"), c.getAttribute("cy")]);
     view.unmount();
     return spots;
@@ -407,12 +425,12 @@ test("Void Stardust into the weapons: after Comet, no tank or melee mark stays o
       const p = zoneCenter(z);
       results.push({ p, ok: true, z, drop: scene.steps[results.length].drop ? p : null });
     }
-    const view = render(<LiveArena scene={scene} k={0} results={[...results]} showLast hint={false} />);
+    const view = render(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
     const marks = marksOn(view.container);
     view.unmount();
     return marks;
   };
-  const fixed = spreadMarks().flatMap((o) => (o.t === "mark" ? [[o.l, [round2(o.x), round2(o.y)]] as const] : []));
+  const fixed = spreadMarks().flatMap((o) => (o.t === "mark" ? [[o.label, [round2(o.x), round2(o.y)]] as const] : []));
   // Comet is asked (step 4): the tanks and melee are already on their spots.
   const asked = marksAfter(4);
   for (const [l, p] of fixed) assert.deepEqual(asked.get(l), p, `${l} on its spread spot while Comet is asked`);
@@ -437,7 +455,7 @@ test("Meteorain: Second Set: both healers carry a meteor marker from the markers
       if (!z) throw new Error("no zone");
       results.push({ p: zoneCenter(z), ok: true, z, drop: null });
     }
-    const view = render(<LiveArena scene={scene} k={0} results={[...results]} showLast hint={false} />);
+    const view = render(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
     const at = screen.queryAllByLabelText("Meteor marker").map((m) => m.getAttribute("transform"));
     view.unmount();
     return at;
@@ -453,15 +471,17 @@ test("Meteorain: Second Set: both healers carry a meteor marker from the markers
 test("Practice: before your first click your own mark stands at your rest spot, like the others", () => {
   const drill = DRILLS.find((d) => d.id === "m-hb");
   if (!drill) throw new Error("no m-hb");
-  const { scene, k } = buildPattern(drill, "H1", "K7Q2");
-  const { rerender } = render(<LiveArena scene={scene} k={k} results={[]} showLast={false} hint={false} />);
+  const { scene, quarterTurns } = buildPattern(drill, "H1", "K7Q2");
+  const { rerender } = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
   const mine = screen.getByText("H1").closest("g.start");
   const [x, y] = restSpot("H1", scene.boss ?? { x: 50, y: 50, f: 0 }, M11S.arena);
   assert.equal(mine?.getAttribute("transform"), `translate(${round2(x)} ${round2(y)})`, "on your rest spot");
   assert.ok(screen.getByText("H2"), "with the others");
   const z = stepZone(scene.steps[0], []);
   if (!z) throw new Error("no zone");
-  rerender(<LiveArena scene={scene} k={k} results={[{ p: zoneCenter(z), ok: true, z, drop: null }]} showLast hint={false} />);
+  rerender(
+    <LiveArena scene={scene} quarterTurns={quarterTurns} results={[{ p: zoneCenter(z), ok: true, z, drop: null }]} showLast hint={false} />,
+  );
   assert.isNull(screen.queryByText("H1"), "after your click, your answer shows instead");
 });
 
@@ -469,9 +489,9 @@ test("Practice: before your first click every mechanic shows your own mark once"
   for (const drill of DRILLS)
     for (const slot of (["H1", "H2", "MT", "OT"] as const).filter((x) => drillFor(drill, x)))
       for (const code of ["K7Q2", "AB12", "ZZ99"]) {
-        const { scene, k } = buildPattern(drill, slot, code);
+        const { scene, quarterTurns } = buildPattern(drill, slot, code);
         if (!scene.party) continue;
-        render(<LiveArena scene={scene} k={k} results={[]} showLast={false} hint={false} />);
+        render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
         assert.lengthOf(screen.queryAllByText(slot), 1, `${drill.id} ${slot} ${code}`);
         cleanup();
       }
@@ -484,13 +504,15 @@ test("Meteorain: Last Line Stack: the tethers and their portals are gone once th
   if (!drill) throw new Error("no m-meteor-4");
   for (const slot of slotsOf(drill.id))
     eachOf(CODES.slice(0, 8), (code) => {
-      const { scene, k } = buildPattern(drill, slot, code);
+      const { scene, quarterTurns } = buildPattern(drill, slot, code);
       const results: StepResult[] = [];
       scene.steps.forEach((st, i) => {
         // While the first step is asked, the tethers are there to take or to see.
         const name = `${slot} step ${i + 1}`;
         for (const showLast of i === 0 ? [false] : [true, false]) {
-          const { container, unmount } = render(<LiveArena scene={scene} k={k} results={[...results]} showLast={showLast} hint={false} />);
+          const { container, unmount } = render(
+            <LiveArena scene={scene} quarterTurns={quarterTurns} results={[...results]} showLast={showLast} hint={false} />,
+          );
           // A portal has no name of its own, so it is found by its class.
           const tethers = screen.queryAllByLabelText(/^Tether/).length,
             portals = container.querySelectorAll(".portal").length;

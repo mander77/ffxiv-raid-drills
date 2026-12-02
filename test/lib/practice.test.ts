@@ -9,7 +9,7 @@ import { slotsOf } from "../slots";
 function correctSpot(pattern: ReturnType<typeof buildPattern>, results: StepResult[]): Point {
   const base = stepZone(pattern.scene.steps[results.length], results);
   if (!base) throw new Error("no zone");
-  return zoneCenter(rotZone(base, pattern.k));
+  return zoneCenter(rotZone(base, pattern.quarterTurns));
 }
 
 test("the same code builds the same pattern", () => {
@@ -17,7 +17,7 @@ test("the same code builds the same pattern", () => {
     const s = slotsOf(m.id)[0];
     const a = buildPattern(m, s, "AB23");
     const b = buildPattern(m, s, "AB23");
-    assert.equal(a.k, b.k, m.id);
+    assert.equal(a.quarterTurns, b.quarterTurns, m.id);
     assert.equal(JSON.stringify(a.scene.overlays), JSON.stringify(b.scene.overlays), m.id);
   }
 });
@@ -27,13 +27,13 @@ test("every mechanic can be answered correct, step by step, and then it is done"
     const pattern = buildPattern(m, slotsOf(m.id)[0], "K7Q2");
     const results: StepResult[] = [];
     for (let i = 0; i < pattern.scene.steps.length; i++) {
-      const r = answerStep(pattern.scene, pattern.k, results, correctSpot(pattern, results));
+      const r = answerStep(pattern.scene, pattern.quarterTurns, results, correctSpot(pattern, results));
       if (!r) throw new Error(`${m.id} step ${i + 1}: no answer`);
       assert.isTrue(r.ok, `${m.id} step ${i + 1}`);
       results.push(r);
       assert.equal(statusAfter(pattern.scene, results), i < pattern.scene.steps.length - 1 ? "correct" : "ask");
     }
-    assert.isNull(answerStep(pattern.scene, pattern.k, results, [50, 50]), `${m.id}: nothing left to answer`);
+    assert.isNull(answerStep(pattern.scene, pattern.quarterTurns, results, [50, 50]), `${m.id}: nothing left to answer`);
   }
 });
 
@@ -44,10 +44,10 @@ test("an incorrect spot waits for Next step, and its puddle drops in the correct
   const results: StepResult[] = [];
   // Answer correct until the first step that drops a puddle, then miss it.
   while (!pattern.scene.steps[results.length].drop) {
-    const r = answerStep(pattern.scene, pattern.k, results, correctSpot(pattern, results));
+    const r = answerStep(pattern.scene, pattern.quarterTurns, results, correctSpot(pattern, results));
     if (r) results.push(r);
   }
-  const incorrect = answerStep(pattern.scene, pattern.k, results, [-50, -50]);
+  const incorrect = answerStep(pattern.scene, pattern.quarterTurns, results, [-50, -50]);
   if (!incorrect?.drop) throw new Error("no puddle");
   assert.isFalse(incorrect.ok);
   assert.isTrue(inZone(incorrect.drop, incorrect.z), "the puddle goes where it should have gone");

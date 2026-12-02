@@ -124,7 +124,7 @@ export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = 
     const fixed = (): Picture => {
       const mine = fromDrill("m-void", s, "spread", 4),
         gap = cometSpread("H1")(VOID_RESULTS),
-        others = FIXED_SPREAD_MARKS.filter((o) => !(o.t === "mark" && o.l === s));
+        others = FIXED_SPREAD_MARKS.filter((o) => !(o.t === "mark" && o.label === s));
       const spreadWith = (p: Point): Overlay[] => spreadHits([...others, you(s, p)]),
         me = zoneCenter(mine.zone);
       return {

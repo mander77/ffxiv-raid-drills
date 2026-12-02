@@ -56,22 +56,24 @@ test("Practice frames the platform you stand on, and shows both when a knockback
   const drill = DRILLS.find((d) => d.id === "m-split-tower");
   if (!drill) throw new Error("no m-split-tower");
   // H1 soaks a west tower with a tether: its portal is on the west side, so the tower throws them east.
-  const { scene, k } = buildPattern(drill, "H1", "UEHC");
-  const asked = render(<LiveArena scene={scene} k={k} results={[]} showLast={false} hint={false} />);
+  const { scene, quarterTurns } = buildPattern(drill, "H1", "UEHC");
+  const asked = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
   assert.equal(transformOf(asked.container), WEST, "asked on your platform");
   asked.unmount();
   const z = stepZone(scene.steps[0], []);
   if (!z) throw new Error("no zone");
   const results: StepResult[] = [{ p: scene.steps[0].stand ?? zoneCenter(z), ok: true, z, drop: null }];
-  const thrown = render(<LiveArena scene={scene} k={k} results={results} showLast hint={false} />);
+  const thrown = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={results} showLast hint={false} />);
   assert.equal(transformOf(thrown.container), WHOLE, "your tower and where you land");
 });
 
 test("the full fight frames the platform it is given", () => {
   const drill = DRILLS.find((d) => d.id === "m-split-tower");
   if (!drill) throw new Error("no m-split-tower");
-  const { scene, k } = buildPattern(drill, "H1", "UEHC");
-  const { container } = render(<LiveArena scene={scene} k={k} results={[]} showLast={false} hint={false} view="east" />);
+  const { scene, quarterTurns } = buildPattern(drill, "H1", "UEHC");
+  const { container } = render(
+    <LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} view="east" />,
+  );
   assert.equal(transformOf(container), EAST);
 });
 
@@ -104,17 +106,19 @@ test("Practice zooms out while the portal lines' portals are on the arena, and o
   const drill = DRILLS.find((d) => d.id === "m-split-fire");
   if (!drill) throw new Error("no m-split-fire");
   // H1, no tether, on the west platform: the last step reads the portal lines from their portals.
-  const { scene, k } = buildPattern(drill, "H1", "R4DZ");
+  const { scene, quarterTurns } = buildPattern(drill, "H1", "R4DZ");
   const results: StepResult[] = [];
   for (const step of scene.steps.slice(0, -1)) {
     const z = stepZone(step, results);
     if (!z) throw new Error("no zone");
     results.push({ p: step.stand ?? zoneCenter(z), ok: true, z, drop: step.drop ? zoneCenter(z) : null });
   }
-  const before = render(<LiveArena scene={scene} k={k} results={results.slice(0, -1)} showLast={false} hint={false} />);
+  const before = render(
+    <LiveArena scene={scene} quarterTurns={quarterTurns} results={results.slice(0, -1)} showLast={false} hint={false} />,
+  );
   assert.equal(transformOf(before.container), WEST, "before the portals show");
   before.unmount();
-  const asked = render(<LiveArena scene={scene} k={k} results={results} showLast={false} hint={false} />);
+  const asked = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={results} showLast={false} hint={false} />);
   assert.equal(transformOf(asked.container), WEST_ENDS, "the last step asked");
 });
 

@@ -25,7 +25,7 @@ const HEAD_BESIDE = 5;
 export interface LiveArenaProps {
   scene: Scene;
   /** How many quarter turns the arena is turned. */
-  k: number;
+  quarterTurns: number;
   results: readonly StepResult[];
   /** Show the last answer on the floor: its area, its label and your click. */
   showLast: boolean;
@@ -71,7 +71,7 @@ export interface LiveArenaProps {
     shows its spawns, the weapons appear one at a time. */
 export function LiveArena({
   scene: sc,
-  k,
+  quarterTurns,
   results,
   showLast,
   hint,
@@ -105,12 +105,12 @@ export function LiveArena({
   // clock each weapon shows as it spawns; with spawnAhead, each answered step brings in one more.
   const gone = showLast ? n - 1 : n;
   const visible = spawned ?? (sc.spawnAhead != null ? sc.spawnAhead + n : Number.POSITIVE_INFINITY);
-  const boss = placed === undefined ? bossFor(sc, k, n, showLast) : placed;
+  const boss = placed === undefined ? bossFor(sc, quarterTurns, n, showLast) : placed;
   const bossAt: Point | null = boss ? [boss.x, boss.y] : null;
   const weapons = groups.map((g, i) => {
     const pos = g.find((o) => o.t === "scythe" || o.t === "axe" || o.t === "sword");
     // The weapon he stands on needs no name: his ring on its icon says which one it is.
-    const at = pos && "x" in pos ? rotOverlay(pos, k) : undefined;
+    const at = pos && "x" in pos ? rotOverlay(pos, quarterTurns) : undefined;
     const onBoss = boss && at && "x" in at && Math.hypot(at.x - boss.x, at.y - boss.y) < 0.5;
     const pieces = onBoss ? g.filter((o) => o.t !== "tag") : g;
     return (
@@ -123,7 +123,7 @@ export function LiveArena({
       >
         {pieces.map((o, j) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: the pieces of a weapon never change order.
-          <Shape key={j} overlay={rotOverlay(o, k)} />
+          <Shape key={j} overlay={rotOverlay(o, quarterTurns)} />
         ))}
         {sc.spawnPlay && pos && "x" in pos && (
           <text
@@ -145,13 +145,13 @@ export function LiveArena({
   // was correct, else the correct spot. A result is already turned by k, so it is not turned again.
   const partyAt: Point | undefined = last && (last.ok ? last.p : zoneCenter(last.z));
   const revealed = [
-    ...(lastStep?.reveal?.map((o) => rotOverlay(o, k)) ?? []),
+    ...(lastStep?.reveal?.map((o) => rotOverlay(o, quarterTurns)) ?? []),
     ...(lastStep?.revealAt && partyAt ? lastStep.revealAt(partyAt) : []),
   ];
   const reveal = pieceLayers(revealed);
   // The scene's other pieces. A rock the reveal breaks or removes is left out.
   const scenePieces = withoutChangedRocks(
-    sc.overlays.filter((o) => o.spawn == null && (o.until == null || n <= o.until)).map((o) => rotOverlay(o, k)),
+    sc.overlays.filter((o) => o.spawn == null && (o.until == null || n <= o.until)).map((o) => rotOverlay(o, quarterTurns)),
     revealed,
   );
   const base = pieceLayers(scenePieces);
@@ -165,25 +165,25 @@ export function LiveArena({
   // on your moving marker in the full fight, so it is not drawn here then.
   const head = sc.headMark;
   // The other players, where they stand now (Practice). On the fight clock they move by themselves.
-  const others = runner === undefined ? partyNow(sc, k, results, reach, reach.rock) : new Map<SlotName, Point>();
+  const others = runner === undefined ? partyNow(sc, quarterTurns, results, reach, reach.rock) : new Map<SlotName, Point>();
   // A marker on another player of the party rides on that player, so it is not drawn here.
   const onParty = Boolean(head && sc.party && !head.you);
   const headOn =
     head && results.length === (head.at ?? 0) && !(head.you && runner !== undefined) && !onParty
       ? head.follow && lastSpot
         ? { ...head.on, x: lastSpot[0], y: lastSpot[1] - (head.you ? 0 : HEAD_BESIDE) }
-        : rotOverlay(head.on, k)
+        : rotOverlay(head.on, quarterTurns)
       : undefined;
   // Your own mark before your first click (Practice), where you stand then, like the others: the
   // mechanic's start or your rest spot. A scene that draws your mark itself (your last spot, your
   // tether's mark or your head marker) shows it instead.
   const tetherMark = Boolean(mine && results.length === 0 && !mine.from);
-  const drawsYou = tetherMark || Boolean(headOn && head?.you) || sc.overlays.some((o) => o.t === "mark" && o.l === sc.party?.slot);
-  const myStart = runner === undefined && results.length === 0 && !drawsYou ? youStart(sc, k, reach) : null;
+  const drawsYou = tetherMark || Boolean(headOn && head?.you) || sc.overlays.some((o) => o.t === "mark" && o.label === sc.party?.slot);
+  const myStart = runner === undefined && results.length === 0 && !drawsYou ? youStart(sc, quarterTurns, reach) : null;
   // The markers on the other players while the head mark's step is asked: on the one who has it
   // and those it `also` names, or with `all` on every one of them.
   const headAsked = head && results.length === (head.at ?? 0);
-  const marked = headAsked ? [...others].filter(([who]) => head.all || (onParty && who === head.on.l) || head.also?.includes(who)) : [];
+  const marked = headAsked ? [...others].filter(([who]) => head.all || (onParty && who === head.on.label) || head.also?.includes(who)) : [];
 
   // After a correct answer the next question is already asked; after an incorrect one it waits
   // for Next step.
@@ -221,7 +221,7 @@ export function LiveArena({
     .slice(0, asked + 1)
     .flatMap((st) => st.cue ?? [])
     .filter((o) => o.until == null || n <= o.until)
-    .map((o) => rotOverlay(o, k));
+    .map((o) => rotOverlay(o, quarterTurns));
   const cues = pieceLayers(cuePieces);
   // The name tags on the arena: a zone's label keeps clear of them too.
   const tags = [...scenePieces, ...revealed, ...cuePieces].flatMap((o) => (o.t === "tag" ? [tagBox(o)] : []));
@@ -229,26 +229,26 @@ export function LiveArena({
   // Show me: the correct area of the step asked.
   const hintStep = hint ? sc.steps[n] : undefined;
   const hintBase = hintStep ? stepZone(hintStep, [...results]) : undefined;
-  const hintZone = hintBase ? rotZone(hintBase, k) : undefined;
+  const hintZone = hintBase ? rotZone(hintBase, quarterTurns) : undefined;
 
   // During the split the arena frames your platform: where you stand now, the last answer (your
   // click, and the correct area when it was not) and the area Show me gives all stay in view.
   const lastMine = results.reduce((at, r, i) => (r.missed ? at : i), -1);
   const clicked = lastMine >= 0 ? results[lastMine].p : undefined;
   const knock = lastMine >= 0 ? sc.steps[lastMine].knock : undefined;
-  const ownMark = sc.overlays.find((o) => o.t === "mark" && o.l === sc.party?.slot);
+  const ownMark = sc.overlays.find((o) => o.t === "mark" && o.label === sc.party?.slot);
   /** Where you stand now: your last click (thrown on, when its step had a knockback), or before
       your first click, your mark. */
   const here: Point | null = clicked
     ? knock
-      ? thrownTo(rot(knock.from, k), knock.dist, clicked)
+      ? thrownTo(rot(knock.from, quarterTurns), knock.dist, clicked)
       : clicked
     : mine && tetherMark
       ? [mine.you.x, mine.you.y]
       : headOn && head?.you
         ? [headOn.x, headOn.y]
         : ownMark?.t === "mark"
-          ? rot([ownMark.x, ownMark.y], k)
+          ? rot([ownMark.x, ownMark.y], quarterTurns)
           : myStart;
   const keep: Point[] = [
     ...(here ? [here] : []),
@@ -302,7 +302,7 @@ export function LiveArena({
         ),
         zones: (
           <>
-            {last && lastStep && <ZoneArea zone={last.z} look={lastStep.lookAhead ? "later" : last.ok ? "ok" : "bad"} />}
+            {last && lastStep && <ZoneArea zone={last.z} look={lastStep.lookAhead ? "later" : last.ok ? "correct" : "missedCorrect"} />}
             {hintZone && hintStep && <ZoneArea zone={hintZone} look={hintStep.lookAhead ? "later" : "pick"} />}
             {target && <ZoneArea zone={target} look="pick" />}
           </>
@@ -311,7 +311,7 @@ export function LiveArena({
         party: (
           <>
             {[...others].map(([who, [x, y]]) => (
-              <Shape key={who} overlay={{ t: "mark", x, y, l: who, r: markRole(partyOf(who).role) }} />
+              <Shape key={who} overlay={{ t: "mark", x, y, label: who, role: markRole(partyOf(who).role) }} />
             ))}
             {marked.map(([who, [x, y]]) => (
               <HeadMarker key={`marker-${who}`} marker={head?.marker} x={x} y={y} n={head?.n} />
@@ -322,7 +322,9 @@ export function LiveArena({
         labels: (
           <>
             {/* The areas' outlines again, over the players and the waymarks that stand in them. */}
-            {last && lastStep && <ZoneArea zone={last.z} look={lastStep.lookAhead ? "later" : last.ok ? "ok" : "bad"} edge />}
+            {last && lastStep && (
+              <ZoneArea zone={last.z} look={lastStep.lookAhead ? "later" : last.ok ? "correct" : "missedCorrect"} edge />
+            )}
             {hintZone && hintStep && <ZoneArea zone={hintZone} look={hintStep.lookAhead ? "later" : "pick"} edge />}
             {target && <ZoneArea zone={target} look="pick" edge />}
             {base.labels}
@@ -354,11 +356,14 @@ export function LiveArena({
             {myStart && sc.party && (
               <g className="start" transform={`translate(${round2(myStart[0])} ${round2(myStart[1])})`}>
                 <circle className="runhalo" r="4.2" />
-                <Shape overlay={{ t: "mark", x: 0, y: 0, l: sc.party.slot, r: markRole(partyOf(sc.party.slot).role) }} />
+                <Shape overlay={{ t: "mark", x: 0, y: 0, label: sc.party.slot, role: markRole(partyOf(sc.party.slot).role) }} />
               </g>
             )}
             {last && !last.missed && (
-              <g className={cn("pick", last.ok ? "ok" : "bad")} transform={`translate(${round2(last.p[0])} ${round2(last.p[1])})`}>
+              <g
+                className={cn("pick", last.ok ? "correct" : "incorrect")}
+                transform={`translate(${round2(last.p[0])} ${round2(last.p[1])})`}
+              >
                 <circle className="halo" r="2.6" />
                 <circle className="dot" r="1.1" />
               </g>

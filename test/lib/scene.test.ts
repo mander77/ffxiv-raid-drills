@@ -30,8 +30,8 @@ test("before the first mechanic ends he stands in the middle, facing no way", ()
 
 test("after a mechanic, he is where it ended, from its last hit on", () => {
   const fight = buildFight("H1", "K7Q2");
-  const g = fight.segs[0];
-  const end = g.due[g.due.length - 1];
+  const seg = fight.segs[0];
+  const end = seg.due[seg.due.length - 1];
   const after = bossAfter(fight, end);
   assert.equal(after.si, 0);
   assert.equal(after.since, end);

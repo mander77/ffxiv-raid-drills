@@ -22,7 +22,7 @@ function circlePath(cx: number, cy: number, r: number): string {
 
 /** A name tag's box, as [x0, y0, x1, y1] in arena units: as wide as its text, centred on its spot. */
 export function tagBox(o: Extract<Overlay, { t: "tag" }>): readonly [number, number, number, number] {
-  const w = o.s.length * 1.75 + 2.4;
+  const w = o.text.length * 1.75 + 2.4;
   return [o.x - w / 2, o.y - 1.9, o.x + w / 2, o.y + 1.9];
 }
 
@@ -125,17 +125,17 @@ export function Shape({ overlay: o }: ShapeProps) {
         <g className="tag">
           <rect x={round2(x0)} y={round2(y0)} width={round2(x1 - x0)} height={round2(y1 - y0)} rx=".8" />
           <text x={round2(o.x)} y={round2(o.y)}>
-            {o.s}
+            {o.text}
           </text>
         </g>
       );
     }
     case "mark":
       return (
-        <g className={`mk ${o.r}`}>
+        <g className={`mk ${o.role}`}>
           <rect x={round2(o.x - 2.4)} y={round2(o.y - 2.4)} width="4.8" height="4.8" rx=".9" />
           <text x={round2(o.x)} y={round2(o.y)}>
-            {o.l}
+            {o.label}
           </text>
         </g>
       );

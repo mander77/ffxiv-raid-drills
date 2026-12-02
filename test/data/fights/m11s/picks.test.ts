@@ -15,10 +15,10 @@ import { eachCode } from "../../../codes";
 import { MANY_FIGHTS_TIMEOUT } from "../../../m11s";
 
 const REPEATS = 40;
-const seg = (f: M11sBuild, title: string) => {
-  const g = f.segs.find((x) => x.title.startsWith(title));
-  if (!g) throw new Error(`no stretch ${title}`);
-  return g;
+const segTitled = (f: M11sBuild, title: string) => {
+  const seg = f.segs.find((x) => x.title.startsWith(title));
+  if (!seg) throw new Error(`no stretch ${title}`);
+  return seg;
 };
 const WEAPON = new Set(["axe", "sword", "scythe"]);
 /** The weapons in the order the boss takes them, read from the step answers ("Axe, east: ..."). */
@@ -27,31 +27,31 @@ const orderIn = (steps: Array<{ a: readonly string[] }>): string => steps.map((s
 /* What the arena shows for each pick, read from the built scenes, not only from f.picks. */
 const SHOWS: { [K in keyof Picks]: (f: M11sBuild, v: string) => boolean } = {
   raw: (f, v) => f.segs[0].title.toLowerCase() === `raw steel trophy: ${v}`,
-  void: (f, v) => /Comet/.test(seg(f, "Void Stardust into").scene.steps[4].q) === (v === "spread"),
-  set1: (f, v) => orderIn(seg(f, "Assault Evolved").scene.steps) === v,
+  void: (f, v) => /Comet/.test(segTitled(f, "Void Stardust into").scene.steps[4].q) === (v === "spread"),
+  set1: (f, v) => orderIn(segTitled(f, "Assault Evolved").scene.steps) === v,
   // The Void Stardust stretch asks for the first weapon, then the puddles, then all three weapons.
   set2: (f, v) =>
-    orderIn(seg(f, "Void Stardust into").scene.steps.slice(5)) === v &&
-    seg(f, "Void Stardust into").scene.steps[0].a[0].startsWith(`The ${v.split("-")[0]},`),
+    orderIn(segTitled(f, "Void Stardust into").scene.steps.slice(5)) === v &&
+    segTitled(f, "Void Stardust into").scene.steps[0].a[0].startsWith(`The ${v.split("-")[0]},`),
   // The first of the six weapons spawns south and slightly west for clockwise, slightly east otherwise.
   ult: (f, v) => {
-    const o = seg(f, "Ultimate Trophy Weapons").scene.overlays.find((x) => x.spawn === 0 && WEAPON.has(x.t));
+    const o = segTitled(f, "Ultimate Trophy Weapons").scene.overlays.find((x) => x.spawn === 0 && WEAPON.has(x.t));
     return Boolean(o && "x" in o && o.x < 50 === (v === "cw"));
   },
   // The first Fire Breath round asks a tether player to stretch it, and the second round does not.
   tether: (f, v) =>
     f.segs
-      .filter((g) => g.drills[0] === "m-split-fire")
-      .map((g) => /tether/.test(g.scene.steps[g.scene.steps.length - 1].q))
+      .filter((seg) => seg.drills[0] === "m-split-fire")
+      .map((seg) => /tether/.test(seg.scene.steps[seg.scene.steps.length - 1].q))
       .join() === (v === "first" ? "true,false" : "false,true"),
   fireball: (f, v) => {
-    const g = f.segs.find((x) => x.drills[0] === "m-ecl-two" || x.drills[0] === "m-ecl-four");
-    return Boolean(g && g.drills[0] === `m-ecl-${v}` && g.title.endsWith(v === "four" ? "Four-way Fireball" : "Two-way Fireball"));
+    const seg = f.segs.find((x) => x.drills[0] === "m-ecl-two" || x.drills[0] === "m-ecl-four");
+    return Boolean(seg && seg.drills[0] === `m-ecl-${v}` && seg.title.endsWith(v === "four" ? "Four-way Fireball" : "Two-way Fireball"));
   },
   // The proximity AoEs land in the two corners the pick names, as the markers come.
   meteors: (f, v) => {
     const dots = (
-      seg(f, f.picks.wall === "none" ? "Ecliptic Stampede: Towers and Tether" : "Ecliptic Stampede: Puddles").scene.steps[1].cue ?? []
+      segTitled(f, f.picks.wall === "none" ? "Ecliptic Stampede: Towers and Tether" : "Ecliptic Stampede: Puddles").scene.steps[1].cue ?? []
     ).flatMap((o) => (o.t === "aoe" ? [o.x < 50 === o.y < 50] : []));
     return dots.length === 2 && dots.every((nwOrSe) => nwOrSe === (v === "nw-se"));
   },
@@ -59,16 +59,19 @@ const SHOWS: { [K in keyof Picks]: (f: M11sBuild, v: string) => boolean } = {
   // With no puddles, you go under the boss, and the fireball says where your tether ended.
   wall: (f, v) =>
     v === "none"
-      ? seg(f, "Ecliptic Stampede: Towers and Tether").scene.steps[1].a[0].startsWith("Under the boss") &&
+      ? segTitled(f, "Ecliptic Stampede: Towers and Tether").scene.steps[1].a[0].startsWith("Under the boss") &&
         Boolean(
-          f.segs.find((g) => /^m-ecl-(two|four)$/.test(g.drills[0]))?.scene.setup.some((line) => line.startsWith("You took a tether")),
+          f.segs.find((seg) => /^m-ecl-(two|four)$/.test(seg.drills[0]))?.scene.setup.some((line) => line.startsWith("You took a tether")),
         )
       : Boolean(
-          f.segs.find((g) => /^m-ecl-(two|four)$/.test(g.drills[0]))?.scene.setup.some((line) => line.includes(`${v.toUpperCase()} wall`)),
-        ) && seg(f, "Ecliptic Stampede: Puddles").scene.steps[1].a[0].includes(`${v} wall`),
+          f.segs
+            .find((seg) => /^m-ecl-(two|four)$/.test(seg.drills[0]))
+            ?.scene.setup.some((line) => line.includes(`${v.toUpperCase()} wall`)),
+        ) && segTitled(f, "Ecliptic Stampede: Puddles").scene.steps[1].a[0].includes(`${v} wall`),
   // With the party, the answer is in the tower; with the tanks, out of it.
   kick: (f, v) =>
-    seg(f, "Heartbreak Kick").scene.steps[0].a[0] === (v === "party" ? "In the tower, with the party." : "Anywhere out of the tower."),
+    segTitled(f, "Heartbreak Kick").scene.steps[0].a[0] ===
+    (v === "party" ? "In the tower, with the party." : "Anywhere out of the tower."),
 };
 
 test("each choice gives the chosen pattern, in every run", { timeout: MANY_FIGHTS_TIMEOUT }, () => {

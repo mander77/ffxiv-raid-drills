@@ -10,10 +10,10 @@ export type RectBox = [number, number, number, number];
 // TS note: an interface describes the shape of an object, like a C# interface or record.
 // TypeScript checks shapes, not class names: any object with these fields fits.
 // The `?` in `look?` means the field is optional. Its type is `ZoneLook | undefined`.
-/** The colour of a zone's area: "ok" (the correct spot, green), "bad" (the correct spot after an incorrect
+/** The colour of a zone's area: "correct" (the correct spot, green), "missedCorrect" (the correct spot after an incorrect
     click, lighter green), "pick" (a preview or "Go here", blue), "other" (another slot's spot,
     grey), "later" (look ahead, purple) or "hit" (an area that gets hit, red). */
-export type ZoneLook = "ok" | "bad" | "pick" | "other" | "later" | "hit";
+export type ZoneLook = "correct" | "missedCorrect" | "pick" | "other" | "later" | "hit";
 export interface CircleZone {
   c: Point;
   r: number;

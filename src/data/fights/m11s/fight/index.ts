@@ -62,7 +62,7 @@ function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
   segs.sort((a, b) => a.from - b.from);
   /* A Practice scene can mark where you stand (Arena Split's towers mark where you ended the
      last round). The fight draws you as the moving marker, so it drops your own mark. */
-  for (const g of segs) g.scene = { ...g.scene, overlays: g.scene.overlays.filter((o) => !(o.t === "mark" && o.l === s)) };
+  for (const seg of segs) seg.scene = { ...seg.scene, overlays: seg.scene.overlays.filter((o) => !(o.t === "mark" && o.label === s)) };
   const { w1, w2, stackFirst, U } = p1,
     { t1 } = split,
     { fireball, meteors, wall, corner } = ecl;
@@ -115,7 +115,7 @@ function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
     " Heartbreak Kick: " +
     (kick === "party" ? "the party soaks it." : "the tanks soak it with invulns.");
   // The platform Arcadion Avalanche throws is gone from the slam until Crown of Arcadia.
-  const avalanche = segs.find((g) => g.drills[0] === "m-avalanche"),
+  const avalanche = segs.find((seg) => seg.drills[0] === "m-avalanche"),
     gone = avalanche?.scene.gone ? { side: avalanche.scene.gone.side, from: cactbot("Arcadion Avalanche") } : undefined;
   // Crown of Arcadia's outer strips show from its cast start until it joins the arena again: the
   // one on the platform that stayed (the other platform is gone).

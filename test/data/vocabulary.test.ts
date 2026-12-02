@@ -78,11 +78,11 @@ function playerText(): [string, string][] {
           const pic = LEARN_PICTURES[c.id]?.(s);
           if (pic?.note) add(`${c.id} picture`, pic.note);
           for (const o of [...(pic?.overlays ?? []), ...(pic?.before ?? []), ...(pic?.after ?? [])])
-            if (o.t === "tag") add(`${c.id} tag`, o.s);
+            if (o.t === "tag") add(`${c.id} tag`, o.text);
         }
         if (!SLOTS.some((r) => r === s)) return;
         const f = buildFight(s, code);
-        add("fight", f.summary, ...f.segs.map((g) => g.title));
+        add("fight", f.summary, ...f.segs.map((seg) => seg.title));
       });
   for (const row of TIMELINE) for (const s of slotsOf(row.n)) add(`timeline ${row.t}`, row.n, ...row.job(s));
   for (const a of ABILITIES) add(`ability ${a.name}`, a.name, a.note);

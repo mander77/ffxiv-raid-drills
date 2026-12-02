@@ -94,7 +94,7 @@ interface RunProps {
 /** The run: every mechanic in fight order at real speed. Click your spot before each hit lands. */
 function Run({ screen, stops, onEnd }: RunProps) {
   const slot = useSlotStore((s) => s.slot);
-  const { build } = useFight().clock;
+  const { build } = useFight().fullFight;
   const fight = useMemo(() => build(slot, screen.code, screen.choices), [build, slot, screen.code, screen.choices]);
   return (
     <FightScreen
@@ -138,8 +138,8 @@ function Player({ code, picks, onRun }: PlayerProps) {
   const setSpeed = usePressureStore((s) => s.setSpeed);
   const setChoices = usePressureStore((s) => s.setChoices);
   const [done, setDone] = useState(false);
-  const linkChoices = useMemo(() => (picks ? parseChoices(data, picks) : data.clock.random), [data, picks]);
-  const fight = useMemo(() => data.clock.build(slot, code, linkChoices), [data, slot, code, linkChoices]);
+  const linkChoices = useMemo(() => (picks ? parseChoices(data, picks) : data.fullFight.random), [data, picks]);
+  const fight = useMemo(() => data.fullFight.build(slot, code, linkChoices), [data, slot, code, linkChoices]);
   const t = Number(params.get("t"));
   const startAt = Number.isFinite(t) && t > 0 ? Math.min(t, fight.end) : undefined;
 

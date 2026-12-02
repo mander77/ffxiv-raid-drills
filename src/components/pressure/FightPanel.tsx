@@ -17,9 +17,9 @@ export interface FightPanelProps {
   view: FightView;
   fight: Fight;
   /** Go to a Mechanic. */
-  onGoTo: (g: FightSeg) => void;
+  onGoTo: (seg: FightSeg) => void;
   /** Go to step j of a mechanic, paused. */
-  onGoToStep: (g: FightSeg, j: number) => void;
+  onGoToStep: (seg: FightSeg, j: number) => void;
   /** Watch the spawns of the mechanic again. */
   onSpawns: () => void;
 }
@@ -28,11 +28,11 @@ export interface FightPanelProps {
     chips, and at the end the rule shows with the way on to the next mechanic. Between mechanics:
     the next mechanic and the next ability. */
 export function FightPanel({ view: v, fight, onGoTo, onGoToStep, onSpawns }: FightPanelProps) {
-  const g = v.si >= 0 ? fight.segs[v.si] : null;
+  const seg = v.si >= 0 ? fight.segs[v.si] : null;
   return (
     <section aria-label="The correct moves">
-      {g ? (
-        <Mechanic view={v} fight={fight} g={g} onGoTo={onGoTo} onGoToStep={onGoToStep} onSpawns={onSpawns} />
+      {seg ? (
+        <Mechanic view={v} fight={fight} seg={seg} onGoTo={onGoTo} onGoToStep={onGoToStep} onSpawns={onSpawns} />
       ) : (
         <Between paused={v.paused} fight={fight} onGoTo={onGoTo} />
       )}
@@ -43,26 +43,26 @@ export function FightPanel({ view: v, fight, onGoTo, onGoToStep, onSpawns }: Fig
 interface MechanicProps {
   view: FightView;
   fight: Fight;
-  g: FightSeg;
-  onGoTo: (g: FightSeg) => void;
+  seg: FightSeg;
+  onGoTo: (seg: FightSeg) => void;
   /** Go to step j of a mechanic, paused. */
-  onGoToStep: (g: FightSeg, j: number) => void;
+  onGoToStep: (seg: FightSeg, j: number) => void;
   onSpawns: () => void;
 }
 
 /** The mechanic on the arena: its setup, its steps, the step asked and the last answer. */
-function Mechanic({ view: v, fight, g, onGoTo, onGoToStep, onSpawns }: MechanicProps) {
+function Mechanic({ view: v, fight, seg, onGoTo, onGoToStep, onSpawns }: MechanicProps) {
   const res = v.results;
   const j = res.length;
-  const n = g.due.length;
+  const n = seg.due.length;
   const done = j >= n;
   const nx = nextSeg(fight, v.si);
   return (
     <div className="space-y-3">
-      <h2 className="font-display text-xl tracking-wide">{g.title}</h2>
-      {g.scene.setup.length > 0 && <SetupText lines={g.scene.setup} ordered={g.scene.ordered} />}
+      <h2 className="font-display text-xl tracking-wide">{seg.title}</h2>
+      {seg.scene.setup.length > 0 && <SetupText lines={seg.scene.setup} ordered={seg.scene.ordered} />}
       {/* The player tests nothing, so its chips always go to a step. */}
-      {n > 1 && <StepChips count={n} results={res} at={done ? undefined : j} onPick={(i) => onGoToStep(g, i)} />}
+      {n > 1 && <StepChips count={n} results={res} at={done ? undefined : j} onPick={(i) => onGoToStep(seg, i)} />}
       {!done && (
         <div className="rounded-lg border p-3 text-sm">
           <p className="text-muted-foreground">
@@ -74,16 +74,16 @@ function Mechanic({ view: v, fight, g, onGoTo, onGoToStep, onSpawns }: MechanicP
               </>
             )}
           </p>
-          <p className="font-medium">{watchQuestion(g.scene.steps[j].q)}</p>
+          <p className="font-medium">{watchQuestion(seg.scene.steps[j].q)}</p>
           {/* The player shows the correct move with its question; your marker walks there. */}
           <p className="mt-1.5 font-semibold text-success-foreground">Correct move:</p>
-          <LineList lines={g.scene.steps[j].a} />
+          <LineList lines={seg.scene.steps[j].a} />
         </div>
       )}
-      {j > 0 && <LastAnswer ok={res[j - 1].ok} answer={g.scene.steps[j - 1].a} why={res[j - 1].why} />}
+      {j > 0 && <LastAnswer ok={res[j - 1].ok} answer={seg.scene.steps[j - 1].a} why={res[j - 1].why} />}
       {done ? (
         <>
-          {g.scene.rule.length > 0 && <RuleBox rule={g.scene.rule} />}
+          {seg.scene.rule.length > 0 && <RuleBox rule={seg.scene.rule} />}
           <div className="flex flex-wrap items-center gap-3">
             {nx && (
               // A mechanic's name can be longer than the column: the button wraps, which shadcn's does not.
@@ -91,7 +91,7 @@ function Mechanic({ view: v, fight, g, onGoTo, onGoToStep, onSpawns }: MechanicP
                 Next: {nx.title}
               </Button>
             )}
-            <Button variant="outline" onClick={() => onGoTo(g)}>
+            <Button variant="outline" onClick={() => onGoTo(seg)}>
               Watch It Again
             </Button>
             {nx && v.paused && (
@@ -102,7 +102,7 @@ function Mechanic({ view: v, fight, g, onGoTo, onGoToStep, onSpawns }: MechanicP
           </div>
         </>
       ) : (
-        g.scene.spawnPlay && (
+        seg.scene.spawnPlay && (
           <Button variant="outline" onClick={onSpawns}>
             Watch the Spawns Again
           </Button>
@@ -117,9 +117,9 @@ function DueIn() {
   const text = useRef<HTMLElement>(null);
   useFightFrame((s) => {
     const si = activeSeg(s.fight, s.t);
-    const g = si >= 0 ? s.fight.segs[si] : null;
+    const seg = si >= 0 ? s.fight.segs[si] : null;
     const j = si >= 0 ? s.results[si].length : 0;
-    const t = g && j < g.due.length ? `${Math.max(0, g.due[j] - s.t).toFixed(1)} s` : "";
+    const t = seg && j < seg.due.length ? `${Math.max(0, seg.due[j] - s.t).toFixed(1)} s` : "";
     if (text.current && text.current.textContent !== t) text.current.textContent = t;
   });
   return <b ref={text} className="tabular-nums" />;
@@ -128,7 +128,7 @@ function DueIn() {
 interface BetweenProps {
   paused: boolean;
   fight: Fight;
-  onGoTo: (g: FightSeg) => void;
+  onGoTo: (seg: FightSeg) => void;
 }
 
 /** Between mechanics: the next mechanic, with a button to go there, and the next ability. */

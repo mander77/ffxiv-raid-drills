@@ -51,8 +51,8 @@ import {
 } from "../mechanics/weapons";
 
 export type Who = [string, MarkRole];
-export const tag = (x: number, y: number, s: string): Overlay => ({ t: "tag", x, y, s });
-export const mark = (x: number, y: number, l: string, r: MarkRole): Overlay => ({ t: "mark", x, y, l, r });
+export const tag = (x: number, y: number, s: string): Overlay => ({ t: "tag", x, y, text: s });
+export const mark = (x: number, y: number, l: string, r: MarkRole): Overlay => ({ t: "mark", x, y, label: l, role: r });
 export const target = (p: Point): Overlay => ({ t: "target", x: p[0], y: p[1] });
 export const guide = (a: Point, b: Point): Overlay => ({ t: "guide", x: a[0], y: a[1], x2: b[0], y2: b[1] });
 /** A tether from its portal to a player. */
@@ -193,7 +193,7 @@ export const show = (pieces: Overlay[], zones: ZoneShape[] = []): Preview => ({ 
 /** A preview with the attack it assumes drawn under it. */
 export const hit = (p: Preview, attack: Overlay[]): Preview => ({ pieces: [...attack, ...p.pieces], zones: p.zones });
 /** The fixed Comet spread marks, less your own: a melee's own mark is you. */
-export const fixedMarksBut = (s: SlotName, marks: Overlay[]): Overlay[] => marks.filter((o) => !(o.t === "mark" && o.l === s));
+export const fixedMarksBut = (s: SlotName, marks: Overlay[]): Overlay[] => marks.filter((o) => !(o.t === "mark" && o.label === s));
 /** Where a pair on a tank's Dance of Domination spot shows: a little in from waymark D or B, so
     the marks do not cover it. The app's choice; the correct area stays on the spot. */
 export const pairDrawn = (p: Point): Point =>
@@ -409,7 +409,7 @@ export const TOWER_NW = SPLIT_TOWER.west.north,
   TOWER_SE = SPLIT_TOWER.east.south;
 /** Where your mark stands in a scene: the drill draws it for you. */
 export function yourSpot(os: Overlay[], s: SlotName): Point {
-  const m = os.find((o) => o.t === "mark" && o.l === s);
+  const m = os.find((o) => o.t === "mark" && o.label === s);
   if (m?.t !== "mark") throw new Error("the scene has no mark for " + s);
   return [m.x, m.y];
 }

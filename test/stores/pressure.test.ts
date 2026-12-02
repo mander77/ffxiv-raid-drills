@@ -17,7 +17,7 @@ test("saved Pressure settings that the app does not know fall back to the defaul
 });
 
 test("each fight keeps its own picks", () => {
-  usePressureStore.getState().setChoices(M11S.id, { ...M11S.clock.random, ult: "ccw" });
+  usePressureStore.getState().setChoices(M11S.id, { ...M11S.fullFight.random, ult: "ccw" });
   usePressureStore.getState().setChoices("other", { ult: "cw" });
   assert.equal(choicesOf(usePressureStore.getState(), M11S).ult, "ccw");
 });

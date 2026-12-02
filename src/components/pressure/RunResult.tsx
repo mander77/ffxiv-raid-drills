@@ -5,11 +5,11 @@ import type { Answered } from "../../lib/fight";
     the fill and the soft one as the text, so the label stands out on the pale arena. Complete
     class names, so Tailwind finds them. */
 const RESULT_LOOK: Record<Answered["kind"], string> = {
-  ok: "bg-success-foreground text-success",
-  bad: "bg-danger-foreground text-danger",
+  correct: "bg-success-foreground text-success",
+  incorrect: "bg-danger-foreground text-danger",
   slow: "bg-warning-foreground text-warning",
 };
-const RESULT_TEXT: Record<Answered["kind"], string> = { ok: "✓ Correct", bad: "✗ Not there", slow: "✗ Too slow" };
+const RESULT_TEXT: Record<Answered["kind"], string> = { correct: "✓ Correct", incorrect: "✗ Not there", slow: "✗ Too slow" };
 
 export interface RunResultProps {
   kind: Answered["kind"];

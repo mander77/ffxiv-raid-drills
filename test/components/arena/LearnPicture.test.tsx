@@ -13,7 +13,7 @@ test("the correct area shows in green only after the answer", () => {
   if (!FIG) throw new Error("no picture with an answer");
   const { container, rerender } = render(<LearnPicture fig={FIG} answered={false} label="The card" />);
   assert.ok(screen.getByRole("img", { name: "The card" }));
-  assert.isNull(container.querySelector(".zone.ok"));
+  assert.isNull(container.querySelector(".zone.correct"));
   rerender(<LearnPicture fig={FIG} answered label="The card" />);
-  assert.ok(container.querySelector(".zone.ok"));
+  assert.ok(container.querySelector(".zone.correct"));
 });

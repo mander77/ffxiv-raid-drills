@@ -38,10 +38,10 @@ test("Massive Meteor: the stack marker is on its player until the stack, on your
   const seen = new Set<boolean>();
   for (let i = 0; i < 200 && seen.size < 2; i++) {
     const s = newFightState("watch", buildFight("H1", newCode()), { paused: true });
-    const g = s.fight.segs.find((x) => x.title === "Massive Meteor");
-    const head = g?.scene.headMark;
-    if (!g || !head) throw new Error("Massive Meteor has no stack marker");
-    seek(s, g.from + 0.1);
+    const seg = s.fight.segs.find((x) => x.title === "Massive Meteor");
+    const head = seg?.scene.headMark;
+    if (!seg || !head) throw new Error("Massive Meteor has no stack marker");
+    seek(s, seg.from + 0.1);
     const { container, unmount } = render(
       <FightArena view={viewOf(s)} slot="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
     );
@@ -50,8 +50,8 @@ test("Massive Meteor: the stack marker is on its player until the stack, on your
     assert.equal(Boolean(marks[0].closest(".runner")), head.you, head.you ? "on your marker" : "on the other player");
     if (!head.you)
       assert.ok(
-        [...container.querySelectorAll(".mk text")].some((t) => t.textContent === head.on.l),
-        `${head.on.l} is drawn`,
+        [...container.querySelectorAll(".mk text")].some((t) => t.textContent === head.on.label),
+        `${head.on.label} is drawn`,
       );
     seen.add(head.you);
     unmount();
@@ -61,8 +61,8 @@ test("Massive Meteor: the stack marker is on its player until the stack, on your
 
 test("Meteorain: Second Set: your meteor marker rides on your marker, the other healer's beside you, until the drop", () => {
   const s = newFightState("watch", buildFight("H1", "K7Q2"), { paused: true });
-  const g = s.fight.segs.find((x) => x.title === "Meteorain: Second Set");
-  if (!g) throw new Error("no Your Meteor");
+  const seg = s.fight.segs.find((x) => x.title === "Meteorain: Second Set");
+  if (!seg) throw new Error("no Your Meteor");
   const markersAt = (t: number) => {
     seek(s, t);
     // The next frame fills in the correct moves the seek jumped over.
@@ -75,11 +75,11 @@ test("Meteorain: Second Set: your meteor marker rides on your marker, the other 
     unmount();
     return { marks, h2 };
   };
-  assert.deepEqual(markersAt(g.due[0] - 0.5).marks, [], "none before the markers");
-  const held = markersAt(g.due[0] + 0.5);
+  assert.deepEqual(markersAt(seg.due[0] - 0.5).marks, [], "none before the markers");
+  const held = markersAt(seg.due[0] + 0.5);
   assert.sameMembers(held.marks, ["you", "other"], "yours on your marker, and the other healer's");
   assert.ok(held.h2, "H2 is drawn");
-  assert.deepEqual(markersAt(g.due[1] + 0.5).marks, [], "gone once the meteors drop");
+  assert.deepEqual(markersAt(seg.due[1] + 0.5).marks, [], "gone once the meteors drop");
 });
 
 test("a Heartbreak Kick hit flashes only its tower, not the whole floor", () => {
@@ -104,10 +104,10 @@ test("a Heartbreak Kick hit flashes only its tower, not the whole floor", () => 
 
 test("Void Stardust: a puddle-sized bait circle is on your marker until the first puddle drops", () => {
   const s = newFightState("watch", buildFight("H1", "K7Q2"), { paused: true });
-  const voids = s.fight.segs.filter((g) => g.scene.steps.some((st) => st.bait != null));
+  const voids = s.fight.segs.filter((seg) => seg.scene.steps.some((st) => st.bait != null));
   assert.equal(voids.length, 2, "both Void Stardusts");
-  for (const g of voids) {
-    const i = g.scene.steps.findIndex((st) => st.bait != null);
+  for (const seg of voids) {
+    const i = seg.scene.steps.findIndex((st) => st.bait != null);
     const baitAt = (t: number) => {
       seek(s, t);
       tickFight(s, 0, 1); // gives the answers due by then
@@ -118,22 +118,22 @@ test("Void Stardust: a puddle-sized bait circle is on your marker until the firs
       unmount();
       return circles;
     };
-    const before = baitAt(g.due[i] - 0.1);
-    assert.equal(before.length, 1, `${g.title}: the circle is on you before the first puddle`);
-    assert.equal(Number(before[0].getAttribute("r")), g.scene.steps[i].bait);
-    assert.equal(baitAt(g.due[i] + 0.1).length, 0, `${g.title}: it goes when the first puddle drops`);
+    const before = baitAt(seg.due[i] - 0.1);
+    assert.equal(before.length, 1, `${seg.title}: the circle is on you before the first puddle`);
+    assert.equal(Number(before[0].getAttribute("r")), seg.scene.steps[i].bait);
+    assert.equal(baitAt(seg.due[i] + 0.1).length, 0, `${seg.title}: it goes when the first puddle drops`);
   }
 });
 
 test("the other players show in every mechanic of the fight", () => {
   const s = newFightState("watch", buildFight("H1", "K7Q2"), { paused: true });
-  for (const g of s.fight.segs) {
-    seek(s, g.from + 0.1);
+  for (const seg of s.fight.segs) {
+    seek(s, seg.from + 0.1);
     const { container, unmount } = render(
       <FightArena view={viewOf(s)} slot="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
     );
     const names = [...container.querySelectorAll(".party .mk text")].map((t) => t.textContent ?? "");
     unmount();
-    assert.sameMembers(names, ["MT", "OT", "H2", "M1", "M2", "R1", "R2"], g.title);
+    assert.sameMembers(names, ["MT", "OT", "H2", "M1", "M2", "R1", "R2"], seg.title);
   }
 });

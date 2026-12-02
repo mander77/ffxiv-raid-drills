@@ -15,8 +15,8 @@ test("the ability list runs in time order, and every row says what it does", () 
 
 test("every drill a stretch of the full fight names exists", () => {
   const ids = new Set(DRILLS.map((m) => m.id));
-  for (const g of buildFight("H1").segs)
-    for (const id of g.drills) assert.ok(ids.has(id), `${g.title} names a drill that does not exist: ${id}`);
+  for (const seg of buildFight("H1").segs)
+    for (const id of seg.drills) assert.ok(ids.has(id), `${seg.title} names a drill that does not exist: ${id}`);
 });
 
 test("every row is on the fight clock, at the fight clock's time", () => {

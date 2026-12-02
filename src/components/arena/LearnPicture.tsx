@@ -29,19 +29,19 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
   const extra = answered ? (f.after ?? []) : preview ? preview.pieces : (f.before ?? []);
   const pieces = [...f.overlays, ...extra];
   // The other players on the answer picture, but not those the picture draws itself.
-  const drawn = new Set(pieces.flatMap((o) => (o.t === "mark" ? [o.l] : [])));
+  const drawn = new Set(pieces.flatMap((o) => (o.t === "mark" ? [o.label] : [])));
   // TS note: Object.entries gives [key, value] pairs with string keys; `as` names them as slots.
   const party = answered ? (Object.entries(f.party ?? {}) as [SlotName, [number, number]][]).filter(([who]) => !drawn.has(who)) : [];
   const zones = answered
     ? // biome-ignore lint/suspicious/noArrayIndexKey: the zones of a picture never change order.
-      (f.answer ?? []).map((z, i) => <ZoneArea key={i} zone={z} look="ok" />)
+      (f.answer ?? []).map((z, i) => <ZoneArea key={i} zone={z} look="correct" />)
     : // biome-ignore lint/suspicious/noArrayIndexKey: the zones of a picture never change order.
       (preview?.zones ?? []).map((z, i) => <ZoneArea key={i} zone={z} look="pick" />);
   // During the split the picture frames your platform: your mark, where a knockback throws a
   // player, and the area shown (the answer, or the answer you point at) all stay in view.
   const keep: Point[] = you
     ? [
-        ...pieces.flatMap((o): Point[] => (o.t === "mark" && o.l === you ? [[o.x, o.y]] : o.t === "knockback" ? [[o.x2, o.y2]] : [])),
+        ...pieces.flatMap((o): Point[] => (o.t === "mark" && o.label === you ? [[o.x, o.y]] : o.t === "knockback" ? [[o.x2, o.y2]] : [])),
         ...(answered ? (f.answer ?? []) : (preview?.zones ?? [])).flatMap(zoneCorners),
       ]
     : [];
@@ -56,7 +56,9 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
         ...pieceLayers(withoutChangedRocks(pieces, pieces)),
         zones,
         boss: f.boss ? <BossMark boss={f.boss} /> : null,
-        party: party.map(([who, [x, y]]) => <Shape key={who} overlay={{ t: "mark", x, y, l: who, r: markRole(partyOf(who).role) }} />),
+        party: party.map(([who, [x, y]]) => (
+          <Shape key={who} overlay={{ t: "mark", x, y, label: who, role: markRole(partyOf(who).role) }} />
+        )),
       }}
     />
   );

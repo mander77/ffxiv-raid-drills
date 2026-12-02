@@ -76,7 +76,7 @@ export function phase4(s: SlotName, e: EclipticRolls): FightSeg[] {
       title: "Orbital Omen",
       drills: ["m-orbital"],
       scene: drill("m-orbital", s),
-      k: 0,
+      quarterTurns: 0,
       from: cactbot("Orbital Omen (castbar)", 2),
       due: [cactbot("Orbital Omen 1", 2), cactbot("Orbital Omen 2", 2), cactbot("Orbital Omen 3", 2), cactbot("Orbital Omen 4", 2)],
     },
@@ -84,7 +84,7 @@ export function phase4(s: SlotName, e: EclipticRolls): FightSeg[] {
       title: e.wall === "none" ? "Ecliptic Stampede: Towers and Tether" : "Ecliptic Stampede: Puddles",
       drills: [e.wall === "none" ? "m-ecl-towers" : "m-ecl-start"],
       scene: LATER,
-      k: 0,
+      quarterTurns: 0,
       from: cactbot("--middle--", 7),
       // Its scene is built at the end, once every other random part is rolled.
       // Your start spot as the markers come (with the Mammoth Meteor cast). Marked: one drop at each
@@ -117,7 +117,7 @@ export function phase4(s: SlotName, e: EclipticRolls): FightSeg[] {
       title: "Ecliptic Stampede: " + e.fireball,
       drills: [e.ecl],
       scene: LATER,
-      k: 0,
+      quarterTurns: 0,
       from: cactbot("Majestic Meteowrath x4"),
       due: [cactbot("Two-way Fireball / Four-way Fireball")],
     },
@@ -140,7 +140,7 @@ export function heartbreakKick(s: SlotName, c: M11sChoices) {
     title: "Heartbreak Kick",
     drills: ["m-hb"],
     scene: kickScene,
-    k: 0,
+    quarterTurns: 0,
     from: castStart("HeartbreakKickBoss", "Heartbreak Kick"),
     due: [
       cactbot("Heartbreak Kick 1"),
@@ -159,7 +159,7 @@ export function heartbreakKick(s: SlotName, c: M11sChoices) {
 export function drawEcliptic(s: SlotName, segs: FightSeg[], e: EclipticRolls): void {
   const melee = partyOf(s).role === "Melee",
     tank = partyOf(s).role === "Tank";
-  const eclSeg = segs.find((g) => g.drills[0] === "m-ecl-start" || g.drills[0] === "m-ecl-towers");
+  const eclSeg = segs.find((seg) => seg.drills[0] === "m-ecl-start" || seg.drills[0] === "m-ecl-towers");
   const eclScene = melee
     ? meleeEclScene(s, e.meteors)
     : tank
@@ -169,7 +169,7 @@ export function drawEcliptic(s: SlotName, segs: FightSeg[], e: EclipticRolls): v
         : eclipticFreeScene(eclBaiter(s), e.corner, e.meteors);
   if (eclSeg) eclSeg.scene = eclScene;
   // The fireballs go on from where Ecliptic Stampede left every player.
-  const fireSeg = segs.find((g) => g.drills[0] === e.ecl);
+  const fireSeg = segs.find((seg) => seg.drills[0] === e.ecl);
   if (fireSeg)
     fireSeg.scene = melee
       ? e.four
