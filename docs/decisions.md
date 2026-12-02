@@ -818,7 +818,8 @@ Do not propose these again unless the owner brings them up.
 - Home's Start Here cards (owner, 2026-12-01, issue #295): each card has the banner's gradient,
   lighter, and its tab's icon, large and faint, at the top right (`LearnTabIcon` and the others in
   `icons.tsx`): a question bubble, footprints, a playlist, crossed swords and a clipboard list. A new
-  player tells the cards apart before reading them. The owner looked at and declined: a mini
+  player tells the cards apart before reading them. The cards show no count of questions or
+  mechanics, since it differs from fight to fight. The owner looked at and declined: a mini
   picture above each card's text, the icons large in a tile, a faint arena floor with waymarks,
   drawn party formations around the boss, faded Learn pictures, and a faded sketch of each tab
   across the card (live for a day, then replaced by the icons).
