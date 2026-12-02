@@ -5,6 +5,7 @@ import type { Picture, Point, Preview, SlotName } from "../../types";
 import { Arena, pastEndsOf, pieceLayers, splitViewOf, withoutChangedRocks } from "./Arena";
 import { BossMark } from "./BossMark";
 import { Shape } from "./Shape";
+import { Tether } from "./Tether";
 import { ZoneArea } from "./ZoneArea";
 
 export interface LearnPictureProps {
@@ -45,6 +46,7 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
         ...(answered ? (f.answer ?? []) : (preview?.zones ?? [])).flatMap(zoneCorners),
       ]
     : [];
+  const layers = pieceLayers(withoutChangedRocks(pieces, pieces));
   return (
     <Arena
       label={label}
@@ -53,7 +55,16 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
       pastEnds={pastEndsOf(pieces)}
       className={className}
       layers={{
-        ...pieceLayers(withoutChangedRocks(pieces, pieces)),
+        ...layers,
+        tethers: (
+          <>
+            {layers.tethers}
+            {party.flatMap(([who, at]) => {
+              const portal = f.partyTethers?.[who];
+              return portal ? [<Tether key={who} portal={portal} to={at} other />] : [];
+            })}
+          </>
+        ),
         zones,
         boss: f.boss ? <BossMark boss={f.boss} /> : null,
         party: party.map(([who, [x, y]]) => (

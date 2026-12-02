@@ -982,7 +982,9 @@ static wins.
   portal, at the end away from it (`partyPortals`). The towers now draw all four portals, as the
   rounds do. On the fight clock every tether goes at Majestic Meteowrath's hit (cactbot), the
   round's last step (`tethersResolve`). Practice keeps them on the answer, as it did with the
-  tethers it drew there before. The Learn pictures are as they were.
+  tethers it drew there before. The Learn pictures of the towers and the rounds show them too, on
+  the answer picture with the other players (`Picture.partyTethers`), from the same scene as the
+  players; the towers pictures now show all four portals.
 - Meteorain rocks (owner, 2026-11-28): every correct melee drop keeps 6 yalms (`ROCK_GAP`) from
   every correct healer drop. The melee drop within 5 units (M1) or 2.5 units (M2) of their rock
   spots, and the healers' areas keep `ROCK_GAP` from all of those spots. A melee baits the first

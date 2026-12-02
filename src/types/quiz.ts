@@ -28,6 +28,9 @@ export interface Picture {
   /** Where the other players stand on the answer picture. A player the picture draws itself keeps
       their own mark. */
   party?: Partial<Record<SlotName, Point>>;
+  /** The other players' tethers on the answer picture: each tethered player's portal. Each runs
+      to where that player stands in `party`, lighter than yours. */
+  partyTethers?: Partial<Record<SlotName, Point>>;
 }
 
 export interface Option {
