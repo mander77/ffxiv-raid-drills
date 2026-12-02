@@ -12,7 +12,7 @@ import { withYouAt } from "../../../src/lib/partyRoute";
 import { buildPattern, drillFor } from "../../../src/lib/practice";
 import { restSpot } from "../../../src/lib/rest";
 import type { StepResult } from "../../../src/types";
-import { CODES, eachOf } from "../../codes";
+import { CODES, eachOf, variantOf } from "../../codes";
 import { render } from "../../render";
 import { slotsOf } from "../../slots";
 
@@ -187,7 +187,7 @@ test("Arena Split: your tether follows you, red until it is stretched, and the o
       plan: lineupPlan("H1", true, { side: "east", end: "south" }),
     }),
     results: StepResult[] = [];
-  const { rerender } = render(<LiveArena scene={scene} quarterTurns={0} results={results} showLast={false} hint={false} />);
+  const { container, rerender } = render(<LiveArena scene={scene} quarterTurns={0} results={results} showLast={false} hint={false} />);
   const answer = (): void => {
     const st = scene.steps[results.length],
       z = st && stepZone(st, results);
@@ -195,19 +195,84 @@ test("Arena Split: your tether follows you, red until it is stretched, and the o
     results.push({ p: zoneCenter(z), correct: true, z, drop: st.drop ? zoneCenter(z) : null });
     rerender(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
   };
+  const portal = scene.tether?.portal;
+  if (!portal) throw new Error("no tether");
+  const mine = (): string | undefined => tethersOn(container).find((c) => samePoint(c.from, portal))?.name;
   // From the first step: your tether to your mark, at the south end where the towers threw you,
   // away from your portal.
-  assert.ok(screen.getByLabelText("Tether, stretched"));
+  assert.equal(mine(), "Tether, stretched");
+  assert.isFalse(tethersOn(container).find((c) => samePoint(c.from, portal))?.other, "yours is drawn in full");
   // In the middle of the platform's inner edge, waiting for the markers, it is short.
   answer();
-  assert.ok(screen.getByLabelText("Tether, not stretched"));
-  assert.isNull(screen.queryByLabelText("Tether, stretched"));
+  assert.equal(mine(), "Tether, not stretched");
   while (results.length < scene.steps.length) answer();
   // At the lineup: yours and the three others, all stretched.
   assert.equal(screen.getAllByLabelText("Tether, stretched").length, 4);
   assert.isNull(screen.queryByLabelText("Tether, not stretched"));
   assert.ok(screen.getByText("M2"), "on the other tethered players");
 });
+
+/** The tethers on the arena: each one's name, its portal end and its player end. */
+function tethersOn(container: HTMLElement): { name: string; from: [number, number]; to: [number, number]; other: boolean }[] {
+  return [...container.querySelectorAll("g.tether")].map((g) => {
+    const cord = g.querySelector("line.cord"),
+      n = (a: string): number => Number(cord?.getAttribute(a));
+    return {
+      name: g.getAttribute("aria-label") ?? "",
+      from: [n("x1"), n("y1")],
+      to: [n("x2"), n("y2")],
+      other: g.classList.contains("other"),
+    };
+  });
+}
+/** Two points the same, to the arena's drawn precision. */
+const samePoint = (a: readonly number[], b: readonly number[]): boolean => Math.abs(a[0] - b[0]) < 0.01 && Math.abs(a[1] - b[1]) < 0.01;
+
+test.each(["m-split-tower", "m-split-fire", "m-split-towers2"])(
+  "Arena Split: %s: every tethered player has a tether from their portal to their mark, at every step",
+  (id) => {
+    const drill = DRILLS.find((d) => d.id === id);
+    if (!drill) throw new Error(`no ${id}`);
+    // Three codes of each variant: with your tether and without. Drawing every code is too slow.
+    const codes = (drill.variants ?? []).flatMap((v) => CODES.filter((c) => variantOf(drill, c) === v).slice(0, 3));
+    for (const s of slotsOf(M11S, id))
+      eachOf(codes, (code) => {
+        const { scene } = buildPattern(drill, s, code),
+          others = scene.partyTethers ?? {},
+          portals = scene.overlays.flatMap((o) => (o.t === "portal" && !o.vert ? [[o.x, o.y]] : []));
+        // Four tethers in a round: yours when you have one, and each other tethered player's.
+        assert.equal(Object.keys(others).length + (scene.tether ? 1 : 0), 4, `${s}: four tethered players`);
+        const results: StepResult[] = [];
+        const { container, rerender, unmount } = render(
+          <LiveArena scene={scene} quarterTurns={0} results={[]} showLast={false} hint={false} />,
+        );
+        for (;;) {
+          rerender(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast={results.length > 0} hint={false} />);
+          const marks = marksOn(container),
+            cords = tethersOn(container);
+          for (const [who, portal] of Object.entries(others)) {
+            assert.ok(
+              portals.some((p) => samePoint(p, portal)),
+              `${s}: ${who}'s portal is on the arena`,
+            );
+            const at = marks.get(who);
+            assert.ok(at, `${s}: ${who} is drawn`);
+            assert.ok(
+              cords.some((c) => samePoint(c.from, portal) && samePoint(c.to, at) && c.other),
+              `${s} after ${results.length} answers: ${who}'s lighter tether runs from their portal to their mark`,
+            );
+          }
+          assert.equal(new Set(cords.map((c) => c.from.join())).size, cords.length, `${s}: one tether to each portal`);
+          const st = scene.steps[results.length];
+          if (!st) break;
+          const z = stepZone(st, results);
+          if (!z) throw new Error("no zone");
+          results.push({ p: zoneCenter(z), correct: true, z, drop: st.drop ? zoneCenter(z) : null });
+        }
+        unmount();
+      });
+  },
+);
 
 test("Meteorain: the tanks pick up Foregone Fatality's tethers, which never stretch", () => {
   const drill = DRILLS.find((m) => m.id === "m-meteor-3");

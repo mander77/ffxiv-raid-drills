@@ -1,12 +1,12 @@
 // The arena of the full fight (FightArena) on Pressure: the run and the player.
-import { screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { FightArena } from "../../../src/components/pressure/FightArena";
 import { TOWER_R } from "../../../src/data/fights/m11s/attacks";
 import { type FightMode, newFightState, seek, tickFight, viewOf } from "../../../src/lib/fight";
 import { newCode } from "../../../src/lib/random";
 import { buildFight } from "../../m11s";
-import { render } from "../../render";
+import { render, renderOnClock } from "../../render";
 
 /** The full fight a moment into its first mechanic. */
 function firstMechanic(mode: FightMode) {
@@ -136,5 +136,69 @@ test("the other players show in every mechanic of the fight", () => {
     const names = [...container.querySelectorAll(".party .mk text")].map((t) => t.textContent ?? "");
     unmount();
     assert.sameMembers(names, ["MT", "OT", "H2", "M1", "M2", "R1", "R2"], seg.title);
+  }
+});
+
+/** The tethers the fight clock shows, each from its portal to its player end. */
+function shownTethers(container: HTMLElement, where: string): { from: number[]; to: number[] }[] {
+  return [...container.querySelectorAll(`${where} g.tether`)]
+    .filter((g) => g.parentElement?.style.display !== "none")
+    .map((g) => {
+      const cord = g.querySelector("line.cord"),
+        n = (a: string): number => Number(cord?.getAttribute(a));
+      return { from: [n("x1"), n("y1")], to: [n("x2"), n("y2")] };
+    });
+}
+/** Where each other player's marker is, from its transform. */
+function partyMarks(container: HTMLElement): Map<string, number[]> {
+  return new Map(
+    [...container.querySelectorAll(".party > g[transform]")].map((g) => [
+      g.querySelector(".mk text")?.textContent ?? "",
+      (g.getAttribute("transform") ?? "").match(/-?[\d.]+/g)?.map(Number) ?? [],
+    ]),
+  );
+}
+const near = (a: readonly number[], b: readonly number[]): boolean => Math.abs(a[0] - b[0]) < 0.02 && Math.abs(a[1] - b[1]) < 0.02;
+
+test("Arena Split: every tethered player's tether follows their marker, and all go when they resolve", () => {
+  for (const mode of ["watch", "run"] as const) {
+    const s = newFightState(mode, buildFight("H1", "K7Q2"), { paused: true });
+    const tethered = s.fight.segs.filter((x) => x.scene.partyTethers);
+    assert.equal(tethered.length, 4, "both towers and both rounds");
+    for (const seg of tethered) {
+      const others = Object.entries(seg.scene.partyTethers ?? {});
+      const tethersAt = (t: number) => {
+        seek(s, t);
+        tickFight(s, 0, 1);
+        const frame = renderOnClock(
+          <FightArena view={viewOf(s)} slot="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+        );
+        frame(s);
+        const container = document.body as HTMLElement;
+        const out = { party: shownTethers(container, ".party"), mine: shownTethers(container, ".runner"), marks: partyMarks(container) };
+        cleanup();
+        return out;
+      };
+      // Over the mechanic, each other tethered player's tether runs from their portal to their marker.
+      for (const t of [seg.from + 0.5, (seg.from + seg.due[0]) / 2, seg.due[0] - 0.1]) {
+        const { party, mine, marks } = tethersAt(t);
+        assert.equal(party.length, others.length, `${mode} ${seg.title} at ${t}: the others' tethers`);
+        for (const [who, portal] of others) {
+          const at = marks.get(who);
+          assert.ok(at, `${who} is drawn`);
+          assert.ok(
+            party.some((c) => near(c.from, portal) && near(c.to, at)),
+            `${mode} ${seg.title} at ${t}: ${who}'s tether runs from their portal to their marker`,
+          );
+        }
+        assert.equal(mine.length, seg.scene.tether ? 1 : 0, `${mode} ${seg.title}: yours`);
+      }
+      // A round's tethers resolve as their lines go off: none is left after that hit.
+      const resolve = seg.scene.tethersResolve;
+      if (resolve != null) {
+        const { party, mine } = tethersAt(seg.due[resolve] + 0.5);
+        assert.equal(party.length + mine.length, 0, `${mode} ${seg.title}: the tethers are gone once they resolve`);
+      }
+    }
   }
 });

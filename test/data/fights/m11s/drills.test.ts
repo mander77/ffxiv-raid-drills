@@ -866,24 +866,25 @@ test("Arena Split: a round puts you in close, then at your end, out of the porta
                 );
                 assert.ok(atEnd(t.portal, end === "north" ? "south" : "north"), `${what}: the portal's half`);
               } else assert.isUndefined(sc.tether, what);
-              // At the lineup, every other tether shows, stretched: two on each platform, one at each end.
-              const reveal = sc.steps[k + 3].reveal ?? [],
-                cords = reveal.flatMap((o) => (o.t === "tether" ? [o] : [])),
-                plan = lineupPlan(s, tether, { side, end }),
-                onCord = Object.entries(sc.steps[k + 3].party ?? {}).flatMap(([l, p]) =>
-                  p !== "you" && cords.some((c) => c.x2 === p[0] && c.y2 === p[1]) ? [l] : [],
-                );
+              // At the lineup, every other tether is stretched: two on each platform, one at each end.
+              const plan = lineupPlan(s, tether, { side, end }),
+                lineupParty = sc.steps[k + 3].party ?? {},
+                cords = Object.entries(sc.partyTethers ?? {}).map(([l, portal]) => {
+                  const p = lineupParty[l as SlotName];
+                  if (!Array.isArray(p)) throw new Error(`${what}: ${l} has no lineup spot`);
+                  return { portal, p };
+                });
               assert.equal(cords.length, tether ? 3 : 4, `${what}: the other tethers`);
               assert.sameMembers(
-                onCord,
+                Object.keys(sc.partyTethers ?? {}),
                 Object.keys(plan).filter((l) => l !== s && plan[l as SlotName].tether),
-                `${what}: each ends on a tethered player`,
+                `${what}: each is a tethered player's`,
               );
-              const ends = [...cords.map((c): Point => [c.x2, c.y2]), ...(tether ? [lineup] : [])];
+              const ends = [...cords.map((c) => c.p), ...(tether ? [lineup] : [])];
               for (const sd of SIDES)
                 for (const e of ENDS)
                   assert.equal(ends.filter((p) => onSide(p, sd) && atEnd(p, e)).length, 1, `${what}: one tether at the ${e} end of ${sd}`);
-              for (const c of cords) assert.ok(isStretched([c.x, c.y], [c.x2, c.y2]), `${what}: another tether is stretched`);
+              for (const c of cords) assert.ok(isStretched(c.portal, c.p), `${what}: another tether is stretched`);
             }
 });
 
@@ -900,7 +901,7 @@ test("Arena Split: where you stand in a tower sends you where you need to go", (
     for (const end of ENDS)
       for (const portalSide of [...SIDES, null]) {
         const portal = portalSide ? portalAt(portalSide, end === "north" ? "south" : "north", "west") : null,
-          sc = splitTowers("H1", side, end, portal ? { portal } : null),
+          sc = splitTowers("H1", side, end, portal ? { portal } : null, "west"),
           z = zoneOf(stepZone(sc.steps[0], [])),
           p = zoneCenter(z),
           c = SPLIT_TOWER[side][end],
@@ -933,7 +934,7 @@ test("Arena Split: where you stand in a tower sends you where you need to go", (
 });
 
 test("Arena Split: to cross from the SW tower, stand about due east: its SE edge throws you off the arena", () => {
-  const sc = splitTowers("H1", "west", "south", { portal: portalAt("west", "north", "west") }),
+  const sc = splitTowers("H1", "west", "south", { portal: portalAt("west", "north", "west") }, "west"),
     z = zoneOf(stepZone(sc.steps[0], [])),
     c = SPLIT_TOWER.west.south,
     at = (deg: number): Point => [
@@ -950,7 +951,7 @@ test("Arena Split: the first towers are your light party's, at your role's end, 
   for (const s of SLOTS)
     for (const portalSide of [...SIDES, null]) {
       const portal = portalSide ? portalAt(portalSide, "north", "west") : null,
-        sc = firstTowersScene(s, portal ? { portal } : null),
+        sc = firstTowersScene(s, portal ? { portal } : null, "west"),
         p = zoneCenter(zoneOf(stepZone(sc.steps[0], []))),
         home: SplitSide = partyOf(s).lp === 1 ? "west" : "east",
         // Tanks and ranged north, healers and melee south (Hector No Buddies).
@@ -966,7 +967,7 @@ test("Arena Split: the first towers are your light party's, at your role's end, 
 test("Arena Split: the towers are in the quadrant you ended in", () => {
   for (const side of SIDES)
     for (const end of ENDS) {
-      const towers = zoneCenter(zoneOf(stepZone(splitTowers("H1", side, end, null).steps[0], []))),
+      const towers = zoneCenter(zoneOf(stepZone(splitTowers("H1", side, end, null, "west").steps[0], []))),
         avalanche = zoneCenter(zoneOf(stepZone(avalancheScene("H1", side, end, "west", "north").steps[0], [])));
       for (const p of [towers, avalanche]) assert.ok(onSide(p, side) && atEnd(p, end));
     }
@@ -1061,10 +1062,11 @@ test("Arena Split: when the tethers go off, a line runs from each portal through
     assert.equal(lines.length, 4, "every tether's line, 10 yalms wide (BossMod)");
     assert.equal(breaths.length, 4, "every marker's Fire Breath, 6 yalms wide from the boss (BossMod)");
     assert.equal(reveal.filter((o) => o.t === "band").length, 8, "no other lines");
-    // The markers other than you show at the lineup.
-    const cords = reveal.flatMap((o) => (o.t === "tether" ? [o] : [])),
-      markers = Object.values(lineup.party ?? {}).filter((p) => p !== "you" && !cords.some((c) => c.x2 === p[0] && c.y2 === p[1]));
+    // The markers other than you show at the lineup: every other player with no tether.
+    const markers = Object.keys(lineup.party ?? {}).filter((l) => !(l in (sc.partyTethers ?? {})));
     assert.equal(markers.length, tether ? 4 : 3, "the other markers");
+    // The tethers resolve as their lines go off.
+    assert.equal(sc.tethersResolve, sc.steps.length - 1, "the tethers resolve at the lineup");
     // Your own line (or Fire Breath) goes through you; the others' lines and the other markers'
     // Fire Breath are the ones to miss.
     const hits = (lineup.hits ?? []).filter((o) => o.t === "band");

@@ -170,6 +170,11 @@ export function LiveArena({
   const head = sc.headMark;
   // The other players, where they stand now (Practice). On the fight clock they move by themselves.
   const others = runner === undefined ? partyNow(sc, quarterTurns, results, reach, reach.rock) : new Map<SlotName, Point>();
+  // The other players' tethers, each from its portal to where its player stands now.
+  const otherTethers = [...others].flatMap(([who, at]) => {
+    const portal = sc.partyTethers?.[who];
+    return portal ? [{ who, portal: rot(portal, quarterTurns), at }] : [];
+  });
   // A marker on another player of the party rides on that player, so it is not drawn here.
   const onParty = Boolean(head && sc.party && !head.you);
   const headOn =
@@ -304,6 +309,9 @@ export function LiveArena({
             {base.tethers}
             {reveal.tethers}
             {cues.tethers}
+            {otherTethers.map(({ who, portal, at }) => (
+              <Tether key={who} portal={portal} to={at} other />
+            ))}
             {mine && tetherTo && asked >= (mine.from ?? 0) && <Tether portal={mine.portal} to={tetherTo} fixed={mine.fixed} />}
           </>
         ),

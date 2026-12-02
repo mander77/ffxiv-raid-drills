@@ -1,11 +1,11 @@
-import { useId, useRef, useState } from "react";
+import { type Ref, useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { useFight } from "../../hooks/useFight";
 import { useFightFrame } from "../../hooks/useFightFrame";
 import { setAttr, setShown } from "../../lib/dom";
 import type { FightView } from "../../lib/fight";
-import { partyRoutesOf, playerAt, promptOf, youAt } from "../../lib/fight";
+import { partyRoutesOf, playerAt, promptOf, tethersResolved, youAt } from "../../lib/fight";
 import { dist } from "../../lib/geometry";
 import { markRole, partyOf, SLOT_NAMES } from "../../lib/party";
 import type { Stop } from "../../lib/route";
@@ -112,7 +112,7 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
       }
       party={
         // A mechanic that does not draw the party yet leaves them off the arena.
-        (segIndex < 0 || view.scene.party) && <PartyRunners slot={slot} marker={marked} />
+        (segIndex < 0 || view.scene.party) && <PartyRunners slot={slot} marker={marked} tethers={view.scene.partyTethers} />
       }
     />
   );
@@ -124,26 +124,53 @@ interface PartyRunnersProps {
   /** A head marker on other players while its step is asked: `on` are the players who have it,
       or null when every player has one. */
   marker?: { on: readonly string[] | null; marker?: Marker; n?: number };
+  /** The other players' tethers: each tethered player's portal. */
+  tethers?: Partial<Record<SlotName, Point>>;
 }
 
 /** The other players. Each runs their own route: on the player, to their correct spots with the
-    clock; in the run, to each spot only once you have answered its step. */
-function PartyRunners({ slot, marker }: PartyRunnersProps) {
+    clock; in the run, to each spot only once you have answered its step. A tethered player's
+    tether follows them. */
+function PartyRunners({ slot, marker, tethers }: PartyRunnersProps) {
   const others = SLOT_NAMES.filter((who) => who !== slot);
   const marks = useRef(new Map<SlotName, SVGGElement>());
+  const cords = useRef(new Map<SlotName, SVGGElement>());
+  const reach = useArenaSizes().split?.tetherStretch ?? Number.POSITIVE_INFINITY;
   // The routes change only when an answer comes in, so they are built again only then.
   const cache = useRef<{ key: string; routes: Map<SlotName, Stop[]> } | null>(null);
   useFightFrame((s) => {
     const key = s.mode + s.results.map((r) => r.length).join();
     if (cache.current?.key !== key) cache.current = { key, routes: partyRoutesOf(s) };
+    const resolved = tethersResolved(s);
     for (const who of others) {
       const at = playerAt(s, who, cache.current.routes);
       const mark = marks.current.get(who);
       if (mark) setAttr(mark, "transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`);
+      const cord = cords.current.get(who);
+      const portal = tethers?.[who];
+      if (cord && portal) moveTether(cord, portal, at, reach, false, resolved);
     }
   });
   return (
     <g className="party">
+      {/* The tethers go under every player's mark. */}
+      {others.flatMap((who) => {
+        const portal = tethers?.[who];
+        if (!portal) return [];
+        return [
+          <ClockTether
+            key={`tether-${who}`}
+            portal={portal}
+            other
+            ref={(el) => {
+              if (el) cords.current.set(who, el);
+              return () => {
+                cords.current.delete(who);
+              };
+            }}
+          />,
+        ];
+      })}
       {others.map((who) => (
         <g
           key={who}
@@ -284,9 +311,7 @@ function Runner({ slot, portal, fixed = false, head, bait }: RunnerProps) {
   const me = useRef<SVGGElement>(null);
   const path = useRef<SVGLineElement>(null);
   const next = useRef<SVGCircleElement>(null);
-  // Two tethers, one red and one stretched: each frame shows the one that fits its length.
-  const short = useRef<SVGGElement>(null);
-  const long = useRef<SVGGElement>(null);
+  const cord = useRef<SVGGElement>(null);
   /** How long a tether is before it counts as stretched. */
   const reach = useArenaSizes().split?.tetherStretch ?? Number.POSITIVE_INFINITY;
   useFightFrame((s) => {
@@ -295,20 +320,7 @@ function Runner({ slot, portal, fixed = false, head, bait }: RunnerProps) {
     const x = at[0].toFixed(2),
       y = at[1].toFixed(2);
     if (me.current) setAttr(me.current, "transform", `translate(${x} ${y})`);
-    if (portal) {
-      const stretched = !fixed && dist(portal, at) >= reach;
-      for (const [g, show] of [
-        [short.current, !stretched],
-        [long.current, stretched],
-      ] as const) {
-        if (!g) continue;
-        setShown(g, show);
-        for (const line of g.querySelectorAll("line")) {
-          setAttr(line, "x2", x);
-          setAttr(line, "y2", y);
-        }
-      }
-    }
+    if (portal && cord.current) moveTether(cord.current, portal, at, reach, fixed, tethersResolved(s));
     const away = to != null && Math.hypot(to[0] - at[0], to[1] - at[1]) > 0.5;
     if (path.current) {
       setShown(path.current, away);
@@ -329,16 +341,7 @@ function Runner({ slot, portal, fixed = false, head, bait }: RunnerProps) {
   });
   return (
     <g className="runner">
-      {portal && (
-        <>
-          <g ref={short}>
-            <Tether portal={portal} to={portal} stretched={false} fixed={fixed} />
-          </g>
-          <g ref={long} style={{ display: "none" }}>
-            <Tether portal={portal} to={portal} stretched />
-          </g>
-        </>
-      )}
+      {portal && <ClockTether ref={cord} portal={portal} fixed={fixed} />}
       <line ref={path} className="runpath" style={{ display: "none" }} />
       <circle ref={next} className="runnext" r="2.6" style={{ display: "none" }} />
       <g ref={me}>
@@ -349,4 +352,49 @@ function Runner({ slot, portal, fixed = false, head, bait }: RunnerProps) {
       </g>
     </g>
   );
+}
+
+interface ClockTetherProps {
+  portal: Point;
+  /** The tether is never shown as stretched. */
+  fixed?: boolean;
+  /** Another player's tether: thinner and lighter. */
+  other?: boolean;
+  /** The group moveTether moves on each frame. */
+  ref?: Ref<SVGGElement>;
+}
+
+/** A tether on the fight clock, drawn twice, red and stretched: each frame shows the one that fits
+    its length (moveTether). */
+function ClockTether({ portal, fixed = false, other = false, ref }: ClockTetherProps) {
+  return (
+    <g ref={ref}>
+      <g>
+        <Tether portal={portal} to={portal} stretched={false} fixed={fixed} other={other} />
+      </g>
+      <g style={{ display: "none" }}>
+        <Tether portal={portal} to={portal} stretched other={other} />
+      </g>
+    </g>
+  );
+}
+
+/** Moves a ClockTether's player end to `at`, and shows its red or its stretched tether, or
+    neither once the tethers have resolved. */
+function moveTether(el: SVGGElement, portal: Point, at: Point, reach: number, fixed: boolean, resolved: boolean): void {
+  const stretched = !fixed && dist(portal, at) >= reach;
+  const [short, long] = el.children;
+  const x = at[0].toFixed(2),
+    y = at[1].toFixed(2);
+  for (const [g, show] of [
+    [short, !resolved && !stretched],
+    [long, !resolved && stretched],
+  ] as const) {
+    if (!(g instanceof SVGGElement)) continue;
+    setShown(g, show);
+    for (const line of g.querySelectorAll("line")) {
+      setAttr(line, "x2", x);
+      setAttr(line, "y2", y);
+    }
+  }
 }

@@ -95,7 +95,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
   "k-split-kb": (s) => {
     const home = homeSide(s),
       portal = portalAt(home, "north", "west"),
-      d = firstTowersScene(s, { portal });
+      d = firstTowersScene(s, { portal }, "west");
     const z = stepZone(d.steps[0], []);
     if (!z) throw new Error("the first towers step has no zone");
     const me = zoneCenter(z),
@@ -104,7 +104,8 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
     // The tower throws you TOWER_KNOCKBACK straight away from its middle, to `to`.
     const kb = ATTACK.knockback(SPLIT_TOWER[home][firstTowerEnd(s)], inYalms(TOWER_KNOCKBACK), me);
     return {
-      overlays: d.overlays,
+      // The picture draws only your tether, so it shows only your portal.
+      overlays: [...d.overlays.filter((o) => o.t !== "portal"), { t: "portal", x: portal[0], y: portal[1], vert: false }],
       boss: BOSS,
       split: true,
       before: [tether(portal, me), you(s, me)],
@@ -197,13 +198,14 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
     // The drill's second towers, with your last tether or marker at the other end of your first
     // tower's platform, so the answer is not your first tower.
     const { side, end } = towers23Example(s),
-      sc = splitTowers(s, side, end, null),
+      sc = splitTowers(s, side, end, null, "west"),
       last = yourSpot(sc.overlays, s),
       answer = SPLIT_TOWER[side][end];
     const first = SPLIT_TOWER[side][otherEnd(end)],
       odd = SPLIT_TOWER[otherSide(side)][end];
     return {
-      overlays: sc.overlays,
+      // The picture draws no tethers, so it shows no portals.
+      overlays: sc.overlays.filter((o) => o.t !== "portal"),
       split: sc.platforms !== undefined,
       boss: sc.boss,
       after: [guide(last, answer)],
@@ -294,7 +296,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
 export const SPLIT_PARTY: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
   "k-split-kb": (s) =>
     sceneParty(
-      withSeed("k-split-kb", () => firstTowersScene(s, { portal: portalAt(homeSide(s), "north", "west") })),
+      withSeed("k-split-kb", () => firstTowersScene(s, { portal: portalAt(homeSide(s), "north", "west") }, "west")),
       0,
     ),
   "k-split-fb": (s) =>
@@ -313,7 +315,7 @@ export const SPLIT_PARTY: Partial<Record<string, (s: SlotName) => Partial<Record
   "k-split-towers23": (s) => {
     const { side, end } = towers23Example(s);
     return sceneParty(
-      withSeed("k-split-towers23", () => splitTowers(s, side, end, null)),
+      withSeed("k-split-towers23", () => splitTowers(s, side, end, null, "west")),
       0,
     );
   },

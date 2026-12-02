@@ -37,6 +37,7 @@ import {
   otherEnd,
   otherHalf,
   otherSide,
+  partyPortals,
   platformMid,
   portalAt,
   type Quad,
@@ -200,12 +201,9 @@ const SPLIT_ROUND_RULE: Lines = [
   "Both stay out of the portal lines.",
 ];
 
-/** The tethers of the other players at the lineup. Each platform has two tethered players, one
-    at each end, each stretched from a portal on the other side, at the opposite end. */
-function otherTethers(r: SplitRound): Overlay[] {
-  return othersAtLineup(r).map(({ p, portal }): Overlay => ({ t: "tether", x: portal[0], y: portal[1], x2: p[0], y2: p[1] }));
-}
-/** Each other tethered player at the lineup: who, where, and their tether's portal. */
+/** Each other tethered player at the lineup: who, where, and their tether's portal. Each platform
+    has two tethered players, one at each end, each stretched from a portal on the other side, at
+    the opposite end. */
 function othersAtLineup(r: SplitRound): { who: SlotName; p: Point; portal: Point }[] {
   const spots = SIDES.flatMap((sd) => ENDS.map((e) => ({ sd, e }))).filter(({ sd, e }) => !(r.tether && sd === r.side && e === r.end));
   return spots.flatMap(({ sd, e }) => {
@@ -366,7 +364,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
   // Before your first answer you stand where the towers threw you, like the others.
   const party = roundParty(s, r, knocked, pair?.who);
   const you: Extract<Overlay, { t: "mark" }> = { t: "mark", x: party.you[0], y: party.you[1], label: s, role: markRole(partyOf(s).role) };
-  return {
+  const sc: Scene = {
     setup: [
       tether ? "You have a tether. You are on the " + side + " platform." : "No tether. You are on the " + side + " platform.",
       tether
@@ -389,6 +387,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
     boss: BOSS,
     overlays: portalsOf(r.endsSide),
     ...(tether ? { tether: { portal, you } } : {}),
+    partyTethers: partyPortals(s, r.plan, r.endsSide),
     party: { slot: s, start: { ...party.start, [s]: party.you } },
     steps: [
       ...(tether
@@ -450,7 +449,6 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
               ...portalLines(side, covered),
               wrathLine(portal, tetherBest(side, end, covered)),
               ...otherWraths(r),
-              ...otherTethers(r),
               ...otherMarkers(r),
             ],
             hits: [...otherWraths(r), ...otherBreaths(r)],
@@ -468,7 +466,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
             // Your own Fire Breath goes through you, as it should; the others' lines must miss you.
             whyNot: lineupWhyNot(r, null),
             cue: portalLinePortals(side, covered, r.lineEnd ?? "north"),
-            reveal: [...portalLines(side, covered), yourBreath(r), ...otherWraths(r), ...otherTethers(r), ...otherMarkers(r)],
+            reveal: [...portalLines(side, covered), yourBreath(r), ...otherWraths(r), ...otherMarkers(r)],
             hits: [...otherWraths(r), ...otherBreaths(r)],
             party: party.lineup,
             a: [
@@ -480,6 +478,8 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
     ],
     rule: SPLIT_ROUND_RULE,
   };
+  // Every tether resolves at the last step: each one's line goes off (Majestic Meteowrath).
+  return { ...sc, tethersResolve: sc.steps.length - 1 };
 }
 
 /** "east", "south"...: the way a unit vector points. */
@@ -502,8 +502,9 @@ const TOWER_RULE: Lines = [
 
 /** The first towers: your light party's tower, at your role's end (Hector No Buddies). With a
     tether, it runs from its portal to you from the start, so you see before the knockback which
-    way to go. In the full fight the tethers come with the towers (cactbot's "--tethers--"). */
-export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, plans?: SplitPlans): Scene {
+    way to go. In the full fight the tethers come with the towers (cactbot's "--tethers--"), so the
+    other tethered players show theirs too. `endsSide` is the side whose portals are near the ends. */
+export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, endsSide: SplitSide, plans?: SplitPlans): Scene {
   const home = homeSide(s),
     end = firstTowerEnd(s),
     at = SPLIT_TOWER[home][end],
@@ -521,8 +522,9 @@ export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, 
     ],
     platforms: {},
     boss: BOSS,
-    overlays: [...SPLIT_TOWERS, ...(tether ? [{ t: "portal", x: tether.portal[0], y: tether.portal[1], vert: false } as const] : [])],
+    overlays: [...SPLIT_TOWERS, ...portalsOf(endsSide)],
     ...(tether ? { tether: { portal: tether.portal, you: mark } } : {}),
+    partyTethers: partyPortals(s, r1, endsSide),
     // Each player starts at their tower, as the lineup left them (Hector's video, 12:53). You start
     // in its middle, your tether's end, which is in neither half: your lineup spot can be in the answer.
     party: { slot: s, start: { ...Object.fromEntries(SLOT_NAMES.filter((x) => x !== s).map((x) => [x, lineupSpot(x)])), [s]: at } },
@@ -554,8 +556,16 @@ export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, 
 }
 
 /** The second towers: soak the tower in the quadrant where you ended the first round. With a
-    tether, it runs from its portal to your mark. */
-export function splitTowers(s: SlotName, side: SplitSide, end: SplitEnd, tether: { portal: Point } | null, plans?: SplitPlans): Scene {
+    tether, it runs from its portal to your mark. The other tethered players of the second round
+    show theirs too. `endsSide` is the side whose portals are near the ends. */
+export function splitTowers(
+  s: SlotName,
+  side: SplitSide,
+  end: SplitEnd,
+  tether: { portal: Point } | null,
+  endsSide: SplitSide,
+  plans?: SplitPlans,
+): Scene {
   const mark = lastSpot(s, side, end),
     knock = knockFor(side, tether?.portal ?? null);
   const mine = tether && mark.t === "mark" ? { portal: tether.portal, you: mark } : undefined;
@@ -568,8 +578,9 @@ export function splitTowers(s: SlotName, side: SplitSide, end: SplitEnd, tether:
     platforms: {},
     boss: BOSS,
     // With a tether, your mark is the tether's end, drawn with it.
-    overlays: mine ? [...SPLIT_TOWERS, { t: "portal", x: mine.portal[0], y: mine.portal[1], vert: false }] : [...SPLIT_TOWERS, mark],
+    overlays: [...SPLIT_TOWERS, ...portalsOf(endsSide), ...(mine ? [] : [mark])],
     ...(mine ? { tether: mine } : {}),
+    partyTethers: partyPortals(s, r2, endsSide),
     party: { slot: s, start: { ...cornersAfter(s, r1), [s]: [mark.x, mark.y] } },
     steps: [
       {
@@ -799,11 +810,14 @@ export const lineupDrill: Drill["build"] = (s) => {
 export const firstTowersDrill: Drill["build"] = (s, v) => {
   const t = v === "tether",
     { you1, plans } = randomSplit(s, t),
-    home = homeSide(s);
+    home = homeSide(s),
+    // Drawn after the round, where a tether's portal drew it, so the codes keep their patterns.
+    endsSide = randomEndsSide();
   // Your portal: on your side to send you across, across to keep you on your platform.
   return firstTowersScene(
     s,
-    t ? { portal: towerPortal(home, firstTowerEnd(s), you1.side === home ? otherSide(home) : home) } : null,
+    t ? { portal: towerPortal(home, firstTowerEnd(s), you1.side === home ? otherSide(home) : home, endsSide) } : null,
+    endsSide,
     plans,
   );
 };
@@ -826,8 +840,17 @@ export const fireBreathDrill: Drill["build"] = (s, v) => {
 export const secondTowersDrill: Drill["build"] = (s, v) => {
   const t2 = v === "tether",
     { you1, you2, plans } = randomSplit(s, !t2),
-    { side, end } = you1;
-  return splitTowers(s, side, end, t2 ? { portal: towerPortal(side, end, you2.side !== side ? side : otherSide(side)) } : null, plans);
+    { side, end } = you1,
+    // Drawn after the round, where a tether's portal drew it, so the codes keep their patterns.
+    endsSide = randomEndsSide();
+  return splitTowers(
+    s,
+    side,
+    end,
+    t2 ? { portal: towerPortal(side, end, you2.side !== side ? side : otherSide(side), endsSide) } : null,
+    endsSide,
+    plans,
+  );
 };
 /** Practice's Massive Meteor (m-massive). */
 export const massiveDrill: Drill["build"] = (s) => {

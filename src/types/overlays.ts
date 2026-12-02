@@ -26,7 +26,8 @@ type OverlayShape =
   | ({ t: "lineaoe"; w?: number } & Line)
   /* A line attack, `w` units wide. `stack` is a line stack: the players stand in it together, and
      arrows point in at its middle line. `faint`: drawn lighter, so it does not hide the spot the
-     step teaches (the other players' tether lines in the Arena Split). */
+     step teaches (in the Arena Split, the lines that go off from the other players' tethers, and
+     the other markers' Fire Breath). */
   | ({ t: "band"; w: number; stack?: boolean; faint?: boolean } & Line)
   | ({ t: "guide" } & Line)
   // A tether: from its portal (x, y) to the player (x2, y2). It shows stretched when it is long enough.

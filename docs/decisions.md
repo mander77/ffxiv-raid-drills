@@ -975,6 +975,14 @@ static wins.
   and one of you walks to the other end. No source fixes who: Hector's video (13:41) says "adjust
   to each other", and the Toxic Friends Arena Split raidplan (slide 3) says "use body language".
   So each try rolls who walks, the setup says it, and both slots learn both ways (`firstRound`).
+- Arena Split, the other players' tethers (issue 308): every tethered player shows their tether,
+  in the towers and the rounds, in Pressure and Practice (`Scene.partyTethers`). They are drawn
+  thinner and lighter than yours, so yours reads first (the owner). Who is tethered
+  and their portal come from the round's plan: a tether ends on the platform across from its
+  portal, at the end away from it (`partyPortals`). The towers now draw all four portals, as the
+  rounds do. On the fight clock every tether goes at Majestic Meteowrath's hit (cactbot), the
+  round's last step (`tethersResolve`). Practice keeps them on the answer, as it did with the
+  tethers it drew there before. The Learn pictures are as they were.
 - Meteorain rocks (owner, 2026-11-28): every correct melee drop keeps 6 yalms (`ROCK_GAP`) from
   every correct healer drop. The melee drop within 5 units (M1) or 2.5 units (M2) of their rock
   spots, and the healers' areas keep `ROCK_GAP` from all of those spots. A melee baits the first

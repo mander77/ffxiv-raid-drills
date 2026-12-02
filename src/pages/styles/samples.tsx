@@ -168,6 +168,11 @@ export const ARENA_LINES: readonly ArenaLine[] = [
     piece: <Tether portal={[4, 10]} to={[56, 10]} stretched />,
   },
   {
+    name: "Another Player's Tether",
+    meaning: "Another player's tether, red or blue the same way: thinner and lighter, so yours reads first.",
+    piece: <Tether portal={[4, 10]} to={[56, 10]} stretched other />,
+  },
+  {
     name: "Portal",
     meaning:
       "Where a tether or a portal line starts, outside the wall. A portal line runs from its portal along the whole platform. Orbital Omen's portals carry a number.",

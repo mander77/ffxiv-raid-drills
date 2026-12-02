@@ -563,7 +563,9 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   (`Step.bait`). The full fight draws it on your moving marker.
 - **Tether**: a line from a portal to a player (`{t:"tether"}`, `Tether.tsx`), red until
   it is **stretched** (`TETHER_STRETCH`), then blue. A scene's `tether` is your own: it follows
-  you. A **guide** is a move, not a tether.
+  you. Its `partyTethers` are the other players' (each one's portal): each follows its player.
+  On the fight clock every tether goes at the hit of the step `tethersResolve`. A **guide** is a
+  move, not a tether.
 - **Kind**: what you do in a Practice mechanic: spread, a stack (party, pair, light party or role
   stack), line stack, bait, puddle drop sequence, proteans (clock spots), dodge sequence, tower,
   knockback tower, tank tower, wild charge, look ahead, knockback, chains, pair
