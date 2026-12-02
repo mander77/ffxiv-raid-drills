@@ -12,9 +12,10 @@ const DANCE_PAIR_R = 5;
     two lines, so theirs is smaller. A circle turns with the drill, as an area made of a rule
     would not. */
 export function dancePairZone(c: Point): CircleZone {
-  const lines = DANCE_LINES.map(l => hurricaneLine([l.x, l.y], [l.x2, l.y2]));
-  const clear = (r: number): boolean => Array.from({length:72}, (_x, k) => polar(k * 5, r, c)).every(p => lines.every(o => !attackHits(o, p)));
+  const lines = DANCE_LINES.map((l) => hurricaneLine([l.x, l.y], [l.x2, l.y2]));
+  const clear = (r: number): boolean =>
+    Array.from({ length: 72 }, (_x, k) => polar(k * 5, r, c)).every((p) => lines.every((o) => !attackHits(o, p)));
   let r = DANCE_PAIR_R;
   while (r > 0.5 && !clear(r)) r -= 0.25;
-  return {c, r};
+  return { c, r };
 }

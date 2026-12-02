@@ -24,19 +24,39 @@ import { OTHER_PICTURES } from "./others";
     one, and that `options` has one preview for each of its answers, in the question's order. */
 // TS note: Partial<Record<string, ...>> says any key may be missing, so a lookup returns
 // the function or undefined, and the caller must check before it calls it.
-const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {...WEAPONS_PICTURES, ...VOID_PICTURES, ...DANCE_PICTURES, ...OTHER_PICTURES, ...METEORAIN_PICTURES, ...SPLIT_PICTURES, ...ECLIPTIC_PICTURES};
+const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
+  ...WEAPONS_PICTURES,
+  ...VOID_PICTURES,
+  ...DANCE_PICTURES,
+  ...OTHER_PICTURES,
+  ...METEORAIN_PICTURES,
+  ...SPLIT_PICTURES,
+  ...ECLIPTIC_PICTURES,
+};
 
 /* Where the other players stand on each answer picture, for the pictures that do not get it from
    their drill step (fromDrill). */
-const PARTY_OF: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {...WEAPONS_PARTY, ...VOID_PARTY, ...DANCE_PARTY, ...METEORAIN_PARTY, ...SPLIT_PARTY, ...ECLIPTIC_PARTY};
+const PARTY_OF: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
+  ...WEAPONS_PARTY,
+  ...VOID_PARTY,
+  ...DANCE_PARTY,
+  ...METEORAIN_PARTY,
+  ...SPLIT_PARTY,
+  ...ECLIPTIC_PARTY,
+};
 
 /** One picture per Mechanics question, by question id, each with the other players on its answer
     picture: from its drill step, from PARTY_OF, or else in the rest formation around the boss
     (a card about an order or a time, with no one moment of the drill). */
 // TS note: Object.fromEntries builds the same kind of map back from [id, function] pairs.
 export const LEARN_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = Object.fromEntries(
-  Object.entries(PICTURES).map(([id, fn]) => [id, (s: SlotName): Picture => {
-    const f = (fn as (s: SlotName) => Picture)(s), own = PARTY_OF[id];
-    const rest = f.split ? {} : Object.fromEntries(SLOT_NAMES.filter(x => x !== s).map(x => [x, restSpot(x, f.boss ?? BOSS, REACH)]));
-    return {...f, party:own ? own(s) : f.party ?? rest};
-  }]));
+  Object.entries(PICTURES).map(([id, fn]) => [
+    id,
+    (s: SlotName): Picture => {
+      const f = (fn as (s: SlotName) => Picture)(s),
+        own = PARTY_OF[id];
+      const rest = f.split ? {} : Object.fromEntries(SLOT_NAMES.filter((x) => x !== s).map((x) => [x, restSpot(x, f.boss ?? BOSS, REACH)]));
+      return { ...f, party: own ? own(s) : (f.party ?? rest) };
+    },
+  ]),
+);

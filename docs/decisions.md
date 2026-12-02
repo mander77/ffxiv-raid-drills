@@ -319,7 +319,8 @@ make sure that each one still matches the code before you start it.
   - Biome checks every file in `src/`, `test/`, `e2e/` and `scripts/` (globs in `files.includes`
     in `biome.json`), but not `src/data/` (except `fightInfo.ts` and `reference.ts`). The owner
     chose to format the other files kept from the old site too (`party.ts`, `util.ts`,
-    `geometry.ts`, `types.ts`).
+    `geometry.ts`, `types.ts`). Later (December 2026) the owner chose one standard for the whole
+    code: Biome formats M11S's data files too.
   - The bundle is 129 kB (gzip), from 61.5 kB for the old site with every tab. React DOM is about
     65 kB of that, and Radix and floating-ui, behind the tooltip and the toggles, about 35 kB.
   - Every page but Home loads only when you first open it (issue 257): `React.lazy` in `App.tsx`,

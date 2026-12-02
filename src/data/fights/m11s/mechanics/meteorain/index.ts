@@ -2,5 +2,22 @@
 // plan.ts says where everyone goes, zones.ts draws the correct areas, scenes.ts builds the scenes.
 
 export { BEHIND_ROCK, FIRST_STACK_TANKS, fatality, METEOR_ROCKS, NE_STACK_AT, otherHealerRock, stackBehind } from "./plan";
-export { lineThrough, meleeFirstMeteor, meteorBaiters, meteorFirstDrill, meteorLastDrill, meteorSecondDrill, meteorThirdDrill, rangedThirdMeteor, rock, secondLineStack, tankFirstStack, tankTetherScene, tripleHit, wallOfFireCrowd, wallOfFireDrill, wallOfFireScene } from "./scenes";
+export {
+  lineThrough,
+  meleeFirstMeteor,
+  meteorBaiters,
+  meteorFirstDrill,
+  meteorLastDrill,
+  meteorSecondDrill,
+  meteorThirdDrill,
+  rangedThirdMeteor,
+  rock,
+  secondLineStack,
+  tankFirstStack,
+  tankTetherScene,
+  tripleHit,
+  wallOfFireCrowd,
+  wallOfFireDrill,
+  wallOfFireScene,
+} from "./scenes";
 export { H1_METEOR, H2_METEOR, TRIPLE_HIDE } from "./zones";

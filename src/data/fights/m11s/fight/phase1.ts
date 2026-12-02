@@ -12,23 +12,39 @@ import { drill } from "./shared";
 /* A Void Stardust puddle drops under you when its 3.0-second cast starts (Cometite in BossMod)
    and goes off at cactbot's line, 3 seconds later. Where you drop it counts when it drops, so
    you can leave immediately. */
-const placed = (hits: number[]): number[] => hits.map(t => tenth(t - bossmod("Cometite").cast));
+const placed = (hits: number[]): number[] => hits.map((t) => tenth(t - bossmod("Cometite").cast));
 // The hits of each Assault Evolved set, and the Cometite puddles of each Void Stardust.
-const weapons = (n: number): number[] => [cactbot("Assault Evolved 1", n), cactbot("Assault Evolved 2", n), cactbot("Assault Evolved 3", n)];
-export const SET1 = weapons(1), SET2 = weapons(2), ULTIMATE = [...weapons(3), cactbot("Assault Evolved 4"), cactbot("Assault Evolved 5"), cactbot("Assault Evolved 6")];
+const weapons = (n: number): number[] => [
+  cactbot("Assault Evolved 1", n),
+  cactbot("Assault Evolved 2", n),
+  cactbot("Assault Evolved 3", n),
+];
+export const SET1 = weapons(1),
+  SET2 = weapons(2),
+  ULTIMATE = [...weapons(3), cactbot("Assault Evolved 4"), cactbot("Assault Evolved 5"), cactbot("Assault Evolved 6")];
 /* When the boss lands on each weapon: cactbot's "--jump--" lines, 2 seconds before each hit.
    The third jump of the second set is "--jump scythe--". */
 const JUMPS1 = [cactbot("--jump 1--"), cactbot("--jump 2--"), cactbot("--jump 3--")];
 const JUMPS2 = [cactbot("--jump 1--", 2), cactbot("--jump 2--", 2), cactbot("--jump scythe--")];
-const JUMPS_ULTIMATE = [cactbot("--jump 1--", 3), cactbot("--jump 2--", 3), cactbot("--jump 3--", 2), cactbot("--jump 4--"), cactbot("--jump 5--"), cactbot("--jump 6--")];
+const JUMPS_ULTIMATE = [
+  cactbot("--jump 1--", 3),
+  cactbot("--jump 2--", 3),
+  cactbot("--jump 3--", 2),
+  cactbot("--jump 4--"),
+  cactbot("--jump 5--"),
+  cactbot("--jump 6--"),
+];
 export const puddles = (n: number): number[] => [cactbot("Cometite 1", n), cactbot("Cometite 2", n), cactbot("Cometite 3", n)];
 
 /** Phase 1's segments, and the random parts that later phases and the fight's summary need. */
 export function phase1(s: SlotName, c: M11sChoices) {
-  const w1 = choose(c.raw, random() < 0.5 ? "axe" : "scythe"), w2 = w1 === "axe" ? "scythe" : "axe";
+  const w1 = choose(c.raw, random() < 0.5 ? "axe" : "scythe"),
+    w2 = w1 === "axe" ? "scythe" : "axe";
   const stackFirst = choose(c.void, random() < 0.5 ? "stack" : "spread") === "stack";
   // Built in this order on purpose: a fight code replays the same random calls in the same order.
-  const A1 = buildAssault(s, orderOf(c.set1)), assault1 = assaultScene(A1, s), A2 = buildAssault2(s, orderOf(c.set2));
+  const A1 = buildAssault(s, orderOf(c.set1)),
+    assault1 = assaultScene(A1, s),
+    A2 = buildAssault2(s, orderOf(c.set2));
   /* Assault Evolved (ability B417) has a 6.0-second cast, so the boss turns to the first weapon
      6.0 seconds before cactbot's line: at 0:42.2 for the first set (line 0:48.2) and 1:26.7 for
      the second (line 1:32.7). That leaves about 8 seconds before the first hit. */
@@ -40,27 +56,89 @@ export function phase1(s: SlotName, c: M11sChoices) {
      mechanic before it ends just then, the scene waits for the first cactbot line after that
      mechanic's last hit, so its result stays on the arena for a moment. */
   const segs: FightSeg[] = [
-    {title:"Raw Steel Trophy: " + titleCase(w1), drills:["m-raw-" + w1], scene:drill("m-raw-" + w1, s), k:0, from:castStart("RawSteelTrophyAxe", "Raw Steel Trophy (Scythe/Axe)"), due:[cactbot("Heavy Hitter (Scythe)/Impact x6 (Axe)")]},
-    {title:"Assault Evolved", drills:["m-assault"], scene:assault1, k:0, from:cactbot("Trophy Weapons"), turn:face1 != null ? {at:castStart("AssaultEvolvedLongCast", "Assault Evolved"), f:face1, weapons:A1.steps.length} : undefined, due:SET1, jumps:JUMPS1},
+    {
+      title: "Raw Steel Trophy: " + titleCase(w1),
+      drills: ["m-raw-" + w1],
+      scene: drill("m-raw-" + w1, s),
+      k: 0,
+      from: castStart("RawSteelTrophyAxe", "Raw Steel Trophy (Scythe/Axe)"),
+      due: [cactbot("Heavy Hitter (Scythe)/Impact x6 (Axe)")],
+    },
+    {
+      title: "Assault Evolved",
+      drills: ["m-assault"],
+      scene: assault1,
+      k: 0,
+      from: cactbot("Trophy Weapons"),
+      turn: face1 != null ? { at: castStart("AssaultEvolvedLongCast", "Assault Evolved"), f: face1, weapons: A1.steps.length } : undefined,
+      due: SET1,
+      jumps: JUMPS1,
+    },
     // The second set of weapons spawns when this Void Stardust starts, and the drill runs through all three.
-    {title:"Void Stardust into the Second Weapons", drills:["m-void"], scene:voidIntoWeapons(s, !stackFirst, A2), k:0, from:cactbot("Trophy Weapons", 2),
-      turn:{at:castStart("AssaultEvolvedLongCast", "Assault Evolved", 2), f:A2.W[0].a, weapons:A2.steps.length},
-      due:[cactbot("Void Stardust"), ...placed(puddles(1)), cactbot("Comet"), ...SET2], jumps:JUMPS2, pre:FIRST_PUDDLE},
+    {
+      title: "Void Stardust into the Second Weapons",
+      drills: ["m-void"],
+      scene: voidIntoWeapons(s, !stackFirst, A2),
+      k: 0,
+      from: cactbot("Trophy Weapons", 2),
+      turn: { at: castStart("AssaultEvolvedLongCast", "Assault Evolved", 2), f: A2.W[0].a, weapons: A2.steps.length },
+      due: [cactbot("Void Stardust"), ...placed(puddles(1)), cactbot("Comet"), ...SET2],
+      jumps: JUMPS2,
+      pre: FIRST_PUDDLE,
+    },
     // 1:46 is typed by hand: no cactbot line comes between the last weapon (1:45.1) and the first
     // puddle (1:47.2). A question for the owner.
-    {title:"Void Stardust (Second Time)", drills:["m-void-2"], scene:voidAgain(s, stackFirst, lastBoss), k:0, from:106, due:[...placed(puddles(2)), cactbot("Comet", 2)], pre:behind(lastBoss)},
+    {
+      title: "Void Stardust (Second Time)",
+      drills: ["m-void-2"],
+      scene: voidAgain(s, stackFirst, lastBoss),
+      k: 0,
+      from: 106,
+      due: [...placed(puddles(2)), cactbot("Comet", 2)],
+      pre: behind(lastBoss),
+    },
     // The lines on the floor show only with the 7th and last hit, so the scene with the lines
     // appears then, not at the Trophy cast. Until then the arena stays empty.
-    {title:"Dance of Domination", drills:["m-dance"], scene:drill("m-dance", s), k:Math.floor(random() * 4), from:cactbot("Dance of Domination 7"), due:[cactbot("Eye of the Hurricane")]},
-    {title:"Raw Steel Trophy: " + titleCase(w2), drills:["m-raw-" + w2], scene:drill("m-raw-" + w2, s), k:0, from:cactbot("Raw Steel Trophy Axe", 2), due:[cactbot("Heavy Hitter (Scythe)", 2)]}
+    {
+      title: "Dance of Domination",
+      drills: ["m-dance"],
+      scene: drill("m-dance", s),
+      k: Math.floor(random() * 4),
+      from: cactbot("Dance of Domination 7"),
+      due: [cactbot("Eye of the Hurricane")],
+    },
+    {
+      title: "Raw Steel Trophy: " + titleCase(w2),
+      drills: ["m-raw-" + w2],
+      scene: drill("m-raw-" + w2, s),
+      k: 0,
+      from: cactbot("Raw Steel Trophy Axe", 2),
+      due: [cactbot("Heavy Hitter (Scythe)", 2)],
+    },
   ];
   // Ultimate Trophy Weapons is built here, after the Dance of Domination turn, as it always was.
   const U = buildUltimate(s, c.ult === "random" ? undefined : c.ult === "cw");
   segs.push(
-    {title:"Ultimate Trophy Weapons", drills:["m-ultimate"], scene:ultimateScene(U, true), k:0, from:cactbot("Ultimate Trophy Weapons"), due:ULTIMATE, jumps:JUMPS_ULTIMATE, spawns:ultimateSpawns()},
-    {title:"Tornadoes", drills:["m-tornado"], scene:drill("m-tornado", s), k:0, from:cactbot("--middle--", 5), due:[cactbot("Powerful Gust")]}
+    {
+      title: "Ultimate Trophy Weapons",
+      drills: ["m-ultimate"],
+      scene: ultimateScene(U, true),
+      k: 0,
+      from: cactbot("Ultimate Trophy Weapons"),
+      due: ULTIMATE,
+      jumps: JUMPS_ULTIMATE,
+      spawns: ultimateSpawns(),
+    },
+    {
+      title: "Tornadoes",
+      drills: ["m-tornado"],
+      scene: drill("m-tornado", s),
+      k: 0,
+      from: cactbot("--middle--", 5),
+      due: [cactbot("Powerful Gust")],
+    },
   );
-  return {segs, w1, w2, stackFirst, A1, A2, U, lastBoss};
+  return { segs, w1, w2, stackFirst, A1, A2, U, lastBoss };
 }
 
 /** Phase 1's random parts, as phase1 rolled them. */
@@ -70,6 +148,7 @@ export type Phase1 = ReturnType<typeof phase1>;
     random too, so it is drawn after every other random part. */
 export function drawVoidStacks(s: SlotName, segs: FightSeg[], p1: Phase1): void {
   const comet = randomStackHealer(s);
-  const voids = segs.filter(g => g.drills[0] === "m-void" || g.drills[0] === "m-void-2");
-  for(const g of voids) g.scene = g.drills[0] === "m-void" ? voidIntoWeapons(s, !p1.stackFirst, p1.A2, comet) : voidAgain(s, p1.stackFirst, p1.lastBoss, comet);
+  const voids = segs.filter((g) => g.drills[0] === "m-void" || g.drills[0] === "m-void-2");
+  for (const g of voids)
+    g.scene = g.drills[0] === "m-void" ? voidIntoWeapons(s, !p1.stackFirst, p1.A2, comet) : voidAgain(s, p1.stackFirst, p1.lastBoss, comet);
 }

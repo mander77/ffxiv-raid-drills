@@ -9,12 +9,19 @@ import { drill } from "./shared";
 
 /** Great Wall of Fire: the first line buster, the second, then off the line. A tank plays it; for
     the others it only moves the tanks (crowd). */
-const wallSeg = (n: number, scene: Scene): FightSeg => ({title:"Great Wall of Fire", drills:["m-gwof"], scene, k:0,
-  from:castStart("GreatWallOfFireCast", "Great Wall of Fire (castbar)", n), due:[cactbot("Great Wall of Fire 1", n), cactbot("Great Wall of Fire 2", n), cactbot("Explosion 2", n)]});
+const wallSeg = (n: number, scene: Scene): FightSeg => ({
+  title: "Great Wall of Fire",
+  drills: ["m-gwof"],
+  scene,
+  k: 0,
+  from: castStart("GreatWallOfFireCast", "Great Wall of Fire (castbar)", n),
+  due: [cactbot("Great Wall of Fire 1", n), cactbot("Great Wall of Fire 2", n), cactbot("Explosion 2", n)],
+});
 /** The nth Great Wall of Fire, for a tank. */
-export const wallOfFire = (n: number, s: SlotName): FightSeg[] => partyOf(s).role === "Tank" ? [wallSeg(n, drill("m-gwof", s))] : [];
+export const wallOfFire = (n: number, s: SlotName): FightSeg[] => (partyOf(s).role === "Tank" ? [wallSeg(n, drill("m-gwof", s))] : []);
 /** Both Great Walls of Fire for a player who is not a tank: they only move the tanks. */
-export const wallOfFireCrowds = (s: SlotName): FightSeg[] => partyOf(s).role === "Tank" ? [] : [1, 2].map(n => wallSeg(n, wallOfFireCrowd(s)));
+export const wallOfFireCrowds = (s: SlotName): FightSeg[] =>
+  partyOf(s).role === "Tank" ? [] : [1, 2].map((n) => wallSeg(n, wallOfFireCrowd(s)));
 
 /* Orbital Omen checks you as each set of lines (#1 to #4) goes off. The cross after #1 runs
    through the boss's middle, out of both Fire and Fury cones, so it can start before Fire and
@@ -22,26 +29,74 @@ export const wallOfFireCrowds = (s: SlotName): FightSeg[] => partyOf(s).role ===
    The meteor you bait in Meteorain is due when it lands (Cosmic Kiss). Triple Tyrannhilation's
    three steps are due at its three Shockwaves, so the hiding spot must stay safe through all three. */
 export function phase2(s: SlotName): FightSeg[] {
-  const melee = partyOf(s).role === "Melee", ranged = partyOf(s).role === "Ranged", tank = partyOf(s).role === "Tank";
-  return [...wallOfFire(1, s),
-    {title:"Orbital Omen", drills:["m-orbital"], scene:drill("m-orbital", s), k:0, from:cactbot("Orbital Omen (castbar)"), due:[cactbot("Orbital Omen 1"), cactbot("Orbital Omen 2"), cactbot("Orbital Omen 3"), cactbot("Orbital Omen 4")]},
+  const melee = partyOf(s).role === "Melee",
+    ranged = partyOf(s).role === "Ranged",
+    tank = partyOf(s).role === "Tank";
+  return [
+    ...wallOfFire(1, s),
+    {
+      title: "Orbital Omen",
+      drills: ["m-orbital"],
+      scene: drill("m-orbital", s),
+      k: 0,
+      from: cactbot("Orbital Omen (castbar)"),
+      due: [cactbot("Orbital Omen 1"), cactbot("Orbital Omen 2"), cactbot("Orbital Omen 3"), cactbot("Orbital Omen 4")],
+    },
     // A melee baits the first meteors (due at the markers, then as they land) and takes the second
     // Line Stack; a healer takes the first Line Stack and baits the second meteors; a ranged takes
     // the first two Line Stacks and baits the third meteors.
-    {title:"Meteorain: First Set", drills:["m-meteor-1"], scene:drill("m-meteor-1", s), k:0, from:cactbot("Meteorain"),
-      due:melee ? [cactbot("--Meteor Markers 1--"), cactbot("Cosmic Kiss")] : [cactbot("Fearsome Fireball")]},
-    {title:"Meteorain: Second Set", drills:["m-meteor-2"], scene:drill("m-meteor-2", s), k:0, from:tank ? cactbot("--tethers--") : cactbot("Cosmic Kiss"),
+    {
+      title: "Meteorain: First Set",
+      drills: ["m-meteor-1"],
+      scene: drill("m-meteor-1", s),
+      k: 0,
+      from: cactbot("Meteorain"),
+      due: melee ? [cactbot("--Meteor Markers 1--"), cactbot("Cosmic Kiss")] : [cactbot("Fearsome Fireball")],
+    },
+    {
+      title: "Meteorain: Second Set",
+      drills: ["m-meteor-2"],
+      scene: drill("m-meteor-2", s),
+      k: 0,
+      from: tank ? cactbot("--tethers--") : cactbot("Cosmic Kiss"),
       // A tank takes the tether to its rock, due as it hits (Foregone Fatality).
-      due:melee || ranged ? [cactbot("Fearsome Fireball", 2)] : tank ? [cactbot("Foregone Fatality")] : [cactbot("--Meteor Markers 2--"), cactbot("Cosmic Kiss", 2)]},
+      due:
+        melee || ranged
+          ? [cactbot("Fearsome Fireball", 2)]
+          : tank
+            ? [cactbot("Foregone Fatality")]
+            : [cactbot("--Meteor Markers 2--"), cactbot("Cosmic Kiss", 2)],
+    },
     // A melee or a ranged took the second Line Stack behind the NE rock, which explodes at 5:14
     // (Explosion): they move on as soon as that Line Stack goes off, so they are clear in time. A
     // ranged baits the third meteors: under the boss for the markers and until that rock explodes,
     // 0.9 seconds later, so R2 does not walk NE through it. Then the drop is due as they land.
-    {title:"Meteorain: Third Set", drills:["m-meteor-3"], scene:drill("m-meteor-3", s), k:0, from:melee || ranged ? cactbot("Fearsome Fireball", 2) : cactbot("--tethers--", 2),
-      due:ranged ? [cactbot("Explosion", 3), cactbot("Cosmic Kiss", 3)] : tank ? [cactbot("Foregone Fatality", 2)] : [cactbot("Fearsome Fireball", 3)]},
-    {title:"Meteorain: Last Line Stack", drills:["m-meteor-4"], scene:drill("m-meteor-4", s), k:0,
+    {
+      title: "Meteorain: Third Set",
+      drills: ["m-meteor-3"],
+      scene: drill("m-meteor-3", s),
+      k: 0,
+      from: melee || ranged ? cactbot("Fearsome Fireball", 2) : cactbot("--tethers--", 2),
+      due: ranged
+        ? [cactbot("Explosion", 3), cactbot("Cosmic Kiss", 3)]
+        : tank
+          ? [cactbot("Foregone Fatality", 2)]
+          : [cactbot("Fearsome Fireball", 3)],
+    },
+    {
+      title: "Meteorain: Last Line Stack",
+      drills: ["m-meteor-4"],
+      scene: drill("m-meteor-4", s),
+      k: 0,
       // A tank's last tethers have no cactbot line. A tank waits on its third tether, out of the NW
       // rock, until that rock explodes, then walks to the last one (the owner, 2026-11-29).
-      from:tank ? cactbot("Explosion", 4) : cactbot("Cosmic Kiss", 3),
-      due:[tank ? cactbot("Foregone Fatality", 3) : cactbot("Fearsome Fireball", 4), cactbot("Shockwave"), cactbot("Shockwave", 2), cactbot("Shockwave", 3)]}];
+      from: tank ? cactbot("Explosion", 4) : cactbot("Cosmic Kiss", 3),
+      due: [
+        tank ? cactbot("Foregone Fatality", 3) : cactbot("Fearsome Fireball", 4),
+        cactbot("Shockwave"),
+        cactbot("Shockwave", 2),
+        cactbot("Shockwave", 3),
+      ],
+    },
+  ];
 }

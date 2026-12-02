@@ -35,19 +35,44 @@ export const RANGED_METEOR_RULE: Lines = [`R1: ${METEOR_DROP.R1}.`, `R2: ${METEO
 
 export const TRIPLE_RULE: Lines = ["Hide SW behind the row of three rocks.", "Stay until the third hit."];
 
-export const LINE_STACK_RULE: Lines = ["Stack behind a rock to break it.", "The broken rock explodes: walk out.", "Keep the SW row of rocks whole."];
+export const LINE_STACK_RULE: Lines = [
+  "Stack behind a rock to break it.",
+  "The broken rock explodes: walk out.",
+  "Keep the SW row of rocks whole.",
+];
 
-export const TWO_WAY_RULE: Lines = ["Two-way: north puddles = west, south puddles = east.", "The melee bait it under the boss: M1 west, M2 east.", "Tethered: your corner's side, farther out."];
+export const TWO_WAY_RULE: Lines = [
+  "Two-way: north puddles = west, south puddles = east.",
+  "The melee bait it under the boss: M1 west, M2 east.",
+  "Tethered: your corner's side, farther out.",
+];
 
-export const FOUR_WAY_RULE: Lines = ["Four-way: north puddles = NW, south puddles = NE.", "M1 is always SW, M2 always SE.", "Tethered: your corner's intercardinal, farther out."];
+export const FOUR_WAY_RULE: Lines = [
+  "Four-way: north puddles = NW, south puddles = NE.",
+  "M1 is always SW, M2 always SE.",
+  "Tethered: your corner's intercardinal, farther out.",
+];
 
-export const VOID_2_START_RULE: Lines = ["Void Stardust (Second Time): the boss stays on the third weapon.", "Puddles start directly behind the boss, in max melee."];
+export const VOID_2_START_RULE: Lines = [
+  "Void Stardust (Second Time): the boss stays on the third weapon.",
+  "Puddles start directly behind the boss, in max melee.",
+];
 
 export const AVALANCHE_RULE: Lines = ["Get knocked to the platform he does not face.", "Go to its far outer corner, away from his turn."];
 
-export const massiveRule = (s: SlotName): Lines => ["Massive Meteor: all four stack.", byRole(s, {Healer:"Mitigate and heal.", Melee:"Mitigate it.", Ranged:"Mitigate it.", Tank:"Mitigate it."})];
+export const massiveRule = (s: SlotName): Lines => [
+  "Massive Meteor: all four stack.",
+  byRole(s, { Healer: "Mitigate and heal.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
+];
 
-export const kickRule = (s: SlotName): Lines => ["The tanks soak it with invulns, or the party soaks it.",
-  byRole(s, {Healer:"Heal between the hits.", Melee:"Tanks invuln it? Stay in max melee.", Ranged:"Tanks invuln it? Stay out of the tower.", Tank:"Invulns? You and your co-tank decide who soaks each set."})];
+export const kickRule = (s: SlotName): Lines => [
+  "The tanks soak it with invulns, or the party soaks it.",
+  byRole(s, {
+    Healer: "Heal between the hits.",
+    Melee: "Tanks invuln it? Stay in max melee.",
+    Ranged: "Tanks invuln it? Stay out of the tower.",
+    Tank: "Invulns? You and your co-tank decide who soaks each set.",
+  }),
+];
 
 export const VOID_2_SPREAD_RULE: Lines = ["Spread: the first spread's spots, turned with the boss.", "His front is relative north."];

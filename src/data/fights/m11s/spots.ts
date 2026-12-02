@@ -65,9 +65,12 @@ export const ECL_START_AT: Record<SlotName, string> = {
 
 /** Which way from A the tanks and melee count to their first tower: MT and M1 clockwise, OT and
     M2 counterclockwise. A healer or ranged in the middle goes by H1 > H2 > R1 > R2. */
-export const ECL_TOWER_WAY = { MT: "clockwise", OT: "counterclockwise", M1: "clockwise", M2: "counterclockwise" } as const satisfies Partial<
-  Record<SlotName, string>
->;
+export const ECL_TOWER_WAY = {
+  MT: "clockwise",
+  OT: "counterclockwise",
+  M1: "clockwise",
+  M2: "counterclockwise",
+} as const satisfies Partial<Record<SlotName, string>>;
 
 /** Where each melee waits under the boss during the tethers, and baits Four-way Fireball. */
 export const ECL_MELEE_WAIT = { M1: "SW", M2: "SE" } as const;

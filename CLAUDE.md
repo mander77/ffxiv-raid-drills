@@ -455,10 +455,11 @@ rebase, run CI or approve a preview again when `main` moves.
     `icons.tsx` and its own `samples.tsx`; shadcn/ui's files (`ui/`, `utils.ts`) have none. Find
     elements by role and text, the way a player would.
   - Biome checks every file in `src/`, `test/`, `e2e/` and `scripts/` by itself (globs in
-    `files.includes` in `biome.json`), so a new file needs no entry. Biome lints M11S's data
-    files (`src/data/fights/m11s/` and every folder in it) but does not format them, except the top-level `index.ts`, `fightInfo.ts`
-    and `reference.ts`; there it also skips `useTemplate` and `noComponentHookFactories` (a
-    `byRole` key such as `Melee` is a role, not a React component). Every fight's
+    `files.includes` in `biome.json`), so a new file needs no entry. Biome formats M11S's data
+    files like every other file. In them (`src/data/fights/m11s/` and every folder in it, but the
+    top-level `index.ts`, `fightInfo.ts` and `reference.ts`) it skips the lint rules
+    `useTemplate` and `noComponentHookFactories` (a `byRole` key such as `Melee` is a role,
+    not a React component). Every fight's
     `sources.json` and generated files stay out: the scripts write them.
 - Leave the values in `src/data/` and `src/lib/geometry.ts` as they are. They are checked against
   cactbot and BossMod. Names may change, with the owner's OK.
