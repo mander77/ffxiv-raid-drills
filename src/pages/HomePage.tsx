@@ -1,18 +1,16 @@
 // The Home page (/): what the site does, a card that links to each tab, and About Me.
-import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
 import { LearnPicture } from "../components/arena/LearnPicture";
-import { ClickSpotIcon } from "../components/icons";
+import { CheatSheetTabIcon, LearnTabIcon, type LucideIcon, PracticeTabIcon, PressureTabIcon, TimelineTabIcon } from "../components/icons";
 import { PageContainer } from "../components/PageContainer";
 import type { FightData } from "../data/fights/types";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
 import { ROLES } from "../lib/party";
 import { useSlotStore } from "../stores/slot";
-import type { Role, SlotName } from "../types";
+import type { Role } from "../types";
 
 /** A card under "Start Here": one tab, in the order to learn the fight. */
 interface StartCard {
@@ -22,6 +20,8 @@ interface StartCard {
   step?: number;
   about: string;
   count: string;
+  /** What the tab does, as an icon: a new player tells the cards apart before reading them. */
+  icon: LucideIcon;
 }
 
 /** The tabs to start with, in order, then the cheat sheet. */
@@ -32,6 +32,7 @@ const startCards = (fight: FightData): readonly StartCard[] => [
     step: 1,
     about: "What each mechanic does, with a picture.",
     count: `${fight.learnCards.length} questions`,
+    icon: LearnTabIcon,
   },
   {
     path: "/practice",
@@ -39,16 +40,25 @@ const startCards = (fight: FightData): readonly StartCard[] => [
     step: 2,
     about: "Click where you stand, one mechanic at a time.",
     count: `${fight.drills.length} mechanics`,
+    icon: PracticeTabIcon,
   },
-  { path: "/timeline", name: "Timeline", step: 3, about: "Which mechanic comes next.", count: `${fight.timelineCards.length} questions` },
+  {
+    path: "/timeline",
+    name: "Timeline",
+    step: 3,
+    about: "Which mechanic comes next.",
+    count: `${fight.timelineCards.length} questions`,
+    icon: TimelineTabIcon,
+  },
   {
     path: "/pressure",
     name: "Pressure",
     step: 4,
     about: "All of it fast: timed questions, or the whole fight on the clock.",
     count: "Quick round or full fight",
+    icon: PressureTabIcon,
   },
-  { path: "/sheet", name: "Cheat Sheet", about: "Everything on one page.", count: "One page" },
+  { path: "/sheet", name: "Cheat Sheet", about: "Everything on one page.", count: "One page", icon: CheatSheetTabIcon },
 ];
 
 /** Why the tool exists, in the author's words. */
@@ -72,88 +82,6 @@ const listOf = (words: readonly string[]): string =>
 /** The roles that have drills, and those still to come, as Home's "Today" line says them. */
 const TODAY = listOf(ROLES.filter((r) => r.ready).map((r) => PLAYERS[r.role]));
 const LATER = ROLES.filter((r) => !r.ready).map((r) => PLAYERS[r.role]);
-
-interface TabSketchProps {
-  /** The tab's address, such as "/learn". */
-  path: string;
-  fight: FightData;
-  slot: SlotName;
-}
-
-/** A sketch of a tab behind its Start Here card's text, across the whole card: what you see on
-    that tab, made of the site's own pictures and plain bars. In grey and faded, so the text stays
-    easy to read and the arena's colours keep their meanings. What is drawn over a picture takes the
-    arena's own dark ink, since the arena floor stays light in dark mode too. A new player tells the cards apart
-    before reading them. Hidden from screen readers: the card's name says where it goes. */
-function TabSketch({ path, fight, slot }: TabSketchProps) {
-  const picture = (card: string) => fight.pictures[card]?.(slot);
-  const { learn, practice, pressure, sheet } = fight.startPictures;
-  let sketch: ReactNode = null;
-  if (path === "/learn") {
-    // A question: its picture with the first answer shown on it, and the answers beside it.
-    const fig = picture(learn);
-    sketch = fig && (
-      <>
-        <LearnPicture fig={fig} answered={false} preview={fig.options?.[0]} label="" className="block h-auto w-full" />
-        <div className="absolute inset-y-0 right-4 flex w-2/5 flex-col justify-center gap-2">
-          <div className="h-7 rounded-md bg-arena-ink" />
-          <div className="h-7 rounded-md border-2 border-arena-ink" />
-          <div className="h-7 rounded-md border-2 border-arena-ink" />
-        </div>
-      </>
-    );
-  } else if (path === "/practice") {
-    // A mechanic before you answer, and the pointer clicking where you stand.
-    const fig = picture(practice);
-    sketch = fig && (
-      <>
-        <LearnPicture fig={fig} answered={false} label="" className="block h-auto w-full" />
-        <ClickSpotIcon className="absolute top-1/2 left-2/3 size-16 fill-arena-ink text-arena-ink" />
-      </>
-    );
-  } else if (path === "/timeline") {
-    // The casts coming up: a square for each, with its name as a bar.
-    sketch = (
-      <div className="absolute inset-y-0 right-6 flex w-1/2 flex-col justify-center gap-2">
-        {["w-4/5", "w-3/5", "w-full", "w-2/5", "w-3/4"].map((width) => (
-          <div key={width} className="flex items-center gap-2">
-            <span className="size-6 shrink-0 rounded-md bg-foreground" />
-            <span className={cn("h-3 rounded-full bg-foreground", width)} />
-          </div>
-        ))}
-      </div>
-    );
-  } else if (path === "/pressure") {
-    // The fight on the clock: the arena, the boss's cast bar and your time running out.
-    const fig = picture(pressure);
-    sketch = fig && (
-      <>
-        <LearnPicture fig={fig} answered label="" className="block h-auto w-full" />
-        <div className="absolute inset-x-1/4 top-5 h-5 overflow-hidden rounded-md border-2 border-arena-ink">
-          <div className="h-full w-3/5 bg-arena-ink" />
-        </div>
-        <div className="absolute inset-x-6 bottom-4 h-3 overflow-hidden rounded-full border-2 border-arena-ink">
-          <div className="h-full w-1/4 bg-arena-ink" />
-        </div>
-      </>
-    );
-  } else {
-    // A page of pictures, one for each mechanic.
-    sketch = (
-      <div className="grid grid-cols-3 gap-2 p-2">
-        {sheet.map((card) => {
-          const fig = picture(card);
-          return fig && <LearnPicture key={card} fig={fig} answered label="" className="block h-auto w-full rounded-sm" />;
-        })}
-      </div>
-    );
-  }
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 flex items-center opacity-10 grayscale">
-      {sketch}
-    </div>
-  );
-}
 
 interface OutLinkProps {
   href: string;
@@ -226,10 +154,10 @@ export function HomePage() {
                   to={link(c.path)}
                   className="block h-full rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
                 >
-                  {/* The banner's gradient, lighter, under a faded sketch of the tab. Pointing at a
+                  {/* The banner's gradient, lighter, with the tab's icon at the top right. Pointing at a
                       card deepens the gradient. */}
                   <Card className="relative h-full overflow-hidden bg-linear-135 from-banner/30 to-card to-60% transition-colors hover:from-banner/60 dark:from-banner/25 dark:hover:from-banner/50">
-                    <TabSketch path={c.path} fight={fight} slot={slot} />
+                    <c.icon aria-hidden="true" className="absolute top-5 right-5 size-10 text-foreground/40" />
                     <CardHeader className="relative">
                       {/* The step's number, large, in the condensed face; the cheat sheet has none. */}
                       {c.step ? (

@@ -113,11 +113,19 @@ export {
   Sun as LightModeIcon,
 } from "lucide-react";
 
-/* ---------- Home ---------- */
+/* ---------- the tabs (Home's Start Here cards) ---------- */
 
 export {
-  // Click a spot on the arena: Practice, on Home's Start Here card.
-  MousePointer2 as ClickSpotIcon,
+  // The Cheat Sheet: a list on a clipboard, everything on one page.
+  ClipboardList as CheatSheetTabIcon,
+  // Practice: footprints, walking to where you stand.
+  Footprints as PracticeTabIcon,
+  // Timeline: a list with a play mark, what plays next.
+  ListVideo as TimelineTabIcon,
+  // Learn: a question in a speech bubble, a quiz card.
+  MessageCircleQuestionMark as LearnTabIcon,
+  // Pressure: crossed swords, the whole fight.
+  Swords as PressureTabIcon,
 } from "lucide-react";
 
 /* ---------- the kinds of mechanic (see MechanicIcon) ---------- */

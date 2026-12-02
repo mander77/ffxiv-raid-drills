@@ -112,10 +112,6 @@ export interface FightData {
   learnGroups: readonly { name: string; ids: string[] }[];
   /** The Learn card whose answer picture Home shows, and the picture's name for a screen reader. */
   hero: { card: string; label: string };
-  /** The Learn cards whose pictures Home's Start Here cards draw, faded, behind a sketch of each
-      tab: one for Learn (with its first answer shown), Practice and Pressure, and several for the
-      Cheat Sheet's page of pictures. */
-  startPictures: { learn: string; practice: string; pressure: string; sheet: readonly string[] };
   /** Learn's pictures, by card id. */
   pictures: Partial<Record<string, (s: SlotName) => Picture>>;
   /** Timeline: the cards, and the rows of the cheat-sheet timeline. */

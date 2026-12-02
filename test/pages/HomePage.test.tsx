@@ -24,25 +24,24 @@ test("Home links to the tabs that exist, in order, and shows your slot", () => {
   assert.ok(screen.getByText("Today: M11S tanks, healers, melee and ranged. Coming later: more fights."));
 });
 
-test("each Start Here card has a faded sketch of its tab, hidden from screen readers", () => {
+test("each Start Here card shows its own tab's icon, hidden from screen readers", () => {
   render(
     <MemoryRouter>
       <HomePage />
     </MemoryRouter>,
   );
-  const sketches = screen.getAllByRole("listitem").map((li) => {
-    const sketch = li.querySelector("[aria-hidden='true']");
-    assert.ok(sketch, "the card has a sketch");
-    return sketch;
+  const icons = screen.getAllByRole("listitem").map((li) => {
+    const icon = li.querySelector("svg[class*='lucide-']");
+    assert.equal(icon?.getAttribute("aria-hidden"), "true");
+    return [...(icon?.classList ?? [])].find((c) => c.startsWith("lucide-") && c !== "lucide-icon");
   });
-  // Learn, Practice and Pressure each draw one arena picture; Timeline draws the casts coming up,
-  // with no arena; the Cheat Sheet draws a page of pictures.
-  assert.deepEqual(
-    sketches.map((s) => s.querySelectorAll("svg.arena").length),
-    [1, 1, 0, 1, 6],
-  );
-  // Practice shows the pointer that clicks a spot.
-  assert.ok(sketches[1]?.querySelector("svg.lucide-mouse-pointer-2"));
+  assert.deepEqual(icons, [
+    "lucide-message-circle-question-mark",
+    "lucide-footprints",
+    "lucide-list-video",
+    "lucide-swords",
+    "lucide-clipboard-list",
+  ]);
   // The card's link is still named by its text alone.
   assert.ok(screen.getByRole("link", { name: /^1\s*Learn/ }));
 });

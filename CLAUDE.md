@@ -49,7 +49,7 @@ claim on the live site before you act on it.
 
 | Tab | Route | What it does |
 |-----|-------|--------------|
-| Home | `/` | An arena picture from a Learn card, "Start Here" cards (each with a faded sketch of its tab), and About Me. |
+| Home | `/` | An arena picture from a Learn card, "Start Here" cards (each with its tab's icon), and About Me. |
 | Learn | `/learn/<card>` | Quiz cards with arena pictures. Pick an answer to see it, then Lock In. Back, Next and one chip per mechanic. |
 | Practice | `/practice/<mechanic>/<code>` | Click where you stand, one mechanic at a time. Show Me, Reset, New Pattern. The code names the pattern. |
 | Timeline | `/timeline/<card>` | Which mechanic comes next, with a cactbot-style list. |
