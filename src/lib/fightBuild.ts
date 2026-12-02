@@ -97,7 +97,7 @@ export function withoutClockRocks(seg: FightSeg, rocks: readonly RockChange[]): 
   const same = ({ until: _, ...o }: Overlay): string => JSON.stringify(o);
   const off = rocks.flatMap((c) => c.overlays ?? []).map(same);
   const keep = (o: Overlay): boolean =>
-    !(o.t === "rock" && o.state && rocks.some((c) => c.rock[0] === o.x && c.rock[1] === o.y)) && !off.includes(same(o));
+    !(o.t === "rock" && rocks.some((c) => c.rock[0] === o.x && c.rock[1] === o.y)) && !off.includes(same(o));
   const sc = seg.scene;
   return {
     ...seg,
