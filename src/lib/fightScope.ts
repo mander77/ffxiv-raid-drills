@@ -1,14 +1,15 @@
 // The fight you are on, from the address. With one fight, the addresses have no fight in them
 // (/learn/k-sword). With more than one, each fight's pages start with its id (/m11s/learn/k-sword),
 // and an address without one asks you to pick a fight first. App.tsx reads the scope once and
-// passes it down in FightContext; components read it with useFightScope and useFight (src/hooks/).
+// passes it down in FightContext. FightGate loads the fight's data and passes it down in
+// FightDataContext. Components read them with useFightScope and useFight (src/hooks/).
 import { createContext } from "react";
-import { FIGHTS, fightById } from "../data/fights";
+import { FIGHTS, type FightEntry, fightById } from "../data/fights";
 import type { FightData } from "../data/fights/types";
 
 export interface FightScope {
   /** The fight, or null when the address names none and there is more than one to pick from. */
-  fight: FightData | null;
+  fight: FightEntry | null;
   /** What each address of this fight starts with: "/m11s", or "" when the address has no fight. */
   base: string;
 }
@@ -16,7 +17,7 @@ export interface FightScope {
 /** The first part of an address, such as "m11s" in "/m11s/learn". */
 const firstPart = (pathname: string): string => pathname.split("/")[1] ?? "";
 
-/** The fight scope of an address. */
+/** The fight scope of an address. With one fight, every address is in it. */
 export function scopeOf(pathname: string): FightScope {
   const named = fightById(firstPart(pathname));
   if (named) return { fight: named, base: `/${named.id}` };
@@ -38,5 +39,8 @@ export const inFight = (base: string, path: string): string => (path === "/" ? b
 // TS note: createContext makes a value that a component high in the tree provides
 // (<FightContext value={...}>) and any component below reads with useContext, without passing
 // it through every component in between. The value here is what a component reads when no
-// provider is above it, as in a test of a single component: the first fight.
-export const FightContext = createContext<FightScope>({ fight: FIGHTS[0], base: "" });
+// provider is above it: no fight.
+export const FightContext = createContext<FightScope>({ fight: null, base: "" });
+
+/** The data of the fight you are on, once FightGate has loaded it. Null outside a fight's pages. */
+export const FightDataContext = createContext<FightData | null>(null);

@@ -3,7 +3,7 @@
 // side in light and dark mode. Each sample is the site's own component, so it shows the real style.
 // The standard attacks come from src/lib/attacks.ts, the functions every fight draws them with.
 // A click on an icon's card opens it zoomed in.
-import { type ReactNode, useMemo } from "react";
+import { type ReactNode, use, useMemo } from "react";
 import "../components/arena/arena.css";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -14,7 +14,9 @@ import { CATEGORY_ICON, CATEGORY_TEXT } from "../components/CategoryIcons";
 import { KINDS, MechanicIcon } from "../components/MechanicIcon";
 import { PageContainer } from "../components/PageContainer";
 import { CATEGORIES } from "../data/categories";
-import { FIGHTS } from "../data/fights";
+import { loadEveryFight } from "../data/fights";
+import type { FightData } from "../data/fights/types";
+import { FightDataContext } from "../lib/fightScope";
 import { READY_SLOTS } from "../lib/party";
 import { drillFor, kindsOf } from "../lib/practice";
 import { withSeed } from "../lib/random";
@@ -34,7 +36,8 @@ import {
 } from "./styles/samples";
 
 /** How many abilities of the fights have a category. */
-const rowsWith = (cat: Category): number => FIGHTS.flatMap((f) => f.abilities).filter((a) => a.cats.includes(cat)).length;
+const rowsWith = (fights: readonly FightData[], cat: Category): number =>
+  fights.flatMap((f) => f.abilities).filter((a) => a.cats.includes(cat)).length;
 
 const SLOTS = READY_SLOTS;
 const CODES = ["STYL", "2345", "ZZZZ", "K7QM"];
@@ -75,12 +78,12 @@ function drillDraws(d: Drill, test: (o: Overlay) => boolean): boolean {
   );
 }
 
-function drillTitles(keep: (d: Drill) => boolean): string[] {
-  return FIGHTS.flatMap((f) => f.drills.filter(keep).map((d) => (FIGHTS.length > 1 ? `${f.info.short}: ${d.title}` : d.title)));
+function drillTitles(fights: readonly FightData[], keep: (d: Drill) => boolean): string[] {
+  return fights.flatMap((f) => f.drills.filter(keep).map((d) => (fights.length > 1 ? `${f.info.short}: ${d.title}` : d.title)));
 }
 
 /** The titles of the Practice mechanics of a kind. */
-const drillsOf = (kind: DrillKind): string[] => drillTitles((d) => kindsOf(d).includes(kind));
+const drillsOf = (fights: readonly FightData[], kind: DrillKind): string[] => drillTitles(fights, (d) => kindsOf(d).includes(kind));
 
 interface UsedByProps {
   titles: readonly string[];
@@ -92,142 +95,147 @@ function UsedBy({ titles }: UsedByProps) {
 }
 
 export function StylesPage() {
+  // Every fight's data, for the lists of the mechanics that use each icon. The arena samples draw
+  // at the first fight's sizes: they show the styles, not a fight.
+  const fights = use(loadEveryFight());
   return (
-    <main>
-      <PageContainer className="space-y-10 py-6">
-        <header className="space-y-1">
-          <h1 className="font-display text-3xl font-bold">Styles</h1>
-          <p className="text-muted-foreground">How the site shows an answer, and every icon it uses.</p>
-        </header>
+    <FightDataContext value={fights[0]}>
+      <main>
+        <PageContainer className="space-y-10 py-6">
+          <header className="space-y-1">
+            <h1 className="font-display text-3xl font-bold">Styles</h1>
+            <p className="text-muted-foreground">How the site shows an answer, and every icon it uses.</p>
+          </header>
 
-        <section className="space-y-4" aria-labelledby="answers">
-          <h2 id="answers" className="font-display text-2xl font-bold">
-            Answers
-          </h2>
-          <ul className="grid gap-3 lg:grid-cols-2">
-            {ANSWER_STYLES.map((a) => (
-              <li key={a.name} className="space-y-3 rounded-lg border bg-card p-4">
-                <div className="space-y-1">
-                  <h3 className="font-semibold">{a.name}</h3>
-                  <p className="text-sm text-muted-foreground">{a.meaning}</p>
-                </div>
-                {a.sample}
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        {KIND_GROUPS.map((group) => (
-          <section key={group.title} className="space-y-4">
-            <h2 className="font-display text-2xl font-bold">{group.title}</h2>
-            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {group.kinds.map((kind) => (
-                <KindItem key={kind} kind={kind} />
+          <section className="space-y-4" aria-labelledby="answers">
+            <h2 id="answers" className="font-display text-2xl font-bold">
+              Answers
+            </h2>
+            <ul className="grid gap-3 lg:grid-cols-2">
+              {ANSWER_STYLES.map((a) => (
+                <li key={a.name} className="space-y-3 rounded-lg border bg-card p-4">
+                  <div className="space-y-1">
+                    <h3 className="font-semibold">{a.name}</h3>
+                    <p className="text-sm text-muted-foreground">{a.meaning}</p>
+                  </div>
+                  {a.sample}
+                </li>
               ))}
             </ul>
           </section>
-        ))}
 
-        <section className="space-y-4" aria-labelledby="categories">
-          <h2 id="categories" className="font-display text-2xl font-bold">
-            Categories of the Timeline
-          </h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {(Object.keys(CATEGORIES) as Category[]).map((cat) => (
-              <CategoryItem key={cat} cat={cat} />
-            ))}
-          </ul>
-        </section>
+          {KIND_GROUPS.map((group) => (
+            <section key={group.title} className="space-y-4">
+              <h2 className="font-display text-2xl font-bold">{group.title}</h2>
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {group.kinds.map((kind) => (
+                  <KindItem key={kind} kind={kind} fights={fights} />
+                ))}
+              </ul>
+            </section>
+          ))}
 
-        {INTERFACE_GROUPS.map((group) => (
-          <section key={group.title} className="space-y-4">
-            <h2 className="font-display text-2xl font-bold">{group.title}</h2>
+          <section className="space-y-4" aria-labelledby="categories">
+            <h2 id="categories" className="font-display text-2xl font-bold">
+              Categories of the Timeline
+            </h2>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {group.icons.map(({ icon: Icon, name, meaning }) => (
+              {(Object.keys(CATEGORIES) as Category[]).map((cat) => (
+                <CategoryItem key={cat} cat={cat} fights={fights} />
+              ))}
+            </ul>
+          </section>
+
+          {INTERFACE_GROUPS.map((group) => (
+            <section key={group.title} className="space-y-4">
+              <h2 className="font-display text-2xl font-bold">{group.title}</h2>
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {group.icons.map(({ icon: Icon, name, meaning }) => (
+                  <IconItem
+                    key={name}
+                    picture={<Icon aria-hidden="true" className="size-6" />}
+                    zoomed={<Icon aria-hidden="true" className="size-48" />}
+                    name={name}
+                    meaning={meaning}
+                  />
+                ))}
+              </ul>
+            </section>
+          ))}
+
+          <section className="space-y-4">
+            <h2 className="font-display text-2xl font-bold">Lines on the Arena</h2>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {ARENA_LINES.map((l) => (
                 <IconItem
-                  key={name}
-                  picture={<Icon aria-hidden="true" className="size-6" />}
-                  zoomed={<Icon aria-hidden="true" className="size-48" />}
-                  name={name}
-                  meaning={meaning}
+                  key={l.name}
+                  picture={<ArenaPiece className="h-6 w-18">{l.piece}</ArenaPiece>}
+                  zoomed={<ArenaPiece className="h-24 w-72">{l.piece}</ArenaPiece>}
+                  name={l.name}
+                  meaning={l.meaning}
+                >
+                  {l.drawnBy && <DrawnBy test={l.drawnBy} fights={fights} />}
+                </IconItem>
+              ))}
+            </ul>
+          </section>
+
+          <section className="space-y-4">
+            <h2 className="font-display text-2xl font-bold">Rocks</h2>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {ROCKS.map((r) => (
+                <IconItem
+                  key={r.name}
+                  picture={<ArenaSquare className="size-16" sample={r} />}
+                  zoomed={<ArenaSquare className="size-56" sample={r} />}
+                  name={r.name}
+                  meaning={r.meaning}
                 />
               ))}
             </ul>
           </section>
-        ))}
 
-        <section className="space-y-4">
-          <h2 className="font-display text-2xl font-bold">Lines on the Arena</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {ARENA_LINES.map((l) => (
-              <IconItem
-                key={l.name}
-                picture={<ArenaPiece className="h-6 w-18">{l.piece}</ArenaPiece>}
-                zoomed={<ArenaPiece className="h-24 w-72">{l.piece}</ArenaPiece>}
-                name={l.name}
-                meaning={l.meaning}
-              >
-                {l.drawnBy && <DrawnBy test={l.drawnBy} />}
-              </IconItem>
-            ))}
-          </ul>
-        </section>
+          <section className="space-y-4">
+            <h2 className="font-display text-2xl font-bold">Standard Attacks</h2>
+            <p className="text-muted-foreground">Every attack is one of these. Its size and place change, and for some, its direction.</p>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {ATTACKS.map((a) => (
+                <IconItem
+                  key={a.name}
+                  picture={<ArenaSquare className="size-16" sample={a} />}
+                  zoomed={<ArenaSquare className="size-56" sample={a} />}
+                  name={a.name}
+                  meaning={a.meaning}
+                />
+              ))}
+            </ul>
+          </section>
 
-        <section className="space-y-4">
-          <h2 className="font-display text-2xl font-bold">Rocks</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {ROCKS.map((r) => (
-              <IconItem
-                key={r.name}
-                picture={<ArenaSquare className="size-16" sample={r} />}
-                zoomed={<ArenaSquare className="size-56" sample={r} />}
-                name={r.name}
-                meaning={r.meaning}
-              />
-            ))}
-          </ul>
-        </section>
-
-        <section className="space-y-4">
-          <h2 className="font-display text-2xl font-bold">Standard Attacks</h2>
-          <p className="text-muted-foreground">Every attack is one of these. Its size and place change, and for some, its direction.</p>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {ATTACKS.map((a) => (
-              <IconItem
-                key={a.name}
-                picture={<ArenaSquare className="size-16" sample={a} />}
-                zoomed={<ArenaSquare className="size-56" sample={a} />}
-                name={a.name}
-                meaning={a.meaning}
-              />
-            ))}
-          </ul>
-        </section>
-
-        <section className="space-y-4">
-          <h2 className="font-display text-2xl font-bold">The Boss's Weapons</h2>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {WEAPONS.map((w) => (
-              <IconItem
-                key={w.name}
-                picture={
-                  <svg className="arena size-12" viewBox="44.5 44.5 11 11" aria-hidden="true">
-                    <Weapon overlay={w.overlay} />
-                  </svg>
-                }
-                zoomed={
-                  <svg className="arena size-56" viewBox="44.5 44.5 11 11" aria-hidden="true">
-                    <Weapon overlay={w.overlay} />
-                  </svg>
-                }
-                name={w.name}
-                meaning={w.meaning}
-              />
-            ))}
-          </ul>
-        </section>
-      </PageContainer>
-    </main>
+          <section className="space-y-4">
+            <h2 className="font-display text-2xl font-bold">The Boss's Weapons</h2>
+            <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {WEAPONS.map((w) => (
+                <IconItem
+                  key={w.name}
+                  picture={
+                    <svg className="arena size-12" viewBox="44.5 44.5 11 11" aria-hidden="true">
+                      <Weapon overlay={w.overlay} />
+                    </svg>
+                  }
+                  zoomed={
+                    <svg className="arena size-56" viewBox="44.5 44.5 11 11" aria-hidden="true">
+                      <Weapon overlay={w.overlay} />
+                    </svg>
+                  }
+                  name={w.name}
+                  meaning={w.meaning}
+                />
+              ))}
+            </ul>
+          </section>
+        </PageContainer>
+      </main>
+    </FightDataContext>
   );
 }
 
@@ -306,12 +314,13 @@ function IconItem({ picture, zoomed, name, meaning, children }: IconItemProps) {
 
 interface KindItemProps {
   kind: DrillKind;
+  fights: readonly FightData[];
 }
 
 /** A kind of mechanic: its icon large and in its square on the list, and the mechanics that use it. */
-function KindItem({ kind }: KindItemProps) {
+function KindItem({ kind, fights }: KindItemProps) {
   const { name, meaning, soaked } = KINDS[kind];
-  const drills = drillsOf(kind);
+  const drills = drillsOf(fights, kind);
   // A tower's number comes from each mechanic; 2 shows where it goes.
   const soak = soaked ? EXAMPLE_SOAK : undefined;
   return (
@@ -342,13 +351,14 @@ function KindItem({ kind }: KindItemProps) {
 
 interface CategoryItemProps {
   cat: Category;
+  fights: readonly FightData[];
 }
 
 /** An ability category: its icon large, in its colour, and at its size beside a name, with how many
     abilities of the fight have it. */
-function CategoryItem({ cat }: CategoryItemProps) {
+function CategoryItem({ cat, fights }: CategoryItemProps) {
   const Icon = CATEGORY_ICON[cat];
-  const rows = rowsWith(cat);
+  const rows = rowsWith(fights, cat);
   return (
     <IconItem
       picture={
@@ -368,11 +378,12 @@ function CategoryItem({ cat }: CategoryItemProps) {
 
 interface DrawnByProps {
   test: (o: Overlay) => boolean;
+  fights: readonly FightData[];
 }
 
 /** The mechanics that draw a piece on the arena. It builds every mechanic's patterns, so it runs
     once per card. */
-function DrawnBy({ test }: DrawnByProps) {
-  const titles = useMemo(() => drillTitles((d) => drillDraws(d, test)), [test]);
+function DrawnBy({ test, fights }: DrawnByProps) {
+  const titles = useMemo(() => drillTitles(fights, (d) => drillDraws(d, test)), [fights, test]);
   return <UsedBy titles={titles} />;
 }

@@ -1,5 +1,5 @@
 // FightSettings: the Settings button and its sheet of pattern picks.
-import { cleanup, render, screen, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, test, vi } from "vitest";
 import { FightSettings } from "../../../src/components/pressure/FightSettings";
@@ -7,6 +7,7 @@ import { TooltipProvider } from "../../../src/components/ui/tooltip";
 import { RANDOM } from "../../../src/data/fights/m11s/fight";
 import { useSlotStore } from "../../../src/stores/slot";
 import type { Choices } from "../../../src/types";
+import { render } from "../../render";
 
 /** Open the Settings sheet with its button. */
 async function openSettings(): Promise<void> {

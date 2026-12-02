@@ -3,7 +3,6 @@
 // Watch the correct moves.
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { FIGHTS } from "../data/fights";
 import type { FightData } from "../data/fights/types";
 import type { Choices } from "../types";
 
@@ -18,8 +17,9 @@ export type Speed = (typeof SPEEDS)[number];
 interface PressureState {
   secs: DecideSeconds;
   stops: boolean;
-  /** The pattern picks of each fight, by fight id. */
-  choices: Partial<Record<string, Choices>>;
+  /** The pattern picks of each fight, by fight id, as saved. Each fight cleans its own picks when
+      they are read (choicesOf), so the store needs no fight's data when it loads. */
+  choices: Partial<Record<string, unknown>>;
   speed: Speed;
   setSecs: (secs: DecideSeconds) => void;
   setStops: (stops: boolean) => void;
@@ -56,7 +56,7 @@ export const usePressureStore = create<PressureState>()(
           ...current,
           secs: pick(DECIDE_SECONDS, s.secs, current.secs),
           stops: s.stops === true,
-          choices: Object.fromEntries(FIGHTS.map((f) => [f.id, f.fullFight.clean(s.choices?.[f.id])])),
+          choices: typeof s.choices === "object" && s.choices !== null ? s.choices : {},
           speed: pick(SPEEDS, s.speed, current.speed),
         };
       },
@@ -64,5 +64,7 @@ export const usePressureStore = create<PressureState>()(
   ),
 );
 
-/** Your picks for a fight, for a selector: usePressureStore((s) => choicesOf(s, fight)). */
-export const choicesOf = (st: Pick<PressureState, "choices">, fight: FightData): Choices => st.choices[fight.id] ?? fight.fullFight.random;
+/** Your saved picks for a fight, cleaned by the fight: anything it does not know is "random".
+    Cleaning makes a new object each time, so read the saved picks with the store's selector and
+    clean them in a useMemo, not in the selector. */
+export const choicesOf = (saved: unknown, fight: FightData): Choices => fight.fullFight.clean(saved);

@@ -1,11 +1,11 @@
 // FightScreen: the full fight on the fight clock, the run and the player.
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeAll, test, vi } from "vitest";
 import { FightScreen } from "../../../src/components/pressure/FightScreen";
 import { TooltipProvider } from "../../../src/components/ui/tooltip";
 import { buildFight } from "../../m11s";
-import { stubScreenMatrix } from "../../render";
+import { render, stubScreenMatrix } from "../../render";
 
 beforeAll(stubScreenMatrix);
 

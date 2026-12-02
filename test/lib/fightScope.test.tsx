@@ -1,17 +1,16 @@
 // The fight in the address, with the site's one fight today: the addresses need no fight, the
 // fight's own addresses work too, and the header shows no fight picker.
-import { render, screen, within } from "@testing-library/react";
-import { MemoryRouter } from "react-router";
+import { screen, within } from "@testing-library/react";
 import { assert, test } from "vitest";
-import { App } from "../../src/App";
-import { M11S } from "../../src/data/fights/m11s";
+import { FIGHTS } from "../../src/data/fights";
 import { inFight, scopeOf, withoutFight } from "../../src/lib/fightScope";
 import { tabOf } from "../../src/lib/tabs";
+import { renderAppAt } from "../render";
 
 test("an address names its fight, or the one fight when it names none", () => {
-  assert.deepEqual(scopeOf("/m11s/learn/k-sword"), { fight: M11S, base: "/m11s" });
-  assert.deepEqual(scopeOf("/learn/k-sword"), { fight: M11S, base: "" });
-  assert.deepEqual(scopeOf("/"), { fight: M11S, base: "" });
+  assert.deepEqual(scopeOf("/m11s/learn/k-sword"), { fight: FIGHTS[0], base: "/m11s" });
+  assert.deepEqual(scopeOf("/learn/k-sword"), { fight: FIGHTS[0], base: "" });
+  assert.deepEqual(scopeOf("/"), { fight: FIGHTS[0], base: "" });
 });
 
 test("the page of an address, with and without its fight", () => {
@@ -25,16 +24,8 @@ test("the page of an address, with and without its fight", () => {
   assert.equal(tabOf("/m11s")?.label, "Home");
 });
 
-function open(path: string): void {
-  render(
-    <MemoryRouter initialEntries={[path]}>
-      <App />
-    </MemoryRouter>,
-  );
-}
-
 test("with one fight, the tabs link with no fight in the address, and there is no picker", async () => {
-  open("/learn/k-sword");
+  await renderAppAt("/learn/k-sword");
   // The Learn page loads from its own file, so it draws a moment after the header.
   assert.ok(await screen.findByText("The boss jumps to the SWORD. Where do you go?"));
   const tabs = within(screen.getAllByRole("navigation", { name: "Tabs" })[0]).getAllByRole("link");
@@ -44,7 +35,7 @@ test("with one fight, the tabs link with no fight in the address, and there is n
 });
 
 test("with one fight, its own address opens the same page", async () => {
-  open("/m11s/learn/k-sword");
+  await renderAppAt("/m11s/learn/k-sword");
   assert.ok(await screen.findByText("The boss jumps to the SWORD. Where do you go?"));
   const tabs = within(screen.getAllByRole("navigation", { name: "Tabs" })[0]).getAllByRole("link");
   assert.equal(tabs[1].getAttribute("href"), "/m11s/learn");

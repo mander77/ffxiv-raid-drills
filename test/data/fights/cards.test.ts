@@ -2,13 +2,13 @@
 // time Pressure can give, and its place in the mechanic chips; the timeline runs in time order.
 
 import { assert, describe, test } from "vitest";
-import { FIGHTS } from "../../../src/data/fights";
 import { readingMs } from "../../../src/lib/pressure";
 import { sec } from "../../../src/lib/time";
+import { FIGHT_DATA } from "../../fights";
 import { assertLines } from "../../lines";
 import { slotsOf } from "../../slots";
 
-describe.each(FIGHTS)("$id", (fight) => {
+describe.each(FIGHT_DATA)("$id", (fight) => {
   const ALL = [...fight.learnCards, ...fight.timelineCards];
 
   test("every question has one correct answer and no repeated options", () => {

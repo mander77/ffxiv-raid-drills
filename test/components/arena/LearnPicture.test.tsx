@@ -1,8 +1,9 @@
 // LearnPicture: a still arena picture for a Learn card.
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
 import { LEARN_PICTURES } from "../../../src/data/fights/m11s/pictures";
+import { render } from "../../render";
 
 /** The first picture with a correct area to show after the answer. */
 const FIG = Object.values(LEARN_PICTURES)

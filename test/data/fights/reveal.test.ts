@@ -5,12 +5,12 @@
 // before you click (othersOnAnswer).
 
 import { describe, expect, test } from "vitest";
-import { FIGHTS } from "../../../src/data/fights";
 import { codesOf } from "../../codes";
+import { FIGHT_DATA } from "../../fights";
 import { othersOnAnswer, shownEarly } from "../../safety";
 import { slotsOf } from "../../slots";
 
-describe.each(FIGHTS)("$id", (fight) => {
+describe.each(FIGHT_DATA)("$id", (fight) => {
   const codes = codesOf(fight);
 
   describe("nothing a step reveals is on the arena before you click", () => {

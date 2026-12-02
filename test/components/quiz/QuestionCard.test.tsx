@@ -1,9 +1,10 @@
 // QuestionCard: a question card; here, a timed card of Pressure's quick round.
-import { act, render, screen, within } from "@testing-library/react";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, assert, test, vi } from "vitest";
 import { QuestionCard } from "../../../src/components/quiz/QuestionCard";
 import { LEARN_CARDS } from "../../../src/data/fights/m11s/cards";
+import { render } from "../../render";
 
 afterEach(() => {
   vi.useRealTimers();

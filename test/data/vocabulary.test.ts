@@ -3,11 +3,11 @@
 import { readFileSync } from "node:fs";
 import { assert, describe, test } from "vitest";
 import { KINDS } from "../../src/components/MechanicIcon";
-import { FIGHTS } from "../../src/data/fights";
 import type { FightData } from "../../src/data/fights/types";
 import { CHECKS, CONVERSIONS } from "../../src/data/vocabulary";
 import { READY_SLOTS } from "../../src/lib/party";
 import { withSeed } from "../../src/lib/random";
+import { FIGHT_DATA } from "../fights";
 import { MANY_FIGHTS_TIMEOUT } from "../m11s";
 import { slotsOf } from "../slots";
 
@@ -86,7 +86,7 @@ function playerText(fight: FightData): [string, string][] {
   return out;
 }
 
-describe.each(FIGHTS)("$id", (fight) => {
+describe.each(FIGHT_DATA)("$id", (fight) => {
   test("no player text has a word that the Checklist searches find", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
     const lines = playerText(fight);
     // The test reads the text of every drill and every card.

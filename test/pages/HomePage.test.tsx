@@ -1,8 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { assert, test } from "vitest";
 import { HomePage } from "../../src/pages/HomePage";
 import { useSlotStore } from "../../src/stores/slot";
+import { render } from "../render";
 
 test("Home links to the tabs that exist, in order, and shows your slot", () => {
   useSlotStore.setState({ slot: "H2" });

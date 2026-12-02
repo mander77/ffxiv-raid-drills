@@ -35,7 +35,8 @@ export function PressurePage() {
   const slot = useSlotStore((s) => s.slot);
   const fight = useFight();
   const link = useFightLink();
-  const choices = usePressureStore((s) => choicesOf(s, fight));
+  const saved = usePressureStore((s) => s.choices[fight.id]);
+  const choices = useMemo(() => choicesOf(saved, fight), [saved, fight]);
   const stops = usePressureStore((s) => s.stops);
   const [screen, setScreen] = useState<Screen>({ kind: "start" });
 

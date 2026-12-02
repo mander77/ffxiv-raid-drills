@@ -1,8 +1,8 @@
 // BossMark: the boss and his target ring.
-import { render } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { BossMark } from "../../../src/components/arena/BossMark";
 import type { Boss } from "../../../src/types";
+import { render } from "../../render";
 
 const draw = (boss: Boss): HTMLElement =>
   render(
