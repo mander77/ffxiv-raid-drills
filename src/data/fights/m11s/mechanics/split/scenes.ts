@@ -2,7 +2,7 @@
 
 import { addVec, attackHits, dist, inZone, zoneCenter } from "../../../../../lib/geometry";
 import { markRole, partyOf } from "../../../../../lib/party";
-import { stackedAt } from "../../../../../lib/partyRoute";
+import { packAround, stackedAt } from "../../../../../lib/partyRoute";
 import { random } from "../../../../../lib/random";
 import { byRole, bySlot } from "../../../../../lib/slots";
 import type { Drill, Lines, Overlay, PartySpot, PartySpots, Point, Scene, SlotName, Step, StepResult, Zone } from "../../../../../types";
@@ -127,8 +127,11 @@ export const portalsOf = (endsSide: SplitSide): Overlay[] =>
       return { t: "portal", x, y, vert: false };
     }),
   );
+/** How far apart two players in one tower stand, at least: the app's choice. */
+const TOWER_APART = 4;
 /** Where each player soaks their tower, on the side that knocks them to `to`: across to the other
-    platform, or along to the other end. Two in one tower with the same knock stand side by side. */
+    platform, or along to the other end. Two in one tower with the same knock stand side by side,
+    both inside the part of the tower that throws them there (towerHalf), as your click must be. */
 function towerParty(
   s: SlotName,
   towers: Record<SlotName, Quad>,
@@ -151,7 +154,9 @@ function towerParty(
     }
     const z = towerHalf(t.side, t.end, knock),
       at = "fn" in z ? z.label : zoneCenter(z);
-    const p = used.some((q) => dist(q, at) < 4) ? stackedAt(x, at) : at;
+    // A spot in the half, clear of the players already in the tower.
+    const free = (q: Point): boolean => inZone(q, z) && used.every((u) => dist(q, u) >= TOWER_APART);
+    const p = used.some((q) => dist(q, at) < TOWER_APART) ? (packAround([x], at, free).get(x) ?? at) : at;
     used.push(p);
     party[x] = p;
   }
