@@ -85,11 +85,13 @@ test("while the arena is split, nobody goes to rest in the gap between the platf
     const correct = correctRoute(f);
     const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null);
     let quiet = 0;
+    const split = f.platforms?.split;
+    if (!split) throw new Error("M11S splits the arena");
     // The quiet seconds of the split: after a mechanic's last hit and before the arena joins.
     for (const seg of f.segs) {
       const end = seg.due[seg.due.length - 1];
-      if (end < f.split[0] || end >= f.split[1]) continue;
-      for (let t = end + 0.5; t < f.split[1]; t += 0.5) {
+      if (end < split[0] || end >= split[1]) continue;
+      for (let t = end + 0.5; t < split[1]; t += 0.5) {
         if (activeSeg(f, t) >= 0) continue;
         quiet++;
         assert.isTrue(onPlatform(runnerAt(correct, t, restOf(f, "H1")).at), `${code} ${t}: you`);

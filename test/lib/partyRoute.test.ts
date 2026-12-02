@@ -140,7 +140,7 @@ test("on the split arena everyone starts on a platform, you on the one your setu
   for (const d of DRILLS)
     for (const { sc, k, s, code } of scenesOf(d)) {
       // A scene that splits the arena on a later step (Flatliner) starts on the whole arena.
-      if (!sc.split || sc.splitAfter != null) continue;
+      if (!sc.platforms || sc.platforms.splitAfter != null) continue;
       const where = `${d.id} ${s} ${code}`;
       const you = youStart(sc, k, REACH);
       if (!you) {
@@ -213,7 +213,7 @@ test("Pressure: nobody takes a mechanic's start spot before the mechanic appears
       for (const [l, p] of Object.entries(seg.scene.party?.start ?? {})) {
         const who = l as SlotName;
         // On the split arena they wait in their quadrant, which gives nothing away.
-        if (seg.scene.split) continue;
+        if (seg.scene.platforms) continue;
         const route = routes.get(who) ?? [];
         // A player who is there already from the mechanic before gives nothing away.
         const before = route.filter((x) => x.hitAt <= seg.from).at(-1);

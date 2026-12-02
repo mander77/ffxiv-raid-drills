@@ -80,7 +80,8 @@ test("every timeline line, hit and turn of the full fight is at a cactbot line, 
       const known = isLine(seg.from) || isCastStart(seg.from) || isLineEnd(seg.from);
       assert.ok(known || SCENE_STARTS.includes(seg.from), `${seg.title}: appears at ${seg.from}`);
     }
-    assert.ok(isLine(f.split[0]) && isLine(f.split[1]), "the arena split starts and ends at cactbot lines");
+    const split = f.platforms?.split;
+    assert.ok(split && isLine(split[0]) && isLine(split[1]), "the arena split starts and ends at cactbot lines");
   }
 });
 

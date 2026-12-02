@@ -119,16 +119,19 @@ test("every drill has a place on the fight clock", { timeout: MANY_FIGHTS_TIMEOU
 
 test("the arena is split from Flatliner until the Crown of Arcadia that joins it", () => {
   const f = buildFight("H1");
+  const split = f.platforms?.split;
+  if (!split) throw new Error("M11S splits the arena");
   assert.deepEqual(
-    f.split.map((t) => f.events.find((e) => Math.abs(e.t - t) < 0.05)?.name),
+    split.map((t) => f.events.find((e) => Math.abs(e.t - t) < 0.05)?.name),
     ["Flatliner", "Crown of Arcadia"],
   );
   for (const seg of f.segs) {
     // A scene that splits the arena at one of its hits (Flatliner, in the lineup) splits it then.
-    const splits = seg.scene.splitAfter === undefined ? seg.from : seg.due[seg.scene.splitAfter];
+    const after = seg.scene.platforms?.splitAfter;
+    const splits = after === undefined ? seg.from : seg.due[after];
     assert.equal(
-      Boolean(seg.scene.split),
-      splits >= f.split[0] && splits < f.split[1],
+      seg.scene.platforms !== undefined,
+      splits >= split[0] && splits < split[1],
       `${seg.title}: split arena only between Flatliner and the Crown`,
     );
   }

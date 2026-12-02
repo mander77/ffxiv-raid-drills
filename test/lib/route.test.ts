@@ -223,7 +223,7 @@ test("the watched run shows no weapon spot before the boss turns to the first we
         route = correctRoute(f);
       f.segs.forEach((seg, si) => {
         if (!seg.turn) return;
-        const first = seg.scene.steps.length - seg.turn.weapons;
+        const first = seg.scene.steps.length - seg.turn.hidden;
         for (const st of route.filter((x) => x.si === si && x.j >= first)) assert.isAtLeast(st.showAt, seg.turn.at, seg.title);
         // Just before he turns, the target (and its blue area) is not a weapon spot yet.
         const before = runnerAt(route, seg.turn.at - 0.05, restOf(f, f.slot)).target;

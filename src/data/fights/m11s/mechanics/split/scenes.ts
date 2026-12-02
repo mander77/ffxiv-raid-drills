@@ -380,7 +380,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
       "Three puddles drop on the party, one after another.",
     ],
     ordered: true,
-    split: true,
+    platforms: {},
     boss: BOSS,
     overlays: portalsOf(r.endsSide),
     ...(tether ? { tether: { portal, you } } : {}),
@@ -514,7 +514,7 @@ export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, 
       "Every player soaks a tower.",
       tether ? "You have a tether this time." : "No tether this time.",
     ],
-    split: true,
+    platforms: {},
     boss: BOSS,
     overlays: [...SPLIT_TOWERS, ...(tether ? [{ t: "portal", x: tether.portal[0], y: tether.portal[1], vert: false } as const] : [])],
     ...(tether ? { tether: { portal: tether.portal, you: mark } } : {}),
@@ -560,7 +560,7 @@ export function splitTowers(s: SlotName, side: SplitSide, end: SplitEnd, tether:
   const towers = towerParty(s, r1, (x) => (x === s ? you2 : r2[x]));
   return {
     setup: ["Four towers again, one in each quadrant.", tether ? "You have a tether this time." : "No tether this time."],
-    split: true,
+    platforms: {},
     boss: BOSS,
     // With a tether, your mark is the tether's end, drawn with it.
     overlays: mine ? [...SPLIT_TOWERS, { t: "portal", x: mine.portal[0], y: mine.portal[1], vert: false }] : [...SPLIT_TOWERS, mark],
@@ -606,7 +606,7 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
       you ? "You have the stack marker." : w.who + " has the stack marker.",
     ],
     // You start where the last tethers and markers left you: in your quadrant's corner, or with the marker.
-    split: true,
+    platforms: {},
     boss: BOSS,
     overlays: [],
     headMark: { on, you, n: MASSIVE_HITS },
@@ -693,8 +693,7 @@ export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face
     ],
     ordered: true,
     // The towers go off at the first step, and the platform he grabs is gone once he throws it.
-    split: true,
-    gone: { side: face, after: 1 },
+    platforms: { gone: { side: face, after: 1 } },
     boss: { x: 50, y: 50, f },
     overlays: [...SPLIT_TOWERS.map((o) => ({ ...o, until: 0 })), mine],
     party: { slot: s, start: { ...cornersAfter(s, r2), [s]: [mine.x, mine.y] } },
@@ -748,8 +747,7 @@ export const lineupDrill: Drill["build"] = (s) => {
   return {
     setup: ["Flatliner knocks the party back from the middle.", "It splits the arena into two platforms."],
     ordered: true,
-    split: true,
-    splitAfter: 0,
+    platforms: { splitAfter: 0 },
     boss: BOSS,
     overlays: [],
     party: { slot: s },

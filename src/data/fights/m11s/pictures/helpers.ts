@@ -250,7 +250,7 @@ export function fromDrill(id: string, s: SlotName, v: string | null = null, k = 
   return {
     overlays: [...sc.overlays, ...start],
     boss: sc.boss ?? sc.bossAt?.(k),
-    split: sc.split,
+    split: sc.platforms !== undefined,
     after: [...hits, ...placed, you(s, st.stand ?? zoneCenter(st.z))],
     answer: [st.z],
     zone: st.z,

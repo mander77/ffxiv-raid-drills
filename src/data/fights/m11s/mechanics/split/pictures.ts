@@ -144,7 +144,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
     const tankTether = tether(portalAt(otherSide(side), byLp(s, "north", "south"), "west"), tethered);
     return {
       overlays: sc.overlays,
-      split: sc.split,
+      split: sc.platforms !== undefined,
       boss: sc.boss,
       before: [you(s, start)],
       after: [breath(inner), you(s, inner)],
@@ -204,7 +204,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
       odd = SPLIT_TOWER[otherSide(side)][end];
     return {
       overlays: sc.overlays,
-      split: sc.split,
+      split: sc.platforms !== undefined,
       boss: sc.boss,
       after: [guide(last, answer)],
       answer: [circle(answer, TOWER_R)],
@@ -274,7 +274,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
       grabbedTag = [tag((platformZone("west").rect[0] + platformZone("west").rect[2]) / 2, 50, "GRABBED")];
     return {
       overlays: [],
-      split: sc.split,
+      split: sc.platforms !== undefined,
       boss: sc.boss,
       after: [west, ...grabbedTag, you(s, [90, 40])],
       answer: [EAST],

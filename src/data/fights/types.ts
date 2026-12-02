@@ -45,8 +45,6 @@ export interface ArenaSizes {
   melee: number;
   /** A tower's radius, when a tower overlay gives none. */
   tower: number;
-  /** The safe square under a scythe weapon (half its side). */
-  scytheSafe: number;
   /** A tornado's radius: the voidzone it puts on the floor. */
   tornado: number;
   /** A rock's radius: as far out from its middle as it blocks a line of sight. The arena draws

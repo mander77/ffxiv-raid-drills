@@ -50,11 +50,11 @@ export interface Stop {
 const knockOf = (k: { from: Point; dist: number } | undefined, turn: number): Pick<Stop, "knock"> =>
   k ? { knock: { from: rot(k.from, turn), dist: k.dist } } : {};
 
-/** When step j of a mechanic appears for the player: when the mechanic does, but a weapon only
-    once the boss turns to the first one, or once it spawns. Before that, nobody can know where
-    to go. */
+/** When step j of a mechanic appears for the player: when the mechanic does, but a step hidden
+    until the boss turns (FightSeg.turn) only once he turns, and a step whose piece spawns only
+    once it spawns. Before that, nobody can know where to go. */
 export const showOf = (seg: FightSeg, j: number): number => {
-  const turn = seg.turn && j >= seg.scene.steps.length - seg.turn.weapons ? seg.turn.at : seg.from;
+  const turn = seg.turn && j >= seg.scene.steps.length - seg.turn.hidden ? seg.turn.at : seg.from;
   return Math.max(seg.from, turn, seg.spawns?.[j] ?? seg.from);
 };
 

@@ -95,7 +95,7 @@ export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
     const tag: Overlay = { t: "tag", spawn: i, x: at[0], y: at[1], text: w.type.toUpperCase() };
     if (w.type === "scythe") {
       const d: Point = [u[1], -u[0]];
-      overlays.push({ t: "scythe", spawn: i, x: w.p[0], y: w.p[1], ux: u[0], uy: u[1], dx: d[0], dy: d[1] }, tag);
+      overlays.push({ t: "scythe", spawn: i, x: w.p[0], y: w.p[1], ux: u[0], uy: u[1], dx: d[0], dy: d[1], safe: SCYTHE_SAFE }, tag);
     } else {
       const turn = w.axis ? { ux: w.axis[0], uy: w.axis[1] } : {};
       overlays.push(tag, { t: w.type, spawn: i, x: w.p[0], y: w.p[1], ...turn });

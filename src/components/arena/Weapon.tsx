@@ -1,11 +1,27 @@
 import type { ReactNode } from "react";
-import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { round2, unit } from "../../lib/geometry";
-import type { Overlay, Point } from "../../types";
+import type { Point } from "../../types";
 import { SAFE_INSET } from "./sizes";
 
-// TS note: this Extract keeps the three weapon members of the Overlay union.
-type WeaponOverlay = Extract<Overlay, { t: "axe" | "sword" | "scythe" }>;
+/** Where a weapon is, and the line it rests along on the floor (ux, uy): its long side, from the
+    handle end to the tip. `held` is a weapon in the boss's hand: its icon alone, with no line. */
+interface WeaponAt {
+  x: number;
+  y: number;
+  ux?: number;
+  uy?: number;
+}
+
+/** A boss weapon on the arena (M11S's sword, axe and scythe). Overlay includes these members, so
+    a scene draws a weapon like any other piece. A scythe on the floor gives `safe`: half the side
+    of the safe square under it, which its blade is as long as. `dx`, `dy` is the way its point
+    faces. */
+// TS note: `{ held: true } | { held?: false; safe: number }` makes `safe` required on a scythe that
+// is not held. After `if (o.held) return`, TypeScript knows that `o.safe` is there.
+export type WeaponOverlay =
+  | (WeaponAt & { t: "axe"; held?: boolean })
+  | (WeaponAt & { t: "sword"; held?: boolean })
+  | (WeaponAt & { t: "scythe"; ux: number; uy: number; dx: number; dy: number } & ({ held: true } | { held?: false; safe: number }));
 type WeaponType = WeaponOverlay["t"];
 
 export interface WeaponProps {
@@ -35,7 +51,6 @@ function floorLine(o: WeaponOverlay): Point {
     The icon's badge is filled with sand, so the dark icon stays readable on the boss's dark dot
     and the line never runs into the icon. */
 export function Weapon({ overlay: o }: WeaponProps) {
-  const { scytheSafe } = useArenaSizes();
   if (o.held) {
     return (
       <g className={`wpn ${o.t}`}>
@@ -46,7 +61,7 @@ export function Weapon({ overlay: o }: WeaponProps) {
   const u = floorLine(o);
   let line: ReactNode;
   if (o.t === "scythe") {
-    const half = scytheSafe - SAFE_INSET;
+    const half = o.safe - SAFE_INSET;
     // The blade in its own frame: x from the butt (-half) to the point (+half), turned to u.
     const turn = [u[0], u[1], -u[1], u[0], o.x, o.y].map(round2).join(" ");
     line = <path className="blade" transform={`matrix(${turn})`} d={`M${-half} -1.6 Q0 -1 ${half} 0 Q0 1 ${-half} 1.6 Z`} />;

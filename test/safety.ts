@@ -62,7 +62,7 @@ export function othersOnAnswer(fight: FightData, drill: Drill, slot: SlotName, c
   const me = scene.tether?.you;
   // On the split arena everyone starts where the last mechanic left them, you too. Where your own
   // mark already stands in your answer, the others standing in theirs tell you nothing more.
-  if (!myZone || scene.split || (me && inZone([me.x, me.y], myZone))) return [];
+  if (!myZone || scene.platforms || (me && inZone([me.x, me.y], myZone))) return [];
   const at = partyStart(scene, 0, fight.arena);
   const found: string[] = [];
   for (const [other, theirs] of firstSteps(drill, code)) {

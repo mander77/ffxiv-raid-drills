@@ -256,14 +256,16 @@ export function LiveArena({
     ...(last && !last.correct ? zoneCorners(last.z) : []),
     ...(hintZone ? zoneCorners(hintZone) : []),
   ];
+  // The arena's two platforms, when the scene is on them.
+  const plat = sc.platforms;
 
   return (
     <Arena
       label={arenaLabel(done, pickSpot && onPointClick !== undefined)}
-      split={sc.split && (sc.splitAfter === undefined || n > sc.splitAfter)}
+      split={plat !== undefined && (plat.splitAfter === undefined || n > plat.splitAfter)}
       view={view ?? splitViewOf(keep, reach.split)}
       pastEnds={pastEndsOf([...scenePieces, ...revealed, ...cuePieces])}
-      gone={sc.gone && n > sc.gone.after ? sc.gone.side : undefined}
+      gone={plat?.gone && n > plat.gone.after ? plat.gone.side : undefined}
       className={cn("live", done && "locked", sc.spawnPlay && "play", className)}
       onPointClick={done ? undefined : onPointClick}
       layers={{

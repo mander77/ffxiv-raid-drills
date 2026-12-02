@@ -2,7 +2,7 @@
 
 import type { Boss, Overlay } from "./overlays";
 import type { Role, SlotName } from "./party";
-import type { Point, Zone } from "./zones";
+import type { PlatformSide, Point, Zone } from "./zones";
 
 /** A phase of a fight, by its full name: "Phase 1: Trophy Weapons". Each fight lists its own. */
 export type Phase = string;
@@ -98,6 +98,16 @@ export type PartySpots = Partial<Record<SlotName, PartySpot>>;
     IReadOnlyList<string> in C#. */
 export type Lines = readonly string[];
 
+/** A scene on the arena's two platforms. Each field is left out when it does not happen. */
+export interface ScenePlatforms {
+  /** One platform is gone once step `after` is answered (thrown, in M11S's Arcadion Avalanche),
+      so the arena draws only the other. -1: gone from the start. */
+  gone?: { side: PlatformSide; after: number };
+  /** The arena stays whole until step `splitAfter` goes off, then splits (in M11S, as Flatliner's
+      knockback lands). Practice splits it once that step is answered. */
+  splitAfter?: number;
+}
+
 export interface Scene {
   /** What happens in the mechanic, one step per line. */
   setup: Lines;
@@ -108,16 +118,13 @@ export interface Scene {
   overlays: Overlay[];
   boss?: Boss;
   bossAt?: (n: number) => Boss;
-  split?: boolean;
-  /** With `split`: one platform is gone once step `after` is answered (Arcadion Avalanche
-      throws it), so the arena draws only the other. -1: gone from the start. */
-  gone?: { side: "west" | "east"; after: number };
-  /** With `split`: the arena stays whole until step `splitAfter` goes off, then splits (Flatliner
-      splits it as its knockback lands). Practice splits it once that step is answered. */
-  splitAfter?: number;
+  /** The arena is two platforms in this scene, in a fight whose arena splits (ArenaSizes.split).
+      Left out, it is one square. */
+  platforms?: ScenePlatforms;
+  /** The pieces with a `spawn` number come in one at a time, with an animation. */
   spawnPlay?: boolean;
-  /** How many weapons show before the first hit. Each answered step shows one more. The full
-      fight shows them at their spawn times instead (FightSeg.spawns). */
+  /** How many of the pieces with a `spawn` number show before the first hit. Each answered step
+      shows one more. The full fight shows them at their spawn times instead (FightSeg.spawns). */
   spawnAhead?: number;
   /** Your tether: it runs from its portal to where you stand, from step `from` (the first step
       when left out). Before your first answer you stand at your mark `you`. A `fixed` tether is
