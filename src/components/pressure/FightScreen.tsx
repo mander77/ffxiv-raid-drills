@@ -30,11 +30,14 @@ import type { Fight, FightSeg, Point, SlotName } from "../../types";
 import { ArenaFrame, type ArenaFrameProps } from "../arena/ArenaFrame";
 import { CastBar } from "./CastBar";
 import { CastList } from "./CastList";
+import { Countdown } from "./Countdown";
 import { FightArena, type ShownHit } from "./FightArena";
 import { FightHud } from "./FightHud";
 import { FightPanel } from "./FightPanel";
 import { FightPlayBar } from "./FightPlayBar";
-import { Countdown, HitLabel, RunProgress, RunResult } from "./RunOverlays";
+import { HitLabel } from "./HitLabel";
+import { RunProgress } from "./RunProgress";
+import { RunResult } from "./RunResult";
 
 export interface FightScreenProps {
   /** run: you click your spots. watch: the correct moves play by themselves. */

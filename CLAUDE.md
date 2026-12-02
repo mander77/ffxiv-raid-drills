@@ -183,8 +183,8 @@ src/components/pressure/  Pressure: PressureStart, QuickRound, FightScreen (the 
                      two together, in the run), CastList (the casts coming up, WoW-style squares
                      rising to a now mark, down the box or sideways), CastKey (its key) and
                      CastButton (a cast you click to go to it, in the player), FightPanel, FightPlayBar, FightSettings (the Settings button
-                     and its sheet of pattern picks), RunOverlays (over the arena: a hit's name, and the
-                     run's result, 3-2-1 and progress),
+                     and its sheet of pattern picks), over the arena: HitLabel (a hit's name), and the
+                     run's RunResult, Countdown (3-2-1) and RunProgress,
                      RunScore and WatchDone (the end screens)
 src/lib/fight/       the fight clock's rules as plain functions; index.ts re-exports them all:
   times.ts           the clock's times, in seconds (LEAD, RESULT_HOLD, CASTS_AHEAD...)
@@ -240,8 +240,8 @@ src/lib/slots.ts     answers by slot, role or light party (bySlot, byRole, byHea
 src/lib/random.ts    seeded random (random, withSeed), pattern codes (newCode, isCode), shuffle
 src/geometry.ts      arena geometry: zones, rotation, inZone, thrownTo (where a knockback lands)
 src/fightScope.ts    the fight in the address (scopeOf, withoutFight, inFight) and FightContext
-src/hooks/useFight.ts  useFight (the fight you are on), useFightLink (an address in it),
-                     useArenaSizes, useFightScope
+src/hooks/useFight.ts  useFight (the fight you are on); useFightLink.ts (an address in it),
+                     useArenaSizes.ts and useFightScope.ts sit beside it
 src/lib/scene.ts     the boss's moves in a scene (jumpsNext, facingNext), and where he stands between
                      mechanics (bossAfter), for every fight
 src/lib/reference.ts the Cheat Sheet lookups (learnCard, practiceDrill, slotAnswer, referenceByPhase)
@@ -420,8 +420,9 @@ rebase, run CI or approve a preview again when `main` moves.
   - Tests (Testing Library, Playwright): find elements by role and text, as a user would.
 - The site is built with React, Tailwind CSS and shadcn/ui, in the usual React shape:
   - A component used by more than one page gets its own file in `src/components/`, named after
-    it (`SlotSwitch.tsx` exports `SlotSwitch`). A page (one per route) goes in `src/pages/` and
-    is named `<Name>Page`. A custom hook goes in `src/hooks/` and its name starts with `use`. A
+    it (`SlotSwitch.tsx` exports `SlotSwitch`). Inside `src/components/`, every file exports one
+    component (not `icons.tsx`, the icon set, or the shadcn/ui files in `ui/`). A page (one per route) goes in `src/pages/` and
+    is named `<Name>Page`. A custom hook goes in `src/hooks/`, one per file named after it, and its name starts with `use`. A
     small part that only one page uses stays in that page's file.
   - Function components with named exports. The props are a named interface, `<Name>Props`.
   - State in hooks (`useState`), or in a Zustand store (`src/stores/`) when more than one page

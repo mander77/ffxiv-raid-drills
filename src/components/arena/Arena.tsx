@@ -3,7 +3,7 @@ import { Fragment, type MouseEvent, type ReactNode, useId, useRef } from "react"
 import { cn } from "@/lib/utils";
 import type { ArenaSizes } from "../../data/fights/types";
 import { round2 } from "../../geometry";
-import { useArenaSizes } from "../../hooks/useFight";
+import { useArenaSizes } from "../../hooks/useArenaSizes";
 import type { Overlay, Point } from "../../types";
 import { hitsFirst, isWeapon, Shape } from "./Shape";
 

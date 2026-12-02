@@ -1,5 +1,5 @@
 import { zoneCorners } from "../../geometry";
-import { useArenaSizes } from "../../hooks/useFight";
+import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { markRole, partyOf } from "../../party";
 import type { Picture, Point, Preview, SlotName } from "../../types";
 import { Arena, pastEndsOf, pieceLayers, splitViewOf, withoutChangedRocks } from "./Arena";

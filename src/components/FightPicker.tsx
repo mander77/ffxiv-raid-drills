@@ -2,7 +2,7 @@ import { useLocation, useNavigate } from "react-router";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FIGHTS } from "../data/fights";
 import { inFight } from "../fightScope";
-import { useFightScope } from "../hooks/useFight";
+import { useFightScope } from "../hooks/useFightScope";
 import { tabOf } from "../tabs";
 import { OpenMenuIcon, PickedIcon } from "./icons";
 

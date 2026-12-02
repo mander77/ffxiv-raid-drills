@@ -1,6 +1,7 @@
 import { Link } from "react-router";
 import { FIGHTS } from "../data/fights";
-import { useFightLink, useFightScope } from "../hooks/useFight";
+import { useFightLink } from "../hooks/useFightLink";
+import { useFightScope } from "../hooks/useFightScope";
 import { FightPicker } from "./FightPicker";
 import { ModeToggle } from "./ModeToggle";
 import { PageContainer } from "./PageContainer";

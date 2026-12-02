@@ -1,7 +1,8 @@
 import { type MouseEvent, type RefObject, useEffect, useEffectEvent, useMemo, useRef } from "react";
 import { Link } from "react-router";
 import { cn } from "@/lib/utils";
-import { useFight, useFightLink } from "../../hooks/useFight";
+import { useFight } from "../../hooks/useFight";
+import { useFightLink } from "../../hooks/useFightLink";
 import { useLineDrag } from "../../hooks/useLineDrag";
 import { drillFor, kindsOf } from "../../lib/practice";
 import { useSlotStore } from "../../stores/slot";

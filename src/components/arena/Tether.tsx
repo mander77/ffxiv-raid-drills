@@ -1,6 +1,6 @@
 import { cn } from "@/lib/utils";
 import { dist, round2 } from "../../geometry";
-import { useArenaSizes } from "../../hooks/useFight";
+import { useArenaSizes } from "../../hooks/useArenaSizes";
 import type { Point } from "../../types";
 
 interface TetherProps {

@@ -1,6 +1,6 @@
 import { NavLink } from "react-router";
 import { cn } from "@/lib/utils";
-import { useFightLink } from "../hooks/useFight";
+import { useFightLink } from "../hooks/useFightLink";
 import { TABS } from "../tabs";
 
 export interface TabNavProps {
