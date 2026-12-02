@@ -7,10 +7,10 @@
 import { assert, expect, test } from "vitest";
 import { DRILLS } from "../src/data/fights/m11s/drills";
 import { RANDOM } from "../src/data/fights/m11s/fight";
-import { rotZone, stepZone, zoneCenter } from "../src/geometry";
 import { answerFightStep, type FightState, newFightState } from "../src/lib/fight";
+import { rotZone, stepZone, zoneCenter } from "../src/lib/geometry";
+import { READY_SLOTS } from "../src/lib/party";
 import { answerStep, buildPattern, changes } from "../src/lib/practice";
-import { READY_SLOTS } from "../src/party";
 import type { Point, SlotName, StepResult } from "../src/types";
 import { CODES } from "./codes";
 import { buildFight, MANY_FIGHTS_TIMEOUT } from "./m11s";

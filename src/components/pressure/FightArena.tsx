@@ -1,14 +1,14 @@
 import { useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
-import { dist } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { useFight } from "../../hooks/useFight";
 import { useFightFrame } from "../../hooks/useFightFrame";
 import { setAttr, setShown } from "../../lib/dom";
 import type { FightView } from "../../lib/fight";
 import { partyRoutesOf, playerAt, promptOf, youAt } from "../../lib/fight";
+import { dist } from "../../lib/geometry";
+import { markRole, partyOf, SLOT_NAMES } from "../../lib/party";
 import type { Stop } from "../../lib/route";
-import { markRole, partyOf, SLOT_NAMES } from "../../party";
 import type { Hit, Marker, Overlay, Point, Scene, SlotName, TankSpots } from "../../types";
 import { type SplitView, splitViewOf } from "../arena/Arena";
 import { HeadMarker } from "../arena/HeadMarker";

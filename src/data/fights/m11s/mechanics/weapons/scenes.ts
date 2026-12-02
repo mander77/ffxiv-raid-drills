@@ -1,11 +1,11 @@
 // The boss's weapons: the jump sets with their steps, the Assault Evolved and Ultimate Trophy
 // Weapons scenes, the held weapon, the cleaves and gusts, and Raw Steel Trophy for a tank.
 
-import { addVec, angOf, dist, inArena, leftOf, polar, unit } from "../../../../../geometry";
+import { addVec, angOf, dist, inArena, leftOf, polar, unit } from "../../../../../lib/geometry";
+import { partyOf } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
 import { byLp, byRole, bySlot } from "../../../../../lib/slots";
-import { partyOf } from "../../../../../party";
 import type { Boss, Drill, Lines, Overlay, Point, Scene, SlotName, Step, Zone } from "../../../../../types";
 import { axeHit, axeStack, gust, rawSteelBuster, rawSteelImpact, SCYTHE_SAFE, SWORD_HALF, safeRing, scytheDonut, scytheProteans, sharedCone, swordCross, swordLine, swordPocket, TORNADO_R, tankCone } from "../../attacks";
 import { FIRST_WEAPON_RULE, RAW_STEEL_RULE, SCYTHE_RULE, TORNADO_RULE } from "../../rules";

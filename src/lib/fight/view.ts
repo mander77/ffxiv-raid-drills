@@ -1,7 +1,7 @@
 // What the arena shows at the fight clock's time.
 
-import { rotOverlay } from "../../geometry";
 import type { Boss, Fight, Scene, StepResult, Zone } from "../../types";
+import { rotOverlay } from "../geometry";
 import { bossAfter, facingNext, jumpsNext } from "../scene";
 import { askedZone } from "../scoring";
 import { activeSeg, type FightState, jumpAt, lookHold } from "./clock";

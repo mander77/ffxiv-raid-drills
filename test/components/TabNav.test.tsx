@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { assert, test } from "vitest";
 import { TabNav } from "../../src/components/TabNav";
-import { TABS } from "../../src/tabs";
+import { TABS } from "../../src/lib/tabs";
 
 test("one link per tab, and the tab of the address is marked", () => {
   render(

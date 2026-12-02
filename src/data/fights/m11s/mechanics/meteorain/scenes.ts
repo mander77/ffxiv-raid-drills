@@ -1,10 +1,10 @@
 // Meteorain and Great Wall of Fire: the scenes, with their text and what they draw.
 
-import { polar } from "../../../../../geometry";
+import { polar } from "../../../../../lib/geometry";
+import { otherLightParty, partyOf } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { restSpot } from "../../../../../lib/rest";
 import { byHealer, byRole } from "../../../../../lib/slots";
-import { otherLightParty, partyOf } from "../../../../../party";
 import type { Drill, Overlay, PartySpot, Point, Scene, SlotName } from "../../../../../types";
 import { HITBOX, lineStack, MELEE_R, meteorHit, REACH, rockExplosion, shockwave, WALL_SECOND_FACING, wallOfFire, wallTrail } from "../../attacks";
 import { LINE_STACK_RULE, MELEE_METEOR_RULE, METEOR_ORDER_RULE, RANGED_METEOR_RULE, TRIPLE_RULE } from "../../rules";

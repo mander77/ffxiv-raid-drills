@@ -1,7 +1,7 @@
 // Ecliptic Stampede: the puddle spots, the towers, corners and portals, who is marked, who soaks
 // and who is tethered, where everyone stands, and the random rolls.
 
-import { addVec, dist, unit } from "../../../../../geometry";
+import { addVec, dist, unit } from "../../../../../lib/geometry";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
 import { assertEveryKey } from "../../../../../lib/slots";

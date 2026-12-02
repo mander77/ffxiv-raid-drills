@@ -1,4 +1,4 @@
-import { addVec, unit } from "../../../geometry";
+import { addVec, unit } from "../../../lib/geometry";
 import type { Point } from "../../../types";
 import { pt } from "../svg";
 

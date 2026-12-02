@@ -1,8 +1,8 @@
 // The one rule that scores a click: Practice (answerStep), Pressure (answerFightStep) and the
 // correct route of Watch the Correct Moves (correctRoute) all call it, so a spot that is correct
 // on one tab is correct on every tab.
-import { inZone, rotZone, stepZone, whyNotAt, zoneCenter } from "../geometry";
 import type { Point, Step, StepResult, Zone } from "../types";
+import { inZone, rotZone, stepZone, whyNotAt, zoneCenter } from "./geometry";
 
 /** The correct zone of a step, turned with the arena (k quarter turns). `results` are the answers
     to the steps before it: a zone can depend on them (where a puddle dropped, for example).

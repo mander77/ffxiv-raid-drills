@@ -1,9 +1,9 @@
 // The Learn pictures of Phase 4: Ecliptic Stampede and Heartbreak Kick.
 
-import { addVec, angOf, polar, unit, zoneCenter } from "../../../../geometry";
+import { addVec, angOf, polar, unit, zoneCenter } from "../../../../lib/geometry";
+import { markRole, otherLightParty, partyOf, SLOT_NAMES, slotName } from "../../../../lib/party";
 import { withSeed } from "../../../../lib/random";
 import { byLp, byRole } from "../../../../lib/slots";
-import { markRole, otherLightParty, partyOf, SLOT_NAMES, slotName } from "../../../../party";
 import type { Overlay, Picture, Point, SlotName, Zone } from "../../../../types";
 import { fourWayFireball, kickTower, pairTower, proximityDot, soloTower, TANK_TOWER_R, TOWER_R, towerHit, twoWayFireball } from "../attacks";
 import { DRILLS } from "../drills";

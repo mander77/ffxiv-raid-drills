@@ -1,10 +1,10 @@
 // Ecliptic Stampede and Heartbreak Kick: the scenes, with their text and what they draw.
 
-import { dist, inArena } from "../../../../../geometry";
+import { dist, inArena } from "../../../../../lib/geometry";
+import { markRole, partyOf } from "../../../../../lib/party";
 import { random } from "../../../../../lib/random";
 import { restSpot } from "../../../../../lib/rest";
 import { byLp, byRole } from "../../../../../lib/slots";
-import { markRole, partyOf } from "../../../../../party";
 import type { Drill, Lines, Overlay, PartySpots, Point, RectZone, Scene, SlotName, Step, Zone } from "../../../../../types";
 import { ATOMIC_PUDDLE, atomicPuddle, eclipticWrath, eclTowerHit, fourWayFireball, HITBOX, kickTower, MELEE_R, pairTower, proximityDot, REACH, soloTower, TOWER_R, towerHit, twoWayFireball } from "../../attacks";
 import { FOUR_WAY_RULE, kickRule, TWO_WAY_RULE } from "../../rules";

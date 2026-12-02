@@ -1,4 +1,4 @@
-import { round2 } from "../../../geometry";
+import { round2 } from "../../../lib/geometry";
 
 /** How far from the player a stack marker's arrows start and end, in arena units, along each
     diagonal. The player's mark is 4.8 across. The app's choice. */

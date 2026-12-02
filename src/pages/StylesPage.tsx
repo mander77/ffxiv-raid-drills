@@ -15,9 +15,9 @@ import { KINDS, MechanicIcon } from "../components/MechanicIcon";
 import { PageContainer } from "../components/PageContainer";
 import { CATEGORIES } from "../data/categories";
 import { FIGHTS } from "../data/fights";
+import { READY_SLOTS } from "../lib/party";
 import { drillFor, kindsOf } from "../lib/practice";
 import { withSeed } from "../lib/random";
-import { READY_SLOTS } from "../party";
 import type { Category, Drill, DrillKind, Marker, Overlay, Scene } from "../types";
 import {
   ANSWER_STYLES,

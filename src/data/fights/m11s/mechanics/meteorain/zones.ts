@@ -1,7 +1,7 @@
 // Meteorain and Great Wall of Fire: the correct areas: each meteor drop, the baits, the hiding
 // spot from Triple Tyrannhilation, the tanks' spots and the tether lines.
 
-import { addVec, angOf, attackHits, DEG, dist, inArena, polar, unit } from "../../../../../geometry";
+import { addVec, angOf, attackHits, DEG, dist, inArena, polar, unit } from "../../../../../lib/geometry";
 import type { Overlay, Point, Zone } from "../../../../../types";
 import { behindRock, HITBOX, MELEE_R, ROCK_BLAST, ROCK_GAP, rockShadow, WALL_SECOND_FACING } from "../../attacks";
 import { bossmod } from "../../sources";

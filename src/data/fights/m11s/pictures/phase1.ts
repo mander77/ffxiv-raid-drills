@@ -1,9 +1,9 @@
 // The Learn pictures of Phase 1: Raw Steel Trophy, the weapons, Void Stardust, Dance of
 // Domination, Charybdistopia and Ultimate Trophy Weapons.
 
-import { rotOverlay, stepZone, zoneCenter } from "../../../../geometry";
+import { rotOverlay, stepZone, zoneCenter } from "../../../../lib/geometry";
+import { markRole, otherLightParty, partyOf, slotName } from "../../../../lib/party";
 import { byLp, byRole, bySlot } from "../../../../lib/slots";
-import { markRole, otherLightParty, partyOf, slotName } from "../../../../party";
 import type { Overlay, Picture, Point, Preview, SlotName, ZoneShape } from "../../../../types";
 import { axeHit, crushingComet, eyeOfTheHurricane, gust, PUDDLE_R, rawSteelBuster, rawSteelImpact, sharedCone, spreadHit, swordCross, tankCone } from "../attacks";
 import { DANCE_PAIRS } from "../mechanics/dance";

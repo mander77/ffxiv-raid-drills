@@ -6,7 +6,7 @@ import { LiveArena } from "../../../src/components/arena/LiveArena";
 import { Shape } from "../../../src/components/arena/Shape";
 import { ZoneLabel } from "../../../src/components/arena/ZoneLabel";
 import { DRILLS } from "../../../src/data/fights/m11s/drills";
-import { stepZone, zoneCorners } from "../../../src/geometry";
+import { stepZone, zoneCorners } from "../../../src/lib/geometry";
 import { buildPattern } from "../../../src/lib/practice";
 import type { Zone } from "../../../src/types";
 

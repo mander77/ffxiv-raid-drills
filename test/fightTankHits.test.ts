@@ -2,10 +2,10 @@
 // so they run beside the other full-fight tests (test/fight.test.ts).
 import { assert, test } from "vitest";
 import { busterPieces } from "../src/data/fights/m11s/attacks";
-import { attackHits, dist } from "../src/geometry";
 import { newFightState, seek, tanksAt, viewOf } from "../src/lib/fight";
-import { READY_SLOTS } from "../src/party";
-import { clock } from "../src/time";
+import { attackHits, dist } from "../src/lib/geometry";
+import { READY_SLOTS } from "../src/lib/party";
+import { clock } from "../src/lib/time";
 import type { Point } from "../src/types";
 import { eachCode } from "./codes";
 import { buildFight as engineFight, MANY_FIGHTS_TIMEOUT } from "./m11s";

@@ -1,9 +1,9 @@
 // Arena Split: the correct areas: the puddles, the tether and marker spots at the lineup, the
 // towers that knock you across or along, and the spots before Flatliner.
 
-import { addVec, dist, inZone, polar, thrownTo, unit, zoneCenter } from "../../../../../geometry";
+import { addVec, dist, inZone, polar, thrownTo, unit, zoneCenter } from "../../../../../lib/geometry";
+import { isSupport } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
-import { isSupport } from "../../../../../party";
 import type { Overlay, Point, RectZone, SlotName, StepResult, Zone } from "../../../../../types";
 import { FLATLINER_KNOCKBACK, MAJESTIC_PUDDLE, MELEE_R, PLATFORM_X, TETHER_STRETCH, TOWER_KNOCKBACK, TOWER_R, wrathLine } from "../../attacks";
 import { crossCircle, nearestTo, ray, rayArea, type Stretch } from "../areas";

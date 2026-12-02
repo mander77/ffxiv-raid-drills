@@ -1,5 +1,5 @@
 // Arena geometry. The arena is 100 x 100 units, north is up, y grows south.
-import type { Overlay, Point, Step, StepResult, Zone, ZoneShape } from "./types";
+import type { Overlay, Point, Step, StepResult, Zone, ZoneShape } from "../types";
 
 /** Turn a point a quarter turn clockwise about the arena center, k times. */
 export function rot(p: Point, k: number): Point {

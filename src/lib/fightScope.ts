@@ -3,8 +3,8 @@
 // and an address without one asks you to pick a fight first. App.tsx reads the scope once and
 // passes it down in FightContext; components read it with useFightScope and useFight (src/hooks/).
 import { createContext } from "react";
-import { FIGHTS, fightById } from "./data/fights";
-import type { FightData } from "./data/fights/types";
+import { FIGHTS, fightById } from "../data/fights";
+import type { FightData } from "../data/fights/types";
 
 export interface FightScope {
   /** The fight, or null when the address names none and there is more than one to pick from. */

@@ -11,9 +11,9 @@ import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
 import { buildPattern, changes, drillFor } from "../lib/practice";
 import { isCode, newCode } from "../lib/random";
+import { tabOf } from "../lib/tabs";
 import { roundOf, useProgressStore } from "../stores/progress";
 import { useSlotStore } from "../stores/slot";
-import { tabOf } from "../tabs";
 
 export function PracticePage() {
   const { drill, code } = useParams();

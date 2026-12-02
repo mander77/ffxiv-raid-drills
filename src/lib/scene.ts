@@ -1,7 +1,7 @@
 // How the boss moves between the steps of a scene, for every fight: Practice and the full fight
 // both use these.
-import { rotOverlay } from "../geometry";
 import type { Boss, Fight, Scene } from "../types";
+import { rotOverlay } from "./geometry";
 
 /** True when the boss jumps once `n` steps of the scene are done: his next place is elsewhere. */
 export function jumpsNext(sc: Scene, n: number): boolean {

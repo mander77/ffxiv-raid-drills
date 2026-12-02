@@ -5,9 +5,9 @@
 // Each phase builds its own segments (phase1.ts to phase4.ts); the random parts are rolled in
 // the order fightFor calls them.
 
+import { partyOf } from "../../../../lib/party";
 import { newCode, withSeed } from "../../../../lib/random";
-import { partyOf } from "../../../../party";
-import { nearClock } from "../../../../time";
+import { nearClock } from "../../../../lib/time";
 import type { FightBuild, FightSeg, SlotName } from "../../../../types";
 import { FIGHT_END } from "../abilities";
 import { CROWN_STRIPS } from "../attacks";

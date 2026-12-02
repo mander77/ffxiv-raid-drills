@@ -10,8 +10,8 @@ import {
 import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useFightFrame } from "../../hooks/useFightFrame";
+import { clock } from "../../lib/time";
 import { SPEEDS, type Speed } from "../../stores/pressure";
-import { clock } from "../../time";
 import { IconButton } from "../IconButton";
 import { NewFightIcon, OpenMenuIcon, PauseIcon, PlayIcon, ResetIcon } from "../icons";
 

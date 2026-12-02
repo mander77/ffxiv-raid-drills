@@ -1,10 +1,10 @@
 // Void Stardust: the first puddle, the Comet spread spots around the boss, who has the stack
 // marker, and the random rolls.
 
-import { addVec, DEG, dist, inArena, polar } from "../../../../../geometry";
+import { addVec, DEG, dist, inArena, polar } from "../../../../../lib/geometry";
+import { partyOf } from "../../../../../lib/party";
 import { random } from "../../../../../lib/random";
 import { assertEveryKey, byHealer } from "../../../../../lib/slots";
-import { partyOf } from "../../../../../party";
 import type { Boss, PartySpots, Point, SlotName } from "../../../../../types";
 import { HITBOX, SPREAD_R } from "../../attacks";
 import { COMET_FIXED } from "../../spots";

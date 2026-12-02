@@ -60,12 +60,12 @@ src/components/arena/    the arena pictures, drawn as SVG by React components
 src/components/ui/       shadcn/ui components
 src/lib/                 the rules as plain functions (Practice, the fight clock, Pressure, attacks,
                          the moving marker's route, the party's spots, the rest formation, random
-                         numbers and pattern codes, answers by slot)
+                         numbers and pattern codes, answers by slot, arena geometry, the party slots,
+                         the tabs, the fight in the address, sharing, fight times as text)
 src/hooks/               custom React hooks
 src/stores/              state kept in the browser (Zustand)
 src/app.css              Tailwind CSS and the shadcn/ui theme
 src/types/               shared types for drills, questions and overlays
-src/geometry.ts          arena geometry
 src/data/fights/         one folder per fight (m11s/: drills, pictures, cards, timeline, attacks, sources)
 src/data/                data every fight shares: ability categories, the source lookups, the vocabulary
 test/                    Vitest tests
@@ -76,7 +76,7 @@ e2e/                     Playwright browser tests
 
 ## Change a drill or a question
 
-The data for a fight's drills and questions is in its folder, such as `src/data/fights/m11s/`. Each item has a `build` function. The function returns the scene or the question for one slot, such as H1. `bySlot` picks a value for your slot, and needs one for every slot whose role is ready (`READY_ROLES` in `src/party.ts`).
+The data for a fight's drills and questions is in its folder, such as `src/data/fights/m11s/`. Each item has a `build` function. The function returns the scene or the question for one slot, such as H1. `bySlot` picks a value for your slot, and needs one for every slot whose role is ready (`READY_ROLES` in `src/lib/party.ts`).
 
 1. Make a branch from `main`.
 2. Edit the item in the fight's folder.

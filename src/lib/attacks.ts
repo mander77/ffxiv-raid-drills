@@ -4,8 +4,8 @@
 // (`standardAttacks(BOSSMOD_ARENA_HALF)`), so the same yalms draw to scale in every fight.
 //
 // Directions are degrees clockwise from north, as in geometry.ts. The arena is 100 units across.
-import { addVec, angOf, DEG, dist, leftOf, polar, unit } from "../geometry";
 import type { Overlay, Point } from "../types";
+import { addVec, angOf, DEG, dist, leftOf, polar, unit } from "./geometry";
 
 /** An ability's shape, as a fight's source.gen.ts lists it (from BossMod), in yalms. A cone's
     angle and a rectangle's or a cross's width are the full values. A rectangle can also reach

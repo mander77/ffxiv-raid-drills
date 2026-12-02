@@ -4,9 +4,9 @@
 // The rule: while a step is asked, the others stand where they were for the step before. They go
 // to the step's spot once you answer it, so a mark never gives the answer away. A step's `early`
 // players go as soon as it is asked.
-import { dist, inArena, inZone, polar, rot, zoneCenter } from "../geometry";
-import { SLOT_NAMES } from "../party";
 import type { Fight, FightSeg, PartySpot, Point, Reach, Scene, SlotName, Step, StepResult, Zone } from "../types";
+import { dist, inArena, inZone, polar, rot, zoneCenter } from "./geometry";
+import { SLOT_NAMES } from "./party";
 import { restSpot } from "./rest";
 import { type Stop, showOf } from "./route";
 

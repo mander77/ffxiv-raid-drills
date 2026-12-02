@@ -1,10 +1,10 @@
 // The boss's weapons: the weapon spots and their order, the clock spots, the Raw Steel Trophy spots,
 // the tornadoes and their baits, where everyone goes, and the random rolls.
 
-import { dist, polar, unit } from "../../../../../geometry";
+import { dist, polar, unit } from "../../../../../lib/geometry";
+import { partyOf } from "../../../../../lib/party";
 import { packAround } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
-import { partyOf } from "../../../../../party";
 import type { Boss, Overlay, PartySpot, PartySpots, Point, SlotName, Step } from "../../../../../types";
 import { SLOT_NAMES } from "../shared";
 

@@ -4,10 +4,10 @@ import { ATTACK, busterPieces, floorAttacks } from "../src/data/fights/m11s/atta
 import { DRILLS } from "../src/data/fights/m11s/drills";
 import { buildFight, CHOICE_ROWS, RANDOM } from "../src/data/fights/m11s/fight";
 import { bossmod, cactbot, castStart, type LineName } from "../src/data/fights/m11s/sources";
-import { angOf, inZone, rotZone, zoneCenter } from "../src/geometry";
 import { buildHits } from "../src/lib/fightBuild";
-import { partyOf, READY_SLOTS } from "../src/party";
-import { clock, sec } from "../src/time";
+import { angOf, inZone, rotZone, zoneCenter } from "../src/lib/geometry";
+import { partyOf, READY_SLOTS } from "../src/lib/party";
+import { clock, sec } from "../src/lib/time";
 import type { Point, StepResult, TankSpots } from "../src/types";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
 import { eachFight, fightTest as test } from "./m11sCodes";

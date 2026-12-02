@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { rot, rotOverlay, rotZone, round2, stepZone, thrownTo, unit, zoneCenter, zoneCorners } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
+import { rot, rotOverlay, rotZone, round2, stepZone, thrownTo, unit, zoneCenter, zoneCorners } from "../../lib/geometry";
+import { markRole, partyOf } from "../../lib/party";
 import { partyNow, youStart } from "../../lib/partyRoute";
 import { bossFor } from "../../lib/practice";
 import { cn } from "../../lib/utils";
-import { markRole, partyOf } from "../../party";
 import type { Boss, Overlay, Point, Scene, SlotName, StepResult, Zone } from "../../types";
 import { Arena, pastEndsOf, pieceLayers, type SplitView, splitViewOf, withoutChangedRocks } from "./Arena";
 import { HeadMarker } from "./HeadMarker";

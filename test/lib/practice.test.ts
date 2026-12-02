@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
 import { DRILLS } from "../../src/data/fights/m11s/drills";
-import { inZone, rotZone, stepZone, zoneCenter } from "../../src/geometry";
+import { inZone, rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { answerStep, buildPattern, kindsOf, statusAfter } from "../../src/lib/practice";
 import type { Point, StepResult } from "../../src/types";
 import { slotsOf } from "../slots";

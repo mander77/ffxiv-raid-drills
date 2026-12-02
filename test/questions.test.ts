@@ -4,7 +4,7 @@ import { LEARN_CARDS, LEARN_GROUPS, TIMELINE_CARDS } from "../src/data/fights/m1
 import { TIMELINE } from "../src/data/fights/m11s/timeline";
 import { tlAbilities } from "../src/lib/fightBuild";
 import { readingMs } from "../src/lib/pressure";
-import { sec } from "../src/time";
+import { sec } from "../src/lib/time";
 import type { Ability } from "../src/types";
 import { assertLines } from "./lines";
 import { slotsOf } from "./slots";

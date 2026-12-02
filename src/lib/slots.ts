@@ -1,6 +1,6 @@
 // Answers that depend on your slot, role or light party: bySlot, byRole, byHealer and byLp.
-import { partyOf, type ReadyRole, type ReadySlot } from "../party";
 import type { Role, SlotName } from "../types";
+import { partyOf, type ReadyRole, type ReadySlot } from "./party";
 
 /** The values of a slot-dependent answer: one for every slot you can pick, and any others. */
 // TS note: an intersection (&) must fit both types: a value for every ReadySlot, and maybe values

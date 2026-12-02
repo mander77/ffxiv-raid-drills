@@ -7,7 +7,7 @@ import { SPLIT_HALF_W } from "../src/data/fights/m11s/attacks";
 import { LEARN_CARDS } from "../src/data/fights/m11s/cards";
 import { FIRE_AND_FURY } from "../src/data/fights/m11s/mechanics/void";
 import { LEARN_PICTURES } from "../src/data/fights/m11s/pictures";
-import { partyOf, READY_SLOTS } from "../src/party";
+import { partyOf, READY_SLOTS } from "../src/lib/party";
 import type { Overlay, Picture, Preview } from "../src/types";
 import { slotsOf } from "./slots";
 

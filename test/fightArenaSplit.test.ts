@@ -4,8 +4,8 @@ import { assert } from "vitest";
 import { MAJESTIC_PUDDLE, PLATFORM_X } from "../src/data/fights/m11s/attacks";
 import { buildFight } from "../src/data/fights/m11s/fight";
 import { cactbot, type LineName } from "../src/data/fights/m11s/sources";
-import { stepZone, zoneCenter } from "../src/geometry";
-import { partyOf, READY_SLOTS } from "../src/party";
+import { stepZone, zoneCenter } from "../src/lib/geometry";
+import { partyOf, READY_SLOTS } from "../src/lib/party";
 import { MANY_FIGHTS_TIMEOUT } from "./m11s";
 import { eachFight, fightTest as test } from "./m11sCodes";
 

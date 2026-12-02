@@ -2,7 +2,7 @@ import { render } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { Shape } from "../../../src/components/arena/Shape";
 import { behindRock, COMET_R, shockwave } from "../../../src/data/fights/m11s/attacks";
-import { dist } from "../../../src/geometry";
+import { dist } from "../../../src/lib/geometry";
 import type { Overlay, Point } from "../../../src/types";
 
 const ROCK: Point = [10, 90];

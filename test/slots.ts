@@ -1,7 +1,7 @@
 // The slots each part of M11S is tested for.
 import { DRILLS } from "../src/data/fights/m11s/drills";
+import { READY_SLOTS } from "../src/lib/party";
 import { drillFor } from "../src/lib/practice";
-import { READY_SLOTS } from "../src/party";
 import type { SlotName } from "../src/types";
 
 /** The slots a part is tested for: every slot you can pick, less those whose role does not play

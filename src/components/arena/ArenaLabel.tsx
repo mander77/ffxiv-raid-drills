@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import { round2 } from "../../geometry";
+import { round2 } from "../../lib/geometry";
 import type { Point, ZoneLook } from "../../types";
 
 /** The colour of a label: green for your spot ("ok"), grey for another slot's spot ("other"), blue

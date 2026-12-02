@@ -1,4 +1,4 @@
-import { polar } from "../../../geometry";
+import { polar } from "../../../lib/geometry";
 import type { Point } from "../../../types";
 import { HEAD_HALF } from "../sizes";
 import { pt } from "../svg";

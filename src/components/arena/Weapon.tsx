@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { round2, unit } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
+import { round2, unit } from "../../lib/geometry";
 import type { Overlay, Point } from "../../types";
 import { SAFE_INSET } from "./sizes";
 

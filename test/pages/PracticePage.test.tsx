@@ -6,7 +6,7 @@ import { Route, Routes } from "react-router";
 import { assert, beforeAll, beforeEach, test } from "vitest";
 import { TooltipProvider } from "../../src/components/ui/tooltip";
 import { DRILLS } from "../../src/data/fights/m11s/drills";
-import { rotZone, stepZone, zoneCenter } from "../../src/geometry";
+import { rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { buildPattern } from "../../src/lib/practice";
 import { PracticePage } from "../../src/pages/PracticePage";
 import { useProgressStore } from "../../src/stores/progress";

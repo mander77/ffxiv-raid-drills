@@ -1,7 +1,7 @@
 // Meteorain and Great Wall of Fire: where the rocks land, the Fatality tethers, where the party
 // stacks and the tanks stand, and the random rolls.
 
-import { addVec, dist, polar } from "../../../../../geometry";
+import { addVec, dist, polar } from "../../../../../lib/geometry";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { shuffle } from "../../../../../lib/random";
 import { assertEveryKey, byHealer } from "../../../../../lib/slots";

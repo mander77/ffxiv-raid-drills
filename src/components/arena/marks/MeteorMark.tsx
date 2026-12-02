@@ -1,4 +1,4 @@
-import { round2 } from "../../../geometry";
+import { round2 } from "../../../lib/geometry";
 
 /** A meteor marker's meteor: its middle, up and to the right of the player, its size and the
     length of its flame. The app's choice: it sits over the player's mark (4.8 units across),

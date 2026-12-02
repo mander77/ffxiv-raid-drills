@@ -6,8 +6,8 @@
 // does and the correct spot in green. Where a map drill already draws the same moment, the
 // picture is built from that drill, so the two always agree.
 
+import { SLOT_NAMES } from "../../../../lib/party";
 import { restSpot } from "../../../../lib/rest";
-import { SLOT_NAMES } from "../../../../party";
 import type { Picture, Point, SlotName } from "../../../../types";
 import { REACH } from "../attacks";
 import { BOSS } from "../mechanics/shared";

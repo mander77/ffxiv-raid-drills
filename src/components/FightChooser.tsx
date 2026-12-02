@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router";
 import { FIGHTS } from "../data/fights";
-import { inFight } from "../fightScope";
+import { inFight } from "../lib/fightScope";
 import { PageContainer } from "./PageContainer";
 import { Card, CardDescription, CardHeader, CardTitle } from "./ui/card";
 

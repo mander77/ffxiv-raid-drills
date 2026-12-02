@@ -5,8 +5,8 @@
 // come from BossMod's M11S module (awgil/ffxiv_bossmod, RM11STheTyrant), which lists each
 // ability's shape in yalms. Each size is read from source.gen.ts (`npm run import:sources`), by
 // the BossMod ability it belongs to. The arena is 40 yalms across and 100 units in this app.
-import { addVec, angOf, dist, unit } from "../../../geometry";
 import { type Band, standardAttacks } from "../../../lib/attacks";
+import { addVec, angOf, dist, unit } from "../../../lib/geometry";
 import type { Overlay, Point, Puddle, Reach, TankSpots } from "../../../types";
 import { BOSSMOD_ACTORS, BOSSMOD_ARENA_HALF, BOSSMOD_LOS, BOSSMOD_SPLIT, BOSSMOD_VOIDZONES } from "./source.gen";
 import { bossmod, cactbot, castStart } from "./sources";

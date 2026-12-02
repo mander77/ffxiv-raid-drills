@@ -20,7 +20,7 @@ C# keeps type information at run time. TypeScript does not. When the code runs, 
 - String unions, such as `type SlotName = "MT" | "OT" | "H1" | ...`. The closest C# match is an enum, but the values stay plain strings. See `src/types.ts`.
 - Tuples, such as `type Point = [number, number]`. The closest C# match is a value tuple, `(double X, double Y)`. See `src/types/zones.ts`.
 - Labeled tuples, such as `[t: number, name: string, cats: Category[], note: string, hit?: HitRule]`. The labels only name the positions for the reader. A `?` makes a position optional. See `Row` in `src/data/fights/m11s/abilities.ts`.
-- `as const`. It keeps a literal value as narrow as possible: an array becomes a fixed, read-only tuple, and text keeps its exact value. `new Map(list.map(m => [m.id, m.title] as const))` needs it, because without it each pair is a plain `string[]`. See `COMPASS` in `src/geometry.ts`.
+- `as const`. It keeps a literal value as narrow as possible: an array becomes a fixed, read-only tuple, and text keeps its exact value. `new Map(list.map(m => [m.id, m.title] as const))` needs it, because without it each pair is a plain `string[]`. See `COMPASS` in `src/lib/geometry.ts`.
 - A union made from a list, such as `type Phase = (typeof PHASE_NAMES)[number]`. `typeof` reads the type of the list, and `[number]` takes the type of any one entry. With `as const` on the list, that is the union of its exact values, so the list and the type never drift apart. The closest C# match is an enum, but the values stay plain strings. See `Phase` in `src/data/fights/m11s/timeline.ts`.
 - A union of one field from a list, such as `type LineName = (typeof CACTBOT_LINES)[number]["name"]`: `[number]` takes any one entry, `["name"]` its name. With `as const` on the list, that is every line name, so a misspelt name is a compile error. See `src/data/fights/m11s/sources.ts`.
 - `keyof typeof X` and `(typeof X)[K]` in a generic, such as `bossmod<K extends keyof typeof BOSSMOD_ABILITIES>(name: K)`. The function returns the exact type of the one entry asked for, so the compiler knows which fields it has. The closest C# match is a method per entry. See `bossmod` in `src/data/sourceLookups.ts`.
@@ -30,25 +30,25 @@ C# keeps type information at run time. TypeScript does not. When the code runs, 
 - Optional fields, such as `cls?: string`. The type is `string | undefined`, like `string? Cls` in C#. See `src/types/overlays.ts`.
 - Null in the type, such as `f: number | null`. With `"strict": true` in `tsconfig.json`, null is not a valid number. This works like C# nullable reference types with warnings treated as errors. See `Boss` in `src/types.ts`.
 - Function types, such as `(p: Point) => boolean`. The closest C# match is `Func<Point, bool>`. See `RuleZone` in `src/types/zones.ts`.
-- Arrow functions, such as `(v: Point): Point => ...`. They are lambdas. The part after the second colon is the return type. See `src/geometry.ts`.
+- Arrow functions, such as `(v: Point): Point => ...`. They are lambdas. The part after the second colon is the return type. See `src/lib/geometry.ts`.
 - Generics, such as `bySlot<T>(s: SlotName, v: BySlot<T>): T`. They work like C# generics, and the compiler usually infers `T` from the arguments. See `src/lib/slots.ts`.
 - `Extract<U, X>`, the members of union `U` that fit `X`. C# has no direct match. See `Screen` below.
-- Indexed access types, such as `(typeof NAMES)[ReadyRole][number]`: the type of a property, here every name of every ready role. `ReadySlot` is `"H1" | "H2"` today, and grows when a role joins `READY_ROLES`. C# has no direct match. See `src/party.ts`.
+- Indexed access types, such as `(typeof NAMES)[ReadyRole][number]`: the type of a property, here every name of every ready role. `ReadySlot` is `"H1" | "H2"` today, and grows when a role joins `READY_ROLES`. C# has no direct match. See `src/lib/party.ts`.
 - Intersections, such as `Record<ReadySlot, T> & Partial<Record<SlotName, T>>`: a value must fit both types, here a value for every slot you can pick and maybe for others. Like a class that implements two interfaces. See `BySlot` in `src/lib/slots.ts`.
 - `const` type parameters, such as `sourceLookups<const L extends readonly Line[]>(lines: L)`. The `const` asks the compiler to keep the exact type of the value passed in, as if it had `as const`, so each line name stays its own text. C# has no direct match. See `src/data/sourceLookups.ts`.
 - `NonNullable<T>`. The same type without `undefined` and `null`, like `T` from a C# `T?`. See `SplitSizes` in `src/components/arena/Arena.tsx`.
 - `Pick<T, "a" | "b">`. `T` with only the fields named, like a C# record that copies a few properties of another. See `RunnerProps.head` in `src/components/pressure/FightArena.tsx`.
 - Generic constraints, such as `T extends { id: string }`. The closest C# match is `where T : IHasId`. See `weighted()` in `src/lib/pressure.ts`.
-- `ReturnType<typeof f>`, the type a function returns. `typeof` reads the type of a value, here a function, and `ReturnType` takes its result. C# has no direct match; you would write the type out. See the Share timer in `src/share.ts`.
-- `readonly T[]`. A list the code cannot change: no push, no new entries. The closest C# match is `IReadOnlyList<T>`. See `ROLES` in `src/party.ts` and `DRILLS` in `src/data/fights/m11s/drills.ts`.
-- `satisfies`. It checks that a value fits a type, but keeps the value's own, narrower type. With `as const` it checks a fixed list and keeps every exact value. C# has no direct match. See `NAMES` in `src/party.ts` and `CHOICE_ROWS` in `src/data/fights/m11s/fight.ts`.
-- Type guards, such as `(s: unknown): s is ReadySlot`. Where the function returns true, the compiler treats `s` as a `ReadySlot`, like `if (x is ReadySlot s)` in C#. The check itself is plain code you write, so it must match the type. See `isReadySlot` in `src/party.ts`.
+- `ReturnType<typeof f>`, the type a function returns. `typeof` reads the type of a value, here a function, and `ReturnType` takes its result. C# has no direct match; you would write the type out. See the Share timer in `src/lib/share.ts`.
+- `readonly T[]`. A list the code cannot change: no push, no new entries. The closest C# match is `IReadOnlyList<T>`. See `ROLES` in `src/lib/party.ts` and `DRILLS` in `src/data/fights/m11s/drills.ts`.
+- `satisfies`. It checks that a value fits a type, but keeps the value's own, narrower type. With `as const` it checks a fixed list and keeps every exact value. C# has no direct match. See `NAMES` in `src/lib/party.ts` and `CHOICE_ROWS` in `src/data/fights/m11s/fight/picks.ts`.
+- Type guards, such as `(s: unknown): s is ReadySlot`. Where the function returns true, the compiler treats `s` as a `ReadySlot`, like `if (x is ReadySlot s)` in C#. The check itself is plain code you write, so it must match the type. See `isReadySlot` in `src/lib/party.ts`.
 - `Record<K, V>`. An object used as a map, like `Dictionary<K, V>`. When `K` is a union, the compiler requires an entry for every member. See `CATEGORY_ICON` in `src/components/CategoryIcons.tsx`.
 - Classes, such as `class FightFrames { private fns = new Set<FrameFn>(); dirty = true; add(fn) {...} }`. They work like C# classes, with fields, methods and `this`. `private` is checked by the compiler only; at run time the field is public. This project uses few classes: most code is plain functions and objects. See `FightFrames` in `src/hooks/useFightFrame.ts`.
 - `WeakMap<K, V>`. A dictionary whose keys are objects, held weakly: an entry goes when nothing else uses its key, like C#'s `ConditionalWeakTable<K, V>`. It makes a cache that never needs clearing. See `movesOf` in `src/lib/route.ts`.
 - `Partial<T>`. The same type with every property optional. `Partial<Record<SlotName, V>>` is a map that may have an entry for each slot, like a `Dictionary<SlotName, V>` that starts empty. See `Scores` in `src/stores/progress.ts`.
 - `?.`, `??` and `??=`. They work as in C#. See `o.r ?? sizes.tower` in `src/components/arena/Shape.tsx` and `groups[o.spawn] ??= []` in `src/components/arena/LiveArena.tsx`.
-- `unknown` and `any`. `unknown` is like `object`: you must check the value before you use it. `any` is like `dynamic`: it turns checking off. This project does not use `any`. See `isReadySlot` in `src/party.ts`.
+- `unknown` and `any`. `unknown` is like `object`: you must check the value before you use it. `any` is like `dynamic`: it turns checking off. This project does not use `any`. See `isReadySlot` in `src/lib/party.ts`.
 - Modules. Each file is a module. `export` makes a name public, and `import { name } from "./file"` brings it in. There are no namespaces. The closest C# match is a file-scoped namespace plus `using`.
 - Re-exports, such as `export * from "./clock"` and `export type * from "./zones"`. A folder's `index.ts` passes on the names its files export, so `import { seek } from "../lib/fight"` works whichever file `seek` lives in. Like a C# namespace spread over several files. `export type *` passes on types only. See `src/lib/fight/index.ts` and `src/types/index.ts`.
 - JSX, the HTML-like tags in `.tsx` files, such as `<li><b>{name}:</b> {text}</li>`. The compiler turns each tag into a call to React and checks every tag and attribute. `{...}` inside a tag runs TypeScript. A CSS class is `className`, not `class`. The closest C# match is a Razor component. See `src/pages/CheatSheetPage.tsx`.
@@ -65,7 +65,7 @@ C# keeps type information at run time. TypeScript does not. When the code runs, 
 
 A union type means "one of these shapes". Before you read a field that only one shape has, you must find out which shape you hold. TypeScript follows your checks and narrows the type. This is the TypeScript version of C# pattern matching.
 
-From `src/geometry.ts`:
+From `src/lib/geometry.ts`:
 
 ```ts
 export function inZone(p: Point, z: Zone): boolean {

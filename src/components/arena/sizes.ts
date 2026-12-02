@@ -1,6 +1,6 @@
 // Drawing sizes the arena's pieces share, in arena units.
 
-import { DEG } from "../../geometry";
+import { DEG } from "../../lib/geometry";
 import type { Point } from "../../types";
 
 /** How far inside its true edge a safe ring is drawn, in arena units. The scythe's safe edge is

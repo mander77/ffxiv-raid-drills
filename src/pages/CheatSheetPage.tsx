@@ -19,9 +19,9 @@ import { useSectionInView } from "../hooks/useSectionInView";
 import { prefersLessMotion } from "../lib/dom";
 import { drillFor } from "../lib/practice";
 import { learnCard, practiceDrill, referenceByPhase, slotAnswer } from "../lib/reference";
+import { tabOf } from "../lib/tabs";
 import { scoresOf, useProgressStore } from "../stores/progress";
 import { useSlotStore } from "../stores/slot";
-import { tabOf } from "../tabs";
 import type { ReferenceEntry, SlotName } from "../types";
 
 /** The phases of the fight in order, each with its mechanics. */

@@ -1,7 +1,7 @@
 // Correct areas drawn one ray at a time, so their outlines follow round edges, and the grid search for
 // the nearest correct point.
 
-import { DEG, dist, polar } from "../../../../geometry";
+import { DEG, dist, polar } from "../../../../lib/geometry";
 import type { Point, PolyShape } from "../../../../types";
 import { SPLIT_HALF_W } from "../attacks";
 

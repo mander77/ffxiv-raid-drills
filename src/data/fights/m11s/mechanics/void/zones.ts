@@ -1,7 +1,7 @@
 // Void Stardust: the correct areas: each puddle after the last, the first puddle, and the open
 // ground for Comet's spread.
 
-import { angOf, DEG, dist, inArena } from "../../../../../geometry";
+import { angOf, DEG, dist, inArena } from "../../../../../lib/geometry";
 import type { Point, RuleZone, SlotName, StepResult, Zone } from "../../../../../types";
 import { HITBOX, MELEE_R, PUDDLE_R, SPREAD_R } from "../../attacks";
 import { crossCircle, cutOut, nearestTo, rayArea, type Stretch, toEdge } from "../areas";

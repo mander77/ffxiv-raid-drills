@@ -304,7 +304,7 @@ make sure that each one still matches the code before you start it.
     WebKit for browser tests; Biome to lint and format; lucide-react for icons, all of them
     through one file, src/components/icons.tsx, named by their meaning (owner's choice).
     Hosting stays on Cloudflare.
-  - Keep `src/data/` and `src/geometry.ts` as they are. They are checked against cactbot and
+  - Keep `src/data/` and `src/lib/geometry.ts` as they are. They are checked against cactbot and
     BossMod.
   - The arena stays SVG, drawn by React components, not a canvas or a game library. The full
     fight's per-frame parts run in a requestAnimationFrame loop that updates elements through refs.
@@ -551,7 +551,7 @@ make sure that each one still matches the code before you start it.
   Healer, Melee, Ranged). Casters count as Ranged. The header shows both parts. The light party control is "Group", with 1 and 2, as on wtfdig. Since November 23 each switch sits in its own box, a fieldset with "Role" or "Group" set into its top border in 12 px text (owner's choices, over smaller labels above the switch, which were hard to read). The buttons are 24 px, with a small gap so each keeps its rounded corners, and the box is a little taller than the tabs (41 px against 36 px). So the switch fits beside the tab button on a phone; it sits on the right. The owner chose
   to show every role now: a role with no drills yet is greyed out, and pointing at it, focusing
   it or tapping it shows "not yet available". Saved settings and links keep the short names
-  (H1, H2). `ROLES` in `src/party.ts` marks which roles are ready.
+  (H1, H2). `ROLES` in `src/lib/party.ts` marks which roles are ready.
 
 ## What the reviews say must not change
 
