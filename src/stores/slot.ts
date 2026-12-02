@@ -4,7 +4,7 @@
 // Code outside React reads it with useSlotStore.getState() and listens with subscribe().
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import { isReadySlot, type ReadySlot } from "../party";
+import { isReadySlot, type ReadySlot } from "../lib/party";
 
 interface SlotState {
   slot: ReadySlot;

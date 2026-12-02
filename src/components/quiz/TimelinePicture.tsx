@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 import type { FightData } from "../../data/fights/types";
 import { useFight } from "../../hooks/useFight";
+import { clock, sec } from "../../lib/time";
 import { cn } from "../../lib/utils";
-import { clock, sec } from "../../time";
 import type { Category, QuizItem } from "../../types";
 import { CategoryIcons } from "../CategoryIcons";
 

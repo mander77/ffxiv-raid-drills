@@ -3,8 +3,8 @@
 import { assert, test } from "vitest";
 import * as M10S from "../../src/data/fights/m10s/source.gen";
 import * as M11S from "../../src/data/fights/m11s/source.gen";
-import { dist, polar } from "../../src/geometry";
 import { standardAttacks } from "../../src/lib/attacks";
+import { dist, polar } from "../../src/lib/geometry";
 import type { Overlay, Point } from "../../src/types";
 
 const A = standardAttacks(M11S.BOSSMOD_ARENA_HALF);

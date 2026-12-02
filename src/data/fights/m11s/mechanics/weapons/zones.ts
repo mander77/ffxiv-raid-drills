@@ -1,7 +1,7 @@
 // The boss's weapons: the correct areas: the scythe spot, the axe spread, the tornado baits and
 // the scythe's party stack.
 
-import { addVec, angOf, dist, polar, unit } from "../../../../../geometry";
+import { addVec, angOf, dist, polar, unit } from "../../../../../lib/geometry";
 import type { Point, SlotName, Zone } from "../../../../../types";
 import { RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, SPREAD_R, TORNADO_R } from "../../attacks";
 import { crossCircle, cutOut, far, rayArea, type Stretch } from "../areas";

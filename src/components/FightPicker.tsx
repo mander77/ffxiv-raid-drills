@@ -1,9 +1,9 @@
 import { useLocation, useNavigate } from "react-router";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { FIGHTS } from "../data/fights";
-import { inFight } from "../fightScope";
 import { useFightScope } from "../hooks/useFightScope";
-import { tabOf } from "../tabs";
+import { inFight } from "../lib/fightScope";
+import { tabOf } from "../lib/tabs";
 import { OpenMenuIcon, PickedIcon } from "./icons";
 
 /** The fight picker in the header, when the site has more than one fight: the fight you are on,

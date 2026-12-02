@@ -1,6 +1,6 @@
 // SVG text the arena's pieces share.
 
-import { round2 } from "../../geometry";
+import { round2 } from "../../lib/geometry";
 import type { Point } from "../../types";
 
 /** "x,y" for an SVG points or path list, to 2 decimals. */

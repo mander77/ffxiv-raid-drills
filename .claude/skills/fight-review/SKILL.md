@@ -95,7 +95,7 @@ The fight's data is in `src/data/fights/<id>/`. In M11S's shape:
 | `reference.ts` | the Cheat Sheet |
 
 Shared code that also decides what a player sees: `src/lib/route.ts` (the moving marker),
-`src/lib/fight/`, `src/lib/practice.ts`, `src/lib/attacks.ts`, `src/geometry.ts`, and the
+`src/lib/fight/`, `src/lib/practice.ts`, `src/lib/attacks.ts`, `src/lib/geometry.ts`, and the
 arena drawing in `src/components/arena/` (what each overlay looks like, and which layer is on
 top).
 

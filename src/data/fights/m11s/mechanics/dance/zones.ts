@@ -1,6 +1,6 @@
 // Dance of Domination: the correct areas: each pair spot, clear of the Hurricane Explosion lines.
 
-import { attackHits, polar } from "../../../../../geometry";
+import { attackHits, polar } from "../../../../../lib/geometry";
 import type { CircleZone, Point } from "../../../../../types";
 import { hurricaneLine } from "../../attacks";
 import { DANCE_LINES } from "./plan";

@@ -2,7 +2,7 @@
 // Settings panel.
 
 import { cleanChoices } from "../../../../lib/fightBuild";
-import { nearClock } from "../../../../time";
+import { nearClock } from "../../../../lib/time";
 import type { Role } from "../../../../types";
 import type { EclMeteors } from "../mechanics/ecliptic";
 import type { JumpWeaponType } from "../mechanics/weapons";

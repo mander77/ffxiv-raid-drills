@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, test } from "vitest";
 import { TabMenu } from "../../src/components/TabMenu";
-import { TABS } from "../../src/tabs";
+import { TABS } from "../../src/lib/tabs";
 import { renderAt, where } from "../render";
 
 test("the button names the tab you are on, and opens every tab", async () => {

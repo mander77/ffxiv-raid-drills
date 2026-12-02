@@ -7,7 +7,7 @@ import { DRILLS } from "../../../src/data/fights/m11s/drills";
 import { avalancheScene, lineupPlan, splitRound } from "../../../src/data/fights/m11s/mechanics/split";
 import { spreadMarks, voidAgain, voidIntoWeapons } from "../../../src/data/fights/m11s/mechanics/void";
 import { buildAssault2 } from "../../../src/data/fights/m11s/mechanics/weapons";
-import { round2, stepZone, zoneCenter } from "../../../src/geometry";
+import { round2, stepZone, zoneCenter } from "../../../src/lib/geometry";
 import { withYouAt } from "../../../src/lib/partyRoute";
 import { buildPattern, drillFor } from "../../../src/lib/practice";
 import { restSpot } from "../../../src/lib/rest";

@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { shareLink } from "../share";
+import { shareLink } from "../lib/share";
 import { toastSuccess } from "../stores/toast";
 import { ShareIcon } from "./icons";
 

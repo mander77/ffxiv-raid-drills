@@ -2,8 +2,8 @@
 // starts a mechanic from it when the mechanic has no start of its own, and in the full fight
 // every runner (you and the others) goes to it in a quiet stretch.
 
-import { polar } from "../geometry";
 import type { Boss, Fight, Point, Reach, SlotName } from "../types";
+import { polar } from "./geometry";
 import { bossAfter } from "./scene";
 
 /** How far apart two neighbours in the rest formation stand, in arena units. The app's choice,

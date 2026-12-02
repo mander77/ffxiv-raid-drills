@@ -15,9 +15,9 @@ import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
 import { parseChoices, playerLink } from "../lib/pressure";
 import { isCode, newCode } from "../lib/random";
+import { tabOf } from "../lib/tabs";
 import { choicesOf, usePressureStore } from "../stores/pressure";
 import { useSlotStore } from "../stores/slot";
-import { tabOf } from "../tabs";
 import type { Choices, Fight, StepResult } from "../types";
 
 /** What the page shows at /pressure. The player has its own address, so it is not one of these. */

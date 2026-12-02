@@ -1,6 +1,6 @@
 // Phase 3 of the full fight: Arena Split, Massive Meteor and Arcadion Avalanche.
 
-import { zoneCenter } from "../../../../geometry";
+import { zoneCenter } from "../../../../lib/geometry";
 import { random } from "../../../../lib/random";
 import type { FightSeg, SlotName } from "../../../../types";
 import { avalancheScene, firstRound, firstTowerEnd, firstTowersScene, homeSide, massiveScene, otherEnd, otherSide, portalAt, randomEndsSide, randomHalf, randomStackWearer, roundPair, SPLIT_INNER, type SplitEnd, type SplitSide, splitPlans, splitRound, splitTowers } from "../mechanics/split";

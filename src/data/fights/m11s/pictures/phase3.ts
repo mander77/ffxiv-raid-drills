@@ -1,6 +1,6 @@
 // The Learn pictures of Phase 3: Arena Split, Massive Meteor and Arcadion Avalanche.
 
-import { angOf, dist, polar, stepZone, zoneCenter } from "../../../../geometry";
+import { angOf, dist, polar, stepZone, zoneCenter } from "../../../../lib/geometry";
 import { withSeed } from "../../../../lib/random";
 import { byLp, bySlot } from "../../../../lib/slots";
 import type { Overlay, Picture, Point, Preview, RectZone, SlotName } from "../../../../types";

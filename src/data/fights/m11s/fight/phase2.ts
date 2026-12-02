@@ -1,7 +1,7 @@
 // Phase 2 of the full fight: Great Wall of Fire, Orbital Omen and Meteorain. Great Wall of Fire
 // comes again in Phase 4, so its segments are built here for both.
 
-import { partyOf } from "../../../../party";
+import { partyOf } from "../../../../lib/party";
 import type { FightSeg, Scene, SlotName } from "../../../../types";
 import { wallOfFireCrowd } from "../mechanics/meteorain";
 import { cactbot, castStart } from "../sources";

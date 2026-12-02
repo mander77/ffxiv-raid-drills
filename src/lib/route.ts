@@ -7,8 +7,8 @@
 // center (100, 100) and the numbered marks about 16.3 yalms out, which is where this app draws them
 // (25 and about 41 units out). So 1 unit is 0.4 yalm, and the arena is 40 x 40 yalms. No guide
 // states the size; this follows from the waymarks.
-import { dist, rot, thrownTo, zoneCenter } from "../geometry";
 import type { Fight, FightSeg, Point, StepResult, Zone } from "../types";
+import { dist, rot, thrownTo, zoneCenter } from "./geometry";
 import { type RestAt, restOf } from "./rest";
 import { askedZone, scoreClick } from "./scoring";
 

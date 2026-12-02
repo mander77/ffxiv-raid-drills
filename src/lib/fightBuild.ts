@@ -4,8 +4,8 @@
 
 import { CATEGORIES } from "../data/categories";
 import type { ChoiceRow } from "../data/fights/types";
-import { sec } from "../time";
 import type { Ability, Category, Choices, Fight, FightBuild, Hit, Reach, SlotName, TimelineEvent, TLEvent } from "../types";
+import { sec } from "./time";
 
 /** Two times closer than this are the same time: the sources write one decimal. */
 const SAME = 0.05;

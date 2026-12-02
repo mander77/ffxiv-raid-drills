@@ -1,4 +1,4 @@
-import { polar, round2 } from "../../../geometry";
+import { polar, round2 } from "../../../lib/geometry";
 
 interface SoakMarkProps {
   /** The tower's radius, in arena units. */

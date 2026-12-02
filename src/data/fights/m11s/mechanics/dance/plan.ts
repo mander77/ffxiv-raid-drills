@@ -1,7 +1,7 @@
 // Dance of Domination: the cuts in the floor, the pair spots, and where everyone stands.
 
+import { isSupport } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
-import { isSupport } from "../../../../../party";
 import type { PartySpots, Point, SlotName } from "../../../../../types";
 import { partyBy } from "../shared";
 

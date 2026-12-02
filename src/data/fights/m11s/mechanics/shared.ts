@@ -1,6 +1,6 @@
 // What every M11S mechanic uses: the boss, the arena center, the slots, the party and the tanks.
 
-import { polar } from "../../../../geometry";
+import { polar } from "../../../../lib/geometry";
 import type { Boss, PartySpot, PartySpots, Point, SlotName } from "../../../../types";
 import { HITBOX } from "../attacks";
 

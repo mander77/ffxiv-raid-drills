@@ -11,8 +11,8 @@ import { Header } from "./components/Header";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { Toasts } from "./components/Toasts";
 import { TooltipProvider } from "./components/ui/tooltip";
-import { FightContext, scopeOf } from "./fightScope";
 import { useScrollToTopOnNewTab } from "./hooks/useScrollToTopOnNewTab";
+import { FightContext, scopeOf } from "./lib/fightScope";
 import { HomePage } from "./pages/HomePage";
 
 // TS note: import() loads a module when the code runs, not when the app starts, and Vite builds

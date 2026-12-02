@@ -1,12 +1,12 @@
 import { assert, test } from "vitest";
 import { M11S } from "../src/data/fights/m11s";
-import { angOf, dist } from "../src/geometry";
 import { activeSeg } from "../src/lib/fight";
+import { angOf, dist } from "../src/lib/geometry";
+import { SLOT_NAMES } from "../src/lib/party";
 import { partyRoutes } from "../src/lib/partyRoute";
 import { restOf, restSpot } from "../src/lib/rest";
 import { correctRoute, runnerAt } from "../src/lib/route";
 import { bossAfter } from "../src/lib/scene";
-import { SLOT_NAMES } from "../src/party";
 import type { Boss, Point, SlotName } from "../src/types";
 import { buildFight } from "./m11s";
 

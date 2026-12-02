@@ -1,4 +1,4 @@
-import { round2 } from "../../geometry";
+import { round2 } from "../../lib/geometry";
 import type { Point, ZoneLook, ZoneShape } from "../../types";
 
 /** A closed outline as SVG path data. */

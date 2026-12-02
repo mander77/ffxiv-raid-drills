@@ -2,7 +2,7 @@
 
 import { tlAbilities } from "../../../../lib/fightBuild";
 import { shuffle } from "../../../../lib/random";
-import { nearClock } from "../../../../time";
+import { nearClock } from "../../../../lib/time";
 import type { Ability, QuizItem, TimelineEvent } from "../../../../types";
 import { ABILITIES } from "../abilities";
 import { TIMELINE } from "../timeline";

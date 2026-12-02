@@ -1,6 +1,6 @@
 // The M11S fight timeline and the phase labels.
 import { byRole, bySlot } from "../../../lib/slots";
-import { nearClock } from "../../../time";
+import { nearClock } from "../../../lib/time";
 import type { Lines, SlotName, TimelineEvent } from "../../../types";
 import { TRAIL_DELAY } from "./attacks";
 import { kickRule, TRIPLE_RULE } from "./rules";

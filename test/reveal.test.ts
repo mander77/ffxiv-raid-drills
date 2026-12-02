@@ -7,10 +7,10 @@
 import { describe, expect, test } from "vitest";
 import { REACH } from "../src/data/fights/m11s/attacks";
 import { DRILLS } from "../src/data/fights/m11s/drills";
-import { inZone, stepZone, zoneCenter } from "../src/geometry";
+import { inZone, stepZone, zoneCenter } from "../src/lib/geometry";
+import { partyOf, SLOT_NAMES } from "../src/lib/party";
 import { partyStart } from "../src/lib/partyRoute";
 import { buildPattern } from "../src/lib/practice";
-import { partyOf, SLOT_NAMES } from "../src/party";
 import type { Drill, Overlay, SlotName, Step, StepResult } from "../src/types";
 import { CODES } from "./codes";
 import { slotsOf } from "./slots";

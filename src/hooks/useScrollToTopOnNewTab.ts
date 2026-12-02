@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router";
-import { tabOf } from "../tabs";
+import { tabOf } from "../lib/tabs";
 
 /** A new tab starts at the top of the page, also when you open it from a link low on another tab.
     A move to another card of the same tab keeps the scroll. */

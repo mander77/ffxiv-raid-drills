@@ -1,7 +1,7 @@
 // Ecliptic Stampede: the correct areas: the inner puddles, the fireball spots, and a melee's and a
 // tank's spot in their tower.
 
-import { DEG, dist, inArena, inZone } from "../../../../../geometry";
+import { DEG, dist, inArena, inZone } from "../../../../../lib/geometry";
 import type { CircleZone, Point, RectZone, StepResult, Zone } from "../../../../../types";
 import { ATOMIC_PUDDLE, FOUR_WAY_HALF, TANK_TOWER_R } from "../../attacks";
 import { crossCircle, cutOut, nearestTo, rayArea, type Stretch, toEdge } from "../areas";

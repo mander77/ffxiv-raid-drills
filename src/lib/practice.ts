@@ -1,8 +1,8 @@
 // The rules of a Practice mechanic, as plain functions: build its pattern from a code, and answer
 // a step with a click. The Practice page and its tests both use them.
-import { rotOverlay } from "../geometry";
-import { partyOf } from "../party";
 import type { Boss, Drill, DrillKind, Point, Scene, SlotName, StepResult } from "../types";
+import { rotOverlay } from "./geometry";
+import { partyOf } from "./party";
 import { random, withSeed } from "./random";
 import { facingNext } from "./scene";
 import { scoreClick } from "./scoring";

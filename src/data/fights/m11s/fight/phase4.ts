@@ -1,8 +1,8 @@
 // Phase 4 of the full fight: Great Wall of Fire and Orbital Omen again, Ecliptic Stampede and
 // Heartbreak Kick.
 
+import { partyOf } from "../../../../lib/party";
 import { random } from "../../../../lib/random";
-import { partyOf } from "../../../../party";
 import type { FightSeg, Scene, SlotName } from "../../../../types";
 import { ECL_CORNERS, type EclBaiter, type EclMeteors, type EclStart, type EclWall, eclBaiter, eclFourWayScene, eclipticFreeScene, eclipticScene, eclStarts, eclTwoWayScene, eclWallOf, meleeEclScene, meleeFourWayScene, meleeTwoWayScene, tankEclScene } from "../mechanics/ecliptic";
 import { cactbot, castStart } from "../sources";

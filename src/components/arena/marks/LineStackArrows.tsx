@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { addVec, dist, round2, unit } from "../../../geometry";
+import { addVec, dist, round2, unit } from "../../../lib/geometry";
 import type { Point } from "../../../types";
 import { pt } from "../svg";
 

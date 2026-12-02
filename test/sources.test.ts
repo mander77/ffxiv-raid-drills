@@ -20,9 +20,9 @@ import {
 import { bossmod, cactbot, type LineName, ultimateSpawns } from "../src/data/fights/m11s/sources";
 import { TIMELINE } from "../src/data/fights/m11s/timeline";
 import { jumpAt } from "../src/lib/fight";
+import { READY_SLOTS } from "../src/lib/party";
 import { jumpsNext } from "../src/lib/scene";
-import { READY_SLOTS } from "../src/party";
-import { nearClock } from "../src/time";
+import { nearClock } from "../src/lib/time";
 
 const SLOTS = READY_SLOTS;
 /** Two times closer than this are the same time: the sources write one decimal. */

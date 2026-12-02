@@ -7,7 +7,7 @@ import { PageContainer } from "../components/PageContainer";
 import type { FightData } from "../data/fights/types";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
-import { ROLES } from "../party";
+import { ROLES } from "../lib/party";
 import { useSlotStore } from "../stores/slot";
 import type { Role } from "../types";
 

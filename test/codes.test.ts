@@ -1,9 +1,9 @@
 import { assert, describe, expect, test } from "vitest";
 import { DRILLS } from "../src/data/fights/m11s/drills";
 import { buildFight } from "../src/data/fights/m11s/fight";
+import { READY_SLOTS } from "../src/lib/party";
 import { changes } from "../src/lib/practice";
 import { isCode, newCode, random, withSeed } from "../src/lib/random";
-import { READY_SLOTS } from "../src/party";
 import type { SlotName } from "../src/types";
 import { CODES, CODES_TRIED, eachCode, everyPattern, patternsIn, variantOf } from "./codes";
 import {

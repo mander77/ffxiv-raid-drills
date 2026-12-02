@@ -3,7 +3,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useTimeout } from "@/hooks/useTimeout";
 import { cn } from "@/lib/utils";
-import { isReadySlot, partyOf, ROLES, slotName } from "../party";
+import { isReadySlot, partyOf, ROLES, slotName } from "../lib/party";
 import { useSlotStore } from "../stores/slot";
 import type { Role } from "../types";
 

@@ -1,5 +1,5 @@
-import { DEG, round2 } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
+import { DEG, round2 } from "../../lib/geometry";
 import type { Boss } from "../../types";
 
 /** Half of the opening at his rear, in degrees. */

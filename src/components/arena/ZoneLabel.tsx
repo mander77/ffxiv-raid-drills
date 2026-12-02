@@ -1,5 +1,5 @@
-import { unit, zoneCenter, zoneCorners } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
+import { unit, zoneCenter, zoneCorners } from "../../lib/geometry";
 import type { Point, Zone } from "../../types";
 import { ArenaLabel, type LabelLook } from "./ArenaLabel";
 

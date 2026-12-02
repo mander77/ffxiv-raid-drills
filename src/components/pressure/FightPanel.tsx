@@ -4,7 +4,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { useFight } from "../../hooks/useFight";
 import { useFightFrame } from "../../hooks/useFightFrame";
 import { activeSeg, type FightView, nextSeg, upcoming, watchQuestion } from "../../lib/fight";
-import { clock } from "../../time";
+import { clock } from "../../lib/time";
 import type { Fight, FightSeg } from "../../types";
 import { CategoryIcons, categoryNames } from "../CategoryIcons";
 import { LastAnswer } from "../LastAnswer";

@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { angOf, dist, inZone, leftOf, polar, rot, rotZone, stepZone } from "../src/geometry";
+import { angOf, dist, inZone, leftOf, polar, rot, rotZone, stepZone } from "../src/lib/geometry";
 import type { Step, StepResult } from "../src/types";
 
 test("rot turns a point a quarter turn clockwise about the arena center", () => {

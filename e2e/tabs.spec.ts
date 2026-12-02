@@ -1,7 +1,7 @@
 // The site in every browser: each tab opens, the header scrolls away on a phone, a Learn card and a Timeline card can be answered,
 // the Light Party switch changes the slot, a click on Practice's list of mechanics opens one, and Pressure runs a quick round and a shared link to the player.
 import { expect, type Locator, test } from "@playwright/test";
-import { TABS } from "../src/tabs";
+import { TABS } from "../src/lib/tabs";
 
 test("each tab opens from the header", async ({ page }) => {
   const errors: string[] = [];
@@ -171,7 +171,7 @@ test("the Light Party switch changes the slot on the Cheat Sheet", async ({ page
 test("Practice: a correct click and an incorrect click on the arena", async ({ page }) => {
   const { DRILLS } = await import("../src/data/fights/m11s/drills");
   const { buildPattern } = await import("../src/lib/practice");
-  const { rotZone, stepZone, zoneCenter } = await import("../src/geometry");
+  const { rotZone, stepZone, zoneCenter } = await import("../src/lib/geometry");
   const drill = DRILLS.find((m) => m.id === "m-raw-axe");
   if (!drill) throw new Error("no m-raw-axe");
   const code = "K7Q2";

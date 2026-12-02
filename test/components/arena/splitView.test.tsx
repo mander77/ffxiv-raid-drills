@@ -8,7 +8,7 @@ import { LiveArena } from "../../../src/components/arena/LiveArena";
 import { M11S } from "../../../src/data/fights/m11s";
 import { DRILLS } from "../../../src/data/fights/m11s/drills";
 import { LEARN_PICTURES } from "../../../src/data/fights/m11s/pictures";
-import { stepZone, zoneCenter } from "../../../src/geometry";
+import { stepZone, zoneCenter } from "../../../src/lib/geometry";
 import { buildPattern } from "../../../src/lib/practice";
 import type { StepResult } from "../../../src/types";
 

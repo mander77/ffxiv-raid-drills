@@ -1,9 +1,9 @@
 import { assert, test } from "vitest";
 import { M11S } from "../src/data/fights/m11s";
 import { m11sChoices, RANDOM } from "../src/data/fights/m11s/fight";
+import { isReadySlot, isSupport, markRole, otherLightParty, partyOf, READY_SLOTS, ROLES, slotName } from "../src/lib/party";
 import { parseChoices } from "../src/lib/pressure";
 import { type ByRole, type BySlot, byHealer, byLp, byRole, bySlot } from "../src/lib/slots";
-import { isReadySlot, isSupport, markRole, otherLightParty, partyOf, READY_SLOTS, ROLES, slotName } from "../src/party";
 import type { SlotName } from "../src/types";
 
 test("a slot's short name comes from its light party and its role", () => {

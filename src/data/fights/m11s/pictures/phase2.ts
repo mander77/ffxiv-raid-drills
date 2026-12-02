@@ -1,9 +1,9 @@
 // The Learn pictures of Phase 2: Great Wall of Fire, Orbital Omen and Meteorain.
 
-import { polar, zoneCenter } from "../../../../geometry";
+import { polar, zoneCenter } from "../../../../lib/geometry";
+import { otherLightParty, partyOf } from "../../../../lib/party";
 import { withSeed } from "../../../../lib/random";
 import { byRole, bySlot } from "../../../../lib/slots";
-import { otherLightParty, partyOf } from "../../../../party";
 import type { Overlay, Picture, Point, Preview, SlotName, Zone } from "../../../../types";
 import { lineStack, meteorHit, WALL_SECOND_FACING, WALL_SPOTS, wallOfFire } from "../attacks";
 import { BEHIND_ROCK, FIRST_STACK_TANKS, METEOR_ROCKS } from "../mechanics/meteorain";

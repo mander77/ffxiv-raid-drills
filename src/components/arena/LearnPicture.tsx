@@ -1,6 +1,6 @@
-import { zoneCorners } from "../../geometry";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
-import { markRole, partyOf } from "../../party";
+import { zoneCorners } from "../../lib/geometry";
+import { markRole, partyOf } from "../../lib/party";
 import type { Picture, Point, Preview, SlotName } from "../../types";
 import { Arena, pastEndsOf, pieceLayers, splitViewOf, withoutChangedRocks } from "./Arena";
 import { BossMark } from "./BossMark";

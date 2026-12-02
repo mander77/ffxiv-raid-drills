@@ -131,8 +131,8 @@ src/App.tsx          the header and the routes (React Router): one page per path
 src/app.css          Tailwind and the shadcn/ui theme colours, light and dark (ink, slate header,
                      celery highlight; success, danger, warning and later answers; the blue hint),
                      the fonts, the ability category colours
-src/tabs.ts          the tabs: path, label and one-line intro; tabOf
-src/share.ts         sharing the address of the page
+src/lib/tabs.ts      the tabs: path, label and one-line intro; tabOf
+src/lib/share.ts     sharing the address of the page
 src/stores/slot.ts   your slot (one you can pick: a ReadySlot), a Zustand store kept in the browser
 src/stores/progress.ts  your scores (kept in the browser) and the round of Learn, Practice and Timeline
 src/stores/pressure.ts  your Pressure settings: seconds to decide, stops, pattern picks, speed
@@ -232,14 +232,15 @@ src/types/          the shared types, one file per area; index.ts re-exports the
                      (slots, roles), zones (Point, Zone), overlays (Overlay, Boss), drills (Step,
                      Scene, Drill), quiz (QuizItem, Picture), abilities (TimelineEvent, Ability),
                      fight (Fight, FightSeg, Hit, Choices) and reference (ReferenceEntry)
-src/party.ts         party slots: roles, light parties, slot names, isSupport (a tank or a healer).
+src/lib/party.ts     party slots: roles, light parties, slot names, isSupport (a tank or a healer).
                      READY_ROLES are the roles you can pick; add a role there and the type check lists
                      each bySlot that lacks its slots
 src/lib/slots.ts     answers by slot, role or light party (bySlot, byRole, byHealer, byLp), and
                      assertEveryKey (a record built step by step has a value for every key)
 src/lib/random.ts    seeded random (random, withSeed), pattern codes (newCode, isCode), shuffle
-src/geometry.ts      arena geometry: zones, rotation, inZone, thrownTo (where a knockback lands)
-src/fightScope.ts    the fight in the address (scopeOf, withoutFight, inFight) and FightContext
+src/lib/geometry.ts  arena geometry: zones, rotation, inZone, thrownTo (where a knockback lands)
+src/lib/time.ts      fight times as text: sec ("1:24" to 84), clock and nearClock (84 to "1:24")
+src/lib/fightScope.ts  the fight in the address (scopeOf, withoutFight, inFight) and FightContext
 src/hooks/useFight.ts  useFight (the fight you are on); useFightLink.ts (an address in it),
                      useArenaSizes.ts and useFightScope.ts sit beside it
 src/lib/scene.ts     the boss's moves in a scene (jumpsNext, facingNext), and where he stands between
@@ -424,6 +425,9 @@ rebase, run CI or approve a preview again when `main` moves.
     component (not `icons.tsx`, the icon set, or the shadcn/ui files in `ui/`). A page (one per route) goes in `src/pages/` and
     is named `<Name>Page`. A custom hook goes in `src/hooks/`, one per file named after it, and its name starts with `use`. A
     small part that only one page uses stays in that page's file.
+  - The `src/` folder itself holds only the start-up (`main.tsx`, `App.tsx`, `app.css`). Plain
+    functions and the values they share go in `src/lib/`, types in `src/types/`, fight data in
+    `src/data/`.
   - Function components with named exports. The props are a named interface, `<Name>Props`.
   - State in hooks (`useState`), or in a Zustand store (`src/stores/`) when more than one page
     needs it. Events are JSX props (`onClick`). Do not change a React element's classes or add
@@ -447,7 +451,7 @@ rebase, run CI or approve a preview again when `main` moves.
     and `reference.ts`; there it also skips `useTemplate` and `noComponentHookFactories` (a
     `byRole` key such as `Melee` is a role, not a React component). Every fight's
     `sources.json` and generated files stay out: the scripts write them.
-- Leave the values in `src/data/` and `src/geometry.ts` as they are. They are checked against
+- Leave the values in `src/data/` and `src/lib/geometry.ts` as they are. They are checked against
   cactbot and BossMod. Names may change, with the owner's OK.
 - A fight time or an attack size is never typed by hand: read it from `source.gen.ts` with
   `cactbot("Crown of Arcadia", 2)` or `bossmod("CometSpread").range` (in `src/data/fights/m11s/sources.ts`).

@@ -1,11 +1,11 @@
 // What the Learn pictures share: drawing helpers, the players, the attacks an answer assumes,
 // and a picture built from a Practice drill step.
 
-import { angOf, dist, polar, stepZone, zoneCenter } from "../../../../geometry";
+import { angOf, dist, polar, stepZone, zoneCenter } from "../../../../lib/geometry";
+import { markRole, otherLightParty, partyOf, SLOT_NAMES } from "../../../../lib/party";
 import { partyNow, stackedAt, withYouAt } from "../../../../lib/partyRoute";
 import { withSeed } from "../../../../lib/random";
 import { byLp } from "../../../../lib/slots";
-import { markRole, otherLightParty, partyOf, SLOT_NAMES } from "../../../../party";
 import type { Boss, MarkRole, Overlay, Picture, Point, Preview, RectZone, Scene, SlotName, StepResult, Zone, ZoneShape } from "../../../../types";
 import { ATTACK, COMET_R, gust, inYalms, proteanCone, REACH, raidwide, rawSteelBuster, rawSteelImpact, SPREAD_R, spreadHit, voidPuddle } from "../attacks";
 import { DRILLS } from "../drills";

@@ -1,8 +1,8 @@
 // Void Stardust and Orbital Omen: the scenes, with their text and what they draw.
 
-import { dist, inArena } from "../../../../../geometry";
+import { dist, inArena } from "../../../../../lib/geometry";
+import { markRole, partyOf } from "../../../../../lib/party";
 import { shuffle } from "../../../../../lib/random";
-import { markRole, partyOf } from "../../../../../party";
 import type { Boss, Drill, Lines, Overlay, PartySpot, Point, RectZone, Scene, SlotName, Step, Zone } from "../../../../../types";
 import { crushingComet, fireAndFury, ORBITAL_LANE, SPREAD_R, spreadHit, VOID_PUDDLE } from "../../attacks";
 import { ORBITAL_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "../../rules";
