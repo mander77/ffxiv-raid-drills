@@ -27,7 +27,7 @@ Stampede - M11S Mini-Guide"; decisions = `docs/decisions.md`.
 
 | Mechanic | Step | R1 | R2 | Source |
 |---|---|---|---|---|
-| Orbital Omen | All four steps | The same as everyone: at his side in max melee, Hector's dodge | the same | arena (with you); decisions |
+| Orbital Omen | All four steps | The same as everyone: at his side under the boss, Hector's dodge | the same | arena (with you); decisions |
 | Meteorain: first set | Line Stack | NW, behind the tanks, with the party | the same | wtfdig ("Stand in NW line stack") |
 | Meteorain: second set | Line Stack | NE, behind the NE rock | the same | wtfdig ("Stand in NE line stack, then get ready to bait 3rd meteors"); arena `NE_STACK_AT` |
 | Meteorain: third set (ranged bait) | Bait | Under the boss, one of the two closest | the same | wtfdig ("Bait meteor close"); Hector 11:02 |

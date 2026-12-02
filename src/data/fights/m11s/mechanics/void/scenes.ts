@@ -44,7 +44,13 @@ export function buildOrbital(): { overlays: Overlay[]; steps: Step[] } {
   const side = (p: Point): boolean => Math.abs(p[0] - 50) > Math.abs(p[1] - 50);
   const misses = (p: Point, sets: number[]): boolean => sets.every((i) => !inV(p, V[i]) && !inH(p, H[i]));
   const cellRect = (c: number, r: number): RectZone => ({ rect: [c * W, r * W, (c + 1) * W, (r + 1) * W] });
-  const spot = (c: number, r: number): Point => [c === 1 ? 38 : 62, r === 1 ? 44 : 56];
+  /* The shown spot in a middle square: under the boss, at his side, about 2.7 yalms from his
+     center (the owner, 2026-12-02; Hector's video, 8:50, shows the party inside the target ring).
+     The cross to the opposite square is then 5.4 yalms, a walk of 0.9 seconds, so it fits
+     between two sets of lines 1.6 seconds apart. Out at max melee it was 10.7 yalms: too far.
+     The spot is 63 degrees off his facing, out of both Fire and Fury cones. The exact offsets
+     are the app's choice. */
+  const spot = (c: number, r: number): Point => [c === 1 ? 44 : 56, r === 1 ? 47 : 53];
   const c2 = V[1],
     r2 = H[1];
   /** The middle squares that the lines of these sets miss. */
@@ -76,7 +82,7 @@ export function buildOrbital(): { overlays: Overlay[]; steps: Step[] } {
       {
         q: "Before the #1 lines and Fire and Fury: where do you stand?",
         z: { fn: (p) => mid(p) && side(p) && misses(p, [0]), label: spot(c2, r2), show: safeSquares([0]) },
-        a: ["At his side, in max melee.", "Pick a middle square the #1 lines miss.", "Best start: the square where the #2 lines cross."],
+        a: ["At his side, under the boss.", "Pick a middle square the #1 lines miss.", "Best start: the square where the #2 lines cross."],
         reveal: [...FIRE_AND_FURY, ...lanes([0])],
       },
       {
@@ -315,7 +321,7 @@ export const orbitalDrill: Drill["build"] = (s) => {
       "Portals on the north and east edges fire lines across the arena.",
       "They fire in the order shown, 1 to 4.",
       "Fire and Fury cleaves his front and back just after the #1 lines.",
-      "Hector's dodge: stay in max melee.",
+      "Hector's dodge: stay under the boss, at his side.",
       "Cross under the boss to the middle square the next lines miss.",
     ],
     // The whole party does the dodge together (Hector's video, 8:00: "everyone's going to go into the same quadrant").

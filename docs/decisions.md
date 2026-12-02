@@ -1191,8 +1191,14 @@ static wins.
   Each tornado is drawn at its BossMod voidzone, 4 yalms (`Maelstrom`, `TORNADO_R`; issue
   #159). BossMod gives no bait spot, so the spot stays at its edge, and a click inside the
   tornado counts as incorrect (the owner's answer, November 25).
-- Orbital Omen (Hector's dodge): stay against the boss hitbox, at his side, where the #2 lines
-  cross. After #1, cross through him to the other side. After #2, cross back.
+- Orbital Omen (Hector's dodge): stay under the boss, at his side, where the #2 lines cross.
+  After #1, cross through him to the other side. After #2, cross back.
+- Orbital Omen spots under the boss (owner, 2026-12-02, issue #305): the shown spot in each
+  middle square is inside his hitbox, about 2.7 yalms from his center, 63 degrees off his
+  facing (out of Fire and Fury). At max melee the cross was 10.7 yalms, 1.8 seconds at a walk,
+  but the sets of lines go off 1.6 seconds apart (cactbot), so every marker reached the #3 spot
+  0.58 seconds late. Under the boss the cross is 5.4 yalms, 0.9 seconds. Hector's video (8:50)
+  shows the party inside the target ring. A click anywhere in the square still counts.
 - Orbital Omen patterns (owner, November 26, issue #162): the #2 lines always cross at a corner
   of the boss's hitbox, in a middle square (the owner; Hector's video, 470 to 476 s, shows one).
   Each column and each row fires once. The other three sets come in any order: the video shows
@@ -1497,9 +1503,8 @@ static wins.
   it once it gets to the tower. The only moves faster than a walk are the knockbacks, named in
   `THROWS` in `test/lib/fight.test.ts`, which walks every marker frame by frame. Before, a late
   marker jumped to where it would have been on time (M2 at 7:35, after Massive Meteor).
-  - Orbital Omen's third spot is 0.58 seconds late for every slot at a walk: 27 units from the
-    second, 1.6 seconds later. It is a known late spot in `test/lib/route.test.ts` until the
-    owner checks it (issue #305).
+  - Orbital Omen's third spot was 0.58 seconds late for every slot at a walk. The owner moved
+    the spots under the boss (issue #305, see Orbital Omen above), so none is late now.
 - In the run your marker goes from click to click. It never walks to its rest spot before a
   click (`Stop.straight`): a click joins the route only when you make it, so that walk would have
   started before the click, and the marker jumped when you clicked.

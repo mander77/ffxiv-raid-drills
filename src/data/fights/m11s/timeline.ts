@@ -217,7 +217,7 @@ export const TIMELINE: readonly TimelineEvent[] = [
     n: "Orbital Omen and Fire and Fury",
     job: (s) => [
       s === "MT" ? "Keep the boss facing north." : "The boss faces north.",
-      "Hector's dodge: stay in max melee, at his side.",
+      "Hector's dodge: stay under the boss, at his side.",
       "Cross under the boss to the middle square the next lines miss.",
     ],
   },

@@ -94,10 +94,6 @@ const LATE_KNOWN = [
   // When the sixth weapon is a sword, OT stands in its pocket NE and runs around two tornadoes to the
   // south tornado's bait (Hector's video, 6:25): about 0.6 seconds late without Sprint. Owner to check.
   { slot: "OT", title: "Tornadoes", max: 0.7 },
-  // Orbital Omen's third line comes 1.6 seconds after the second, and every slot's spot for it is
-  // about 27 units (11 yalms) across from the second: 1.8 seconds at a walk, so 0.58 seconds late.
-  // Owner to check.
-  ...READY_SLOTS.map((slot) => ({ slot, title: "Orbital Omen", max: 0.6 })),
 ];
 
 test("at run speed the runner is never more than half a second late to a correct spot", () => {
@@ -117,7 +113,7 @@ test("at run speed the runner is never more than half a second late to a correct
       }
     });
   // The route runs to the middle of each spot, so a few tight spots are reached a little after
-  // the hit, as in the fight (the Orbital Omen lines come 1.6 seconds apart). None is far off.
+  // the hit, as in the fight. None is far off.
   assert.deepEqual(late, []);
 });
 

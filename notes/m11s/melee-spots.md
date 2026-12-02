@@ -27,7 +27,7 @@ Stampede - M11S Mini-Guide"; decisions = `docs/decisions.md`.
 
 | Mechanic | Step | M1 | M2 | Source |
 |---|---|---|---|---|
-| Orbital Omen | All four steps | The same as the healer: at his side in max melee, Hector's dodge | the same | arena (with you); decisions |
+| Orbital Omen | All four steps | The same as the healer: at his side under the boss, Hector's dodge | the same | arena (with you); decisions |
 | Meteorain: first set (melee bait) | Bait | Under the boss, one of the two closest | the same | wtfdig ("Melees close to bait meteors") |
 | | Drop | NE, in max melee (the NE rock, 20 units out) | SW, in max melee (15.5 units out, the start of the SW row) | wtfdig; Hector 9:02 to 12:04; decisions; `METEOR_ROCKS` |
 | | First Line Stack (NW) | Stays by the NE rock: not in the stack | Stays by the SW rock | wtfdig spot; arena |
