@@ -1,10 +1,11 @@
 // Pattern codes for the tests: fixed lists, and random codes that name themselves when a test fails.
 
+import type { FightData } from "../src/data/fights/types";
 import { newCode, random, withSeed } from "../src/lib/random";
 import type { Drill } from "../src/types";
 
-/** The fixed pattern codes the safety tests build: they reach every variant (test/data/fights/m11s/codes.test.ts
-    checks it) and many weapon spots and orders. */
+/** The fixed pattern codes the safety tests build, for every fight (codesOf). For M11S they reach
+    every variant (test/data/fights/m11s/codes.test.ts checks it) and many weapon spots and orders. */
 export const CODES: readonly string[] =
   "2222 2345 3K7Q 4ZZ9 5MPA 6BXR 7HJW 8C3T 9DLE AF4N BG5U CQ6V DR7X ES8Y FT9Z GU2B HV3C JW4D KX5F LY6G MZ7H NA8J PB9K QC2L RD3M SE4N TF5P UG6Q VH7R WJ8S".split(
     " ",
@@ -13,6 +14,30 @@ export const CODES: readonly string[] =
 /** The variant a code picks for a drill with variants, as buildPattern picks it. */
 export const variantOf = (drill: Drill, code: string): string | null =>
   drill.variants ? withSeed(code, () => drill.variants?.[Math.floor(random() * drill.variants.length)] ?? null) : null;
+
+/** Each fight's codes, built once. */
+const codesByFight = new Map<string, readonly string[]>();
+
+/** A fight's fixed pattern codes for the safety tests: CODES, then, in a fixed order, one more
+    code for each drill variant that CODES leave out. So every fight's list reaches each variant
+    of its drills, with no list to write by hand (test/data/fights/codes.test.ts checks it).
+    M11S's list is CODES alone. */
+export function codesOf(fight: FightData): readonly string[] {
+  const known = codesByFight.get(fight.id);
+  if (known) return known;
+  const codes = [...CODES];
+  for (const drill of fight.drills) {
+    const missing = new Set(drill.variants ?? []);
+    for (const c of codes) missing.delete(variantOf(drill, c) ?? "");
+    for (let i = 0; missing.size > 0 && i < CODES_TRIED; i++) {
+      const v = variantOf(drill, codeAt(i)) ?? "";
+      if (!missing.delete(v)) continue;
+      codes.push(codeAt(i));
+    }
+  }
+  codesByFight.set(fight.id, codes);
+  return codes;
+}
 
 /** The characters of a pattern code, in the order everyPattern tries them. */
 const CODE_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";

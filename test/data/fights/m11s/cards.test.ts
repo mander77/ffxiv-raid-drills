@@ -1,48 +1,14 @@
+// M11S's own cases of its Timeline cards: the next-mechanic and next-raidwide cards, as M11S's
+// cards/timeline.ts builds them. test/data/fights/cards.test.ts checks every card of every fight.
 import { assert, test } from "vitest";
 import { ABILITIES } from "../../../../src/data/fights/m11s/abilities";
-import { LEARN_CARDS, LEARN_GROUPS, TIMELINE_CARDS } from "../../../../src/data/fights/m11s/cards";
+import { TIMELINE_CARDS } from "../../../../src/data/fights/m11s/cards";
 import { TIMELINE } from "../../../../src/data/fights/m11s/timeline";
 import { tlAbilities } from "../../../../src/lib/fightBuild";
-import { readingMs } from "../../../../src/lib/pressure";
-import { sec } from "../../../../src/lib/time";
 import type { Ability } from "../../../../src/types";
-import { assertLines } from "../../../lines";
-import { slotsOf } from "../../../slots";
 
-const ALL = [...LEARN_CARDS, ...TIMELINE_CARDS];
 /** The abilities that row i of the timeline covers. */
 const rowAbilities = (i: number): Ability[] => tlAbilities(ABILITIES, TIMELINE, i);
-
-test("every question has one correct answer and no repeated options", () => {
-  for (const item of ALL)
-    for (const s of slotsOf(item.id)) {
-      const q = item.build(s);
-      assert.equal(q.options.filter((o) => o.correct).length, 1, item.id);
-      assert.equal(new Set(q.options.map((o) => o.t)).size, q.options.length, item.id);
-      assert.ok(q.prompt, item.id);
-      assertLines(q.why, `${item.id} why`);
-      assertLines(q.rule, `${item.id} rule`);
-    }
-});
-
-test("pressure reading time: about 4 words a second, at least 2 seconds", () => {
-  assert.equal(readingMs(["one two three"]), 2000);
-  assert.equal(readingMs(["one two three four five six", "seven eight nine ten"]), 2500);
-  for (const item of ALL) {
-    const q = item.build("H1"),
-      ms = readingMs([q.prompt, ...q.options.map((o) => o.t)]);
-    assert.isAtMost(ms, 30000, `${item.id} takes ${ms} ms to read`);
-  }
-});
-
-test("question ids are unique", () => {
-  const ids = ALL.map((x) => x.id);
-  assert.equal(new Set(ids).size, ids.length);
-});
-
-test("the timeline runs in time order", () => {
-  for (let i = 1; i < TIMELINE.length; i++) assert.isAbove(sec(TIMELINE[i].t), sec(TIMELINE[i - 1].t), TIMELINE[i].n);
-});
 
 test("a next-mechanic card never offers a second time before the first time", () => {
   const pointsBack = [
@@ -118,14 +84,4 @@ test("every raidwide on the ability list is a next-raidwide answer, in fight ord
     orders,
     [...orders].sort((a, b) => a - b),
   );
-});
-
-test("every Learn card is in exactly one mechanic chip", () => {
-  const grouped = LEARN_GROUPS.flatMap((g) => g.ids);
-  assert.sameMembers(
-    grouped,
-    LEARN_CARDS.map((q) => q.id),
-    "the chips cover each Learn card",
-  );
-  assert.equal(new Set(grouped).size, grouped.length, "no card is in two chips");
 });

@@ -1,7 +1,7 @@
 import { describe, expect, test } from "vitest";
-import { M11S } from "../../src/data/fights/m11s";
 import { CROWN_STRIPS } from "../../src/data/fights/m11s/attacks";
 import { cactbot, castStart } from "../../src/data/fights/m11s/sources";
+import type { FightData } from "../../src/data/fights/types";
 import {
   activeSeg,
   answerFightStep,
@@ -32,9 +32,19 @@ import {
 } from "../../src/lib/fight";
 import { restOf } from "../../src/lib/rest";
 import { runnerAt } from "../../src/lib/route";
+import type { Choices } from "../../src/types";
+import { ENGINE_FIGHTS } from "../fights";
 import { buildFight, MANY_FIGHTS_TIMEOUT } from "../m11s";
 
+/** M11S's fight, for its own moments further down. */
 const fight = () => buildFight("H1", "K7Q2");
+
+/** Every value of every pick, the others Random; Random alone for a fight with no picks. */
+const everyPick = (data: FightData): Choices[] => {
+  const { rows, random } = data.fullFight;
+  const picks = rows.flatMap((row) => row.options.map(([value]) => ({ ...random, [row.key]: value })));
+  return picks.length > 0 ? picks : [random];
+};
 
 test("the player asks without telling you to click", () => {
   expect(watchQuestion("Click where the party stacks.")).toBe("Where the party stacks.");
@@ -47,16 +57,187 @@ test("the player asks without telling you to click", () => {
   expect(watchQuestion("Where do you bait?")).toBe("Where do you bait?");
 });
 
-describe("where the fight is", () => {
-  test("a mechanic is on the arena from its start until 3 seconds after its last hit", () => {
-    const f = fight();
-    const seg = f.segs[0];
-    const last = seg.due[seg.due.length - 1];
-    expect(activeSeg(f, seg.from - 0.1)).toBe(-1);
-    expect(activeSeg(f, seg.from)).toBe(0);
-    expect(activeSeg(f, last + 3)).toBe(0);
+// The engine's rules, on every fight and on the made-up test fight, so they cannot lean on M11S.
+describe.each(ENGINE_FIGHTS)("$id", (data) => {
+  const fight = () => data.fullFight.build("H1", "K7Q2", data.fullFight.random);
+
+  describe("where the fight is", () => {
+    test("a mechanic is on the arena from its start until 3 seconds after its last hit", () => {
+      const f = fight();
+      const seg = f.segs[0];
+      const last = seg.due[seg.due.length - 1];
+      expect(activeSeg(f, seg.from - 0.1)).toBe(-1);
+      expect(activeSeg(f, seg.from)).toBe(0);
+      expect(activeSeg(f, last + 3)).toBe(0);
+    });
+
+    test("a step is asked before its hit", () => {
+      const f = fight();
+      for (const seg of f.segs)
+        seg.due.forEach((d, j) => {
+          expect(askAt(f, seg, j)).toBeLessThan(d);
+          expect(askAt(f, seg, j)).toBeGreaterThanOrEqual(seg.from);
+        });
+    });
   });
 
+  describe("the run", () => {
+    test("starts LEAD seconds before the first mechanic, with a 3-2-1", () => {
+      const s = newFightState("run", fight());
+      expect(s.t).toBeCloseTo(s.fight.segs[0].from - LEAD);
+      expect(countdownOf(s)).toEqual({ n: 3, name: s.fight.segs[0].title });
+    });
+
+    test("with nothing on the floor, skips to LEAD seconds before the next mechanic", () => {
+      const s = newFightState("run", fight());
+      const seg = s.fight.segs[1];
+      s.t = s.fight.segs[0].due[s.fight.segs[0].due.length - 1] + 3.5;
+      s.results[0] = s.fight.segs[0].due.map(() => ({ p: [0, 0], correct: true, z: { c: [0, 0], r: 1 }, drop: null }));
+      tickFight(s, 0.016, 1);
+      expect(s.t).toBeGreaterThanOrEqual(seg.from - LEAD - 0.001);
+      expect(s.t).toBeLessThan(seg.from);
+    });
+
+    test("a step not answered by its hit is too slow, and a click answers only once it is asked", () => {
+      const s = newFightState("run", fight());
+      const seg = s.fight.segs[0];
+      s.t = seg.from;
+      if (askFrom(seg, 0) > seg.from) expect(clickTarget(s)).toBe(-1);
+      s.t = askFrom(seg, 0);
+      expect(clickTarget(s)).toBe(0);
+      s.t = seg.due[0] - 0.01;
+      const tick = tickFight(s, 0.02, 1);
+      expect(tick.answers[0]?.kind).toBe("slow");
+      expect(s.results[0][0].missed).toBe(true);
+    });
+
+    test("a correct click counts, and the last one scores its drill", () => {
+      const s = newFightState("run", fight());
+      const seg = s.fight.segs[0];
+      let last = null;
+      for (let j = 0; j < seg.due.length; j++) {
+        s.t = askFrom(seg, j) + 2;
+        last = answerFightStep(s, 0, null);
+        expect(last?.kind).toBe("correct");
+      }
+      expect(last?.scored).toEqual({ drill: seg.drills[0], allCorrect: true });
+      expect(s.clicks).toHaveLength(0);
+    });
+
+    test("after its last click, the mechanic's last hit lands at once and the result holds", () => {
+      const s = newFightState("run", fight());
+      const seg = s.fight.segs[0];
+      s.t = askFrom(seg, 0);
+      for (let j = 0; j < seg.due.length; j++) answerFightStep(s, 0, null);
+      tickFight(s, 0.016, 1);
+      expect(s.t).toBeCloseTo(seg.due[seg.due.length - 1] - 0.05);
+      s.t = seg.due[seg.due.length - 1] + RESULT_HOLD - 0.1;
+      tickFight(s, 0.016, 1);
+      expect(activeSeg(s.fight, s.t)).toBe(0);
+    });
+
+    test("stops at each new mechanic when asked", () => {
+      const s = newFightState("run", fight(), { stops: true });
+      tickFight(s, LEAD + 0.01, 1);
+      expect(s.paused).toBe(true);
+      expect(s.waitingForGo).toBe(true);
+      expect(viewOf(s).waitingForGo).toBe(true);
+    });
+  });
+
+  describe("Watch the Correct Moves", () => {
+    test("answers every step correct by itself, at the given speed", () => {
+      const s = newFightState("watch", fight());
+      let done = false;
+      for (let i = 0; i < 100_000 && !done; i++) done = tickFight(s, 0.05, 2).done;
+      expect(done).toBe(true);
+      for (const res of s.results) expect(res.every((r) => r.correct)).toBe(true);
+    });
+
+    test("the prompt gives the correct move, and nothing turns red", () => {
+      const s = newFightState("watch", fight());
+      const seg = s.fight.segs[0];
+      s.t = seg.due[0] - 1;
+      const p = promptOf(s);
+      expect(p.text).toBe(seg.scene.steps[0].a[0]);
+      expect(p.tone).toBe("ask");
+      expect(p.ring?.urgent).toBe(false);
+    });
+  });
+
+  describe("the HUD", () => {
+    test("the cast bar fills toward the next line", () => {
+      const s = newFightState("watch", fight());
+      const e = s.lines[0];
+      s.t = e.t - 0.5;
+      const c = castOf(s);
+      expect(c.casting).toBe(true);
+      expect(c.name).toBe(e.name);
+      expect(c.fill).toBeGreaterThan(0);
+    });
+
+    test("the casts in view: up to 30 seconds ahead and 2 behind, in time order", () => {
+      const s = newFightState("watch", fight());
+      for (const t of [0, 60, 200, 400]) {
+        s.t = t;
+        const marks = castsAhead(s);
+        for (const m of marks) {
+          expect(m.left).toBeLessThanOrEqual(CASTS_AHEAD);
+          expect(m.left).toBeGreaterThanOrEqual(-2);
+        }
+        for (let k = 1; k < marks.length; k++) expect(marks[k].left).toBeGreaterThanOrEqual(marks[k - 1].left);
+      }
+    });
+
+    test("the casts in view are every line in the window, for every pick, though it looks only at those", () => {
+      for (const choices of everyPick(data)) {
+        const s = newFightState("watch", data.fullFight.build("H1", "K7Q2", choices));
+        // castsAhead skips to the first line in view, so the lines must be in time order.
+        for (let k = 1; k < s.lines.length; k++) expect(s.lines[k].t).toBeGreaterThanOrEqual(s.lines[k - 1].t);
+        for (let t = -5; t < s.fight.end + 5; t += 0.7) {
+          s.t = t;
+          for (const past of [CASTS_PAST, 10]) {
+            const every = s.lines.flatMap((e, i) => (e.t - t >= -past && e.t - t <= CASTS_AHEAD ? [i] : []));
+            expect(castsAhead(s, past).map((m) => m.i)).toEqual(every);
+          }
+        }
+      }
+    });
+
+    test("on a phone, no cast jumps onto one that went off, for every pick", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
+      // The sideways strip at 375 px: CastList's "x" sizes in a 304-pixel box, and a cast's name
+      // 72 pixels wide (w-18). A gone cast hides its name there, so only the names to come can meet.
+      const box = 304;
+      const { now, end, gap } = { now: 56, end: 12, gap: 76 };
+      const nameWidth = 72;
+      const step = 0.05;
+      // A cast slides as the room of gone casts runs out, faster when several fade at once, but
+      // well under this in one step. A jump onto a gone cast was 27 pixels or more.
+      const maxMove = 12;
+      for (const choices of everyPick(data)) {
+        const s = newFightState("watch", data.fullFight.build("H1", "K7Q2", choices));
+        let was = new Map<number, number>();
+        for (let t = 0; t < s.lines[s.lines.length - 1].t + CASTS_PAST; t += step) {
+          s.t = t;
+          const marks = castsAhead(s);
+          const places = castPositions(marks, box - end, now, gap);
+          const at = new Map(marks.map((m, k) => [m.i, places[k]]));
+          marks.forEach((m, k) => {
+            const moved = Math.abs((was.get(m.i) ?? places[k]) - places[k]);
+            if (moved > maxMove) expect.fail(`${m.name} jumps ${moved.toFixed(0)} px at ${t.toFixed(1)} s (${JSON.stringify(choices)})`);
+            const next = marks[k + 1];
+            if (next && m.left >= 0 && places[k + 1] - places[k] < nameWidth)
+              expect.fail(`${m.name} and ${next.name} overlap at ${t.toFixed(1)} s (${JSON.stringify(choices)})`);
+          });
+          was = at;
+        }
+      }
+    });
+  });
+});
+
+// M11S's own moments, read from its cactbot timeline and BossMod casts.
+describe("where the fight is", () => {
   test("Heartbreak Kick asks at each set's first and last hit, and its tower stays until hit 7", () => {
     const f = fight();
     const si = f.segs.findIndex((seg) => seg.title === "Heartbreak Kick");
@@ -72,13 +253,8 @@ describe("where the fight is", () => {
     expect(activeSeg(f, cactbot("Heartbreak Kick 7") + 3)).toBe(si);
   });
 
-  test("a step is asked before its hit, and a weapon waits for the boss's turn", () => {
+  test("a weapon waits for the boss's turn", () => {
     const f = fight();
-    for (const seg of f.segs)
-      seg.due.forEach((d, j) => {
-        expect(askAt(f, seg, j)).toBeLessThan(d);
-        expect(askAt(f, seg, j)).toBeGreaterThanOrEqual(seg.from);
-      });
     const weapons = f.segs.find((seg) => seg.turn);
     if (!weapons?.turn) throw new Error("the fight needs a mechanic where the boss turns");
     const j = weapons.scene.steps.length - weapons.turn.weapons;
@@ -86,79 +262,7 @@ describe("where the fight is", () => {
   });
 });
 
-describe("the run", () => {
-  test("starts LEAD seconds before the first mechanic, with a 3-2-1", () => {
-    const s = newFightState("run", fight());
-    expect(s.t).toBeCloseTo(s.fight.segs[0].from - LEAD);
-    expect(countdownOf(s)).toEqual({ n: 3, name: s.fight.segs[0].title });
-  });
-
-  test("with nothing on the floor, skips to LEAD seconds before the next mechanic", () => {
-    const s = newFightState("run", fight());
-    const seg = s.fight.segs[1];
-    s.t = s.fight.segs[0].due[s.fight.segs[0].due.length - 1] + 3.5;
-    s.results[0] = s.fight.segs[0].due.map(() => ({ p: [0, 0], correct: true, z: { c: [0, 0], r: 1 }, drop: null }));
-    tickFight(s, 0.016, 1);
-    expect(s.t).toBeGreaterThanOrEqual(seg.from - LEAD - 0.001);
-    expect(s.t).toBeLessThan(seg.from);
-  });
-
-  test("a step not answered by its hit is too slow, and a click answers only once it is asked", () => {
-    const s = newFightState("run", fight());
-    const seg = s.fight.segs[0];
-    s.t = seg.from;
-    if (askFrom(seg, 0) > seg.from) expect(clickTarget(s)).toBe(-1);
-    s.t = askFrom(seg, 0);
-    expect(clickTarget(s)).toBe(0);
-    s.t = seg.due[0] - 0.01;
-    const tick = tickFight(s, 0.02, 1);
-    expect(tick.answers[0]?.kind).toBe("slow");
-    expect(s.results[0][0].missed).toBe(true);
-  });
-
-  test("a correct click counts, and the last one scores its drill", () => {
-    const s = newFightState("run", fight());
-    const seg = s.fight.segs[0];
-    let last = null;
-    for (let j = 0; j < seg.due.length; j++) {
-      s.t = askFrom(seg, j) + 2;
-      last = answerFightStep(s, 0, null);
-      expect(last?.kind).toBe("correct");
-    }
-    expect(last?.scored).toEqual({ drill: seg.drills[0], allCorrect: true });
-    expect(s.clicks).toHaveLength(0);
-  });
-
-  test("after its last click, the mechanic's last hit lands at once and the result holds", () => {
-    const s = newFightState("run", fight());
-    const seg = s.fight.segs[0];
-    s.t = askFrom(seg, 0);
-    for (let j = 0; j < seg.due.length; j++) answerFightStep(s, 0, null);
-    tickFight(s, 0.016, 1);
-    expect(s.t).toBeCloseTo(seg.due[seg.due.length - 1] - 0.05);
-    s.t = seg.due[seg.due.length - 1] + RESULT_HOLD - 0.1;
-    tickFight(s, 0.016, 1);
-    expect(activeSeg(s.fight, s.t)).toBe(0);
-  });
-
-  test("stops at each new mechanic when asked", () => {
-    const s = newFightState("run", fight(), { stops: true });
-    tickFight(s, LEAD + 0.01, 1);
-    expect(s.paused).toBe(true);
-    expect(s.waitingForGo).toBe(true);
-    expect(viewOf(s).waitingForGo).toBe(true);
-  });
-});
-
 describe("Watch the Correct Moves", () => {
-  test("answers every step correct by itself, at the given speed", () => {
-    const s = newFightState("watch", fight());
-    let done = false;
-    for (let i = 0; i < 100_000 && !done; i++) done = tickFight(s, 0.05, 2).done;
-    expect(done).toBe(true);
-    for (const res of s.results) expect(res.every((r) => r.correct)).toBe(true);
-  });
-
   test("a step chip goes to its step, a few seconds before its correct move, back or on", () => {
     for (const from of ["start", "end"] as const) {
       const s = newFightState("watch", fight(), { paused: true });
@@ -185,29 +289,9 @@ describe("Watch the Correct Moves", () => {
       for (let j = 0; j < s.results[si].length; j++) expect(seg.due[j]).toBeLessThanOrEqual(s.fight.segs[2].from);
     });
   });
-
-  test("the prompt gives the correct move, and nothing turns red", () => {
-    const s = newFightState("watch", fight());
-    const seg = s.fight.segs[0];
-    s.t = seg.due[0] - 1;
-    const p = promptOf(s);
-    expect(p.text).toBe(seg.scene.steps[0].a[0]);
-    expect(p.tone).toBe("ask");
-    expect(p.ring?.urgent).toBe(false);
-  });
 });
 
 describe("the HUD", () => {
-  test("the cast bar fills toward the next line", () => {
-    const s = newFightState("watch", fight());
-    const e = s.lines[0];
-    s.t = e.t - 0.5;
-    const c = castOf(s);
-    expect(c.casting).toBe(true);
-    expect(c.name).toBe(e.name);
-    expect(c.fill).toBeGreaterThan(0);
-  });
-
   test("a cast in view is the boss's own cast (BossMod: Boss->self, single-target) or a hit", () => {
     const s = newFightState("watch", fight());
     s.t = 44;
@@ -217,35 +301,6 @@ describe("the HUD", () => {
     s.t = 80;
     expect(kind("Cometite 1 drops")).toBe(true);
     expect(kind("Cometite 1")).toBe(false);
-  });
-
-  test("the casts in view: up to 30 seconds ahead and 2 behind, in time order", () => {
-    const s = newFightState("watch", fight());
-    for (const t of [0, 60, 200, 400]) {
-      s.t = t;
-      const marks = castsAhead(s);
-      for (const m of marks) {
-        expect(m.left).toBeLessThanOrEqual(CASTS_AHEAD);
-        expect(m.left).toBeGreaterThanOrEqual(-2);
-      }
-      for (let k = 1; k < marks.length; k++) expect(marks[k].left).toBeGreaterThanOrEqual(marks[k - 1].left);
-    }
-  });
-
-  test("the casts in view are every line in the window, for every pick, though it looks only at those", () => {
-    const picks = M11S.fullFight.rows.flatMap((row) => row.options.map(([value]) => ({ ...M11S.fullFight.random, [row.key]: value })));
-    for (const choices of picks) {
-      const s = newFightState("watch", buildFight("H1", "K7Q2", choices));
-      // castsAhead skips to the first line in view, so the lines must be in time order.
-      for (let k = 1; k < s.lines.length; k++) expect(s.lines[k].t).toBeGreaterThanOrEqual(s.lines[k - 1].t);
-      for (let t = -5; t < s.fight.end + 5; t += 0.7) {
-        s.t = t;
-        for (const past of [CASTS_PAST, 10]) {
-          const every = s.lines.flatMap((e, i) => (e.t - t >= -past && e.t - t <= CASTS_AHEAD ? [i] : []));
-          expect(castsAhead(s, past).map((m) => m.i)).toEqual(every);
-        }
-      }
-    }
   });
 
   test("a hit goes off when a playing clock passes its time; a cast, a jump or a seek back does not", () => {
@@ -280,38 +335,6 @@ describe("the HUD", () => {
     expect(castFade(1)).toBe(1);
     expect(castFade(-0.5)).toBe(0.75);
     expect(castFade(-3)).toBe(0);
-  });
-
-  test("on a phone, no cast jumps onto one that went off, for every pick", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-    // The sideways strip at 375 px: CastList's "x" sizes in a 304-pixel box, and a cast's name
-    // 72 pixels wide (w-18). A gone cast hides its name there, so only the names to come can meet.
-    const box = 304;
-    const { now, end, gap } = { now: 56, end: 12, gap: 76 };
-    const nameWidth = 72;
-    const step = 0.05;
-    // A cast slides as the room of gone casts runs out, faster when several fade at once, but
-    // well under this in one step. A jump onto a gone cast was 27 pixels or more.
-    const maxMove = 12;
-    // Every value of every pick, the others random from the code.
-    const picks = M11S.fullFight.rows.flatMap((row) => row.options.map(([value]) => ({ ...M11S.fullFight.random, [row.key]: value })));
-    for (const choices of picks) {
-      const s = newFightState("watch", buildFight("H1", "K7Q2", choices));
-      let was = new Map<number, number>();
-      for (let t = 0; t < s.lines[s.lines.length - 1].t + CASTS_PAST; t += step) {
-        s.t = t;
-        const marks = castsAhead(s);
-        const places = castPositions(marks, box - end, now, gap);
-        const at = new Map(marks.map((m, k) => [m.i, places[k]]));
-        marks.forEach((m, k) => {
-          const moved = Math.abs((was.get(m.i) ?? places[k]) - places[k]);
-          if (moved > maxMove) expect.fail(`${m.name} jumps ${moved.toFixed(0)} px at ${t.toFixed(1)} s (${JSON.stringify(choices)})`);
-          const next = marks[k + 1];
-          if (next && m.left >= 0 && places[k + 1] - places[k] < nameWidth)
-            expect.fail(`${m.name} and ${next.name} overlap at ${t.toFixed(1)} s (${JSON.stringify(choices)})`);
-        });
-        was = at;
-      }
-    }
   });
 });
 

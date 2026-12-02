@@ -1,14 +1,10 @@
 // The site's vocabulary: src/data/vocabulary.ts must say what docs/vocabulary.md says, and no
 // player text may hold a word that the file's Checklist searches find.
 import { readFileSync } from "node:fs";
-import { assert, test } from "vitest";
+import { assert, describe, test } from "vitest";
 import { KINDS } from "../../src/components/MechanicIcon";
-import { ABILITIES } from "../../src/data/fights/m11s/abilities";
-import { LEARN_CARDS, TIMELINE_CARDS } from "../../src/data/fights/m11s/cards";
-import { DRILLS } from "../../src/data/fights/m11s/drills";
-import { buildFight, CHOICE_ROWS } from "../../src/data/fights/m11s/fight";
-import { LEARN_PICTURES } from "../../src/data/fights/m11s/pictures";
-import { TIMELINE } from "../../src/data/fights/m11s/timeline";
+import { FIGHTS } from "../../src/data/fights";
+import type { FightData } from "../../src/data/fights/types";
 import { CHECKS, CONVERSIONS } from "../../src/data/vocabulary";
 import { READY_SLOTS } from "../../src/lib/party";
 import { withSeed } from "../../src/lib/random";
@@ -16,7 +12,6 @@ import { MANY_FIGHTS_TIMEOUT } from "../m11s";
 import { slotsOf } from "../slots";
 
 const DOC = readFileSync(new URL("../../docs/vocabulary.md", import.meta.url), "utf8");
-const SLOTS = READY_SLOTS;
 /** Codes for the random parts, so each pattern's text is read. */
 const CODES = ["ABCD", "QWER", "ZXCV", "TYUI", "GHJK", "BNMP"];
 
@@ -54,16 +49,17 @@ test("the searches in the code are the Checklist's searches in docs/vocabulary.m
   );
 });
 
-/** Every line of player text, each with where it is. */
-function playerText(): [string, string][] {
+/** Every line of player text of a fight, each with where it is. */
+function playerText(fight: FightData): [string, string][] {
   const out: [string, string][] = [];
   const add = (where: string, ...lines: string[]) => {
     for (const line of lines) out.push([where, line]);
   };
-  for (const s of [...SLOTS, "M1", "M2"] as const)
+  const { fullFight } = fight;
+  for (const s of READY_SLOTS)
     for (const code of CODES)
       withSeed(code, () => {
-        for (const m of DRILLS.filter((d) => slotsOf(d.id).includes(s))) {
+        for (const m of fight.drills.filter((d) => slotsOf(fight, d.id).includes(s))) {
           add(m.id, m.title);
           for (const v of m.variants ?? [null]) {
             const sc = m.build(s, v);
@@ -72,38 +68,42 @@ function playerText(): [string, string][] {
             for (const st of sc.steps) add(`${m.id} step`, st.q, ...st.a);
           }
         }
-        for (const c of [...LEARN_CARDS, ...TIMELINE_CARDS].filter((x) => slotsOf(x.id).includes(s))) {
+        for (const c of [...fight.learnCards, ...fight.timelineCards].filter((x) => slotsOf(fight, x.id).includes(s))) {
           const q = c.build(s);
           add(c.id, q.prompt, ...q.options.map((o) => o.t), ...q.why, ...q.rule);
-          const pic = LEARN_PICTURES[c.id]?.(s);
+          const pic = fight.pictures[c.id]?.(s);
           if (pic?.note) add(`${c.id} picture`, pic.note);
           for (const o of [...(pic?.overlays ?? []), ...(pic?.before ?? []), ...(pic?.after ?? [])])
             if (o.t === "tag") add(`${c.id} tag`, o.text);
         }
-        if (!SLOTS.some((r) => r === s)) return;
-        const f = buildFight(s, code);
+        const f = fullFight.build(s, code, fullFight.random);
         add("fight", f.summary, ...f.segs.map((seg) => seg.title));
       });
-  for (const row of TIMELINE) for (const s of slotsOf(row.n)) add(`timeline ${row.t}`, row.n, ...row.job(s));
-  for (const a of ABILITIES) add(`ability ${a.name}`, a.name, a.note);
+  for (const row of fight.timeline) for (const s of slotsOf(fight, row.n)) add(`timeline ${row.t}`, row.n, ...row.job(s));
+  for (const a of fight.abilities) add(`ability ${a.name}`, a.name, a.note);
   for (const k of Object.values(KINDS)) add(`kind ${k.name}`, k.name, k.meaning);
-  for (const r of CHOICE_ROWS) add("settings", r.label, ...r.options.map(([, text]) => text));
+  for (const r of fullFight.rows) add("settings", r.label, ...r.options.map(([, text]) => text));
   return out;
 }
 
-test("no player text has a word that the Checklist searches find", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-  const lines = playerText();
-  assert.isAbove(new Set(lines.map(([, l]) => l)).size, 500, "the test reads the player text");
-  const found = new Set<string>();
-  for (const [where, line] of lines)
-    for (const check of CHECKS)
-      for (const search of check.searches) {
-        const m = new RegExp(search.source, "g");
-        for (const hit of line.matchAll(m)) {
-          const before = line.slice(0, hit.index).trimEnd().split(/\s+/).pop();
-          if (check.notAfter && before === check.notAfter) continue;
-          found.add(`${where}: "${hit[0]}" in "${line}" (${check.means})`);
+describe.each(FIGHTS)("$id", (fight) => {
+  test("no player text has a word that the Checklist searches find", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
+    const lines = playerText(fight);
+    // The test reads the text of every drill and every card.
+    const read = new Set(lines.map(([where]) => where));
+    for (const id of [...fight.drills, ...fight.learnCards, ...fight.timelineCards].map((x) => x.id))
+      assert.isTrue(read.has(id), `the test reads the text of ${id}`);
+    const found = new Set<string>();
+    for (const [where, line] of lines)
+      for (const check of CHECKS)
+        for (const search of check.searches) {
+          const m = new RegExp(search.source, "g");
+          for (const hit of line.matchAll(m)) {
+            const before = line.slice(0, hit.index).trimEnd().split(/\s+/).pop();
+            if (check.notAfter && before === check.notAfter) continue;
+            found.add(`${where}: "${hit[0]}" in "${line}" (${check.means})`);
+          }
         }
-      }
-  assert.deepEqual([...found], []);
+    assert.deepEqual([...found], []);
+  });
 });

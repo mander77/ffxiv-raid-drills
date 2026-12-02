@@ -518,7 +518,7 @@ test("Meteorain: Last Line Stack: the tethers and their portals are gone once th
   // due. From then on, through Triple Tyrannhilation, no tether or portal is on the arena.
   const drill = DRILLS.find((d) => d.id === "m-meteor-4");
   if (!drill) throw new Error("no m-meteor-4");
-  for (const slot of slotsOf(drill.id))
+  for (const slot of slotsOf(M11S, drill.id))
     eachOf(CODES.slice(0, 8), (code) => {
       const { scene, quarterTurns } = buildPattern(drill, slot, code);
       const results: StepResult[] = [];

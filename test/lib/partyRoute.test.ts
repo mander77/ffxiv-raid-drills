@@ -1,4 +1,5 @@
 import { assert, test } from "vitest";
+import { M11S } from "../../src/data/fights/m11s";
 import { COMET_R, REACH } from "../../src/data/fights/m11s/attacks";
 import { DRILLS } from "../../src/data/fights/m11s/drills";
 import { ECL_START } from "../../src/data/fights/m11s/mechanics/ecliptic";
@@ -45,7 +46,7 @@ const WITH_PARTY = [
 
 /** Every scene a drill builds for these codes and both slots. */
 function scenesOf(d: Drill): Array<{ sc: Scene; k: number; s: SlotName; code: string }> {
-  return slotsOf(d.id).flatMap((s) =>
+  return slotsOf(M11S, d.id).flatMap((s) =>
     CODES.map((code) => {
       const { scene, quarterTurns } = buildPattern(d, s, code);
       return { sc: scene, k: quarterTurns, s, code };
@@ -68,7 +69,7 @@ function correctResults(sc: Scene): StepResult[] {
 const near = (a: Point | undefined, b: Point): boolean => a != null && dist(a, b) < 0.01;
 
 test("the drills that draw the party are the ones this slice built", () => {
-  const drawn = DRILLS.filter((d) => buildPattern(d, slotsOf(d.id)[0], "K7Q2").scene.party).map((d) => d.id);
+  const drawn = DRILLS.filter((d) => buildPattern(d, slotsOf(M11S, d.id)[0], "K7Q2").scene.party).map((d) => d.id);
   assert.sameMembers(drawn, WITH_PARTY);
 });
 

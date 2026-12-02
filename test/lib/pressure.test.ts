@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
-import { M11S } from "../../src/data/fights/m11s";
-import { QUICK_SIZE, quickRound, timerAt, weight, weighted } from "../../src/lib/pressure";
+import { QUICK_SIZE, quickRound, readingMs, timerAt, weight, weighted } from "../../src/lib/pressure";
+import { ENGINE_FIGHTS } from "../fights";
 
 test("a card you never saw or often got incorrect comes up more, and none drops out", () => {
   assert.equal(weight(undefined), 3);
@@ -23,10 +23,16 @@ test("the weighted order keeps every card once, heavy ones first more often", ()
   assert.isAbove(bFirst, 150, "b, never seen, weighs 3 against a's 0.3");
 });
 
-test("a quick round has 12 different cards", () => {
-  const cards = quickRound(M11S, {});
-  assert.equal(cards.length, QUICK_SIZE);
-  assert.equal(new Set(cards.map((c) => c.id)).size, QUICK_SIZE);
+test.each(ENGINE_FIGHTS)("$id: a quick round has 12 different cards, or every card of a smaller fight", (fight) => {
+  const size = Math.min(QUICK_SIZE, fight.learnCards.length + fight.timelineCards.length);
+  const cards = quickRound(fight, {});
+  assert.equal(cards.length, size);
+  assert.equal(new Set(cards.map((c) => c.id)).size, size);
+});
+
+test("pressure reading time: about 4 words a second, at least 2 seconds", () => {
+  assert.equal(readingMs(["one two three"]), 2000);
+  assert.equal(readingMs(["one two three four five six", "seven eight nine ten"]), 2500);
 });
 
 test("the timer fills while you read, then drains while you decide, and is low in its last third", () => {
