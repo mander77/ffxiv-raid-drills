@@ -1,8 +1,9 @@
 // TimelinePicture: the fight timeline on a Timeline card, the way the cactbot overlay shows it.
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { TimelinePicture, timelineRowOf } from "../../../src/components/quiz/TimelinePicture";
 import { TIMELINE_CARDS } from "../../../src/data/fights/m11s/cards";
+import { render } from "../../render";
 
 const CARD = [...TIMELINE_CARDS].sort((a, b) => a.order - b.order)[0];
 const ROW = timelineRowOf(CARD) ?? -1;

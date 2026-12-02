@@ -1,7 +1,7 @@
-import { render } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { Weapon } from "../../../src/components/arena/Weapon";
 import type { Overlay } from "../../../src/types";
+import { render } from "../../render";
 
 /** Draw one weapon in an svg and return its group. */
 function draw(overlay: Extract<Overlay, { t: "axe" | "sword" | "scythe" }>): SVGGElement {

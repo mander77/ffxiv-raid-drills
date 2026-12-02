@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { HeadMarker } from "../../../src/components/arena/HeadMarker";
+import { render } from "../../render";
 
 const draw = (marker?: "stack" | "spread" | "meteor") =>
   render(

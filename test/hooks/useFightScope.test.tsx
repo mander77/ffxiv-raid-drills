@@ -10,16 +10,16 @@ function Scope() {
   return <p>{`${fight?.id ?? "none"} [${base}]`}</p>;
 }
 
-test("with no provider above it, it gives the first fight and no base", () => {
+test("with no provider above it, it gives no fight and no base", () => {
   render(<Scope />);
-  assert.ok(screen.getByText(`${FIGHTS[0].id} []`));
+  assert.ok(screen.getByText("none []"));
 });
 
 test("it reads the scope its provider gives", () => {
   render(
-    <FightContext value={{ fight: null, base: "" }}>
+    <FightContext value={{ fight: FIGHTS[0], base: "/m11s" }}>
       <Scope />
     </FightContext>,
   );
-  assert.ok(screen.getByText("none []"));
+  assert.ok(screen.getByText(`${FIGHTS[0].id} [/m11s]`));
 });

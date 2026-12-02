@@ -1,7 +1,7 @@
-import { render } from "@testing-library/react";
 import { expect, test, vi } from "vitest";
 import { TurningBoss } from "../../../src/components/arena/TurningBoss";
 import type { Boss } from "../../../src/types";
+import { render } from "../../render";
 
 /** The boss in a picture of his own. */
 const picture = (boss: Boss) => (

@@ -11,13 +11,20 @@ test("saved Pressure settings that the app does not know fall back to the defaul
   const s = usePressureStore.getState();
   assert.equal(s.secs, 6);
   assert.equal(s.stops, false);
-  assert.equal(choicesOf(s, M11S).raw, "random");
-  assert.equal(choicesOf(s, M11S).ult, "cw");
+  assert.equal(choicesOf(s.choices[M11S.id], M11S).raw, "random");
+  assert.equal(choicesOf(s.choices[M11S.id], M11S).ult, "cw");
   assert.equal(s.speed, 1);
 });
 
 test("each fight keeps its own picks", () => {
   usePressureStore.getState().setChoices(M11S.id, { ...M11S.fullFight.random, ult: "ccw" });
   usePressureStore.getState().setChoices("other", { ult: "cw" });
-  assert.equal(choicesOf(usePressureStore.getState(), M11S).ult, "ccw");
+  assert.equal(choicesOf(usePressureStore.getState().choices[M11S.id], M11S).ult, "ccw");
+});
+
+test("the store keeps the saved picks of a fight it has not loaded, for that fight to clean", async () => {
+  localStorage.setItem("raid-drills-pressure", JSON.stringify({ state: { choices: { later: { pick: "x" } } }, version: 2 }));
+  await usePressureStore.persist.rehydrate();
+  assert.deepEqual(usePressureStore.getState().choices.later, { pick: "x" });
+  assert.deepEqual(choicesOf(undefined, M11S), M11S.fullFight.random);
 });

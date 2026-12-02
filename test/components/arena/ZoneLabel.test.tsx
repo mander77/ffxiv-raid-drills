@@ -1,6 +1,4 @@
 // A zone's label sits beside its area, never on it, so even a small correct area stays in sight.
-import { render } from "@testing-library/react";
-import { renderToStaticMarkup } from "react-dom/server";
 import { assert, test } from "vitest";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
 import { Shape } from "../../../src/components/arena/Shape";
@@ -9,6 +7,7 @@ import { DRILLS } from "../../../src/data/fights/m11s/drills";
 import { stepZone, zoneCorners } from "../../../src/lib/geometry";
 import { buildPattern } from "../../../src/lib/practice";
 import type { Zone } from "../../../src/types";
+import { render, staticMarkup } from "../../render";
 
 /** The label's box, as [x0, y0, x1, y1]. */
 function labelBox(html: string): number[] {
@@ -36,7 +35,7 @@ test("the label of a small area decided by a rule (a tower half) sits beside it,
   for (const code of ["2222", "2345", "3K7Q"]) {
     const z = stepZone(buildPattern(drill, "H1", code).scene.steps[0], []);
     if (!z) throw new Error("no zone");
-    const html = renderToStaticMarkup(<ZoneLabel zone={z} kind="go" boss={[50, 50]} />);
+    const html = staticMarkup(<ZoneLabel zone={z} kind="go" boss={[50, 50]} />);
     assert.isFalse(overlap(labelBox(html), zoneBox(z)), `code ${code}`);
   }
 });
@@ -45,7 +44,7 @@ test("a label keeps clear of the name tags on the arena", () => {
   const zone: Zone = { c: [20, 20], r: 3 };
   // A tag right above the area: the label goes below it instead.
   const tag = [12, 12, 28, 16];
-  const html = renderToStaticMarkup(<ZoneLabel zone={zone} kind="go" avoid={[tag]} />);
+  const html = staticMarkup(<ZoneLabel zone={zone} kind="go" avoid={[tag]} />);
   const box = labelBox(html);
   assert.isFalse(overlap(box, tag), "off the tag");
   assert.isFalse(overlap(box, zoneBox(zone)), "off the area");
@@ -62,7 +61,7 @@ test("Show Me draws the area's outline again over the players' marks, under your
 });
 
 test("a faint line attack is drawn lighter", () => {
-  const html = renderToStaticMarkup(
+  const html = staticMarkup(
     <svg role="img" aria-label="A faint line">
       <Shape overlay={{ t: "band", x: 0, y: 0, x2: 10, y2: 10, w: 4, faint: true }} />
     </svg>,

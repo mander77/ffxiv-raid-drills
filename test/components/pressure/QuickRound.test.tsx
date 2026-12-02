@@ -1,5 +1,5 @@
 // QuickRound: Pressure's quick round of timed cards.
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeEach, test, vi } from "vitest";
 import { QuickRound } from "../../../src/components/pressure/QuickRound";
@@ -7,6 +7,7 @@ import { QUICK_SIZE } from "../../../src/lib/pressure";
 import { usePressureStore } from "../../../src/stores/pressure";
 import { useProgressStore } from "../../../src/stores/progress";
 import { useSlotStore } from "../../../src/stores/slot";
+import { render } from "../../render";
 
 beforeEach(() => {
   useSlotStore.setState({ slot: "H1" });

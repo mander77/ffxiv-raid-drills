@@ -6,8 +6,8 @@
 // fight's sources.test.ts does for times.
 
 import { describe, expect, test } from "vitest";
-import { FIGHTS } from "../../../src/data/fights";
 import { codesOf } from "../../codes";
+import { FIGHT_DATA } from "../../fights";
 import { MANY_FIGHTS_TIMEOUT } from "../../m11s";
 import { message, type Problem, problemsIn } from "../../safety";
 import { slotsOf } from "../../slots";
@@ -19,7 +19,7 @@ const KNOWN: readonly { fight: string; drill: string; step: number; attack: stri
 const matches = (k: (typeof KNOWN)[number], fight: string, p: Problem): boolean =>
   k.fight === fight && k.drill === p.drill && k.step === p.step && p.attack.startsWith(k.attack);
 
-describe.each(FIGHTS)("$id: no correct answer stands in an attack", (fight) => {
+describe.each(FIGHT_DATA)("$id: no correct answer stands in an attack", (fight) => {
   const codes = codesOf(fight);
   const known = KNOWN.filter((k) => k.fight === fight.id);
 

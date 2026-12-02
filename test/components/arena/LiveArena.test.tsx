@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
 import { M11S } from "../../../src/data/fights/m11s";
@@ -13,6 +13,7 @@ import { buildPattern, drillFor } from "../../../src/lib/practice";
 import { restSpot } from "../../../src/lib/rest";
 import type { StepResult } from "../../../src/types";
 import { CODES, eachOf } from "../../codes";
+import { render } from "../../render";
 import { slotsOf } from "../../slots";
 
 /** Assault Evolved for H1, with the first weapon answered correctly. */

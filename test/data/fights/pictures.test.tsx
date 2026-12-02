@@ -1,18 +1,19 @@
 // The Learn pictures of every fight: each card has one, it hides the answer until you answer, its
 // previews never look like the answer, its labels stay readable, and the party stands on it.
 
-import { renderToStaticMarkup } from "react-dom/server";
 import { assert, describe, test } from "vitest";
 import { WAYMARKS } from "../../../src/components/arena/Arena";
 import { DOT_R } from "../../../src/components/arena/BossMark";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
-import { FIGHTS } from "../../../src/data/fights";
+import type { FightData } from "../../../src/data/fights/types";
 import type { Overlay, Picture, Preview } from "../../../src/types";
+import { FIGHT_DATA } from "../../fights";
+import { staticMarkup } from "../../render";
 import { slotsOf } from "../../slots";
 
-/** A Learn picture as SVG text. */
-const figSVG = (f: Picture, answered: boolean, label: string, preview?: Preview): string =>
-  renderToStaticMarkup(<LearnPicture fig={f} answered={answered} label={label} preview={preview} />);
+/** A Learn picture of a fight as SVG text. */
+const figSVG = (fight: FightData, f: Picture, answered: boolean, label: string, preview?: Preview): string =>
+  staticMarkup(<LearnPicture fig={f} answered={answered} label={label} preview={preview} />, fight);
 
 /* Labels (tags and role marks) as boxes, in arena units: [left, top, right, bottom]. */
 type Box = [number, number, number, number];
@@ -41,7 +42,7 @@ const WAYMARK_BOXES: Box[] = WAYMARKS.map((w) => {
   return [w.x - r, w.y - r, w.x + r, w.y + r];
 });
 
-describe.each(FIGHTS)("$id", (fight) => {
+describe.each(FIGHT_DATA)("$id", (fight) => {
   const { learnCards: LEARN_CARDS, pictures: LEARN_PICTURES } = fight;
 
   test("every Mechanics question has an arena picture for every slot", () => {
@@ -50,8 +51,8 @@ describe.each(FIGHTS)("$id", (fight) => {
       if (!make) throw new Error(`${item.id} has no picture`);
       for (const s of slotsOf(fight, item.id)) {
         const f = make(s),
-          before = figSVG(f, false, ""),
-          after = figSVG(f, true, "");
+          before = figSVG(fight, f, false, ""),
+          after = figSVG(fight, f, true, "");
         assert.include(before, "<svg", item.id);
         assert.notInclude(before, 'class="zone correct"', `${item.id}: the answer shows before you answer`);
         if (f.answer?.length) assert.include(after, 'class="zone correct"', `${item.id}: the answer does not show after you answer`);
@@ -68,7 +69,7 @@ describe.each(FIGHTS)("$id", (fight) => {
           answers = item.build(s).options;
         assert.equal(f.options?.length, answers.length, `${item.id} ${s}: one preview for each answer`);
         f.options?.forEach((p, k) => {
-          const svg = figSVG(f, false, "", p);
+          const svg = figSVG(fight, f, false, "", p);
           assert.notInclude(svg, 'class="zone correct"', `${item.id} answer ${k + 1}: a preview shows the green answer zone`);
           assert.isAbove(p.pieces.length + (p.zones?.length ?? 0), 0, `${item.id} answer ${k + 1}: the preview draws nothing`);
           if (p.zones?.length) assert.include(svg, 'class="zone pick"', item.id);
@@ -120,7 +121,7 @@ describe.each(FIGHTS)("$id", (fight) => {
     for (const item of LEARN_CARDS)
       for (const s of slotsOf(fight, item.id)) {
         const make = LEARN_PICTURES[item.id];
-        if (make) assert.equal(figSVG(make(s), true, ""), figSVG(make(s), true, ""), item.id);
+        if (make) assert.equal(figSVG(fight, make(s), true, ""), figSVG(fight, make(s), true, ""), item.id);
       }
   });
 
@@ -130,8 +131,8 @@ describe.each(FIGHTS)("$id", (fight) => {
         const f = LEARN_PICTURES[item.id]?.(s);
         if (!f) continue;
         const names = (answered: boolean): Set<string> =>
-          new Set([...figSVG(f, answered, item.id).matchAll(/<g class="mk [THD]">.*?<text[^>]*>(\w+)<\/text>/g)].map((m) => m[1]));
-        const before = renderToStaticMarkup(<LearnPicture fig={f} answered={false} label={item.id} />);
+          new Set([...figSVG(fight, f, answered, item.id).matchAll(/<g class="mk [THD]">.*?<text[^>]*>(\w+)<\/text>/g)].map((m) => m[1]));
+        const before = staticMarkup(<LearnPicture fig={f} answered={false} label={item.id} />, fight);
         assert.notInclude(before.match(/data-layer="party">(.*?)<\/g><g data-layer="labels"/)?.[1] ?? "", "mk", `${item.id} ${s}: before`);
         const after = names(true);
         for (const who of ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"].filter((x) => x !== s))

@@ -1,5 +1,4 @@
-import { render, screen } from "@testing-library/react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { screen } from "@testing-library/react";
 import { assert, expect, test } from "vitest";
 import { Arena, LAYERS, pieceLayers, withoutChangedRocks } from "../../../src/components/arena/Arena";
 import { ArenaLabel } from "../../../src/components/arena/ArenaLabel";
@@ -9,6 +8,7 @@ import { ZoneLabel } from "../../../src/components/arena/ZoneLabel";
 import { LEARN_CARDS } from "../../../src/data/fights/m11s/cards";
 import { LEARN_PICTURES } from "../../../src/data/fights/m11s/pictures";
 import type { Overlay } from "../../../src/types";
+import { render, staticMarkup } from "../../render";
 
 test("an arena is a labelled picture with its layers in order, your own marks on top", () => {
   render(<Arena label="Sword example" layers={{}} />);
@@ -110,9 +110,9 @@ test("a line stack has arrows from both edges pointing in at its middle line; a 
 });
 
 test("the boss shows his facing only when he has one", () => {
-  const plain = renderToStaticMarkup(<BossMark boss={{ x: 50, y: 50, f: null }} />);
+  const plain = staticMarkup(<BossMark boss={{ x: 50, y: 50, f: null }} />);
   assert.notInclude(plain, "face");
-  const facing = renderToStaticMarkup(<BossMark boss={{ x: 50, y: 50, f: 90 }} />);
+  const facing = staticMarkup(<BossMark boss={{ x: 50, y: 50, f: 90 }} />);
   assert.include(facing, 'class="face"');
   assert.include(facing, "rotate(90deg)");
 });
@@ -123,33 +123,33 @@ test("every Learn picture stays the same", () => {
   for (const item of LEARN_CARDS) {
     const f = LEARN_PICTURES[item.id]?.("H1");
     if (!f) continue;
-    expect(renderToStaticMarkup(<LearnPicture fig={f} answered={false} label={item.id} />)).toMatchSnapshot(`${item.id} before`);
-    expect(renderToStaticMarkup(<LearnPicture fig={f} answered={true} label={item.id} />)).toMatchSnapshot(`${item.id} after`);
+    expect(staticMarkup(<LearnPicture fig={f} answered={false} label={item.id} />)).toMatchSnapshot(`${item.id} before`);
+    expect(staticMarkup(<LearnPicture fig={f} answered={true} label={item.id} />)).toMatchSnapshot(`${item.id} after`);
   }
 });
 
 test("an arena label is a box with its text, centred on its spot, in its colour", () => {
-  const html = renderToStaticMarkup(<ArenaLabel at={[40, 20]} text="Go here" w={14} h={4.2} look="pick" />);
+  const html = staticMarkup(<ArenaLabel at={[40, 20]} text="Go here" w={14} h={4.2} look="pick" />);
   assert.equal(
     html,
     '<g class="zlabel pick"><rect x="33" y="17.9" width="14" height="4.2" rx=".9"></rect><text x="40" y="20">Go here</text></g>',
   );
-  assert.include(renderToStaticMarkup(<ArenaLabel at={[40, 20]} text="G1 / H1" w={16} h={4.6} look="correct" />), 'class="zlabel"');
+  assert.include(staticMarkup(<ArenaLabel at={[40, 20]} text="G1 / H1" w={16} h={4.6} look="correct" />), 'class="zlabel"');
 });
 
 test("a zone label sits above its zone, or below it at the top edge, and inside the picture", () => {
-  const above = renderToStaticMarkup(<ZoneLabel zone={{ c: [50, 50], r: 10 }} kind="correct" />);
+  const above = staticMarkup(<ZoneLabel zone={{ c: [50, 50], r: 10 }} kind="correct" />);
   // 3 units above the circle's top (40): the middle is at 37, so the 4.2-high box starts at 34.9.
   assert.include(above, '<rect x="41.5" y="34.9"');
   assert.include(above, '<text x="50" y="37">Correct spot</text>');
-  const below = renderToStaticMarkup(<ZoneLabel zone={{ c: [99, 1], r: 3 }} kind="go" />);
+  const below = staticMarkup(<ZoneLabel zone={{ c: [99, 1], r: 3 }} kind="go" />);
   assert.include(below, 'x="90"', "kept inside the picture on the right");
   assert.include(below, "Go here");
 });
 
 test("a zone label on the boss moves straight out of his ring", () => {
   // A small zone on the boss's south side: above it would be on him, so the label goes south.
-  const svg = renderToStaticMarkup(<ZoneLabel zone={{ c: [50, 55], r: 3 }} kind="correct" boss={[50, 50]} />);
+  const svg = staticMarkup(<ZoneLabel zone={{ c: [50, 55], r: 3 }} kind="correct" boss={[50, 50]} />);
   const y = Number(svg.match(/<rect x="[\d.-]+" y="([\d.-]+)"/)?.[1]);
   assert.isAtLeast(y, 50 + 14.5, "the box's top is past his ring and its ticks");
   assert.include(svg, 'x="41.5"', "straight below him");
@@ -166,7 +166,7 @@ test("a rock shown broken or gone replaces the whole rock at its spot, and no ot
     { t: "rock", x: 26, y: 74, state: "gone" },
   ];
   assert.deepEqual(withoutChangedRocks(rocks, changed), [{ t: "rock", x: 39, y: 61 }]);
-  const html = renderToStaticMarkup(<LearnPicture fig={{ overlays: rocks, after: changed }} answered={true} label="rocks" />);
+  const html = staticMarkup(<LearnPicture fig={{ overlays: rocks, after: changed }} answered={true} label="rocks" />);
   assert.equal(html.match(/class="rock"/g)?.length, 1);
   assert.equal(html.match(/class="rock broken"/g)?.length, 1);
 });

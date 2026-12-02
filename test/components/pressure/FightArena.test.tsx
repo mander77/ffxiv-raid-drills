@@ -1,11 +1,12 @@
 // The arena of the full fight (FightArena) on Pressure: the run and the player.
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { FightArena } from "../../../src/components/pressure/FightArena";
 import { TOWER_R } from "../../../src/data/fights/m11s/attacks";
 import { type FightMode, newFightState, seek, tickFight, viewOf } from "../../../src/lib/fight";
 import { newCode } from "../../../src/lib/random";
 import { buildFight } from "../../m11s";
+import { render } from "../../render";
 
 /** The full fight a moment into its first mechanic. */
 function firstMechanic(mode: FightMode) {

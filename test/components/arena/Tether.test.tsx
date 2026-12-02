@@ -1,7 +1,8 @@
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { Tether } from "../../../src/components/arena/Tether";
 import { TETHER_STRETCH } from "../../../src/data/fights/m11s/attacks";
+import { render } from "../../render";
 
 const draw = (to: [number, number], opts: { stretched?: boolean; fixed?: boolean } = {}) =>
   render(

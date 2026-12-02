@@ -126,7 +126,7 @@ test("a pick in Settings goes in the address, and the moment stays", async () =>
   const row = screen.getByRole("radiogroup", { name: "First Raw Steel Trophy" });
   await user.click(within(row).getByRole("radio", { name: "Axe" }));
   assert.equal(where(), "/pressure/K7Q2/raw=axe?t=46");
-  assert.equal(choicesOf(usePressureStore.getState(), M11S).raw, "axe", "the pick is saved");
+  assert.equal(choicesOf(usePressureStore.getState().choices[M11S.id], M11S).raw, "axe", "the pick is saved");
 });
 
 test("a link with a broken code opens the start screen", () => {

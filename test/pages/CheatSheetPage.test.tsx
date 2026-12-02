@@ -1,6 +1,6 @@
 // TS note: the comment above makes Vitest run this file in happy-dom, a fake browser page, so the
 // component has a document to draw into. The other test files run in plain Node.
-import { render, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { assert, test } from "vitest";
@@ -9,6 +9,7 @@ import { TIMELINE } from "../../src/data/fights/m11s/timeline";
 import { CheatSheetPage } from "../../src/pages/CheatSheetPage";
 import { useProgressStore } from "../../src/stores/progress";
 import { useSlotStore } from "../../src/stores/slot";
+import { render } from "../render";
 
 /** Draw the sheet for a slot. Its links need a router around them. */
 function draw(slot: "H1" | "H2"): void {

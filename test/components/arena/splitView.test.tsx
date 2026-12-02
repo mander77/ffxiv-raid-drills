@@ -1,6 +1,5 @@
 // The Arena Split frames your platform at the square arena's size (smaller while portals past its
 // north or south wall show), or shows the whole split smaller when your spots are on both platforms.
-import { render } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { pastEndsOf, splitViewOf } from "../../../src/components/arena/Arena";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
@@ -11,6 +10,7 @@ import { LEARN_PICTURES } from "../../../src/data/fights/m11s/pictures";
 import { stepZone, zoneCenter } from "../../../src/lib/geometry";
 import { buildPattern } from "../../../src/lib/practice";
 import type { StepResult } from "../../../src/types";
+import { render } from "../../render";
 
 const SPLIT = M11S.arena.split;
 
