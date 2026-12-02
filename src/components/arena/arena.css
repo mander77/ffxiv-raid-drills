@@ -29,6 +29,11 @@
     --arena-tank: oklch(0.48 0.149 262.597);
     --arena-dps: oklch(0.479 0.138 23.906);
     --arena-rock: oklch(0.65 0.011 267.316);
+    /* A rock a Line Stack broke: dark, with glowing cracks. Its pieces keep these colours when it explodes. */
+    --arena-rock-burning: oklch(0.36 0.03 30);
+    --arena-rock-burning-edge: oklch(0.28 0.03 30);
+    --arena-rock-glow: oklch(0.96 0.13 95);
+    --arena-rock-glow-halo: oklch(0.75 0.19 60);
     --arena-tornado: oklch(0.549 0.042 247.381);
     --arena-wm-red: oklch(0.584 0.183 26.81);
     --arena-wm-yellow: oklch(0.783 0.154 89.014);
@@ -304,19 +309,41 @@
   .arena .rock.broken polygon {
     stroke-linejoin: miter;
   }
-  /* A rock exploding: a hot flash between its pieces. */
+  /* A rock a Line Stack broke, before it explodes: dark, with glowing cracks across it. */
+  .arena .rock.burning polygon {
+    fill: var(--arena-rock-burning);
+    stroke: var(--arena-rock-burning-edge);
+  }
+  .arena .rock.burning polyline {
+    fill: none;
+    stroke: var(--arena-rock-glow);
+    stroke-width: 0.45;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    filter: drop-shadow(0 0 0.7px var(--arena-rock-glow-halo));
+  }
+  /* A burning rock exploding: a flash in its glow's colour between its pieces. */
   .arena .burst .flash {
-    fill: oklch(0.96 0.13 95 / 0.9);
-    stroke: oklch(0.85 0.17 70);
+    fill: var(--arena-rock-glow);
+    fill-opacity: 0.9;
+    stroke: var(--arena-rock-glow-halo);
     stroke-width: 0.4;
   }
-  /* Its pieces and shards, their edges aflame from the flash: a hot orange rim with a red glow. */
+  /* Its pieces: the burning rock's dark rock, their edges glowing like its cracks. */
   .arena .burst polygon {
-    fill: var(--arena-rock);
-    stroke: oklch(0.72 0.19 50);
-    stroke-width: 0.6;
+    fill: var(--arena-rock-burning);
+    stroke: var(--arena-rock-glow);
+    stroke-width: 0.5;
     stroke-linejoin: round;
-    filter: drop-shadow(0 0 0.8px oklch(0.63 0.24 30));
+    filter: drop-shadow(0 0 0.8px var(--arena-rock-glow-halo));
+  }
+  /* Motion lines past the pieces, in the glow's colour: the pieces fly out. */
+  .arena .burst polyline {
+    fill: none;
+    stroke: var(--arena-rock-glow);
+    stroke-width: 0.35;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 0.6px var(--arena-rock-glow-halo));
   }
   .arena .tower circle.out {
     fill: oklch(1 0 0 / 0.35);

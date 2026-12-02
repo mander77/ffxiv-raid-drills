@@ -10,7 +10,7 @@ import { Push } from "./marks/Push";
 import { SoakMark } from "./marks/SoakMark";
 import { StackMark } from "./marks/StackMark";
 import { Turn } from "./marks/Turn";
-import { BURST_FLASH, BURSTING_ROCK, CRACKED_ROCK, ROCK_OUTLINE, ROCK_SHARDS, SAFE_INSET } from "./sizes";
+import { BURNING_CRACKS, BURST_FLASH, BURST_STREAKS, BURSTING_ROCK, CRACKED_ROCK, ROCK_OUTLINE, SAFE_INSET } from "./sizes";
 import { pt } from "./svg";
 import { Tether } from "./Tether";
 import { Weapon } from "./Weapon";
@@ -83,8 +83,18 @@ export function Shape({ overlay: o }: ShapeProps) {
     case "rock": {
       if (o.state === "gone") return null;
       /* Drawn at the size it blocks (the fight's rock radius), so a player in its shadow looks it.
-         A cracked rock is the same rock, split by jagged cracks into four pieces. */
+         A cracked rock is the same rock, split by jagged cracks into four pieces. A burning rock is
+         whole, with glowing cracks across it. */
       const at = (p: Point): string => pt([o.x + p[0] * sizes.rock, o.y + p[1] * sizes.rock]);
+      if (o.state === "burning")
+        return (
+          <g className="rock burning">
+            <polygon points={ROCK_OUTLINE.map(at).join(" ")} />
+            {BURNING_CRACKS.map((line) => (
+              <polyline key={at(line[line.length - 1])} points={line.map(at).join(" ")} />
+            ))}
+          </g>
+        );
       return o.state === "broken" ? (
         <g className="rock broken">
           {CRACKED_ROCK.map((piece) => (
@@ -96,14 +106,17 @@ export function Shape({ overlay: o }: ShapeProps) {
       );
     }
     case "burst": {
-      // A cracked rock in the act of exploding: the flash, its four pieces pushed apart, and
-      // small shards flying out.
+      // A burning rock in the act of exploding: the flash, its four pieces pushed apart, and
+      // motion lines past them as they fly out.
       const at = (p: Point): string => pt([o.x + p[0] * sizes.rock, o.y + p[1] * sizes.rock]);
       return (
         <g className="burst">
           <circle className="flash" cx={round2(o.x)} cy={round2(o.y)} r={round2(BURST_FLASH * sizes.rock)} />
-          {[...BURSTING_ROCK, ...ROCK_SHARDS].map((piece) => (
+          {BURSTING_ROCK.map((piece) => (
             <polygon key={at(piece[0]) + at(piece[3])} points={piece.map(at).join(" ")} />
+          ))}
+          {BURST_STREAKS.map(([from, to]) => (
+            <polyline key={at(from)} points={`${at(from)} ${at(to)}`} />
           ))}
         </g>
       );

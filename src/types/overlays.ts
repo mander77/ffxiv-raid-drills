@@ -42,10 +42,11 @@ type OverlayShape =
   | ({ t: "knockback" } & Line)
   | ({ t: "tornado" } & At)
   /* A rock: a meteor on the floor. `state` changes the rock at the same spot: "broken" draws it
-     cracked, as a hit breaks it; "gone" leaves it off the arena, after the next hit. */
-  | ({ t: "rock"; state?: "broken" | "gone" } & At)
-  /** A cracked rock at (x, y) in the act of exploding: its pieces pushed apart around a flash, and
-      small shards flying out. It shows with its explosion. */
+     cracked, as a hit breaks it; "burning" draws it whole with glowing cracks, as a Line Stack
+     leaves it before it explodes; "gone" leaves it off the arena. */
+  | ({ t: "rock"; state?: "broken" | "burning" | "gone" } & At)
+  /** A burning rock at (x, y) in the act of exploding: its pieces pushed apart around a flash, with
+      motion lines as they fly out. It shows with its explosion. */
   | ({ t: "burst" } & At)
   /** `soak` is how many players the tower needs: one dot on its ring for each. `tank` is a tower
       only tanks soak: a "T" in place of each dot. */

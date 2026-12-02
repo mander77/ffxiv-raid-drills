@@ -26,7 +26,7 @@ export const wallOfFireCrowds = (s: SlotName): FightSeg[] =>
 
 /** Meteorain's broken rocks on the clock: the second, third and fourth Line Stacks (Fearsome
     Fireball) each break the rock they go off behind, which explodes a few seconds later (Explosion,
-    BossMod's ExplosionComet). The rock is cracked until then. */
+    BossMod's ExplosionComet). The rock burns (glowing cracks) until then. */
 export const meteorRocks = (): RockChange[] =>
   (
     [
@@ -35,7 +35,7 @@ export const meteorRocks = (): RockChange[] =>
       [METEOR_ROCKS.ne2, 4, 5],
     ] as const
   ).flatMap(([rock, stack, explosion]): RockChange[] => [
-    { at: cactbot("Fearsome Fireball", stack), rock, state: "broken" },
+    { at: cactbot("Fearsome Fireball", stack), rock, state: "burning" },
     { at: cactbot("Explosion", explosion), rock, state: "gone", overlays: rockBlast(rock) },
   ]);
 

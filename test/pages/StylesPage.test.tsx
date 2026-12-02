@@ -106,18 +106,20 @@ test("each marker on a player, and the line stack, lists the mechanics that draw
   assert.include(used("Meteor Marker"), "Meteorain: Second Set");
 });
 
-test("the styles page shows a rock's stages: whole, cracked, exploded and gone", () => {
+test("the styles page shows a rock's stages: whole, cracked, burning, exploding and gone", () => {
   render(<StylesPage />);
   const rocks = screen.getByRole("heading", { level: 2, name: "Rocks" }).closest("section");
   assert.ok(rocks);
   assert.deepEqual(
     [...rocks.querySelectorAll("h3")].map((h) => h.textContent),
-    ["Rock", "Cracked Rock", "Exploding Rock", "Gone"],
+    ["Rock", "Cracked Rock", "Burning Rock", "Exploding Rock", "Gone"],
   );
   assert.equal(rocks.querySelectorAll("polygon.rock").length, 1);
   assert.equal(rocks.querySelectorAll("g.rock.broken").length, 1);
-  // The burst: its four pieces and six small shards around a flash.
-  assert.equal(rocks.querySelectorAll("g.burst polygon").length, 10);
+  assert.equal(rocks.querySelectorAll("g.rock.burning polyline").length, 6);
+  // The burst: its four pieces around a flash, two motion lines past each.
+  assert.equal(rocks.querySelectorAll("g.burst polygon").length, 4);
+  assert.equal(rocks.querySelectorAll("g.burst polyline").length, 8);
   assert.equal(rocks.querySelectorAll("g.burst .flash").length, 1);
 });
 

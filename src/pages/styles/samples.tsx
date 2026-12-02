@@ -260,8 +260,14 @@ export const ROCKS: readonly AttackSample[] = [
     view: ROCK_VIEW,
   },
   {
+    name: "Burning Rock",
+    meaning: "A Line Stack broke it. It explodes in a few seconds: walk out.",
+    overlays: [{ t: "rock", x: 50, y: 50, state: "burning" }],
+    view: ROCK_VIEW,
+  },
+  {
     name: "Exploding Rock",
-    meaning: "A cracked rock explodes: it bursts apart inside its explosion. Then it is gone.",
+    meaning: "A burning rock explodes: it bursts apart inside its explosion. Then it is gone.",
     overlays: [
       { t: "aoe", x: 50, y: 50, r: 20 },
       { t: "burst", x: 50, y: 50 },

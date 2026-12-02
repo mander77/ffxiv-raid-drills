@@ -1240,9 +1240,11 @@ static wins.
 - The rocks the Line Stacks break explode at their real time (owner, December 2, issue #310): the
   second, third and fourth Line Stacks (cactbot "Fearsome Fireball" 2 to 4) crack the rock they go
   off behind, and it explodes 3.8 seconds later (cactbot "Explosion" 3 to 5, BossMod
-  `ExplosionComet`). On the clock this is `Fight.rocks`: the rock is cracked from the Line Stack,
+  `ExplosionComet`). On the clock this is `Fight.rocks`: the rock burns from the Line Stack
+  (`state: "burning"`: whole and dark, with glowing cracks, like the game; the owner's picture),
   then its explosion shows with the rock bursting in it (`burst`: its four pieces pushed apart
-  around a flash, and small shards flying out; the owner's choice), and the rock is gone. Practice has no clock, so the answer that breaks a rock draws it cracked, the Line Stack's answer says
+  around a flash, in the burning rock's colours, with two short motion lines past each piece; the owner's choice, with no shards flying out:
+  too much on the screen), and the rock is gone. Practice has no clock, so the answer that breaks a rock draws it burning, the Line Stack's answer says
   "It explodes 3.8 seconds later: walk out." (from cactbot), and its explosion shows while the
   next step is asked. The owner asked for the real timing in Practice too, so a player learns how
   little time they have to walk out. A countdown tag on the rock was tried and dropped (owner).

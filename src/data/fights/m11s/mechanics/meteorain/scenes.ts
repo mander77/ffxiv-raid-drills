@@ -55,8 +55,9 @@ import {
 export const rock = ([x, y]: Point): Overlay => ({ t: "rock", x, y });
 /** How many seconds from `from` (a step's hit) until cactbot's Explosion line `explosion`, as text. */
 const fuse = (explosion: number, from: number): string => round2(cactbot("Explosion", explosion) - from).toFixed(1);
-/** A rock a Line Stack broke: cracked. It explodes a few seconds later, with a later step. */
-export const crackedRock = ([x, y]: Point): Overlay => ({ t: "rock", x, y, state: "broken" });
+/** A rock a Line Stack broke: burning, with glowing cracks. It explodes a few seconds later, with a
+    later step. */
+export const burningRock = ([x, y]: Point): Overlay => ({ t: "rock", x, y, state: "burning" });
 /** The answer line for a Line Stack that breaks a rock: how long until it explodes. */
 const walkOut = (explosion: number, from: number): string => `It explodes ${fuse(explosion, from)} seconds later: walk out.`;
 /** Shockwave n (from 1): it hits all but the shadow of the nearest rock still standing, then
@@ -168,7 +169,7 @@ export function secondLineStack(s: SlotName): Scene {
           rock(healerRock.H1),
           meteorHit(healerRock.H2),
           rock(healerRock.H2),
-          crackedRock(METEOR_ROCKS.ne),
+          burningRock(METEOR_ROCKS.ne),
         ],
         hits: [meteorHit(healerRock.H1), meteorHit(healerRock.H2)],
       },
@@ -199,7 +200,7 @@ export function rangedThirdMeteor(s: SlotName): Scene {
     // The NE rock, which the second Line Stack broke, is still there until it explodes.
     boss: BOSS,
     overlays: [
-      { t: "rock", x: METEOR_ROCKS.ne[0], y: METEOR_ROCKS.ne[1], state: "broken", until: 0 },
+      { t: "rock", x: METEOR_ROCKS.ne[0], y: METEOR_ROCKS.ne[1], state: "burning", until: 0 },
       rock(METEOR_ROCKS.nw),
       rock(METEOR_ROCKS.sw),
       rock(METEOR_ROCKS.sw2),
@@ -235,7 +236,7 @@ export function rangedThirdMeteor(s: SlotName): Scene {
         revealAt: (p) => [meteorHit(p), rock(p)],
         // The third Line Stack breaks the NW rock just before the meteors land; it explodes after
         // the drop. Its spot must miss that explosion too.
-        reveal: [lineThrough(315), crackedRock(METEOR_ROCKS.nw), meteorHit(otherRock), rock(otherRock)],
+        reveal: [lineThrough(315), burningRock(METEOR_ROCKS.nw), meteorHit(otherRock), rock(otherRock)],
         hits: [lineThrough(315), rockExplosion(METEOR_ROCKS.nw), meteorHit(otherRock)],
       },
     ],
@@ -372,8 +373,8 @@ export function tankTetherScene(s: SlotName, set: 2 | 3 | 4, given?: ReturnType<
   const earlier: Point | undefined = set === 3 ? METEOR_ROCKS.ne : set === 4 ? METEOR_ROCKS.nw : undefined;
   const mineBroken = set === 2 ? METEOR_ROCKS.ne : set === 3 ? METEOR_ROCKS.nw : METEOR_ROCKS.ne2;
   const away = [lineThrough(stackDeg), ...drops.map(meteorHit), ...(earlier ? [rockExplosion(earlier)] : []), rockExplosion(mineBroken)];
-  // On the click this set's rock is cracked: it explodes once you have left (Explosion).
-  const shown = [lineThrough(stackDeg), ...drops.map(meteorHit), crackedRock(mineBroken)];
+  // On the click this set's rock burns: it explodes once you have left (Explosion).
+  const shown = [lineThrough(stackDeg), ...drops.map(meteorHit), burningRock(mineBroken)];
   const onFloor: Point[] =
     set === 2
       ? [METEOR_ROCKS.ne, METEOR_ROCKS.sw]
@@ -529,7 +530,7 @@ export const meteorSecondDrill: Drill["build"] = (s) =>
               x === "MT" || x === "OT" ? tethers.tanks[x] : partyOf(x).role === "Healer" ? otherHealerRock(s) : NE_STACK_AT(x),
             ),
             revealAt: (p) => [meteorHit(p), rock(p)],
-            reveal: [lineThrough(45), meteorHit(otherHealerRock(s)), rock(otherHealerRock(s)), crackedRock(METEOR_ROCKS.ne)],
+            reveal: [lineThrough(45), meteorHit(otherHealerRock(s)), rock(otherHealerRock(s)), burningRock(METEOR_ROCKS.ne)],
             hits: [lineThrough(45), meteorHit(otherHealerRock(s))],
           },
         ],
@@ -595,7 +596,7 @@ export const meteorThirdDrill: Drill["build"] = (s) =>
                 ),
                 // The NE rock, which the second Line Stack broke, explodes while you go.
                 cue: rockBlast(METEOR_ROCKS.ne).map((o) => ({ ...o, until: 0 })),
-                reveal: [lineThrough(315), crackedRock(METEOR_ROCKS.nw), meteorHit(METEOR_ROCKS.sw3), meteorHit(METEOR_ROCKS.ne2)],
+                reveal: [lineThrough(315), burningRock(METEOR_ROCKS.nw), meteorHit(METEOR_ROCKS.sw3), meteorHit(METEOR_ROCKS.ne2)],
                 hits: [],
               },
             ],
@@ -639,7 +640,7 @@ export const meteorLastDrill: Drill["build"] = (s) => {
         party: partyBy(s, (x) => (x === "MT" || x === "OT" ? tethers.tanks[x] : "you")),
         // The NW rock, which the third Line Stack broke, explodes while you go.
         cue: rockBlast(METEOR_ROCKS.nw).map((o) => ({ ...o, until: 0 })),
-        reveal: [lineThrough(45), crackedRock(METEOR_ROCKS.ne2)],
+        reveal: [lineThrough(45), burningRock(METEOR_ROCKS.ne2)],
         hits: [],
       },
       // Three Shockwaves, one step each: each breaks the nearest rock of the SW row.
