@@ -1,56 +1,24 @@
-// Every correct answer against the attacks around it. For each drill, each variant, both slots
-// and a fixed list of pattern codes, the test answers each step with its correct spot and checks
-// that the spot is outside every attack that goes off at that step, and outside every dropped
-// puddle still on the floor. The attack sizes come from BossMod (src/data/fights/m11s/attacks.ts), so this
-// test does for positions what test/data/fights/m11s/sources.test.ts does for times.
-//
-// Which attacks go off at a step: `Step.hits` when it is set, else the attacks in `reveal` (drawn
-// after the step is answered) and in `cue` (drawn from the step's question on). A scene's
-// `overlays` are on the arena for the whole drill and can go off much later, so only their
-// puddles count, at every step: they stay on the floor.
-//
-// The arena turn (`quarterTurns`) is left out: it turns the zones and the attacks together, so it moves no
-// spot into or out of an attack.
+// M11S's own cases of the answer check: test/data/fights/answers.test.ts checks every drill of
+// every fight at a zone's center. Here, a broken M11S drill fails it with a clear message, and the
+// areas that sit close to two attacks are checked at every point, not only at their center.
 
 import { describe, expect, test } from "vitest";
+import { M11S } from "../../../../src/data/fights/m11s";
 import { ATOMIC_PUDDLE } from "../../../../src/data/fights/m11s/attacks";
 import { DRILLS } from "../../../../src/data/fights/m11s/drills";
-import { buildFight } from "../../../../src/data/fights/m11s/fight";
 import { ECL_SOAK_R } from "../../../../src/data/fights/m11s/mechanics/ecliptic";
 import { FIRST_PUDDLE } from "../../../../src/data/fights/m11s/mechanics/void";
 import { dist, attackHits as hits, inZone, isAttack, stepZone, zoneCenter } from "../../../../src/lib/geometry";
 import { READY_SLOTS } from "../../../../src/lib/party";
 import { buildPattern } from "../../../../src/lib/practice";
 import { withSeed } from "../../../../src/lib/random";
-import type { Drill, Overlay, Point, SlotName, Step, StepResult } from "../../../../src/types";
-import { CODES, variantOf } from "../../../codes";
+import type { Drill, Point, StepResult } from "../../../../src/types";
+import { CODES } from "../../../codes";
 import { MANY_FIGHTS_TIMEOUT } from "../../../m11s";
+import { attacksOf, message, moved, nameOf, problemsIn } from "../../../safety";
 import { slotsOf } from "../../../slots";
 
 const SLOTS = READY_SLOTS;
-/** A correct answer that stands in an attack on purpose, with the reason. Empty today: a new
-    failure goes to the owner first, and is listed here (with the question) only until they answer. */
-const KNOWN: readonly { drill: string; step: number; attack: string; why: string }[] = [];
-
-/** A short name for an attack, for the failure message. */
-function nameOf(o: Overlay): string {
-  switch (o.t) {
-    case "aoe":
-    case "puddle":
-      return `${o.t} r ${o.r} at (${o.x.toFixed(1)}, ${o.y.toFixed(1)})`;
-    case "donut":
-      return `donut ${o.r1}-${o.r2} at (${o.x.toFixed(1)}, ${o.y.toFixed(1)})`;
-    case "lineaoe":
-    case "band":
-      return `${o.t} (${o.x.toFixed(1)}, ${o.y.toFixed(1)}) to (${o.x2.toFixed(1)}, ${o.y2.toFixed(1)})`;
-    case "poly":
-      return `poly from (${o.pts[0][0].toFixed(1)}, ${o.pts[0][1].toFixed(1)})`;
-    case "lane":
-      return `lane [${o.rect.join(", ")}]`;
-    default:
-      return o.t;
-  }
-}
 
 /** A drill by its id. */
 function drillById(id: string): Drill {
@@ -59,112 +27,21 @@ function drillById(id: string): Drill {
   return d;
 }
 
-/** The attacks that go off when this step resolves. */
-const attacksOf = (step: Step): Overlay[] => (step.hits ?? [...(step.reveal ?? []), ...(step.cue ?? [])]).filter(isAttack);
-
-/** When each step of a drill resolves, in seconds, from the full fight: needed only for a drill
-    that drops puddles, to know which ones are still on the floor. The times are the same for
-    every slot, so the fight is built for the first slot you can pick. */
-function dueOf(drill: Drill, steps: number): number[] {
-  // A healer drops every kind of puddle the fight has.
-  const seg = buildFight("H1", "2222").segs.find((x) => x.drills[0] === drill.id && x.scene.steps.length === steps);
-  if (!seg) throw new Error(`${drill.id} drops puddles but the full fight has no stretch for it`);
-  return seg.due;
-}
-
-/** One wrong spot: what the failure message says. */
-interface Problem {
-  drill: string;
-  variant: string | null;
-  slot: SlotName;
-  code: string;
-  step: number;
-  attack: string;
-}
-
-/** Answers every step of one pattern with its correct spot, and lists each attack a spot is in. */
-function problemsIn(drill: Drill, slot: SlotName, code: string): Problem[] {
-  const { scene } = buildPattern(drill, slot, code);
-  const variant = variantOf(drill, code);
-  const due = scene.steps.some((st) => st.drop) ? dueOf(drill, scene.steps.length) : null;
-  const floor = scene.overlays.filter((o) => o.t === "puddle");
-  const results: StepResult[] = [];
-  const problems: Problem[] = [];
-  let kept = 0;
-  scene.steps.forEach((step, i) => {
-    const zone = stepZone(step, results);
-    if (!zone) throw new Error(`${drill.id} step ${i + 1} has no zone`);
-    const p = step.stand ?? zoneCenter(zone);
-    if (step.clearDrops) kept = i;
-    // A puddle dropped at step j is on the floor until it goes off, `life` seconds later.
-    const dropped = results.flatMap((r, j): Overlay[] => {
-      const life = scene.steps[j].drop?.life;
-      if (!r.drop || life == null || j < kept || !due || due[i] >= due[j] + life) return [];
-      return [{ t: "puddle", x: r.drop[0], y: r.drop[1], r: scene.steps[j].drop?.r ?? 0 }];
-    });
-    // A look-ahead click only points at something: the player does not stand there.
-    if (!step.lookAhead) {
-      for (const o of [...attacksOf(step), ...floor, ...dropped]) {
-        if (hits(o, p)) problems.push({ drill: drill.id, variant, slot, code, step: i + 1, attack: nameOf(o) });
-      }
-    }
-    results.push({ p, correct: true, z: zone, drop: step.drop ? p : null });
-  });
-  return problems;
-}
-
-const message = (p: Problem): string =>
-  `${p.drill}${p.variant ? ` (${p.variant})` : ""}, ${p.slot}, code ${p.code}, step ${p.step}: the correct spot is in ${p.attack}`;
-const matches = (k: (typeof KNOWN)[number], p: Problem): boolean =>
-  k.drill === p.drill && k.step === p.step && p.attack.startsWith(k.attack);
-
-/** The drill with the correct spot of step `n` (from 1) moved to p, as a bug in the data would. */
-function moved(id: string, n: number, p: Point): Drill {
-  const drill = DRILLS.find((d) => d.id === id);
-  if (!drill) throw new Error(`missing drill ${id}`);
-  return {
-    ...drill,
-    build: (s, v) => {
-      const sc = drill.build(s, v);
-      return { ...sc, steps: sc.steps.map((st, i) => (i === n - 1 ? { ...st, stand: p } : st)) };
-    },
-  };
-}
-
 describe("no correct answer stands in an attack", () => {
-  for (const drill of DRILLS) {
-    test(drill.id, () => {
-      const found = slotsOf(drill.id).flatMap((s) => CODES.flatMap((c) => problemsIn(drill, s, c)));
-      expect(found.filter((p) => !KNOWN.some((k) => matches(k, p))).map(message)).toEqual([]);
-    });
-  }
-
-  test("each known case still happens, so the list stays true", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-    // With no known case there is nothing to look for, and building every pattern takes seconds.
-    if (KNOWN.length === 0) return;
-    const all = DRILLS.flatMap((d) => slotsOf(d.id).flatMap((s) => CODES.flatMap((c) => problemsIn(d, s, c))));
-    for (const k of KNOWN)
-      expect(
-        all.some((p) => matches(k, p)),
-        k.why,
-      ).toBe(true);
-  });
-
   test("a correct spot moved into an attack fails, with a clear message", () => {
     // Raw Steel Trophy, scythe: the party's stack moved into the MT's cone, at 317 degrees.
-    expect(problemsIn(moved("m-raw-scythe", 1, [38, 30]), "H1", "2222").map(message)).toEqual([
+    expect(problemsIn(M11S, moved(drillById("m-raw-scythe"), 1, [38, 30]), "H1", "2222").map(message)).toEqual([
       "m-raw-scythe, H1, code 2222, step 1: the correct spot is in poly from (50.0, 50.0)",
     ]);
   });
 
   test("every point of a scythe area is out of the donut and the other players' cones", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-    // The test above checks only a zone's center. A scythe area is close to two attacks (the
-    // donut's inner edge, the next protean cone), so here every point of it counts.
+    // The check of every drill looks only at a zone's center. A scythe area is close to two
+    // attacks (the donut's inner edge, the next protean cone), so here every point of it counts.
     let checked = 0;
     for (const id of ["m-assault", "m-void", "m-ultimate"]) {
-      const drill = DRILLS.find((d) => d.id === id);
-      if (!drill) throw new Error(`missing drill ${id}`);
-      for (const s of slotsOf(id))
+      const drill = drillById(id);
+      for (const s of slotsOf(M11S, id))
         for (const code of CODES) {
           const { scene } = buildPattern(drill, s, code);
           scene.steps.forEach((step, i) => {
@@ -186,8 +63,7 @@ describe("no correct answer stands in an attack", () => {
 
   test("every point of a Four-way Fireball area is out of the fire and the other Line Stacks", () => {
     // Near the boss the four lines overlap, and the fire puddles on the floor reach the intercards.
-    const drill = DRILLS.find((d) => d.id === "m-ecl-four");
-    if (!drill) throw new Error("missing drill m-ecl-four");
+    const drill = drillById("m-ecl-four");
     let checked = 0;
     for (const s of SLOTS)
       for (const code of CODES) {
@@ -208,8 +84,7 @@ describe("no correct answer stands in an attack", () => {
 
   test("an inner Ecliptic puddle never reaches the middle of a tower", () => {
     // Where the healer or ranged soaks a two-player tower, dead center: no fire may cover it.
-    const drill = DRILLS.find((d) => d.id === "m-ecl-start");
-    if (!drill) throw new Error("missing drill m-ecl-start");
+    const drill = drillById("m-ecl-start");
     let checked = 0;
     for (const variant of ["north", "south"]) {
       const scene = drill.build("H1", variant);
@@ -267,7 +142,7 @@ describe("no correct answer stands in an attack", () => {
 
   test("a puddle dropped on the last one fails", () => {
     // Void Stardust: the second puddle (step 3) dropped on the first, which is still on the floor.
-    const found = problemsIn(moved("m-void", 3, FIRST_PUDDLE), "H1", "2222").map(message);
+    const found = problemsIn(M11S, moved(drillById("m-void"), 3, FIRST_PUDDLE), "H1", "2222").map(message);
     expect(found.join("\n")).toMatch(/^m-void \(\w+\), H1, code 2222, step 3: the correct spot is in puddle r 15 at \(50\.0, 33\.0\)$/m);
   });
 });

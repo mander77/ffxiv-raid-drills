@@ -309,15 +309,22 @@ src/data/fights/m10s/  M10S: only its sources.json and generated files, for the 
 src/data/vocabulary.ts  the conversion table and the Checklist searches of docs/vocabulary.md
 test/                Vitest tests, in folders that mirror src/: the test of src/lib/route.ts is
                      test/lib/route.test.ts, of src/components/pressure/CastBar.tsx is
-                     test/components/pressure/CastBar.test.tsx. The checks of a whole fight's data
-                     (every drill, card, picture and source) are in test/data/fights/<id>/, the
+                     test/components/pressure/CastBar.test.tsx. The safety tests every fight must
+                     pass are in test/data/fights/ itself (reveal, answers, cards, pictures, codes)
+                     and in test/data/vocabulary.test.ts: each loops over FIGHTS with
+                     describe.each, so a fight added to FIGHTS runs through them with no test
+                     change. Their checks are in test/safety.ts. A fight's own cases (the scythe,
+                     Ecliptic, Arena Split...) are in test/data/fights/<id>/, with its sources; the
                      tests of scripts/ in test/scripts/. The helpers stay in test/ itself.
                      test/slots.ts gives
-                     the slots each drill is tested for (a role plays only its drills, Drill.roles).
-                     test/m11s.ts builds an
+                     the slots each drill of a fight is tested for (slotsOf(fight, id): a role plays
+                     only its drills, Drill.roles). test/m11s.ts builds an
                      M11S fight the way the engine reads it; test/fixtures/testFight is a made-up
-                     second fight for the tests of more than one fight. test/codes.ts holds the
-                     fixed pattern codes (CODES), everyPattern (one code for each pattern a
+                     second fight for the tests of more than one fight. test/fights.ts gives
+                     ENGINE_FIGHTS (FIGHTS and the test fight): the engine tests (fight,
+                     Practice, Pressure) run on each. test/codes.ts holds the
+                     fixed pattern codes (CODES), codesOf (a fight's codes: CODES, and a code for
+                     each variant they miss), everyPattern (one code for each pattern a
                      random part can make) and eachOf and eachCode (codes that name themselves
                      when a test fails). test/m11sCodes.ts holds M11S's lists that reach every
                      pattern (ASSAULT_CODES, ULTIMATE_CODES, ORBITAL_CODES, VOID_CODES), the
@@ -469,11 +476,11 @@ rebase, run CI or approve a preview again when `main` moves.
   `test/data/fights/m11s/sources.test.ts` fails on a time that matches no cactbot line or cast start, and on a
   time in the text that is not a cactbot line rounded to the second. Its list `SCENE_STARTS`
   holds the values that are still questions for the owner.
-- `test/data/fights/m11s/answers.test.ts` fails when a drill's correct spot stands in an attack of its step, or
+- `test/data/fights/answers.test.ts` fails, for every fight, when a drill's correct spot stands in an attack of its step, or
   in a dropped puddle still on the floor. When `reveal` shows an attack the player takes (a
   stack, a bait, their own cone), set `Step.hits` to the attacks that must miss them. Never
   move a spot to make it pass: ask the owner, and list the case in its `KNOWN` until they answer.
-- `test/data/fights/m11s/reveal.test.ts` fails when anything a step shows on the click (its `reveal`, `revealAt`
+- `test/data/fights/reveal.test.ts` fails, for every fight, when anything a step shows on the click (its `reveal`, `revealAt`
   or `hits`) is already on the arena while the step is asked: in the scene's `overlays` or in a
   `cue` of that step or an earlier one. Draw it in `reveal`, never as a cue.
 - The player marks are always the top layer of an arena picture.

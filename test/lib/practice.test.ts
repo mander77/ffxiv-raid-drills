@@ -1,8 +1,9 @@
-import { assert, test } from "vitest";
+import { assert, describe, test } from "vitest";
 import { DRILLS } from "../../src/data/fights/m11s/drills";
 import { inZone, rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { answerStep, buildPattern, kindsOf, statusAfter } from "../../src/lib/practice";
 import type { Point, StepResult } from "../../src/types";
+import { ENGINE_FIGHTS } from "../fights";
 import { slotsOf } from "../slots";
 
 /** The middle of the correct area of the next step, which is always inside it. */
@@ -12,29 +13,31 @@ function correctSpot(pattern: ReturnType<typeof buildPattern>, results: StepResu
   return zoneCenter(rotZone(base, pattern.quarterTurns));
 }
 
-test("the same code builds the same pattern", () => {
-  for (const m of DRILLS) {
-    const s = slotsOf(m.id)[0];
-    const a = buildPattern(m, s, "AB23");
-    const b = buildPattern(m, s, "AB23");
-    assert.equal(a.quarterTurns, b.quarterTurns, m.id);
-    assert.equal(JSON.stringify(a.scene.overlays), JSON.stringify(b.scene.overlays), m.id);
-  }
-});
-
-test("every mechanic can be answered correct, step by step, and then it is done", () => {
-  for (const m of DRILLS) {
-    const pattern = buildPattern(m, slotsOf(m.id)[0], "K7Q2");
-    const results: StepResult[] = [];
-    for (let i = 0; i < pattern.scene.steps.length; i++) {
-      const r = answerStep(pattern.scene, pattern.quarterTurns, results, correctSpot(pattern, results));
-      if (!r) throw new Error(`${m.id} step ${i + 1}: no answer`);
-      assert.isTrue(r.correct, `${m.id} step ${i + 1}`);
-      results.push(r);
-      assert.equal(statusAfter(pattern.scene, results), i < pattern.scene.steps.length - 1 ? "correct" : "ask");
+describe.each(ENGINE_FIGHTS)("$id", (fight) => {
+  test("the same code builds the same pattern", () => {
+    for (const m of fight.drills) {
+      const s = slotsOf(fight, m.id)[0];
+      const a = buildPattern(m, s, "AB23");
+      const b = buildPattern(m, s, "AB23");
+      assert.equal(a.quarterTurns, b.quarterTurns, m.id);
+      assert.equal(JSON.stringify(a.scene.overlays), JSON.stringify(b.scene.overlays), m.id);
     }
-    assert.isNull(answerStep(pattern.scene, pattern.quarterTurns, results, [50, 50]), `${m.id}: nothing left to answer`);
-  }
+  });
+
+  test("every mechanic can be answered correct, step by step, and then it is done", () => {
+    for (const m of fight.drills) {
+      const pattern = buildPattern(m, slotsOf(fight, m.id)[0], "K7Q2");
+      const results: StepResult[] = [];
+      for (let i = 0; i < pattern.scene.steps.length; i++) {
+        const r = answerStep(pattern.scene, pattern.quarterTurns, results, correctSpot(pattern, results));
+        if (!r) throw new Error(`${m.id} step ${i + 1}: no answer`);
+        assert.isTrue(r.correct, `${m.id} step ${i + 1}`);
+        results.push(r);
+        assert.equal(statusAfter(pattern.scene, results), i < pattern.scene.steps.length - 1 ? "correct" : "ask");
+      }
+      assert.isNull(answerStep(pattern.scene, pattern.quarterTurns, results, [50, 50]), `${m.id}: nothing left to answer`);
+    }
+  });
 });
 
 test("an incorrect spot waits for Next step, and its puddle drops in the correct area", () => {

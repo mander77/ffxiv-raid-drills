@@ -1,11 +1,11 @@
 import { assert, describe, expect, test } from "vitest";
+import { M11S } from "../../../../src/data/fights/m11s";
 import { DRILLS } from "../../../../src/data/fights/m11s/drills";
-import { buildFight } from "../../../../src/data/fights/m11s/fight";
 import { READY_SLOTS } from "../../../../src/lib/party";
 import { changes } from "../../../../src/lib/practice";
 import { isCode, random, withSeed } from "../../../../src/lib/random";
 import type { SlotName } from "../../../../src/types";
-import { CODES, CODES_TRIED, eachCode, everyPattern, patternsIn, variantOf } from "../../../codes";
+import { CODES, CODES_TRIED, codesOf, eachCode, everyPattern, patternsIn } from "../../../codes";
 import {
   ASSAULT_CODES,
   ASSAULT_PATTERNS,
@@ -21,11 +21,9 @@ import {
   voidPattern,
 } from "../../../m11sCodes";
 
-test("the fixed codes are codes the app accepts, and reach every variant", () => {
-  for (const c of CODES) assert.ok(isCode(c), c);
-  for (const drill of DRILLS.filter((d) => d.variants)) {
-    expect(new Set(CODES.map((c) => variantOf(drill, c))), drill.id).toEqual(new Set(drill.variants));
-  }
+test("M11S's codes are the fixed codes alone: they reach every variant with no code added", () => {
+  // test/data/fights/codes.test.ts checks that a fight's codes reach every variant.
+  expect(codesOf(M11S)).toEqual(CODES);
 });
 
 test("a pattern code always rebuilds the same drill pattern", () => {
@@ -45,14 +43,6 @@ test("different codes give different patterns", () => {
     patterns.add(JSON.stringify(withSeed(c, () => assault.build("H1", null))));
   });
   assert.isAbove(patterns.size, 5, `30 codes, only ${patterns.size} patterns`);
-});
-
-test("a fight code always rebuilds the same fight", () => {
-  eachCode(10, (c) => {
-    const once = buildFight("H2", c);
-    assert.equal(once.code, c);
-    assert.equal(JSON.stringify(buildFight("H2", c)), JSON.stringify(once));
-  });
 });
 
 // Each list of M11S codes, with the patterns it must reach and how a pattern is built.

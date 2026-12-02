@@ -5,6 +5,7 @@
 // every value of every pick, at a grid of clicks over the arena and at the middle of the
 // correct zone.
 import { assert, expect, test } from "vitest";
+import { M11S } from "../../src/data/fights/m11s";
 import { DRILLS } from "../../src/data/fights/m11s/drills";
 import { RANDOM } from "../../src/data/fights/m11s/fight";
 import { answerFightStep, type FightState, newFightState } from "../../src/lib/fight";
@@ -59,7 +60,7 @@ function checkSeg(s: FightState, si: number, name: string): void {
 test("Practice and Pressure score every click of every drill and variant the same", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   const states = new Map<SlotName, FightState>();
   for (const drill of DRILLS)
-    for (const slot of slotsOf(drill.id)) {
+    for (const slot of slotsOf(M11S, drill.id)) {
       const s = states.get(slot) ?? newFightState("watch", buildFight(slot, CODES[0]));
       states.set(slot, s);
       // A drill with no random part, variant or turn builds the same pattern from every code.

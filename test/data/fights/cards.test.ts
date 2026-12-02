@@ -1,0 +1,54 @@
+// The Learn and Timeline cards of every fight: each has one correct answer, short lines, a reading
+// time Pressure can give, and its place in the mechanic chips; the timeline runs in time order.
+
+import { assert, describe, test } from "vitest";
+import { FIGHTS } from "../../../src/data/fights";
+import { readingMs } from "../../../src/lib/pressure";
+import { sec } from "../../../src/lib/time";
+import { assertLines } from "../../lines";
+import { slotsOf } from "../../slots";
+
+describe.each(FIGHTS)("$id", (fight) => {
+  const ALL = [...fight.learnCards, ...fight.timelineCards];
+
+  test("every question has one correct answer and no repeated options", () => {
+    for (const item of ALL)
+      for (const s of slotsOf(fight, item.id)) {
+        const q = item.build(s);
+        assert.equal(q.options.filter((o) => o.correct).length, 1, item.id);
+        assert.equal(new Set(q.options.map((o) => o.t)).size, q.options.length, item.id);
+        assert.ok(q.prompt, item.id);
+        assertLines(q.why, `${item.id} why`);
+        assertLines(q.rule, `${item.id} rule`);
+      }
+  });
+
+  test("every question can be read in Pressure's time: 30 seconds at most", () => {
+    for (const item of ALL)
+      for (const s of slotsOf(fight, item.id)) {
+        const q = item.build(s),
+          ms = readingMs([q.prompt, ...q.options.map((o) => o.t)]);
+        assert.isAtMost(ms, 30000, `${item.id} ${s} takes ${ms} ms to read`);
+      }
+  });
+
+  test("question ids are unique", () => {
+    const ids = ALL.map((x) => x.id);
+    assert.equal(new Set(ids).size, ids.length);
+  });
+
+  test("the timeline runs in time order", () => {
+    const { timeline } = fight;
+    for (let i = 1; i < timeline.length; i++) assert.isAbove(sec(timeline[i].t), sec(timeline[i - 1].t), timeline[i].n);
+  });
+
+  test("every Learn card is in exactly one mechanic chip", () => {
+    const grouped = fight.learnGroups.flatMap((g) => g.ids);
+    assert.sameMembers(
+      grouped,
+      fight.learnCards.map((q) => q.id),
+      "the chips cover each Learn card",
+    );
+    assert.equal(new Set(grouped).size, grouped.length, "no card is in two chips");
+  });
+});

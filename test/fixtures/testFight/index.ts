@@ -44,9 +44,14 @@ const TIMELINE_CARD: QuizItem = {
 
 function build(s: SlotName, code: string): Fight {
   return {
-    segs: [{ title: "Test Spread", drills: [DRILL.id], scene: scene(), quarterTurns: 0, from: 5, due: [10] }],
+    // Two stretches, so the engine tests can skip from one mechanic to the next.
+    segs: [
+      { title: "Test Spread", drills: [DRILL.id], scene: scene(), quarterTurns: 0, from: 5, due: [10] },
+      { title: "Test Spread", drills: [DRILL.id], scene: scene(), quarterTurns: 0, from: 20, due: [25] },
+    ],
     events: [
       { t: 10, name: "Test Spread", cats: ["spot"] },
+      { t: 25, name: "Test Spread", cats: ["spot"] },
       { t: 30, name: "Test Enrage", cats: ["enrage"] },
     ],
     hits: [{ t: 30, name: "Test Enrage", kind: "enrage", cat: "enrage" }],

@@ -64,7 +64,7 @@ export interface Step {
   /** The attacks of this step that the correct spot must stay out of, when they are not all of
       `reveal`: `reveal` can also show an attack the player takes on purpose, such as a stack, a
       bait or their own protean cone. Without it, every attack in `reveal` counts. Only
-      test/data/fights/m11s/answers.test.ts reads it; nothing draws it. */
+      the safety tests (test/safety.ts) read it; nothing draws it. */
   hits?: Overlay[];
   /** Why a click at p is not correct, as one short sentence ("OT's Fire Breath hits you there."),
       or undefined when it cannot say. p is in the scene's own units, before the arena turns. */
