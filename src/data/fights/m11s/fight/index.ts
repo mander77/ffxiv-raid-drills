@@ -14,7 +14,7 @@ import { CROWN_STRIPS } from "../attacks";
 import { cactbot, castStart } from "../sources";
 import { fightEvents } from "./events";
 import { drawVoidStacks, phase1 } from "./phase1";
-import { phase2, wallOfFireCrowds } from "./phase2";
+import { meteorRocks, phase2, wallOfFireCrowds } from "./phase2";
 import { arenaSplit, drawMassiveStack, phase3 } from "./phase3";
 import { drawEcliptic, eclipticRolls, heartbreakKick, phase4 } from "./phase4";
 import { type M11sChoices, orderIn, orderText, type Picks, RANDOM } from "./picks";
@@ -131,6 +131,7 @@ function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
     events,
     end: FIGHT_END,
     platforms: { split: [cactbot("Flatliner (split)"), cactbot("Crown of Arcadia", 3)], join, gone },
+    rocks: meteorRocks(),
     summary,
     code,
     picks,

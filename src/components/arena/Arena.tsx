@@ -326,6 +326,14 @@ function toArena(e: MouseEvent<SVGSVGElement>, world: SVGGElement | null): Point
 export const withoutChangedRocks = (os: readonly Overlay[], shown: readonly Overlay[]): Overlay[] =>
   os.filter((o) => o.t !== "rock" || o.state || !shown.some((b) => b.t === "rock" && b.state && b.x === o.x && b.y === o.y));
 
+/** The rocks in `pieces` (in the order they came), the last piece at each spot: a later piece
+    breaks the rock there, or removes it ("gone"). */
+export function latestRocks(pieces: readonly Overlay[]): Overlay[] {
+  const at = new Map<string, Overlay>();
+  for (const o of pieces) if (o.t === "rock") at.set(`${round2(o.x)},${round2(o.y)}`, o);
+  return [...at.values()];
+}
+
 /** Overlays sorted into their layers: name tags and portals are labels, tethers are tethers,
     knockback arrows are pushes, role marks are marks, the boss's weapons are weapons, and the rest
     is ground, with the attacks under the other pieces. Portals, tethers and knockback arrows stay

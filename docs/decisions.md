@@ -1233,6 +1233,19 @@ static wins.
   is as wide as the rock and a hidden player looks hidden. The owner chose this over a small rock
   with its shadow drawn while the step is asked, which would show the answer before the click. A
   raidwide's edge glow leaves its shadow out too.
+- A broken rock never comes back (owner, December 2, issue #310): each rock keeps the last state
+  a cue or an answer gave it (`latestRocks` in `LiveArena`), so once a hit cracks or removes it,
+  it stays that way after the answer stops showing, in the player, the run and Practice. Before,
+  the rocks came back whole for 1.5 seconds after the third Shockwave.
+- The rocks the Line Stacks break explode at their real time (owner, December 2, issue #310): the
+  second, third and fourth Line Stacks (cactbot "Fearsome Fireball" 2 to 4) crack the rock they go
+  off behind, and it explodes 3.8 seconds later (cactbot "Explosion" 3 to 5, BossMod
+  `ExplosionComet`). On the clock this is `Fight.rocks`: the rock is cracked from the Line Stack,
+  then its explosion shows with the rock bursting in it (`burst`: its four pieces pushed apart
+  around a flash, and small shards flying out; the owner's choice), and the rock is gone. Practice has no clock, so the answer that breaks a rock draws it cracked, the Line Stack's answer says
+  "It explodes 3.8 seconds later: walk out." (from cactbot), and its explosion shows while the
+  next step is asked. The owner asked for the real timing in Practice too, so a player learns how
+  little time they have to walk out. A countdown tag on the rock was tried and dropped (owner).
 - Where the party stands with you (owner, December 1): the players packed around your spot keep 2
   units from the wall and from each rock's edge (`OFF_WALL` in `lib/partyRoute.ts`), so their
   marks show on the floor. Where the correct area has no room for that, they stand closer, still in

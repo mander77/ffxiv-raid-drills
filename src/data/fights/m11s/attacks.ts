@@ -187,6 +187,8 @@ export const kickTower = (p: Point): Overlay => ATTACK.tower(p, bossmod("Heartbr
 export const meteorHit = (p: Point): Overlay => ATTACK.circle(p, bossmod("CosmicKiss").range);
 /** A Meteorain rock that a Line Stack broke, exploding (ExplosionComet, "range 8 circle", 3.0 s cast). */
 export const rockExplosion = (p: Point): Overlay => ATTACK.circle(p, bossmod("ExplosionComet").range);
+/** A rock's explosion as the arena shows it: the explosion, and the rock bursting in it. */
+export const rockBlast = (p: Point): Overlay[] => [rockExplosion(p), { t: "burst", x: p[0], y: p[1] }];
 /** How far a new meteor must land from a rock already down: 6 yalms. Two rocks too close together
     explode (Unmitigated Explosion), at a distance no source gives. BossMod warns a meteor holder
     inside twice its trigger radius, which it calls a guess. The owner chose that 6 yalms. */

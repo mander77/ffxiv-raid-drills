@@ -10,7 +10,7 @@ import { Push } from "./marks/Push";
 import { SoakMark } from "./marks/SoakMark";
 import { StackMark } from "./marks/StackMark";
 import { Turn } from "./marks/Turn";
-import { CRACKED_ROCK, ROCK_OUTLINE, SAFE_INSET } from "./sizes";
+import { BURST_FLASH, BURSTING_ROCK, CRACKED_ROCK, ROCK_OUTLINE, ROCK_SHARDS, SAFE_INSET } from "./sizes";
 import { pt } from "./svg";
 import { Tether } from "./Tether";
 import { Weapon } from "./Weapon";
@@ -93,6 +93,19 @@ export function Shape({ overlay: o }: ShapeProps) {
         </g>
       ) : (
         <polygon className="rock" points={ROCK_OUTLINE.map(at).join(" ")} />
+      );
+    }
+    case "burst": {
+      // A cracked rock in the act of exploding: the flash, its four pieces pushed apart, and
+      // small shards flying out.
+      const at = (p: Point): string => pt([o.x + p[0] * sizes.rock, o.y + p[1] * sizes.rock]);
+      return (
+        <g className="burst">
+          <circle className="flash" cx={round2(o.x)} cy={round2(o.y)} r={round2(BURST_FLASH * sizes.rock)} />
+          {[...BURSTING_ROCK, ...ROCK_SHARDS].map((piece) => (
+            <polygon key={at(piece[0]) + at(piece[3])} points={piece.map(at).join(" ")} />
+          ))}
+        </g>
       );
     }
     case "tower":

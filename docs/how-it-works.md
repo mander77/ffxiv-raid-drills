@@ -120,6 +120,9 @@ fullFight.build ──► Fight ──newFightState──► FightState (clockRe
 - **The view.** `viewOf` ([src/lib/fight/view.ts](../src/lib/fight/view.ts)) says what the arena
   shows: the segment, its answers, the boss. It has a `key`. React draws the arena again only
   when the key changes (a new segment, an answer, the boss's turn), not 60 times a second.
+  Some things change at their own time, not with an answer: the rocks of `Fight.rocks` (`rocksAt`)
+  crack and explode on the clock. `finishFight` takes their pieces out of the scenes, which
+  Practice still uses, so they are not drawn twice.
 - **The frame functions.** Everything that moves on every frame (your marker, the other players,
   the cast bar, the casts coming up) adds a function with `useFightFrame`
   ([src/hooks/useFightFrame.ts](../src/hooks/useFightFrame.ts)). `FightFrames.run` calls them
