@@ -2,7 +2,7 @@ import { useState } from "react";
 import { NavLink, useLocation } from "react-router";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
-import { useFightLink } from "../hooks/useFight";
+import { useFightLink } from "../hooks/useFightLink";
 import { TABS, tabOf } from "../tabs";
 import { TabMenuIcon } from "./icons";
 

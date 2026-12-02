@@ -1,7 +1,8 @@
 import { useEffect } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
-import { useFight, useFightLink } from "../../hooks/useFight";
+import { useFight } from "../../hooks/useFight";
+import { useFightLink } from "../../hooks/useFightLink";
 import { type RoundTab, roundOf, useProgressStore } from "../../stores/progress";
 import { useSlotStore } from "../../stores/slot";
 import type { QuizItem } from "../../types";

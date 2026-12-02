@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { round2 } from "../../geometry";
-import { useArenaSizes } from "../../hooks/useFight";
+import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { UNKNOWN_R } from "../../lib/attacks";
 import type { Overlay, Point } from "../../types";
 import { Aim } from "./marks/Aim";

@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useParams } from "react-router";
 import { fightById } from "../data/fights";
-import { useFightScope } from "../hooks/useFight";
+import { useFightScope } from "../hooks/useFightScope";
 import { FightChooser } from "./FightChooser";
 
 /** The pages of a fight (App.tsx). An address with an unknown fight opens Home. An address with

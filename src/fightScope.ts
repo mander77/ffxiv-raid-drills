@@ -1,7 +1,7 @@
 // The fight you are on, from the address. With one fight, the addresses have no fight in them
 // (/learn/k-sword). With more than one, each fight's pages start with its id (/m11s/learn/k-sword),
 // and an address without one asks you to pick a fight first. App.tsx reads the scope once and
-// passes it down in FightContext; components read it with useFight (src/hooks/useFight.ts).
+// passes it down in FightContext; components read it with useFightScope and useFight (src/hooks/).
 import { createContext } from "react";
 import { FIGHTS, fightById } from "./data/fights";
 import type { FightData } from "./data/fights/types";

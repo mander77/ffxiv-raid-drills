@@ -1,7 +1,8 @@
 import { useId, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { dist } from "../../geometry";
-import { useArenaSizes, useFight } from "../../hooks/useFight";
+import { useArenaSizes } from "../../hooks/useArenaSizes";
+import { useFight } from "../../hooks/useFight";
 import { useFightFrame } from "../../hooks/useFightFrame";
 import { setAttr, setShown } from "../../lib/dom";
 import type { FightView } from "../../lib/fight";

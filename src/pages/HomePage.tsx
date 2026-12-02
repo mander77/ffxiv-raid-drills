@@ -5,7 +5,8 @@ import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/comp
 import { LearnPicture } from "../components/arena/LearnPicture";
 import { PageContainer } from "../components/PageContainer";
 import type { FightData } from "../data/fights/types";
-import { useFight, useFightLink } from "../hooks/useFight";
+import { useFight } from "../hooks/useFight";
+import { useFightLink } from "../hooks/useFightLink";
 import { ROLES } from "../party";
 import { useSlotStore } from "../stores/slot";
 import type { Role } from "../types";

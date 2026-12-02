@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Item, ItemActions, ItemContent, ItemGroup, ItemSeparator, ItemTitle } from "@/components/ui/item";
-import { useFightLink } from "../../hooks/useFight";
+import { useFightLink } from "../../hooks/useFightLink";
 import type { Fight, StepResult } from "../../types";
 import { Tally } from "../Tally";
 
