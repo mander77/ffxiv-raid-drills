@@ -48,9 +48,6 @@ export function loadFight(entry: FightEntry): Promise<FightData> {
   return p;
 }
 
-/** A fight's data, once it has loaded; undefined before. */
-export const loadedFight = (entry: FightEntry): FightData | undefined => (loads.get(entry.id) as Loading<FightData> | undefined)?.value;
-
 let every: Promise<readonly FightData[]> | undefined;
 
 /** The data of every fight, in catalogue order, for the styles page. Loaded once. */

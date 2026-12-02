@@ -135,10 +135,12 @@ src/lib/tabs.ts      the tabs: path, label and one-line intro; tabOf
 src/lib/share.ts     sharing the address of the page
 src/stores/slot.ts   your slot (one you can pick: a ReadySlot), a Zustand store kept in the browser
 src/stores/progress.ts  your scores (kept in the browser) and the round of Learn, Practice and Timeline
-src/stores/pressure.ts  your Pressure settings: seconds to decide, stops, pattern picks, speed
+src/stores/pressure.ts  your Pressure settings: seconds to decide, stops, pattern picks (saved as
+                     they are; choicesOf cleans a fight's own), speed
 src/stores/toast.ts  the toasts (toastSuccess): sonner loads with the first toast, not with the page
 src/components/      React components: Header, Footer (links to the pages that are not tabs),
-                     FightGate (the fight's pages: an unknown fight opens Home), FightChooser
+                     FightGate (the fight's pages: an unknown fight opens Home; it loads
+                     the fight's data once and waits for it), FightChooser
                      (Pick a Fight, for an address with no fight when there are several),
                      FightPicker (the header's fight menu, only with more than one fight),
                      PageContainer, SlotSwitch, ShareButton (a toast
@@ -157,7 +159,8 @@ src/components/      React components: Header, Footer (links to the pages that a
                      only an icon, named by its tooltip)
 src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, clicks; in the Arena
                      Split it frames your platform, splitViewOf), Shape (one
-                     attack, weapon or mark), Weapon (a boss weapon: its icon on the line it rests along), BossMark, ZoneArea (a zone's coloured area), HeadMarker (a stack, spread or meteor marker on a player),
+                     attack, weapon or mark), Weapon (a boss weapon: its icon on the line it rests along; its
+                     own overlay type, WeaponOverlay, which Overlay includes), BossMark, ZoneArea (a zone's coloured area), HeadMarker (a stack, spread or meteor marker on a player),
                      ArenaLabel (a name tag), ZoneLabel (a label placed over a zone), LearnPicture
                      (a Learn picture), LiveArena (the live arena), ArenaFrame (the one size rule for
                      every arena you play on), TurningBoss, Tether (a tether from its portal to a
@@ -231,7 +234,8 @@ notes/<fight>/videos/<video id>.json  a guide video's chapters, written by npm r
 src/types/          the shared types, one file per area; index.ts re-exports them all: party
                      (slots, roles), zones (Point, Zone), overlays (Overlay, Boss), drills (Step,
                      Scene, Drill), quiz (QuizItem, Picture), abilities (TimelineEvent, Ability),
-                     fight (Fight, FightSeg, Hit, Choices) and reference (ReferenceEntry)
+                     fight (Fight, FightSeg, Hit, Choices; a split arena in Fight.platforms and
+                     Scene.platforms) and reference (ReferenceEntry)
 src/lib/party.ts     party slots: roles, light parties, slot names, isSupport (a tank or a healer).
                      READY_ROLES are the roles you can pick; add a role there and the type check lists
                      each bySlot that lacks its slots
@@ -241,12 +245,14 @@ src/lib/random.ts    seeded random (random, withSeed), pattern codes (newCode, i
 src/lib/geometry.ts  arena geometry: zones, rotation, inZone, thrownTo (where a knockback lands)
 src/lib/time.ts      fight times as text: sec ("1:24" to 84), clock and nearClock (84 to "1:24")
 src/lib/fightScope.ts  the fight in the address (scopeOf, withoutFight, inFight) and FightContext
-src/hooks/useFight.ts  useFight (the fight you are on); useFightLink.ts (an address in it),
+src/hooks/useFight.ts  useFight (the data of the fight you are on, once FightGate loaded it); useFightLink.ts (an address in it),
                      useArenaSizes.ts and useFightScope.ts sit beside it
 src/lib/scene.ts     the boss's moves in a scene (jumpsNext, facingNext), and where he stands between
                      mechanics (bossAfter), for every fight
 src/lib/reference.ts the Cheat Sheet lookups (learnCard, practiceDrill, slotAnswer, referenceByPhase)
-src/data/fights/index.ts  the fights (FIGHTS) and fightById. Add a new fight here.
+src/data/fights/index.ts  the catalogue of fights (FIGHTS: each one's id, names and load, an
+                     import() of its folder), fightById, and loadFight (its data, loaded once;
+                     loadEveryFight). Add a new fight here.
 src/data/fights/types.ts  FightData: what a fight gives the site (its data, arena sizes, and its
                      full fight, `fullFight`)
 src/data/categories.ts    the ability categories' names (CATEGORIES), shared by every fight
@@ -311,7 +317,7 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      test/lib/route.test.ts, of src/components/pressure/CastBar.tsx is
                      test/components/pressure/CastBar.test.tsx. The safety tests every fight must
                      pass are in test/data/fights/ itself (reveal, answers, cards, pictures, codes)
-                     and in test/data/vocabulary.test.ts: each loops over FIGHTS with
+                     and in test/data/vocabulary.test.ts: each loops over FIGHT_DATA with
                      describe.each, so a fight added to FIGHTS runs through them with no test
                      change. Their checks are in test/safety.ts. A fight's own cases (the scythe,
                      Ecliptic, Arena Split...) are in test/data/fights/<id>/, with its sources; the
@@ -320,8 +326,9 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      the slots each drill of a fight is tested for (slotsOf(fight, id): a role plays
                      only its drills, Drill.roles). test/m11s.ts builds an
                      M11S fight the way the engine reads it; test/fixtures/testFight is a made-up
-                     second fight for the tests of more than one fight. test/fights.ts gives
-                     ENGINE_FIGHTS (FIGHTS and the test fight): the engine tests (fight,
+                     second fight for the tests of more than one fight. test/fights.ts loads
+                     every fight (FIGHT_DATA, which the safety tests loop over) and gives
+                     ENGINE_FIGHTS (FIGHT_DATA and the test fight): the engine tests (fight,
                      Practice, Pressure) run on each. test/codes.ts holds the
                      fixed pattern codes (CODES), codesOf (a fight's codes: CODES, and a code for
                      each variant they miss), everyPattern (one code for each pattern a
@@ -330,8 +337,10 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      pattern (ASSAULT_CODES, ULTIMATE_CODES, ORBITAL_CODES, VOID_CODES), the
                      full fights the tests build (FIGHT_CASES: every value of every pick) and
                      fightTest, whose `fights` fixture builds them once per test file. A test
-                     loops over these lists, not over random repeats. test/render.tsx is the
-                     router set-up for page tests, and renderOnClock, a fight clock for a component.
+                     loops over these lists, not over random repeats. test/render.tsx draws
+                     inside a fight (render and staticMarkup, M11S unless a test names another),
+                     the router set-up for page tests (renderAt), the whole app in an awaited act
+                     (renderAppAt), and renderOnClock, a fight clock for a component.
                      test/setup/ runs before every test file: random.ts seeds Math.random, so
                      every run gives the same result; dom.ts cleans up after each React test.
                      The .tsx tests, test/stores, test/lib/dom.test.ts and test/lib/share.test.ts run in happy-dom (the
@@ -565,8 +574,9 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Picture**: an arena picture with its data (`Picture`, `LEARN_PICTURES`, `LearnPicture`).
 - **Round**: the answers so far on one tab, for one slot. The **quick round** is Pressure's 12
   timed cards (`QuickRound`).
-- **Fight data**: one raid fight the site holds (`FightData`, `FIGHTS`), with its id in the
-  address (`/m11s/...`). `useFight` gives the one you are on. Progress and Pressure picks are
+- **Fight data**: one raid fight the site holds (`FightData`), with its id in the address
+  (`/m11s/...`). Its **entry** in the catalogue (`FightEntry`, `FIGHTS`) has only its id, its
+  names and how to load it. `useFight` gives the data of the one you are on. Progress and Pressure picks are
   kept for each one. Not the same as **Fight**, the full fight on the clock.
 - **Fight**: the full fight on the clock (`Fight`, `FightScreen`), in two modes (`FightMode`):
   **the run** (`"run"`), where you click your spots and get a score ("run" means only this), and **Watch the Correct Moves**
@@ -608,8 +618,9 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   `sources.json`, run `npm run import:sources -- <id>` and `npm test`, and commit the new
   generated files on their own. A changed time or size goes to the owner before it ships.
 - To add a fight: give it a folder in `src/data/fights/` (the M11S folder shows the shape) with
-  an `index.ts` that exports its `FightData`, and add it to `FIGHTS` in
-  `src/data/fights/index.ts`. The shared code needs no change. Run
+  an `index.ts` that exports its `FightData` and a `fightInfo.ts` with its names, and add an
+  entry to `FIGHTS` in `src/data/fights/index.ts`: its id, its names and `load` (an `import()`
+  of its folder, so its data loads only when its pages open). The shared code needs no change. Run
   `npm run find:sources -- <id>`: it writes the fight's `sources.json` with `"checked": false`.
   The owner checks it, then sets `"checked": true` (`test/scripts/import-sources.test.ts` fails on an
   unchecked list). Run `npm run import:sources -- <id>`, and read every time and size through
