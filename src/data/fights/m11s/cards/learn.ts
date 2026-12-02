@@ -719,7 +719,7 @@ export const LEARN_CARDS: QuizItem[] = [
     prompt: "Orbital Omen lines: how does Hector's dodge work?",
     options: [
       {
-        t: "Stay in max melee at his side. Before each set of lines, cross under the boss to the middle square those lines miss.",
+        t: "Stay under the boss, at his side. Before each set of lines, cross under the boss to the middle square those lines miss.",
         correct: true,
       },
       { t: "Run to the arena edge and wait it out." },

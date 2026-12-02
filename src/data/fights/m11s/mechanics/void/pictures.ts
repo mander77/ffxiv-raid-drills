@@ -1,5 +1,5 @@
 // The Learn pictures of Void Stardust and Orbital Omen.
-import { stepZone, zoneCenter } from "../../../../../lib/geometry";
+import { addVec, stepZone, unit, zoneCenter } from "../../../../../lib/geometry";
 import { partyOf, slotName } from "../../../../../lib/party";
 import { withSeed } from "../../../../../lib/random";
 import { byRole, bySlot } from "../../../../../lib/slots";
@@ -57,6 +57,9 @@ import { buildJumpSet, faceApproach } from "../weapons";
 import { FIRST_PUDDLE } from "./plan";
 import { buildOrbital, FIRE_AND_FURY, FIXED_SPREAD_MARKS, spreadMarks, voidAgain } from "./scenes";
 import { cometSpread } from "./zones";
+
+/** How far out from an Orbital Omen spot its tag sits, so it clears the boss's dot: the app's choice. */
+const TAG_OUT = 7;
 
 /** These Learn pictures, by card id. */
 export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
@@ -285,7 +288,10 @@ export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = 
     const O = withSeed("HECT", buildOrbital),
       [a, b] = O.steps.map((st) => st.z);
     if (!a || !b || !("fn" in a) || !("fn" in b)) throw new Error("the Orbital Omen zones are rule zones");
-    const route = [guide(a.label, b.label), tag(a.label[0], a.label[1], "START"), tag(b.label[0], b.label[1], "#2")];
+    // The spots are under the boss, so each tag goes just outside its spot, away from his dot.
+    const beside = (p: Point): Point => addVec(p, unit([p[0] - CENTER[0], p[1] - CENTER[1]]), TAG_OUT);
+    const [ta, tb] = [beside(a.label), beside(b.label)];
+    const route = [guide(a.label, b.label), tag(ta[0], ta[1], "START"), tag(tb[0], tb[1], "#2")];
     const first = O.steps[0].reveal ?? [];
     return {
       overlays: O.overlays,
