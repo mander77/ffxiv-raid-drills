@@ -172,7 +172,9 @@ export function partyRoutes(
   const routes = new Map<SlotName, Stop[]>(SLOT_NAMES.map((who) => [who, []]));
   f.segs.forEach((seg, si) => {
     if (!seg.scene.party) return;
-    for (const who of othersOf(seg.scene)) routes.get(who)?.push(...segStops(seg, si, who, f.rock, youAt, answeredAt));
+    // A mechanic on the split arena right after another one there: everyone is on a platform already.
+    const onSplit = !!seg.scene.platforms && !!f.segs[si - 1]?.scene.platforms;
+    for (const who of othersOf(seg.scene)) routes.get(who)?.push(...segStops(seg, si, who, f.rock, youAt, answeredAt, onSplit));
   });
   // A mechanic you do not play: nothing waits for your answer. Its index follows the segments, so
   // each mechanic keeps its own.
@@ -185,7 +187,9 @@ export function partyRoutes(
 
 /** One player's stops in one mechanic. A start spot of the mechanic is a stop of its own: they go
     there once the mechanic appears, not before, since the spot can tell what the mechanic is (the
-    tanks' spots for the scythe). */
+    tanks' spots for the scythe). `onSplit` is a mechanic on the split arena right after another
+    one there: they go on from where the last one left them (or its knockback threw them), so its
+    start spot, Practice's guess at that place, is no stop. */
 function segStops(
   seg: FightSeg,
   si: number,
@@ -193,10 +197,11 @@ function segStops(
   rockR: number,
   youAt: (si: number, j: number) => YouAt | null,
   answeredAt?: (si: number, j: number) => number | undefined,
+  onSplit = false,
 ): Stop[] {
-  const start = seg.scene.party?.start?.[who];
+  const start = onSplit ? undefined : seg.scene.party?.start?.[who];
   // On the split arena the rest formation is the gap between the platforms, so there they go
-  // straight to their start, where the last mechanic left them, and never rest.
+  // straight to their start, or straight on, and never rest.
   const out: Stop[] = start
     ? [
         {
@@ -230,6 +235,7 @@ function segStops(
       j,
       ...(pre ? { pre } : {}),
       ...(click != null ? { clickAt: click } : {}),
+      ...(onSplit ? { straight: true } : {}),
       ...knock,
     });
   });

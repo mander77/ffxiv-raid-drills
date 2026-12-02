@@ -94,6 +94,10 @@ const LATE_KNOWN = [
   // When the sixth weapon is a sword, OT stands in its pocket NE and runs around two tornadoes to the
   // south tornado's bait (Hector's video, 6:25): about 0.6 seconds late without Sprint. Owner to check.
   { slot: "OT", title: "Tornadoes", max: 0.7 },
+  // Orbital Omen's third line comes 1.6 seconds after the second, and every slot's spot for it is
+  // about 27 units (11 yalms) across from the second: 1.8 seconds at a walk, so 0.58 seconds late.
+  // Owner to check.
+  ...READY_SLOTS.map((slot) => ({ slot, title: "Orbital Omen", max: 0.6 })),
 ];
 
 test("at run speed the runner is never more than half a second late to a correct spot", () => {
@@ -109,7 +113,7 @@ test("at run speed the runner is never more than half a second late to a correct
         // counts when it drops, 3 seconds before it goes off, so the runner leaves it then.
         const short = dist(runnerAt(route, st.hitAt, restOf(f, f.slot)).at, st.p) / MOVEMENT_SPEED;
         if (short > 0.5 && !LATE_KNOWN.some((k) => k.slot === s && seg.title === k.title && short <= k.max))
-          late.push(`${seg.title} step ${st.j + 1}: ${short.toFixed(2)} s`);
+          late.push(`${s} ${seg.title} step ${st.j + 1}: ${short.toFixed(2)} s`);
       }
     });
   // The route runs to the middle of each spot, so a few tight spots are reached a little after
@@ -244,6 +248,59 @@ test("your own click: the marker runs to the spot when you click it, not before"
   // Half a second after the click it is half a second of running on its way.
   assert.closeTo(dist(runnerAt(route, tClick + 0.5, restOf(f, f.slot)).at, restOf(f, f.slot)(0).p), MOVEMENT_SPEED * 0.5, 1e-6);
   assert.isTrue(near(runnerAt(route, seg.due[0], restOf(f, f.slot)).at, p), "on the spot when the weapon hits");
+});
+
+test("a runner that gets to a spot late walks on from there and never skips ahead", () => {
+  // After a hit at 0, the pre-position is 45 units off: 3 seconds of running from 0.2, so it gets
+  // there at 3.2, after the spot's mechanic shows (1) and the runner would have left for the spot (1.5).
+  const route: Stop[] = [
+    { p: [50, 34], hitAt: 0, showAt: 0, si: 0, j: 0 },
+    { p: [80, 79], hitAt: 10, showAt: 1, si: 1, j: 0, pre: [50, 79] },
+  ];
+  const home: Point = [50, 34],
+    arrive = REACT + 45 / MOVEMENT_SPEED;
+  assert.ok(near(runnerAt(route, arrive, home).at, [50, 79]), "on the pre-position when it gets there");
+  // A frame later it has moved one frame's run, not jumped.
+  const frame = 1 / 60;
+  assert.isAtMost(
+    dist(runnerAt(route, arrive - frame, home).at, runnerAt(route, arrive + frame, home).at),
+    2 * frame * MOVEMENT_SPEED + 1e-6,
+  );
+});
+
+test("a late runner is thrown once it gets to the tower, never ahead", () => {
+  // The runner leaves at 0.5 for a tower 30 units off: it gets there at 2.5, half a second after the hit.
+  const tower: Point = [50, 20],
+    route: Stop[] = [{ p: [50, 4], hitAt: 2, showAt: 0, si: 0, j: 0, knock: { from: tower, dist: 20 } }];
+  const home: Point = [50, 34];
+  assert.ok(near(runnerAt(route, 2.5, home).at, [50, 4]), "on the tower when it gets there");
+  assert.ok(near(runnerAt(route, 2.5 + THROW_TIME / 2, home).at, [50, -6]), "halfway through the throw");
+  assert.ok(near(runnerAt(route, 2.5 + THROW_TIME, home).at, [50, -16]), "where the throw lands");
+});
+
+test("a straight stop goes straight from the last spot, never by the rest spot", () => {
+  const rest: Point = [50, 60];
+  const route = (straight: boolean): Stop[] => [
+    { p: [20, 20], hitAt: 10, showAt: 0, si: 0, j: 0 },
+    { p: [30, 20], hitAt: 40, showAt: 30, si: 1, j: 0, ...(straight ? { straight } : {}) },
+  ];
+  // After a quiet stretch a runner rests between the two mechanics, but not before a straight stop.
+  assert.ok(near(runnerAt(route(false), 25, rest).at, rest), "rests in the quiet stretch");
+  assert.ok(near(runnerAt(route(true), 25, rest).at, [20, 20]), "waits on its last spot instead");
+  assert.ok(near(runnerAt(route(true), 40, rest).at, [30, 20]), "then goes straight on");
+});
+
+test("your marker in the run goes from click to click: a new click never moves it before the click", () => {
+  const f = buildFight("H1", "K7Q2"),
+    rest = restOf(f, f.slot);
+  // Two mechanics apart, with a quiet stretch between them: a click of each.
+  const [a, b] = [0, f.segs.findIndex((seg, si) => si > 0 && seg.from - f.segs[si - 1].due[f.segs[si - 1].due.length - 1] >= REST_GAP)];
+  const first = { si: a, j: 0, p: [50, 20] as Point, t: f.segs[a].due[0] - 1 };
+  const second = { si: b, j: 0, p: [80, 80] as Point, t: f.segs[b].from + 1 };
+  const before = runnerAt(clickRoute(f, [first]), second.t, rest).at,
+    after = runnerAt(clickRoute(f, [first, second]), second.t, rest).at;
+  assert.ok(near(before, after), `where it stood when you clicked: ${before} and ${after}`);
+  assert.ok(near(after, first.p), "on your last click, not at rest");
 });
 
 test("a tower's knockback throws the runner straight away from the tower, to where it lands", () => {

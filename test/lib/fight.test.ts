@@ -16,9 +16,12 @@ import {
   castsAhead,
   clickTarget,
   countdownOf,
+  type FightState,
   hitsGoneOff,
   LEAD,
   newFightState,
+  partyRoutesOf,
+  playerAt,
   promptOf,
   RESULT_HOLD,
   seek,
@@ -30,14 +33,24 @@ import {
   watchQuestion,
   youAt,
 } from "../../src/lib/fight";
+import { dist } from "../../src/lib/geometry";
+import { READY_SLOTS, SLOT_NAMES } from "../../src/lib/party";
+import { choicesText } from "../../src/lib/pressure";
 import { restOf } from "../../src/lib/rest";
-import { runnerAt } from "../../src/lib/route";
-import type { Choices } from "../../src/types";
+import { correctRoute, MOVEMENT_SPEED, runnerAt, type Stop, THROW_TIME } from "../../src/lib/route";
+import type { Choices, Point, SlotName } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 import { buildFight, MANY_FIGHTS_TIMEOUT } from "../m11s";
 
 /** M11S's fight, for its own moments further down. */
 const fight = () => buildFight("H1", "K7Q2");
+
+/** Each fight's knockbacks, by mechanic: the only moves that throw a player faster than they walk. */
+const THROWS: Record<string, readonly string[]> = {
+  // Flatliner, and the towers of the Arena Split (twice) and of Arcadion Avalanche.
+  m11s: ["Arena Split: Lineup", "Arena Split: First Towers", "Arena Split: Second Towers", "Arcadion Avalanche"],
+  test: [],
+};
 
 /** Every value of every pick, the others Random; Random alone for a fight with no picks. */
 const everyPick = (data: FightData): Choices[] => {
@@ -162,6 +175,80 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       expect(p.text).toBe(seg.scene.steps[0].a[0]);
       expect(p.tone).toBe("ask");
       expect(p.ring?.urgent).toBe(false);
+    });
+  });
+
+  describe("the markers", () => {
+    // Every marker, yours and the seven others, at each frame of a whole fight: a marker never
+    // moves faster than a player walks (MOVEMENT_SPEED), or it would skip from spot to spot. Only a
+    // knockback throws a player faster, over THROW_TIME from its hit, and the fight's knockbacks
+    // are named in THROWS. No fight teleports a player.
+    const FRAME = 0.1;
+    const walk = MOVEMENT_SPEED * FRAME + 1e-6;
+    /** Where each marker skips, as `step` moves the clock: who, when, how far and in which mechanic. */
+    const skipsOf = (s: FightState, step: (s: FightState) => void): string[] => {
+      const out: string[] = [];
+      let routes = partyRoutesOf(s),
+        key = "",
+        throws = new Map<SlotName, Stop[]>();
+      const was = new Map<SlotName, Point>();
+      let then = s.t;
+      while (s.t < s.fight.end) {
+        // The routes change only with an answer, as on the fight screen.
+        if (key !== s.results.map((r) => r.length).join() + s.route.length) {
+          key = s.results.map((r) => r.length).join() + s.route.length;
+          routes = partyRoutesOf(s);
+          throws = new Map(
+            SLOT_NAMES.map((who) => [who, ((who === s.fight.slot ? s.route : routes.get(who)) ?? []).filter((x) => x.knock)]),
+          );
+          for (const x of [...throws.values()].flat()) expect(THROWS[data.id]).toContain(s.fight.segs[x.si]?.title);
+        }
+        for (const who of SLOT_NAMES) {
+          const at = playerAt(s, who, routes),
+            from = was.get(who);
+          const thrown = throws.get(who)?.some((x) => x.hitAt < s.t && then < x.hitAt + THROW_TIME);
+          if (from && !thrown && dist(from, at) > walk * Math.max(1, (s.t - then) / FRAME))
+            out.push(`${who} skips ${dist(from, at).toFixed(1)} at ${s.t.toFixed(1)} s (${s.fight.segs[activeSeg(s.fight, s.t)]?.title})`);
+          was.set(who, at);
+        }
+        then = s.t;
+        step(s);
+      }
+      return out;
+    };
+
+    test("on the player, every marker walks from spot to spot, for each slot and every pick", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
+      // Each slot with Random picks, and each value of every pick once, played by the slots in
+      // turn: every route of every slot and every pick, in a time the test run can afford.
+      const cases = [
+        ...READY_SLOTS.map((slot) => ({ slot, choices: data.fullFight.random })),
+        ...everyPick(data).map((choices, i) => ({ slot: READY_SLOTS[i % READY_SLOTS.length], choices })),
+      ];
+      const skips = new Set<string>();
+      for (const { slot, choices } of cases) {
+        const s = newFightState("watch", data.fullFight.build(slot, "K7Q2", choices));
+        for (const x of skipsOf(s, (st) => {
+          st.t += FRAME;
+        }))
+          skips.add(`${slot} ${choicesText(data.fullFight.rows, choices) || "random"}: ${x}`);
+      }
+      expect([...skips]).toEqual([]);
+    });
+
+    test("in the run, every marker walks to the spots you click, for each slot", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
+      const skips = new Set<string>();
+      for (const slot of READY_SLOTS) {
+        const s = newFightState("run", data.fullFight.build(slot, "K7Q2", data.fullFight.random));
+        const correct = new Map(correctRoute(s.fight).map((x) => [`${x.si}/${x.j}`, x.p]));
+        for (const x of skipsOf(s, (st) => {
+          tickFight(st, FRAME, 1);
+          // You click each step's correct spot as soon as it is asked.
+          const si = clickTarget(st);
+          if (si >= 0) answerFightStep(st, si, correct.get(`${si}/${st.results[si].length}`) ?? null);
+        }))
+          skips.add(`${slot}: ${x}`);
+      }
+      expect([...skips]).toEqual([]);
     });
   });
 

@@ -139,7 +139,9 @@ its hit.
   `scoreClick`, so the next zone can depend on it. Watch the Correct Moves runs this route.
 - `clickRoute(fight, clicks)` turns your clicks in the run into a route.
 - `runnerAt(route, t, rest)` says where a marker is at time `t`: it walks from stop to stop at
-  `MOVEMENT_SPEED`, and goes to its rest spot in a long quiet stretch.
+  `MOVEMENT_SPEED`, and goes to its rest spot in a long quiet stretch. A marker never moves
+  faster than a walk, except in a knockback's throw: one that gets somewhere late walks on from
+  there. `test/lib/fight.test.ts` walks every marker through whole fights frame by frame to check it.
 - `partyRoutes` ([src/lib/partyRoute.ts](../src/lib/partyRoute.ts)) gives each other player's
   route, from each step's `party` spots. `partyRoutesOf` and `playerAt`
   ([src/lib/fight/party.ts](../src/lib/fight/party.ts)) read it on the clock; `youAt` gives

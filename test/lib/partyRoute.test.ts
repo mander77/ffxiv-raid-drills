@@ -9,7 +9,7 @@ import { SLOT_NAMES } from "../../src/lib/party";
 import { partyNow, partyRoutes, partyStart, partyWent, rocksAt, withYouAt, youStart } from "../../src/lib/partyRoute";
 import { buildPattern } from "../../src/lib/practice";
 import { restOf } from "../../src/lib/rest";
-import { correctRoute, runnerAt } from "../../src/lib/route";
+import { correctRoute, MOVEMENT_SPEED, runnerAt } from "../../src/lib/route";
 import type { Drill, Point, Scene, SlotName, StepResult } from "../../src/types";
 import { CODES } from "../codes";
 import { buildFight } from "../m11s";
@@ -223,6 +223,47 @@ test("Pressure: nobody takes a mechanic's start spot before the mechanic appears
       }
     });
   }
+});
+
+test("Pressure: on the split arena the others go on from where the last mechanic left them, not by its start", () => {
+  for (const code of CODES) {
+    const f = buildFight("H1", code);
+    const correct = correctRoute(f);
+    const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null);
+    f.segs.forEach((seg, si) => {
+      if (!seg.scene.platforms || !f.segs[si - 1]?.scene.platforms) return;
+      for (const [who, route] of routes) {
+        const here = route.filter((x) => x.si === si);
+        assert.isFalse(
+          here.some((x) => x.j < 0),
+          `${code} ${seg.title}: ${who} has no start stop`,
+        );
+        assert.isTrue(
+          here.every((x) => x.straight),
+          `${code} ${seg.title}: ${who} never rests in the gap`,
+        );
+      }
+    });
+  }
+});
+
+test("Pressure: M2 walks from Massive Meteor's stack to their Arcadion Avalanche tower, there by its hit", () => {
+  // The owner's link: /pressure/5HKP?t=456.5, played as H1.
+  const f = buildFight("H1", "5HKP");
+  const correct = correctRoute(f);
+  const m2 = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null).get("M2") ?? [];
+  const si = f.segs.findIndex((seg) => seg.title === "Arcadion Avalanche"),
+    tower = m2.find((x) => x.si === si && x.j === 0);
+  if (!tower) throw new Error("M2 has no Arcadion Avalanche tower");
+  const rest = restOf(f, "M2"),
+    frame = 1 / 60;
+  for (let t = f.segs[si].from; t + frame < tower.hitAt; t += frame)
+    assert.isAtMost(
+      dist(runnerAt(m2, t, rest).at, runnerAt(m2, t + frame, rest).at),
+      MOVEMENT_SPEED * frame + 1e-6,
+      `at ${t.toFixed(2)} s`,
+    );
+  assert.isTrue(near(runnerAt(m2, tower.hitAt, rest).at, tower.p), "on the tower at its hit");
 });
 
 test("the players who stack with you stand inside the step's correct area, so they share your answer", () => {
