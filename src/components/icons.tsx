@@ -113,6 +113,13 @@ export {
   Sun as LightModeIcon,
 } from "lucide-react";
 
+/* ---------- Home ---------- */
+
+export {
+  // Click a spot on the arena: Practice, on Home's Start Here card.
+  MousePointer2 as ClickSpotIcon,
+} from "lucide-react";
+
 /* ---------- the kinds of mechanic (see MechanicIcon) ---------- */
 
 /** A player's dot: filled, in the highlight colour (rule 2). A class wins over the icon's own

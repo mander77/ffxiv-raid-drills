@@ -201,6 +201,13 @@
   --color-cat-none: oklch(0.761 0.021 260.166);
 }
 
+/* The arena's dark ink (--arena-void in arena.css), the same in both modes, as the arena keeps its
+   light floor in dark mode too: for what Home's Start Here cards draw over an arena picture. As a
+   Tailwind name: bg-arena-ink, border-arena-ink. */
+@theme {
+  --color-arena-ink: oklch(0.3 0.014 261.706);
+}
+
 /* Enrage's dark red is lost on the dark background, so its icon reads poorly in dark mode; dark
    mode lifts it to a lighter red. */
 .dark {

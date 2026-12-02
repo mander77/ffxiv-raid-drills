@@ -815,6 +815,16 @@ Do not propose these again unless the owner brings them up.
 - Home: "Start Here" cards in learning order. The top picture is the answer picture of the Learn
   card `k-raw-first` (on a phone, a 110 px strip from the boss to the party stack). The owner's
   character picture is in About Me with a wide crop of the face, the card and both arms.
+- Home's Start Here cards (owner, 2026-12-01, issue #295): each card has the banner's gradient,
+  lighter, under a faded grey sketch of its own tab, across the whole card, so a new player tells
+  the cards apart before reading them. Learn: a picture with its first answer shown, and answer
+  buttons. Practice: a pointer clicking a spot. Timeline: rows of cast squares. Pressure: a cast
+  bar and a timer bar over the arena. Cheat Sheet: a page of pictures. The pictures come from the
+  fight's `startPictures`. What is drawn over a picture is in the arena's own dark ink
+  (`arena-ink`), as the arena floor stays light in dark mode. No icon on the cards. The owner
+  looked at and declined: a mini picture above each card's text, a large icon per tab in a tile,
+  a faint arena floor with waymarks, drawn party formations around the boss, and random faded
+  Learn pictures that did not show what each tab is.
 - Home's purpose lines (owner, 2026-11-25, issue #140): the site is for practicing fights you
   already studied in guides and videos, without being in the game. It does not introduce a fight,
   and the purpose names no fight, since the site covers more than one. Under the heading: the
