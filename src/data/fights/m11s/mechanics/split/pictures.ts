@@ -2,7 +2,7 @@
 import { angOf, dist, polar, stepZone, zoneCenter } from "../../../../../lib/geometry";
 import { withSeed } from "../../../../../lib/random";
 import { byLp, bySlot } from "../../../../../lib/slots";
-import type { Overlay, Picture, Point, Preview, RectZone, SlotName } from "../../../../../types";
+import type { Overlay, Picture, Point, Preview, RectZone, Scene, SlotName } from "../../../../../types";
 import { ATTACK, FLATLINER_KNOCKBACK, fireBreath, flatlinerThrow, inYalms, PLATFORM_X, TOWER_KNOCKBACK, TOWER_R } from "../../attacks";
 import {
   around,
@@ -58,7 +58,52 @@ import {
 import { avalancheScene, firstTowersScene, portalLinePortals, portalLines, portalsOf, splitRound, splitTowers } from "./scenes";
 import { markerCorner } from "./zones";
 
-/** These Learn pictures, by card id. */
+/* The drill scenes the pictures below show, each built one way, so a picture, its other players
+   (SPLIT_PARTY) and their tethers always agree. */
+/** The first towers, with your tether's portal on your own side. */
+const kbScene = (s: SlotName): Scene =>
+  withSeed("k-split-kb", () => firstTowersScene(s, { portal: portalAt(homeSide(s), "north", "west") }, "west"));
+/** The example round with no tether for you: the west side's portals near the ends, and four others tethered. */
+const fbScene = (s: SlotName): Scene =>
+  splitRound(s, {
+    tether: false,
+    side: homeSide(s),
+    end: "north",
+    covered: "inner",
+    endsSide: "west",
+    plan: lineupPlan(s, false, { side: homeSide(s), end: "north" }),
+  });
+/** The second towers, with your last marker at the other end of your first tower's platform. */
+const towers23Scene = (s: SlotName): Scene => {
+  const { side, end } = towers23Example(s);
+  return withSeed("k-split-towers23", () => splitTowers(s, side, end, null, "west"));
+};
+/** The lineup card's round: your tank tethered at your end, as its third answer draws. */
+function cornerScene(s: SlotName): Scene {
+  const side = homeSide(s),
+    covered = byLp<"inner" | "outer">(s, "inner", "outer");
+  const order = bySlot<SlotName[]>(s, {
+    H1: ["MT", "M1", "R1", "OT", "R2", "M2", "H2"],
+    H2: ["MT", "R1", "M1", "H1", "OT", "M2", "R2"],
+    M1: ["MT", "H1", "R1", "OT", "R2", "M2", "H2"],
+    M2: ["MT", "R1", "M1", "H1", "OT", "H2", "R2"],
+    R1: ["MT", "M1", "H1", "OT", "R2", "M2", "H2"],
+    R2: ["MT", "R1", "M1", "H1", "OT", "M2", "H2"],
+    MT: ["R1", "M1", "H1", "OT", "R2", "M2", "H2"],
+    OT: ["MT", "R1", "M1", "H1", "R2", "M2", "H2"],
+  });
+  return splitRound(s, {
+    tether: false,
+    side,
+    end: "north",
+    covered,
+    endsSide: "west",
+    plan: lineupPlan(s, false, { side, end: "north" }, order),
+  });
+}
+
+/** These Learn pictures, by card id. The other tethered players' tethers show on the answer
+    picture, with the other players (partyTethers). */
 export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
   // Flatliner knocks everyone back from the boss before the split, so each spot gets a knockback arrow.
   // No source gives its distance: the arrow ends at the lineup spot (the app's choice).
@@ -95,7 +140,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
   "k-split-kb": (s) => {
     const home = homeSide(s),
       portal = portalAt(home, "north", "west"),
-      d = firstTowersScene(s, { portal }, "west");
+      d = kbScene(s);
     const z = stepZone(d.steps[0], []);
     if (!z) throw new Error("the first towers step has no zone");
     const me = zoneCenter(z),
@@ -104,8 +149,8 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
     // The tower throws you TOWER_KNOCKBACK straight away from its middle, to `to`.
     const kb = ATTACK.knockback(SPLIT_TOWER[home][firstTowerEnd(s)], inYalms(TOWER_KNOCKBACK), me);
     return {
-      // The picture draws only your tether, so it shows only your portal.
-      overlays: [...d.overlays.filter((o) => o.t !== "portal"), { t: "portal", x: portal[0], y: portal[1], vert: false }],
+      overlays: d.overlays,
+      partyTethers: d.partyTethers,
       boss: BOSS,
       split: true,
       before: [tether(portal, me), you(s, me)],
@@ -124,16 +169,8 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
     const start = byLp<Point>(s, [10, 50], [90, 50]),
       edge = byLp<Point>(s, [-12, 50], [112, 50]);
     // The drill's first step without a tether: in close, at the middle of the platform's inner edge.
-    // The example round: the west side's portals near the ends, and four others tethered.
     const side = homeSide(s),
-      sc = splitRound(s, {
-        tether: false,
-        side,
-        end: "north",
-        covered: "inner",
-        endsSide: "west",
-        plan: lineupPlan(s, false, { side, end: "north" }),
-      }),
+      sc = fbScene(s),
       z = sc.steps[0].z;
     if (!z) throw new Error("the first Fire Breath step has no fixed zone");
     // Your mark stands in that area, a little north (light party 1) or south (light party 2), so it clears waymark D or B.
@@ -145,6 +182,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
     const tankTether = tether(portalAt(otherSide(side), byLp(s, "north", "south"), "west"), tethered);
     return {
       overlays: sc.overlays,
+      partyTethers: sc.partyTethers,
       split: sc.platforms !== undefined,
       boss: sc.boss,
       before: [you(s, start)],
@@ -177,6 +215,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
     // The portal lines' portals show before the answer; the half they hit only after it.
     return {
       overlays: [...portalsOf("west"), ...portalLinePortals(side, covered, byLp<SplitEnd>(s, "north", "south"))],
+      partyTethers: cornerScene(s).partyTethers,
       split: true,
       boss: BOSS,
       before: [you(s, byLp<Point>(s, [31, 50], [69, 50]))],
@@ -198,14 +237,14 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
     // The drill's second towers, with your last tether or marker at the other end of your first
     // tower's platform, so the answer is not your first tower.
     const { side, end } = towers23Example(s),
-      sc = splitTowers(s, side, end, null, "west"),
+      sc = towers23Scene(s),
       last = yourSpot(sc.overlays, s),
       answer = SPLIT_TOWER[side][end];
     const first = SPLIT_TOWER[side][otherEnd(end)],
       odd = SPLIT_TOWER[otherSide(side)][end];
     return {
-      // The picture draws no tethers, so it shows no portals.
-      overlays: sc.overlays.filter((o) => o.t !== "portal"),
+      overlays: sc.overlays,
+      partyTethers: sc.partyTethers,
       split: sc.platforms !== undefined,
       boss: sc.boss,
       after: [guide(last, answer)],
@@ -294,54 +333,12 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
 /** Where the other players stand on these answer pictures, for the pictures that do not get it
     from their drill step (fromDrill). */
 export const SPLIT_PARTY: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
-  "k-split-kb": (s) =>
-    sceneParty(
-      withSeed("k-split-kb", () => firstTowersScene(s, { portal: portalAt(homeSide(s), "north", "west") }, "west")),
-      0,
-    ),
-  "k-split-fb": (s) =>
-    sceneParty(
-      splitRound(s, {
-        tether: false,
-        side: homeSide(s),
-        end: "north",
-        covered: "inner",
-        endsSide: "west",
-        plan: lineupPlan(s, false, { side: homeSide(s), end: "north" }),
-      }),
-      0,
-      byLp<Point>(s, [29, 42], [71, 58]),
-    ),
-  "k-split-towers23": (s) => {
-    const { side, end } = towers23Example(s);
-    return sceneParty(
-      withSeed("k-split-towers23", () => splitTowers(s, side, end, null, "west")),
-      0,
-    );
-  },
+  "k-split-kb": (s) => sceneParty(kbScene(s), 0),
+  "k-split-fb": (s) => sceneParty(fbScene(s), 0, byLp<Point>(s, [29, 42], [71, 58])),
+  "k-split-towers23": (s) => sceneParty(towers23Scene(s), 0),
   "k-split-corner": (s) => {
-    const side = homeSide(s),
-      covered = byLp<"inner" | "outer">(s, "inner", "outer");
-    // The card's round: your tank tethered at your end, as its third answer draws.
-    const order = bySlot<SlotName[]>(s, {
-      H1: ["MT", "M1", "R1", "OT", "R2", "M2", "H2"],
-      H2: ["MT", "R1", "M1", "H1", "OT", "M2", "R2"],
-      M1: ["MT", "H1", "R1", "OT", "R2", "M2", "H2"],
-      M2: ["MT", "R1", "M1", "H1", "OT", "H2", "R2"],
-      R1: ["MT", "M1", "H1", "OT", "R2", "M2", "H2"],
-      R2: ["MT", "R1", "M1", "H1", "OT", "M2", "H2"],
-      MT: ["R1", "M1", "H1", "OT", "R2", "M2", "H2"],
-      OT: ["MT", "R1", "M1", "H1", "R2", "M2", "H2"],
-    });
-    const sc = splitRound(s, {
-      tether: false,
-      side,
-      end: "north",
-      covered,
-      endsSide: "west",
-      plan: lineupPlan(s, false, { side, end: "north" }, order),
-    });
-    return sceneParty(sc, sc.steps.length - 1, markerCorner(side, "north", covered));
+    const sc = cornerScene(s);
+    return sceneParty(sc, sc.steps.length - 1, markerCorner(homeSide(s), "north", byLp<"inner" | "outer">(s, "inner", "outer")));
   },
   // Everyone landed on the back platform with you, before the slam.
   "k-slab": (s) => around(s, [90, 40]),
