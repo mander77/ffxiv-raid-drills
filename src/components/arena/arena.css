@@ -275,6 +275,16 @@
   .arena .tether.stretched .cord {
     stroke: var(--arena-tether-stretched);
   }
+  /* Another player's tether: thinner and lighter, so your own reads first. */
+  .arena .tether.other {
+    opacity: 0.45;
+  }
+  .arena .tether.other .halo {
+    stroke-width: 1.2;
+  }
+  .arena .tether.other .cord {
+    stroke-width: 0.5;
+  }
 
   /* Pieces on the floor: tornadoes, rocks, towers and portals. */
   .arena .tornado path {

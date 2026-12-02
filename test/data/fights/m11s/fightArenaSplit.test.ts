@@ -37,21 +37,16 @@ test("Arena Split: the tethers swap in the second round", { timeout: MANY_FIGHTS
   for (const s of SLOTS)
     eachFight(fights(s), (f) => {
       const rounds = f.segs.filter((seg) => seg.drills[0] === "m-split-fire"),
-        tethered = rounds.map((seg) => {
-          const reveal = seg.scene.steps[seg.scene.steps.length - 1].reveal ?? [],
-            cords = reveal.flatMap((o) => (o.t === "tether" ? [o] : []));
-          // A tethered player stands at the end of a tether; the others are the markers.
-          const party = seg.scene.steps[seg.scene.steps.length - 1].party ?? {};
-          const onCord = Object.entries(party).flatMap(([l, p]) =>
-            p !== "you" && cords.some((c) => c.x2 === p[0] && c.y2 === p[1]) ? [l] : [],
-          );
-          return [...(seg.scene.tether ? [s] : []), ...onCord];
-        });
+        tethered = rounds.map((seg) => [...(seg.scene.tether ? [s] : []), ...Object.keys(seg.scene.partyTethers ?? {})]);
       for (const t of tethered) assert.equal(t.length, 4, `${s}: four tethered players each round`);
       assert.deepEqual([...tethered[0], ...tethered[1]].sort(), ["H1", "H2", "M1", "M2", "MT", "OT", "R1", "R2"], `${s}: everyone once`);
-      // A tether at the second towers is the second round's tether: the same portal.
-      const towers = f.segs.find((seg) => seg.title === "Arena Split: Second Towers");
+      // The tethers come with the towers: each tower mechanic has its round's tethers, on the same portals.
+      const first = f.segs.find((seg) => seg.title === "Arena Split: First Towers"),
+        towers = f.segs.find((seg) => seg.title === "Arena Split: Second Towers");
+      assert.deepEqual(first?.scene.tether?.portal, rounds[0].scene.tether?.portal, `${s}: the first towers' portal`);
       assert.deepEqual(towers?.scene.tether?.portal, rounds[1].scene.tether?.portal, `${s}: the second towers' portal`);
+      assert.deepEqual(first?.scene.partyTethers, rounds[0].scene.partyTethers, `${s}: the first towers' other tethers`);
+      assert.deepEqual(towers?.scene.partyTethers, rounds[1].scene.partyTethers, `${s}: the second towers' other tethers`);
     });
 });
 

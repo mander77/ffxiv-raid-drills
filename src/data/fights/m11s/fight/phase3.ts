@@ -111,7 +111,7 @@ export function arenaSplit(s: SlotName, c: M11sChoices, segs: FightSeg[]) {
   // so you can see before the knockback which way it needs you to go. Its portal is in the half
   // away from where round 1 ends.
   const first = segs.find((seg) => seg.drills[0] === "m-split-tower");
-  if (first) first.scene = firstTowersScene(s, t1 ? { portal: portalAt(portalSide1, otherEnd(end1), ends1) } : null, plans);
+  if (first) first.scene = firstTowersScene(s, t1 ? { portal: portalAt(portalSide1, otherEnd(end1), ends1) } : null, ends1, plans);
   const rounds: FightSeg[] = [
     {
       title: "Arena Split: Fire Breath",
@@ -133,7 +133,7 @@ export function arenaSplit(s: SlotName, c: M11sChoices, segs: FightSeg[]) {
     {
       title: "Arena Split: Second Towers",
       drills: ["m-split-towers2"],
-      scene: splitTowers(s, side1, end1, t1 ? null : { portal: portalAt(portalSide2, otherEnd(end2), ends2) }, plans),
+      scene: splitTowers(s, side1, end1, t1 ? null : { portal: portalAt(portalSide2, otherEnd(end2), ends2) }, ends2, plans),
       quarterTurns: 0,
       from: cactbot("--tethers--", 4),
       due: [cactbot("Explosion", 7)],

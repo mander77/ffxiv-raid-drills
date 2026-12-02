@@ -130,6 +130,12 @@ export interface Scene {
       when left out). Before your first answer you stand at your mark `you`. A `fixed` tether is
       never shown as stretched (no source gives its stretch distance). */
   tether?: { portal: Point; you: Extract<Overlay, { t: "mark" }>; from?: number; fixed?: boolean };
+  /** The other players' tethers (the Arena Split): each tethered player's portal. Each runs from
+      its portal to where that player stands, red until it is stretched, as yours does. */
+  partyTethers?: Partial<Record<SlotName, Point>>;
+  /** The step whose hit resolves the scene's tethers, yours and the others': the fight clock takes
+      them off at that hit. Practice keeps them on the answer, to show where each one stretched to. */
+  tethersResolve?: number;
   /** A marker on one player's head, from when step `at` (0 when left out) is asked until it is
       answered: then a stack is where the party went, and a meteor is dropped. `on` is the player
       who has it, where they stand. With `follow`, they stand with the party instead: on your last

@@ -65,9 +65,10 @@ export const SPLIT_TOWER_SPOTS: readonly Point[] = [
 ];
 /** Your tether's portal at a tower: on `portalSide`, in the half away from where the tower throws
     you, so the tether can stretch (as in the full fight). Across (portal on your side) keeps you at
-    the tower's end; staying sends you to the other end. */
-export const towerPortal = (side: SplitSide, towerEnd: SplitEnd, portalSide: SplitSide): Point =>
-  portalAt(portalSide, portalSide === side ? otherEnd(towerEnd) : towerEnd, randomEndsSide());
+    the tower's end; staying sends you to the other end. `endsSide` is the side whose portals are
+    near the ends. */
+export const towerPortal = (side: SplitSide, towerEnd: SplitEnd, portalSide: SplitSide, endsSide: SplitSide): Point =>
+  portalAt(portalSide, portalSide === side ? otherEnd(towerEnd) : towerEnd, endsSide);
 /** The number waymark at each end of each platform, where a Fire Breath marker goes. */
 export const WAYMARK: Record<SplitSide, Record<SplitEnd, { n: number; p: Point }>> = {
   west: { north: { n: 1, p: [10, 22.5] }, south: { n: 4, p: [10, 77.5] } },
@@ -241,6 +242,14 @@ export function lineupPlan(s: SlotName, tether: boolean, you: Quad, order: reado
       }
   assertEveryKey(SLOT_NAMES, plan);
   return plan;
+}
+/** The other players' tethers in a round: each tethered player's portal. A tether ends on the
+    platform across from its portal, at the end away from it, so its portal is on the other side,
+    in the other half. */
+export function partyPortals(s: SlotName, plan: SplitPlan, endsSide: SplitSide): Partial<Record<SlotName, Point>> {
+  return Object.fromEntries(
+    SLOT_NAMES.filter((x) => x !== s && plan[x].tether).map((x) => [x, portalAt(otherSide(plan[x].side), otherEnd(plan[x].end), endsSide)]),
+  );
 }
 /** Who stands in a quadrant in a round: its tethered player or its marker. */
 export const whoAt = (plan: SplitPlan, q: Quad, tether: boolean): SlotName | undefined =>

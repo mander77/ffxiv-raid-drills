@@ -143,3 +143,12 @@ function targetZone(s: FightState): Zone | null {
   if (res.length !== target.j) return null;
   return askedZone(seg.scene.steps[target.j], res, seg.quarterTurns) ?? null;
 }
+
+/** Whether the mechanic's tethers have resolved at the fight clock's time: from the hit of its
+    step `tethersResolve` on, until the next mechanic. */
+export function tethersResolved(s: FightState): boolean {
+  const si = activeSeg(s.fight, s.t);
+  const seg = si >= 0 ? s.fight.segs[si] : null;
+  const j = seg?.scene.tethersResolve;
+  return seg != null && j != null && s.t >= seg.due[j];
+}
