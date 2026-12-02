@@ -1,0 +1,46 @@
+// QuizDeck: a tab of question cards, one at a time, with Back, Next and the chips.
+import { screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { Route, Routes } from "react-router";
+import { assert, beforeEach, test } from "vitest";
+import { QuizDeck } from "../../../src/components/quiz/QuizDeck";
+import { LEARN_CARDS } from "../../../src/data/fights/m11s/cards";
+import { useProgressStore } from "../../../src/stores/progress";
+import { useSlotStore } from "../../../src/stores/slot";
+import { renderAt, where } from "../../render";
+
+const CARDS = [...LEARN_CARDS].sort((a, b) => a.order - b.order).slice(0, 3);
+const CHIPS = [
+  { name: "First", ids: [CARDS[0].id] },
+  { name: "Last", ids: [CARDS[1].id, CARDS[2].id] },
+];
+
+beforeEach(() => {
+  useSlotStore.setState({ slot: "H1" });
+  useProgressStore.getState().reset("m11s");
+});
+
+const open = (path: string) =>
+  renderAt(
+    path,
+    <Routes>
+      <Route path="/learn/:card?" element={<QuizDeck tab="learn" items={CARDS} chips={CHIPS} chipLabel="Go to a Mechanic" />} />
+    </Routes>,
+  );
+
+test("with no card in the address it opens the first card", () => {
+  open("/learn");
+  assert.equal(where(), `/learn/${CARDS[0].id}`);
+});
+
+test("Next Card goes to the next card's address", async () => {
+  open(`/learn/${CARDS[0].id}`);
+  await userEvent.setup().click(screen.getByRole("button", { name: "Next Card" }));
+  assert.equal(where(), `/learn/${CARDS[1].id}`);
+});
+
+test("a chip goes to the first card of its group", async () => {
+  open(`/learn/${CARDS[0].id}`);
+  await userEvent.setup().click(screen.getByRole("button", { name: "Last" }));
+  assert.equal(where(), `/learn/${CARDS[1].id}`);
+});

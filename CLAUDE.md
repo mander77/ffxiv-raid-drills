@@ -306,7 +306,12 @@ src/data/fights/m11s/  M11S, one folder per fight:
 src/data/fights/m10s/  M10S: only its sources.json and generated files, for the draft. It is not
                      one of the site's fights (FIGHTS).
 src/data/vocabulary.ts  the conversion table and the Checklist searches of docs/vocabulary.md
-test/                Vitest tests; test/components and test/pages for React. test/slots.ts gives
+test/                Vitest tests, in folders that mirror src/: the test of src/lib/route.ts is
+                     test/lib/route.test.ts, of src/components/pressure/CastBar.tsx is
+                     test/components/pressure/CastBar.test.tsx. The checks of a whole fight's data
+                     (every drill, card, picture and source) are in test/data/fights/<id>/, the
+                     tests of scripts/ in test/scripts/. The helpers stay in test/ itself.
+                     test/slots.ts gives
                      the slots each drill is tested for (a role plays only its drills, Drill.roles).
                      test/m11s.ts builds an
                      M11S fight the way the engine reads it; test/fixtures/testFight is a made-up
@@ -318,10 +323,10 @@ test/                Vitest tests; test/components and test/pages for React. tes
                      full fights the tests build (FIGHT_CASES: every value of every pick) and
                      fightTest, whose `fights` fixture builds them once per test file. A test
                      loops over these lists, not over random repeats. test/render.tsx is the
-                     router set-up for page tests.
+                     router set-up for page tests, and renderOnClock, a fight clock for a component.
                      test/setup/ runs before every test file: random.ts seeds Math.random, so
                      every run gives the same result; dom.ts cleans up after each React test.
-                     The .tsx tests, test/stores and test/lib/dom.test.ts run in happy-dom (the
+                     The .tsx tests, test/stores, test/lib/dom.test.ts and test/lib/share.test.ts run in happy-dom (the
                      "dom" project in vite.config.ts), the rest in Node.js
 e2e/                 Playwright browser tests
 ```
@@ -443,8 +448,12 @@ rebase, run CI or approve a preview again when `main` moves.
     `NextMechanicIcon`), never straight from `lucide-react`; lint stops a direct import. Only the
     shadcn/ui files in `ui/` import lucide themselves, as the CLI writes them. A new icon goes in
     `icons.tsx` and follows the rules at its top.
-  - Each component and page has a test in `test/components/` or `test/pages/`. Find elements by role and
-    text, the way a player would.
+  - Each component, page and hook has its own test, at the same path under `test/` with
+    `.test.tsx` (`src/components/quiz/TimerBar.tsx` → `test/components/quiz/TimerBar.test.tsx`).
+    Every file in `src/lib/` and `src/stores/` has one too. A folder with an `index.ts` has one
+    test for the folder (`src/lib/fight/` → `test/lib/fight.test.ts`). The styles page tests
+    `icons.tsx` and its own `samples.tsx`; shadcn/ui's files (`ui/`, `utils.ts`) have none. Find
+    elements by role and text, the way a player would.
   - Biome checks every file in `src/`, `test/`, `e2e/` and `scripts/` by itself (globs in
     `files.includes` in `biome.json`), so a new file needs no entry. Biome lints M11S's data
     files (`src/data/fights/m11s/` and every folder in it) but does not format them, except the top-level `index.ts`, `fightInfo.ts`
@@ -455,14 +464,14 @@ rebase, run CI or approve a preview again when `main` moves.
   cactbot and BossMod. Names may change, with the owner's OK.
 - A fight time or an attack size is never typed by hand: read it from `source.gen.ts` with
   `cactbot("Crown of Arcadia", 2)` or `bossmod("CometSpread").range` (in `src/data/fights/m11s/sources.ts`).
-  `test/sources.test.ts` fails on a time that matches no cactbot line or cast start, and on a
+  `test/data/fights/m11s/sources.test.ts` fails on a time that matches no cactbot line or cast start, and on a
   time in the text that is not a cactbot line rounded to the second. Its list `SCENE_STARTS`
   holds the values that are still questions for the owner.
-- `test/answers.test.ts` fails when a drill's correct spot stands in an attack of its step, or
+- `test/data/fights/m11s/answers.test.ts` fails when a drill's correct spot stands in an attack of its step, or
   in a dropped puddle still on the floor. When `reveal` shows an attack the player takes (a
   stack, a bait, their own cone), set `Step.hits` to the attacks that must miss them. Never
   move a spot to make it pass: ask the owner, and list the case in its `KNOWN` until they answer.
-- `test/reveal.test.ts` fails when anything a step shows on the click (its `reveal`, `revealAt`
+- `test/data/fights/m11s/reveal.test.ts` fails when anything a step shows on the click (its `reveal`, `revealAt`
   or `hits`) is already on the arena while the step is asked: in the scene's `overlays` or in a
   `cue` of that step or an earlier one. Draw it in `reveal`, never as a cue.
 - The player marks are always the top layer of an arena picture.
@@ -572,7 +581,7 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   an `index.ts` that exports its `FightData`, and add it to `FIGHTS` in
   `src/data/fights/index.ts`. The shared code needs no change. Run
   `npm run find:sources -- <id>`: it writes the fight's `sources.json` with `"checked": false`.
-  The owner checks it, then sets `"checked": true` (`test/importSources.test.ts` fails on an
+  The owner checks it, then sets `"checked": true` (`test/scripts/import-sources.test.ts` fails on an
   unchecked list). Run `npm run import:sources -- <id>`, and read every time and size through
   the lookups, bound to the fight's own `source.gen.ts` with `sourceLookups`.
 - A number the app chooses for itself is not a fight time. Examples: how long the clock runs past

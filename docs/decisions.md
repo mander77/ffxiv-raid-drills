@@ -411,7 +411,7 @@ make sure that each one still matches the code before you start it.
     for names, tabs, headings and big numbers, Source Sans 3 for text, both bundled. The page does
     not jump when they load: the build preloads their Latin files (`preloadFonts` in
     `vite.config.ts`), and each has a fallback face in `src/app.css`, Arial resized to the web
-    font's metrics (values from fontaine, checked by `test/fonts.test.ts`). Fontaine's Vite plugin
+    font's metrics (values from fontaine, checked by `test/app.css.test.ts`). Fontaine's Vite plugin
     was tried and dropped: it wrote a fallback for every subset file, with the wrong sizes for the
     non-Latin ones.
   - Light and dark mode with a Light / Dark / System menu, as in shadcn/ui's dark mode guide for
@@ -1463,7 +1463,7 @@ static wins.
   - A start spot must never be another player's answer to the first step. In Ecliptic
     Stampede's puddles the other healer and the ranged used to start in their corners, which left
     only yours; now they rest, and go to their corners once you answer (owner, 2026-11-29).
-    `test/reveal.test.ts` fails when a player asked the same first question starts in their answer.
+    `test/data/fights/m11s/reveal.test.ts` fails when a player asked the same first question starts in their answer.
   - On the fight clock the formation stands around the boss where the last mechanic left him
     (`bossAfter`), and moves with him when cactbot's "--middle--" line sends him back to the
     middle. In the middle he faces no way, so the formation faces north, as the arena draws him.
@@ -1563,7 +1563,7 @@ static wins.
   - `npm run find:sources -- <id>` finds a new fight's files at the newest commits through
     GitHub's file lists (`m10s` is cactbot's `r10s.txt` and `r10s.ts`, and BossMod's folder
     `RM10S*`), and writes the list with `"checked": false`. The import refuses an unchecked
-    list, and `test/importSources.test.ts` fails on one, so a person checks every list.
+    list, and `test/scripts/import-sources.test.ts` fails on one, so a person checks every list.
   - The import also reads cactbot's triggers and BossMod's mechanic files, into a short,
     committed summary (`sources.extra.gen.json`): each trigger's id, ability ids, English
     callouts and comments, and each mechanic class's abilities, shapes and positions. Owner's
@@ -1596,7 +1596,7 @@ static wins.
   calls turn on and off. A method of the class is a phase block, kept as a group. The import
   stops on any call it does not know (a fork, an `if`, `.OnEnter`), so a person sees each new
   kind. A Roslyn tool waits until the plain text gets fragile, and only with the owner's yes.
-  - cactbot stays the source of every time. `test/importSources.test.ts` checks that each named
+  - cactbot stays the source of every time. `test/scripts/import-sources.test.ts` checks that each named
     state has a cactbot line within 1 second, counted from the line of the named state before it
     (BossMod's own delays drift: its summed delays reach the enrage 3.0 s after cactbot in M11S
     and 2.1 s in M10S). It prefers a line of one of the state's abilities, else any line at that
@@ -1605,7 +1605,7 @@ static wins.
   `src/data/fights/m11s/source.gen.ts`, and the data files read every time and size from it. The owner chose
   a generated file over a check alone. The downloads stay in `.cache/sources/`, never committed.
   The import keeps game names as cactbot writes them, so it converts no text. A value that
-  matches no source stays typed by hand, on a list in `test/sources.test.ts`, as a question for
+  matches no source stays typed by hand, on a list in `test/data/fights/m11s/sources.test.ts`, as a question for
   the owner. `npm test` runs that test; `npm run check:sources` also compares the generated file
   with the pinned sources, which needs the network, so CI does not run that part yet (the
   owner's choice).
@@ -1617,7 +1617,7 @@ static wins.
   - The tornado cones and Fire Breath are drawn at BossMod's sizes: a 90-degree cone, 60 yalms
     long, and a line 6 yalms wide. The proximity AoE stays a small circle where it lands, the
     app's choice: the real one covers the whole arena.
-- Issue #100 (November 24): `test/answers.test.ts` answers every drill with its correct spot,
+- Issue #100 (November 24): `test/data/fights/m11s/answers.test.ts` answers every drill with its correct spot,
   for both slots and 30 pattern codes. It fails when the spot is in an attack of that step, or
   in a dropped puddle that is still on the floor. The puddle times come from the full fight
   (`due`, and `drop.life` from BossMod).
@@ -1764,7 +1764,7 @@ static wins.
 - It works in a detached worktree with its own `npm ci`, never in the shared checkout
   (issue #130). With no fight id it reviews the only fight, or asks which one.
 - Its whole-area check (`scripts/zone-sweep.test.ts` in the skill) samples every point of each
-  correct area, in Practice and in the full fight, because `test/answers.test.ts` checks only
+  correct area, in Practice and in the full fight, because `test/data/fights/m11s/answers.test.ts` checks only
   each area's center. It is not one of the site's tests: the first review found steps it fails
   on (issues #124 and #126), so it would fail CI today. It may join the tests once they are fixed.
 - To check screens on `main`, it uses the live site, which is built from `main`.

@@ -1,9 +1,8 @@
 // The icons of the ability categories: each category has its own icon, so no place tells them
 // apart by colour alone.
-import { render, screen } from "@testing-library/react";
+import { render } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { CATEGORY_ICON, CategoryIcons } from "../../src/components/CategoryIcons";
-import { CategoryKey } from "../../src/components/CategoryKey";
 import { CATEGORIES } from "../../src/data/categories";
 import type { Category } from "../../src/types";
 
@@ -29,10 +28,4 @@ test("a row with two categories shows both icons, in order", () => {
 test("a row with no category shows no icon", () => {
   const { container } = render(<CategoryIcons cats={[]} />);
   assert.equal(container.querySelector("svg"), null);
-});
-
-test("the key names every category beside its icon", () => {
-  const { container } = render(<CategoryKey />);
-  for (const c of ALL) assert.ok(screen.getByText(CATEGORIES[c]), c);
-  assert.equal(container.querySelectorAll("svg").length, ALL.length);
 });

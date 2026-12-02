@@ -1,5 +1,5 @@
 // M11S's fixed pattern codes for the tests: together they reach every pattern of a random part,
-// so a test needs no random repeats. test/codes.test.ts checks each list.
+// so a test needs no random repeats. test/data/fights/m11s/codes.test.ts checks each list.
 import { test } from "vitest";
 import { DRILLS } from "../src/data/fights/m11s/drills";
 import { buildFight, CHOICE_ROWS, type M11sBuild, type M11sChoices, RANDOM } from "../src/data/fights/m11s/fight";
@@ -15,7 +15,7 @@ const weaponsOf = (set: { W: ReadonlyArray<{ a: number; type: string }> }): stri
 /** Every Assault Evolved pattern: 8 turns of the triangle, 3 first weapons, 6 weapon orders. */
 export const ASSAULT_PATTERNS = 8 * 3 * 6;
 /** A first-set pattern, for everyPattern. Every slot draws the same random numbers, so the codes
-    found for H1 reach every pattern for each slot (test/codes.test.ts checks it). The second set
+    found for H1 reach every pattern for each slot (test/data/fights/m11s/codes.test.ts checks it). The second set
     (buildAssault2) draws its weapons the same way, so the same codes reach all of its patterns. */
 export const assaultPattern = (s: SlotName): string => weaponsOf(buildAssault(s));
 /** A code for each Assault Evolved pattern. */
@@ -61,7 +61,7 @@ const RANDOM_FIGHTS = 200;
 
 /** The fights the full-fight tests build, for every slot: fixed codes with Random picks, then one
     fight for each value of every pick, with the other picks from a code of CODES.
-    test/codes.test.ts checks that they reach every value of every pick for every slot. */
+    test/data/fights/m11s/codes.test.ts checks that they reach every value of every pick for every slot. */
 export const FIGHT_CASES: readonly FightCase[] = [
   ...fixedCodes(RANDOM_FIGHTS).map((code) => ({ code, choices: RANDOM })),
   ...CHOICE_ROWS.flatMap((row) => row.options.map(([value]): M11sChoices => ({ ...RANDOM, [row.key]: value }))).map((choices, i) => ({

@@ -50,7 +50,7 @@ function preloadFonts(): Plugin {
 }
 
 /** The tests that draw React or use the browser's storage and DOM: they run in happy-dom. */
-const DOM_TESTS = ["test/**/*.test.tsx", "test/stores/*.test.ts", "test/lib/dom.test.ts"];
+const DOM_TESTS = ["test/**/*.test.tsx", "test/stores/*.test.ts", "test/lib/dom.test.ts", "test/lib/share.test.ts"];
 
 export default defineConfig({
   // React (JSX and fast refresh in `npm run dev`), Tailwind CSS, the fight's name in the title,
