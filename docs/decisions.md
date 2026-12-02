@@ -1492,6 +1492,17 @@ static wins.
   second one behind the boss.
 - A weapon step shows only from the boss's turn (`showOf`). Before he turns, nobody can know the
   spot.
+- Every marker walks, never skips (issue #303). A run never leaves before the marker gets to
+  where it starts from: one that gets to a spot late walks on from there, and a knockback throws
+  it once it gets to the tower. The only moves faster than a walk are the knockbacks, named in
+  `THROWS` in `test/lib/fight.test.ts`, which walks every marker frame by frame. Before, a late
+  marker jumped to where it would have been on time (M2 at 7:35, after Massive Meteor).
+  - Orbital Omen's third spot is 0.58 seconds late for every slot at a walk: 27 units from the
+    second, 1.6 seconds later. It is a known late spot in `test/lib/route.test.ts` until the
+    owner checks it (issue #305).
+- In the run your marker goes from click to click. It never walks to its rest spot before a
+  click (`Stop.straight`): a click joins the route only when you make it, so that walk would have
+  started before the click, and the marker jumped when you clicked.
 
 ### The whole party (lib/partyRoute.ts, issue #217)
 
@@ -1504,6 +1515,12 @@ static wins.
 - While a step is asked, the others stand where they were for the step before. They go to the
   step's spot once you answer it, so a mark never gives the answer away. A step's `early` players
   go as soon as it is asked, when their spot gives nothing away (Comet's tanks and melee).
+- On the split arena, from the second mechanic there on, the others go on from where the last
+  mechanic left them, or its knockback threw them (owner, 2026-12-02, issue #303). They skip the
+  mechanic's start spot, which is Practice's guess at that place: before, they walked back to
+  their quadrant's corner after Massive Meteor's stack, then to their Arcadion Avalanche tower, and
+  some got there after its hit. Practice keeps its start spots. Some tower throws of the other
+  players still land off the platform or at the far end (issue #306).
 - Before a mechanic, and in Pressure's quiet stretches, everyone stands in one rest formation
   around the boss (owner, 2026-11-28, issue #223): the way the static waits between mechanics,
   collapsed on his back. Both tanks stand in front of him, side by side. The six others (healers,
