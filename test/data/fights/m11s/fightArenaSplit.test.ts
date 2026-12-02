@@ -4,9 +4,12 @@ import { assert } from "vitest";
 import { MAJESTIC_PUDDLE, PLATFORM_X } from "../../../../src/data/fights/m11s/attacks";
 import { buildFight } from "../../../../src/data/fights/m11s/fight";
 import { cactbot, type LineName } from "../../../../src/data/fights/m11s/sources";
-import { stepZone, zoneCenter } from "../../../../src/lib/geometry";
+import { newFightState, partyRoutesOf } from "../../../../src/lib/fight";
+import { stepZone, thrownTo, zoneCenter } from "../../../../src/lib/geometry";
 import { partyOf, READY_SLOTS } from "../../../../src/lib/party";
-import { MANY_FIGHTS_TIMEOUT } from "../../../m11s";
+import type { Point } from "../../../../src/types";
+import { eachCode } from "../../../codes";
+import { buildFight as engineFight, MANY_FIGHTS_TIMEOUT } from "../../../m11s";
 import { eachFight, fightTest as test } from "../../../m11sCodes";
 
 const SLOTS = READY_SLOTS;
@@ -126,5 +129,24 @@ test("Arena Split: a round 1 tether shows from the first towers, before the knoc
       assert.isBelow(towers.from, towers.due[0], `${s}: shown before the knockback`);
       assert.deepEqual(towers.scene.tether?.portal, round1.scene.tether?.portal, `${s}: the round 1 tether`);
       assert.include(towers.scene.setup.join(" "), round1.scene.tether ? "You have a tether" : "No tether", s);
+    });
+});
+
+test("Arena Split: every other player's knockback lands on a platform, at Flatliner and every tower", {
+  timeout: MANY_FIGHTS_TIMEOUT,
+}, () => {
+  // How far in from a platform's edge a landing must be: the towers' own margin (landsWell).
+  const MARGIN = 2.5;
+  const onPlatform = ([x, y]: Point): boolean =>
+    y >= MARGIN && y <= 100 - MARGIN && [PLATFORM_X.west, PLATFORM_X.east].some(([x0, x1]) => x >= x0 + MARGIN && x <= x1 - MARGIN);
+  for (const s of SLOTS)
+    eachCode(40, (code) => {
+      const f = engineFight(s, code);
+      const routes = partyRoutesOf(newFightState("watch", f));
+      for (const [who, route] of routes)
+        for (const st of route.filter((x) => x.knock)) {
+          const land = st.knock ? thrownTo(st.knock.from, st.knock.dist, st.p) : st.p;
+          assert.ok(onPlatform(land), `${s}: ${f.segs[st.si].title} throws ${who} to (${land.map((v) => v.toFixed(1))})`);
+        }
     });
 });

@@ -80,7 +80,8 @@ path as the fight already builds it (V 12:04 to 16:58, W):
 - Second towers: the quadrant each player ended in (V). The tethers swap.
 - Massive Meteor: the four on each platform stack at its inner edge (V). Arcadion Avalanche: each
   player's quadrant tower, then everyone to the safe corner of the back platform (V).
-- Where in a tower or a spot each player stands is App.
+- Where in a tower or a spot each player stands is App, always inside the part of it that throws
+  them where they must land (issue #306).
 
 ### Phase 4
 

@@ -1519,8 +1519,13 @@ static wins.
   mechanic left them, or its knockback threw them (owner, 2026-12-02, issue #303). They skip the
   mechanic's start spot, which is Practice's guess at that place: before, they walked back to
   their quadrant's corner after Massive Meteor's stack, then to their Arcadion Avalanche tower, and
-  some got there after its hit. Practice keeps its start spots. Some tower throws of the other
-  players still land off the platform or at the far end (issue #306).
+  some got there after its hit. Practice keeps its start spots.
+- Two other players who share a tower half, or a Flatliner spot, stand side by side inside the
+  spots that throw them where they must land: the same area your own click must be in (owner,
+  2026-12-02, issue #306). Before, the second one stood on a fixed ring around the first, and
+  about one throw in six of the other players landed off the platforms (M1 thrown to x = -47).
+  `test/data/fights/m11s/fightArenaSplit.test.ts` fails when one does. A no-tether pair that
+  lands at one end still sends one of them back to the other end on foot, as the strat says.
 - Before a mechanic, and in Pressure's quiet stretches, everyone stands in one rest formation
   around the boss (owner, 2026-11-28, issue #223): the way the static waits between mechanics,
   collapsed on his back. Both tanks stand in front of him, side by side. The six others (healers,
