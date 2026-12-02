@@ -32,7 +32,7 @@ export function slotAnswer(fight: FightData, id: string, slot: SlotName): string
   const answerFor = (s: SlotName): string | undefined =>
     learnCard(fight, id)
       .build(s)
-      .options.find((o) => o.ok)?.t;
+      .options.find((o) => o.correct)?.t;
   const mine = answerFor(slot);
   return mine !== answerFor(otherLightParty(slot)) ? mine : undefined;
 }

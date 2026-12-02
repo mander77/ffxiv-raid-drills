@@ -45,7 +45,7 @@ test("stepZone gives a step's fixed zone, or builds it from the answers so far",
   const fixed: Step = { q: "", a: [], z: { c: [50, 50], r: 5 } };
   assert.deepEqual(stepZone(fixed, []), { c: [50, 50], r: 5 });
   const built: Step = { q: "", a: [], zf: (res: StepResult[]) => ({ c: res[0].p, r: 3 }) };
-  const res: StepResult[] = [{ p: [10, 20], ok: true, z: { c: [10, 20], r: 3 }, drop: null }];
+  const res: StepResult[] = [{ p: [10, 20], correct: true, z: { c: [10, 20], r: 3 }, drop: null }];
   assert.deepEqual(stepZone(built, res), { c: [10, 20], r: 3 });
   assert.isUndefined(stepZone({ q: "", a: [] }, []));
 });

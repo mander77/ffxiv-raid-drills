@@ -31,7 +31,7 @@ function shownEarly(drill: Drill, slot: SlotName, code: string): string[] {
     const revealed = new Map([...(step.reveal ?? []), ...(step.revealAt?.(p) ?? []), ...(step.hits ?? [])].map((o) => [keyOf(o), o]));
     for (const [key, o] of revealed)
       if (before.has(key)) found.push(`${drill.id}, ${slot}, code ${code}, step ${i + 1}: ${o.t} shows before the click`);
-    results.push({ p, ok: true, z: zone, drop: step.drop ? p : null });
+    results.push({ p, correct: true, z: zone, drop: step.drop ? p : null });
   });
   return found;
 }

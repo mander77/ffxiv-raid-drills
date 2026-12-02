@@ -143,7 +143,7 @@ export function LiveArena({
   const lastStep = last ? sc.steps[n - 1] : undefined;
   // An attack that follows the party (revealAt) goes where the party went: your click when it
   // was correct, else the correct spot. A result is already turned by k, so it is not turned again.
-  const partyAt: Point | undefined = last && (last.ok ? last.p : zoneCenter(last.z));
+  const partyAt: Point | undefined = last && (last.correct ? last.p : zoneCenter(last.z));
   const revealed = [
     ...(lastStep?.reveal?.map((o) => rotOverlay(o, quarterTurns)) ?? []),
     ...(lastStep?.revealAt && partyAt ? lastStep.revealAt(partyAt) : []),
@@ -187,7 +187,7 @@ export function LiveArena({
 
   // After a correct answer the next question is already asked; after an incorrect one it waits
   // for Next step.
-  const asked = showLast && !results[n - 1]?.ok ? n - 1 : n;
+  const asked = showLast && !results[n - 1]?.correct ? n - 1 : n;
 
   // The puddles dropped before the last step with clearDrops (up to the one asked) are gone. A
   // puddle goes off two steps after it drops, or when a step with puddlesOff is asked: it fades
@@ -253,7 +253,7 @@ export function LiveArena({
   const keep: Point[] = [
     ...(here ? [here] : []),
     ...(last && !last.missed ? [last.p] : []),
-    ...(last && !last.ok ? zoneCorners(last.z) : []),
+    ...(last && !last.correct ? zoneCorners(last.z) : []),
     ...(hintZone ? zoneCorners(hintZone) : []),
   ];
 
@@ -302,7 +302,9 @@ export function LiveArena({
         ),
         zones: (
           <>
-            {last && lastStep && <ZoneArea zone={last.z} look={lastStep.lookAhead ? "later" : last.ok ? "correct" : "missedCorrect"} />}
+            {last && lastStep && (
+              <ZoneArea zone={last.z} look={lastStep.lookAhead ? "later" : last.correct ? "correct" : "missedCorrect"} />
+            )}
             {hintZone && hintStep && <ZoneArea zone={hintZone} look={hintStep.lookAhead ? "later" : "pick"} />}
             {target && <ZoneArea zone={target} look="pick" />}
           </>
@@ -323,7 +325,7 @@ export function LiveArena({
           <>
             {/* The areas' outlines again, over the players and the waymarks that stand in them. */}
             {last && lastStep && (
-              <ZoneArea zone={last.z} look={lastStep.lookAhead ? "later" : last.ok ? "correct" : "missedCorrect"} edge />
+              <ZoneArea zone={last.z} look={lastStep.lookAhead ? "later" : last.correct ? "correct" : "missedCorrect"} edge />
             )}
             {hintZone && hintStep && <ZoneArea zone={hintZone} look={hintStep.lookAhead ? "later" : "pick"} edge />}
             {target && <ZoneArea zone={target} look="pick" edge />}
@@ -361,7 +363,7 @@ export function LiveArena({
             )}
             {last && !last.missed && (
               <g
-                className={cn("pick", last.ok ? "correct" : "incorrect")}
+                className={cn("pick", last.correct ? "correct" : "incorrect")}
                 transform={`translate(${round2(last.p[0])} ${round2(last.p[1])})`}
               >
                 <circle className="halo" r="2.6" />

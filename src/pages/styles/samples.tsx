@@ -343,15 +343,15 @@ export const ANSWER_STYLES: readonly { name: string; meaning: string; sample: Re
     meaning: "The step before: correct or not, its question and its answer.",
     sample: (
       <div className="space-y-2">
-        <LastAnswer ok answer={["The correct move.", "A detail."]} />
-        <LastAnswer ok={false} answer={["The correct move.", "A detail."]} why="What hit you there, when the step can say." />
+        <LastAnswer correct answer={["The correct move.", "A detail."]} />
+        <LastAnswer correct={false} answer={["The correct move.", "A detail."]} why="What hit you there, when the step can say." />
       </div>
     ),
   },
   {
     name: "Steps",
     meaning: "One chip per step: correct, incorrect, the step you are on, and the steps to come.",
-    sample: <StepChips count={4} results={[{ ok: true }, { ok: false }]} />,
+    sample: <StepChips count={4} results={[{ correct: true }, { correct: false }]} />,
   },
   {
     name: "Rule",

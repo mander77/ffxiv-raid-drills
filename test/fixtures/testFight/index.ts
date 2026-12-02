@@ -23,7 +23,7 @@ const LEARN: QuizItem = {
   time: "0:10",
   build: () => ({
     prompt: "Test Spread: where do you go?",
-    options: [{ t: "South.", ok: true }, { t: "North." }],
+    options: [{ t: "South.", correct: true }, { t: "North." }],
     why: ["The test says south."],
     rule: ["Test rule: go south."],
   }),
@@ -36,7 +36,7 @@ const TIMELINE_CARD: QuizItem = {
   time: "0:10",
   build: () => ({
     prompt: "Test Spread just happened. What comes next?",
-    options: [{ t: "Test Enrage", ok: true }, { t: "Test Spread" }],
+    options: [{ t: "Test Enrage", correct: true }, { t: "Test Spread" }],
     why: ["The enrage ends the test."],
     rule: ["Test Enrage comes last."],
   }),

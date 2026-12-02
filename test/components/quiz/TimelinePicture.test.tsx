@@ -6,7 +6,7 @@ import { TIMELINE_CARDS } from "../../../src/data/fights/m11s/cards";
 
 const CARD = [...TIMELINE_CARDS].sort((a, b) => a.order - b.order)[0];
 const ROW = timelineRowOf(CARD) ?? -1;
-const CORRECT = CARD.build("H1").options.find((o) => o.ok)?.t ?? "";
+const CORRECT = CARD.build("H1").options.find((o) => o.correct)?.t ?? "";
 
 test("a Timeline card's id names its row; any other card has none", () => {
   assert.isAtLeast(ROW, 0);

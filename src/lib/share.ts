@@ -37,14 +37,14 @@ function copyByField(text: string): boolean {
   field.style.cssText = "position:fixed;top:0;left:0;opacity:0;pointer-events:none";
   document.body.appendChild(field);
   field.select();
-  let ok = false;
+  let correct = false;
   // TS note: execCommand is marked deprecated in the DOM types, but every browser still runs it,
   // and it is the only copy that works where the Clipboard API is blocked.
   try {
-    ok = document.execCommand("copy");
+    correct = document.execCommand("copy");
   } catch {
-    ok = false;
+    correct = false;
   }
   field.remove();
-  return ok;
+  return correct;
 }

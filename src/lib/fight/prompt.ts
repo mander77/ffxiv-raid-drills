@@ -33,14 +33,14 @@ export function promptOf(s: FightState): Prompt {
     // The run: the result of the step you just answered, before the next question.
     const x = s.results[si][j - 1];
     const ahead = Boolean(seg.scene.steps[j - 1].lookAhead);
-    const text = x.ok
+    const text = x.correct
       ? "Correct"
       : x.missed
         ? "Too slow"
         : ahead
           ? "Not there. Look Ahead: the purple one is the first weapon."
           : `Not there. ${x.why ?? "The green area was correct."}`;
-    return { tone: x.ok ? "correct" : "incorrect", count: x.ok ? "✓" : "✗", text, ring: null };
+    return { tone: x.correct ? "correct" : "incorrect", count: x.correct ? "✓" : "✗", text, ring: null };
   }
   if (seg && held >= 0) {
     // Look ahead: the first line of the look-ahead answer, up to its first colon or full stop.

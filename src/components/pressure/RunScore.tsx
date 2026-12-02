@@ -23,10 +23,10 @@ export interface RunScoreProps {
 export function RunScore({ fight, results, stopped, onAgain, onWatch }: RunScoreProps) {
   const link = useFightLink();
   const all = results.flat();
-  const correct = all.filter((x) => x.ok).length;
+  const correct = all.filter((x) => x.correct).length;
   const slow = all.filter((x) => x.missed).length;
   const incorrect = all.length - correct - slow;
-  const misses = fight.segs.filter((_seg, si) => results[si].some((x) => !x.ok));
+  const misses = fight.segs.filter((_seg, si) => results[si].some((x) => !x.correct));
   // After Quit: how far you got, counted in mechanics you answered at least once.
   const reached = results.filter((x) => x.length).length;
   return (

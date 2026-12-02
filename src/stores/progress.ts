@@ -33,16 +33,16 @@ type FightRounds = Partial<Record<string, Record<RoundTab, Round>>>;
 const NO_SCORES: SlotScores = {};
 
 /** The scores with one more answer to question or drill id, for slot. */
-function withAnswer(scores: Scores, slot: SlotName, id: string, ok: boolean): Scores {
+function withAnswer(scores: Scores, slot: SlotName, id: string, correct: boolean): Scores {
   const mine = scores[slot] ?? NO_SCORES;
   const was = mine[id] ?? { seen: 0, correct: 0 };
-  return { ...scores, [slot]: { ...mine, [id]: { seen: was.seen + 1, correct: was.correct + (ok ? 1 : 0) } } };
+  return { ...scores, [slot]: { ...mine, [id]: { seen: was.seen + 1, correct: was.correct + (correct ? 1 : 0) } } };
 }
 
 /** Every fight's scores, with one more answer in one fight. */
-const withFightAnswer = (all: FightScores, fight: string, slot: SlotName, id: string, ok: boolean): FightScores => ({
+const withFightAnswer = (all: FightScores, fight: string, slot: SlotName, id: string, correct: boolean): FightScores => ({
   ...all,
-  [fight]: withAnswer(all[fight] ?? {}, slot, id, ok),
+  [fight]: withAnswer(all[fight] ?? {}, slot, id, correct),
 });
 
 const NEW_ROUND: Round = { slot: null, done: 0, correct: 0, current: null, finished: false };
@@ -59,10 +59,10 @@ interface ProgressState {
   rounds: FightRounds;
   /** Count an answer to a question or drill of a fight, in its score and in the round of its
       tab. A round belongs to one slot: an answer for another slot starts a new round. */
-  record: (fight: string, id: string, ok: boolean, tab: RoundTab, slot: SlotName) => void;
+  record: (fight: string, id: string, correct: boolean, tab: RoundTab, slot: SlotName) => void;
   /** Count an answer in its score only, for the quick round and the run on Pressure, which keep
       their own count. */
-  score: (fight: string, id: string, ok: boolean, slot: SlotName) => void;
+  score: (fight: string, id: string, correct: boolean, slot: SlotName) => void;
   /** Remember the card you are on in a tab. */
   visit: (fight: string, tab: RoundTab, current: string) => void;
   /** End the round of a tab, after its last card. */
@@ -78,15 +78,15 @@ export const useProgressStore = create<ProgressState>()(
     (set) => ({
       scores: {},
       rounds: {},
-      record: (fight, id, ok, tab, slot) =>
+      record: (fight, id, correct, tab, slot) =>
         set((st) => ({
-          scores: withFightAnswer(st.scores, fight, slot, id, ok),
+          scores: withFightAnswer(st.scores, fight, slot, id, correct),
           rounds: withRound(st.rounds, fight, tab, (r) => {
             const round = r.slot === slot ? r : { ...r, slot, done: 0, correct: 0 };
-            return { ...round, done: round.done + 1, correct: round.correct + (ok ? 1 : 0) };
+            return { ...round, done: round.done + 1, correct: round.correct + (correct ? 1 : 0) };
           }),
         })),
-      score: (fight, id, ok, slot) => set((st) => ({ scores: withFightAnswer(st.scores, fight, slot, id, ok) })),
+      score: (fight, id, correct, slot) => set((st) => ({ scores: withFightAnswer(st.scores, fight, slot, id, correct) })),
       visit: (fight, tab, current) =>
         set((st) => {
           const r = roundOf(st, fight, tab);

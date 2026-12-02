@@ -62,7 +62,7 @@ test("Practice frames the platform you stand on, and shows both when a knockback
   asked.unmount();
   const z = stepZone(scene.steps[0], []);
   if (!z) throw new Error("no zone");
-  const results: StepResult[] = [{ p: scene.steps[0].stand ?? zoneCenter(z), ok: true, z, drop: null }];
+  const results: StepResult[] = [{ p: scene.steps[0].stand ?? zoneCenter(z), correct: true, z, drop: null }];
   const thrown = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={results} showLast hint={false} />);
   assert.equal(transformOf(thrown.container), WHOLE, "your tower and where you land");
 });
@@ -111,7 +111,7 @@ test("Practice zooms out while the portal lines' portals are on the arena, and o
   for (const step of scene.steps.slice(0, -1)) {
     const z = stepZone(step, results);
     if (!z) throw new Error("no zone");
-    results.push({ p: step.stand ?? zoneCenter(z), ok: true, z, drop: step.drop ? zoneCenter(z) : null });
+    results.push({ p: step.stand ?? zoneCenter(z), correct: true, z, drop: step.drop ? zoneCenter(z) : null });
   }
   const before = render(
     <LiveArena scene={scene} quarterTurns={quarterTurns} results={results.slice(0, -1)} showLast={false} hint={false} />,

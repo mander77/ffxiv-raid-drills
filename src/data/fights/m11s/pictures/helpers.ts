@@ -267,7 +267,7 @@ export function sceneParty(sc: Scene, k: number, youAt?: Point): Partial<Record<
     const z = stepZone(st, results);
     if (!z) return;
     const p = j === k && youAt ? youAt : (st.stand ?? zoneCenter(z));
-    results.push({ p, ok: true, z, drop: st.drop ? p : null });
+    results.push({ p, correct: true, z, drop: st.drop ? p : null });
   });
   return Object.fromEntries(partyNow(sc, 0, results, REACH, COMET_R));
 }
@@ -345,7 +345,7 @@ export const spotTags = (list: Array<[number, string]>, jumps = true): Overlay[]
 
 /* Void Stardust: the three puddles at their usual spots, north of the boss and clockwise. The
    drill's own rule (nextPuddle) places the second and third, so the sizes always agree. */
-export const asDrops = (ps: Point[]): StepResult[] => ps.map((p) => ({ p, ok: true, z: { c: p, r: 5 }, drop: p }));
+export const asDrops = (ps: Point[]): StepResult[] => ps.map((p) => ({ p, correct: true, z: { c: p, r: 5 }, drop: p }));
 export const PUDDLES: Point[] = [1, 2].reduce((ps: Point[]) => [...ps, zoneCenter(nextPuddle(asDrops(ps)))], [FIRST_PUDDLE]);
 export const PUDDLE_PIECES = PUDDLES.map((p) => puddle(p));
 export const VOID_RESULTS = asDrops(PUDDLES);

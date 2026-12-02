@@ -32,7 +32,7 @@ export interface QuestionCardProps {
   /** What goes above the question: the phase, the time, the card count and the way around. */
   top?: ReactNode;
   /** Called once, when you lock in an answer. */
-  onAnswer: (ok: boolean) => void;
+  onAnswer: (correct: boolean) => void;
   /** Called when you go on to the next card. */
   onNext: () => void;
   /** A timed card (the quick round on Pressure): the seconds to decide, after the time to read. */
@@ -66,14 +66,14 @@ export function QuestionCard({ item, slot, previewAnswers = false, top, onAnswer
   const fig = pictures[item.id]?.(slot);
   const previews = previewAnswers && Boolean(fig?.options);
   const row = fig ? null : timelineRowOf(item);
-  const correctName = q.options.find((o) => o.ok)?.t ?? "";
+  const correctName = q.options.find((o) => o.correct)?.t ?? "";
   const shown = hover ?? sel;
   const preview = !answered && shown !== null ? fig?.options?.[opts[shown].k] : undefined;
 
   function lockIn(i: number): void {
     if (answered) return;
     setPick(i);
-    onAnswer(opts[i].ok === true);
+    onAnswer(opts[i].correct === true);
   }
   function handleTimeout(): void {
     if (answered) return;
@@ -128,11 +128,11 @@ export function QuestionCard({ item, slot, previewAnswers = false, top, onAnswer
   );
   const note = answered && fig?.note;
 
-  const okPick = pick !== null && opts[pick].ok === true;
+  const pickedCorrect = pick !== null && opts[pick].correct === true;
   /** The prompt bar: the question with Lock in, then how the answer went with Next. */
   const bar = (
     <PromptBar
-      tone={!answered ? "ask" : okPick ? "correct" : "incorrect"}
+      tone={!answered ? "ask" : pickedCorrect ? "correct" : "incorrect"}
       actions={
         answered ? (
           <Button ref={next} size="sm" onClick={onNext}>
@@ -149,7 +149,7 @@ export function QuestionCard({ item, slot, previewAnswers = false, top, onAnswer
     >
       {answered && (
         <p className="font-semibold" role="status">
-          {slow ? "Froze: the time ran out." : okPick ? "Correct." : "Not this one."}
+          {slow ? "Froze: the time ran out." : pickedCorrect ? "Correct." : "Not this one."}
         </p>
       )}
       <h2 className={cn("text-balance", answered ? "text-muted-foreground" : "text-base font-semibold")}>{q.prompt}</h2>
@@ -161,11 +161,11 @@ export function QuestionCard({ item, slot, previewAnswers = false, top, onAnswer
       {opts.map((o, i) => (
         <AnswerButton
           key={o.t}
-          ref={o.ok ? correct : undefined}
+          ref={o.correct ? correct : undefined}
           n={i + 1}
           text={o.t}
-          state={!answered ? (previews && sel === i ? "picked" : "open") : o.ok ? "correct" : i === pick ? "incorrect" : "other"}
-          why={answered && o.ok ? q.why : undefined}
+          state={!answered ? (previews && sel === i ? "picked" : "open") : o.correct ? "correct" : i === pick ? "incorrect" : "other"}
+          why={answered && o.correct ? q.why : undefined}
           pressed={previews && !answered ? sel === i : undefined}
           onClick={() => handleOptionClick(i)}
           onPoint={(on) => previews && !answered && setHover(on ? i : null)}

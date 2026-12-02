@@ -338,7 +338,7 @@ test("Ultimate Trophy Weapons: a sword pocket with a tornado in it draws the tor
 });
 
 test("Void Stardust: the next puddle goes just outside the last one, clockwise", () => {
-  const z = nextPuddle([{ p: [50, 33], ok: true, z: { c: [50, 33], r: 9 }, drop: [50, 33] }]);
+  const z = nextPuddle([{ p: [50, 33], correct: true, z: { c: [50, 33], r: 9 }, drop: [50, 33] }]);
   if (!("fn" in z)) throw new Error("the puddle zone is a rule zone");
   // A puddle is 6 yalms (15 units) across its radius, so "just outside" is a step of 15 to 21 units.
   assert.ok(inZone([64, 40], z), "small step clockwise");
@@ -351,9 +351,9 @@ test("Void Stardust: the next puddle goes just outside the last one, clockwise",
 
 /* Results for the Void Stardust drill when every answer is correct: the weapon pick (no
    puddle), then the three puddles at their usual spots, each placed by nextPuddle. */
-const asDrops = (ps: Point[]): StepResult[] => ps.map((d) => ({ p: d, ok: true, z: { c: d, r: 5 }, drop: d }));
+const asDrops = (ps: Point[]): StepResult[] => ps.map((d) => ({ p: d, correct: true, z: { c: d, r: 5 }, drop: d }));
 const PUDDLES: Point[] = [1, 2].reduce((ps: Point[]) => [...ps, zoneCenter(nextPuddle(asDrops(ps)))], [[50, 33]]);
-const VOID_RESULTS: StepResult[] = [{ p: [0, 0], ok: true, z: { c: [0, 0], r: 1 }, drop: null }, ...asDrops(PUDDLES)];
+const VOID_RESULTS: StepResult[] = [{ p: [0, 0], correct: true, z: { c: [0, 0], r: 1 }, drop: null }, ...asDrops(PUDDLES)];
 /** True if p is within d of an edge of the polygon. */
 const nearEdge = (p: Point, poly: Point[], d: number): boolean =>
   poly.some((a, i) => {
@@ -687,7 +687,7 @@ test("Void Stardust: every puddle and the stack are in max melee", () => {
           [5, 50],
         ] as Point[])
           assert.notOk(inZone(far, z), `${st.q}: not at the edge`);
-        results.push({ p, ok: true, z, drop: p });
+        results.push({ p, correct: true, z, drop: p });
       }
     }
   drawnMatchesRule(zoneOf(drill.build("H1", "stack").steps[1].z));
@@ -704,7 +704,7 @@ test("Second Void Stardust: the puddles and the stack go around the boss on the 
     const p = zoneCenter(z);
     assert.ok(inZone(p, z), `${st.q}: the shown spot`);
     assert.isAtMost(dist(p, [boss.x, boss.y]), 21.25, `${st.q}: in max melee range`);
-    results.push({ p, ok: true, z, drop: st.drop ? p : null });
+    results.push({ p, correct: true, z, drop: st.drop ? p : null });
   }
   drawnMatchesRule(zoneOf(sc.steps[0].z));
 });
@@ -778,7 +778,7 @@ test("Arena Split: a round puts you in close, then at your end, out of the porta
                 const z = zoneOf(st.zf ? st.zf(results) : st.z),
                   p = zoneCenter(z);
                 assert.ok(inZone(p, z), `${what}: ${st.q}`);
-                results.push({ p, ok: true, z, drop: st.drop ? p : null });
+                results.push({ p, correct: true, z, drop: st.drop ? p : null });
               }
               // With a tether, you first wait a step back until the Fire Breath markers are out:
               // further from the boss than anywhere in the bait spot, as they go on the four closest.
@@ -1303,7 +1303,7 @@ test("Arena Split lineup: an incorrect click says what is wrong there", () => {
     results: StepResult[] = [];
   for (const st of sc.steps.slice(0, -1)) {
     const p = zoneCenter(zoneOf(stepZone(st, results)));
-    results.push({ p, ok: true, z: zoneOf(stepZone(st, results)), drop: st.drop ? p : null });
+    results.push({ p, correct: true, z: zoneOf(stepZone(st, results)), drop: st.drop ? p : null });
   }
   const lineup = sc.steps.at(-1);
   if (!lineup?.whyNot) throw new Error("the lineup step names what hits you");

@@ -29,7 +29,7 @@ test("every mechanic can be answered correct, step by step, and then it is done"
     for (let i = 0; i < pattern.scene.steps.length; i++) {
       const r = answerStep(pattern.scene, pattern.quarterTurns, results, correctSpot(pattern, results));
       if (!r) throw new Error(`${m.id} step ${i + 1}: no answer`);
-      assert.isTrue(r.ok, `${m.id} step ${i + 1}`);
+      assert.isTrue(r.correct, `${m.id} step ${i + 1}`);
       results.push(r);
       assert.equal(statusAfter(pattern.scene, results), i < pattern.scene.steps.length - 1 ? "correct" : "ask");
     }
@@ -49,7 +49,7 @@ test("an incorrect spot waits for Next step, and its puddle drops in the correct
   }
   const incorrect = answerStep(pattern.scene, pattern.quarterTurns, results, [-50, -50]);
   if (!incorrect?.drop) throw new Error("no puddle");
-  assert.isFalse(incorrect.ok);
+  assert.isFalse(incorrect.correct);
   assert.isTrue(inZone(incorrect.drop, incorrect.z), "the puddle goes where it should have gone");
   assert.equal(statusAfter(pattern.scene, [...results, incorrect]), results.length + 1 < pattern.scene.steps.length ? "incorrect" : "ask");
 });

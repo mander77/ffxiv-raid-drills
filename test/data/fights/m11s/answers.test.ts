@@ -108,7 +108,7 @@ function problemsIn(drill: Drill, slot: SlotName, code: string): Problem[] {
         if (hits(o, p)) problems.push({ drill: drill.id, variant, slot, code, step: i + 1, attack: nameOf(o) });
       }
     }
-    results.push({ p, ok: true, z: zone, drop: step.drop ? p : null });
+    results.push({ p, correct: true, z: zone, drop: step.drop ? p : null });
   });
   return problems;
 }
@@ -229,7 +229,7 @@ describe("no correct answer stands in an attack", () => {
               expect(near && nameOf(near), `${variant} wall: a puddle at (${x}, ${y}) counts as correct`).toBeUndefined();
             }
         const p = step.stand ?? zoneCenter(zone);
-        results.push({ p, ok: true, z: zone, drop: step.drop ? p : null });
+        results.push({ p, correct: true, z: zone, drop: step.drop ? p : null });
       }
     }
     expect(checked).toBeGreaterThan(100);

@@ -29,7 +29,7 @@ const correctOf = (id: string): string =>
   LEARN_CARDS.concat(TIMELINE_CARDS)
     .find((x) => x.id === id)
     ?.build("H1")
-    .options.find((o) => o.ok)?.t ?? "";
+    .options.find((o) => o.correct)?.t ?? "";
 
 test("a Timeline card answers with one click and shows the coming rows", async () => {
   open(`/timeline/${TIMELINE[0].id}`);

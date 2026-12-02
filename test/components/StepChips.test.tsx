@@ -5,14 +5,14 @@ import { assert, test } from "vitest";
 import { StepChips } from "../../src/components/StepChips";
 
 test("StepChips marks each answered step and the step you are on", () => {
-  render(<StepChips count={4} results={[{ ok: true }, { ok: false }]} />);
+  render(<StepChips count={4} results={[{ correct: true }, { correct: false }]} />);
   const steps = screen.getAllByRole("listitem").map((li) => li.getAttribute("aria-label"));
   assert.deepEqual(steps, ["Step 1, correct", "Step 2, incorrect", "Step 3, now", "Step 4"]);
 });
 
 test("StepChips in review are buttons: a click or an arrow key goes to a step, and the one shown is marked", async () => {
   const picked: number[] = [];
-  render(<StepChips count={3} results={[{ ok: true }, { ok: false }]} at={1} onPick={(i) => picked.push(i)} />);
+  render(<StepChips count={3} results={[{ correct: true }, { correct: false }]} at={1} onPick={(i) => picked.push(i)} />);
   const chips = screen.getAllByRole("button");
   assert.deepEqual(
     chips.map((b) => b.getAttribute("aria-label")),

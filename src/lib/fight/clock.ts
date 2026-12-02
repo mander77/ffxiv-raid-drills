@@ -197,16 +197,16 @@ export function answerFightStep(s: FightState, si: number, p: Point | null, miss
   const step = seg.scene.steps[res.length];
   const result = step ? scoreClick(step, res, seg.quarterTurns, p, missed) : null;
   if (!result) return null;
-  const { ok } = result;
+  const { correct } = result;
   res.push({ ...result, missed });
-  if (s.mode !== "run") return { kind: ok ? "correct" : "incorrect", scored: null };
+  if (s.mode !== "run") return { kind: correct ? "correct" : "incorrect", scored: null };
   s.answeredAt = s.t;
   if (p) {
     s.clicks.push({ si, j: res.length - 1, t: s.t, p });
     s.route = clickRoute(s.fight, s.clicks);
   }
-  const scored = res.length === seg.due.length && seg.drills[0] ? { drill: seg.drills[0], allCorrect: res.every((x) => x.ok) } : null;
-  return { kind: ok ? "correct" : missed ? "slow" : "incorrect", scored };
+  const scored = res.length === seg.due.length && seg.drills[0] ? { drill: seg.drills[0], allCorrect: res.every((x) => x.correct) } : null;
+  return { kind: correct ? "correct" : missed ? "slow" : "incorrect", scored };
 }
 
 /** Can a click in the run answer now? Not while paused, not before the question shows (a weapon
