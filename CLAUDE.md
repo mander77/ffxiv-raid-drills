@@ -262,6 +262,8 @@ src/lib/partyRoute.ts  the other players: where each stands at each step (partyN
                      one's route in the full fight (partyRoutes)
 src/lib/rest.ts      the rest formation between mechanics, for every player (restSpot), and where
                      each one rests on the fight clock, around the boss where he stands (restOf)
+src/lib/splitFrame.ts  how an arena picture is framed (SplitFrame: moved and scaled), and SplitEase,
+                     which eases the Arena Split to a new framing over the fight clock
 src/data/fights/m11s/  M11S, one folder per fight:
   index.ts           M11S's FightData: joins the files below for the site. The shared code reads
                      only this.

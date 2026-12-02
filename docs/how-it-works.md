@@ -124,6 +124,9 @@ fullFight.build ──► Fight ──newFightState──► FightState (clockRe
   the cast bar, the casts coming up) adds a function with `useFightFrame`
   ([src/hooks/useFightFrame.ts](../src/hooks/useFightFrame.ts)). `FightFrames.run` calls them
   all. Each one moves its own SVG elements through refs, without a React draw.
+  In the Arena Split the arena eases to your framed platform the same way: `SplitEase`
+  ([src/lib/splitFrame.ts](../src/lib/splitFrame.ts)) moves it over the fight clock, so it pauses
+  and runs at 2x with the clock, and a seek lands at once.
 - **Seek.** `seek` moves the clock to any time (the player's play bar, a link with `?t=`).
   Going back forgets the answers after that time.
 

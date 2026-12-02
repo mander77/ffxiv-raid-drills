@@ -4,6 +4,7 @@ import { rot, rotOverlay, rotZone, round2, stepZone, thrownTo, unit, zoneCenter,
 import { markRole, partyOf } from "../../lib/party";
 import { partyNow, youStart } from "../../lib/partyRoute";
 import { bossFor } from "../../lib/practice";
+import type { SplitEase } from "../../lib/splitFrame";
 import { cn } from "../../lib/utils";
 import type { Boss, Overlay, Point, Scene, SlotName, StepResult, Zone } from "../../types";
 import { Arena, pastEndsOf, pieceLayers, type SplitView, splitViewOf, withoutChangedRocks } from "./Arena";
@@ -64,6 +65,8 @@ export interface LiveArenaProps {
   /** What the split arena frames, from your moving marker. Left out, it frames the platform you
       stand on, from your answers. */
   view?: SplitView;
+  /** The fight clock's ease to a new framing (see Arena). */
+  ease?: SplitEase;
 }
 
 /** The arena of a Practice mechanic: its pattern, your answers, the puddles you dropped and the
@@ -88,6 +91,7 @@ export function LiveArena({
   runner,
   party,
   view,
+  ease,
 }: LiveArenaProps) {
   const reach = useArenaSizes();
   const n = results.length;
@@ -264,6 +268,7 @@ export function LiveArena({
       label={arenaLabel(done, pickSpot && onPointClick !== undefined)}
       split={plat !== undefined && (plat.splitAfter === undefined || n > plat.splitAfter)}
       view={view ?? splitViewOf(keep, reach.split)}
+      ease={ease}
       pastEnds={pastEndsOf([...scenePieces, ...revealed, ...cuePieces])}
       gone={plat?.gone && n > plat.gone.after ? plat.gone.side : undefined}
       className={cn("live", done && "locked", sc.spawnPlay && "play", className)}
