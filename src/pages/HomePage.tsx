@@ -1,11 +1,10 @@
 // The Home page (/): what the site does, a card that links to each tab, and About Me.
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LearnPicture } from "../components/arena/LearnPicture";
 import { CheatSheetTabIcon, LearnTabIcon, type LucideIcon, PracticeTabIcon, PressureTabIcon, TimelineTabIcon } from "../components/icons";
 import { PageContainer } from "../components/PageContainer";
-import type { FightData } from "../data/fights/types";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
 import { ROLES } from "../lib/party";
@@ -19,19 +18,18 @@ interface StartCard {
   /** Its place in the order; the cheat sheet is a reference, with no step. */
   step?: number;
   about: string;
-  count: string;
   /** What the tab does, as an icon: a new player tells the cards apart before reading them. */
   icon: LucideIcon;
 }
 
-/** The tabs to start with, in order, then the cheat sheet. */
-const startCards = (fight: FightData): readonly StartCard[] => [
+/** The tabs to start with, in order, then the cheat sheet. No counts of questions or mechanics:
+    they differ from fight to fight. */
+const START_CARDS: readonly StartCard[] = [
   {
     path: "/learn",
     name: "Learn",
     step: 1,
     about: "What each mechanic does, with a picture.",
-    count: `${fight.learnCards.length} questions`,
     icon: LearnTabIcon,
   },
   {
@@ -39,7 +37,6 @@ const startCards = (fight: FightData): readonly StartCard[] => [
     name: "Practice",
     step: 2,
     about: "Click where you stand, one mechanic at a time.",
-    count: `${fight.drills.length} mechanics`,
     icon: PracticeTabIcon,
   },
   {
@@ -47,7 +44,6 @@ const startCards = (fight: FightData): readonly StartCard[] => [
     name: "Timeline",
     step: 3,
     about: "Which mechanic comes next.",
-    count: `${fight.timelineCards.length} questions`,
     icon: TimelineTabIcon,
   },
   {
@@ -55,10 +51,9 @@ const startCards = (fight: FightData): readonly StartCard[] => [
     name: "Pressure",
     step: 4,
     about: "All of it fast: timed questions, or the whole fight on the clock.",
-    count: "Quick round or full fight",
     icon: PressureTabIcon,
   },
-  { path: "/sheet", name: "Cheat Sheet", about: "Everything on one page.", count: "One page", icon: CheatSheetTabIcon },
+  { path: "/sheet", name: "Cheat Sheet", about: "Everything on one page.", icon: CheatSheetTabIcon },
 ];
 
 /** Why the tool exists, in the author's words. */
@@ -148,7 +143,7 @@ export function HomePage() {
           <h2 className="font-display text-2xl tracking-wide">Start Here</h2>
           <p className="text-sm text-muted-foreground">Go in order.</p>
           <ol className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {startCards(fight).map((c) => (
+            {START_CARDS.map((c) => (
               <li key={c.path}>
                 <Link
                   to={link(c.path)}
@@ -168,7 +163,6 @@ export function HomePage() {
                       <CardTitle className="font-display text-xl tracking-wide">{c.name}</CardTitle>
                       <CardDescription>{c.about}</CardDescription>
                     </CardHeader>
-                    <CardFooter className="relative mt-auto text-xs text-muted-foreground">{c.count}</CardFooter>
                   </Card>
                 </Link>
               </li>
