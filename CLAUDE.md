@@ -262,8 +262,8 @@ src/data/fights/m11s/  M11S, one folder per fight:
   drills.ts          the Practice drills (DRILLS) only: each one's id, title, kind and roles, and
                      its build: one function from its mechanic's scenes.ts (danceDrill...)
   mechanics/         what the drills, the pictures and the full fight build from, one folder per
-                     area of the fight, each with plan.ts, zones.ts, scenes.ts and index.ts (see "A mechanic
-                     folder" below), and two files they all share:
+                     area of the fight, each with plan.ts, zones.ts, scenes.ts, pictures.ts and
+                     index.ts (see "A mechanic folder" below), and two files they all share:
     shared.ts        the boss, the arena center, the slots, the party (partyBy), the tanks
     areas.ts         correct areas drawn one ray at a time (rayArea, cutOut), nearestTo
     weapons/         jump sets (JumpWeapon, buildJumpSet): Assault Evolved, Ultimate Trophy
@@ -276,9 +276,9 @@ src/data/fights/m11s/  M11S, one folder per fight:
   rules.ts           rule lines that a drill and a Learn card both show, written once
   spots.ts           each slot's spot in words, for the mechanics whose spots a drill, a Learn card
                      and the timeline all name (Comet, the meteor drops, Ecliptic Stampede)
-  pictures/          Learn card pictures: index.ts (LEARN_PICTURES), helpers.ts (what they
-                     share, and fromDrill), phase1.ts to phase4.ts (each phase's pictures, and
-                     where the other players stand on them)
+  pictures/          Learn card pictures: index.ts (LEARN_PICTURES, from every mechanic
+                     folder's pictures.ts), helpers.ts (what they share, and fromDrill) and
+                     others.ts (the pictures of a mechanic with no folder: Charybdistopia)
   cards/             the quiz cards: learn.ts (LEARN_CARDS), timeline.ts (TIMELINE_CARDS),
                      groups.ts (LEARN_GROUPS), index.ts
   fight/             the full fight: index.ts (buildFight), picks.ts (Picks, CHOICE_ROWS),
@@ -483,8 +483,15 @@ rebase, run CI or approve a preview again when `main` moves.
   - `scenes.ts`: the scenes, with their text and the pieces they draw, and each Practice drill's
     build function, `<name>Drill` (a `Drill["build"]`). `drills.ts` holds no scene of its own:
     each entry's `build` names one of these.
+  - `pictures.ts`: the Learn pictures of its cards (`<AREA>_PICTURES`), and where the other
+    players stand on them (`<AREA>_PARTY`). `pictures/index.ts` joins them into
+    `LEARN_PICTURES`. A mechanic with no drill and no folder (Charybdistopia) has its pictures
+    in `pictures/others.ts`.
   - `index.ts`: re-exports what the other files of the fight use, so their imports stay the same.
-  The files import one way only: `zones.ts` from `plan.ts`, `scenes.ts` from both. A new area,
+    It does not re-export `pictures.ts`: the pictures build from the drills (`fromDrill`), so
+    only `pictures/index.ts` imports them.
+  The files import one way only: `zones.ts` from `plan.ts`, `scenes.ts` from both,
+  `pictures.ts` from all three. A new area,
   in this fight or the next, starts as such a folder. Moving code between them must never change the order of the
   `random()` calls a scene makes, so pattern codes keep their patterns.
 - A drill pattern comes from a seeded code (`withSeed`), so the same code builds the same pattern.

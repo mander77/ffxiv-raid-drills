@@ -1,16 +1,17 @@
-// The Learn pictures of Phase 3: Arena Split, Massive Meteor and Arcadion Avalanche.
+// The Learn pictures of the Arena Split, Massive Meteor and Arcadion Avalanche.
+import { angOf, dist, polar, stepZone, zoneCenter } from "../../../../../lib/geometry";
+import { withSeed } from "../../../../../lib/random";
+import { byLp, bySlot } from "../../../../../lib/slots";
+import type { Overlay, Picture, Point, Preview, RectZone, SlotName } from "../../../../../types";
+import { ATTACK, FLATLINER_KNOCKBACK, fireBreath, flatlinerThrow, inYalms, PLATFORM_X, TOWER_KNOCKBACK, TOWER_R } from "../../attacks";
+import { around, CENTER, circle, EAST, FAKE, fakeCircle, fromDrill, G1, G2, guide, hit, mark, platformPart, rect, say, sceneParty, show, spreadHits, stackHit, TOWER_NE, TOWER_NW, TOWER_SE, TOWER_SW, tag, target, tether, tetheredMark, thrown, towers23Example, WEST, type Who, you, youAt, youIn, yourSpot } from "../../pictures/helpers";
+import { BOSS } from "../shared";
+import { firstTowerEnd, homeSide, lineupPlan, otherEnd, otherSide, platformZone, portalAt, SPLIT_INNER, SPLIT_TOWER, type SplitEnd, type SplitSide } from "./plan";
+import { avalancheScene, firstTowersScene, portalLinePortals, portalLines, portalsOf, splitRound, splitTowers } from "./scenes";
+import { markerCorner } from "./zones";
 
-import { angOf, dist, polar, stepZone, zoneCenter } from "../../../../lib/geometry";
-import { withSeed } from "../../../../lib/random";
-import { byLp, bySlot } from "../../../../lib/slots";
-import type { Overlay, Picture, Point, Preview, RectZone, SlotName } from "../../../../types";
-import { ATTACK, FLATLINER_KNOCKBACK, fireBreath, flatlinerThrow, inYalms, PLATFORM_X, TOWER_KNOCKBACK, TOWER_R } from "../attacks";
-import { BOSS } from "../mechanics/shared";
-import { avalancheScene, firstTowerEnd, firstTowersScene, homeSide, lineupPlan, markerCorner, otherEnd, otherSide, platformZone, portalAt, portalLinePortals, portalLines, portalsOf, SPLIT_INNER, SPLIT_TOWER, type SplitEnd, type SplitSide, splitRound, splitTowers } from "../mechanics/split";
-import { around, CENTER, circle, EAST, FAKE, fakeCircle, fromDrill, G1, G2, guide, hit, mark, platformPart, rect, say, sceneParty, show, spreadHits, stackHit, TOWER_NE, TOWER_NW, TOWER_SE, TOWER_SW, tag, target, tether, tetheredMark, thrown, towers23Example, WEST, type Who, you, youAt, youIn, yourSpot } from "./helpers";
-
-/** The Learn pictures of Phase 3, by question id. */
-export const PHASE3_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
+/** These Learn pictures, by card id. */
+export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
   // Flatliner knocks everyone back from the boss before the split, so each spot gets a knockback arrow.
   // No source gives its distance: the arrow ends at the lineup spot (the app's choice).
   // The drill's second step, the lineup spot. Each answer stands close to the boss, where
@@ -111,8 +112,9 @@ export const PHASE3_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> 
         hit(youAt(s, [50, 62], 10), [west, east]), show([east, you(s, [10, 40]), thrown([90, 40], [10, 40])], [WEST])]}; },
 };
 
-/** Where the other players stand on the answer pictures of Phase 3 (see PARTY_OF in index.ts). */
-export const PHASE3_PARTY: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
+/** Where the other players stand on these answer pictures, for the pictures that do not get it
+    from their drill step (fromDrill). */
+export const SPLIT_PARTY: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
   "k-split-kb": s => sceneParty(withSeed("k-split-kb", () => firstTowersScene(s, {portal:portalAt(homeSide(s), "north", "west")})), 0),
   "k-split-fb": s => sceneParty(splitRound(s, {tether:false, side:homeSide(s), end:"north", covered:"inner", endsSide:"west", plan:lineupPlan(s, false, {side:homeSide(s), end:"north"})}), 0, byLp<Point>(s, [29, 42], [71, 58])),
   "k-split-towers23": s => { const {side, end} = towers23Example(s); return sceneParty(withSeed("k-split-towers23", () => splitTowers(s, side, end, null)), 0); },
