@@ -7,10 +7,9 @@ import { askedZone } from "../scoring";
 import { activeSeg, type FightState, jumpAt, lookHold } from "./clock";
 import { GREEN_FOR, RESULT_SHOW } from "./times";
 
-/** Between mechanics the arena is empty, but it is two platforms while the fight splits it
-    (`Fight.split`), until it joins again. */
+/** Between mechanics the arena is empty. While the fight splits it (`Fight.platforms`), it is
+    two platforms until it joins again. */
 const IDLE: Scene = { setup: [], rule: [], steps: [], overlays: [], boss: { x: 50, y: 50, f: null } };
-const IDLE_SPLIT: Scene = { ...IDLE, split: true };
 
 /** Between mechanics the boss stays where the last mechanic left him (bossAfter). Null when he is
     in the middle. */
@@ -49,7 +48,8 @@ export function viewOf(s: FightState): FightView {
   const res = seg ? s.results[si] : [];
   const turned = Boolean(seg?.turn && s.t >= seg.turn.at);
   const stay = seg ? null : bossBetween(f, s.t);
-  const inSplit = s.t >= f.split[0] && s.t < f.split[1];
+  const plat = f.platforms;
+  const inSplit = Boolean(plat && s.t >= plat.split[0] && s.t < plat.split[1]);
   const where = seg ? String(si) : stay ? `stay${stay.si}` : inSplit ? "split" : "idle";
   // On the player, the green answer shows for GREEN_FOR seconds after its hit. In the run, it
   // shows with its result for RESULT_SHOW seconds; at the end of a mechanic it stays.
@@ -69,20 +69,22 @@ export function viewOf(s: FightState): FightView {
   const gone = wentOff.filter(Boolean).length;
   // A scene that splits the arena at one of its hits (splitAfter) is whole until that hit, on
   // the clock, whether or not you have answered that step yet.
-  const splitAt = seg?.scene.splitAfter === undefined ? undefined : seg.due[seg.scene.splitAfter];
+  const splitAfter = seg?.scene.platforms?.splitAfter;
+  const splitAt = seg && splitAfter !== undefined ? seg.due[splitAfter] : undefined;
   let sc: Scene = seg
     ? splitAt === undefined
       ? seg.scene
-      : { ...seg.scene, split: s.t >= splitAt, splitAfter: undefined }
+      : { ...seg.scene, platforms: s.t >= splitAt ? { ...seg.scene.platforms, splitAfter: undefined } : undefined }
     : inSplit
-      ? IDLE_SPLIT
+      ? { ...IDLE, platforms: {} }
       : IDLE;
-  // A platform that is gone (`Fight.gone`) until the arena joins again.
-  const lost = f.gone && s.t >= f.gone.from && s.t < f.split[1] ? f.gone.side : undefined;
-  if (lost) sc = { ...sc, gone: { side: lost, after: -1 } };
-  // The attacks that join the arena again (`Fight.join`).
-  const joining = Boolean(f.join && s.t >= f.join.from && s.t < f.split[1]);
-  if (joining && f.join) sc = { ...sc, overlays: [...sc.overlays, ...f.join.overlays] };
+  // A platform that is gone (`Fight.platforms.gone`) until the arena joins again.
+  const lost = plat?.gone && s.t >= plat.gone.from && s.t < plat.split[1] ? plat.gone.side : undefined;
+  if (lost && sc.platforms) sc = { ...sc, platforms: { ...sc.platforms, gone: { side: lost, after: -1 } } };
+  // The attacks that join the arena again (`Fight.platforms.join`).
+  const join = plat?.join && s.t >= plat.join.from && s.t < plat.split[1] ? plat.join : undefined;
+  const joining = join !== undefined;
+  if (join) sc = { ...sc, overlays: [...sc.overlays, ...join.overlays] };
   const quarterTurns = seg ? seg.quarterTurns : 0;
   let boss: Boss | null = stay
     ? stay.boss
@@ -101,7 +103,7 @@ export function viewOf(s: FightState): FightView {
   const spawned = seg?.spawns ? seg.spawns.filter((at) => s.t >= at).length : undefined;
   const key = [
     where,
-    sc.split ?? false,
+    sc.platforms !== undefined,
     res.length,
     turned,
     facing,

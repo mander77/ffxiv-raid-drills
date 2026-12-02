@@ -205,7 +205,7 @@ function segStops(
           showAt: seg.from,
           si,
           j: -1,
-          ...(seg.scene.split ? { pre: rot(start, seg.quarterTurns) } : {}),
+          ...(seg.scene.platforms ? { pre: rot(start, seg.quarterTurns) } : {}),
         },
       ]
     : [];

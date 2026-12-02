@@ -75,7 +75,7 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
     <LiveArena
       view={splitView}
       // A new mechanic draws a new arena, so its weapons spawn in again.
-      key={`${segIndex >= 0 ? segIndex : view.scene.split ? "split" : "idle"}-${replay}`}
+      key={`${segIndex >= 0 ? segIndex : view.scene.platforms ? "split" : "idle"}-${replay}`}
       scene={view.scene}
       quarterTurns={view.quarterTurns}
       results={view.results}
@@ -92,7 +92,7 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
       floor={<FloorAttacks at={bossAt} />}
       effects={
         <>
-          {hit && <HitEffect key={hit.n} hit={hit.hit} at={hit.at} tanks={hit.tanks} split={view.scene.split ?? false} />}
+          {hit && <HitEffect key={hit.n} hit={hit.hit} at={hit.at} tanks={hit.tanks} split={view.scene.platforms !== undefined} />}
           <CountdownRing at={bossAt} />
         </>
       }

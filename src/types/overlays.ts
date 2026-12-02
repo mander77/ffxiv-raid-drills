@@ -1,5 +1,6 @@
 // The things drawn on the arena: attacks, weapons, tags and player marks, and the boss.
 
+import type { WeaponOverlay } from "../components/arena/Weapon";
 import type { MarkRole } from "./party";
 import type { Point, RectBox } from "./zones";
 
@@ -52,10 +53,8 @@ type OverlayShape =
   /** A meteor marker on the player at (x, y): a meteor over their head, falling at them. They
       carry it until they drop it. */
   | ({ t: "meteorMark" } & At)
-  /** ux, uy turn the weapon: its long side on the floor, from the handle end to the tip. `held`
-      is a weapon in the boss's hand, drawn without the cut in the floor. */
-  | ({ t: "axe"; ux?: number; uy?: number; held?: boolean } & At)
-  | ({ t: "sword"; ux?: number; uy?: number; held?: boolean } & At)
+  // A boss weapon: its own type, beside the component that draws it (Weapon.tsx).
+  | WeaponOverlay
   /** `life` is how many seconds the puddle stays before it goes off; with none, it stays. */
   | ({ t: "puddle"; r: number; life?: number } & At)
   // An attack whose size no source gives yet: a dashed grey ring with a "?".
@@ -64,17 +63,14 @@ type OverlayShape =
   | ({ t: "mark"; label: string; role: MarkRole } & At)
   /** `n` numbers Orbital Omen's portals; the Arena Split's tether portals have none. */
   | ({ t: "portal"; vert: boolean; n?: number } & At)
-  | ({ t: "scythe"; ux: number; uy: number; dx: number; dy: number; held?: boolean } & At)
   | { t: "lane"; rect: RectBox; soft?: boolean }
   | { t: "poly"; pts: Point[] }
-  // The inner edge of the scythe's donut, drawn as a green outline.
+  // A safe ring, drawn as a green outline: the inner edge of a donut, such as the scythe's.
   | ({ t: "safe"; r: number } & At);
-/** `spawn` groups a weapon's pieces so the map can fade or animate them together. */
-/** `until`: drawn only until step `until` is answered, when it goes off (a tower, a tether). */
+/** `spawn` groups the pieces that come in together (a weapon with its name tag), so the map can
+    fade or animate them together. `until`: drawn only until step `until` is answered, when it
+    goes off (a tower, a tether). */
 export type Overlay = OverlayShape & { spawn?: number; until?: number };
-// TS note: Extract is a built-in helper type. It keeps the union members that match,
-// so ScytheOverlay is only the "scythe" member of Overlay.
-export type ScytheOverlay = Extract<Overlay, { t: "scythe" }>;
 
 /** How far the boss reaches, from his middle, in arena units: his hitbox ring, and his melee
     range (max melee). The rest formation stands between the two. */

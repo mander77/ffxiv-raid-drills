@@ -43,3 +43,6 @@ export interface RuleZone {
 // for example with `if ("fn" in z)`. See inZone() in geometry.ts. This is called narrowing.
 export type Zone = CircleZone | RectZone | RuleZone;
 export type ZoneShape = CircleZone | RectZone | PolyShape | RuleZone;
+
+/** One of the two platforms of an arena that splits in two (the Arena Split, in M11S). */
+export type PlatformSide = "west" | "east";

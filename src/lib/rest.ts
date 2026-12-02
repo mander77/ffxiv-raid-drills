@@ -53,6 +53,7 @@ export const restOf =
   (f: Fight, who: SlotName): RestAt =>
   (t) => {
     const b = bossAfter(f, t);
-    const [from, to] = f.split;
-    return { p: restSpot(who, b.boss, f.reach), since: b.since >= from && b.since < to ? to : b.since };
+    const split = f.platforms?.split;
+    const during = split !== undefined && b.since >= split[0] && b.since < split[1];
+    return { p: restSpot(who, b.boss, f.reach), since: during ? split[1] : b.since };
   };

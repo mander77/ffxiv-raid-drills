@@ -22,7 +22,7 @@ import { type M11sChoices, orderIn, orderText, type Picks, RANDOM } from "./pick
 export { CHOICE_ROWS, type M11sChoices, m11sChoices, type Picks, RANDOM } from "./picks";
 
 /** One M11S full fight, as buildFight builds it. `code` rebuilds the same fight: the same
-    weapons, the same stack or spread, and so on. `split` runs from Flatliner to the Crown of
+    weapons, the same stack or spread, and so on. `platforms.split` runs from Flatliner to the Crown of
     Arcadia that joins the arena again. `picks` says how each random part came out; `choices` is
     what the player asked for, so a link can carry it. */
 export interface M11sBuild extends FightBuild {
@@ -116,7 +116,9 @@ function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
     (kick === "party" ? "the party soaks it." : "the tanks soak it with invulns.");
   // The platform Arcadion Avalanche throws is gone from the slam until Crown of Arcadia.
   const avalanche = segs.find((seg) => seg.drills[0] === "m-avalanche"),
-    gone = avalanche?.scene.gone ? { side: avalanche.scene.gone.side, from: cactbot("Arcadion Avalanche") } : undefined;
+    gone = avalanche?.scene.platforms?.gone
+      ? { side: avalanche.scene.platforms.gone.side, from: cactbot("Arcadion Avalanche") }
+      : undefined;
   // Crown of Arcadia's outer strips show from its cast start until it joins the arena again: the
   // one on the platform that stayed (the other platform is gone).
   const join = {
@@ -128,9 +130,7 @@ function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
     crowd,
     events,
     end: FIGHT_END,
-    split: [cactbot("Flatliner (split)"), cactbot("Crown of Arcadia", 3)],
-    join,
-    gone,
+    platforms: { split: [cactbot("Flatliner (split)"), cactbot("Crown of Arcadia", 3)], join, gone },
     summary,
     code,
     picks,

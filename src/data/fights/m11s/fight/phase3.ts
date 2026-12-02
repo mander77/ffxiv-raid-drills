@@ -166,7 +166,7 @@ export function arenaSplit(s: SlotName, c: M11sChoices, segs: FightSeg[]) {
       scene: avalancheScene(s, side2, end2, face, swing, plans.r2),
       quarterTurns: 0,
       from: lineEnd("Massive Meteor x5"),
-      turn: { at: castStart("ArcadionAvalancheBoss1", "Arcadion Avalanche (castbar)"), f: face === "west" ? 270 : 90, weapons: 2 },
+      turn: { at: castStart("ArcadionAvalancheBoss1", "Arcadion Avalanche (castbar)"), f: face === "west" ? 270 : 90, hidden: 2 },
       due: [cactbot("Explosion", 8), cactbot("Arcadion Avalanche")],
     },
   ];

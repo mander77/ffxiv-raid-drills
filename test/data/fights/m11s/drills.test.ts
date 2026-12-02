@@ -61,7 +61,7 @@ import { partyOf, READY_SLOTS } from "../../../../src/lib/party";
 import { answerStep, buildPattern, changes, drillFor } from "../../../../src/lib/practice";
 import { withSeed } from "../../../../src/lib/random";
 import { facingNext, jumpsNext } from "../../../../src/lib/scene";
-import type { Overlay, Point, PolyShape, Scene, ScytheOverlay, SlotName, StepResult, Zone } from "../../../../src/types";
+import type { Overlay, Point, PolyShape, Scene, SlotName, StepResult, Zone } from "../../../../src/types";
 import { eachOf } from "../../../codes";
 import { assertLines } from "../../../lines";
 import { MANY_FIGHTS_TIMEOUT } from "../../../m11s";
@@ -187,7 +187,7 @@ test("jump sets: H1 stands at the scythe butt, H2 at the blade end", () => {
         R.W.forEach((w, k) => {
           if (w.type !== "scythe") return;
           // A type predicate: after find, TypeScript knows g is a scythe overlay with ux, uy and so on.
-          const g = R.overlays.find((o): o is ScytheOverlay => o.t === "scythe" && o.spawn === k);
+          const g = R.overlays.find((o): o is Extract<Overlay, { t: "scythe" }> => o.t === "scythe" && o.spawn === k);
           if (!g) throw new Error(`${name}: no scythe drawn`);
           const butt: Point = [g.x - g.ux * 10, g.y - g.uy * 10],
             blade: Point = [g.x + g.ux * 8, g.y + g.uy * 8];

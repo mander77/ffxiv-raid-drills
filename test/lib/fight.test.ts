@@ -257,7 +257,7 @@ describe("where the fight is", () => {
     const f = fight();
     const weapons = f.segs.find((seg) => seg.turn);
     if (!weapons?.turn) throw new Error("the fight needs a mechanic where the boss turns");
-    const j = weapons.scene.steps.length - weapons.turn.weapons;
+    const j = weapons.scene.steps.length - weapons.turn.hidden;
     expect(askFrom(weapons, j)).toBeCloseTo(weapons.turn.at + TELL_HOLD);
   });
 });
@@ -395,7 +395,7 @@ test("the lineup's arena splits when Flatliner goes off, in the run too", () => 
       tickFight(s, 0, 1);
       const v = viewOf(s);
       expect(v.si).toBe(si);
-      expect(v.scene.split).toBe(split);
+      expect(v.scene.platforms !== undefined).toBe(split);
     }
   }
 });
@@ -463,11 +463,11 @@ test("Crown of Arcadia: its outer strips show from its cast start until the aren
     whole = cactbot("Crown of Arcadia", 3);
   const strips = (t: number) => {
     seek(s, t);
-    return (s.fight.join?.overlays ?? []).every((o) => viewOf(s).scene.overlays.includes(o));
+    return (s.fight.platforms?.join?.overlays ?? []).every((o) => viewOf(s).scene.overlays.includes(o));
   };
   // Only the strip on the platform that stayed: the thrown one is gone.
-  expect(s.fight.join?.overlays).toEqual(CROWN_STRIPS.filter((_o, i) => ["west", "east"][i] !== s.fight.gone?.side));
-  expect(s.fight.join?.overlays).toHaveLength(1);
+  expect(s.fight.platforms?.join?.overlays).toEqual(CROWN_STRIPS.filter((_o, i) => ["west", "east"][i] !== s.fight.platforms?.gone?.side));
+  expect(s.fight.platforms?.join?.overlays).toHaveLength(1);
   expect(strips(from - 0.1)).toBe(false);
   expect(strips(from + 0.1)).toBe(true);
   expect(strips(whole - 0.1)).toBe(true);
@@ -476,12 +476,12 @@ test("Crown of Arcadia: its outer strips show from its cast start until the aren
 
 test("Arcadion Avalanche: the platform he throws is gone from the slam until Crown of Arcadia", () => {
   const s = newFightState("watch", fight(), { paused: true });
-  const gone = s.fight.gone;
+  const gone = s.fight.platforms?.gone;
   if (!gone) throw new Error("no platform goes");
   expect(gone.from).toBe(cactbot("Arcadion Avalanche"));
   const at = (t: number) => {
     seek(s, t);
-    return viewOf(s).scene.gone;
+    return viewOf(s).scene.platforms?.gone;
   };
   expect(at(gone.from - 0.1)?.after ?? 99).not.toBe(-1);
   expect(at(gone.from + 0.1)).toEqual({ side: gone.side, after: -1 });

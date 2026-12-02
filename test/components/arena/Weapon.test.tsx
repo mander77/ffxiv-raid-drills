@@ -1,10 +1,9 @@
 import { assert, test } from "vitest";
-import { Weapon } from "../../../src/components/arena/Weapon";
-import type { Overlay } from "../../../src/types";
+import { Weapon, type WeaponOverlay } from "../../../src/components/arena/Weapon";
 import { render } from "../../render";
 
 /** Draw one weapon in an svg and return its group. */
-function draw(overlay: Extract<Overlay, { t: "axe" | "sword" | "scythe" }>): SVGGElement {
+function draw(overlay: WeaponOverlay): SVGGElement {
   const { container } = render(
     <svg>
       <title>weapon</title>
@@ -29,14 +28,14 @@ test("a sword rests along a line at its true angle, with its icon in the middle"
 
 test("the scythe's blade reaches across the green safe ring, with its icon in the middle", () => {
   // Butt to the west, point to the east.
-  const g = draw({ t: "scythe", x: 50, y: 21, ux: 1, uy: 0, dx: 0, dy: -1 });
-  // The green ring is drawn 1.6 inside the 12.5 safe edge, so it is 10.9 from the middle.
+  const g = draw({ t: "scythe", x: 50, y: 21, ux: 1, uy: 0, dx: 0, dy: -1, safe: 12.5 });
+  // The green ring is drawn 1.6 inside the safe edge (12.5 here), so it is 10.9 from the middle.
   assert.include(g.querySelector(".blade")?.getAttribute("d"), "M-10.9 ");
   assert.equal(g.querySelector(".icon")?.getAttribute("transform"), "translate(50 21)");
 });
 
 test("the scythe's icon is a curved handle with a curved blade, and no fill on the handle", () => {
-  const g = draw({ t: "scythe", x: 50, y: 21, ux: 1, uy: 0, dx: 0, dy: -1 });
+  const g = draw({ t: "scythe", x: 50, y: 21, ux: 1, uy: 0, dx: 0, dy: -1, safe: 12.5 });
   // The icon is drawn twice: the sand outline, then the icon itself.
   const handles = g.querySelectorAll(".icon path.glyph-line");
   assert.equal(handles.length, 2);
