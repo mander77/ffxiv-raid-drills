@@ -2,7 +2,7 @@ import { assert, test } from "vitest";
 import { M11S } from "../../src/data/fights/m11s";
 import { COMET_R, REACH } from "../../src/data/fights/m11s/attacks";
 import { DRILLS } from "../../src/data/fights/m11s/drills";
-import { ECL_START } from "../../src/data/fights/m11s/mechanics/ecliptic";
+import { CORNER_STAND, ECL_START, type EclCorner } from "../../src/data/fights/m11s/mechanics/ecliptic";
 import { platformZone } from "../../src/data/fights/m11s/mechanics/split";
 import { attackHits, dist, inZone, rot, rotOverlay, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { SLOT_NAMES } from "../../src/lib/party";
@@ -134,6 +134,31 @@ function drawnYou(sc: Scene): Point | undefined {
   const mark = sc.overlays.find((o) => o.t === "mark" && o.label === sc.party?.slot);
   return mark?.t === "mark" ? [mark.x, mark.y] : undefined;
 }
+
+test("the Ecliptic fireballs start you where the towers and tethers left you, not at the rest formation", () => {
+  for (const d of DRILLS.filter((x) => x.id === "m-ecl-two" || x.id === "m-ecl-four"))
+    for (const { sc, k, s, code } of scenesOf(d)) {
+      const where = `${d.id} ${s} ${code}`;
+      const you = youStart(sc, k, REACH),
+        given = sc.party?.start?.[s];
+      assert.isTrue(!!you && !!given && near(you, rot(given, k)), `${where}: you start at ${you}, not at your own end`);
+      if (!you) continue;
+      const text = sc.setup.join(" ");
+      const corner = /to the (NE|SE|SW|NW) corner/.exec(text)?.[1];
+      if (corner)
+        assert.isTrue(
+          near(you, rot(CORNER_STAND[corner.toLowerCase() as EclCorner], k)),
+          `${where}: the setup puts you in the ${corner} corner`,
+        );
+      const wall = /along the (NORTH|SOUTH) wall/.exec(text)?.[1];
+      // A marked player waits by the boss: NW of him from the north wall, NE from the south wall.
+      if (wall)
+        assert.isTrue(
+          you[1] < 50 && (wall === "NORTH" ? you[0] < 50 : you[0] > 50),
+          `${where}: the ${wall} wall's player starts at ${you}`,
+        );
+    }
+});
 
 test("on the split arena everyone starts on a platform, you on the one your setup names", () => {
   const onPlatform = (p: Point): boolean => inZone(p, platformZone("west")) || inZone(p, platformZone("east"));
