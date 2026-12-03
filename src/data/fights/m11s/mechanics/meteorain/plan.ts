@@ -108,6 +108,39 @@ export const stackBehind = (deg: number): Point => polar(deg, BEHIND_ROCK);
 export const MELEE_BAIT_R = 7;
 /** Where the party waits for the first Line Stack, NW behind the tanks, while the melee bait. */
 export const FIRST_STACK: Point = polar(315, MELEE_R);
+/** A player's spot in a stack at `spot`: you in its middle, where you answered, and the others
+    around you (stackedAt). */
+const inStack =
+  (s: SlotName, spot: Point) =>
+  (x: SlotName): Point =>
+    x === s ? spot : stackedAt(x, spot);
+/** Where the first set leaves everyone, you too: the tanks in front, the melee on the rocks they
+    dropped, and the rest in the NW Line Stack. The second set starts there. */
+export const firstSetEnds = (s: SlotName): Record<SlotName, Point> => {
+  const stack = inStack(s, FIRST_STACK);
+  return {
+    ...FIRST_STACK_TANKS,
+    M1: METEOR_ROCKS.ne,
+    M2: METEOR_ROCKS.sw,
+    H1: stack("H1"),
+    H2: stack("H2"),
+    R1: stack("R1"),
+    R2: stack("R2"),
+  };
+};
+/** Where the second set leaves everyone but the tanks, you too: the healers by the rocks they
+    dropped, the melee and ranged in the NE Line Stack. The tanks' tethers are random each set, so
+    the third set puts them on its own tethers. */
+export const secondSetEnds = (s: SlotName): Record<Exclude<SlotName, "MT" | "OT">, Point> => {
+  const stack = inStack(s, stackBehind(45));
+  return { H1: METEOR_ROCKS.nw, H2: METEOR_ROCKS.sw2, M1: stack("M1"), M2: stack("M2"), R1: stack("R1"), R2: stack("R2") };
+};
+/** Where the third set leaves everyone but the tanks, you too: the ranged by the rocks they
+    dropped, the healers and melee in the NW Line Stack. */
+export const thirdSetEnds = (s: SlotName): Record<Exclude<SlotName, "MT" | "OT">, Point> => {
+  const stack = inStack(s, stackBehind(315));
+  return { H1: stack("H1"), H2: stack("H2"), M1: stack("M1"), M2: stack("M2"), R1: METEOR_ROCKS.sw3, R2: METEOR_ROCKS.ne2 };
+};
 
 /* Great Wall of Fire: two line busters the tanks share, one in front and one behind on the line
    (BossMod Firewall, a wild charge). The first goes north with the MT in front, the second 45

@@ -4,7 +4,7 @@
 import { partyOf } from "../../../../lib/party";
 import type { FightSeg, RockChange, Scene, SlotName } from "../../../../types";
 import { rockBlast } from "../attacks";
-import { METEOR_ROCKS, SW_ROW, wallOfFireCrowd } from "../mechanics/meteorain";
+import { lastLineStack, METEOR_ROCKS, SW_ROW, tankTetherScene, wallOfFireCrowd } from "../mechanics/meteorain";
 import { cactbot, castStart } from "../sources";
 import { drill } from "./shared";
 
@@ -112,7 +112,9 @@ export function phase2(s: SlotName): FightSeg[] {
     {
       title: "Meteorain: Third Set",
       drills: ["m-meteor-3"],
-      scene: drill("m-meteor-3", s),
+      // A tank plays the scene alone: Practice's drill also rolls the tether before, where the
+      // fight already put them (onEarlierTether).
+      scene: tank ? tankTetherScene(s, 3) : drill("m-meteor-3", s),
       quarterTurns: 0,
       from: melee || ranged ? cactbot("Fearsome Fireball", 2) : cactbot("--tethers--", 2),
       due: ranged
@@ -124,7 +126,7 @@ export function phase2(s: SlotName): FightSeg[] {
     {
       title: "Meteorain: Last Line Stack",
       drills: ["m-meteor-4"],
-      scene: drill("m-meteor-4", s),
+      scene: tank ? lastLineStack(s) : drill("m-meteor-4", s),
       quarterTurns: 0,
       // A tank's last tethers have no cactbot line. A tank waits on its third tether, out of the NW
       // rock, until that rock explodes, then walks to the last one (the owner, 2026-11-29).

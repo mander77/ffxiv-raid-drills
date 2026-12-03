@@ -3,6 +3,7 @@
 
 export { BEHIND_ROCK, FIRST_STACK_TANKS, fatality, METEOR_ROCKS, NE_STACK_AT, otherHealerRock, SW_ROW, stackBehind } from "./plan";
 export {
+  lastLineStack,
   lineThrough,
   meleeFirstMeteor,
   meteorBaiters,
