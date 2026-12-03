@@ -162,8 +162,7 @@ test("the Ecliptic fireballs start you where the towers and tethers left you, no
 });
 
 test("each Meteorain set starts you where the set before left you, not at the rest formation", () => {
-  // The first set comes after a quiet stretch, so it starts at rest. So does a tank's second set:
-  // their spot from the first is on the OT's new tether line in some patterns.
+  // The first set comes after a quiet stretch, so it starts at rest.
   const sets = ["m-meteor-1", "m-meteor-2", "m-meteor-3", "m-meteor-4"].map((id) => DRILLS.find((d) => d.id === id));
   /** The rock a tank's tether runs to in sets 2 and 3: MT the northern one, OT the southern one. */
   const tetherRock = { 2: { MT: METEOR_ROCKS.ne, OT: METEOR_ROCKS.sw }, 3: { MT: METEOR_ROCKS.nw, OT: METEOR_ROCKS.sw2 } } as const;
@@ -174,7 +173,7 @@ test("each Meteorain set starts you where the set before left you, not at the re
     const before = sets[i - 1],
       drill = sets[i];
     if (!before || !drill) throw new Error("a Meteorain set is missing");
-    for (const s of slotsOf(M11S, drill.id).filter((x) => i > 1 || (x !== "MT" && x !== "OT")))
+    for (const s of slotsOf(M11S, drill.id))
       for (const code of CODES) {
         const next = buildPattern(drill, s, code),
           you = youStart(next.scene, next.quarterTurns, REACH),
