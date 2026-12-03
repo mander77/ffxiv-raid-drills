@@ -99,9 +99,9 @@ export const randomCorner = (): EclCorner => ECL_CORNERS[Math.floor(random() * E
 /** Where your Ecliptic Stampede ends: your puddles' wall, or the corner your tether ends in. */
 export type EclPlace = EclWall | EclCorner;
 export const isEclCorner = (p: EclPlace): p is EclCorner => ECL_CORNERS.some((c) => c === p);
-/** Where every other player stands as the tether lines go off: the start of the fireballs. */
-export const eclEnds = (plan: EclPlan): Partial<Record<SlotName, Point>> =>
-  Object.fromEntries(SLOT_NAMES.filter((x) => x !== plan.slot).map((x) => [x, eclEnd(plan, x)]));
+/** Where every player, you too, stands as the tether lines go off: the start of the fireballs.
+    You start where the towers and tethers left you, not back at the rest formation. */
+export const eclEnds = (plan: EclPlan): Partial<Record<SlotName, Point>> => Object.fromEntries(SLOT_NAMES.map((x) => [x, eclEnd(plan, x)]));
 /** A fireball drill's try: your place ("none" rolls a corner), the proximity AoEs that left your
     puddles where they are, and who did what. */
 export function eclFireTry(s: EclBaiter, v: string | null): [EclPlace, EclMeteors, EclPlan] {

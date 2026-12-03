@@ -1010,6 +1010,13 @@ static wins.
   two-player tower (M1 the first clockwise from A, M2 the first counterclockwise), then wait by
   the boss, M1 SW and M2 SE. The fireballs: M1 baits west (Two-way) or SW (Four-way), M2 east or
   SE, under the boss (wtfdig).
+- Ecliptic tethers (owner, 2026-12-02): the tanks and the two unmarked healers or ranged take the
+  four tethers, as wtfdig ("Take tether opposite + CW") and Hector's mini-guide (1:01: a tether
+  locks on to the player nearest the middle of its tower) say. Do not propose moving the tanks
+  out of the corners again.
+- A Practice mechanic starts you where the mechanic before it left you (owner, 2026-12-02), not
+  at the rest formation, unless the fight sends you back there. The Ecliptic fireballs start you
+  in your corner, at your wait spot by the boss, or under the boss as a melee (`eclEnds`).
 
 ### Ranged spots (issue #226)
 
