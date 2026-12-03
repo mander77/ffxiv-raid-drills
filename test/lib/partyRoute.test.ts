@@ -2,9 +2,10 @@ import { assert, test } from "vitest";
 import { M11S } from "../../src/data/fights/m11s";
 import { COMET_R, REACH } from "../../src/data/fights/m11s/attacks";
 import { DRILLS } from "../../src/data/fights/m11s/drills";
-import { CORNER_STAND, ECL_START, type EclCorner } from "../../src/data/fights/m11s/mechanics/ecliptic";
+import { CORNER_STAND, ECL_PORTAL, ECL_START, type EclCorner } from "../../src/data/fights/m11s/mechanics/ecliptic";
+import { METEOR_ROCKS } from "../../src/data/fights/m11s/mechanics/meteorain";
 import { platformZone } from "../../src/data/fights/m11s/mechanics/split";
-import { attackHits, dist, inZone, rot, rotOverlay, stepZone, zoneCenter } from "../../src/lib/geometry";
+import { attackHits, dist, inZone, rot, rotOverlay, rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { SLOT_NAMES } from "../../src/lib/party";
 import { partyNow, partyRoutes, partyStart, partyWent, rocksAt, withYouAt, youStart } from "../../src/lib/partyRoute";
 import { buildPattern } from "../../src/lib/practice";
@@ -158,6 +159,38 @@ test("the Ecliptic fireballs start you where the towers and tethers left you, no
           `${where}: the ${wall} wall's player starts at ${you}`,
         );
     }
+});
+
+test("each Meteorain set starts you where the set before left you, not at the rest formation", () => {
+  // The first set comes after a quiet stretch, so it starts at rest. So does a tank's second set:
+  // their spot from the first is on the OT's new tether line in some patterns.
+  const sets = ["m-meteor-1", "m-meteor-2", "m-meteor-3", "m-meteor-4"].map((id) => DRILLS.find((d) => d.id === id));
+  /** The rock a tank's tether runs to in sets 2 and 3: MT the northern one, OT the southern one. */
+  const tetherRock = { 2: { MT: METEOR_ROCKS.ne, OT: METEOR_ROCKS.sw }, 3: { MT: METEOR_ROCKS.nw, OT: METEOR_ROCKS.sw2 } } as const;
+  /** On the line from one of the portals to `rock`: a tether's line. */
+  const onTether = (p: Point, rock: Point): boolean =>
+    Object.values(ECL_PORTAL).some((portal) => Math.abs(dist(portal, p) + dist(p, rock) - dist(portal, rock)) < 0.01);
+  for (let i = 1; i < sets.length; i++) {
+    const before = sets[i - 1],
+      drill = sets[i];
+    if (!before || !drill) throw new Error("a Meteorain set is missing");
+    for (const s of slotsOf(M11S, drill.id).filter((x) => i > 1 || (x !== "MT" && x !== "OT")))
+      for (const code of CODES) {
+        const next = buildPattern(drill, s, code),
+          you = youStart(next.scene, next.quarterTurns, REACH),
+          where = `${drill.id} ${s} ${code}: you start at ${you}`;
+        assert.isTrue(!!you && !!next.scene.party?.start?.[s], `${where}, not at a start of your own`);
+        if (!you) continue;
+        // A tank's tether before was random: the drill rolls its own, so you start on its line.
+        if ((s === "MT" || s === "OT") && i > 1) {
+          assert.isTrue(onTether(you, tetherRock[i as 2 | 3][s]), `${where}, not on your tether of ${before.id}`);
+          continue;
+        }
+        const last = buildPattern(before, s, code),
+          results = correctResults(last.scene);
+        assert.isTrue(inZone(you, rotZone(results[results.length - 1].z, last.quarterTurns)), `${where}, not where ${before.id} left you`);
+      }
+  }
 });
 
 test("on the split arena everyone starts on a platform, you on the one your setup names", () => {

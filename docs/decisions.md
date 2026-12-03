@@ -1017,6 +1017,14 @@ static wins.
 - A Practice mechanic starts you where the mechanic before it left you (owner, 2026-12-02), not
   at the rest formation, unless the fight sends you back there. The Ecliptic fireballs start you
   in your corner, at your wait spot by the boss, or under the boss as a melee (`eclEnds`).
+  Meteorain's second, third and last sets start everyone where the set before left them
+  (`firstSetEnds`, `secondSetEnds`, `thirdSetEnds`). A tank's third and last sets start on the
+  tether before, which the drill rolls after its own (owner, 2026-12-02: "Roll the earlier
+  tether"); it rolls again if that would leave a tank on the new tether's line. The full fight
+  plays those scenes without that roll. A tank's second set still starts at rest: the first set's
+  spot in front is on the OT's new tether line in one pattern out of four, so it would show the
+  answer. These start at rest, as the fight does: Raw Steel Trophy (the first mechanic), Meteorain's
+  first set (8 quiet seconds after Orbital Omen) and Ecliptic Stampede (after Orbital Omen).
 
 ### Ranged spots (issue #226)
 
