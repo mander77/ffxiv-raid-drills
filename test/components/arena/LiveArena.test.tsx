@@ -11,9 +11,9 @@ import { spreadMarks, voidAgain, voidIntoWeapons } from "../../../src/data/fight
 import { buildAssault2 } from "../../../src/data/fights/m11s/mechanics/weapons";
 import { cactbot } from "../../../src/data/fights/m11s/sources";
 import { newFightState, seek, tickFight, viewOf } from "../../../src/lib/fight";
-import { round2, stepZone, zoneCenter } from "../../../src/lib/geometry";
+import { round2, stepZone, takeTetherEnd, zoneCenter } from "../../../src/lib/geometry";
 import { partyOf, READY_SLOTS } from "../../../src/lib/party";
-import { withYouAt } from "../../../src/lib/partyRoute";
+import { partyStart, withYouAt, youStart } from "../../../src/lib/partyRoute";
 import { buildPattern, drillFor } from "../../../src/lib/practice";
 import { restSpot } from "../../../src/lib/rest";
 import type { StepResult } from "../../../src/types";
@@ -776,6 +776,7 @@ test("Meteorain: in Practice, a tank's tether runs to its rock until the tank ta
     unmount();
     return cords;
   };
+  let takenAtStart = 0;
   const near = (a: readonly number[] | undefined, b: readonly number[]): boolean =>
     a !== undefined && Math.abs(a[0] - b[0]) < 0.02 && Math.abs(a[1] - b[1]) < 0.02;
   for (const id of ["m-meteor-2", "m-meteor-3"]) {
@@ -787,10 +788,16 @@ test("Meteorain: in Practice, a tank's tether runs to its rock until the tank ta
         const lines = scene.takeTethers?.lines ?? [];
         assert.lengthOf(lines, 2, `${id} ${slot}: both tethers`);
         const props = { scene, quarterTurns, hint: false };
-        // While you are asked, nobody has taken one: your answer does not show.
+        // While you are asked, each runs to its rock, unless its tank starts in its path: a tether
+        // takes whoever stands in it, so it is theirs from the start.
         const asked = endsOf({ ...props, results: [], showLast: false });
-        for (const l of lines)
-          assert.ok(near(asked.get(`${round2(l.portal.x)},${round2(l.portal.y)}`), l.rock), `${id} ${slot}: ${l.by}'s runs to its rock`);
+        const others = partyStart(scene, quarterTurns, M11S.arena);
+        for (const l of lines) {
+          const start = l.by === slot ? youStart(scene, quarterTurns, M11S.arena) : others.get(l.by);
+          const end = takeTetherEnd(l, start ?? undefined);
+          if (end !== l.rock) takenAtStart++;
+          assert.ok(near(asked.get(`${round2(l.portal.x)},${round2(l.portal.y)}`), end), `${id} ${slot}: ${l.by}'s runs to ${end}`);
+        }
         // Once you answer on your tether, it runs to you, and the other tank's to them.
         const st = scene.steps[0],
           z = stepZone(st, []);
@@ -807,4 +814,6 @@ test("Meteorain: in Practice, a tank's tether runs to its rock until the tank ta
         }
       });
   }
+  // These codes include a second set where the OT starts in their tether's path.
+  assert.isAbove(takenAtStart, 0, "no tether is taken from the start");
 });

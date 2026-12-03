@@ -398,10 +398,10 @@ export function tankTetherScene(s: SlotName, set: 2 | 3 | 4, given?: ReturnType<
     // shows only once you answer. They go once they hit (Foregone Fatality), when your step is due.
     takeTethers: { lines: tethers.takes },
     tethersResolve: 0,
-    // Practice's third and last sets add a start (onEarlierTether). The second set starts at rest:
-    // where the first left the tanks, in front under the boss, is on the OT's new tether line in
-    // one pattern out of four, which would show the OT's answer before the click.
-    party: { slot: s },
+    // The second set starts where the first left everyone: the tanks in front, under the boss. A
+    // tether takes whoever stands in its path, so when the OT's runs through their spot it is
+    // theirs from the start. Practice's third and last sets add a start (onEarlierTether).
+    party: set === 2 ? { slot: s, start: firstSetEnds(s) } : { slot: s },
     steps: [
       {
         q: "Take your tether. Where do you stand?",
@@ -651,12 +651,13 @@ export function lastLineStack(s: SlotName): Scene {
     scene alone: there the tanks are already on the tethers they took. */
 function onEarlierTether(s: SlotName, scene: Scene, set: 3 | 4): Scene {
   const roll = () => (set === 3 ? fatality(METEOR_ROCKS.ne, METEOR_ROCKS.sw) : fatality(METEOR_ROCKS.nw, METEOR_ROCKS.sw2));
-  /** A tank who starts on their new tether's line has taken it already, before you answer. */
-  const onNewLine = (tanks: Record<"MT" | "OT", Point>): boolean =>
-    (scene.takeTethers?.lines ?? []).some((t) => isTank(t.by) && takeTetherEnd(t, tanks[t.by]) !== t.rock);
-  // The app's choice: an earlier tether that would leave a tank on the new line rolls again.
+  /** A tank who starts in the path of a new tether takes it at once: a tether takes whoever stands
+      in its path, so it would be theirs before you answer. */
+  const inNewPath = (tanks: Record<"MT" | "OT", Point>): boolean =>
+    (scene.takeTethers?.lines ?? []).some((t) => Object.values(tanks).some((p) => takeTetherEnd(t, p) !== t.rock));
+  // The app's choice: an earlier tether that would leave a tank in a new tether's path rolls again.
   let before = roll();
-  while (onNewLine(before.tanks)) before = roll();
+  while (inNewPath(before.tanks)) before = roll();
   const ends = set === 3 ? secondSetEnds(s) : thirdSetEnds(s);
   return { ...scene, party: { slot: s, start: { ...ends, ...before.tanks } } };
 }
