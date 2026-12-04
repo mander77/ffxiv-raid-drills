@@ -28,6 +28,8 @@ import {
   seek,
   stepGoAt,
   TELL_HOLD,
+  takeTethersShown,
+  tethersResolved,
   tickFight,
   viewOf,
   watchAt,
@@ -576,6 +578,24 @@ test("Arcadion Avalanche: the platform he throws is gone from the slam until Cro
   expect(at(gone.from + 0.1)).toEqual({ side: gone.side, after: -1 });
   expect(at(cactbot("Crown of Arcadia", 3) - 0.1)).toEqual({ side: gone.side, after: -1 });
   expect(at(cactbot("Crown of Arcadia", 3) + 0.1)).toBeUndefined();
+});
+
+test("Meteorain: the tank tethers come at cactbot's tethers line and go as they hit, for every role", () => {
+  for (const slot of SLOT_NAMES) {
+    const s = newFightState("watch", buildFight(slot, "K7Q2"), { paused: true });
+    const at = (t: number) => {
+      seek(s, t);
+      return { shown: takeTethersShown(s), resolved: tethersResolved(s) };
+    };
+    for (const n of [1, 2]) {
+      const from = cactbot("--tethers--", n),
+        hit = cactbot("Foregone Fatality", n);
+      expect(at(from - 0.1).shown, `${slot} set ${n + 1}`).toBe(false);
+      expect(at(from + 0.1), `${slot} set ${n + 1}`).toEqual({ shown: true, resolved: false });
+      expect(at(hit - 0.1).shown, `${slot} set ${n + 1}`).toBe(true);
+      expect(at(hit + 0.1), `${slot} set ${n + 1}`).toEqual({ shown: false, resolved: true });
+    }
+  }
 });
 
 test("your marker's place is worked out once per moment, and moves with the clock and a new route", () => {

@@ -5,7 +5,7 @@ import { useFight } from "../../hooks/useFight";
 import { useFightFrame } from "../../hooks/useFightFrame";
 import { setAttr, setShown } from "../../lib/dom";
 import type { FightView } from "../../lib/fight";
-import { partyRoutesOf, playerAt, promptOf, tethersResolved, youAt } from "../../lib/fight";
+import { partyRoutesOf, playerAt, promptOf, takeTethersShown, tethersResolved, youAt } from "../../lib/fight";
 import { dist, rotTakeTether, takeTetherEnd } from "../../lib/geometry";
 import { markRole, partyOf, SLOT_NAMES } from "../../lib/party";
 import type { Stop } from "../../lib/route";
@@ -49,9 +49,8 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
   const segIndex = view.si;
   const bossAt: Point = view.boss ? [view.boss.x, view.boss.y] : [50, 50];
   const tether = view.scene.tether;
-  // The tethers a player takes, once their step is asked.
-  const takes = view.scene.takeTethers;
-  const taken = takes && view.results.length >= (takes.from ?? 0) ? takes.lines.map((t) => rotTakeTether(t, view.quarterTurns)) : undefined;
+  // The tethers a player takes: each frame shows them only while they are up (takeTethersShown).
+  const taken = view.scene.takeTethers?.lines.map((t) => rotTakeTether(t, view.quarterTurns));
   // Your head marker (stack, spread or meteor) rides on your moving marker while its step is asked.
   const head = view.scene.headMark;
   const myMarker = head?.you && view.results.length === (head.at ?? 0) ? head : undefined;
@@ -130,8 +129,8 @@ interface PartyRunnersProps {
   marker?: { on: readonly string[] | null; marker?: Marker; n?: number };
   /** The other players' tethers: each tethered player's portal. */
   tethers?: Partial<Record<SlotName, Point>>;
-  /** The tethers a player takes, you or another: each runs to its player once they stand on its
-      line, else to its rock, until the tethers resolve. */
+  /** The tethers a player takes, you or another: while they show (takeTethersShown), each runs to
+      its player once they stand on its line, else to its rock. */
   takes?: readonly TakeTether[];
 }
 
@@ -150,6 +149,7 @@ function PartyRunners({ slot, marker, tethers, takes }: PartyRunnersProps) {
     const key = s.mode + s.results.map((r) => r.length).join();
     if (cache.current?.key !== key) cache.current = { key, routes: partyRoutesOf(s) };
     const resolved = tethersResolved(s);
+    const takesShown = takeTethersShown(s);
     const where = new Map<SlotName, Point>([[slot, youAt(s).at]]);
     for (const who of others) {
       const at = playerAt(s, who, cache.current.routes);
@@ -163,7 +163,7 @@ function PartyRunners({ slot, marker, tethers, takes }: PartyRunnersProps) {
     for (const t of takes ?? []) {
       const el = takeCords.current.get(t.by);
       if (!el) continue;
-      setShown(el, !resolved);
+      setShown(el, takesShown);
       const [x, y] = takeTetherEnd(t, where.get(t.by)).map((v) => v.toFixed(2));
       for (const line of el.lastElementChild?.querySelectorAll("line") ?? []) {
         setAttr(line, "x2", x);

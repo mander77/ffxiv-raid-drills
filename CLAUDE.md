@@ -567,7 +567,8 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   A **taken tether** (`Scene.takeTethers`, `TakeTether`) runs from its portal to its rock until
   its player stands on its line (`takeTetherEnd`), then to that player (Meteorain's Fatality
   tethers, which the tanks take). On the fight clock every tether goes at the hit of the step
-  `tethersResolve`. A **guide** is a move, not a tether.
+  `tethersResolve`, or, for a segment with `FightSeg.tethers`, shows and goes at its times
+  (`takeTethersShown`). A **guide** is a move, not a tether.
 - **Rock**: a meteor on the floor (`{t:"rock"}`). A hit **cracks** it (`state: "broken"`) or
   removes it (`"gone"`); a Line Stack leaves it **burning** (`"burning"`, glowing cracks) until
   it explodes; it keeps the last state a cue or an answer gave it (`latestRocks`). A **burst**

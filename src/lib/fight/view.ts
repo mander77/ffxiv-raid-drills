@@ -148,13 +148,24 @@ function targetZone(s: FightState): Zone | null {
   return askedZone(seg.scene.steps[target.j], res, seg.quarterTurns) ?? null;
 }
 
-/** Whether the mechanic's tethers have resolved at the fight clock's time: from the hit of its
-    step `tethersResolve` on, until the next mechanic. */
+/** Whether the mechanic's tethers have resolved at the fight clock's time: from its segment's
+    `tethers.until`, or else the hit of its step `tethersResolve`, on, until the next mechanic. */
 export function tethersResolved(s: FightState): boolean {
   const si = activeSeg(s.fight, s.t);
   const seg = si >= 0 ? s.fight.segs[si] : null;
+  if (seg?.tethers) return s.t >= seg.tethers.until;
   const j = seg?.scene.tethersResolve;
   return seg != null && j != null && s.t >= seg.due[j];
+}
+
+/** Whether the tethers a player takes (Scene.takeTethers) show at the fight clock's time: from
+    its segment's `tethers.from`, or else from when their step is asked, until they resolve. */
+export function takeTethersShown(s: FightState): boolean {
+  const si = activeSeg(s.fight, s.t);
+  const seg = si >= 0 ? s.fight.segs[si] : null;
+  const takes = seg?.scene.takeTethers;
+  if (!seg || !takes || tethersResolved(s)) return false;
+  return seg.tethers ? s.t >= seg.tethers.from : s.results[si].length >= (takes.from ?? 0);
 }
 
 /** The rocks that have changed on the clock by time t (Fight.rocks), each as its last change left
