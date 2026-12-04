@@ -282,6 +282,30 @@ test("Pressure: nobody takes a mechanic's start spot before the mechanic appears
   }
 });
 
+test("Pressure: a tank leaves for their Meteorain tether only once it shows, on the player and in the run", () => {
+  let checked = 0;
+  for (const slot of ["H1", "M2", "R1"] as const)
+    for (const code of CODES) {
+      const f = buildFight(slot, code);
+      const correct = correctRoute(f);
+      const youAt = (si: number, j: number) => correct.find((x) => x.si === si && x.j === j) ?? null;
+      // On the player, and in a run where you answer each step as soon as its mechanic appears.
+      for (const routes of [partyRoutes(f, youAt), partyRoutes(f, youAt, (si) => f.segs[si].from)])
+        f.segs.forEach((seg) => {
+          if (!seg.tethers) return;
+          for (const line of seg.scene.takeTethers?.lines ?? []) {
+            const route = routes.get(line.by) ?? [];
+            const at = (t: number) => runnerAt(route, t, restOf(f, line.by)).at;
+            const name = `${slot} ${code} ${seg.title}: ${line.by}`;
+            assert.isBelow(dist(at(seg.tethers.from - 1), at(seg.tethers.from)), 0.01, `${name} waits for the tether`);
+            assert.isAbove(dist(at(seg.tethers.from), at(seg.tethers.until - 0.1)), 1, `${name} then walks to it`);
+            checked++;
+          }
+        });
+    }
+  assert.isAbove(checked, 0);
+});
+
 test("Pressure: on the split arena the others go on from where the last mechanic left them, not by its start", () => {
   for (const code of CODES) {
     const f = buildFight("H1", code);

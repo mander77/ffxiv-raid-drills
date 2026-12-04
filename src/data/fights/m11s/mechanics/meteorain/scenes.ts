@@ -37,6 +37,7 @@ import {
   SW_ROW,
   secondSetEnds,
   stackBehind,
+  TANK_CLEAR,
   thirdSetEnds,
   WALL_TANKS,
 } from "./plan";
@@ -51,6 +52,7 @@ import {
   THIRD_BAIT,
   TRIPLE_HIDE,
   tetherLine,
+  tetherSpot,
   WALL_STEP_OFF,
 } from "./zones";
 
@@ -80,6 +82,54 @@ export const meteorBaiters = (a: SlotName, b: SlotName, [x, y]: Point): Scene["h
   marker: "meteor",
 });
 export const lineThrough = (deg: number): Overlay => lineStack(CENTER, stackBehind(deg));
+
+/** The sets with tank tethers: 2 is the second set, 3 the third, 4 the last Line Stack. */
+type TetherSet = 2 | 3 | 4;
+/** Each set's tethers run to its two newest rocks: the northern one (the MT's), then the southern. */
+const TETHER_ROCKS: Record<TetherSet, readonly [Point, Point]> = {
+  2: [METEOR_ROCKS.ne, METEOR_ROCKS.sw],
+  3: [METEOR_ROCKS.nw, METEOR_ROCKS.sw2],
+  4: [METEOR_ROCKS.ne2, METEOR_ROCKS.sw3],
+};
+/** Where each set's Line Stack goes: through the rock in that direction. */
+const STACK_DEG: Record<TetherSet, number> = { 2: 45, 3: 315, 4: 45 };
+/** The meteors baited in each set, which land as its tethers hit. */
+const SET_DROPS: Record<TetherSet, readonly Point[]> = {
+  2: [METEOR_ROCKS.nw, METEOR_ROCKS.sw2],
+  3: [METEOR_ROCKS.sw3, METEOR_ROCKS.ne2],
+  4: [],
+};
+/** The rocks that explode while each set's tethers are up, or soon after: the one the set before
+    broke, and the one this set's Line Stack breaks (Explosion). */
+const SET_BLASTS: Record<TetherSet, readonly Point[]> = {
+  2: [METEOR_ROCKS.ne],
+  3: [METEOR_ROCKS.ne, METEOR_ROCKS.nw],
+  4: [METEOR_ROCKS.nw, METEOR_ROCKS.ne2],
+};
+/** The other rocks on the floor while each set's tethers are up, which stay whole. */
+const SET_ROCKS: Record<TetherSet, readonly Point[]> = {
+  2: [METEOR_ROCKS.sw],
+  3: [METEOR_ROCKS.sw, METEOR_ROCKS.sw2],
+  4: [METEOR_ROCKS.sw, METEOR_ROCKS.sw2, METEOR_ROCKS.sw3],
+};
+/** How far a tank on a tether stays from a rock that stays whole: the app's choice. */
+const ROCK_ROOM = 6;
+/** What a tank on a set's tether keeps clear of: that set's Line Stack, where the party stacks;
+    its meteors as they land; the rocks that explode, as far as they explode; the other rocks, by
+    ROCK_ROOM; and the boss's hitbox, where the meteor baiters stand (TANK_CLEAR outside it). The
+    app's choice (the owner, 2026-12-04: not next to the party or the rocks). Only the first three
+    are attacks: the rest is room the tank gives. */
+const tankKeepsClearOf = (set: TetherSet): Overlay[] => [
+  lineThrough(STACK_DEG[set]),
+  ...SET_DROPS[set].map(meteorHit),
+  ...SET_BLASTS[set].map(rockExplosion),
+  ...SET_ROCKS[set].map(([x, y]): Overlay => ({ t: "aoe", x, y, r: ROCK_ROOM })),
+  { t: "aoe", x: CENTER[0], y: CENTER[1], r: HITBOX + TANK_CLEAR },
+];
+/** A set's Foregone Fatality tethers, on random cardinals: each tank in the middle of the clear
+    stretch of its own tether (tetherSpot). */
+export const setTethers = (set: TetherSet): ReturnType<typeof fatality> =>
+  fatality(...TETHER_ROCKS[set], (portal, rockAt) => tetherSpot(portal, rockAt, tankKeepsClearOf(set)));
 
 /* Meteorain's first set, for a melee: you bait a meteor under the boss, then drop it NE (M1) or
    SW (M2) in max melee, as the first Line Stack goes off NW through the rest of the party (wtfdig:
@@ -129,7 +179,7 @@ export function meleeFirstMeteor(s: SlotName): Scene {
    behind the NE rock with the others, so the Line Stack breaks it (wtfdig: "Stand in NE line stack
    behind meteor"). */
 export function secondLineStack(s: SlotName): Scene {
-  const tethers = fatality(METEOR_ROCKS.ne, METEOR_ROCKS.sw),
+  const tethers = setTethers(2),
     healerRock = { H1: METEOR_ROCKS.nw, H2: METEOR_ROCKS.sw2 } as const;
   return {
     setup: [
@@ -179,7 +229,7 @@ export function rangedThirdMeteor(s: SlotName): Scene {
   const sw = partyOf(s).lp === 1,
     other = otherLightParty(s),
     otherRock = sw ? METEOR_ROCKS.ne2 : METEOR_ROCKS.sw3;
-  const tethers = fatality(METEOR_ROCKS.nw, METEOR_ROCKS.sw2);
+  const tethers = setTethers(3);
   /** The others: the tanks on their tethers, the other ranged with you or on their rock, the rest
       in the Line Stack behind the NW rock. */
   const party = (x: SlotName, ranged: PartySpot): PartySpot =>
@@ -347,18 +397,15 @@ export function tankFirstStack(s: SlotName): Scene {
    (Hector's video, 10:12; wtfdig). Set 2: NE and SW, while the healers bait and the rest stack NE.
    Set 3: NW and SW, while the ranged bait and the rest stack NW. Set 4: NE and the SW row's end,
    while the rest stack NE. Its hit does not cleave (Foregone Fatality, single-target). */
-export function tankTetherScene(s: SlotName, set: 2 | 3 | 4, given?: ReturnType<typeof fatality>): Scene {
-  const rocks = { 2: [METEOR_ROCKS.ne, METEOR_ROCKS.sw], 3: [METEOR_ROCKS.nw, METEOR_ROCKS.sw2], 4: [METEOR_ROCKS.ne2, METEOR_ROCKS.sw3] }[
-    set
-  ];
-  const tethers = given ?? fatality(rocks[0], rocks[1]),
+export function tankTetherScene(s: SlotName, set: TetherSet, given?: ReturnType<typeof fatality>): Scene {
+  const tethers = given ?? setTethers(set),
     other = otherTank(s),
     mine = byTank(s, tethers.lines),
     north = s === "MT";
-  const stackDeg = set === 3 ? 315 : 45;
+  const stackDeg = STACK_DEG[set];
   // What goes off as the tethers hit, or soon after while you are still there: the Line Stack, the
   // meteors baited this set, and the rock this set's Line Stack breaks, which explodes (Explosion).
-  const drops: Point[] = set === 2 ? [METEOR_ROCKS.nw, METEOR_ROCKS.sw2] : set === 3 ? [METEOR_ROCKS.sw3, METEOR_ROCKS.ne2] : [];
+  const drops = SET_DROPS[set];
   // Each set, the rock the last set broke explodes while you stand on your tether (Explosion, after
   // the next tethers come), and this set's Line Stack breaks its rock, which explodes once your
   // tether hit (Explosion again): stay out of both.
@@ -390,6 +437,7 @@ export function tankTetherScene(s: SlotName, set: 2 | 3 | 4, given?: ReturnType<
     setup: [
       "Two portals tether the two newest rocks.",
       "MT takes the tether to the northern rock, OT the southern one.",
+      "That holds wherever the portals are, even across the arena.",
       "The hits do not cleave.",
     ],
     boss: BOSS,
@@ -405,20 +453,21 @@ export function tankTetherScene(s: SlotName, set: 2 | 3 | 4, given?: ReturnType<
     steps: [
       {
         q: "Take your tether. Where do you stand?",
-        z: tetherLine(mine.portal, mine.rock, byTank(s, tethers.tanks), away),
+        // Anywhere on its line clear of what a tank keeps clear of; the shown spot is its middle.
+        z: tetherLine(mine.portal, mine.rock, byTank(s, tethers.tanks), tankKeepsClearOf(set)),
         // The rock the last set broke explodes while you wait on your tether.
         cue: earlier ? rockBlast(earlier).map((o) => ({ ...o, until: 0 })) : [],
         a: [
           north ? "On the tether to the northern rock." : "On the tether to the southern rock.",
-          "Anywhere on its line, clear of the Line Stack.",
-          "Stay out of the rock that will explode.",
+          "On its line, clear of the party and of every rock.",
+          set === 4 ? "Not under the boss." : "Not under the boss: the meteor baiters stand there.",
         ],
         party: partyBy(s, where),
         reveal: shown,
         hits: away,
       },
     ],
-    rule: ["Tethers: MT the northern rock, OT the southern one.", "Stand on its line, clear of the rock and the Line Stack."],
+    rule: ["Tethers: MT the northern rock, OT the southern one, from any portal.", "Stand on its line, clear of the party and the rocks."],
   };
 }
 
@@ -461,7 +510,7 @@ export const meteorSecondDrill: Drill["build"] = (s) =>
     Ranged: () => secondLineStack(s),
     Tank: () => tankTetherScene(s, 2),
     Healer: (): Scene => {
-      const tethers = fatality(METEOR_ROCKS.ne, METEOR_ROCKS.sw);
+      const tethers = setTethers(2);
       // The tanks still stand where they took the first Line Stack, and the melee by their rocks.
       return {
         setup: [
@@ -536,7 +585,7 @@ export const meteorThirdDrill: Drill["build"] = (s) =>
     : partyOf(s).role === "Tank"
       ? onEarlierTether(s, tankTetherScene(s, 3), 3)
       : (() => {
-          const tethers = fatality(METEOR_ROCKS.nw, METEOR_ROCKS.sw2);
+          const tethers = setTethers(3);
           return {
             setup: [
               "The ranged bait the third set.",
@@ -579,7 +628,7 @@ export const meteorThirdDrill: Drill["build"] = (s) =>
     tether instead of the Line Stack. The full fight plays it as it is; Practice's drill also starts
     a tank on the tether before (meteorLastDrill). */
 export function lastLineStack(s: SlotName): Scene {
-  const tethers = fatality(METEOR_ROCKS.ne2, METEOR_ROCKS.sw3);
+  const tethers = setTethers(4);
   // The tanks take the last tethers; the rest stack behind the NE rock. Then everybody hides
   // behind the SW row (Hector's video, 11:35 to 12:02).
   const hide = partyBy(s, () => "you");
@@ -650,7 +699,7 @@ export function lastLineStack(s: SlotName): Scene {
     were random, so the drill rolls them too, after the scene's own. The full fight plays the
     scene alone: there the tanks are already on the tethers they took. */
 function onEarlierTether(s: SlotName, scene: Scene, set: 3 | 4): Scene {
-  const roll = () => (set === 3 ? fatality(METEOR_ROCKS.ne, METEOR_ROCKS.sw) : fatality(METEOR_ROCKS.nw, METEOR_ROCKS.sw2));
+  const roll = () => (set === 3 ? setTethers(2) : setTethers(3));
   /** A tank who starts in the path of a new tether takes it at once: a tether takes whoever stands
       in its path, so it would be theirs before you answer. */
   const inNewPath = (tanks: Record<"MT" | "OT", Point>): boolean =>

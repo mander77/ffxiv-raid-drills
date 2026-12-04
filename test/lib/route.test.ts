@@ -94,6 +94,9 @@ const LATE_KNOWN = [
   // When the sixth weapon is a sword, OT stands in its pocket NE and runs around two tornadoes to the
   // south tornado's bait (Hector's video, 6:25): about 0.6 seconds late without Sprint. Owner to check.
   { slot: "OT", title: "Tornadoes", max: 0.7 },
+  // The OT waits on their third Meteorain tether, out of the NW rock, until it explodes, then
+  // walks to the last tether: with some portals they get there just after it hits. Owner to check.
+  { slot: "OT", title: "Meteorain: Last Line Stack", max: 0.9 },
 ];
 
 test("at run speed the runner is never more than half a second late to a correct spot", () => {
