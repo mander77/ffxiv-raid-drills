@@ -3,6 +3,7 @@ import { cleanup, screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { FightArena } from "../../../src/components/pressure/FightArena";
 import { TOWER_R } from "../../../src/data/fights/m11s/attacks";
+import { cactbot } from "../../../src/data/fights/m11s/sources";
 import { type FightMode, newFightState, seek, tickFight, viewOf } from "../../../src/lib/fight";
 import { SLOT_NAMES } from "../../../src/lib/party";
 import { newCode } from "../../../src/lib/random";
@@ -221,6 +222,8 @@ function onLine(l: TakeTether, p: readonly number[]): boolean {
     runs to the SW row's end: your marker gets there just after the tether hits. A question for the
     owner. */
 const KNOWN_LATE = ["OT 2222 Meteorain: Last Line Stack OT"];
+/** Which Foregone Fatality, and which cactbot tethers line, each Meteorain set's tethers are. */
+const SET_OF: Record<string, number | undefined> = { "Meteorain: Second Set": 1, "Meteorain: Third Set": 2 };
 /** Where your moving marker is, from its transform. */
 const youMark = (container: HTMLElement): number[] =>
   (container.querySelector(".runner > g[transform]")?.getAttribute("transform") ?? "").match(/-?[\d.]+/g)?.map(Number) ?? [];
@@ -249,8 +252,12 @@ test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until
           return out;
         };
         const name = `${slot} ${code} ${seg.title}`;
+        // The second and third sets' tethers come at cactbot's tethers line and hit at Foregone
+        // Fatality, for every role. The last set's have no tethers line: they go with its step.
+        const n = SET_OF[seg.title];
+        const hit = n ? cactbot("Foregone Fatality", n) : resolve != null ? seg.due[resolve] : undefined;
         // Just before the hit, each tank stands on its tether, which runs from its portal to them.
-        const { cords, marks, me } = tethersAt(seg.due[resolve ?? seg.due.length - 1] - 0.1);
+        const { cords, marks, me } = tethersAt((hit ?? seg.due[seg.due.length - 1]) - 0.1);
         for (const l of lines) {
           const cord = cords.find((c) => near(c.from, [l.portal.x, l.portal.y]));
           assert.ok(cord, `${name}: ${l.by}'s tether shows`);
@@ -265,14 +272,14 @@ test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until
             assert.ok(near(cord.to, l.rock), `${name}: ${l.by} is not on it yet, so it runs on to the rock`);
           }
         }
-        // They go when they hit.
-        if (resolve != null) {
-          const after = tethersAt(seg.due[resolve] + 0.5).cords;
-          assert.isFalse(
-            lines.some((l) => after.some((c) => near(c.from, [l.portal.x, l.portal.y]))),
-            `${name}: the tethers are gone once they hit`,
-          );
+        const shownAt = (t: number) => tethersAt(t).cords.some((c) => lines.some((l) => near(c.from, [l.portal.x, l.portal.y])));
+        if (n) {
+          const from = cactbot("--tethers--", n);
+          if (from - 0.1 >= seg.from) assert.isFalse(shownAt(from - 0.1), `${name}: no tethers before cactbot's tethers line`);
+          assert.isTrue(shownAt(from + 0.1), `${name}: the tethers show from cactbot's tethers line`);
         }
+        // They go when they hit.
+        if (hit != null) assert.isFalse(shownAt(hit + 0.1), `${name}: the tethers are gone once they hit`);
       }
     }
   assert.isAbove(held, 100, "the tanks hold their tethers");

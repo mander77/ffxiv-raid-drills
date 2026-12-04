@@ -47,6 +47,11 @@ export interface FightSeg {
   /** The first hit of an attack that hits several times until the last due (Massive Meteor's
       five): Watch the Correct Moves shows the last answer from then, while the attack goes off. */
   firstHit?: number;
+  /** When the scene's tethers a player takes (Scene.takeTethers) show on the fight clock: from
+      `from` until `until`, the hit that resolves them. For a scene with no step due at that hit
+      (Meteorain's sets, for the roles that do not take a tether). Left out, they show from their
+      step and go at the hit of the scene's `tethersResolve`. */
+  tethers?: { from: number; until: number };
 }
 
 /** How the full fight shows a hit: a raidwide flashes the arena floor, a tank buster draws the

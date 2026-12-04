@@ -1001,8 +1001,10 @@ static wins.
   rule: a tether goes to whoever stands in it. "On its line" is `TETHER_HALF` each side, the same
   width a tank's correct answer has. While a tank's step is asked, the other tank has not moved,
   so both tethers run to their rocks and the answer does not show. On the fight clock the tethers
-  go at the hit of `tethersResolve` (the tank's step, and the Last Line Stack's first step);
-  Practice keeps them on the answer only while no next question is asked, so they never reach
+  go at the hit of `tethersResolve` (the tank's step, and the Last Line Stack's first step).
+  For the other roles the Second and Third Sets have no step due at that hit, so their segments
+  give the tethers cactbot's times (`FightSeg.tethers`, issue 323): from "--tethers--" until
+  Foregone Fatality. The Last Line Stack has no "--tethers--" line, so it keeps its own. Practice keeps them on the answer only while no next question is asked, so they never reach
   Triple Tyrannhilation (issue 279). The tank's Learn picture is built under the picture's own
   seed, so you and the other tank stand on the tethers it draws.
 - Meteorain rocks (owner, 2026-11-28): every correct melee drop keeps 6 yalms (`ROCK_GAP`) from

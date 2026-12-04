@@ -104,6 +104,8 @@ export function phase2(s: SlotName): FightSeg[] {
           : tank
             ? [cactbot("Foregone Fatality")]
             : [cactbot("--Meteor Markers 2--"), cactbot("Cosmic Kiss", 2)],
+      // The others have no step due as the tank tethers hit, so the tethers keep their own times.
+      tethers: tank ? undefined : { from: cactbot("--tethers--"), until: cactbot("Foregone Fatality") },
     },
     // A melee or a ranged took the second Line Stack behind the NE rock, which explodes at 5:14
     // (Explosion): they move on as soon as that Line Stack goes off, so they are clear in time. A
@@ -122,6 +124,7 @@ export function phase2(s: SlotName): FightSeg[] {
         : tank
           ? [cactbot("Foregone Fatality", 2)]
           : [cactbot("Fearsome Fireball", 3)],
+      tethers: tank ? undefined : { from: cactbot("--tethers--", 2), until: cactbot("Foregone Fatality", 2) },
     },
     {
       title: "Meteorain: Last Line Stack",
