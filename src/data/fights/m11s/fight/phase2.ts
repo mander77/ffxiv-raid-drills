@@ -88,7 +88,10 @@ export function phase2(s: SlotName): FightSeg[] {
       drills: ["m-meteor-1"],
       scene: drill("m-meteor-1", s),
       quarterTurns: 0,
-      from: cactbot("Meteorain"),
+      // A melee starts at the Meteorain cast bar, so they have time to go under the boss for the
+      // markers. The others start as it goes off: their scene shows the melee's meteor markers
+      // from the start.
+      from: melee ? castStart("MeteorainBoss", "Meteorain") : cactbot("Meteorain"),
       due: melee ? [cactbot("--Meteor Markers 1--"), cactbot("Cosmic Kiss")] : [cactbot("Fearsome Fireball")],
     },
     {
