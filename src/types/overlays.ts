@@ -55,7 +55,7 @@ type OverlayShape =
   /** A stack marker on the player at (x, y): four arrows pointing in at them. `n` is how many
       times the stack hits, shown under the player. */
   | ({ t: "stackMark"; n?: number } & At)
-  /** A meteor marker on the player at (x, y): a meteor over their head, falling at them. They
+  /** A meteor marker on the player at (x, y): a small meteor on the top right corner of their mark. They
       carry it until they drop it. */
   | ({ t: "meteorMark" } & At)
   // A boss weapon: its own type, beside the component that draws it (Weapon.tsx).

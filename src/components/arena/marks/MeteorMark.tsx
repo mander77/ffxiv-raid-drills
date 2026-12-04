@@ -1,18 +1,19 @@
 import { round2 } from "../../../lib/geometry";
 
-/** A meteor marker's meteor: its middle, up and to the right of the player, its size and the
-    length of its flame. The app's choice: it sits over the player's mark (4.8 units across),
-    between a stack marker's arrows. */
-const METEOR = { x: 3.4, y: -5.6, r: 1.8, flame: 5 };
-/** The flame behind the meteor, as [along, across] pairs: `along` in flame lengths out behind
-    the meteor's middle, `across` in meteor radii. Three tongues, the middle one longest. */
+/** A meteor marker's meteor: its middle, its size and the length of its flame. The app's choice:
+    a small badge on the top right corner of the player's mark (4.8 units across), so it reads as
+    part of that mark, as an order number sits on the edge of its circle. */
+const METEOR = { x: 2.5, y: -2.5, r: 1.5, flame: 5 };
+/** The comet's tail behind the meteor, as [along, across] pairs: `along` in flame lengths out
+    behind the meteor's middle, `across` in meteor radii. It narrows to a point, with a tongue
+    on each side, so it reads as a comet even when small. */
 const FLAME = [
   [0, 1],
-  [0.75, 1.25],
-  [0.5, 0.4],
+  [0.6, 0.95],
+  [0.45, 0.4],
   [1, 0],
-  [0.5, -0.4],
-  [0.75, -1.25],
+  [0.45, -0.4],
+  [0.6, -0.95],
   [0, -1],
 ] as const;
 
@@ -21,7 +22,7 @@ interface MeteorMarkProps {
   y: number;
 }
 
-/** A meteor marker: a meteor over the player's head with its flame behind it, falling at them.
+/** A meteor marker: a small meteor on the corner of the player's mark, with its flame behind it.
     A light rim keeps it clear on the sand and on the boss. */
 export function MeteorMark({ x, y }: MeteorMarkProps) {
   const { x: mx, y: my, r, flame } = METEOR;

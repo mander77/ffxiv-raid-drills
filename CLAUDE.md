@@ -556,7 +556,7 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   (`{t:"target"}`). A scene's `headMark` with `marker: "spread"` puts yours on you until you
   spread.
 - **Meteor marker**: the marker on a player who carries a meteor until they drop it, drawn as a
-  fireball over their head (`{t:"meteorMark"}`). A scene's `headMark` with `marker: "meteor"`
+  fireball on the top right corner of their mark (`{t:"meteorMark"}`). A scene's `headMark` with `marker: "meteor"`
   puts it on you or on `on`, and `also` on other players of the party. `HeadMarker` draws each
   kind of head marker.
 - **Order number**: a small dark badge with a number beside a piece, that says when it goes off,
