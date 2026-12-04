@@ -931,11 +931,14 @@ export const LEARN_CARDS: QuizItem[] = [
     ],
     why: [
       "The portal lines cover half of each platform, its whole length.",
-      "Tethers go to the north or south wall.",
+      "A tether stretches across: a south portal means the north wall.",
       "Markers go to the waymark's corner nearest the wall.",
       "Take the corner on the side the portal lines leave safe.",
     ],
-    rule: ["Tether: the north or south wall, out of the portal lines.", "Marker: the waymark's wall-side corner, out of the portal lines."],
+    rule: [
+      "Tether: the wall away from your portal, out of the portal lines.",
+      "Marker: the waymark's wall-side corner, out of the portal lines.",
+    ],
   })),
   mq("k-split-towers23", 19.3, P3, "7:01", () => ({
     prompt: "Arena Split towers 2 and 3: which tower do you soak?",

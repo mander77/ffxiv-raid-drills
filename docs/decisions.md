@@ -987,6 +987,13 @@ static wins.
   tethers it drew there before. The Learn pictures of the towers and the rounds show them too, on
   the answer picture with the other players (`Picture.partyTethers`), from the same scene as the
   players; the towers pictures now show all four portals.
+- Arena Split, a tether stretches across (owner, 2026-12-03, issue 326): a portal in the south
+  half means a spot at the north end, and the other way round. A spot at the portal's own end is
+  incorrect, even where the tether would be long enough. The site already put every tether there
+  (your end is away from your portal, `partyPortals` for the others), so no spot moved. The
+  answers now say it ("Stretch it across: south portal, north end."), and a click at the portal's
+  end says so too. `test/data/fights/m11s/splitTethers.test.ts` checks every round, in Practice and
+  the full fight, for you and every other tethered player.
 - Meteorain, a tether a tank takes (issue 316): each Fatality tether runs from its portal to its
   rock until its tank stands on its line, then to the tank, and follows them (`Scene.takeTethers`,
   `takeTetherEnd`). No source gives when a tank takes it (cactbot has only "--tethers--" and

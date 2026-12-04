@@ -213,7 +213,7 @@ The header switch is "Light Party", with the buttons 1 and 2.
 | tower | A circle that players soak. | |
 | two-player tower | An Ecliptic Stampede tower for two: a melee on its edge, a healer or ranged dead center. | pair tower, two-person tower |
 | tether | A line between a player and something else. | |
-| stretched | A tether that is long enough. Arena Split: 48 yalms from its portal. | long enough, pulled |
+| stretched | A tether that is long enough. Arena Split: 48 yalms from its portal, across, at the end away from it. | long enough, pulled |
 | cone | A hit shaped like a slice. Use as a noun. | (do not use "cones" as a verb in new text) |
 | AoE | An area hit. Use with a name: "the axe AoE", "proximity AoE". | |
 | portal | Orbital Omen's line sources, numbered #1 to #4. In the Arena Split and Ecliptic Stampede, where each tether starts. | |
