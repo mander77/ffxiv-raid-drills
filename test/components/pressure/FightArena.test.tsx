@@ -219,9 +219,9 @@ function onLine(l: TakeTether, p: readonly number[]): boolean {
 }
 /** The tanks who are not on their tether yet as it hits, so it still runs to its rock. With this
     code the OT holds its third tether in the north until the NW rock explodes, and its last tether
-    runs to the SW row's end: your marker gets there just after the tether hits. A question for the
-    owner. */
-const KNOWN_LATE = ["OT 2222 Meteorain: Last Line Stack OT"];
+    runs to the SW row's end: the OT gets there just after the tether hits, played as the OT or seen
+    from the MT. A question for the owner. */
+const KNOWN_LATE = ["MT 2222 Meteorain: Last Line Stack OT", "OT 2222 Meteorain: Last Line Stack OT"];
 /** Which Foregone Fatality, and which cactbot tethers line, each Meteorain set's tethers are. */
 const SET_OF: Record<string, number | undefined> = { "Meteorain: Second Set": 1, "Meteorain: Third Set": 2 };
 /** Where your moving marker is, from its transform. */

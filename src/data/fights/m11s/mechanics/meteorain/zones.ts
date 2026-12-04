@@ -158,10 +158,11 @@ export const FIRST_STACK_FRONT: Zone = (() => {
 })();
 /** How far from its rock a tank may stand on a tether: the app's choice. */
 const TETHER_ROCK_GAP = 5;
-/** Where a tank takes a Meteorain tether: anywhere on its line from the portal to the rock (the
-    owner, 2026-11-29), TETHER_HALF each side, clear of the rock and of what goes off (`away`). The
-    longest clear stretch of the line counts. `best` is the spot to show when it is in it. */
-export function tetherLine(portal: Point, rockAt: Point, best: Point, away: readonly Overlay[]): Zone {
+/** The clear stretches of a Meteorain tether's line, from its portal toward its rock: where it
+    is in the arena and clear of `away` for TETHER_HALF each side, and keeps TETHER_ROCK_GAP from
+    the rock. Each is [lo, hi], in units along the line, checked on half-unit steps; one a single
+    step long is left out. `at(k, off)` is the point k units along the line and `off` to its side. */
+function clearStretches(portal: Point, rockAt: Point, away: readonly Overlay[]) {
   const d: Point = [rockAt[0] - portal[0], rockAt[1] - portal[1]],
     len = Math.hypot(d[0], d[1]),
     u = unit(d),
@@ -169,27 +170,54 @@ export function tetherLine(portal: Point, rockAt: Point, best: Point, away: read
   const at = (k: number, off: number): Point => addVec(addVec(portal, u, k), n, off);
   const clearAt = (p: Point): boolean => inArena(p) && away.every((a) => !attackHits(a, p));
   const ok = (k: number): boolean => [-TETHER_HALF, -TETHER_HALF / 2, 0, TETHER_HALF / 2, TETHER_HALF].every((o) => clearAt(at(k, o)));
-  let lo = 0,
-    hi = -1,
-    start = -1;
+  const stretches: [number, number][] = [];
+  let start = -1,
+    end = -1;
   for (let k = 0; k <= len - TETHER_ROCK_GAP + 1e-9; k += 0.5) {
     if (ok(k)) {
       if (start < 0) start = k;
-      if (k - start > hi - lo) {
-        lo = start;
-        hi = k;
-      }
-    } else start = -1;
+      end = k;
+    } else if (start >= 0) {
+      if (end > start) stretches.push([start, end]);
+      start = -1;
+    }
   }
-  if (hi < lo) throw new Error("no clear stretch on the tether");
+  if (start >= 0 && end > start) stretches.push([start, end]);
+  if (stretches.length === 0) throw new Error("no clear stretch on the tether");
+  /** The half-unit step of the clear stretches nearest to k along the line. */
+  const nearest = (k: number): number =>
+    stretches
+      .map(([lo, hi]) => Math.min(hi, Math.max(lo, Math.round(k * 2) / 2)))
+      .reduce((best, x) => (Math.abs(x - k) < Math.abs(best - k) ? x : best));
+  return { stretches, u, n, at, nearest, clearAt };
+}
+/** Where a tank stands on a Meteorain tether: the middle of its longest clear stretch
+    (clearStretches), as far as it can be from everything in `away`. The app's choice (the owner,
+    2026-12-04: in the middle, clear of the party and the rocks). On a half-unit step, where the
+    stretches were checked. */
+export function tetherSpot(portal: Point, rockAt: Point, away: readonly Overlay[]): Point {
+  const { stretches, at } = clearStretches(portal, rockAt, away);
+  const [lo, hi] = stretches.reduce((best, s) => (s[1] - s[0] > best[1] - best[0] ? s : best));
+  return at(Math.round(lo + hi) / 2, 0);
+}
+/** Where a tank takes a Meteorain tether: anywhere on its line from the portal to the rock (the
+    owner, 2026-11-29), TETHER_HALF each side, clear of the rock and of what it keeps clear of
+    (`away`): every clear stretch of the line counts. `best` is the spot to show, moved onto the
+    nearest clear stretch when it is not on one. */
+export function tetherLine(portal: Point, rockAt: Point, best: Point, away: readonly Overlay[]): Zone {
+  const { stretches, u, n, at, nearest, clearAt } = clearStretches(portal, rockAt, away);
   const fn = (p: Point): boolean => {
     const v: Point = [p[0] - portal[0], p[1] - portal[1]],
       k = v[0] * u[0] + v[1] * u[1],
       off = v[0] * n[0] + v[1] * n[1];
     // A little slack at the ends, so the shown spot at an end counts after rounding.
-    return k >= lo - 1e-6 && k <= hi + 1e-6 && Math.abs(off) <= TETHER_HALF + 1e-6 && clearAt(p);
+    return stretches.some(([lo, hi]) => k >= lo - 1e-6 && k <= hi + 1e-6) && Math.abs(off) <= TETHER_HALF + 1e-6 && clearAt(p);
   };
-  // On the half-unit steps the stretch was checked at, so the shown spot is surely clear.
-  const k0 = Math.min(hi, Math.max(lo, Math.round(((best[0] - portal[0]) * u[0] + (best[1] - portal[1]) * u[1]) * 2) / 2));
-  return { fn, label: at(k0, 0), show: [{ poly: [at(lo, -TETHER_HALF), at(hi, -TETHER_HALF), at(hi, TETHER_HALF), at(lo, TETHER_HALF)] }] };
+  // On the half-unit steps the stretches were checked at, so the shown spot is surely clear.
+  const k0 = nearest((best[0] - portal[0]) * u[0] + (best[1] - portal[1]) * u[1]);
+  return {
+    fn,
+    label: at(k0, 0),
+    show: stretches.map(([lo, hi]) => ({ poly: [at(lo, -TETHER_HALF), at(hi, -TETHER_HALF), at(hi, TETHER_HALF), at(lo, TETHER_HALF)] })),
+  };
 }

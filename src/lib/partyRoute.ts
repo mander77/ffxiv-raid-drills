@@ -200,6 +200,10 @@ function segStops(
   onSplit = false,
 ): Stop[] {
   const start = onSplit ? undefined : seg.scene.party?.start?.[who];
+  // A player who takes a tether (Scene.takeTethers) goes to it only once it shows: before then,
+  // nobody can know where it runs. The segment gives that time (FightSeg.tethers).
+  const takes = seg.tethers && seg.scene.takeTethers?.lines.some((l) => l.by === who) ? seg.tethers.from : undefined;
+  const notBefore = (t: number): number => (takes != null ? Math.max(t, takes) : t);
   // On the split arena the rest formation is the gap between the platforms, so there they go
   // straight to their start, or straight on, and never rest.
   const out: Stop[] = start
@@ -207,7 +211,7 @@ function segStops(
         {
           p: rot(start, seg.quarterTurns),
           hitAt: seg.from,
-          showAt: seg.from,
+          showAt: notBefore(seg.from),
           si,
           j: -1,
           ...(seg.scene.platforms ? { pre: rot(start, seg.quarterTurns) } : {}),
@@ -222,7 +226,8 @@ function segStops(
     if (!p) return;
     const early = st.early?.includes(who) ?? false;
     // In the run a player goes only once you answered the step; until then they wait.
-    const click = answeredAt && !early ? (answeredAt(si, j) ?? Number.POSITIVE_INFINITY) : undefined;
+    const answered = answeredAt && !early ? (answeredAt(si, j) ?? Number.POSITIVE_INFINITY) : undefined;
+    const click = answered != null ? notBefore(answered) : undefined;
     // The pre-position of the whole party, known in advance, when they go with you first.
     const pre = out.length === 0 && spot === "you" ? seg.pre : undefined;
     // A knockback throws them too, from the step's source or from their own (each tower its soakers).
@@ -230,7 +235,7 @@ function segStops(
     out.push({
       p,
       hitAt: seg.due[j],
-      showAt: showOf(seg, j),
+      showAt: notBefore(showOf(seg, j)),
       si,
       j,
       ...(pre ? { pre } : {}),

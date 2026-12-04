@@ -1004,7 +1004,19 @@ static wins.
   go at the hit of `tethersResolve` (the tank's step, and the Last Line Stack's first step).
   For the other roles the Second and Third Sets have no step due at that hit, so their segments
   give the tethers cactbot's times (`FightSeg.tethers`, issue 323): from "--tethers--" until
-  Foregone Fatality. The Last Line Stack has no "--tethers--" line, so it keeps its own. Practice keeps them on the answer only while no next question is asked, so they never reach
+  Foregone Fatality. The Last Line Stack has no "--tethers--" line, so it keeps its own. A tank
+  who takes a tether leaves for it only once it shows (`partyRoute.ts`), so the tethers first run
+  to their rocks and the tanks walk in.
+- Meteorain tank tethers (owner, 2026-12-04): the MT always takes the tether to the northern rock
+  and the OT the southern one, wherever the portals are, even when the tethers cross and a tank
+  runs across the arena. No source limits where the portals spawn: Hector says "two portals on
+  random cardinals", and BossMod's ForegoneFatality sorts the two rocks north to south and gives
+  the MT the northern one's portal, wherever it is. Icy Veins' split by portal (T1 north and east,
+  T2 south and west) is not the static's strat. Each tank stands in the middle of the longest clear
+  stretch of their tether (`tetherSpot`): clear of the set's Line Stack, its meteors, the rocks that
+  explode then, 6 units from the other rocks, and out from under the boss. A tank's correct area is
+  every clear stretch of the line. The owner rejected a stand 70% of the way to the rock (it put
+  the tanks next to the rocks and the party). Practice keeps them on the answer only while no next question is asked, so they never reach
   Triple Tyrannhilation (issue 279). The tank's Learn picture is built under the picture's own
   seed, so you and the other tank stand on the tethers it draws.
 - Meteorain rocks (owner, 2026-11-28): every correct melee drop keeps 6 yalms (`ROCK_GAP`) from

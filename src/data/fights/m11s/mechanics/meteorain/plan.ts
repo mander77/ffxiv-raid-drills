@@ -1,14 +1,13 @@
 // Meteorain and Great Wall of Fire: where the rocks land, the Fatality tethers, where the party
 // stacks and the tanks stand, and the random rolls.
 
-import { addVec, dist, polar } from "../../../../../lib/geometry";
+import { dist, polar } from "../../../../../lib/geometry";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { shuffle } from "../../../../../lib/random";
 import { assertEveryKey, byHealer } from "../../../../../lib/slots";
 import type { Point, SlotName, TakeTether } from "../../../../../types";
-import { HITBOX, MELEE_R, ROCK_GAP, WALL_SECOND_FACING, WALL_SPOTS } from "../../attacks";
+import { MELEE_R, ROCK_GAP, WALL_SECOND_FACING, WALL_SPOTS } from "../../attacks";
 import { ECL_PORTAL, type Wall } from "../ecliptic";
-import { CENTER } from "../shared";
 
 /* Meteorain: where each meteor lands, as a rock. The spots are the app's choice, on the intercard
    lines, at the distances measured in Hector's guide video (https://youtu.be/w1uuwzhyf5A, 9:02 to
@@ -53,22 +52,22 @@ export const MELEE_ROCK_HOLES = [
   { q: METEOR_ROCKS.ne, r: ROCK_GAP + M1_METEOR_R },
 ];
 /** Foregone Fatality's tethers: two portals on random cardinals, each tethered to one of the two
-    newest rocks. The MT picks up the tether to the northern rock and the OT the southern one
-    (Hector's guide video, 9:51 to 11:40). Each tank stands TANK_ALONG of the way from the portal
-    to the rock: the app's choice, clear of the rocks and of the party. When the tether runs past
-    the boss, that spot can be inside his hitbox, where the tank would take a meteor marker from the
-    players who bait under him; then the tank stands closer to the portal, out of the hitbox. The hits do not cleave, so the tanks' spots do not matter to the party. */
-const TANK_ALONG = 0.7;
+    newest rocks. The MT picks up the tether to the northern rock and the OT the southern one,
+    wherever the portals are (Hector's guide video, 9:51 to 11:40; BossMod's ForegoneFatality; the
+    owner, 2026-12-04). `spotOn` is where a tank stands on the tether from `portal` to `rock`
+    (tetherMiddle, with what that set's tanks keep clear of). The hits do not cleave. */
 /** How far each side of a tether's line a tank stands on it, to take it and as a correct answer:
     the app's choice. */
 export const TETHER_HALF = 3;
-/** How far outside the boss's hitbox a tank on a tether stands at least: the app's choice. */
-const TANK_CLEAR = 2.5;
+/** How far outside the boss's hitbox a tank on a tether stands at least, so the meteor markers
+    of the players who bait under him do not go to the tank: the app's choice. */
+export const TANK_CLEAR = 2.5;
 /** The two tanks, who each pick up a tether. */
 const TANKS = ["MT", "OT"] as const;
 export function fatality(
   north: Point,
   south: Point,
+  spotOn: (portal: Point, rock: Point) => Point,
 ): { takes: TakeTether[]; tanks: Record<"MT" | "OT", Point>; lines: Record<"MT" | "OT", { portal: Point; rock: Point }> } {
   const [a, b] = shuffle<Wall>(["north", "east", "south", "west"]);
   const tanks: Partial<Record<"MT" | "OT", Point>> = {},
@@ -79,12 +78,8 @@ export function fatality(
       [b, south, "OT"],
     ] as const
   ).map(([w, rockAt, l]): TakeTether => {
-    const p = ECL_PORTAL[w],
-      along = (k: number): Point => addVec(p, [rockAt[0] - p[0], rockAt[1] - p[1]], k);
-    let k = TANK_ALONG;
-    while (dist(along(k), CENTER) < HITBOX + TANK_CLEAR) k -= 0.05;
-    const tank = along(k);
-    tanks[l] = tank;
+    const p = ECL_PORTAL[w];
+    tanks[l] = spotOn(p, rockAt);
     lines[l] = { portal: p, rock: rockAt };
     return { portal: { t: "portal", x: p[0], y: p[1], vert: w === "north" || w === "south" }, rock: rockAt, by: l, reach: TETHER_HALF };
   });
