@@ -264,6 +264,7 @@ export const TIMELINE: readonly TimelineEvent[] = [
     job: (s) => [
       `Towers at ${at("Explosion", 6)} and ${at("Explosion", 7)}.`,
       `Fire Breath at ${at("Majestic Meteowrath/Majestic Meteorain/Fire Breath")} and ${at("Majestic Meteowrath/Majestic Meteorain/Fire Breath", 2)}.`,
+      "Tether: stretch it across, to the end away from your portal.",
       "The tethers swap for the second set.",
       ...byRole(s, { Healer: ["Heal the party in the middle between sets."], Melee: [], Ranged: [], Tank: [] }),
     ],

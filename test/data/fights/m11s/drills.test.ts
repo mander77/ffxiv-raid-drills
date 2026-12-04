@@ -1336,7 +1336,7 @@ test("Arena Split lineup: an incorrect click says what is wrong there", () => {
   assert.equal(why([11, 99]), "From there, your tether line hits H2.", "the click from the owner's screenshot");
   assert.equal(why([3, 95]), "The portal lines hit you there.");
   assert.equal(why([20, 93]), "Go right up to the south wall.");
-  assert.equal(why([20, 5]), "Your end is the south end.");
+  assert.equal(why([20, 5]), "Stretch your tether across: north portal, south end.");
   assert.equal(why([70, 95]), "That is not your platform.");
   assert.equal(why([0, 95]), "The portal lines hit you there.");
   const puddle = results.at(-1)?.drop;

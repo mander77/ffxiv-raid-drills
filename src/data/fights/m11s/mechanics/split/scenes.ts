@@ -195,7 +195,7 @@ const SPLIT_ROUND_RULE: Lines = [
   "Tether: wait a step back until the markers are out.",
   "Everyone baits the first puddle in close.",
   "Then each puddle just outside the last, toward your end.",
-  "Tether: your end is away from your portal.",
+  "Tether: stretch it across: a south portal means the north end.",
   "No tether: your end is where you got knocked.",
   "Then a tether goes to the wall, a marker to the waymark's wall-side corner.",
   "Both stay out of the portal lines.",
@@ -272,7 +272,10 @@ function lineupWhyNot(r: SplitRound, portal: Point | null): (p: Point, results: 
   return (p, results) => {
     const [x0, x1] = PLATFORM_X[r.side];
     if (p[0] < x0 || p[0] > x1) return "That is not your platform.";
-    if (r.end === "north" ? p[1] > 50 : p[1] < 50) return "Your end is the " + r.end + " end.";
+    if (r.end === "north" ? p[1] > 50 : p[1] < 50)
+      return portal
+        ? "Stretch your tether across: " + otherEnd(r.end) + " portal, " + r.end + " end."
+        : "Your end is the " + r.end + " end.";
     const puddle = results.at(-1)?.drop;
     if (puddle && dist(p, puddle) < MAJESTIC_PUDDLE.r) return "The third puddle is still there.";
     if (portalLines(r.side, r.covered).some((o) => o.t === "lane" && attackHits(o, p))) return "The portal lines hit you there.";
@@ -355,7 +358,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
   const pair = tether ? undefined : r.pair,
     knocked = pair?.walk ? otherEnd(end) : end;
   const whyEnd = tether
-    ? "Your end is away from your portal."
+    ? "Stretch your tether across: " + toward + " portal, " + end + " end."
     : pair
       ? pair.walk
         ? `${pair.who} stayed at the other end, so you took this one.`
@@ -455,7 +458,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
             party: party.lineup,
             a: [
               "The " + end + " wall, just outside the portal lines.",
-              "That end is away from your portal.",
+              "Stretch it across: " + toward + " portal, " + end + " end.",
               PORTAL_LINES_WHY,
               "Stay out of the third puddle.",
             ],

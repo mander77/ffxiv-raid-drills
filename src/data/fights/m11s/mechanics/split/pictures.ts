@@ -221,7 +221,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
       before: [you(s, byLp<Point>(s, [31, 50], [69, 50]))],
       after: [...lines, breath(corner), you(s, corner)],
       answer: markers.map((p) => circle(p, 4.5)),
-      note: "Example: read the portal lines from their portals. Tethers go to the north or south wall.",
+      note: "Example: read the portal lines from their portals. A tether goes to the wall away from its portal.",
       options: [
         show(
           [breath(corner), you(s, corner)],
