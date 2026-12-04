@@ -1028,7 +1028,9 @@ static wins.
 - A Meteorain tether goes to any player who stands in its path early (owner, 2026-12-03). So
   when the OT starts the second set in front, in the path of their own tether (one pattern out
   of four), the site draws it on the OT from the start. That is the game, not a leak of the
-  answer.
+  answer. Other players also stand in a tether's path in some patterns (the other tank in front,
+  a healer under the boss for the markers, H1 by the NW rock or in the NW stack). The site draws
+  a tether only to its own tank, and keeps those spots (owner, 2026-12-03: "Leave as is").
 
 ### Ranged spots (issue #226)
 
