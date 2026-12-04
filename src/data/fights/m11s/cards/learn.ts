@@ -753,6 +753,36 @@ export const LEARN_CARDS: QuizItem[] = [
     ],
     rule: METEOR_ORDER_RULE,
   })),
+  mq("k-meteor-bait", 16.05, P2, "4:53 to 5:13", (s) => {
+    if (partyOf(s).role === "Tank")
+      return {
+        prompt: "Meteorain: the meteor markers go on the two players closest to the boss. Do you take one?",
+        options: [
+          { t: "No. The melee, then the healers, then the ranged go in for them.", correct: true },
+          { t: "Yes: stand closest to the boss." },
+          { t: "Only the main tank takes one." },
+          { t: "Both tanks take one, every set." },
+        ],
+        why: ["Tanks bait no meteors: you take the tethers.", "For the first set, stand in front for the Line Stack."],
+        rule: METEOR_ORDER_RULE,
+      };
+    const set = byRole(s, { Melee: "first", Healer: "second", Ranged: "third", Tank: "" });
+    return {
+      prompt: `Meteorain, ${set} set: you bait the meteors. Where do you go to get the marker?`,
+      options: [
+        { t: partyOf(s).role === "Ranged" ? "Under the boss, away from the NE rock." : "Under the boss.", correct: true },
+        { t: "Max melee, where you drop the meteor." },
+        { t: "Far out, at the edge of the arena." },
+        { t: "In the Line Stack with the others." },
+      ],
+      why: [
+        "The markers go on the two players closest to the boss.",
+        "Go under the boss before they come, then drop the meteor.",
+        ...(partyOf(s).role === "Ranged" ? ["The broken NE rock explodes as the markers come: stay out of it."] : []),
+      ],
+      rule: ["Your set: go under the boss for the marker.", "The two closest players get it."],
+    };
+  }),
   mq("k-meteor-drop", 16.1, P2, "5:01 to 5:21", (s) =>
     byRole<() => Question>(s, {
       Melee: () => ({

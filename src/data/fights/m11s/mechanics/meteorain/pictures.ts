@@ -34,6 +34,7 @@ import {
   TANKS,
   target,
   type Who,
+  you,
   youAt,
   youIn,
 } from "../../pictures/helpers";
@@ -118,6 +119,63 @@ function tankTetherPic(s: SlotName): Picture {
   };
 }
 
+/** Meteorain: where you go for the meteor marker. A melee, healer or ranged goes under the boss
+    in their own set (the bait step of their drill); a tank stands in front for the first Line
+    Stack, farther out than the melee. */
+function meteorBaitPic(s: SlotName): Picture {
+  const role = partyOf(s).role;
+  if (role === "Tank") {
+    // The first set as the markers come: the melee under the boss, each with a marker, and you in
+    // front of him for the Line Stack, farther out.
+    const m = fromDrill("m-meteor-1", "M1", null, 0),
+      at = s === "MT" || s === "OT" ? FIRST_STACK_TANKS[s] : CENTER,
+      melee = [mark(...polar(270, 5), "M1", "D"), mark(...polar(90, 5), "M2", "D")];
+    const close = polar(0, 9),
+      mt = [mark(...close, "MT", "T")],
+      tanks = [mark(...polar(330, 9), "MT", "T"), mark(...polar(30, 9), "OT", "T")];
+    return {
+      overlays: m.overlays,
+      boss: m.boss,
+      after: [you(s, at), ...melee, ...meteorMarks(melee)],
+      answer: [circle(at, 5)],
+      party: m.party,
+      options: [
+        youAt(s, at),
+        youAt(s, close, 5, meteorMarks([you(s, close)])),
+        show([...mt, ...meteorMarks(mt)]),
+        show([...tanks, ...meteorMarks(tanks)]),
+      ],
+    };
+  }
+  const id = byRole(s, { Melee: "m-meteor-1", Healer: "m-meteor-2", Ranged: "m-meteor-3", Tank: "m-meteor-1" });
+  // The drills roll the tank tethers; the seed keeps the picture the same every time.
+  const d = withSeed("k-meteor-bait", () => fromDrill(id, s, null, 0));
+  // The two baiters under the boss, each with a meteor marker: light party 1 west of his middle,
+  // light party 2 east (the app's choice, so the two marks do not cover each other). A ranged keeps
+  // to the south, out of the NE rock's explosion. The melee's bait area is smaller than his hitbox.
+  const other = otherLightParty(s),
+    out = role === "Melee" ? 5 : 8.5,
+    lp1 = partyOf(s).lp === 1,
+    spotOf = (x: SlotName): Point =>
+      role === "Ranged" ? polar((x === s) === lp1 ? 200 : 160, out) : polar((x === s) === lp1 ? 270 : 90, out),
+    under = spotOf(s),
+    baiters = [you(s, under), you(other, spotOf(other))];
+  const drop = zoneCenter(withSeed("k-meteor-bait", () => fromDrill(id, s, null, 1)).zone),
+    stackDeg = role === "Healer" ? 45 : 315,
+    edge = polar(stackDeg + 180, 40);
+  return {
+    ...d,
+    party: { ...d.party, [other]: spotOf(other) },
+    after: [...d.hits, baiters[0], ...meteorMarks(baiters)],
+    options: [
+      youIn(s, d.zone, under),
+      youAt(s, drop),
+      youAt(s, edge),
+      youAt(s, polar(stackDeg, BEHIND_ROCK), 6, [lineStack(CENTER, polar(stackDeg, BEHIND_ROCK))]),
+    ],
+  };
+}
+
 /** These Learn pictures, by card id. */
 export const METEORAIN_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
   // The tanks for the first hit, as the drill has them: MT in front and OT behind on the north line,
@@ -199,6 +257,7 @@ export const METEORAIN_PICTURES: Partial<Record<string, (s: SlotName) => Picture
       options: [order([M, H, R]), order([H, R, M]), order([TANKS, TANKS, TANKS], "TANKS ONLY"), order([R, M, H])],
     };
   },
+  "k-meteor-bait": meteorBaitPic,
   "k-meteor-drop": (s) =>
     byRole(s, {
       Healer: () => healerMeteorDrop(s),
