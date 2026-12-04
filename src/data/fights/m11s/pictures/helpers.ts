@@ -1,7 +1,7 @@
 // What the Learn pictures share: drawing helpers, the players, the attacks an answer assumes,
 // and a picture built from a Practice drill step.
 
-import { TARGET_R } from "../../../../components/arena/sizes";
+import { TARGET_R, WEAPON_BADGE_R } from "../../../../components/arena/sizes";
 import { angOf, dist, polar, stepZone, zoneCenter } from "../../../../lib/geometry";
 import { markRole, otherLightParty, partyOf, SLOT_NAMES } from "../../../../lib/party";
 import { partyNow, stackedAt, withYouAt } from "../../../../lib/partyRoute";
@@ -57,9 +57,11 @@ export const mark = (x: number, y: number, l: string, r: MarkRole): Overlay => (
 export const target = (p: Point): Overlay => ({ t: "target", x: p[0], y: p[1] });
 /** An order number at p: when the piece there goes off, 1 first. */
 export const orderMark = (p: Point, n: number | "?"): Overlay => ({ t: "order", x: p[0], y: p[1], n });
-/** An order number on the edge of a target circle at p: down and to its right, like a subscript, so
-    it stays clear of a meteor marker (up and to the right) and of the player mark in the middle. */
-export const orderOnTarget = (p: Point, n: number | "?"): Overlay => orderMark(at(135, TARGET_R, p), n);
+/** An order number on the edge of a circle of radius r at p: down and to its right, like a
+    subscript, so it stays clear of a meteor marker (up and to the right) and of what is in the middle. */
+export const orderOnEdge = (p: Point, r: number, n: number | "?"): Overlay => orderMark(at(135, r, p), n);
+/** An order number on the edge of a target circle at p. */
+export const orderOnTarget = (p: Point, n: number | "?"): Overlay => orderOnEdge(p, TARGET_R, n);
 export const guide = (a: Point, b: Point): Overlay => ({ t: "guide", x: a[0], y: a[1], x2: b[0], y2: b[1] });
 /** A tether from its portal to a player. */
 export const tether = (portal: Point, p: Point): Overlay => ({ t: "tether", x: portal[0], y: portal[1], x2: p[0], y2: p[1] });
@@ -322,8 +324,8 @@ export function jump(s: SlotName, type: JumpWeaponType, a: number) {
 export const weapons = (list: Array<[number, JumpWeaponType]>): JumpWeapon[] =>
   list.map(([a, type]): JumpWeapon => ({ a, p: atAngle(a), type }));
 /** A second-set weapon, turned `turn` degrees away from lying square across the line to the boss. */
-/** An order number between weapon w and the boss: its place in the order, or "?". */
-export const numAt = (w: JumpWeapon, n: number | "?"): Overlay => orderMark(at(w.a, 16), n);
+/** An order number on the edge of weapon w's icon: its place in the order, or "?". */
+export const numAt = (w: JumpWeapon, n: number | "?"): Overlay => orderOnEdge(w.p, WEAPON_BADGE_R, n);
 /** The boss's jumps, from the middle through the given spots in turn. */
 export const path = (spots: Point[]): Overlay[] => spots.map((p, i) => guide(i ? spots[i - 1] : CENTER, p));
 /** Order labels on weapons, given as places in W (order[0] goes first), and his jumps in that order. */
@@ -347,11 +349,12 @@ export function ultPart(s: SlotName, keep: (i: number) => boolean): Overlay[] {
   const R = ultSet(s);
   return [...R.overlays.filter((o) => o.spawn != null && keep(o.spawn)), ...R.W.map((w, i) => numAt(w, i + 1)).filter((_o, i) => keep(i))];
 }
-/** Order numbers for weapon spots with no weapon drawn yet ([angle, number] pairs, where the order
-    numbers go), and the boss's jumps through those spots after the first weapon (south, slightly west). */
+/** Order numbers for weapon spots with no weapon drawn yet ([angle, number] pairs), each where a
+    weapon's number would sit, and the boss's jumps through those spots after the first weapon
+    (south, slightly west). */
 export const spotTags = (list: Array<[number, number | "?"]>, jumps = true): Overlay[] => [
   ...(jumps ? path([atAngle(200), ...list.map(([a]) => atAngle(a))]).slice(1) : []),
-  ...list.map(([a, n]) => orderMark(at(a, 16), n)),
+  ...list.map(([a, n]) => orderOnEdge(atAngle(a), WEAPON_BADGE_R, n)),
 ];
 
 /* Void Stardust: the three puddles at their usual spots, north of the boss and clockwise. The

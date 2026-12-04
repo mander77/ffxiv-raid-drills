@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { round2, unit } from "../../lib/geometry";
 import type { Point } from "../../types";
-import { SAFE_INSET } from "./sizes";
+import { SAFE_INSET, WEAPON_BADGE_R } from "./sizes";
 
 /** Where a weapon is, and the line it rests along on the floor (ux, uy): its long side, from the
     handle end to the tip. `held` is a weapon in the boss's hand: its icon alone, with no line. */
@@ -30,8 +30,6 @@ export interface WeaponProps {
 
 /** Half the length of the line a sword or an axe rests along. The app's choice. */
 const LINE_HALF = 9;
-/** The radius of the round badge each weapon's icon sits on. The app's choice. */
-const BADGE_R = 4.6;
 /** How big the icon is inside its badge. It leaves a gap to the badge's rim, so an icon's handle
     never runs into the line beneath when that line runs the same way. The app's choice. */
 const GLYPH_SCALE = 0.62;
@@ -94,7 +92,7 @@ interface WeaponIconProps {
 function WeaponIcon({ t, at }: WeaponIconProps) {
   return (
     <g className="icon" transform={`translate(${round2(at[0])} ${round2(at[1])})`}>
-      <circle className="badge" r={BADGE_R} />
+      <circle className="badge" r={WEAPON_BADGE_R} />
       <g transform={`scale(${GLYPH_SCALE})`}>
         {/* A sand outline first, so the icon stays readable over the boss or an attack. */}
         <g className="halo">

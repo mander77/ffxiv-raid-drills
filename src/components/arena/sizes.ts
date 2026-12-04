@@ -11,6 +11,9 @@ export const SAFE_INSET = 1.6;
 /** A spread marker's target circle: its radius. The app's choice. */
 export const TARGET_R = 4.2;
 
+/** The radius of the round badge each weapon's icon sits on. The app's choice. */
+export const WEAPON_BADGE_R = 4.6;
+
 /* ---------- a rock, drawn at the size it blocks ---------- */
 
 /** A rock's outline for a rock that blocks out to radius 1: ten corners, each a little past 1, so
