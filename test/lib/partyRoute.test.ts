@@ -18,6 +18,7 @@ import { slotsOf } from "../slots";
 
 /** The drills that draw the whole party so far. Each slice of issue #217 adds its mechanics. */
 const WITH_PARTY = [
+  "m-gwof-invuln",
   "m-gwof",
   "m-raw-axe",
   "m-raw-scythe",

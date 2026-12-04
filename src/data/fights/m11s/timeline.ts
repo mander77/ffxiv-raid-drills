@@ -43,8 +43,15 @@ const cometJob = (s: SlotName): string => {
 };
 /** Where you drop your meteor in Meteorain. */
 const dropYours = (s: SlotName): string => "Drop yours " + meteorDropOf(s) + ".";
-/** What a tank does in Great Wall of Fire (the owner, 2026-11-29). */
-const WALL_JOB = [
+/** What a tank does in the first Great Wall of Fire (the owner, 2026-12-04). */
+const WALL_INVULN_JOB = [
+  "MT: invuln, then take both hits in front, north then 45 degrees clockwise.",
+  "OT: wait in front of the boss, off both lines.",
+  "Then step off the line before its fire trail.",
+];
+/** What a tank does in the second Great Wall of Fire (the owner, 2026-11-29 and 2026-12-04). */
+const WALL_SHARED_JOB = [
+  "No invuln: keep it for Heartbreak Kick.",
   "First hit north: MT in front, OT behind.",
   "Second hit 45 degrees clockwise: OT in front, MT behind.",
   "Then step off the line before its fire trail.",
@@ -206,8 +213,8 @@ export const TIMELINE: readonly TimelineEvent[] = [
     t: at("Great Wall of Fire (castbar)"),
     n: "Great Wall of Fire",
     job: (s) => [
-      "Two Shared Tank Busters.",
-      ...byRole(s, { Healer: ["Shield and heal the tanks."], Melee: [], Ranged: [], Tank: WALL_JOB }),
+      "Two Tank Busters. MT takes both with an invuln.",
+      ...byRole(s, { Healer: ["Shield and heal the MT."], Melee: [], Ranged: [], Tank: WALL_INVULN_JOB }),
       "Stay out of each fire trail.",
       `It goes off about ${TRAIL_DELAY} seconds later.`,
     ],
@@ -294,10 +301,10 @@ export const TIMELINE: readonly TimelineEvent[] = [
   },
   {
     t: at("Great Wall of Fire (castbar)", 2),
-    n: "Great Wall of Fire",
+    n: "Great Wall of Fire (Second Time)",
     job: (s) => [
-      "Tanks share it with smaller cooldowns.",
-      ...byRole(s, { Healer: ["Heal them."], Melee: [], Ranged: [], Tank: WALL_JOB }),
+      "Two Shared Tank Busters. Tanks share them with smaller cooldowns.",
+      ...byRole(s, { Healer: ["Heal them."], Melee: [], Ranged: [], Tank: WALL_SHARED_JOB }),
       "Stay out of each fire trail.",
     ],
   },

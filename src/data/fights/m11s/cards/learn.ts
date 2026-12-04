@@ -678,10 +678,10 @@ export const LEARN_CARDS: QuizItem[] = [
     options: [
       {
         t: byRole(s, {
-          Healer: "Two Shared Tank Busters. Shield and heal the tanks, and stay out of the fire trail it leaves.",
-          Melee: "Two Shared Tank Busters on the tanks. Stay out of the fire trail it leaves.",
-          Ranged: "Two Shared Tank Busters on the tanks. Stay out of the fire trail it leaves.",
-          Tank: "Two Shared Tank Busters: one tank in front, one behind on the line.",
+          Healer: "Two Tank Busters. The first time, MT invulns both. Heal the tanks and stay out of the fire trails.",
+          Melee: "Two Tank Busters on the tanks. Stay out of the fire trail it leaves.",
+          Ranged: "Two Tank Busters on the tanks. Stay out of the fire trail it leaves.",
+          Tank: "Two Tank Busters. The first time, MT invulns both. The second time, the tanks share each.",
         }),
         correct: true,
       },
@@ -690,17 +690,19 @@ export const LEARN_CARDS: QuizItem[] = [
       { t: "Proteans on every player." },
     ],
     why: [
-      "The tanks share two hits, or one tank uses an invuln.",
+      "First time: MT invulns both hits. OT waits off the lines.",
+      "Second time: the tanks share each hit, with no invuln.",
+      "The invuln must be back for Heartbreak Kick.",
       `Each fire trail goes off about ${TRAIL_DELAY} seconds later.`,
       "Stay out of it.",
     ],
     rule: [
-      "Great Wall of Fire = two Shared Tank Busters.",
+      "Great Wall of Fire = two Tank Busters on the tanks.",
       byRole(s, {
-        Healer: "Heal the tanks.",
+        Healer: "First time, heal the MT. Second time, heal both tanks.",
         Melee: "Stay out of the fire trail.",
         Ranged: "Stay out of the fire trail.",
-        Tank: "First north, MT in front. Then 45 degrees clockwise, OT in front.",
+        Tank: "First time: MT invulns both. Second time: share them, no invuln.",
       }),
     ],
   })),

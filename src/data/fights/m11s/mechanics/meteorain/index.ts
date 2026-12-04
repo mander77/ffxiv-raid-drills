@@ -19,6 +19,8 @@ export {
   tripleHit,
   wallOfFireCrowd,
   wallOfFireDrill,
+  wallOfFireInvulnDrill,
+  wallOfFireInvulnScene,
   wallOfFireScene,
 } from "./scenes";
 export { H1_METEOR, H2_METEOR, TRIPLE_HIDE } from "./zones";

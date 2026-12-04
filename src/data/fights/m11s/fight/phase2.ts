@@ -8,21 +8,34 @@ import { lastLineStack, METEOR_ROCKS, SW_ROW, tankTetherScene, wallOfFireCrowd }
 import { cactbot, castStart } from "../sources";
 import { drill } from "./shared";
 
+/** Great Wall of Fire's drill: the first time the MT invulns both hits, the second time the tanks
+    share them. */
+const wallDrill = (n: number): string => (n === 1 ? "m-gwof-invuln" : "m-gwof");
+
 /** Great Wall of Fire: the first line buster, the second, then off the line. A tank plays it; for
-    the others it only moves the tanks (crowd). */
-const wallSeg = (n: number, scene: Scene): FightSeg => ({
-  title: "Great Wall of Fire",
-  drills: ["m-gwof"],
-  scene,
-  quarterTurns: 0,
-  from: castStart("GreatWallOfFireCast", "Great Wall of Fire (castbar)", n),
-  due: [cactbot("Great Wall of Fire 1", n), cactbot("Great Wall of Fire 2", n), cactbot("Explosion 2", n)],
-});
+    the others it only moves the tanks (crowd). The OT of the first one has a single step, due as
+    the last fire trail goes off: they wait off the lines for all of it. */
+const wallSeg = (n: number, scene: Scene): FightSeg => {
+  const due = [cactbot("Great Wall of Fire 1", n), cactbot("Great Wall of Fire 2", n), cactbot("Explosion 2", n)];
+  return {
+    title: "Great Wall of Fire",
+    drills: [wallDrill(n)],
+    scene,
+    quarterTurns: 0,
+    from: castStart("GreatWallOfFireCast", "Great Wall of Fire (castbar)", n),
+    due: scene.steps.length === 1 ? due.slice(-1) : due,
+  };
+};
 /** The nth Great Wall of Fire, for a tank. */
-export const wallOfFire = (n: number, s: SlotName): FightSeg[] => (partyOf(s).role === "Tank" ? [wallSeg(n, drill("m-gwof", s))] : []);
-/** Both Great Walls of Fire for a player who is not a tank: they only move the tanks. */
+export const wallOfFire = (n: number, s: SlotName): FightSeg[] => (partyOf(s).role === "Tank" ? [wallSeg(n, drill(wallDrill(n), s))] : []);
+/** The Great Walls of Fire a player does not play, which only move the tanks: both for a player
+    who is not a tank, and the first for the OT, whose one step leaves the MT's moves to this. */
 export const wallOfFireCrowds = (s: SlotName): FightSeg[] =>
-  partyOf(s).role === "Tank" ? [] : [1, 2].map((n) => wallSeg(n, wallOfFireCrowd(s)));
+  s === "OT"
+    ? [wallSeg(1, wallOfFireCrowd(s, true))]
+    : partyOf(s).role === "Tank"
+      ? []
+      : [1, 2].map((n) => wallSeg(n, wallOfFireCrowd(s, n === 1)));
 
 /** How long the last rock of the SW row stays after the third Shockwave cracks it, in seconds. The
     app's choice (no source says; the owner, 2026-12-02): as long as that segment runs on after its
