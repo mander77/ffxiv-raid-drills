@@ -1,6 +1,7 @@
 // What the Learn pictures share: drawing helpers, the players, the attacks an answer assumes,
 // and a picture built from a Practice drill step.
 
+import { TARGET_R } from "../../../../components/arena/sizes";
 import { angOf, dist, polar, stepZone, zoneCenter } from "../../../../lib/geometry";
 import { markRole, otherLightParty, partyOf, SLOT_NAMES } from "../../../../lib/party";
 import { partyNow, stackedAt, withYouAt } from "../../../../lib/partyRoute";
@@ -54,6 +55,11 @@ export type Who = [string, MarkRole];
 export const tag = (x: number, y: number, s: string): Overlay => ({ t: "tag", x, y, text: s });
 export const mark = (x: number, y: number, l: string, r: MarkRole): Overlay => ({ t: "mark", x, y, label: l, role: r });
 export const target = (p: Point): Overlay => ({ t: "target", x: p[0], y: p[1] });
+/** An order number at p: when the piece there goes off, 1 first. */
+export const orderMark = (p: Point, n: number | "?"): Overlay => ({ t: "order", x: p[0], y: p[1], n });
+/** An order number on the edge of a target circle at p: down and to its right, like a subscript, so
+    it stays clear of a meteor marker (up and to the right) and of the player mark in the middle. */
+export const orderOnTarget = (p: Point, n: number | "?"): Overlay => orderMark(at(135, TARGET_R, p), n);
 export const guide = (a: Point, b: Point): Overlay => ({ t: "guide", x: a[0], y: a[1], x2: b[0], y2: b[1] });
 /** A tether from its portal to a player. */
 export const tether = (portal: Point, p: Point): Overlay => ({ t: "tether", x: portal[0], y: portal[1], x2: p[0], y2: p[1] });
@@ -316,14 +322,14 @@ export function jump(s: SlotName, type: JumpWeaponType, a: number) {
 export const weapons = (list: Array<[number, JumpWeaponType]>): JumpWeapon[] =>
   list.map(([a, type]): JumpWeapon => ({ a, p: atAngle(a), type }));
 /** A second-set weapon, turned `turn` degrees away from lying square across the line to the boss. */
-/** A label between weapon w and the boss: its place in the order, or "?". */
-export const numAt = (w: JumpWeapon, l: string): Overlay => tag(...at(w.a, 16), l);
+/** An order number between weapon w and the boss: its place in the order, or "?". */
+export const numAt = (w: JumpWeapon, n: number | "?"): Overlay => orderMark(at(w.a, 16), n);
 /** The boss's jumps, from the middle through the given spots in turn. */
 export const path = (spots: Point[]): Overlay[] => spots.map((p, i) => guide(i ? spots[i - 1] : CENTER, p));
 /** Order labels on weapons, given as places in W (order[0] goes first), and his jumps in that order. */
 export const inOrder = (W: JumpWeapon[], order: number[]): Overlay[] => [
   ...path(order.map((i) => W[i].p)),
-  ...order.map((i, n) => numAt(W[i], String(n + 1))),
+  ...order.map((i, n) => numAt(W[i], n + 1)),
 ];
 
 /* Ultimate Trophy Weapons, clockwise: the first spawns south and slightly west, the last north. */
@@ -339,16 +345,13 @@ export const ultSet = (s: SlotName) => buildJumpSet(s, weapons(ULT));
 /** The pieces of the weapons whose spawn index passes `keep`, with their order numbers. */
 export function ultPart(s: SlotName, keep: (i: number) => boolean): Overlay[] {
   const R = ultSet(s);
-  return [
-    ...R.overlays.filter((o) => o.spawn != null && keep(o.spawn)),
-    ...R.W.map((w, i) => numAt(w, String(i + 1))).filter((_o, i) => keep(i)),
-  ];
+  return [...R.overlays.filter((o) => o.spawn != null && keep(o.spawn)), ...R.W.map((w, i) => numAt(w, i + 1)).filter((_o, i) => keep(i))];
 }
-/** Order labels for weapon spots with no weapon drawn yet ([angle, label] pairs, where the order
+/** Order numbers for weapon spots with no weapon drawn yet ([angle, number] pairs, where the order
     numbers go), and the boss's jumps through those spots after the first weapon (south, slightly west). */
-export const spotTags = (list: Array<[number, string]>, jumps = true): Overlay[] => [
+export const spotTags = (list: Array<[number, number | "?"]>, jumps = true): Overlay[] => [
   ...(jumps ? path([atAngle(200), ...list.map(([a]) => atAngle(a))]).slice(1) : []),
-  ...list.map(([a, l]) => tag(...at(a, 16), l)),
+  ...list.map(([a, n]) => orderMark(at(a, 16), n)),
 ];
 
 /* Void Stardust: the three puddles at their usual spots, north of the boss and clockwise. The
@@ -403,7 +406,7 @@ export const NUMBER_IN = 4;
 export const numbered = (ps: Point[]): Overlay[] =>
   ps.flatMap((p, i) => {
     const n = at(angOf([VOID_2_AT[0] - p[0], VOID_2_AT[1] - p[1]]), NUMBER_IN, p);
-    return [puddle(p), tag(n[0], n[1], String(i + 1))];
+    return [puddle(p), orderMark(n, i + 1)];
   });
 
 /* Arena Split: the platforms (PLATFORM_X, from BossMod) and the four towers. */

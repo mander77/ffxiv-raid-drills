@@ -65,6 +65,9 @@ type OverlayShape =
   // An attack whose size no source gives yet: a dashed grey ring with a "?".
   | ({ t: "unknown" } & At)
   | ({ t: "tag"; text: string } & At)
+  /** An order number: a small numbered badge at (x, y), beside a piece, that says when it goes off
+      (1 first). "?" is an order the picture does not know. */
+  | ({ t: "order"; n: number | "?" } & At)
   | ({ t: "mark"; label: string; role: MarkRole } & At)
   /** `n` numbers Orbital Omen's portals; the Arena Split's tether portals have none. */
   | ({ t: "portal"; vert: boolean; n?: number } & At)

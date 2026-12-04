@@ -6,11 +6,12 @@ import type { Overlay, Point } from "../../types";
 import { Aim } from "./marks/Aim";
 import { LineStackArrows } from "./marks/LineStackArrows";
 import { MeteorMark } from "./marks/MeteorMark";
+import { OrderMark } from "./marks/OrderMark";
 import { Push } from "./marks/Push";
 import { SoakMark } from "./marks/SoakMark";
 import { StackMark } from "./marks/StackMark";
 import { Turn } from "./marks/Turn";
-import { BURNING_CRACKS, BURST_FLASH, BURST_STREAKS, BURSTING_ROCK, CRACKED_ROCK, ROCK_OUTLINE, SAFE_INSET } from "./sizes";
+import { BURNING_CRACKS, BURST_FLASH, BURST_STREAKS, BURSTING_ROCK, CRACKED_ROCK, ROCK_OUTLINE, SAFE_INSET, TARGET_R } from "./sizes";
 import { pt } from "./svg";
 import { Tether } from "./Tether";
 import { Weapon } from "./Weapon";
@@ -138,7 +139,7 @@ export function Shape({ overlay: o }: ShapeProps) {
         </g>
       );
     case "target":
-      return <circle className="target" cx={round2(o.x)} cy={round2(o.y)} r="4.2" />;
+      return <circle className="target" cx={round2(o.x)} cy={round2(o.y)} r={TARGET_R} />;
     case "stackMark":
       return <StackMark x={o.x} y={o.y} n={o.n} />;
     case "meteorMark":
@@ -156,6 +157,8 @@ export function Shape({ overlay: o }: ShapeProps) {
         </g>
       );
     }
+    case "order":
+      return <OrderMark x={o.x} y={o.y} n={o.n} />;
     case "mark":
       return (
         <g className={`mk ${o.role}`}>

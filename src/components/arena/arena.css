@@ -438,6 +438,20 @@
     dominant-baseline: central;
     letter-spacing: 0.1px;
   }
+  /* Order numbers: a small dark badge with a light rim, so it reads on the sand and on an attack. */
+  .arena .ordermk circle {
+    fill: var(--arena-text);
+    stroke: oklch(1 0 0);
+    stroke-width: 0.3;
+  }
+  .arena .ordermk text {
+    fill: oklch(1 0 0);
+    font-family: var(--arena-mono);
+    font-weight: 700;
+    font-size: 2.3px;
+    text-anchor: middle;
+    dominant-baseline: central;
+  }
   .arena .mk rect {
     stroke: oklch(1 0 0);
     stroke-width: 0.35;

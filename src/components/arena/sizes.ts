@@ -8,6 +8,9 @@ import type { Point } from "../../types";
     it. Inside, not outside, so the ring never makes the safe ground look bigger than it is. */
 export const SAFE_INSET = 1.6;
 
+/** A spread marker's target circle: its radius. The app's choice. */
+export const TARGET_R = 4.2;
+
 /* ---------- a rock, drawn at the size it blocks ---------- */
 
 /** A rock's outline for a rock that blocks out to radius 1: ten corners, each a little past 1, so
