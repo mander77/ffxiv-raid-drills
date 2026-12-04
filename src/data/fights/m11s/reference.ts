@@ -44,7 +44,7 @@ export const REFERENCE: readonly ReferenceEntry[] = [
   { name: "Charybdistopia", picture: "k-charyb", cards: ["k-charyb"], drills: [], timeline: "n-8" },
   { name: "Ultimate Trophy Weapons", picture: "k-ult-spawn", cards: ["k-ult-spawn"], drills: ["m-ultimate"], timeline: "n-9" },
   { name: "Tornadoes", picture: "k-ult-tornado", cards: ["k-ult-tornado", "k-ult-touch"], drills: ["m-tornado"], timeline: "n-10" },
-  { name: "Great Wall of Fire", picture: "k-gwof", cards: ["k-gwof"], drills: ["m-gwof"], timeline: "n-12" },
+  { name: "Great Wall of Fire", picture: "k-gwof", cards: ["k-gwof"], drills: ["m-gwof-invuln", "m-gwof"], timeline: "n-12" },
   { name: "Orbital Omen", picture: "k-orbital-move", cards: ["k-orbital", "k-orbital-move"], drills: ["m-orbital"], timeline: "n-13" },
   {
     name: "Meteorain",

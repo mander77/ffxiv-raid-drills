@@ -6,7 +6,7 @@
 // ability's shape in yalms. Each size is read from source.gen.ts (`npm run import:sources`), by
 // the BossMod ability it belongs to. The arena is 40 yalms across and 100 units in this app.
 import { type Band, standardAttacks } from "../../../lib/attacks";
-import { addVec, angOf, dist, unit } from "../../../lib/geometry";
+import { addVec, angOf, attackHits, dist, unit } from "../../../lib/geometry";
 import type { Overlay, Point, Puddle, Reach, TankSpots } from "../../../types";
 import { BOSSMOD_ACTORS, BOSSMOD_ARENA_HALF, BOSSMOD_LOS, BOSSMOD_SPLIT, BOSSMOD_VOIDZONES } from "./source.gen";
 import { bossmod, cactbot, castStart } from "./sources";
@@ -336,13 +336,18 @@ const WALL_BACK = 28;
 export const WALL_SECOND_FACING = 45;
 
 /** The hit of a tank buster, on the tanks where they stand. It draws no player marks: the tanks'
-    own marks are on the arena. Great Wall of Fire is a line buster the two tanks share: the first
-    goes north, the second 45 degrees clockwise, and a target circle is on each tank. Foregone
-    Fatality hits each tethered tank alone (single-target, no AoE): a target circle on each.
+    own marks are on the arena. Great Wall of Fire is a line buster: the first goes north, the
+    second 45 degrees clockwise, and a target circle is on each tank in its line (both when they
+    share it, only the MT when the MT takes it with an invuln). Foregone Fatality hits each
+    tethered tank alone (single-target, no AoE): a target circle on each.
     Raw Steel draws nothing here: its drill draws its buster and cleaves when its step is answered. */
 export function busterPieces(name: string, boss: Point, tanks: TankSpots): Overlay[] {
-  const onTanks: Overlay[] = [tanks.MT, tanks.OT].map(([x, y]) => ({ t: "target", x, y }));
-  if (name.startsWith("Great Wall of Fire")) return [wallOfFire(boss, name.includes("#2") ? WALL_SECOND_FACING : 0), ...onTanks];
+  const target = ([x, y]: Point): Overlay => ({ t: "target", x, y });
+  const onTanks: Overlay[] = [tanks.MT, tanks.OT].map(target);
+  if (name.startsWith("Great Wall of Fire")) {
+    const line = wallOfFire(boss, name.includes("#2") ? WALL_SECOND_FACING : 0);
+    return [line, ...[tanks.MT, tanks.OT].filter((p) => attackHits(line, p)).map(target)];
+  }
   if (name.startsWith("Foregone Fatality")) return onTanks;
   return [];
 }

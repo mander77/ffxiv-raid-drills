@@ -4,7 +4,14 @@
 import type { Drill } from "../../../types";
 import { danceDrill } from "./mechanics/dance";
 import { eclFourWayDrill, eclStartDrill, eclTowersDrill, eclTwoWayDrill, kickDrill } from "./mechanics/ecliptic";
-import { meteorFirstDrill, meteorLastDrill, meteorSecondDrill, meteorThirdDrill, wallOfFireDrill } from "./mechanics/meteorain";
+import {
+  meteorFirstDrill,
+  meteorLastDrill,
+  meteorSecondDrill,
+  meteorThirdDrill,
+  wallOfFireDrill,
+  wallOfFireInvulnDrill,
+} from "./mechanics/meteorain";
 import {
   avalancheDrill,
   fireBreathDrill,
@@ -94,14 +101,14 @@ export const DRILLS: readonly Drill[] = [
   },
   { id: "m-tornado", order: 12, phase: P1, time: "3:46", title: "Ultimate Trophy Weapons: Tornadoes", kind: "bait", build: tornadoDrill },
   {
-    id: "m-gwof",
+    id: "m-gwof-invuln",
     order: 14,
     roles: ["Tank"],
     phase: P2,
-    time: "4:13 and 8:11",
-    title: "Great Wall of Fire",
-    kind: "sharedTankBuster",
-    build: wallOfFireDrill,
+    time: "4:13",
+    title: "Great Wall of Fire: Invuln",
+    kind: "tankBuster",
+    build: wallOfFireInvulnDrill,
   },
   {
     id: "m-orbital",
@@ -212,6 +219,17 @@ export const DRILLS: readonly Drill[] = [
     kind: "towerKnockback",
     soak: SPLIT_SOAK,
     build: avalancheDrill,
+  },
+  // Its id stays "m-gwof", from when one drill taught both, so a player's progress stays with it.
+  {
+    id: "m-gwof",
+    order: 24,
+    roles: ["Tank"],
+    phase: P4,
+    time: "8:11",
+    title: "Great Wall of Fire: Shared",
+    kind: "sharedTankBuster",
+    build: wallOfFireDrill,
   },
   // The variants are your puddles' wall. With no puddles, it is the next drill.
   {

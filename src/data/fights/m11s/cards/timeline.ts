@@ -28,6 +28,7 @@ const POINTS_BACK: Record<string, string> = {
   "Raw Steel Trophy (Second Time)": "Raw Steel Trophy (Axe or Scythe)",
   "Assault Evolved (Second Set)": "Trophy Weapons, Then Assault Evolved",
   "Void Stardust (Second Time)": "Trophy Weapons and Void Stardust",
+  "Great Wall of Fire (Second Time)": "Great Wall of Fire",
 };
 /** Whether row e can be an incorrect answer on the card for row i: anything, except a name that
     points back to a row that has not happened yet. */

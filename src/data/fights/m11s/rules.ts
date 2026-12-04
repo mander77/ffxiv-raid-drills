@@ -76,3 +76,18 @@ export const kickRule = (s: SlotName): Lines => [
 ];
 
 export const VOID_2_SPREAD_RULE: Lines = ["Spread: the first spread's spots, turned with the boss.", "His front is relative north."];
+
+/** The first Great Wall of Fire: the MT takes both hits with an invuln (the owner, 2026-12-04). */
+export const WALL_INVULN_RULE: Lines = [
+  "First time: MT invulns both hits, north then 45 degrees clockwise.",
+  "OT waits in front, off both lines.",
+  "Then step off the line before its fire trail.",
+];
+
+/** The second Great Wall of Fire: no invuln, so it is back for Heartbreak Kick. */
+export const WALL_SHARED_RULE: Lines = [
+  "Second time: no invuln, keep it for Heartbreak Kick.",
+  "First hit north: MT in front, OT behind.",
+  "Second hit 45 degrees clockwise: OT in front, MT behind.",
+  "Then step off the line before its fire trail.",
+];

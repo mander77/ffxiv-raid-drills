@@ -279,7 +279,7 @@ November 24: every fight draws its attacks with one set of functions, `src/lib/a
   so you hold your spot for the whole set and the tower stays until hit 7. Each hit flashes only
   the tower, not the whole floor.
 - Tank busters in Pressure (owner, 2026-11-29): a buster's hit draws no player marks, since the
-  arena shows every player. Great Wall of Fire draws its line and a target circle on each tank;
+  arena shows every player. Great Wall of Fire draws its line and a target circle on each tank in it;
   Foregone Fatality a target circle on each tank. Both sit on the tanks' marks at the hit's time.
   Raw Steel draws nothing extra: its drill draws its buster and cleaves.
 - Great Wall of Fire for the players who are not tanks (owner, 2026-11-29): the full fight moves
@@ -1111,6 +1111,13 @@ static wins.
   front and OT behind on the line; the second 45 degrees clockwise, OT in front and MT behind.
   Then a third step (owner, 2026-11-29): off the second line, back to his front, before its fire
   trail goes off (cactbot "Explosion 2").
+- Great Wall of Fire, invuln (owner, 2026-12-04): the first time, the MT invulns both hits (the
+  invuln lasts long enough) and stands in front on each line; the OT waits in front of the boss,
+  off both lines (NW, max melee). The second time is never invulned, so the invuln is back for
+  Heartbreak Kick: the tanks share it as above. Practice has two drills: "Great Wall of Fire:
+  Invuln" (`m-gwof-invuln`, Phase 2) and "Great Wall of Fire: Shared" (`m-gwof`, Phase 4; the old
+  id keeps a player's progress). The OT's invuln drill has one step, due as the last fire trail
+  goes off; the first time, Pressure draws a target circle only on the MT.
 - Raw Steel scythe, tank areas: 8 units around each tank spot (the app's choice), so wtfdig's
   spots count; the circle stays clear of the other tank's cone and the party's.
 - Meteorain, a tank's last tether (owner, 2026-11-29): cactbot has no line for it. The tank waits

@@ -149,5 +149,15 @@ export const WALL_TANKS: ReadonlyArray<Record<"MT" | "OT", Point>> = [
   { MT: polar(WALL_SECOND_FACING, WALL_SPOTS.back), OT: polar(WALL_SECOND_FACING, WALL_SPOTS.front) },
   { MT: polar(330, 17), OT: polar(300, 17) },
 ];
+/** The first Great Wall of Fire: the MT takes both hits alone with an invuln, which lasts long
+    enough for both. The MT stands in front on each line (north, then 45 degrees clockwise), then
+    steps off. The OT waits in front of the boss, off both lines and their fire trails, at the spot
+    the shared version steps off to (the owner, 2026-12-04). The second Great Wall of Fire is never
+    invulned (WALL_TANKS): the invuln must be back for Heartbreak Kick. */
+export const WALL_INVULN_TANKS: ReadonlyArray<Record<"MT" | "OT", Point>> = [
+  { MT: polar(0, WALL_SPOTS.front), OT: WALL_TANKS[2].OT },
+  { MT: polar(WALL_SECOND_FACING, WALL_SPOTS.front), OT: WALL_TANKS[2].OT },
+  WALL_TANKS[2],
+];
 /** A tank, or a player who is not one. */
 export const isTank = (x: SlotName): x is "MT" | "OT" => x === "MT" || x === "OT";

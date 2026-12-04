@@ -26,8 +26,7 @@ Stampede - M11S Mini-Guide"; decisions = `docs/decisions.md`.
 
 | Mechanic | Step | MT | OT | Source |
 |---|---|---|---|---|
-| Great Wall of Fire | First line buster (BossMod `Firewall`, a wild charge) | North of the boss, in front on the line | North, behind MT on the line | Owner (2026-11-29), the layout `busterPieces` already drew |
-| | Second line buster | 45 degrees clockwise (NE), behind OT | NE, in front | the same; out of the first fire trail |
+| Great Wall of Fire (first time) | Both line busters (BossMod `Firewall`) | Invuln: north, then 45 degrees clockwise (NE), in front on each line, alone | Waits in front of the boss (NW, max melee), off both lines and fire trails | Owner (2026-12-04) |
 | Orbital Omen | All four steps | The same dodge as everyone; the setup reminds the MT to keep the boss facing north | The same dodge | Hector 7:55 to 8:34 ("Main tank, keep the boss facing perfectly north"); owner (2026-11-29) |
 | Meteorain: first set | Line Stack (a wild charge) | In front of the NW Line Stack, under the boss, farther out than the melee who bait | the same | wtfdig ("Stand in front of NW line stack"); Hector 9:30 ("our tanks are in front"); decisions; arena `FIRST_STACK_TANKS` |
 | Meteorain: second set | Tank tether | The tether to the northern rock (NE) | The tether to the southern rock (SW) | wtfdig ("Take NE tank tether", "Take SW tank tether"); Hector 10:12 ("main tank should always pick up the tether tethered to the northern meteor"). Owner (2026-11-29): anywhere on the tether's line. Owner (2026-12-04): from any portal, even across the arena; the shown spot is the middle of the line's clear stretch, clear of the party, the rocks and the boss |
@@ -49,6 +48,8 @@ Tanks go north with the ranged: MT in the NW tower with R1, OT in the NE tower w
 
 | Mechanic | Step | MT | OT | Source |
 |---|---|---|---|---|
+| Great Wall of Fire (second time) | First line buster (BossMod `Firewall`, a wild charge) | North of the boss, in front on the line | North, behind MT on the line | Owner (2026-11-29), the layout `busterPieces` already drew; no invuln (owner, 2026-12-04) |
+| | Second line buster | 45 degrees clockwise (NE), behind OT | NE, in front | the same; out of the first fire trail |
 | Ecliptic Stampede | Start | Under the boss, with the melee | the same | wtfdig ("Stack middle under boss") |
 | | Towers | The first tank tower clockwise from A | The first counterclockwise | wtfdig ("Take CW solo tower from A", "Take CCW solo tower from A"); decisions |
 | | Tether | Opposite your portal, then clockwise to the corner | the same | wtfdig ("Take tether opposite + CW"); mini-guide 2:15 |
@@ -70,3 +71,6 @@ Tanks go north with the ranged: MT in the NW tower with R1, OT in the NE tower w
 5. Heartbreak Kick (owner, later the same day): one tank soaks each set, the other waits out of
    the tower. The drill's example order is MT, OT, MT.
 6. Great Wall of Fire: after the second hit, step off its line before the fire trail.
+7. Great Wall of Fire (owner, 2026-12-04): the first time, the MT invulns both hits (the invuln
+   lasts long enough) and the OT waits off the lines. The second time is never invulned, so the
+   invuln is back for Heartbreak Kick: the tanks share each hit, as in item 4.

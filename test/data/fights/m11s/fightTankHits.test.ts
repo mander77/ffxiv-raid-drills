@@ -2,6 +2,7 @@
 // so they run beside the other full-fight tests (fight.test.ts).
 import { assert, test } from "vitest";
 import { busterPieces } from "../../../../src/data/fights/m11s/attacks";
+import { cactbot } from "../../../../src/data/fights/m11s/sources";
 import { newFightState, seek, tanksAt, viewOf } from "../../../../src/lib/fight";
 import { attackHits, dist } from "../../../../src/lib/geometry";
 import { READY_SLOTS } from "../../../../src/lib/party";
@@ -32,13 +33,19 @@ test("a tank hit draws no player marks, and hits the tanks where they stand at i
             [tanks.MT, tanks.OT].some((t) => dist(t, p) < 0.01),
             `${where}: a target off the tanks`,
           );
+        const wall = hit.name.startsWith("Great Wall of Fire");
         if (hit.name.startsWith("Raw Steel")) assert.isEmpty(pieces, `${where}: its drill draws its hits`);
-        else assert.lengthOf(targets, 2, where);
-        // Great Wall of Fire: both tanks stand in its line, whoever you play.
+        else if (!wall) assert.lengthOf(targets, 2, where);
+        // Great Wall of Fire, whoever you play: the first time the MT takes both hits alone with an
+        // invuln and the OT stays out of the line; the second time both tanks stand in it. A target
+        // circle is on each tank in the line.
         const line = pieces.find((o) => o.t === "band");
-        if (hit.name.startsWith("Great Wall of Fire")) {
+        if (wall) {
           if (line?.t !== "band") throw new Error(`${where}: no line`);
-          for (const who of ["MT", "OT"] as const) assert.ok(attackHits(line, tanks[who]), `${where}: ${who} out of the line`);
+          const first = hit.t < cactbot("Great Wall of Fire 1", 2);
+          assert.ok(attackHits(line, tanks.MT), `${where}: MT out of the line`);
+          assert.equal(attackHits(line, tanks.OT), !first, `${where}: OT ${first ? "in" : "out of"} the line`);
+          assert.lengthOf(targets, first ? 1 : 2, where);
         }
       }
     });
