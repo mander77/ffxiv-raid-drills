@@ -334,7 +334,7 @@ export function latestRocks(pieces: readonly Overlay[]): Overlay[] {
   return [...at.values()];
 }
 
-/** Overlays sorted into their layers: name tags and portals are labels, tethers are tethers,
+/** Overlays sorted into their layers: name tags, order numbers and portals are labels, tethers are tethers,
     knockback arrows are pushes, role marks are marks, the boss's weapons are weapons, and the rest
     is ground, with the attacks under the other pieces. Portals, tethers and knockback arrows stay
     out of the ground, which is clipped to the floor: a tether portal stands outside the wall, and
@@ -351,6 +351,7 @@ export function pieceLayers(
         os.filter(
           (o) =>
             o.t !== "tag" &&
+            o.t !== "order" &&
             o.t !== "mark" &&
             o.t !== "stackMark" &&
             o.t !== "meteorMark" &&
@@ -364,7 +365,7 @@ export function pieceLayers(
     tethers: draw(os.filter((o) => o.t === "tether")),
     weapons: draw(os.filter(isWeapon)),
     pushes: draw(os.filter((o) => o.t === "knockback")),
-    labels: draw(os.filter((o) => o.t === "tag" || o.t === "portal")),
+    labels: draw(os.filter((o) => o.t === "tag" || o.t === "order" || o.t === "portal")),
     marks: draw(os.filter((o) => o.t === "mark" || o.t === "stackMark" || o.t === "meteorMark")),
   };
 }

@@ -25,6 +25,7 @@ import {
   mark,
   numbered,
   orbitalSide,
+  orderMark,
   PUDDLE_PIECES,
   PUDDLES,
   pairsAt,
@@ -71,10 +72,10 @@ export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = 
     return {
       overlays: [],
       boss: BOSS,
-      after: PUDDLES.map((p, i) => tag(p[0], p[1], String(i + 1))),
+      after: PUDDLES.map((p, i) => orderMark(p, i + 1)),
       answer: PUDDLES.map((p) => circle(p, PUDDLE_R)),
       options: [
-        show([...PUDDLE_PIECES, ...PUDDLES.map((p, i) => tag(p[0], p[1], String(i + 1)))]),
+        show([...PUDDLE_PIECES, ...PUDDLES.map((p, i) => orderMark(p, i + 1))]),
         show([...spreadHits(spread), puddle(edge), ...spread, say("3 PUDDLES ON ONE SPOT", 8)]),
         show([puddle([50, 36]), stackHit(stack), ...stack, say("3 PUDDLES UNDER THE STACK", 94)]),
         show([
@@ -84,7 +85,7 @@ export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = 
               [68, 50],
               [50, 70],
             ] as Point[]
-          ).flatMap((p, i) => [puddle(p), tag(p[0], p[1], String(i + 1))]),
+          ).flatMap((p, i) => [puddle(p), orderMark(p, i + 1)]),
         ]),
       ],
     };

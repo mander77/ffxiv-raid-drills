@@ -167,7 +167,7 @@ src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, click
                      player), TakenTether (a tether a player takes, with its portal), sizes.ts (drawing sizes the pieces share, such as SAFE_INSET, and the
                      rock's outline), svg.ts (pt, the "x,y" text of a path), arena.css
 src/components/arena/marks/  the small pieces Shape draws with, one file each: StackMark,
-                     MeteorMark, SoakMark (a tower's soak dots), Push (a knockback's arrow),
+                     MeteorMark, OrderMark (an order number), SoakMark (a tower's soak dots), Push (a knockback's arrow),
                      LineStackArrows, Aim (a cone's arrow), Turn (the boss turning)
 src/components/ui/   shadcn/ui components, as the shadcn CLI writes them
 src/pages/           React pages, one per route: HomePage (/), LearnPage (/learn), PracticePage
@@ -559,6 +559,10 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   fireball over their head (`{t:"meteorMark"}`). A scene's `headMark` with `marker: "meteor"`
   puts it on you or on `on`, and `also` on other players of the party. `HeadMarker` draws each
   kind of head marker.
+- **Order number**: a small dark badge with a number beside a piece, that says when it goes off,
+  1 first (`{t:"order"}`, `OrderMark`). Every picture that asks about an order numbers its
+  pieces with it (`orderMark`, `orderOnTarget`, `numAt` in the pictures' helpers), never with a
+  name tag.
 - **Bait circle**: a circle on you the size of the attack you bait, while its step is asked
   (`Step.bait`). The full fight draws it on your moving marker.
 - **Tether**: a line from a portal to a player (`{t:"tether"}`, `Tether.tsx`), red until

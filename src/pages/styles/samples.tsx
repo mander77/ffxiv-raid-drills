@@ -212,6 +212,18 @@ export const ARENA_LINES: readonly ArenaLine[] = [
     drawnBy: (o) => o.t === "meteorMark",
   },
   {
+    name: "Order Number",
+    meaning: "When a piece goes off: 1 first. On Learn pictures that ask about an order.",
+    piece: (
+      <>
+        <Shape overlay={{ t: "target", x: 20, y: 10 }} />
+        <Shape overlay={{ t: "order", x: 23, y: 13, n: 1 }} />
+        <Shape overlay={{ t: "target", x: 40, y: 10 }} />
+        <Shape overlay={{ t: "order", x: 43, y: 13, n: 2 }} />
+      </>
+    ),
+  },
+  {
     name: "Line to Stack In",
     meaning: "A line from the boss through a marked player: stand in it together. The arrows point in.",
     piece: <Shape overlay={EXAMPLE.lineStack([0, 10], 90, 24, 6)} />,

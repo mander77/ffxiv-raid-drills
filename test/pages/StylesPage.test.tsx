@@ -75,6 +75,7 @@ test("the styles page shows the tether beside the guide, short, stretched and an
       "Stack Marker",
       "Spread Marker",
       "Meteor Marker",
+      "Order Number",
       "Line to Stack In",
       "Another Player's Line",
     ],

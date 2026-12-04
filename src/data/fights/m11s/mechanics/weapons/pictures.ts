@@ -165,7 +165,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: SlotName) => Picture>>
       answer: [circle(W[0].p, 9)],
       options: [
         show(inOrder(W, [0, 1, 2]), [circle(W[0].p, 9)]),
-        show([...path([W[2].p]), numAt(W[2], "1"), say("ALWAYS THE SWORD FIRST", 8)], [circle(W[2].p, 9)]),
+        show([...path([W[2].p]), numAt(W[2], 1), say("ALWAYS THE SWORD FIRST", 8)], [circle(W[2].p, 9)]),
         show([mark(66, 42, "MT", "T"), ...inOrder(W, [1, 0, 2])], [circle(W[1].p, 9)]),
         show(W.map((w) => numAt(w, "?"))),
       ],
@@ -236,18 +236,18 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: SlotName) => Picture>>
         show(inOrder(W, [0, 1, 2]), [circle(W[0].p, 9)]),
         show([...inOrder(W, [1, 2, 0]), say("THE ONE HE FACED IN SET 1", 94)], [circle(W[1].p, 9)]),
         show(inOrder(W, [2, 1, 0]), [circle(W[2].p, 9)]),
-        show([you(s, [24, 33]), ...path([W[1].p]), numAt(W[1], "1")], [circle(W[1].p, 9)]),
+        show([you(s, [24, 33]), ...path([W[1].p]), numAt(W[1], 1)], [circle(W[1].p, 9)]),
       ],
     };
   },
   "k-ult-spawn": (s) => {
     const R = ultSet(s),
-      cw: Array<[number, string]> = [
-        [315, "2"],
-        [90, "3"],
-        [180, "4"],
-        [270, "5"],
-        [0, "6"],
+      cw: Array<[number, number]> = [
+        [315, 2],
+        [90, 3],
+        [180, 4],
+        [270, 5],
+        [0, 6],
       ];
     return {
       overlays: ultPart(s, (i) => i === 0),
@@ -258,11 +258,11 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: SlotName) => Picture>>
         show(spotTags(cw), [circle(at(315, 29), 7)]),
         show(
           spotTags([
-            [45, "2"],
-            [270, "3"],
-            [180, "4"],
-            [90, "5"],
-            [0, "6"],
+            [45, 2],
+            [270, 3],
+            [180, 4],
+            [90, 5],
+            [0, 6],
           ]),
           [circle(at(45, 29), 7)],
         ),

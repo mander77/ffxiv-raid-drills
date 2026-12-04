@@ -22,6 +22,7 @@ import {
   NE_STACK,
   NO_HEALERS,
   NONTANK,
+  orderOnTarget,
   pictureSeed,
   proteans,
   RAIDWIDE,
@@ -170,8 +171,10 @@ export const METEORAIN_PICTURES: Partial<Record<string, (s: SlotName) => Picture
       const mine = groups.flatMap((g, i) => g.map(([l], j) => (l === s ? SETS[i][j] : null))).find((p) => p != null);
       return show([...pieces, ...meteorMarks(pieces), ...(text ? [say(text, 8)] : [])], mine ? [circle(mine, 6)] : []);
     };
+    // Each meteor's set number beside its circle, before and after Lock In: the sets land in this order.
+    const landOrder = SETS.flatMap((set, i) => set.map((p) => orderOnTarget(p, i + 1)));
     return {
-      overlays: SETS.flat().map(target),
+      overlays: [...SETS.flat().map(target), ...landOrder],
       boss: BOSS,
       after: [...order([M, H, R]).pieces, say("MELEE > HEALERS > RANGED", 8)],
       // A tank baits no meteor, so the answer circles the three sets.
