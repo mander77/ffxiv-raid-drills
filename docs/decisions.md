@@ -1024,6 +1024,17 @@ static wins.
   The step "Where do you go?" is due at "--Meteor Markers 1--" (4:53.2), so it now shows for 6.1
   seconds, not 1.1. The other roles still start at 4:52.1: their scene draws the melee's meteor
   markers from its start, and the markers come only at 4:53.2.
+- Meteorain, the bait card (owner, 2026-12-04, issue 331): Learn has one card per role for where
+  you go to get the meteor marker ("k-meteor-bait"). The melee, healers and ranged go under the
+  boss in their own set; the ranged keep out of the NE rock's explosion. A tank's card asks
+  whether a tank takes one: no, they stand in front for the first Line Stack. In the pictures the
+  two baiters stand on either side of the boss's middle (light party 1 west, light party 2 east;
+  the ranged south), the app's choice so the marks do not cover each other.
+- The meteor marker's look (owner, 2026-12-04): a comet on the top right corner of the player's
+  mark, the way an order number sits on the edge of its circle. Its tail is long, narrows to a
+  point and has a dark outline, so it reads as a comet at phone size. Before, it floated above the
+  mark and looked apart from its player. The owner rejected a smaller meteor with a short pale
+  flame: it looked like an orange dot.
 - Meteorain rocks (owner, 2026-11-28): every correct melee drop keeps 6 yalms (`ROCK_GAP`) from
   every correct healer drop. The melee drop within 5 units (M1) or 2.5 units (M2) of their rock
   spots, and the healers' areas keep `ROCK_GAP` from all of those spots. A melee baits the first

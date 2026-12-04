@@ -235,8 +235,11 @@
     stroke-width: 0.45;
     stroke-linejoin: round;
   }
+  /* The comet's tail: pale fire with a dark outline, so it stands out on the sand. */
   .arena .meteormk .flame {
     fill: var(--arena-flame);
+    stroke: var(--arena-aoe);
+    stroke-width: 0.35;
   }
   .arena .stackmk text {
     fill: var(--arena-aoe);
