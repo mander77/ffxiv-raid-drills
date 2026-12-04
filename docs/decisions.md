@@ -1019,6 +1019,11 @@ static wins.
   the tanks next to the rocks and the party). Practice keeps them on the answer only while no next question is asked, so they never reach
   Triple Tyrannhilation (issue 279). The tank's Learn picture is built under the picture's own
   seed, so you and the other tank stand on the tethers it draws.
+- Meteorain, the melee's bait step (issue 331): on the fight clock, a melee's First Set starts
+  when the Meteorain cast bar starts (`castStart`, 4:47.1), not when the cast goes off (4:52.1).
+  The step "Where do you go?" is due at "--Meteor Markers 1--" (4:53.2), so it now shows for 6.1
+  seconds, not 1.1. The other roles still start at 4:52.1: their scene draws the melee's meteor
+  markers from its start, and the markers come only at 4:53.2.
 - Meteorain rocks (owner, 2026-11-28): every correct melee drop keeps 6 yalms (`ROCK_GAP`) from
   every correct healer drop. The melee drop within 5 units (M1) or 2.5 units (M2) of their rock
   spots, and the healers' areas keep `ROCK_GAP` from all of those spots. A melee baits the first
