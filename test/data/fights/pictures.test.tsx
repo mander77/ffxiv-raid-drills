@@ -28,8 +28,13 @@ const boxOf = (o: Overlay): Box | null => {
 const overlap = (a: Box, b: Box, pad: number): boolean => a[0] < b[2] - pad && b[0] < a[2] - pad && a[1] < b[3] - pad && b[1] < a[3] - pad;
 /** Pictures where your mark stands under the boss on purpose, so it covers part of his dot, as
     "<fight> <card> <slot>": in M11S a melee waits there in Ecliptic Stampede while the others take
-    the tethers. */
-const UNDER_BOSS: ReadonlySet<string> = new Set(["m11s k-ecl-tether M1", "m11s k-ecl-tether M2"]);
+    the tethers, and the melee go there for their Meteorain meteor markers (on every slot's
+    picture of it but the healers' and ranged', which show their own set). */
+const UNDER_BOSS: ReadonlySet<string> = new Set([
+  "m11s k-ecl-tether M1",
+  "m11s k-ecl-tether M2",
+  ...["M1", "M2", "MT", "OT"].map((s) => `m11s k-meteor-bait ${s}`),
+]);
 /** Whether a label's box reaches into the boss's round dot: the box's nearest point to his middle
     is inside the dot, by more than `pad`. */
 const onDot = (b: Box, boss: { x: number; y: number }, pad: number): boolean => {

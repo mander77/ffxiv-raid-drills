@@ -49,7 +49,7 @@ export const REFERENCE: readonly ReferenceEntry[] = [
   {
     name: "Meteorain",
     picture: "k-meteor-drop",
-    cards: ["k-meteor-order", "k-meteor-drop", "k-meteor-stack"],
+    cards: ["k-meteor-order", "k-meteor-bait", "k-meteor-drop", "k-meteor-stack"],
     drills: ["m-meteor-1", "m-meteor-2", "m-meteor-3", "m-meteor-4"],
     timeline: "n-14",
   },
