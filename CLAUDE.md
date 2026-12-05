@@ -475,7 +475,7 @@ rebase, run CI or approve a preview again when `main` moves.
     test for the folder (`src/lib/fight/` → `test/lib/fight.test.ts`). The styles page tests
     `icons.tsx` and its own `samples.tsx`; shadcn/ui's files (`ui/`, `utils.ts`) have none. Find
     elements by role and text, the way a player would.
-  - Biome checks every file in `src/`, `test/`, `e2e/` and `scripts/` by itself (globs in
+  - Biome checks every file in `src/`, `test/`, `e2e/`, `scripts/` and the fight-review skill's scripts by itself (globs in
     `files.includes` in `biome.json`), so a new file needs no entry. Biome formats M11S's data
     files like every other file. In them (`src/data/fights/m11s/` and every folder in it, but the
     top-level `index.ts`, `fightInfo.ts` and `reference.ts`) it skips the lint rules
@@ -683,7 +683,7 @@ The plans are GitHub issues. Run `gh issue list --repo mander77/ffxiv-raid-drill
   its pinned sources and the static's strat, and checks that each screen teaches the correct
   move in the correct order. It lists everything the boss does, finds what the site leaves out
   or does not draw on the arena, and splits a whole fight between subagents. Its scripts
-  (`zone-sweep`, `coverage`) run every drill variant and every pick. It only reads and reports. Run it in a fresh session, after a
+  (`zone-sweep`, `coverage`) run every drill variant and every pick; the type check and lint check them, though no test runs them. It only reads and reports. Run it in a fresh session, after a
   change to a mechanic and before a new fight ships.
 - `docs/vocabulary.md`: the words the site shows, with a conversion table for outside sources.
 - `docs/decisions.md`: decisions, ideas the owner rejected (do not propose them again), fight

@@ -39,5 +39,7 @@
     // "@/..." means "src/...", the same as the alias in vite.config.ts. shadcn/ui writes its imports this way.
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "test", "e2e", "vite.config.ts", "playwright.config.ts"]
+  // The fight-review skill's scripts too: they run only in a review, so the type check keeps them
+  // in step with the code they import.
+  "include": ["src", "test", "e2e", ".claude/skills/fight-review/scripts", "vite.config.ts", "playwright.config.ts"]
 }
