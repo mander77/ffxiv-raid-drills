@@ -144,7 +144,9 @@ src/components/      React components: Header, Footer (links to the pages that a
                      (Pick a Fight, for an address with no fight when there are several),
                      FightPicker (the header's fight menu, only with more than one fight),
                      PageContainer, PageErrorBoundary (around the routes: a page that
-                     did not load shows Reload, not a blank page), SlotSwitch, ShareButton (a toast
+                     did not load shows Reload, not a blank page), PageTitle (a tab page's
+                     <title>: its card or mechanic, the tab, the fight, the site; Share sends
+                     it), SlotSwitch, ShareButton (a toast
                      says the link was copied), Toasts (the Toaster, drawn from the first toast on), TabNav, TabMenu (the tabs as one button below lg), ThemeProvider and ModeToggle (light and
                      dark mode),
                      CategoryIcons and CategoryKey (the ability category icons, in their colours), icons (every icon

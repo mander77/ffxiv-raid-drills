@@ -33,7 +33,7 @@ export function Header() {
           <h1 className="font-display text-2xl tracking-wide">
             <Link
               to={link("/")}
-              className="inline-flex items-center gap-2 rounded-md hover:opacity-90 focus-visible:ring-3 focus-visible:ring-highlight focus-visible:outline-none"
+              className="inline-flex items-center gap-2 rounded-md hover:opacity-90 focus-visible:ring-3 focus-visible:ring-highlight focus-visible:outline-hidden"
             >
               <TitleIcon />
               FFXIV Raid Drills

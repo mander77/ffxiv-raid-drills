@@ -25,7 +25,7 @@ export function TabMenu({ className }: TabMenuProps) {
       <SheetTrigger
         aria-label={tab ? `Tabs. You are on ${tab}` : "Tabs"}
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-t-md bg-highlight px-2 py-1.5 font-display text-base tracking-wide text-highlight-foreground focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none",
+          "inline-flex items-center gap-1.5 rounded-t-md bg-highlight px-2 py-1.5 font-display text-base tracking-wide text-highlight-foreground focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-hidden",
           className,
         )}
       >

@@ -15,7 +15,7 @@ export function FightPicker() {
   const label = fight ? `${fight.info.short} ${fight.info.full}` : "Pick a Fight";
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className="inline-flex items-center gap-1 rounded-full bg-black/25 px-2.5 py-0.5 text-sm font-medium whitespace-nowrap hover:bg-black/35 focus-visible:ring-3 focus-visible:ring-highlight focus-visible:outline-none">
+      <DropdownMenuTrigger className="inline-flex items-center gap-1 rounded-full bg-black/25 px-2.5 py-0.5 text-sm font-medium whitespace-nowrap hover:bg-black/35 focus-visible:ring-3 focus-visible:ring-highlight focus-visible:outline-hidden">
         <span className="sr-only">Fight: </span>
         {label}
         <OpenMenuIcon aria-hidden="true" className="size-4" />

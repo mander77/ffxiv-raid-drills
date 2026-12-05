@@ -8,6 +8,7 @@ import { useSlotStore } from "../../stores/slot";
 import type { QuizItem } from "../../types";
 import { ChipRow } from "../ChipRow";
 import { NextCardIcon, PreviousCardIcon } from "../icons";
+import { PageTitle } from "../PageTitle";
 import { RoundDone } from "../RoundDone";
 import { QuestionCard } from "./QuestionCard";
 
@@ -60,14 +61,17 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
     if (round.finished) {
       const mine = round.slot === slot;
       return (
-        <RoundDone
-          correct={mine ? round.correct : 0}
-          done={mine ? round.done : 0}
-          onAgain={() => {
-            newRound(fight, tab);
-            navigate(link(items[0].id));
-          }}
-        />
+        <>
+          <PageTitle detail="Round Done" />
+          <RoundDone
+            correct={mine ? round.correct : 0}
+            done={mine ? round.done : 0}
+            onAgain={() => {
+              newRound(fight, tab);
+              navigate(link(items[0].id));
+            }}
+          />
+        </>
       );
     }
     return <Navigate to={link(round.current ?? items[0].id)} replace />;
@@ -124,14 +128,18 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
   );
 
   return (
-    <QuestionCard
-      key={`${item.id}-${slot}`}
-      item={item}
-      slot={slot}
-      previewAnswers={previewAnswers}
-      top={top}
-      onAnswer={(correct) => record(fight, item.id, correct, tab, slot)}
-      onNext={goNext}
-    />
+    <>
+      {/* The card's chip names it: its mechanic on Learn, its phase on Timeline. */}
+      <PageTitle detail={chips.find((g) => g.ids.includes(item.id))?.name} />
+      <QuestionCard
+        key={`${item.id}-${slot}`}
+        item={item}
+        slot={slot}
+        previewAnswers={previewAnswers}
+        top={top}
+        onAnswer={(correct) => record(fight, item.id, correct, tab, slot)}
+        onNext={goNext}
+      />
+    </>
   );
 }

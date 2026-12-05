@@ -20,6 +20,7 @@ import { FightDataContext } from "../lib/fightScope";
 import { READY_SLOTS } from "../lib/party";
 import { drillFor, kindsOf } from "../lib/practice";
 import { withSeed } from "../lib/random";
+import { pageTitle } from "../lib/tabs";
 import type { Category, Drill, DrillKind, Marker, Overlay, Scene } from "../types";
 import {
   ANSWER_STYLES,
@@ -101,6 +102,7 @@ export function StylesPage() {
   return (
     <FightDataContext value={fights[0]}>
       <main>
+        <title>{pageTitle("Styles")}</title>
         <PageContainer className="space-y-10 py-6">
           <header className="space-y-1">
             <h1 className="font-display text-3xl font-bold">Styles</h1>
@@ -293,7 +295,7 @@ function IconItem({ picture, zoomed, name, meaning, children }: IconItemProps) {
       <div className="min-w-0 space-y-1">
         <Dialog>
           <h3 className="font-semibold">
-            <DialogTrigger className="text-left after:absolute after:inset-0 after:rounded-lg focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-ring">
+            <DialogTrigger className="text-left after:absolute after:inset-0 after:rounded-lg focus-visible:outline-hidden focus-visible:after:ring-2 focus-visible:after:ring-ring">
               {name}
             </DialogTrigger>
           </h3>
@@ -354,8 +356,8 @@ interface CategoryItemProps {
   fights: readonly FightData[];
 }
 
-/** An ability category: its icon large, in its colour, and at its size beside a name, with how many
-    abilities of the fight have it. */
+/** An ability category: its icon large, in its colour, and at its size beside a name, its cast's
+    square with seconds on it, and how many abilities of the fight have it. */
 function CategoryItem({ cat, fights }: CategoryItemProps) {
   const Icon = CATEGORY_ICON[cat];
   const rows = rowsWith(fights, cat);
@@ -365,6 +367,7 @@ function CategoryItem({ cat, fights }: CategoryItemProps) {
         <>
           <Icon aria-hidden="true" className={cn("size-10", CATEGORY_TEXT[cat])} />
           <Icon aria-hidden="true" className={cn("size-4", CATEGORY_TEXT[cat])} />
+          <CastSquare mark={{ cats: [cat] }}>12</CastSquare>
         </>
       }
       zoomed={<Icon aria-hidden="true" className={cn("size-48", CATEGORY_TEXT[cat])} />}
