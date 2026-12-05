@@ -1,7 +1,8 @@
 // The catalogue of fights (src/data/fights/index.ts): its light entries name the same fights as
 // their data, and each fight's data loads once.
-import { assert, test } from "vitest";
-import { FIGHTS, fightById, loadEveryFight, loadFight } from "../../../src/data/fights";
+import { assert, test, vi } from "vitest";
+import { FIGHTS, type FightEntry, fightById, loadEveryFight, loadFight } from "../../../src/data/fights";
+import type { FightData } from "../../../src/data/fights/types";
 import { FIGHT_DATA } from "../../fights";
 
 test("each entry has the id and the names of the fight its load gives", () => {
@@ -26,4 +27,20 @@ test("a fight loads once: every call gives the same promise, and its data once l
   assert.equal(data.id, entry.id);
   assert.equal(loadEveryFight(), loadEveryFight());
   assert.deepEqual(await loadEveryFight(), FIGHT_DATA);
+});
+
+test("a fight whose load fails loads again on the next call", async () => {
+  const data = FIGHT_DATA[0];
+  const load = vi.fn<() => Promise<FightData>>().mockRejectedValueOnce(new Error("no such file")).mockResolvedValue(data);
+  const entry: FightEntry = { ...FIGHTS[0], id: "retry", load };
+  const first = loadFight(entry);
+  await first.then(
+    () => assert.fail("the first load fails"),
+    () => {},
+  );
+  const second = loadFight(entry);
+  assert.notEqual(second, first);
+  assert.equal(await second, data);
+  assert.equal(loadFight(entry), second, "a load that worked is kept");
+  assert.equal(load.mock.calls.length, 2);
 });

@@ -8,6 +8,7 @@ import { Navigate, Route, Routes, useLocation } from "react-router";
 import { FightGate } from "./components/FightGate";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
+import { PageErrorBoundary } from "./components/PageErrorBoundary";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { Toasts } from "./components/Toasts";
 import { TooltipProvider } from "./components/ui/tooltip";
@@ -45,22 +46,25 @@ export function App() {
               {/* PageLoading shows while a page's file loads. When you change tabs, the router
                   changes the address in a transition, so the old page stays up until the new one
                   is ready: only the first page of a visit can show PageLoading. */}
-              <Suspense fallback={<PageLoading />}>
-                <Routes>
-                  <Route path="/styles" element={<StylesPage />} />
-                  {/* TS note: ":card?" is an optional part of the address, read with useParams().
+              {/* A page whose file or fight did not load shows a Reload button, not a blank page. */}
+              <PageErrorBoundary resetKey={pathname}>
+                <Suspense fallback={<PageLoading />}>
+                  <Routes>
+                    <Route path="/styles" element={<StylesPage />} />
+                    {/* TS note: ":card?" is an optional part of the address, read with useParams().
                     ":fight?" makes each page work with and without the fight's id in front. */}
-                  <Route path="/:fight?" element={<FightGate />}>
-                    <Route index element={<HomePage />} />
-                    <Route path="learn/:card?" element={<LearnPage />} />
-                    <Route path="practice/:drill?/:code?" element={<PracticePage />} />
-                    <Route path="timeline/:card?" element={<TimelinePage />} />
-                    <Route path="pressure/:code?/:picks?" element={<PressurePage />} />
-                    <Route path="sheet" element={<CheatSheetPage />} />
-                  </Route>
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </Routes>
-              </Suspense>
+                    <Route path="/:fight?" element={<FightGate />}>
+                      <Route index element={<HomePage />} />
+                      <Route path="learn/:card?" element={<LearnPage />} />
+                      <Route path="practice/:drill?/:code?" element={<PracticePage />} />
+                      <Route path="timeline/:card?" element={<TimelinePage />} />
+                      <Route path="pressure/:code?/:picks?" element={<PressurePage />} />
+                      <Route path="sheet" element={<CheatSheetPage />} />
+                    </Route>
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </Routes>
+                </Suspense>
+              </PageErrorBoundary>
             </div>
             <Footer />
           </div>

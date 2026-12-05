@@ -143,7 +143,8 @@ src/components/      React components: Header, Footer (links to the pages that a
                      the fight's data once and waits for it), FightChooser
                      (Pick a Fight, for an address with no fight when there are several),
                      FightPicker (the header's fight menu, only with more than one fight),
-                     PageContainer, SlotSwitch, ShareButton (a toast
+                     PageContainer, PageErrorBoundary (around the routes: a page that
+                     did not load shows Reload, not a blank page), SlotSwitch, ShareButton (a toast
                      says the link was copied), Toasts (the Toaster, drawn from the first toast on), TabNav, TabMenu (the tabs as one button below lg), ThemeProvider and ModeToggle (light and
                      dark mode),
                      CategoryIcons and CategoryKey (the ability category icons, in their colours), icons (every icon
@@ -216,7 +217,8 @@ src/hooks/           custom hooks: useTimeout, useScrollToTopOnNewTab, useCastTi
                      useWindowKeydown (a page's keys, on the window), useMediaQuery, useIsWide (Tailwind's lg
                      breakpoint), useFitToScreen, useTheme, useSectionInView (the section you have scrolled to)
 src/lib/             cn() for class names; dom.ts: isPageKey (a key belongs to the page, not to a
-                     button, an input, a dialog or a menu) and prefersLessMotion
+                     button, an input, a dialog or a menu) and prefersLessMotion; reloadOnce.ts:
+                     reloads the page once per visit when a file of an old build is gone
 scripts/             setup.mjs (npm run setup), publish.mjs (npm run publish), wait-deploy.mjs
                      (npm run wait-deploy), import-sources.mjs (npm run import:sources and
                      check:sources), find-sources.mjs (npm run find:sources), import-strat.mjs
@@ -345,7 +347,7 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      (renderAppAt), and renderOnClock, a fight clock for a component.
                      test/setup/ runs before every test file: random.ts seeds Math.random, so
                      every run gives the same result; dom.ts cleans up after each React test.
-                     The .tsx tests, test/stores, test/lib/dom.test.ts and test/lib/share.test.ts run in happy-dom (the
+                     The .tsx tests, test/stores, test/lib/dom.test.ts, test/lib/share.test.ts and test/lib/reloadOnce.test.ts run in happy-dom (the
                      "dom" project in vite.config.ts), the rest in Node.js
 e2e/                 Playwright browser tests
 ```

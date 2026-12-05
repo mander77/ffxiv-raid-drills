@@ -21,37 +21,50 @@ export const FIGHTS: readonly FightEntry[] = [{ id: "m11s", info: M11S_INFO, loa
 /** The fight with this id (the part of the address, such as "m11s"), if there is one. */
 export const fightById = (id: string | undefined): FightEntry | undefined => FIGHTS.find((f) => f.id === id);
 
-// TS note: an intersection (&) adds fields to a type. React's `use` reads `status` and `value` on a
-// promise: once they say it is fulfilled, `use` gives the value at once instead of waiting.
-type Loading<T> = Promise<T> & { status?: "fulfilled"; value?: T };
+// TS note: an intersection (&) adds fields to a type. React's `use` reads `status`, `value` and
+// `reason` on a promise: once they say it has settled, `use` gives the value (or throws the reason)
+// at once instead of waiting.
+type Loading<T> = Promise<T> & { status?: "fulfilled" | "rejected"; value?: T; reason?: unknown };
 
-/** Marks a promise as fulfilled once it is, so React's `use` reads it without waiting again. */
+/** Marks a promise as settled once it is, so React's `use` reads it without waiting again. */
 function settled<T>(p: Promise<T>): Promise<T> {
   const loading = p as Loading<T>;
-  p.then((value) => {
-    loading.status = "fulfilled";
-    loading.value = value;
-  });
+  p.then(
+    (value) => {
+      loading.status = "fulfilled";
+      loading.value = value;
+    },
+    (reason: unknown) => {
+      loading.status = "rejected";
+      loading.reason = reason;
+    },
+  );
   return p;
 }
 
 const loads = new Map<string, Promise<FightData>>();
 
 /** A fight's data, loading. The first call loads it; every later call gives the same promise, as
-    React's `use` asks. */
+    React's `use` asks. A load that fails is forgotten, so the next call loads again. */
 export function loadFight(entry: FightEntry): Promise<FightData> {
-  let p = loads.get(entry.id);
-  if (!p) {
-    p = settled(entry.load());
-    loads.set(entry.id, p);
-  }
+  const cached = loads.get(entry.id);
+  if (cached) return cached;
+  const p = settled(entry.load());
+  loads.set(entry.id, p);
+  p.catch(() => loads.delete(entry.id));
   return p;
 }
 
 let every: Promise<readonly FightData[]> | undefined;
 
-/** The data of every fight, in catalogue order, for the styles page. Loaded once. */
+/** The data of every fight, in catalogue order, for the styles page. Loaded once; a load that
+    fails is forgotten, as in loadFight. */
 export function loadEveryFight(): Promise<readonly FightData[]> {
-  every ??= settled(Promise.all(FIGHTS.map(loadFight)));
-  return every;
+  if (every) return every;
+  const p = settled(Promise.all(FIGHTS.map(loadFight)));
+  every = p;
+  p.catch(() => {
+    every = undefined;
+  });
+  return p;
 }
