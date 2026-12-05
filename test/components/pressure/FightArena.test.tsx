@@ -217,13 +217,13 @@ function onLine(l: TakeTether, p: readonly number[]): boolean {
   const along = (v[0] * d[0] + v[1] * d[1]) / len;
   return along >= 0 && along <= len && Math.abs(v[0] * d[1] - v[1] * d[0]) / len <= l.reach;
 }
-/** The tanks who are not on their tether yet as it hits, so it still runs to its rock. With this
-    code the OT holds its third tether in the north until the NW rock explodes, and its last tether
-    runs to the SW row's end: the OT gets there just after the tether hits, played as the OT or seen
-    from the MT. A question for the owner. */
-const KNOWN_LATE = ["MT 2222 Meteorain: Last Line Stack OT", "OT 2222 Meteorain: Last Line Stack OT"];
-/** Which Foregone Fatality, and which cactbot tethers line, each Meteorain set's tethers are. */
-const SET_OF: Record<string, number | undefined> = { "Meteorain: Second Set": 1, "Meteorain: Third Set": 2 };
+/** When each Meteorain set's tethers show and hit: cactbot's tethers line and Foregone Fatality.
+    The last set has no tethers line: they show as the NW rock explodes (the owner, 2026-11-29). */
+const SET_TIMES: Record<string, { from: number; hit: number }> = {
+  "Meteorain: Second Set": { from: cactbot("--tethers--"), hit: cactbot("Foregone Fatality") },
+  "Meteorain: Third Set": { from: cactbot("--tethers--", 2), hit: cactbot("Foregone Fatality", 2) },
+  "Meteorain: Last Line Stack": { from: cactbot("Explosion", 4), hit: cactbot("Foregone Fatality", 3) },
+};
 /** Where your moving marker is, from its transform. */
 const youMark = (container: HTMLElement): number[] =>
   (container.querySelector(".runner > g[transform]")?.getAttribute("transform") ?? "").match(/-?[\d.]+/g)?.map(Number) ?? [];
@@ -238,7 +238,6 @@ test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until
       assert.lengthOf(segs, 3, "the second, third and last sets");
       for (const seg of segs) {
         const lines = seg.scene.takeTethers?.lines ?? [];
-        const resolve = seg.scene.tethersResolve;
         const tethersAt = (t: number) => {
           seek(s, t);
           tickFight(s, 0, 1);
@@ -252,12 +251,13 @@ test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until
           return out;
         };
         const name = `${slot} ${code} ${seg.title}`;
-        // The second and third sets' tethers come at cactbot's tethers line and hit at Foregone
-        // Fatality, for every role. The last set's have no tethers line: they go with its step.
-        const n = SET_OF[seg.title];
-        const hit = n ? cactbot("Foregone Fatality", n) : resolve != null ? seg.due[resolve] : undefined;
+        // Each set's tethers come at their time and hit at Foregone Fatality, for every role.
+        const times = SET_TIMES[seg.title];
+        assert.ok(times, `${name}: a set with tethers`);
+        if (!times) continue;
+        const { from, hit } = times;
         // Just before the hit, each tank stands on its tether, which runs from its portal to them.
-        const { cords, marks, me } = tethersAt((hit ?? seg.due[seg.due.length - 1]) - 0.1);
+        const { cords, marks, me } = tethersAt(hit - 0.1);
         for (const l of lines) {
           const cord = cords.find((c) => near(c.from, [l.portal.x, l.portal.y]));
           assert.ok(cord, `${name}: ${l.by}'s tether shows`);
@@ -273,17 +273,14 @@ test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until
           }
         }
         const shownAt = (t: number) => tethersAt(t).cords.some((c) => lines.some((l) => near(c.from, [l.portal.x, l.portal.y])));
-        if (n) {
-          const from = cactbot("--tethers--", n);
-          if (from - 0.1 >= seg.from) assert.isFalse(shownAt(from - 0.1), `${name}: no tethers before cactbot's tethers line`);
-          assert.isTrue(shownAt(from + 0.1), `${name}: the tethers show from cactbot's tethers line`);
-        }
+        if (from - 0.1 >= seg.from) assert.isFalse(shownAt(from - 0.1), `${name}: no tethers before they show`);
+        assert.isTrue(shownAt(from + 0.1), `${name}: the tethers show from their time`);
         // They go when they hit.
-        if (hit != null) assert.isFalse(shownAt(hit + 0.1), `${name}: the tethers are gone once they hit`);
+        assert.isFalse(shownAt(hit + 0.1), `${name}: the tethers are gone once they hit`);
       }
     }
   assert.isAbove(held, 100, "the tanks hold their tethers");
-  assert.deepEqual(late, KNOWN_LATE, "a tank who is not on its tether as it hits");
+  assert.deepEqual(late, [], "a tank who is not on its tether as it hits");
 });
 
 test("Meteorain: in the run, the other tank's tether runs to its rock until you answer", () => {

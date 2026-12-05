@@ -31,6 +31,7 @@ Stampede - M11S Mini-Guide"; decisions = `docs/decisions.md`.
 | Meteorain: first set | Line Stack (a wild charge) | In front of the NW Line Stack, under the boss, farther out than the melee who bait | the same | wtfdig ("Stand in front of NW line stack"); Hector 9:30 ("our tanks are in front"); decisions; arena `FIRST_STACK_TANKS` |
 | Meteorain: second set | Tank tether | The tether to the northern rock (NE) | The tether to the southern rock (SW) | wtfdig ("Take NE tank tether", "Take SW tank tether"); Hector 10:12 ("main tank should always pick up the tether tethered to the northern meteor"). Owner (2026-11-29): anywhere on the tether's line. Owner (2026-12-04): from any portal, even across the arena; the shown spot is the middle of the line's clear stretch, clear of the party, the rocks and the boss |
 | Meteorain: third set | Tank tether | The tether to the NW rock | The tether to the SW rock | wtfdig; Hector 11:10; owner, as above |
+| Meteorain: before the last set | Wait | In max melee, east of the boss | In max melee, south of the boss | Owner (2026-12-05, issue 322); Hector 11:32 draws the tanks there (owner to check); arena `LAST_TETHER_WAIT` |
 | Meteorain: last set | Tank tether, then hide | The tether to the northern rock (NE), then SW behind the row of rocks | The southern rock (SW), then hide | Hector 11:35 ("Main tank always takes the tether tethered to the northern meteor"); wtfdig ("Run SW after to hide") |
 
 ## Phase 3 (Arena Split)

@@ -3,7 +3,7 @@ import { M11S } from "../../src/data/fights/m11s";
 import { COMET_R, REACH } from "../../src/data/fights/m11s/attacks";
 import { DRILLS } from "../../src/data/fights/m11s/drills";
 import { CORNER_STAND, ECL_PORTAL, ECL_START, type EclCorner } from "../../src/data/fights/m11s/mechanics/ecliptic";
-import { METEOR_ROCKS } from "../../src/data/fights/m11s/mechanics/meteorain";
+import { LAST_TETHER_WAIT, METEOR_ROCKS } from "../../src/data/fights/m11s/mechanics/meteorain";
 import { platformZone } from "../../src/data/fights/m11s/mechanics/split";
 import { attackHits, dist, inZone, rot, rotOverlay, rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { SLOT_NAMES } from "../../src/lib/party";
@@ -165,8 +165,8 @@ test("the Ecliptic fireballs start you where the towers and tethers left you, no
 test("each Meteorain set starts you where the set before left you, not at the rest formation", () => {
   // The first set comes after a quiet stretch, so it starts at rest.
   const sets = ["m-meteor-1", "m-meteor-2", "m-meteor-3", "m-meteor-4"].map((id) => DRILLS.find((d) => d.id === id));
-  /** The rock a tank's tether runs to in sets 2 and 3: MT the northern one, OT the southern one. */
-  const tetherRock = { 2: { MT: METEOR_ROCKS.ne, OT: METEOR_ROCKS.sw }, 3: { MT: METEOR_ROCKS.nw, OT: METEOR_ROCKS.sw2 } } as const;
+  /** The rock a tank's tether runs to in set 2: MT the northern one, OT the southern one. */
+  const tetherRock = { 2: { MT: METEOR_ROCKS.ne, OT: METEOR_ROCKS.sw } } as const;
   /** On the line from one of the portals to `rock`: a tether's line. */
   const onTether = (p: Point, rock: Point): boolean =>
     Object.values(ECL_PORTAL).some((portal) => Math.abs(dist(portal, p) + dist(p, rock) - dist(portal, rock)) < 0.01);
@@ -182,8 +182,13 @@ test("each Meteorain set starts you where the set before left you, not at the re
         assert.isTrue(!!you && !!next.scene.party?.start?.[s], `${where}, not at a start of your own`);
         if (!you) continue;
         // A tank's tether before was random: the drill rolls its own, so you start on its line.
+        // After the third tether, a tank waits in max melee for the last one (LAST_TETHER_WAIT).
+        if ((s === "MT" || s === "OT") && i === 3) {
+          assert.deepEqual(you, LAST_TETHER_WAIT[s], `${where}, not where a tank waits for the last tether`);
+          continue;
+        }
         if ((s === "MT" || s === "OT") && i > 1) {
-          assert.isTrue(onTether(you, tetherRock[i as 2 | 3][s]), `${where}, not on your tether of ${before.id}`);
+          assert.isTrue(onTether(you, tetherRock[2][s]), `${where}, not on your tether of ${before.id}`);
           continue;
         }
         const last = buildPattern(before, s, code),
@@ -298,7 +303,13 @@ test("Pressure: a tank leaves for their Meteorain tether only once it shows, on 
             const route = routes.get(line.by) ?? [];
             const at = (t: number) => runnerAt(route, t, restOf(f, line.by)).at;
             const name = `${slot} ${code} ${seg.title}: ${line.by}`;
-            assert.isBelow(dist(at(seg.tethers.from - 1), at(seg.tethers.from)), 0.01, `${name} waits for the tether`);
+            // A tank with a spot to wait at (the last tethers) may still be on the way there.
+            const wait = seg.partyPre?.includes(line.by) ? seg.scene.party?.start?.[line.by] : undefined;
+            const before = at(seg.tethers.from - 1),
+              now = at(seg.tethers.from);
+            if (wait)
+              assert.isBelow(dist(before, now) + dist(now, wait) - dist(before, wait), 0.01, `${name} goes only to where they wait`);
+            else assert.isBelow(dist(before, now), 0.01, `${name} waits for the tether`);
             assert.isAbove(dist(at(seg.tethers.from), at(seg.tethers.until - 0.1)), 1, `${name} then walks to it`);
             checked++;
           }

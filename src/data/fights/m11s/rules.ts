@@ -33,6 +33,9 @@ export const MELEE_METEOR_RULE: Lines = [`M1: ${METEOR_DROP.M1}.`, `M2: ${METEOR
 
 export const RANGED_METEOR_RULE: Lines = [`R1: ${METEOR_DROP.R1}.`, `R2: ${METEOR_DROP.R2}.`];
 
+/** Meteorain: a tank between the third and the last tether (LAST_TETHER_WAIT). */
+export const LAST_TETHER_RULE: Lines = ["After your third tether hits: wait in max melee, MT east, OT south."];
+
 export const TRIPLE_RULE: Lines = ["Hide SW behind the row of three rocks.", "Stay until the third hit."];
 
 export const LINE_STACK_RULE: Lines = [

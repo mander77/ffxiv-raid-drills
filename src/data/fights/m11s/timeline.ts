@@ -3,7 +3,7 @@ import { byRole, bySlot } from "../../../lib/slots";
 import { nearClock } from "../../../lib/time";
 import type { Lines, SlotName, TimelineEvent } from "../../../types";
 import { TRAIL_DELAY } from "./attacks";
-import { kickRule, TRIPLE_RULE } from "./rules";
+import { kickRule, LAST_TETHER_RULE, TRIPLE_RULE } from "./rules";
 import { cactbot, type LineName } from "./sources";
 import { cometFixed, ECL_MELEE_WAIT, ECL_START_AT, ECL_TOWER_WAY, meteorDropOf, spotOf, TWO_WAY_MELEE_SIDE } from "./spots";
 
@@ -240,6 +240,7 @@ export const TIMELINE: readonly TimelineEvent[] = [
         Tank: () => [
           "Stand in front of the first Line Stack, NW.",
           `Then your tether, ${s === "MT" ? "to the northern rock" : "to the southern rock"}, three times.`,
+          ...LAST_TETHER_RULE,
         ],
       })(),
     ],

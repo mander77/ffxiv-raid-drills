@@ -44,6 +44,10 @@ export interface FightSeg {
       player goes there just after the last hit before it. Without it, after a quiet stretch the
       player goes to their spot in the rest formation (see lib/route.ts and lib/rest.ts). */
   pre?: Point;
+  /** The other players whose start spot (Scene.party.start) is a pre-position too, known in
+      advance: each goes there just after their last hit before this stretch, as you go to `pre`,
+      not once the stretch shows (the tanks' wait before Meteorain's last tethers). */
+  partyPre?: readonly SlotName[];
   /** The first hit of an attack that hits several times until the last due (Massive Meteor's
       five): Watch the Correct Moves shows the last answer from then, while the attack goes off. */
   firstHit?: number;
