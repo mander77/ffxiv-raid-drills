@@ -10,7 +10,7 @@ import { avalancheScene, lineupPlan, splitRound } from "../../../src/data/fights
 import { spreadMarks, voidAgain, voidIntoWeapons } from "../../../src/data/fights/m11s/mechanics/void";
 import { buildAssault2 } from "../../../src/data/fights/m11s/mechanics/weapons";
 import { cactbot } from "../../../src/data/fights/m11s/sources";
-import { newFightState, seek, tickFight, viewOf } from "../../../src/lib/fight";
+import { newFightState, RESULT_HOLD, seek, tickFight, viewOf } from "../../../src/lib/fight";
 import { round2, stepZone, takeTetherEnd, zoneCenter } from "../../../src/lib/geometry";
 import { partyOf, READY_SLOTS } from "../../../src/lib/party";
 import { partyStart, withYouAt, youStart } from "../../../src/lib/partyRoute";
@@ -673,17 +673,28 @@ test(
   "Pressure: every Meteorain rock shows from when it lands until it leaves, and a broken one never shows whole again, for every pick and slot",
   () => {
     // The player's frames through Meteorain and Triple Tyrannhilation, drawn each time the view
-    // changes. Most picks leave Meteorain as it is, so a frame drawn before is not drawn again.
-    const drawn = new Map<string, Rocks>();
+    // changes. Most picks leave Meteorain as it is, so a frame drawn before is not drawn again,
+    // and a fight whose stretch is the same as one played before for its slot is not played again.
+    const drawn = new Map<string, Rocks>(),
+      played = new Set<string>();
+    const start = cactbot("Cosmic Kiss") - 1,
+      end = cactbot("Shockwave", 3) + ROW_END_STAYS + 2;
     for (const slot of READY_SLOTS)
       for (const row of CHOICE_ROWS)
         for (const [value] of row.options) {
           const fight = M11S.fullFight.build(slot, CODES[0], { ...RANDOM, [row.key]: value });
+          // The stretch: every mechanic on the arena in it, and every rock.
+          const stretch = JSON.stringify([
+            slot,
+            fight.segs.filter((seg) => seg.from < end && seg.due[seg.due.length - 1] + RESULT_HOLD > start),
+            fight.rocks,
+          ]);
+          if (played.has(stretch)) continue;
+          played.add(stretch);
           const name = `${slot}, ${row.key} ${value}`;
           const check = rockWatch(name);
           const s = newFightState("watch", fight);
-          seek(s, cactbot("Cosmic Kiss") - 1);
-          const end = cactbot("Shockwave", 3) + ROW_END_STAYS + 2;
+          seek(s, start);
           let key = "",
             now: Rocks = new Map();
           // Each frame: every rock on the floor is drawn, in the picture of the last view change.
