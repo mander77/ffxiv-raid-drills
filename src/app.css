@@ -189,16 +189,26 @@
 }
 
 /* The colours of the fight's ability categories (their squares and icons in the timeline), as
-   Tailwind names: bg-cat-raid, text-cat-raid and so on. */
+   Tailwind names: bg-cat-raid, text-cat-raid and so on. In shadcn's pairs: the name is the fill,
+   -foreground the number on it (a cast's seconds in its square). Each fill is dark enough that its
+   number reads at 4.5:1 or more, in light and dark mode (test/app.css.test.ts checks it). */
 @theme {
   --color-cat-raid: oklch(0.572 0.194 28.814);
-  --color-cat-tank: oklch(0.677 0.164 57.116);
-  --color-cat-spot: oklch(0.703 0.144 90.04);
-  --color-cat-dodge: oklch(0.617 0.162 146.429);
-  --color-cat-target: oklch(0.586 0.159 251.258);
+  --color-cat-raid-foreground: oklch(1 0 0);
+  --color-cat-tank: oklch(0.572 0.164 57.116);
+  --color-cat-tank-foreground: oklch(1 0 0);
+  --color-cat-spot: oklch(0.558 0.144 90.04);
+  --color-cat-spot-foreground: oklch(1 0 0);
+  --color-cat-dodge: oklch(0.542 0.162 146.429);
+  --color-cat-dodge-foreground: oklch(1 0 0);
+  --color-cat-target: oklch(0.561 0.159 251.258);
+  --color-cat-target-foreground: oklch(1 0 0);
   --color-cat-mech: oklch(0.542 0.227 287.798);
+  --color-cat-mech-foreground: oklch(1 0 0);
   --color-cat-enrage: oklch(0.347 0.13 28.701);
-  --color-cat-none: oklch(0.761 0.021 260.166);
+  --color-cat-enrage-foreground: oklch(1 0 0);
+  --color-cat-none: oklch(0.561 0.021 260.166);
+  --color-cat-none-foreground: oklch(1 0 0);
 }
 
 /* Enrage's dark red is lost on the dark background, so its icon reads poorly in dark mode; dark

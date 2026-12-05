@@ -5,6 +5,7 @@ import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/ca
 import { LearnPicture } from "../components/arena/LearnPicture";
 import { CheatSheetTabIcon, LearnTabIcon, type LucideIcon, PracticeTabIcon, PressureTabIcon, TimelineTabIcon } from "../components/icons";
 import { PageContainer } from "../components/PageContainer";
+import { PageTitle } from "../components/PageTitle";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
 import { ROLES } from "../lib/party";
@@ -101,6 +102,7 @@ export function HomePage() {
   const fig = fight.pictures[fight.hero.card]?.(slot);
   return (
     <main>
+      <PageTitle />
       <PageContainer className="space-y-10 py-6">
         {/* The banner: a gradient from the top left, sage in light mode and pale green in dark mode
             (the banner colour in app.css), with a Learn card's answer picture in a frame: white in light
@@ -147,7 +149,7 @@ export function HomePage() {
               <li key={c.path}>
                 <Link
                   to={link(c.path)}
-                  className="block h-full rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none"
+                  className="block h-full rounded-xl focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-hidden"
                 >
                   {/* The banner's gradient, lighter, with the tab's icon at the top right. Pointing at a
                       card deepens the gradient. */}

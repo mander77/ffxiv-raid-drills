@@ -40,3 +40,12 @@ test("when no copy works, a box shows the link to copy", async () => {
   document.execCommand = exec;
   assert.deepEqual(prompt.mock.calls, [["Copy this link:", location.href]]);
 });
+
+test("the share sheet gets the page's title with the link", async () => {
+  pointer(true);
+  const share = vi.fn(async (_data: ShareData) => {});
+  vi.stubGlobal("navigator", { share });
+  document.title = "Raw Steel – Learn – M11S – FFXIV Raid Drills";
+  await shareLink();
+  assert.deepEqual(share.mock.calls, [[{ title: "Raw Steel – Learn – M11S – FFXIV Raid Drills", url: location.href }]]);
+});

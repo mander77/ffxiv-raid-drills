@@ -5,6 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { PageContainer } from "../components/PageContainer";
+import { PageTitle } from "../components/PageTitle";
 import { DrillScreen } from "../components/practice/DrillScreen";
 import { RoundDone } from "../components/RoundDone";
 import { useFight } from "../hooks/useFight";
@@ -57,6 +58,7 @@ export function PracticePage() {
       const mine = round.slot === slot;
       return (
         <main>
+          <PageTitle detail="Round Done" />
           <PageContainer className="space-y-6 py-6">
             {lede}
             <RoundDone
@@ -89,6 +91,7 @@ export function PracticePage() {
 
   return (
     <main>
+      <PageTitle detail={item.title} />
       <PageContainer className="space-y-6 py-6">
         {lede}
         <DrillScreen

@@ -192,7 +192,7 @@ function Row({ drill: d, axis, current, onRef, onClick }: RowProps) {
       draggable={false}
       onClick={(e) => onClick(e, d.id)}
       className={cn(
-        "rounded-md outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+        "rounded-md outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
         "aria-[current=step]:bg-highlight aria-[current=step]:font-semibold aria-[current=step]:text-highlight-foreground",
         look.row,
       )}

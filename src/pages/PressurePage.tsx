@@ -5,6 +5,7 @@
 import { type ReactNode, useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
 import { PageContainer } from "../components/PageContainer";
+import { PageTitle } from "../components/PageTitle";
 import { FightScreen } from "../components/pressure/FightScreen";
 import { FightSettings } from "../components/pressure/FightSettings";
 import { PressureStart } from "../components/pressure/PressureStart";
@@ -28,6 +29,14 @@ type Screen =
   | { kind: "quick" }
   | { kind: "run"; code: string; choices: Choices; n: number }
   | { kind: "score"; fight: Fight; results: StepResult[][]; stopped: boolean };
+
+/** What each screen adds to the page's title. The start screen is the tab itself. */
+const SCREEN_TITLE: Record<Screen["kind"], string | undefined> = {
+  start: undefined,
+  quick: "Quick Round",
+  run: "The Run",
+  score: "Run Score",
+};
 
 export function PressurePage() {
   const { code, picks } = useParams();
@@ -78,6 +87,7 @@ export function PressurePage() {
 
   return (
     <main>
+      <PageTitle detail={code !== undefined ? "Watch the Correct Moves" : SCREEN_TITLE[screen.kind]} />
       <PageContainer className="space-y-6 py-6">
         <p className="text-muted-foreground">{tabOf("/pressure")?.lede}</p>
         {body}

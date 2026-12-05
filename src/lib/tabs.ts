@@ -26,3 +26,11 @@ export function tabOf(pathname: string): TabInfo | undefined {
   const page = withoutFight(pathname);
   return TABS.find((t) => (t.path === "/" ? page === "/" : page === t.path || page.startsWith(`${t.path}/`)));
 }
+
+/** The site's name, last in every page title. */
+export const SITE_NAME = "FFXIV Raid Drills";
+
+/** A page's title, the most specific part first, then the site name: "Dance of Domination – Learn –
+    M11S – FFXIV Raid Drills". Empty parts drop out. A screen reader reads it on each new page, and
+    Share sends it with the link. */
+export const pageTitle = (...parts: readonly (string | undefined)[]): string => [...parts, SITE_NAME].filter(Boolean).join(" – ");

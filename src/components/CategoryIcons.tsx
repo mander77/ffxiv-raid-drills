@@ -36,16 +36,17 @@ export const CATEGORY_TEXT: Record<Category, string> = {
   enrage: "text-cat-enrage",
 };
 
-/** The background colour of each category, for a cast's square. A row with no category gets grey. */
-export const CATEGORY_BG: Record<Category | "none", string> = {
-  raid: "bg-cat-raid",
-  tank: "bg-cat-tank",
-  spot: "bg-cat-spot",
-  dodge: "bg-cat-dodge",
-  target: "bg-cat-target",
-  mech: "bg-cat-mech",
-  enrage: "bg-cat-enrage",
-  none: "bg-cat-none",
+/** The fill of each category and the text colour on it, for a cast's square and its seconds. A row
+    with no category gets grey. Complete class names, so Tailwind finds them. */
+export const CATEGORY_FILL: Record<Category | "none", string> = {
+  raid: "bg-cat-raid text-cat-raid-foreground",
+  tank: "bg-cat-tank text-cat-tank-foreground",
+  spot: "bg-cat-spot text-cat-spot-foreground",
+  dodge: "bg-cat-dodge text-cat-dodge-foreground",
+  target: "bg-cat-target text-cat-target-foreground",
+  mech: "bg-cat-mech text-cat-mech-foreground",
+  enrage: "bg-cat-enrage text-cat-enrage-foreground",
+  none: "bg-cat-none text-cat-none-foreground",
 };
 
 /** The border colour of each category, for an outlined square. Complete class names, so Tailwind finds them. */

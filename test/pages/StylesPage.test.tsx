@@ -167,3 +167,18 @@ test("the mechanic cards show their icons only, with no attack on the arena", ()
   const card = screen.getByRole("heading", { level: 3, name: "Proteans (Clock Spots)" }).closest("li");
   assert.notOk(card?.querySelector("svg.arena"));
 });
+
+test("the styles page has its own title, with no fight", () => {
+  render(<StylesPage />);
+  assert.equal(document.title, "Styles – FFXIV Raid Drills");
+});
+
+test("each category's square shows its seconds on the category's fill, in its foreground colour", () => {
+  render(<StylesPage />);
+  const squares = [...document.querySelectorAll("[data-secs]")].filter((s) => s.className.includes("bg-cat-"));
+  assert.lengthOf(squares, 7);
+  for (const s of squares) {
+    assert.equal(s.textContent, "12");
+    assert.match(s.className, /bg-cat-(\w+) text-cat-\1-foreground/);
+  }
+});
