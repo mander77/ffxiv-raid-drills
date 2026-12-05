@@ -13,6 +13,14 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router";
 import { App } from "./App";
+import { reloadOnce } from "./lib/reloadOnce";
+
+// A page's file failed to load, most often because a deploy removed it while this tab was open
+// (Vite's "Load Error Handling"). Reload once to get the new build; preventDefault stops Vite
+// throwing the error. If the page does not reload, the error reaches PageErrorBoundary.
+window.addEventListener("vite:preloadError", (event) => {
+  if (reloadOnce()) event.preventDefault();
+});
 
 const root = document.getElementById("root");
 if (!root) throw new Error("index.html has no #root element");

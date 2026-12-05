@@ -380,6 +380,14 @@ make sure that each one still matches the code before you start it.
     page (the owner's choice, issue 257, though issue 29 plans more toasts): `toastSuccess` in
     `stores/toast.ts` tells `Toasts` to draw the Toaster, then loads sonner. Sonner shows a toast
     sent before its Toaster is drawn once the Toaster is there.
+  - A file that does not load never leaves a blank page (issue 337). A deploy removes the old
+    build's files, so a tab opened before it fails on its next new page. Vite then sends
+    `vite:preloadError` (Vite's "Load Error Handling"); `main.tsx` reloads the page, once per
+    visit (`reloadOnce`, a flag in `sessionStorage`), which brings the new build. If it still
+    fails, `PageErrorBoundary`, around the routes, shows "This page did not load." and a Reload
+    button, with the header still there; a new address tries again. It is a class component,
+    as react.dev shows, not the `react-error-boundary` package: one boundary needs no new
+    dependency. `loadFight` forgets a load that failed, so the next try loads again.
   - Keep the `TS note:` comments, and add notes for the React features too.
   - Rebuild 2 (#19): the arena pictures are React components in `src/components/arena/`. Before
     the old `arena.ts` was removed, a test drew every Learn picture (before, after and with each
