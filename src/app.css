@@ -209,12 +209,28 @@
   --color-cat-enrage-foreground: oklch(1 0 0);
   --color-cat-none: oklch(0.561 0.021 260.166);
   --color-cat-none-foreground: oklch(1 0 0);
+  /* Each category's icon (text-cat-raid-icon...): the fill's colour, on the light page. */
+  --color-cat-raid-icon: var(--color-cat-raid);
+  --color-cat-tank-icon: var(--color-cat-tank);
+  --color-cat-spot-icon: var(--color-cat-spot);
+  --color-cat-dodge-icon: var(--color-cat-dodge);
+  --color-cat-target-icon: var(--color-cat-target);
+  --color-cat-mech-icon: var(--color-cat-mech);
+  --color-cat-enrage-icon: var(--color-cat-enrage);
 }
 
-/* Enrage's dark red is lost on the dark background, so its icon reads poorly in dark mode; dark
-   mode lifts it to a lighter red. */
+/* Dark mode: enrage's dark red square is lost on the dark background, so it is a lighter red. The
+   icons are lighter too, each its fill's colour at one brightness, so each reads at 4.5:1 or more
+   on the dark card and page (icons need 3:1). The fills stay darker, for their white numbers. */
 .dark {
   --color-cat-enrage: oklch(0.55 0.16 15);
+  --color-cat-raid-icon: oklch(0.647 0.194 28.814);
+  --color-cat-tank-icon: oklch(0.637 0.164 57.116);
+  --color-cat-spot-icon: oklch(0.623 0.144 90.04);
+  --color-cat-dodge-icon: oklch(0.607 0.162 146.429);
+  --color-cat-target-icon: oklch(0.621 0.159 251.258);
+  --color-cat-mech-icon: oklch(0.652 0.227 287.798);
+  --color-cat-enrage-icon: oklch(0.64 0.16 15);
 }
 
 /* The full fight: a label over the arena (the name of a hit, your result in the run) shows for a
