@@ -3,7 +3,7 @@
 import { assert, describe, test } from "vitest";
 import { activeSeg } from "../../src/lib/fight";
 import { angOf, dist } from "../../src/lib/geometry";
-import { SLOT_NAMES } from "../../src/lib/party";
+import { partyOf, SLOT_NAMES } from "../../src/lib/party";
 import { partyRoutes } from "../../src/lib/partyRoute";
 import { restOf, restSpot } from "../../src/lib/rest";
 import { correctRoute, runnerAt } from "../../src/lib/route";
@@ -32,13 +32,15 @@ const BOSSES: Boss[] = [
 describe.each(ENGINE_FIGHTS)("$id", (data) => {
   const REACH = { hitbox: data.arena.hitbox, melee: data.arena.melee };
 
-  test("the rest formation: the tanks in front of the boss, the six others on his back in max melee", () => {
+  test("the rest formation: the tanks in front of the boss, the six others on his back, the tanks and melee in max melee", () => {
     for (const boss of BOSSES) {
       const spots = SLOT_NAMES.map((who) => [who, restSpot(who, boss, REACH)] as const);
       for (const [who, p] of spots) {
         const r = dist(p, [boss.x, boss.y]);
         assert.isAbove(r, REACH.hitbox, `${who} stands outside his hitbox`);
-        assert.isAtMost(r, REACH.melee, `${who} stands in his max melee`);
+        // Healers and ranged do not have to stand in max melee: on a small boss they may stand a
+        // little past it (docs/decisions.md, the rest formation).
+        if (["Tank", "Melee"].includes(partyOf(who).role)) assert.isAtMost(r, REACH.melee, `${who} stands in his max melee`);
         if (TANKS.includes(who)) assert.isBelow(offFront(p, boss), 30, `${who} is in front of him`);
         else assert.isAbove(offFront(p, boss), 150, `${who} is directly behind him`);
       }
