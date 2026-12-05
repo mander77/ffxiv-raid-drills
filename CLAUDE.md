@@ -347,6 +347,8 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      inside a fight (render and staticMarkup, M11S unless a test names another),
                      the router set-up for page tests (renderAt), the whole app in an awaited act
                      (renderAppAt), and renderOnClock, a fight clock for a component.
+                     test/sequencer.ts orders the test files, the longest first from both
+                     projects (vite.config.ts), so the slowest start at once.
                      test/setup/ runs before every test file: random.ts seeds Math.random, so
                      every run gives the same result; dom.ts cleans up after each React test.
                      The .tsx tests, test/stores, test/lib/dom.test.ts, test/lib/share.test.ts and test/lib/reloadOnce.test.ts run in happy-dom (the
