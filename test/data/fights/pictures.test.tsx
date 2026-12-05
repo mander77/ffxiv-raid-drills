@@ -1,7 +1,7 @@
 // The Learn pictures of every fight: each card has one, it hides the answer until you answer, its
 // previews never look like the answer, its labels stay readable, and the party stands on it.
 
-import { assert, describe, test } from "vitest";
+import { assert, describe, expect, test } from "vitest";
 import { WAYMARKS } from "../../../src/components/arena/Arena";
 import { DOT_R } from "../../../src/components/arena/BossMark";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
@@ -143,5 +143,16 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
         for (const who of ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"].filter((x) => x !== s))
           assert.isTrue(after.has(who), `${item.id} ${s}: ${who} on the answer picture`);
       }
+  });
+
+  // The pictures were checked against the old site's drawing code when it was replaced. These
+  // snapshots keep them the same from now on: a change to a picture shows up as a failed test.
+  test("every Learn picture stays the same", () => {
+    for (const item of LEARN_CARDS) {
+      const f = LEARN_PICTURES[item.id]?.("H1");
+      if (!f) continue;
+      expect(figSVG(fight, f, false, item.id)).toMatchSnapshot(`${item.id} before`);
+      expect(figSVG(fight, f, true, item.id)).toMatchSnapshot(`${item.id} after`);
+    }
   });
 });

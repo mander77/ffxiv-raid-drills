@@ -1,50 +1,25 @@
+// The shared build steps from a fight's data to what the site uses, on every fight and on the
+// made-up test fight. M11S's own lines and picks are in test/data/fights/m11s/fightBuild.test.ts.
 import { describe, expect, test } from "vitest";
-import { ABILITIES } from "../../src/data/fights/m11s/abilities";
-import { COMET_R, REACH } from "../../src/data/fights/m11s/attacks";
-import { buildFight, CHOICE_ROWS, RANDOM, TURN_AFTER } from "../../src/data/fights/m11s/fight";
-import { TIMELINE } from "../../src/data/fights/m11s/timeline";
-import { categoriesAt, cleanChoices, finishFight, timelineCategories, tlAbilities, withoutClockRocks } from "../../src/lib/fightBuild";
+import { cleanChoices, timelineCategories, tlAbilities, withoutClockRocks } from "../../src/lib/fightBuild";
 import type { FightSeg, Overlay, RockChange } from "../../src/types";
+import { ENGINE_FIGHTS } from "../fights";
 
-describe("finishFight", () => {
-  const f = finishFight(buildFight("H1", "ABCD"), "H1", { abilities: ABILITIES, reach: REACH, rock: COMET_R, turnAfter: TURN_AFTER });
-
-  test("a line is a raidwide when it is a hit of raid damage, or the enrage", () => {
-    const names = [...new Set(f.events.filter((e) => e.raidwide).map((e) => e.name))];
-    expect(names).toEqual([
-      "Crown of Arcadia",
-      "Dance of Domination 1",
-      "Dance of Domination 7",
-      "One and Only",
-      "Shockwave 1",
-      "Shockwave 2",
-      "Shockwave 3",
-      "Flatliner",
-      "Mammoth Meteor x2",
-      "Heartbreaker (Enrage)",
-    ]);
+describe.each(ENGINE_FIGHTS)("$id", (data) => {
+  test("a timeline row's categories come from the abilities it covers, in the colour key's order", () => {
+    data.timeline.forEach((_row, i) => {
+      const cats = timelineCategories(data.abilities, data.timeline, i);
+      for (const a of tlAbilities(data.abilities, data.timeline, i)) for (const c of a.cats) expect(cats).toContain(c);
+    });
   });
 
-  test("each line carries the categories of the abilities at its time", () => {
-    for (const e of f.events) expect(e.cats).toEqual(categoriesAt(ABILITIES, e.t));
+  test("cleanChoices keeps each value its row lists, and nothing else", () => {
+    const { rows, random } = data.fullFight;
+    for (const row of rows)
+      for (const [value] of row.options) expect(cleanChoices(rows, random, { [row.key]: value })).toEqual({ ...random, [row.key]: value });
+    expect(cleanChoices(rows, random, { nope: "1", ...Object.fromEntries(rows.map((r) => [r.key, "not a value"])) })).toEqual(random);
+    expect(cleanChoices(rows, random, "a=b")).toEqual(random);
   });
-
-  test("it keeps the fight's slot and its turn time", () => {
-    expect(f.slot).toBe("H1");
-    expect(f.turnAfter).toBe(TURN_AFTER);
-  });
-});
-
-test("a timeline row's categories come from the abilities it covers, in the colour key's order", () => {
-  TIMELINE.forEach((_row, i) => {
-    const cats = timelineCategories(ABILITIES, TIMELINE, i);
-    for (const a of tlAbilities(ABILITIES, TIMELINE, i)) for (const c of a.cats) expect(cats).toContain(c);
-  });
-});
-
-test("cleanChoices keeps a value only when its row lists it", () => {
-  expect(cleanChoices(CHOICE_ROWS, RANDOM, { raw: "axe", ult: "sideways", nope: "1" })).toEqual({ ...RANDOM, raw: "axe" });
-  expect(cleanChoices(CHOICE_ROWS, RANDOM, "raw=axe")).toEqual(RANDOM);
 });
 
 test("withoutClockRocks takes the pieces the clock draws out of a scene, but keeps them in its hits", () => {

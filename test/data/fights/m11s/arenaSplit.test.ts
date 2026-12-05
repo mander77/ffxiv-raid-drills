@@ -13,8 +13,9 @@ import { inZone, stepZone, zoneCenter } from "../../../../src/lib/geometry";
 import { partyOf, READY_SLOTS } from "../../../../src/lib/party";
 import type { Point, Scene, SlotName, StepResult } from "../../../../src/types";
 import { eachOf, fixedCodes } from "../../../codes";
+import { eachFight } from "../../../fights";
 import { MANY_FIGHTS_TIMEOUT } from "../../../m11s";
-import { eachFight, fightTest as test } from "../../../m11sCodes";
+import { fightTest as test } from "../../../m11sCodes";
 import { slotsOf } from "../../../slots";
 
 const SLOTS = READY_SLOTS;

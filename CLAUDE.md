@@ -323,26 +323,35 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      pass are in test/data/fights/ itself (reveal, answers, cards, pictures, codes)
                      and in test/data/vocabulary.test.ts: each loops over FIGHT_DATA with
                      describe.each, so a fight added to FIGHTS runs through them with no test
-                     change. Their checks are in test/safety.ts. A fight's own cases (the scythe,
-                     Ecliptic, Arena Split...) are in test/data/fights/<id>/, with its sources; the
+                     change. Their checks are in test/safety.ts. The engine tests in test/lib/
+                     (fight, route, partyRoute, rest, scene, scoring, fightBuild, practice,
+                     pressure) loop over ENGINE_FIGHTS the same way: a rule of the shared code is
+                     tested on every fight, and never names a fight. A fight's own cases (the
+                     scythe, Ecliptic, Arena Split, its knockbacks and its moments on the clock)
+                     are in test/data/fights/<id>/, with its sources; the
                      tests of scripts/ in test/scripts/, the check of docs/how-it-works.md in test/docs/. The helpers stay in test/ itself.
                      test/slots.ts gives
                      the slots each drill of a fight is tested for (slotsOf(fight, id): a role plays
                      only its drills, Drill.roles). test/m11s.ts builds an
                      M11S fight the way the engine reads it; test/fixtures/testFight is a made-up
-                     second fight for the tests of more than one fight. test/fights.ts loads
+                     second fight, small, with what the engine tests need (two mechanics, one of
+                     two steps, and the party). test/fights.ts loads
                      every fight (FIGHT_DATA, which the safety tests loop over) and gives
-                     ENGINE_FIGHTS (FIGHT_DATA and the test fight): the engine tests (fight,
-                     Practice, Pressure) run on each. test/codes.ts holds the
+                     ENGINE_FIGHTS (FIGHT_DATA and the test fight): the engine tests run on each.
+                     It also gives engineCasesOf (the full fights an engine test builds of a
+                     fight: each code of CODES with Random picks, and each value of every pick),
+                     engineFightTest, whose `fights(data, slot)` fixture builds them once per test
+                     file, and eachFight (a loop over built fights that names the code and the
+                     picks when a test fails). test/party.ts builds a fight's Practice scenes and
+                     full fights once per file for the tests of the other players. test/codes.ts holds the
                      fixed pattern codes (CODES), codesOf (a fight's codes: CODES, and a code for
                      each variant they miss), everyPattern (one code for each pattern a
                      random part can make) and eachOf (a loop over codes that names the code
                      when a test fails). test/m11sCodes.ts holds M11S's lists that reach every
                      pattern (ASSAULT_CODES, ULTIMATE_CODES, ORBITAL_CODES, VOID_CODES), the
                      full fights the tests build (FIGHT_CASES: every value of every pick, and
-                     FEW_FIGHT_CASES, a shorter list for the tests that also work out routes) and
-                     fightTest and engineFightTest, whose `fights` fixture builds them once per
-                     test file. Tests that read the same fights share one file, so the fixture
+                     FEW_FIGHT_CASES, M11S's engineCasesOf) and fightTest, whose `fights`
+                     fixture builds FIGHT_CASES once per test file. Tests that read the same fights share one file, so the fixture
                      builds them once. A test loops over these lists, never over random repeats. test/render.tsx draws
                      inside a fight (render and staticMarkup, M11S unless a test names another),
                      the router set-up for page tests (renderAt), the whole app in an awaited act

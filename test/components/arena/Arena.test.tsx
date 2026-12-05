@@ -1,12 +1,10 @@
 import { screen } from "@testing-library/react";
-import { assert, expect, test } from "vitest";
+import { assert, test } from "vitest";
 import { Arena, LAYERS, latestRocks, pieceLayers, withoutChangedRocks } from "../../../src/components/arena/Arena";
 import { ArenaLabel } from "../../../src/components/arena/ArenaLabel";
 import { BossMark } from "../../../src/components/arena/BossMark";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
 import { ZoneLabel } from "../../../src/components/arena/ZoneLabel";
-import { LEARN_CARDS } from "../../../src/data/fights/m11s/cards";
-import { LEARN_PICTURES } from "../../../src/data/fights/m11s/pictures";
 import type { Overlay } from "../../../src/types";
 import { render, staticMarkup } from "../../render";
 
@@ -115,17 +113,6 @@ test("the boss shows his facing only when he has one", () => {
   const facing = staticMarkup(<BossMark boss={{ x: 50, y: 50, f: 90 }} />);
   assert.include(facing, 'class="face"');
   assert.include(facing, "rotate(90deg)");
-});
-
-// The pictures were checked against the old site's drawing code when it was replaced. These
-// snapshots keep them the same from now on: a change to a picture shows up as a failed test.
-test("every Learn picture stays the same", () => {
-  for (const item of LEARN_CARDS) {
-    const f = LEARN_PICTURES[item.id]?.("H1");
-    if (!f) continue;
-    expect(staticMarkup(<LearnPicture fig={f} answered={false} label={item.id} />)).toMatchSnapshot(`${item.id} before`);
-    expect(staticMarkup(<LearnPicture fig={f} answered={true} label={item.id} />)).toMatchSnapshot(`${item.id} after`);
-  }
 });
 
 test("an arena label is a box with its text, centred on its spot, in its colour", () => {

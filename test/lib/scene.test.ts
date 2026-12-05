@@ -1,8 +1,8 @@
 // How the boss moves between the steps of a scene, and where he stands between mechanics.
-import { assert, test } from "vitest";
+import { assert, describe, test } from "vitest";
 import { bossAfter, facingNext, jumpsNext } from "../../src/lib/scene";
 import type { Boss, Scene } from "../../src/types";
-import { buildFight } from "../m11s";
+import { ENGINE_FIGHTS } from "../fights";
 
 /** A scene whose boss stands north for one step, then jumps south and faces it. */
 const SCENE = {
@@ -21,18 +21,21 @@ test("before a jump he turns to face where he jumps to", () => {
   assert.equal(facingNext(SCENE, 1, { x: 50, y: 80, f: 90 }).f, 90, "no jump: he stays as he is");
 });
 
-test("before the first mechanic ends he stands in the middle, facing no way", () => {
-  const fight = buildFight("H1", "K7Q2");
-  const { si, boss } = bossAfter(fight, 0);
-  assert.equal(si, -1);
-  assert.deepEqual(boss, { x: 50, y: 50, f: null });
-});
+describe.each(ENGINE_FIGHTS)("$id", (data) => {
+  const fight = () => data.fullFight.build("H1", "K7Q2", data.fullFight.random);
 
-test("after a mechanic, he is where it ended, from its last hit on", () => {
-  const fight = buildFight("H1", "K7Q2");
-  const seg = fight.segs[0];
-  const end = seg.due[seg.due.length - 1];
-  const after = bossAfter(fight, end);
-  assert.equal(after.si, 0);
-  assert.equal(after.since, end);
+  test("before the first mechanic ends he stands in the middle, facing no way", () => {
+    const { si, boss } = bossAfter(fight(), 0);
+    assert.equal(si, -1);
+    assert.deepEqual(boss, { x: 50, y: 50, f: null });
+  });
+
+  test("after a mechanic, he is where it ended, from its last hit on", () => {
+    const f = fight();
+    const seg = f.segs[0];
+    const end = seg.due[seg.due.length - 1];
+    const after = bossAfter(f, end);
+    assert.equal(after.si, 0);
+    assert.equal(after.since, end);
+  });
 });
