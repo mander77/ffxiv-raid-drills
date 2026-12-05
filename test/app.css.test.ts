@@ -2,7 +2,8 @@
 // to take the same space as its web font, so the page does not move when the web font arrives.
 // fontaine reads the metrics from the font file and works out the values the same way. When a
 // font package update changes the file, this test fails: copy the face it prints into app.css.
-// Below them, the contrast of each ability category's fill and the number on it.
+// Below them, the contrast of each ability category's fill and the number on it, and of its icon
+// on the card and the page.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
@@ -49,13 +50,27 @@ test.each(FONTS)("the $family fallback comes right after the web font in the the
   expect(css).toContain(`"${family}", "${family} fallback",`);
 });
 
-/** The value of a custom property in one block of app.css: the first `@theme {` or `.dark {` after
-    the comment that names the categories. Undefined when the block does not set it. */
-function catValue(block: "@theme" | ".dark", name: string): string | undefined {
-  const from = css.indexOf("The colours of the fight's ability categories");
-  const start = css.indexOf(`${block} {`, from);
+/** The custom properties of one block of app.css: the first `${opener}` after the text `after`. */
+function block(opener: string, after = ""): Record<string, string> {
+  const start = css.indexOf(opener, css.indexOf(after));
   const body = css.slice(start, css.indexOf("}", start));
-  return body.match(new RegExp(`--${name}:s*([^;]+);`))?.[1];
+  return Object.fromEntries([...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2]]));
+}
+
+const CATEGORY_COMMENT = "The colours of the fight's ability categories";
+/** Each mode's custom properties, as the browser sees them on a dark or a light page: the theme,
+    then the categories, each with dark mode's own values on top. */
+const THEME = {
+  light: { ...block(":root {"), ...block("@theme {", CATEGORY_COMMENT) },
+  dark: { ...block(":root {"), ...block(".dark {"), ...block("@theme {", CATEGORY_COMMENT), ...block(".dark {", CATEGORY_COMMENT) },
+};
+
+/** A colour of the theme in one mode, by its custom property's name, with any var() followed. */
+function colour(mode: "light" | "dark", name: string): string {
+  const value = THEME[mode][name];
+  expect(value, `--${name} in ${mode} mode`).toBeDefined();
+  const ref = value?.match(/^var\(--([\w-]+)\)$/)?.[1];
+  return ref ? colour(mode, ref) : (value ?? "");
 }
 
 /** The relative luminance (WCAG 2.2) of an `oklch(L C H)` colour, through OKLab to linear sRGB. */
@@ -88,15 +103,19 @@ const CATS = [...Object.keys(CATEGORIES), "none"];
 test.each(CATS.flatMap((cat) => (["light", "dark"] as const).map((mode) => ({ cat, mode }))))(
   "a $cat cast square's number reads at 4.5:1 or more in $mode mode",
   ({ cat, mode }) => {
-    // Dark mode keeps a light value unless .dark sets its own.
-    const value = (name: string) => (mode === "dark" && catValue(".dark", name)) || catValue("@theme", name);
-    const fill = value(`color-cat-${cat}`),
-      text = value(`color-cat-${cat}-foreground`);
-    expect(fill, `--color-cat-${cat}`).toBeDefined();
-    expect(text, `--color-cat-${cat}-foreground`).toBeDefined();
-    expect(contrast(fill ?? "", text ?? "")).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(colour(mode, `color-cat-${cat}`), colour(mode, `color-cat-${cat}-foreground`))).toBeGreaterThanOrEqual(4.5);
   },
 );
+
+// An icon needs 3:1 against what it sits on (WCAG 2.2, 1.4.11): the timeline's icons sit on the
+// card or on the page.
+test.each(
+  Object.keys(CATEGORIES).flatMap((cat) =>
+    (["light", "dark"] as const).flatMap((mode) => (["card", "background"] as const).map((on) => ({ cat, mode, on }))),
+  ),
+)("a $cat icon reads at 3:1 or more on the $on in $mode mode", ({ cat, mode, on }) => {
+  expect(contrast(colour(mode, `color-cat-${cat}-icon`), colour(mode, on))).toBeGreaterThanOrEqual(3);
+});
 
 test("the contrast check agrees with known values", () => {
   expect(contrast("oklch(1 0 0)", "oklch(0 0 0)")).toBeCloseTo(21, 1);

@@ -27,13 +27,13 @@ export const CATEGORY_ICON: Record<Category, LucideIcon> = {
 
 /** The text colour of each category, for its icon. Complete class names, so Tailwind finds them. */
 export const CATEGORY_TEXT: Record<Category, string> = {
-  raid: "text-cat-raid",
-  tank: "text-cat-tank",
-  spot: "text-cat-spot",
-  dodge: "text-cat-dodge",
-  target: "text-cat-target",
-  mech: "text-cat-mech",
-  enrage: "text-cat-enrage",
+  raid: "text-cat-raid-icon",
+  tank: "text-cat-tank-icon",
+  spot: "text-cat-spot-icon",
+  dodge: "text-cat-dodge-icon",
+  target: "text-cat-target-icon",
+  mech: "text-cat-mech-icon",
+  enrage: "text-cat-enrage-icon",
 };
 
 /** The fill of each category and the text colour on it, for a cast's square and its seconds. A row
