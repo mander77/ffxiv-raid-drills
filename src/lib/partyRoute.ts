@@ -187,7 +187,8 @@ export function partyRoutes(
 
 /** One player's stops in one mechanic. A start spot of the mechanic is a stop of its own: they go
     there once the mechanic appears, not before, since the spot can tell what the mechanic is (the
-    tanks' spots for the scythe). `onSplit` is a mechanic on the split arena right after another
+    tanks' spots for the scythe). A player the segment lists in `partyPre` goes to it just after
+    their last hit instead, as you go to `pre`. `onSplit` is a mechanic on the split arena right after another
     one there: they go on from where the last one left them (or its knockback threw them), so its
     start spot, Practice's guess at that place, is no stop. */
 function segStops(
@@ -214,7 +215,7 @@ function segStops(
           showAt: notBefore(seg.from),
           si,
           j: -1,
-          ...(seg.scene.platforms ? { pre: rot(start, seg.quarterTurns) } : {}),
+          ...(seg.scene.platforms || seg.partyPre?.includes(who) ? { pre: rot(start, seg.quarterTurns) } : {}),
         },
       ]
     : [];

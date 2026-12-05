@@ -4,7 +4,7 @@
 import { partyOf } from "../../../../lib/party";
 import type { FightSeg, RockChange, Scene, SlotName } from "../../../../types";
 import { rockBlast } from "../attacks";
-import { lastLineStack, METEOR_ROCKS, SW_ROW, tankTetherScene, wallOfFireCrowd } from "../mechanics/meteorain";
+import { isTank, LAST_TETHER_WAIT, METEOR_ROCKS, SW_ROW, tankTetherScene, wallOfFireCrowd } from "../mechanics/meteorain";
 import { cactbot, castStart } from "../sources";
 import { drill } from "./shared";
 
@@ -145,11 +145,16 @@ export function phase2(s: SlotName): FightSeg[] {
     {
       title: "Meteorain: Last Line Stack",
       drills: ["m-meteor-4"],
-      scene: tank ? lastLineStack(s) : drill("m-meteor-4", s),
+      scene: drill("m-meteor-4", s),
       quarterTurns: 0,
-      // A tank's last tethers have no cactbot line. A tank waits on its third tether, out of the NW
-      // rock, until that rock explodes, then walks to the last one (the owner, 2026-11-29).
+      // The last tethers have no cactbot line: they show as the NW rock explodes (the owner,
+      // 2026-11-29) and hit at the third Foregone Fatality. Both tanks leave their third tether as
+      // it hits and wait in max melee until then, so every last tether is in reach
+      // (LAST_TETHER_WAIT; the owner, 2026-12-05). The others see the tanks do the same.
       from: tank ? cactbot("Explosion", 4) : cactbot("Cosmic Kiss", 3),
+      ...(isTank(s) ? { pre: LAST_TETHER_WAIT[s] } : {}),
+      partyPre: ["MT", "OT"],
+      tethers: tank ? undefined : { from: cactbot("Explosion", 4), until: cactbot("Foregone Fatality", 3) },
       due: [
         tank ? cactbot("Foregone Fatality", 3) : cactbot("Fearsome Fireball", 4),
         cactbot("Shockwave"),

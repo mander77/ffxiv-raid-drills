@@ -3,12 +3,18 @@
 // party, the rocks and the boss (the owner, 2026-12-04).
 import { assert, test } from "vitest";
 import { HITBOX, meteorHit, rockExplosion } from "../../../../src/data/fights/m11s/attacks";
-import { lineThrough, METEOR_ROCKS } from "../../../../src/data/fights/m11s/mechanics/meteorain";
+import { LAST_TETHER_WAIT, lineThrough, METEOR_ROCKS } from "../../../../src/data/fights/m11s/mechanics/meteorain";
 import { TANK_CLEAR } from "../../../../src/data/fights/m11s/mechanics/meteorain/plan";
 import { setTethers } from "../../../../src/data/fights/m11s/mechanics/meteorain/scenes";
+import { cactbot } from "../../../../src/data/fights/m11s/sources";
+import { newFightState, partyRoutesOf } from "../../../../src/lib/fight";
 import { attackHits, dist, takeTetherEnd } from "../../../../src/lib/geometry";
 import { withSeed } from "../../../../src/lib/random";
-import type { Overlay, Point } from "../../../../src/types";
+import { restOf } from "../../../../src/lib/rest";
+import { correctRoute, runnerAt } from "../../../../src/lib/route";
+import type { Overlay, Point, TakeTether } from "../../../../src/types";
+import { fixedCodes } from "../../../codes";
+import { buildFight } from "../../../m11s";
 
 const R = METEOR_ROCKS;
 /** For each set: its two rocks (north, then south), its Line Stack, its meteors as they land, the
@@ -51,5 +57,64 @@ test("each tank stands on their own tether, clear of the Line Stack, the meteors
         assert.isAtLeast(dist(at, [50, 50]), HITBOX + TANK_CLEAR, `${name} is out from under the boss`);
       }
     }
+  }
+});
+
+/** The wall a portal is on. */
+const wallOf = (t: TakeTether): string => (t.portal.y < 20 ? "N" : t.portal.y > 80 ? "S" : t.portal.x < 20 ? "W" : "E");
+/** The pairs of walls a tank's third and last tethers can come from: four each. */
+const WALL_PAIRS = 16;
+
+test("between the third and last tethers each tank waits in max melee, and takes the last tether before it hits", () => {
+  const third = cactbot("Foregone Fatality", 2),
+    shows = cactbot("Explosion", 4),
+    hit = cactbot("Foregone Fatality", 3);
+  for (const s of ["MT", "OT"] as const) {
+    const other = s === "MT" ? "OT" : "MT",
+      seen = new Set<string>();
+    for (const code of fixedCodes(300)) {
+      const f = buildFight(s, code),
+        tethersOf = (title: string) => f.segs.find((seg) => seg.title === title)?.scene.takeTethers?.lines ?? [],
+        mine = (title: string) => tethersOf(title).find((l) => l.by === s);
+      const was = mine("Meteorain: Third Set"),
+        last = mine("Meteorain: Last Line Stack");
+      if (!was || !last) throw new Error("missing tethers");
+      const key = `${wallOf(was)} ${wallOf(last)}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const name = `${s} ${code}, third tether ${wallOf(was)}, last ${wallOf(last)}`;
+      const state = newFightState("watch", f, { paused: true }),
+        you = correctRoute(f),
+        them = partyRoutesOf(state).get(other) ?? [],
+        at = (who: "MT" | "OT", t: number): Point =>
+          who === s ? runnerAt(you, t, restOf(f, s)).at : runnerAt(them, t, restOf(f, other)).at;
+      for (const who of [s, other] as const) {
+        // Each tank is still on its third tether as it hits, then waits by the boss until the last
+        // tethers show, out of the NW rock, which explodes then.
+        const third3 = tethersOf("Meteorain: Third Set").find((l) => l.by === who);
+        if (third3) assert.deepEqual(takeTetherEnd(third3, at(who, third)), at(who, third), `${name}: ${who} holds the third tether`);
+        assert.isAtMost(dist(at(who, shows), LAST_TETHER_WAIT[who]), 0.5, `${name}: ${who} waits in max melee`);
+        assert.isFalse(attackHits(rockExplosion(METEOR_ROCKS.nw), at(who, shows)), `${name}: ${who} is clear of the NW rock`);
+        // Just before the last tethers hit, each tank stands on theirs.
+        const lastLine = tethersOf("Meteorain: Last Line Stack").find((l) => l.by === who);
+        if (!lastLine) throw new Error("missing the last tether");
+        const p = at(who, hit - 0.01);
+        assert.deepEqual(takeTetherEnd(lastLine, p), p, `${name}: ${who} is on the last tether as it hits`);
+      }
+    }
+    assert.equal(seen.size, WALL_PAIRS, `${s}: every pair of walls comes up`);
+  }
+});
+
+test("a tank waiting for the last tether stands in no last tether's path", () => {
+  for (let seed = 0; seed < SEEDS; seed++) {
+    const t = withSeed(`seed${seed}`, () => setTethers(4));
+    for (const take of t.takes)
+      for (const tank of ["MT", "OT"] as const)
+        assert.deepEqual(
+          takeTetherEnd(take, LAST_TETHER_WAIT[tank]),
+          take.rock,
+          `seed ${seed}: ${tank} waits clear of ${take.by}'s tether`,
+        );
   }
 });

@@ -91,6 +91,16 @@ export function fatality(
     first hit and clear of the party behind them (wtfdig puts them inside his hitbox). The spots
     are the app's choice. */
 export const FIRST_STACK_TANKS: Record<"MT" | "OT", Point> = { MT: polar(300, 9), OT: polar(330, 9) };
+/** How far from the boss's middle a tank waits for the last tether: in max melee, out of his
+    hitbox, and out of the path of every last tether (at the edge of max melee, south is in the path
+    of the one from the east portal). The app's choice. */
+const TANK_WAIT_R = 16;
+/** Where each tank waits between its third tether and its last one: in max melee, the MT east of
+    the boss and the OT south. A tank leaves its third tether as it hits and waits here, clear of
+    the NW rock, which explodes next, and of the last Line Stack, NE. From here every last tether
+    is in reach before it hits, wherever its portal is. Hector's guide video draws the tanks there
+    at 11:32 (owner to check); the owner chose it on 2026-12-05. */
+export const LAST_TETHER_WAIT: Record<"MT" | "OT", Point> = { MT: polar(90, TANK_WAIT_R), OT: polar(180, TANK_WAIT_R) };
 /** Where the melee and ranged stand in the second set's Line Stack, behind the NE rock (wtfdig;
     Hector's video, 10:41: "everyone else is going to take the line stack in the northeast"). */
 export const NE_STACK_AT = (x: SlotName): Point => stackedAt(x, stackBehind(45));

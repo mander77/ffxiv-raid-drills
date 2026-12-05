@@ -1,7 +1,7 @@
 import { assert, test } from "vitest";
 import { rockExplosion } from "../../src/data/fights/m11s/attacks";
 import { RANDOM } from "../../src/data/fights/m11s/fight";
-import { METEOR_ROCKS } from "../../src/data/fights/m11s/mechanics/meteorain";
+import { isTank, LAST_TETHER_WAIT, METEOR_ROCKS } from "../../src/data/fights/m11s/mechanics/meteorain";
 import { cactbot } from "../../src/data/fights/m11s/sources";
 import { attackHits, dist, inZone, rotZone, thrownTo } from "../../src/lib/geometry";
 import { partyOf, READY_SLOTS } from "../../src/lib/party";
@@ -94,9 +94,6 @@ const LATE_KNOWN = [
   // When the sixth weapon is a sword, OT stands in its pocket NE and runs around two tornadoes to the
   // south tornado's bait (Hector's video, 6:25): about 0.6 seconds late without Sprint. Owner to check.
   { slot: "OT", title: "Tornadoes", max: 0.7 },
-  // The OT waits on their third Meteorain tether, out of the NW rock, until it explodes, then
-  // walks to the last tether: with some portals they get there just after it hits. Owner to check.
-  { slot: "OT", title: "Meteorain: Last Line Stack", max: 0.9 },
 ];
 
 test("at run speed the runner is never more than half a second late to a correct spot", () => {
@@ -172,11 +169,13 @@ test("in a quiet stretch the runner pre-positions for the next mechanic", () => 
       assert.isAbove(quiet, 2, "the fight has quiet stretches");
       // The first Void Stardust starts with the first puddle north of the boss, and the second at
       // his butt; Massive Meteor stacks where the party waits, in close. So the player
-      // pre-positions on the first spot. Other mechanics have no pre-position of their own.
+      // pre-positions on the first spot. Before Meteorain's last tethers a tank waits in max melee
+      // (LAST_TETHER_WAIT). Other mechanics have no pre-position of their own.
       for (const st of moves) {
         const title = f.segs[st.si].title,
           first = moves.find((m) => m.si === st.si);
         if (title.startsWith("Void Stardust") || title === "Massive Meteor") assert.deepEqual(st.pre, first?.p, title);
+        else if (title === "Meteorain: Last Line Stack" && isTank(s)) assert.deepEqual(st.pre, LAST_TETHER_WAIT[s], title);
         else assert.isUndefined(st.pre, title);
       }
     });

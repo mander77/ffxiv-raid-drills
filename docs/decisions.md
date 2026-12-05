@@ -1004,7 +1004,8 @@ static wins.
   go at the hit of `tethersResolve` (the tank's step, and the Last Line Stack's first step).
   For the other roles the Second and Third Sets have no step due at that hit, so their segments
   give the tethers cactbot's times (`FightSeg.tethers`, issue 323): from "--tethers--" until
-  Foregone Fatality. The Last Line Stack has no "--tethers--" line, so it keeps its own. A tank
+  Foregone Fatality. The Last Line Stack has no "--tethers--" line: its tethers show as the NW
+  rock explodes, for every role (issue 322), and go at the third Foregone Fatality. A tank
   who takes a tether leaves for it only once it shows (`partyRoute.ts`), so the tethers first run
   to their rocks and the tanks walk in.
 - Meteorain tank tethers (owner, 2026-12-04): the MT always takes the tether to the northern rock
@@ -1120,8 +1121,25 @@ static wins.
   goes off; the first time, Pressure draws a target circle only on the MT.
 - Raw Steel scythe, tank areas: 8 units around each tank spot (the app's choice), so wtfdig's
   spots count; the circle stays clear of the other tank's cone and the party's.
-- Meteorain, a tank's last tether (owner, 2026-11-29): cactbot has no line for it. The tank waits
-  on its third tether until the NW rock explodes (cactbot "Explosion", 5:24), then walks over.
+- Meteorain, a tank's last tether (owner, 2026-11-29): cactbot has no line for it. For a tank it
+  shows as the NW rock explodes (cactbot "Explosion", 5:24). Until 2026-12-05 the tank waited on
+  its third tether until then; see the next entry.
+- Meteorain, where a tank waits for the last tether (owner, 2026-12-05, issue 322): a tank leaves
+  its third tether as it hits (Foregone Fatality, 5:19.3) and waits in max melee, the MT east of
+  the boss and the OT south (`LAST_TETHER_WAIT`), then takes the last tether once it shows.
+  Before, a tank waited on its third tether until 5:24 and walked from there: with a third portal
+  N and a last portal S, or E then W, the OT reached the last tether after it hit (5:29.3). From
+  the wait spots every pair of portals is in reach, at 5:27.8 at the latest. The spots are 16
+  units from the boss's middle (the app's choice): in max melee, clear of the NW rock's
+  explosion, of the last Line Stack and of every last tether's path (at the edge of max melee,
+  south is in the path of the tether from the east portal). Hector's video draws the tanks there
+  at 11:32 (owner to check). The owner preferred this to standing on the third tether nearer the
+  boss. Practice's last drill starts both tanks there; the full fight moves them there once
+  their third tether is done (`FightSeg.pre` for you, `FightSeg.partyPre` for the others). The
+  Learn card, the Timeline and the Cheat Sheet say it in one rule line (`LAST_TETHER_RULE`). For
+  the other roles the last tethers now show at the same time as for the tanks (5:24, not 5:21.4)
+  and go at their hit (5:29.3, not with the Line Stack at 5:30.2), so everyone sees the tanks
+  wait, then walk in.
 
 ### Raw Steel Trophy (he holds the weapon)
 

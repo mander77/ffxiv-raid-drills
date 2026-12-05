@@ -20,6 +20,7 @@ import {
   wallTrail,
 } from "../../attacks";
 import {
+  LAST_TETHER_RULE,
   LINE_STACK_RULE,
   MELEE_METEOR_RULE,
   METEOR_ORDER_RULE,
@@ -38,6 +39,7 @@ import {
   fatality,
   firstSetEnds,
   isTank,
+  LAST_TETHER_WAIT,
   MELEE_BAIT_R,
   METEOR_ROCKS,
   NE_STACK_AT,
@@ -539,7 +541,8 @@ export function tankTetherScene(s: SlotName, set: TetherSet, given?: ReturnType<
     tethersResolve: 0,
     // The second set starts where the first left everyone: the tanks in front, under the boss. A
     // tether takes whoever stands in its path, so when the OT's runs through their spot it is
-    // theirs from the start. Practice's third and last sets add a start (onEarlierTether).
+    // theirs from the start. Practice's third set adds a start (onEarlierTether); the last set
+    // starts the tanks where they wait for it (lastLineStack).
     party: set === 2 ? { slot: s, start: firstSetEnds(s) } : { slot: s },
     steps: [
       {
@@ -676,7 +679,7 @@ export const meteorThirdDrill: Drill["build"] = (s) =>
   partyOf(s).role === "Ranged"
     ? rangedThirdMeteor(s)
     : partyOf(s).role === "Tank"
-      ? onEarlierTether(s, tankTetherScene(s, 3), 3)
+      ? onEarlierTether(s, tankTetherScene(s, 3))
       : (() => {
           const tethers = setTethers(3);
           return {
@@ -718,8 +721,7 @@ export const meteorThirdDrill: Drill["build"] = (s) =>
           };
         })();
 /** Meteorain's last Line Stack and Triple Tyrannhilation, for every role: a tank takes the last
-    tether instead of the Line Stack. The full fight plays it as it is; Practice's drill also starts
-    a tank on the tether before (meteorLastDrill). */
+    tether instead of the Line Stack. Practice and the full fight play it as it is. */
 export function lastLineStack(s: SlotName): Scene {
   const tethers = setTethers(4);
   // The tanks take the last tethers; the rest stack behind the NE rock. Then everybody hides
@@ -734,7 +736,8 @@ export function lastLineStack(s: SlotName): Scene {
     takeTethers: { lines: tethers.takes },
     tethersResolve: 0,
     // The ranged are on the rocks they dropped, the others, you too, where the third Line Stack was.
-    party: { slot: s, start: { ...thirdSetEnds(s), ...tethers.tanks } },
+    // The tanks wait in max melee, east and south, until the last tethers show (LAST_TETHER_WAIT).
+    party: { slot: s, start: { ...thirdSetEnds(s), ...LAST_TETHER_WAIT } },
     steps: [
       // The broken NE rock explodes while you run SW.
       {
@@ -774,25 +777,25 @@ export function lastLineStack(s: SlotName): Scene {
     ],
     rule: TRIPLE_RULE,
   };
-  // A tank takes the last tether instead of the Line Stack, then hides with everyone.
+  // A tank takes the last tether instead of the Line Stack, then hides with everyone. Both tanks
+  // start where they wait for it.
   if (partyOf(s).role !== "Tank") return scene;
   const tank = tankTetherScene(s, 4, tethers);
   return {
     ...scene,
-    setup: tank.setup,
+    setup: ["You wait in max melee after your third tether.", ...tank.setup],
     overlays: tank.overlays,
-    party: tank.party,
     steps: [tank.steps[0], ...scene.steps.slice(1)],
-    rule: [...tank.rule, ...scene.rule],
+    rule: [...tank.rule, ...LAST_TETHER_RULE, ...scene.rule],
   };
 }
 
-/** A tank's Meteorain drill for the third or the last set, as Practice plays it: everyone starts
-    where the set before left them, you and the other tank on that set's tethers. Those tethers
-    were random, so the drill rolls them too, after the scene's own. The full fight plays the
-    scene alone: there the tanks are already on the tethers they took. */
-function onEarlierTether(s: SlotName, scene: Scene, set: 3 | 4): Scene {
-  const roll = () => (set === 3 ? setTethers(2) : setTethers(3));
+/** A tank's Meteorain drill for the third set, as Practice plays it: everyone starts where the
+    second set left them, you and the other tank on its tethers. Those tethers were random, so the
+    drill rolls them too, after the scene's own. The full fight plays the scene alone: there the
+    tanks are already on the tethers they took. */
+function onEarlierTether(s: SlotName, scene: Scene): Scene {
+  const roll = () => setTethers(2);
   /** A tank who starts in the path of a new tether takes it at once: a tether takes whoever stands
       in its path, so it would be theirs before you answer. */
   const inNewPath = (tanks: Record<"MT" | "OT", Point>): boolean =>
@@ -800,10 +803,8 @@ function onEarlierTether(s: SlotName, scene: Scene, set: 3 | 4): Scene {
   // The app's choice: an earlier tether that would leave a tank in a new tether's path rolls again.
   let before = roll();
   while (inNewPath(before.tanks)) before = roll();
-  const ends = set === 3 ? secondSetEnds(s) : thirdSetEnds(s);
-  return { ...scene, party: { slot: s, start: { ...ends, ...before.tanks } } };
+  return { ...scene, party: { slot: s, start: { ...secondSetEnds(s), ...before.tanks } } };
 }
 
 /** Practice's Meteorain: Last Line Stack (m-meteor-4). */
-export const meteorLastDrill: Drill["build"] = (s) =>
-  partyOf(s).role === "Tank" ? onEarlierTether(s, lastLineStack(s), 4) : lastLineStack(s);
+export const meteorLastDrill: Drill["build"] = (s) => lastLineStack(s);
