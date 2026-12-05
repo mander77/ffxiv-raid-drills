@@ -8,10 +8,10 @@ import { platformZone } from "../../src/data/fights/m11s/mechanics/split";
 import { attackHits, dist, inZone, rot, rotOverlay, rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { SLOT_NAMES } from "../../src/lib/party";
 import { partyNow, partyRoutes, partyStart, partyWent, rocksAt, withYouAt, youStart } from "../../src/lib/partyRoute";
-import { buildPattern } from "../../src/lib/practice";
+import { buildPattern, changes } from "../../src/lib/practice";
 import { restOf } from "../../src/lib/rest";
 import { correctRoute, MOVEMENT_SPEED, runnerAt } from "../../src/lib/route";
-import type { Drill, Point, Scene, SlotName, StepResult } from "../../src/types";
+import type { Drill, Fight, Point, Scene, SlotName, StepResult } from "../../src/types";
 import { CODES } from "../codes";
 import { buildFight } from "../m11s";
 import { slotsOf } from "../slots";
@@ -46,15 +46,30 @@ const WITH_PARTY = [
   "m-avalanche",
 ];
 
-/** Every scene a drill builds for these codes and both slots. */
+/** A drill's scenes, built once for the whole file: the tests only read them. */
+const scenes = new Map<string, Array<{ sc: Scene; k: number; s: SlotName; code: string }>>();
+/** Every scene a drill builds for these codes and each slot that plays it. A drill with no random
+    part, variant or turn builds the same scene from every code, so it builds one. */
 function scenesOf(d: Drill): Array<{ sc: Scene; k: number; s: SlotName; code: string }> {
-  return slotsOf(M11S, d.id).flatMap((s) =>
-    CODES.map((code) => {
-      const { scene, quarterTurns } = buildPattern(d, s, code);
-      return { sc: scene, k: quarterTurns, s, code };
-    }),
-  );
+  const built =
+    scenes.get(d.id) ??
+    slotsOf(M11S, d.id).flatMap((s) =>
+      (changes(d) ? CODES : CODES.slice(0, 1)).map((code) => {
+        const { scene, quarterTurns } = buildPattern(d, s, code);
+        return { sc: scene, k: quarterTurns, s, code };
+      }),
+    );
+  scenes.set(d.id, built);
+  return built;
 }
+
+/** Each full fight, built once for the whole file. */
+const fights = new Map<string, Fight>();
+const fightOf = (s: SlotName, code: string): Fight => {
+  const f = fights.get(`${s} ${code}`) ?? buildFight(s, code);
+  fights.set(`${s} ${code}`, f);
+  return f;
+};
 
 /** The correct answers of a scene, one step at a time. */
 function correctResults(sc: Scene): StepResult[] {
@@ -66,6 +81,18 @@ function correctResults(sc: Scene): StepResult[] {
     results.push({ p, correct: true, z, drop: st.drop ? p : null });
   }
   return results;
+}
+
+/** Where the other players stand on a scene after each number of correct answers, 0 to all
+    (partyNow), worked out once for the whole file: several tests read them. */
+const standings = new WeakMap<Scene, Map<SlotName, Point>[]>();
+function partyAfter(sc: Scene, k: number): Map<SlotName, Point>[] {
+  const known = standings.get(sc);
+  if (known) return known;
+  const results = correctResults(sc),
+    each = Array.from({ length: sc.steps.length + 1 }, (_x, j) => partyNow(sc, k, results.slice(0, j), REACH, COMET_R));
+  standings.set(sc, each);
+  return each;
 }
 
 const near = (a: Point | undefined, b: Point): boolean => a != null && dist(a, b) < 0.01;
@@ -97,26 +124,28 @@ test("no other player stands on a step's spot before you answer it, unless their
     for (const { sc, k, code } of scenesOf(d)) {
       const results = correctResults(sc);
       const start = partyStart(sc, k, REACH);
+      /** Where step i's data puts each player it names: a spot of its own, or with you. Worked out
+          once for each step, as placedBefore reads the steps before it many times. */
+      const placedAt = sc.steps.map((st, i) => {
+        const withYou = withYouAt(st, { p: partyWent(results[i]), z: results[i].z }, rocksAt(sc, i, k), COMET_R);
+        return new Map(
+          Object.entries(st.party ?? {}).map(([who, spot]) => [
+            who as SlotName,
+            spot === "you" ? withYou.get(who as SlotName) : rot(spot, k),
+          ]),
+        );
+      });
       /** Where the data puts a player after steps 0 to j - 1: their last spot, or their start. */
       const placedBefore = (who: SlotName, j: number): Point | undefined => {
-        for (let i = j - 1; i >= 0; i--) {
-          const spot = sc.steps[i].party?.[who];
-          if (spot != null)
-            return spot === "you"
-              ? withYouAt(sc.steps[i], { p: partyWent(results[i]), z: results[i].z }, rocksAt(sc, i, k), COMET_R).get(who)
-              : rot(spot, k);
-        }
+        for (let i = j - 1; i >= 0; i--) if (placedAt[i].has(who)) return placedAt[i].get(who);
         return start.get(who);
       };
       sc.steps.forEach((st, j) => {
-        const before = partyNow(sc, k, results.slice(0, j), REACH, COMET_R),
-          after = partyNow(sc, k, results.slice(0, j + 1), REACH, COMET_R);
-        for (const [l, spot] of Object.entries(st.party ?? {})) {
+        const before = partyAfter(sc, k)[j],
+          after = partyAfter(sc, k)[j + 1];
+        for (const l of Object.keys(st.party ?? {})) {
           const who = l as SlotName,
-            at =
-              spot === "you"
-                ? (withYouAt(st, { p: partyWent(results[j]), z: results[j].z }, rocksAt(sc, j, k), COMET_R).get(who) ?? [0, 0])
-                : rot(spot, k);
+            at = placedAt[j].get(who) ?? [0, 0];
           const where = `${d.id} ${code} step ${j}: ${who}`;
           // Once you answer, they go there, unless the next step already sends them on early.
           if (!sc.steps[j + 1]?.early?.includes(who)) assert.isTrue(near(after.get(who), at), `${where} goes once you answer`);
@@ -254,11 +283,10 @@ const APART = 2.5;
 test("no two players stand on one spot, so every mark shows", () => {
   for (const d of DRILLS.filter((x) => WITH_PARTY.includes(x.id)))
     for (const { sc, k, code } of scenesOf(d)) {
-      const results = correctResults(sc);
       for (let j = 0; j <= sc.steps.length; j++) {
         // A player who goes early can pass the stack they just left: that is where they are.
         const early = sc.steps[j]?.early ?? [];
-        const spots = [...partyNow(sc, k, results.slice(0, j), REACH, COMET_R).entries()];
+        const spots = [...partyAfter(sc, k)[j].entries()];
         for (let a = 0; a < spots.length; a++)
           for (let b = a + 1; b < spots.length; b++)
             if (early.includes(spots[a][0]) === early.includes(spots[b][0]))
@@ -269,7 +297,7 @@ test("no two players stand on one spot, so every mark shows", () => {
 
 test("Pressure: nobody takes a mechanic's start spot before the mechanic appears", () => {
   for (const code of CODES) {
-    const f = buildFight("H1", code);
+    const f = fightOf("H1", code);
     const correct = correctRoute(f);
     const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null);
     f.segs.forEach((seg) => {
@@ -292,7 +320,7 @@ test("Pressure: a tank leaves for their Meteorain tether only once it shows, on 
   let checked = 0;
   for (const slot of ["H1", "M2", "R1"] as const)
     for (const code of CODES) {
-      const f = buildFight(slot, code);
+      const f = fightOf(slot, code);
       const correct = correctRoute(f);
       const youAt = (si: number, j: number) => correct.find((x) => x.si === si && x.j === j) ?? null;
       // On the player, and in a run where you answer each step as soon as its mechanic appears.
@@ -320,7 +348,7 @@ test("Pressure: a tank leaves for their Meteorain tether only once it shows, on 
 
 test("Pressure: on the split arena the others go on from where the last mechanic left them, not by its start", () => {
   for (const code of CODES) {
-    const f = buildFight("H1", code);
+    const f = fightOf("H1", code);
     const correct = correctRoute(f);
     const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null);
     f.segs.forEach((seg, si) => {
@@ -399,13 +427,12 @@ test("the players who stand with you keep 2 units from the wall and from every r
 test("after each weapon, nobody stands in the sword's cross, the axe's hit or the scythe's donut", () => {
   for (const d of DRILLS.filter((x) => ["m-assault", "m-void", "m-ultimate"].includes(x.id)))
     for (const { sc, k, code } of scenesOf(d)) {
-      const results = correctResults(sc);
       sc.steps.forEach((st, j) => {
         const reveal = st.reveal ?? [],
           kind = st.a[0].split(",")[0];
         // The attacks everyone dodges: the cross (the reveal less its two Line Stacks), or the weapon's first piece.
         const dodge = kind === "Sword" ? reveal.slice(0, -2) : kind === "Axe" || kind === "Scythe" ? reveal.slice(0, 1) : [];
-        for (const [who, p] of partyNow(sc, k, results.slice(0, j + 1), REACH, COMET_R))
+        for (const [who, p] of partyAfter(sc, k)[j + 1])
           for (const o of dodge) assert.isFalse(attackHits(rotOverlay(o, k), p), `${d.id} ${code} step ${j} (${kind}): ${who}`);
       });
     }
@@ -413,7 +440,7 @@ test("after each weapon, nobody stands in the sword's cross, the axe's hit or th
 
 test("Pressure: in Ecliptic Stampede's puddles, the others take their corners only once you answer", () => {
   for (const s of ["H1", "H2"] as const) {
-    const fights = CODES.map((code) => buildFight(s, code));
+    const fights = CODES.map((code) => fightOf(s, code));
     const f = fights.find((x) => x.segs.some((seg) => seg.drills[0] === "m-ecl-start"));
     if (!f) throw new Error("no fight with Ecliptic Stampede's puddles");
     const si = f.segs.findIndex((seg) => seg.drills[0] === "m-ecl-start");
