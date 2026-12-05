@@ -1,0 +1,168 @@
+import { assert, test } from "vitest";
+import { TARGET_R } from "../../src/lib/drawSizes";
+import { dist, polar } from "../../src/lib/geometry";
+import {
+  ALL,
+  around,
+  cluster,
+  drillPicture,
+  G1,
+  G2,
+  hit,
+  mark,
+  meteorMarks,
+  NONTANK,
+  orderOnTarget,
+  PAIRED,
+  type PartySizes,
+  pairsAt,
+  pictureSeed,
+  ring,
+  sceneParty,
+  show,
+  spotsOf,
+  TANKS,
+  tag,
+  target,
+  you,
+  youAt,
+  youIn,
+  yourSpot,
+} from "../../src/lib/picture";
+import type { Drill, Overlay, Point, Scene } from "../../src/types";
+import { TEST_FIGHT } from "../fixtures/testFight";
+
+/** The test fight's sizes, for the other players' routes. */
+const SIZES: PartySizes = { reach: { hitbox: 10, melee: 18 }, rockR: 5 };
+
+test("the party lists hold every slot once, each with its role colour", () => {
+  assert.deepEqual(
+    ALL.map(([l]) => l),
+    ["MT", "OT", "M1", "M2", "H1", "H2", "R1", "R2"],
+  );
+  assert.deepEqual([...TANKS, ...NONTANK], ALL);
+  assert.sameMembers(
+    [...G1, ...G2].map(([l]) => l),
+    ALL.map(([l]) => l),
+  );
+  assert.sameMembers(
+    PAIRED.map(([l]) => l),
+    ALL.map(([l]) => l),
+  );
+  for (const [l, r] of ALL) assert.equal(r, l === "MT" || l === "OT" ? "T" : l[0] === "H" ? "H" : "D");
+});
+
+test("a cluster packs its marks around its middle, and a ring puts them all at one distance", () => {
+  const c: Point = [40, 60];
+  const spots = spotsOf(cluster(c));
+  assert.lengthOf(spots, 8);
+  const mid: Point = [spots.reduce((n, p) => n + p[0], 0) / 8, spots.reduce((n, p) => n + p[1], 0) / 8];
+  assert.closeTo(mid[0], c[0], 1e-9);
+  assert.closeTo(mid[1], c[1], 1e-9);
+  for (const p of spotsOf(ring(ALL, 20, 0, 45, c))) assert.closeTo(dist(p, c), 20, 1e-9);
+  assert.deepEqual(
+    pairsAt([
+      [10, 10],
+      [90, 90],
+    ]).map((pair) => pair.length),
+    [2, 2],
+  );
+});
+
+test("spotsOf and meteorMarks read only the player marks", () => {
+  const os: Overlay[] = [tag(50, 8, "A TAG"), mark(30, 40, "H1", "H"), target([1, 2]), mark(70, 40, "H2", "H")];
+  assert.deepEqual(spotsOf(os), [
+    [30, 40],
+    [70, 40],
+  ]);
+  assert.deepEqual(meteorMarks(os), [
+    { t: "meteorMark", x: 30, y: 40 },
+    { t: "meteorMark", x: 70, y: 40 },
+  ]);
+});
+
+test("an order number on a target sits down and to the right, on the target's edge", () => {
+  const o = orderOnTarget([50, 50], 2);
+  assert.equal(o.t, "order");
+  if (o.t !== "order") return;
+  assert.equal(o.n, 2);
+  const [x, y] = polar(135, TARGET_R, [50, 50]);
+  assert.closeTo(o.x, x, 1e-9);
+  assert.closeTo(o.y, y, 1e-9);
+});
+
+test("yourSpot finds your mark, and fails when the scene draws none", () => {
+  assert.deepEqual(yourSpot([mark(20, 30, "R1", "D")], "R1"), [20, 30]);
+  assert.throws(() => yourSpot([], "R1"), "no mark for R1");
+});
+
+test("around stacks every other player with you", () => {
+  const party = around("M2", [50, 70]);
+  assert.lengthOf(Object.keys(party), 7);
+  assert.notProperty(party, "M2");
+  for (const p of Object.values(party)) assert.isBelow(dist(p, [50, 70]), 10);
+});
+
+test("a preview draws you in your role's colour, with the attack it assumes under you", () => {
+  assert.deepEqual(you("OT", [1, 2]), { t: "mark", x: 1, y: 2, label: "OT", role: "T" });
+  assert.deepEqual(youAt("H1", [10, 20]).zones, [{ c: [10, 20], r: 5 }]);
+  assert.deepEqual(youIn("H1", { c: [30, 30], r: 4 }).pieces, [you("H1", [30, 30])]);
+  const attack = target([5, 5]);
+  assert.deepEqual(hit(show([you("H1", [0, 0])]), [attack]).pieces, [attack, you("H1", [0, 0])]);
+});
+
+test("drillPicture shows a drill step: its answer zone, you on it, and the others after it", () => {
+  const drill = TEST_FIGHT.drills[0];
+  const step = drill.build("H1", null).steps[0];
+  const pic = drillPicture(drill, "H1", null, 0, SIZES);
+  assert.deepEqual(pic.answer, [pic.zone]);
+  assert.deepEqual(pic.zone, step.z);
+  assert.deepEqual(pic.hits, []);
+  assert.deepEqual(pic.after, [you("H1", [50, 80])]);
+  assert.isFalse(pic.split);
+  // Every other player stands where the step sends them.
+  assert.deepEqual(pic.party, sceneParty(drill.build("H1", null), 0, SIZES));
+  assert.deepEqual(pic.party?.MT, step.party?.MT);
+  assert.notProperty(pic.party ?? {}, "H1");
+});
+
+test("drillPicture draws a legacy drill's own players: the start ones, and with `after` the placed ones", () => {
+  const sc: Scene = {
+    setup: ["Test."],
+    rule: ["Test."],
+    boss: { x: 50, y: 50, f: 0 },
+    overlays: [],
+    party: { slot: "H1", start: { MT: [50, 30] } },
+    steps: [{ q: "Where?", z: { c: [50, 80], r: 10 }, a: ["South."], party: { MT: [50, 30], OT: [60, 30] } }],
+  };
+  const drill: Drill = { id: "t-legacy", order: 1, phase: "Test", time: "0:10", title: "Legacy", kind: "spread", build: () => sc };
+  const plain = drillPicture(drill, "H1", null, 0, SIZES),
+    start = drillPicture(drill, "H1", null, 0, { ...SIZES, legacy: { after: false } }),
+    after = drillPicture(drill, "H1", null, 0, { ...SIZES, legacy: { after: true } });
+  assert.deepEqual(plain.overlays, []);
+  assert.deepEqual(start.overlays, [mark(50, 30, "MT", "T")]);
+  assert.deepEqual(start.after, plain.after);
+  assert.deepEqual(after.after, [mark(60, 30, "OT", "T"), you("H1", [50, 80])]);
+});
+
+test("drillPicture fails on a step whose zone depends on earlier answers", () => {
+  const drill: Drill = {
+    ...TEST_FIGHT.drills[0],
+    id: "t-no-zone",
+    build: (s, v) => {
+      const sc = TEST_FIGHT.drills[0].build(s, v);
+      return { ...sc, steps: [{ ...sc.steps[0], z: undefined, zf: () => ({ c: [50, 80], r: 10 }) }] };
+    },
+  };
+  assert.throws(() => drillPicture(drill, "H1", null, 0, SIZES), "t-no-zone step 0 has no fixed zone");
+});
+
+test("a picture's seed names its drill", () => {
+  assert.equal(pictureSeed("m-dance"), "picture m-dance");
+});
+
+test("sceneParty puts the others at a step's spots, or with you where it says so", () => {
+  const sc = TEST_FIGHT.drills[0].build("H1", null);
+  const party = sceneParty(sc, 0, SIZES);
+  for (const [x, p] of Object.entries(sc.steps[0].party ?? {})) assert.deepEqual(party[x as keyof typeof party], p);
+});

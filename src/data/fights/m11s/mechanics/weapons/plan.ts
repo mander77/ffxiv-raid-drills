@@ -2,11 +2,10 @@
 // the tornadoes and their baits, where everyone goes, and the random rolls.
 
 import { dist, polar, unit } from "../../../../../lib/geometry";
-import { partyOf } from "../../../../../lib/party";
+import { isTank, partyOf, SLOT_NAMES } from "../../../../../lib/party";
 import { packAround } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
 import type { Boss, Overlay, PartySpot, PartySpots, Point, SlotName, Step } from "../../../../../types";
-import { SLOT_NAMES } from "../shared";
 
 export type JumpWeaponType = "axe" | "sword" | "scythe";
 /** One weapon in a jump set. `a` is its direction from the arena center, in degrees clockwise from north.
@@ -134,7 +133,7 @@ export const axeParty = (s: SlotName): PartySpots => ({
 /** Where the others go for the scythe: the tanks on their cones, the other five stacked with you. */
 export const scytheParty = (s: SlotName): PartySpots => ({
   ...SCYTHE_TANK_SPOTS,
-  ...Object.fromEntries(SLOT_NAMES.filter((x) => x !== s && partyOf(x).role !== "Tank").map((x): [SlotName, PartySpot] => [x, "you"])),
+  ...Object.fromEntries(SLOT_NAMES.filter((x) => x !== s && !isTank(x)).map((x): [SlotName, PartySpot] => [x, "you"])),
 });
 /* Ultimate Trophy Weapons: the four tornadoes on the cardinals, and each one's two baits. Facing
    in from the tornado, the support stands on its left and the DPS on its right, at its edge. */

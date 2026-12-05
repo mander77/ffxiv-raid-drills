@@ -1,6 +1,6 @@
+import { HEAD_HALF } from "../../../lib/drawSizes";
 import { polar } from "../../../lib/geometry";
 import type { Point } from "../../../types";
-import { HEAD_HALF } from "../sizes";
 import { pt } from "../svg";
 
 interface TurnProps {

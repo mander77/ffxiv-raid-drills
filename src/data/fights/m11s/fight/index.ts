@@ -5,7 +5,7 @@
 // Each phase builds its own segments (phase1.ts to phase4.ts); the random parts are rolled in
 // the order fightFor calls them.
 
-import { partyOf } from "../../../../lib/party";
+import { isTank, partyOf } from "../../../../lib/party";
 import { newCode, withSeed } from "../../../../lib/random";
 import { nearClock } from "../../../../lib/time";
 import type { FightBuild, FightSeg, SlotName } from "../../../../types";
@@ -67,7 +67,7 @@ function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
     { t1 } = split,
     { fireball, meteors, wall, corner } = ecl;
   const melee = partyOf(s).role === "Melee",
-    tank = partyOf(s).role === "Tank";
+    tank = isTank(s);
   const events = fightEvents(w1, w2, fireball);
   const picks: Picks = {
     raw: w1,

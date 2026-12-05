@@ -167,8 +167,8 @@ src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, click
                      ArenaLabel (a name tag), ZoneLabel (a label placed over a zone), LearnPicture
                      (a Learn picture), LiveArena (the live arena), ArenaFrame (the one size rule for
                      every arena you play on), TurningBoss, Tether (a tether from its portal to a
-                     player), TakenTether (a tether a player takes, with its portal), sizes.ts (drawing sizes the pieces share, such as SAFE_INSET, and the
-                     rock's outline), svg.ts (pt, the "x,y" text of a path), arena.css
+                     player), TakenTether (a tether a player takes, with its portal), svg.ts (pt, the
+                     "x,y" text of a path), arena.css
 src/components/arena/marks/  the small pieces Shape draws with, one file each: StackMark,
                      MeteorMark, OrderMark (an order number), SoakMark (a tower's soak dots), Push (a knockback's arrow),
                      LineStackArrows, Aim (a cone's arrow), Turn (the boss turning)
@@ -240,13 +240,25 @@ src/types/          the shared types, one file per area; index.ts re-exports the
                      Scene, Drill), quiz (QuizItem, Picture), abilities (TimelineEvent, Ability),
                      fight (Fight, FightSeg, Hit, Choices; a split arena in Fight.platforms and
                      Scene.platforms) and reference (ReferenceEntry)
-src/lib/party.ts     party slots: roles, light parties, slot names, isSupport (a tank or a healer).
+src/lib/party.ts     party slots: roles, light parties, slot names (SLOT_NAMES), isTank (a type
+                     guard), otherTank, isSupport (a tank or a healer), partyBy (every other player
+                     at a spot).
                      READY_ROLES are the roles you can pick; add a role there and the type check lists
                      each bySlot that lacks its slots
-src/lib/slots.ts     answers by slot, role or light party (bySlot, byRole, byHealer, byLp), and
+src/lib/slots.ts     answers by slot, role or light party (bySlot, byRole, byHealer, byTank, byLp), and
                      assertEveryKey (a record built step by step has a value for every key)
 src/lib/random.ts    seeded random (random, withSeed), pattern codes (newCode, isCode), shuffle
-src/lib/geometry.ts  arena geometry: zones, rotation, inZone, thrownTo (where a knockback lands)
+src/lib/geometry.ts  arena geometry: the arena's CENTER, zones, rotation, inZone, thrownTo (where a
+                     knockback lands)
+src/lib/areas.ts     correct areas drawn one ray at a time (rayArea, cutOut, crossCircle, toEdge),
+                     and nearestTo (the nearest correct point), for every fight's zones
+src/lib/picture.ts   the pieces every fight's Learn pictures draw (tag, mark, target, orderMark,
+                     the party as lists of marks: ALL, G1, PAIRED...), the answer previews (show,
+                     hit, youAt, youIn), drillPicture (a picture from a drill step) and sceneParty
+                     (where the others stand on it)
+src/lib/drawSizes.ts  drawing sizes the arena's pieces share, such as SAFE_INSET, TARGET_R and
+                     WEAPON_BADGE_R, and the rock's outline: the arena components and a fight's
+                     pictures both read them
 src/lib/time.ts      fight times as text: sec ("1:24" to 84), clock and nearClock (84 to "1:24")
 src/lib/fightScope.ts  the fight in the address (scopeOf, withoutFight, inFight) and FightContext
 src/hooks/useFight.ts  useFight (the data of the fight you are on, once FightGate loaded it); useFightLink.ts (an address in it),
@@ -276,9 +288,8 @@ src/data/fights/m11s/  M11S, one folder per fight:
                      its build: one function from its mechanic's scenes.ts (danceDrill...)
   mechanics/         what the drills, the pictures and the full fight build from, one folder per
                      area of the fight, each with plan.ts, zones.ts, scenes.ts, pictures.ts and
-                     index.ts (see "A mechanic folder" below), and two files they all share:
-    shared.ts        the boss, the arena center, the slots, the party (partyBy), the tanks
-    areas.ts         correct areas drawn one ray at a time (rayArea, cutOut), nearestTo
+                     index.ts (see "A mechanic folder" below), and one file they all share:
+    shared.ts        the boss (BOSS), the spot just outside his hitbox (OUTSIDE), POINT_AT
     weapons/         jump sets (JumpWeapon, buildJumpSet): Assault Evolved, Ultimate Trophy
                      Weapons and its tornadoes, the held weapon and Raw Steel Trophy
     void/            Void Stardust (puddles, Comet, Crushing Comet) and Orbital Omen
@@ -290,7 +301,8 @@ src/data/fights/m11s/  M11S, one folder per fight:
   spots.ts           each slot's spot in words, for the mechanics whose spots a drill, a Learn card
                      and the timeline all name (Comet, the meteor drops, Ecliptic Stampede)
   pictures/          Learn card pictures: index.ts (LEARN_PICTURES, from every mechanic
-                     folder's pictures.ts), helpers.ts (what they share, and fromDrill) and
+                     folder's pictures.ts), helpers.ts (what several mechanics share: the attacks
+                     an answer assumes at M11S's sizes, FAKE, and fromDrill) and
                      others.ts (the pictures of a mechanic with no folder: Charybdistopia)
   cards/             the quiz cards: learn.ts (LEARN_CARDS), timeline.ts (TIMELINE_CARDS),
                      groups.ts (LEARN_GROUPS), index.ts

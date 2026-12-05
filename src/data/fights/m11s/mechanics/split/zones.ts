@@ -1,7 +1,8 @@
 // Arena Split: the correct areas: the puddles, the tether and marker spots at the lineup, the
 // towers that knock you across or along, and the spots before Flatliner.
 
-import { addVec, dist, inZone, polar, thrownTo, unit, zoneCenter } from "../../../../../lib/geometry";
+import { crossCircle, nearestTo, ray, rayArea, type Stretch } from "../../../../../lib/areas";
+import { addVec, CENTER, dist, inZone, polar, thrownTo, unit, zoneCenter } from "../../../../../lib/geometry";
 import { isSupport } from "../../../../../lib/party";
 import { packAround, stackedAt } from "../../../../../lib/partyRoute";
 import type { Overlay, Point, RectZone, RuleZone, SlotName, StepResult, Zone } from "../../../../../types";
@@ -10,13 +11,12 @@ import {
   MAJESTIC_PUDDLE,
   MELEE_R,
   PLATFORM_X,
+  SPLIT_HALF_W,
   TETHER_STRETCH,
   TOWER_KNOCKBACK,
   TOWER_R,
   wrathLine,
 } from "../../attacks";
-import { crossCircle, nearestTo, ray, rayArea, type Stretch } from "../areas";
-import { CENTER } from "../shared";
 import {
   firstTower,
   halfX,
@@ -53,7 +53,7 @@ export function splitPuddleAfter(side: SplitSide, end: SplitEnd): (results: Step
       return p[1] >= 0 && p[1] <= 100 && p[0] >= xa && p[0] <= xb && (p[1] - q[1]) * dir > 0 && d >= R && d <= R + 6;
     };
     const ideal: Point = [(xa + xb) / 2, q[1] + dir * (R + 1)];
-    const label = fn(ideal) ? ideal : (nearestTo(ideal, fn) ?? ideal);
+    const label = fn(ideal) ? ideal : (nearestTo(ideal, fn, SPLIT_HALF_W) ?? ideal);
     return { fn, label, show: [{ c: label, r: 4.5 }] };
   };
 }
@@ -154,7 +154,7 @@ function outOfLastPuddle(
     const degs = Array.from({ length: 361 }, (_x, d) => d);
     // Start from a ray that misses, so the area is drawn as one piece.
     const from = degs.find((d) => !part(d)) ?? 0;
-    const label = fn(best) ? best : (nearestTo(best, fn) ?? best);
+    const label = fn(best) ? best : (nearestTo(best, fn, SPLIT_HALF_W) ?? best);
     return {
       fn,
       label,
@@ -234,7 +234,7 @@ export function markerBest(side: SplitSide, end: SplitEnd, covered: SplitHalf, l
     corner = markerCorner(side, end, covered),
     holes = lines.map(bandHole);
   const fn = (p: Point): boolean => inZone(p, { rect }) && holes.every((h) => clearOf(p, h));
-  return fn(corner) ? corner : (nearestTo(corner, fn) ?? corner);
+  return fn(corner) ? corner : (nearestTo(corner, fn, SPLIT_HALF_W) ?? corner);
 }
 /** The corner of the number waymark at one end of a platform where a Fire Breath marker stands:
     toward the wall, on the side of the waymark the portal lines leave safe. It sits just off the
@@ -286,7 +286,7 @@ function buildTowerHalf(side: SplitSide, end: SplitEnd, knock: Knock): Zone {
   let show: RuleZone["show"] | undefined;
   return {
     fn,
-    label: fn(best) ? best : (nearestTo(best, fn) ?? best),
+    label: fn(best) ? best : (nearestTo(best, fn, SPLIT_HALF_W) ?? best),
     get show() {
       if (!show) {
         const degs = Array.from({ length: 360 }, (_x, i) => i),
@@ -355,7 +355,7 @@ export function flatlinerSpot(side: SplitSide, end: SplitEnd = "south"): Zone {
     best = addVec(CENTER, unit([mid[0] - 50, mid[1] - 50]), dist(mid, CENTER) - FLATLINER_KNOCKBACK);
   const zone: Zone = {
     fn,
-    label: fn(best) ? best : (nearestTo(best, fn) ?? best),
+    label: fn(best) ? best : (nearestTo(best, fn, SPLIT_HALF_W) ?? best),
     show: rayArea(
       CENTER,
       degs.map((g) => g + from),

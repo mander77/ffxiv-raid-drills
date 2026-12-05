@@ -51,7 +51,11 @@ FIGHTS (catalogue) ──loadFight──► FightData ──► drills[]  ──
   boss and the `steps`.
 - **A step** is one question: `q` (the question), `a` (the answer lines) and the correct zone,
   `z`, or `zf` when the zone depends on earlier answers. A `Zone` is a circle, a rectangle or a
-  rule (`fn`). `reveal` is what the arena draws after the answer.
+  rule (`fn`). `reveal` is what the arena draws after the answer. A zone with a round edge is drawn
+  one ray at a time with `rayArea` ([src/lib/areas.ts](../src/lib/areas.ts)).
+- **A Learn picture** is drawn with the pieces in [src/lib/picture.ts](../src/lib/picture.ts).
+  Where a drill already shows the same moment, `drillPicture` builds the picture from that drill's
+  step, so the two always agree.
 - **Patterns.** Random parts come from a seeded code. `buildPattern(drill, slot, code)` in
   [src/lib/practice.ts](../src/lib/practice.ts) runs the build inside `withSeed`
   ([src/lib/random.ts](../src/lib/random.ts)), so the same code builds the same `Pattern`: the

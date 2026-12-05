@@ -1,7 +1,7 @@
 // Phase 4 of the full fight: Great Wall of Fire and Orbital Omen again, Ecliptic Stampede and
 // Heartbreak Kick.
 
-import { partyOf } from "../../../../lib/party";
+import { isTank, partyOf } from "../../../../lib/party";
 import { random } from "../../../../lib/random";
 import type { FightSeg, Scene, SlotName } from "../../../../types";
 import {
@@ -50,7 +50,7 @@ export function eclipticRolls(s: SlotName, c: M11sChoices) {
   /* A melee or a tank is never marked: only where the proximity AoEs land is random, from the same
      roll. A tank is always tethered, to the corner below. */
   const melee = partyOf(s).role === "Melee",
-    tank = partyOf(s).role === "Tank";
+    tank = isTank(s);
   const { start, wall, meteors } =
     melee || tank
       ? { start: null, wall: "none" as const, meteors: choose(c.meteors, wallRoll < 0.5 ? "nw-se" : "ne-sw") }
@@ -158,7 +158,7 @@ export function heartbreakKick(s: SlotName, c: M11sChoices) {
    in the middle), so its scene is built last: the parts above keep their codes whatever your pick. */
 export function drawEcliptic(s: SlotName, segs: FightSeg[], e: EclipticRolls): void {
   const melee = partyOf(s).role === "Melee",
-    tank = partyOf(s).role === "Tank";
+    tank = isTank(s);
   const eclSeg = segs.find((seg) => seg.drills[0] === "m-ecl-start" || seg.drills[0] === "m-ecl-towers");
   const eclScene = melee
     ? meleeEclScene(s, e.meteors)

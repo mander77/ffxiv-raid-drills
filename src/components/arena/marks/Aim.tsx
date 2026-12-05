@@ -1,6 +1,6 @@
+import { HEAD_HALF, HEAD_LEN } from "../../../lib/drawSizes";
 import { unit } from "../../../lib/geometry";
 import type { Point } from "../../../types";
-import { HEAD_HALF, HEAD_LEN } from "../sizes";
 import { pt } from "../svg";
 
 interface AimProps {

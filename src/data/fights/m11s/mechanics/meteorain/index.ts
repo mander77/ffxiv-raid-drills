@@ -5,7 +5,6 @@ export {
   BEHIND_ROCK,
   FIRST_STACK_TANKS,
   fatality,
-  isTank,
   LAST_TETHER_WAIT,
   METEOR_ROCKS,
   NE_STACK_AT,

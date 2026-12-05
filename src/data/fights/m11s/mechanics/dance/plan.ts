@@ -1,9 +1,8 @@
 // Dance of Domination: the cuts in the floor, the pair spots, and where everyone stands.
 
-import { isSupport } from "../../../../../lib/party";
+import { isSupport, partyBy } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import type { PartySpots, Point, SlotName } from "../../../../../types";
-import { partyBy } from "../shared";
 
 /* Dance of Domination, with the open side south: the cuts in the floor, and the four pair spots
    from wtfdig (Toxic), all clear of the 10-yalm Hurricane Explosion lines along the cuts. */

@@ -1,6 +1,24 @@
 // The Learn pictures of Ecliptic Stampede and Heartbreak Kick.
-import { addVec, angOf, polar, unit, zoneCenter } from "../../../../../lib/geometry";
-import { markRole, otherLightParty, partyOf, SLOT_NAMES, slotName } from "../../../../../lib/party";
+import { addVec, angOf, CENTER, polar, unit, zoneCenter } from "../../../../../lib/geometry";
+import { isTank, markRole, otherLightParty, partyOf, SLOT_NAMES, slotName } from "../../../../../lib/party";
+import {
+  at,
+  circle,
+  guide,
+  hit,
+  mark,
+  rect,
+  ring,
+  say,
+  sceneParty,
+  show,
+  tag,
+  target,
+  type Who,
+  you,
+  youAt,
+  youIn,
+} from "../../../../../lib/picture";
 import { withSeed } from "../../../../../lib/random";
 import { byLp, byRole } from "../../../../../lib/slots";
 import type { Overlay, Picture, Point, SlotName, Zone } from "../../../../../types";
@@ -16,35 +34,21 @@ import {
   twoWayFireball,
 } from "../../attacks";
 import { DRILLS } from "../../drills";
-import {
-  at,
-  CENTER,
-  circle,
-  eclPortals,
-  eclTether,
-  FAKE,
-  fakeCircle,
-  fromDrill,
-  guide,
-  hit,
-  mark,
-  RAIDWIDE,
-  rect,
-  ring,
-  say,
-  sceneParty,
-  show,
-  stackHit,
-  tag,
-  target,
-  type Who,
-  you,
-  youAt,
-  youIn,
-} from "../../pictures/helpers";
+import { FAKE, fakeCircle, fromDrill, PARTY_SIZES, RAIDWIDE, stackHit } from "../../pictures/helpers";
 import { BOSS } from "../shared";
 import { otherHealer } from "../void";
 import { CORNER_STAND, ECL_PORTAL, ECL_START, ECL_TOWER_AT, wallSpots } from "./plan";
+import { eclPortals } from "./scenes";
+
+/** An Ecliptic Stampede tether: no source gives its stretch distance, so it never shows as stretched. */
+const eclTether = (portal: Point, p: Point): Overlay => ({
+  t: "tether",
+  x: portal[0],
+  y: portal[1],
+  x2: p[0],
+  y2: p[1],
+  fixed: true,
+});
 
 /* ---------- Ecliptic Stampede: the pictures of the healers and ranged, and the melee's ---------- */
 /** The other two who bait the markers: the ranged for a healer, the healers for a ranged. */
@@ -139,7 +143,7 @@ function eclCenterPic(s: SlotName): Picture {
 }
 
 function eclTetherPic(s: SlotName): Picture {
-  const tank = partyOf(s).role === "Tank",
+  const tank = isTank(s),
     tower = ECL_TOWER_AT[tank ? byLp(s, "ne", "se") : byLp(s, "sw", "nw")],
     portal = ECL_PORTAL.north,
     wall: Point = [tower[0], CORNER_STAND.sw[1]];
@@ -358,7 +362,7 @@ function meleeEclTetherPic(s: SlotName): Picture {
 function fireballParty(seed: string, id: string, s: SlotName, v: string): Partial<Record<SlotName, Point>> {
   const m = DRILLS.find((x) => x.id === id);
   if (!m) throw new Error("missing drill " + id);
-  return withSeed(seed, () => sceneParty(m.build(s, v), 0));
+  return withSeed(seed, () => sceneParty(m.build(s, v), 0, PARTY_SIZES));
 }
 
 /* The Ecliptic example of k-ecl-prio, k-ecl-center and k-ecl-tether: proximity AoEs NW and SE,
@@ -489,7 +493,7 @@ export const ECLIPTIC_PICTURES: Partial<Record<string, (s: SlotName) => Picture>
     // The east Line Stack, mirrored from your spot in the west one.
     // A tethered tank's best spot is by waymark B or D, so its mark stands farther out in its Line Stack.
     const c = zoneCenter(d.zone),
-      me: Point = partyOf(s).role === "Tank" ? [c[0] > 50 ? 82 : 18, 50] : c,
+      me: Point = isTank(s) ? [c[0] > 50 ? 82 : 18, 50] : c,
       mirror: Point = [100 - me[0], me[1]];
     return {
       ...d,
@@ -511,7 +515,7 @@ export const ECLIPTIC_PICTURES: Partial<Record<string, (s: SlotName) => Picture>
         hit(youAt(s, [43, 43], 5.5), [fourWayFireball(CENTER, [43, 43])]),
         show([fourWayFireball(CENTER, [100, 50]), you(s, [68, 50])], [rect(60, 43, 84, 57)]),
         // A tethered tank's own Pair Stack can run to the SW corner, so its last answer is the middle.
-        partyOf(s).role === "Tank"
+        isTank(s)
           ? hit(
               youAt(s, [50, 58], 5),
               [315, 45, 225, 135].map((a) => fourWayFireball(CENTER, polar(a, 10))),
@@ -524,7 +528,7 @@ export const ECLIPTIC_PICTURES: Partial<Record<string, (s: SlotName) => Picture>
      of his center. In this example the tanks soak it, so your green area is out of the tower,
      the drill's "tanks" way. */
   "k-hb": (s) => {
-    const tank = partyOf(s).role === "Tank",
+    const tank = isTank(s),
       all = [mark(46, 58.5, "MT", "T"), mark(54, 58.5, "OT", "T")],
       tower = CENTER,
       out = fromDrill("m-hb", s, "tanks").zone;

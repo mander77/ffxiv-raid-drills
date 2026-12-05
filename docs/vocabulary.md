@@ -80,7 +80,7 @@ Each kind of text has a place in the code and a job.
 | Timeline row | `TimelineEvent.n`, `TimelineEvent.job` (`src/data/fights/m11s/timeline.ts`) | The mechanic's name and what you do. | `n` in Title Case. `job` is `Lines`. |
 | Ability note | `N` in `src/data/fights/m11s/abilities.ts` | What a boss ability does. | One or two sentences. |
 | Picture caption | `Picture.note` (`src/data/fights/m11s/pictures/`) | What the arena picture shows. | One or two sentences. |
-| Picture tag | `tag(...)` and `say(...)` in `src/data/fights/m11s/pictures/helpers.ts` | A label on the arena. | CAPITAL LETTERS, a few words. Must not cover a waymark (a test checks this). |
+| Picture tag | `tag(...)` and `say(...)` in `src/lib/picture.ts` | A label on the arena. | CAPITAL LETTERS, a few words. Must not cover a waymark (a test checks this). |
 | Kind name | `KINDS` in `src/components/MechanicIcon.tsx` | The name on a mechanic's icon. | Title Case. |
 | Category name | `CATEGORIES` in `src/data/categories.ts` | The name of a timeline category. | Title Case. |
 

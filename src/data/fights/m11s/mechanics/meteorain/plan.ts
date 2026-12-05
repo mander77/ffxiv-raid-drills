@@ -169,5 +169,3 @@ export const WALL_INVULN_TANKS: ReadonlyArray<Record<"MT" | "OT", Point>> = [
   { MT: polar(WALL_SECOND_FACING, WALL_SPOTS.front), OT: WALL_TANKS[2].OT },
   WALL_TANKS[2],
 ];
-/** A tank, or a player who is not one. */
-export const isTank = (x: SlotName): x is "MT" | "OT" => x === "MT" || x === "OT";

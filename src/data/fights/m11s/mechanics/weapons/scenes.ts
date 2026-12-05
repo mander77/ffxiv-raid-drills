@@ -2,10 +2,10 @@
 // Weapons scenes, the held weapon, the cleaves and gusts, and Raw Steel Trophy for a tank.
 
 import { addVec, angOf, dist, inArena, leftOf, polar, unit } from "../../../../../lib/geometry";
-import { partyOf } from "../../../../../lib/party";
+import { isTank, otherTank, partyBy } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
-import { byLp, byRole, bySlot } from "../../../../../lib/slots";
+import { byLp, byRole, bySlot, byTank } from "../../../../../lib/slots";
 import type { Boss, Drill, Lines, Overlay, Point, Scene, SlotName, Step, Zone } from "../../../../../types";
 import {
   axeHit,
@@ -26,7 +26,7 @@ import {
   tankCone,
 } from "../../attacks";
 import { FIRST_WEAPON_RULE, RAW_STEEL_RULE, SCYTHE_RULE, TORNADO_RULE } from "../../rules";
-import { BOSS, byTank, otherTank, partyBy } from "../shared";
+import { BOSS } from "../shared";
 import {
   AXE_SPREAD_SPOTS,
   AXE_TANK_SPOTS,
@@ -439,7 +439,7 @@ export function tankRawScythe(s: SlotName): Scene {
 // TS note: Drill["build"] is the type of the build field of a Drill: the function a drill calls
 // to build its scene. The function below gets that type, so it checks like an inline build.
 export const rawAxeDrill: Drill["build"] = (s) =>
-  partyOf(s).role === "Tank"
+  isTank(s)
     ? tankRawAxe(s)
     : {
         setup: [
@@ -474,7 +474,7 @@ export const rawAxeDrill: Drill["build"] = (s) =>
       };
 /** Practice's Raw Steel Trophy: Scythe (m-raw-scythe). */
 export const rawScytheDrill: Drill["build"] = (s) =>
-  partyOf(s).role === "Tank"
+  isTank(s)
     ? tankRawScythe(s)
     : {
         setup: [

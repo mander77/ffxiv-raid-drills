@@ -1,46 +1,46 @@
 // The Learn pictures of Great Wall of Fire, Meteorain and Triple Tyrannhilation.
-import { polar, zoneCenter } from "../../../../../lib/geometry";
-import { otherLightParty, partyOf } from "../../../../../lib/party";
-import { withSeed } from "../../../../../lib/random";
-import { byRole, bySlot } from "../../../../../lib/slots";
-import type { Overlay, Picture, Point, Preview, SlotName, Zone } from "../../../../../types";
-import { lineStack, meteorHit, WALL_SECOND_FACING, WALL_SPOTS, wallOfFire } from "../../attacks";
+import { CENTER, polar, zoneCenter } from "../../../../../lib/geometry";
+import { isTank, otherLightParty, otherTank, partyOf } from "../../../../../lib/party";
 import {
   ALL,
-  CENTER,
   circle,
   cluster,
-  FAKE,
-  fakeCircle,
-  fakeDonut,
-  fakeLine,
-  fromDrill,
-  healerMeteorsOf,
   hit,
   mark,
   meteorMarks,
-  NE_STACK,
-  NO_HEALERS,
   NONTANK,
   orderOnTarget,
   pictureSeed,
-  proteans,
-  RAIDWIDE,
   ring,
   say,
   show,
-  spreadHits,
-  stackHit,
   TANKS,
   target,
   type Who,
   you,
   youAt,
   youIn,
-} from "../../pictures/helpers";
+} from "../../../../../lib/picture";
+import { withSeed } from "../../../../../lib/random";
+import { byRole, bySlot } from "../../../../../lib/slots";
+import type { Overlay, Picture, Point, Preview, SlotName, Zone } from "../../../../../types";
+import { lineStack, meteorHit, WALL_SECOND_FACING, WALL_SPOTS, wallOfFire } from "../../attacks";
+import { FAKE, fakeCircle, fakeDonut, fakeLine, fromDrill, proteans, RAIDWIDE, spreadHits, stackHit } from "../../pictures/helpers";
 import { BOSS } from "../shared";
 import { otherHealer } from "../void";
 import { BEHIND_ROCK, FIRST_STACK_TANKS, METEOR_ROCKS, WALL_INVULN_TANKS } from "./plan";
+
+/** Everyone but the healers, who are busy with their own markers. */
+const NO_HEALERS: Who[] = ALL.filter(([l]) => l[0] !== "H");
+/** Where the party stacks behind the NE rock to break it (the second and fourth Line Stacks). */
+const NE_STACK: Point = polar(45, BEHIND_ROCK);
+let healerMeteors: Point[] | undefined;
+/** Meteorain: where H1 and H2 drop their meteors (the second set), from the drill. Building the
+    drill takes a while, and only two Learn pictures need it, so it is built the first time. */
+function healerMeteorsOf(): Point[] {
+  healerMeteors ??= (["H1", "H2"] as const).map((h) => zoneCenter(fromDrill("m-meteor-2", h, null, 1).zone));
+  return healerMeteors;
+}
 
 /** Meteorain, second set: a healer drops their meteor. The drill reveals the second Line Stack
     after the drop. The next card asks where it goes, so this answer leaves it out. */
@@ -111,8 +111,8 @@ function rangedMeteorDrop(s: SlotName): Picture {
 function tankTetherPic(s: SlotName): Picture {
   const seed = pictureSeed("m-meteor-2"),
     d = withSeed(seed, () => fromDrill("m-meteor-2", s)),
-    d2 = withSeed(seed, () => fromDrill("m-meteor-2", s === "MT" ? "OT" : "MT")),
-    stack = cluster(NE_STACK, [...NO_HEALERS.filter(([l]) => l !== "MT" && l !== "OT"), [s, "T"]], 3);
+    d2 = withSeed(seed, () => fromDrill("m-meteor-2", otherTank(s))),
+    stack = cluster(NE_STACK, [...NO_HEALERS.filter(([, r]) => r !== "T"), [s, "T"]], 3);
   return {
     ...d,
     options: [youIn(s, d.zone), youIn(s, d2.zone), show([stackHit(stack), ...stack], [circle(NE_STACK, 9)]), youAt(s, METEOR_ROCKS.ne, 4)],
@@ -128,7 +128,7 @@ function meteorBaitPic(s: SlotName): Picture {
     // The first set as the markers come: the melee under the boss, each with a marker, and you in
     // front of him for the Line Stack, farther out.
     const m = fromDrill("m-meteor-1", "M1", null, 0),
-      at = s === "MT" || s === "OT" ? FIRST_STACK_TANKS[s] : CENTER,
+      at = isTank(s) ? FIRST_STACK_TANKS[s] : CENTER,
       melee = [mark(...polar(270, 5), "M1", "D"), mark(...polar(90, 5), "M2", "D")];
     const close = polar(0, 9),
       mt = [mark(...close, "MT", "T")],
@@ -238,24 +238,23 @@ export const METEORAIN_PICTURES: Partial<Record<string, (s: SlotName) => Picture
       boss: BOSS,
       after: [...order([M, H, R]).pieces, say("MELEE > HEALERS > RANGED", 8)],
       // A tank baits no meteor, so the answer circles the three sets.
-      answer:
-        partyOf(s).role === "Tank"
-          ? SETS.flat().map((p) => circle(p, 6))
-          : [
-              circle(
-                bySlot(s, {
-                  H1: SETS[1][0],
-                  H2: SETS[1][1],
-                  M1: SETS[0][0],
-                  M2: SETS[0][1],
-                  R1: SETS[2][0],
-                  R2: SETS[2][1],
-                  MT: CENTER,
-                  OT: CENTER,
-                }),
-                6,
-              ),
-            ],
+      answer: isTank(s)
+        ? SETS.flat().map((p) => circle(p, 6))
+        : [
+            circle(
+              bySlot(s, {
+                H1: SETS[1][0],
+                H2: SETS[1][1],
+                M1: SETS[0][0],
+                M2: SETS[0][1],
+                R1: SETS[2][0],
+                R2: SETS[2][1],
+                MT: CENTER,
+                OT: CENTER,
+              }),
+              6,
+            ),
+          ],
       options: [order([M, H, R]), order([H, R, M]), order([TANKS, TANKS, TANKS], "TANKS ONLY"), order([R, M, H])],
     };
   },

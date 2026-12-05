@@ -3,11 +3,11 @@
 import { assert } from "vitest";
 import { M11S } from "../../../../src/data/fights/m11s";
 import { PLATFORM_X, rockExplosion } from "../../../../src/data/fights/m11s/attacks";
-import { isTank, LAST_TETHER_WAIT, METEOR_ROCKS } from "../../../../src/data/fights/m11s/mechanics/meteorain";
+import { LAST_TETHER_WAIT, METEOR_ROCKS } from "../../../../src/data/fights/m11s/mechanics/meteorain";
 import { cactbot } from "../../../../src/data/fights/m11s/sources";
 import { newFightState, partyRoutesOf } from "../../../../src/lib/fight";
 import { attackHits, dist, inZone, thrownTo } from "../../../../src/lib/geometry";
-import { partyOf, READY_SLOTS } from "../../../../src/lib/party";
+import { isTank, partyOf, READY_SLOTS } from "../../../../src/lib/party";
 import { restOf } from "../../../../src/lib/rest";
 import { correctRoute, REST_GAP, runnerAt, type Stop, THROW_TIME } from "../../../../src/lib/route";
 import type { Fight, Point } from "../../../../src/types";

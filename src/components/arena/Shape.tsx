@@ -1,6 +1,16 @@
 import { useId } from "react";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { UNKNOWN_R } from "../../lib/attacks";
+import {
+  BURNING_CRACKS,
+  BURST_FLASH,
+  BURST_STREAKS,
+  BURSTING_ROCK,
+  CRACKED_ROCK,
+  ROCK_OUTLINE,
+  SAFE_INSET,
+  TARGET_R,
+} from "../../lib/drawSizes";
 import { round2 } from "../../lib/geometry";
 import type { Overlay, Point } from "../../types";
 import { Aim } from "./marks/Aim";
@@ -11,7 +21,6 @@ import { Push } from "./marks/Push";
 import { SoakMark } from "./marks/SoakMark";
 import { StackMark } from "./marks/StackMark";
 import { Turn } from "./marks/Turn";
-import { BURNING_CRACKS, BURST_FLASH, BURST_STREAKS, BURSTING_ROCK, CRACKED_ROCK, ROCK_OUTLINE, SAFE_INSET, TARGET_R } from "./sizes";
 import { pt } from "./svg";
 import { Tether } from "./Tether";
 import { Weapon } from "./Weapon";

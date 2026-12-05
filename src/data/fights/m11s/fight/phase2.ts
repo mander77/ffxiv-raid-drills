@@ -1,10 +1,10 @@
 // Phase 2 of the full fight: Great Wall of Fire, Orbital Omen and Meteorain. Great Wall of Fire
 // comes again in Phase 4, so its segments are built here for both.
 
-import { partyOf } from "../../../../lib/party";
+import { isTank, partyOf } from "../../../../lib/party";
 import type { FightSeg, RockChange, Scene, SlotName } from "../../../../types";
 import { rockBlast } from "../attacks";
-import { isTank, LAST_TETHER_WAIT, METEOR_ROCKS, SW_ROW, tankTetherScene, wallOfFireCrowd } from "../mechanics/meteorain";
+import { LAST_TETHER_WAIT, METEOR_ROCKS, SW_ROW, tankTetherScene, wallOfFireCrowd } from "../mechanics/meteorain";
 import { cactbot, castStart } from "../sources";
 import { drill } from "./shared";
 
@@ -27,15 +27,11 @@ const wallSeg = (n: number, scene: Scene): FightSeg => {
   };
 };
 /** The nth Great Wall of Fire, for a tank. */
-export const wallOfFire = (n: number, s: SlotName): FightSeg[] => (partyOf(s).role === "Tank" ? [wallSeg(n, drill(wallDrill(n), s))] : []);
+export const wallOfFire = (n: number, s: SlotName): FightSeg[] => (isTank(s) ? [wallSeg(n, drill(wallDrill(n), s))] : []);
 /** The Great Walls of Fire a player does not play, which only move the tanks: both for a player
     who is not a tank, and the first for the OT, whose one step leaves the MT's moves to this. */
 export const wallOfFireCrowds = (s: SlotName): FightSeg[] =>
-  s === "OT"
-    ? [wallSeg(1, wallOfFireCrowd(s, true))]
-    : partyOf(s).role === "Tank"
-      ? []
-      : [1, 2].map((n) => wallSeg(n, wallOfFireCrowd(s, n === 1)));
+  s === "OT" ? [wallSeg(1, wallOfFireCrowd(s, true))] : isTank(s) ? [] : [1, 2].map((n) => wallSeg(n, wallOfFireCrowd(s, n === 1)));
 
 /** How long the last rock of the SW row stays after the third Shockwave cracks it, in seconds. The
     app's choice (no source says; the owner, 2026-12-02): as long as that segment runs on after its
@@ -82,7 +78,7 @@ export const meteorRocks = (): RockChange[] => {
 export function phase2(s: SlotName): FightSeg[] {
   const melee = partyOf(s).role === "Melee",
     ranged = partyOf(s).role === "Ranged",
-    tank = partyOf(s).role === "Tank";
+    tank = isTank(s);
   return [
     ...wallOfFire(1, s),
     {

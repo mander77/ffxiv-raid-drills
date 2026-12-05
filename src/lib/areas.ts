@@ -1,16 +1,16 @@
 // Correct areas drawn one ray at a time, so their outlines follow round edges, and the grid search for
-// the nearest correct point.
+// the nearest correct point. Every fight's zones use them.
 
-import { DEG, dist, polar } from "../../../../lib/geometry";
-import type { Point, PolyShape } from "../../../../types";
-import { SPLIT_HALF_W } from "../attacks";
+import type { Point, PolyShape } from "../types";
+import { DEG, dist, polar } from "./geometry";
 
-/** The point nearest to t (on a half-unit grid) for which fn is true, or null if there is none. */
-export function nearestTo(t: Point, fn: (p: Point) => boolean): Point | null {
+/** The point nearest to t (on a half-unit grid) for which fn is true, or null if there is none.
+    The grid runs `halfWidth` units west and east of the middle: a fight whose arena splits wider
+    than 100 units passes its widest half width. */
+export function nearestTo(t: Point, fn: (p: Point) => boolean, halfWidth: number): Point | null {
   let best: Point | null = null,
     bd = Infinity;
-  // From the west platform's outer edge to the east one's: the split arena is the widest.
-  for (let x = 50 - SPLIT_HALF_W; x <= 50 + SPLIT_HALF_W; x += 0.5)
+  for (let x = 50 - halfWidth; x <= 50 + halfWidth; x += 0.5)
     for (let y = 0; y <= 100; y += 0.5) {
       const p: Point = [x, y],
         d = dist(p, t);
@@ -25,6 +25,7 @@ export function nearestTo(t: Point, fn: (p: Point) => boolean): Point | null {
 /* Areas drawn one ray at a time from a point c, so their outline follows the round edges of the
    boss's reach, a puddle or a spread. A stretch is [lo, hi]: from lo to hi units out along a ray. */
 export type Stretch = [number, number];
+/** One unit along the ray `deg` degrees clockwise from north. */
 export const ray = (deg: number): Point => [Math.sin(deg * DEG), -Math.cos(deg * DEG)];
 /** Where the ray from c at `deg` is inside the circle around q with radius rad (from solving
     |c + r * ray - q| = rad for r), or null if it misses. */
@@ -85,4 +86,5 @@ export function rayArea(c: Point, degs: number[], part: (deg: number) => Stretch
   flush();
   return pieces;
 }
+/** True when p is at least d units from q. */
 export const far = (p: Point, q: Point, d: number): boolean => dist(p, q) >= d;
