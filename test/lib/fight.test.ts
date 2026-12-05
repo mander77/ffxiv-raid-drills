@@ -41,7 +41,7 @@ import { dist } from "../../src/lib/geometry";
 import { READY_SLOTS, SLOT_NAMES } from "../../src/lib/party";
 import { choicesText } from "../../src/lib/pressure";
 import { restOf } from "../../src/lib/rest";
-import { correctRoute, MOVEMENT_SPEED, runnerAt, type Stop, THROW_TIME } from "../../src/lib/route";
+import { correctRoute, MOVEMENT_SPEED, REACT, runnerAt, SHOW_DELAY, type Stop, THROW_TIME } from "../../src/lib/route";
 import type { Choices, Point, RockChange, SlotName } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 import { buildFight, MANY_FIGHTS_TIMEOUT } from "../m11s";
@@ -183,12 +183,38 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   });
 
   describe("the markers", () => {
-    // Every marker, yours and the seven others, at each frame of a whole fight: a marker never
-    // moves faster than a player walks (MOVEMENT_SPEED), or it would skip from spot to spot. Only a
-    // knockback throws a player faster, over THROW_TIME from its hit, and the fight's knockbacks
-    // are named in THROWS. No fight teleports a player.
+    // Every marker, yours and the seven others, over a whole fight: a marker never moves faster
+    // than a player walks (MOVEMENT_SPEED), or it would skip from spot to spot. Only a knockback
+    // throws a player faster, over THROW_TIME from its hit, and the fight's knockbacks are named in
+    // THROWS. No fight teleports a player.
     const FRAME = 0.1;
     const walk = MOVEMENT_SPEED * FRAME + 1e-6;
+    /** The moments of the player where a marker's run can change: a frame before and after each
+        time a stop of any route shows, leaves, hits or ends its throw, and each time a rest spot
+        moves, with one every second between them. Between two moments every marker stands or
+        runs straight at one speed (runnerAt), so a skip shows at these moments as it would on
+        every frame, at a fraction of the frames. */
+    const momentsOf = (s: FightState): number[] => {
+      const routes = partyRoutesOf(s),
+        times = new Set<number>();
+      for (let t = 0; t < s.fight.end; t++) times.add(t);
+      for (const who of SLOT_NAMES)
+        for (const st of (who === s.fight.slot ? s.route : routes.get(who)) ?? [])
+          for (const t of [st.showAt, st.showAt + SHOW_DELAY, st.clickAt ?? st.showAt, st.hitAt, st.hitAt + REACT, st.hitAt + THROW_TIME])
+            times.add(t);
+      // A rest spot moves when the boss does: `since`, and REACT later the runner leaves for it.
+      for (const who of SLOT_NAMES) {
+        const rest = restOf(s.fight, who);
+        for (const t of [...times]) {
+          const { since } = rest(t);
+          if (Number.isFinite(since)) for (const x of [since, since + REACT, since + THROW_TIME + REACT]) times.add(x);
+        }
+      }
+      return [...times]
+        .flatMap((t) => [t - FRAME / 2, t + FRAME / 2])
+        .filter((t) => t > 0 && t < s.fight.end)
+        .sort((a, b) => a - b);
+    };
     /** Where each marker skips, as `step` moves the clock: who, when, how far and in which mechanic. */
     const skipsOf = (s: FightState, step: (s: FightState) => void): string[] => {
       const out: string[] = [];
@@ -230,9 +256,11 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       ];
       const skips = new Set<string>();
       for (const { slot, choices } of cases) {
-        const s = newFightState("watch", data.fullFight.build(slot, "K7Q2", choices));
+        const s = newFightState("watch", data.fullFight.build(slot, "K7Q2", choices)),
+          moments = momentsOf(s);
+        let k = 0;
         for (const x of skipsOf(s, (st) => {
-          st.t += FRAME;
+          st.t = moments[k++] ?? st.fight.end;
         }))
           skips.add(`${slot} ${choicesText(data.fullFight.rows, choices) || "random"}: ${x}`);
       }
@@ -528,7 +556,7 @@ test("in the run, an incorrect click keeps what was wrong there, for the answer 
 });
 
 test("the full fight: the Void Stardust that ends in a stack puts its marker on a healer", () => {
-  for (const code of ["K7Q2", "2FFV", "AB12", "ZZ99"]) {
+  for (const code of ["K7Q2", "2FFV", "5MPA", "ZZ99"]) {
     const voids = buildFight("H1", code).segs.filter((seg) => seg.drills[0] === "m-void" || seg.drills[0] === "m-void-2");
     const marked = voids.filter((seg) => seg.scene.headMark && seg.scene.headMark.marker !== "spread");
     expect(marked, code).toHaveLength(1);

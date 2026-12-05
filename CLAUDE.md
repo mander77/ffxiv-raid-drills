@@ -334,12 +334,14 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      Practice, Pressure) run on each. test/codes.ts holds the
                      fixed pattern codes (CODES), codesOf (a fight's codes: CODES, and a code for
                      each variant they miss), everyPattern (one code for each pattern a
-                     random part can make) and eachOf and eachCode (codes that name themselves
+                     random part can make) and eachOf (a loop over codes that names the code
                      when a test fails). test/m11sCodes.ts holds M11S's lists that reach every
                      pattern (ASSAULT_CODES, ULTIMATE_CODES, ORBITAL_CODES, VOID_CODES), the
-                     full fights the tests build (FIGHT_CASES: every value of every pick) and
-                     fightTest, whose `fights` fixture builds them once per test file. A test
-                     loops over these lists, not over random repeats. test/render.tsx draws
+                     full fights the tests build (FIGHT_CASES: every value of every pick, and
+                     FEW_FIGHT_CASES, a shorter list for the tests that also work out routes) and
+                     fightTest and engineFightTest, whose `fights` fixture builds them once per
+                     test file. Tests that read the same fights share one file, so the fixture
+                     builds them once. A test loops over these lists, never over random repeats. test/render.tsx draws
                      inside a fight (render and staticMarkup, M11S unless a test names another),
                      the router set-up for page tests (renderAt), the whole app in an awaited act
                      (renderAppAt), and renderOnClock, a fight clock for a component.

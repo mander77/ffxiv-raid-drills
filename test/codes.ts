@@ -1,7 +1,7 @@
-// Pattern codes for the tests: fixed lists, and random codes that name themselves when a test fails.
+// Pattern codes for the tests: fixed lists, and a loop over them that names the code when a test fails.
 
 import type { FightData } from "../src/data/fights/types";
-import { newCode, random, withSeed } from "../src/lib/random";
+import { random, withSeed } from "../src/lib/random";
 import type { Drill } from "../src/types";
 
 /** The fixed pattern codes the safety tests build, for every fight (codesOf). For M11S they reach
@@ -91,11 +91,3 @@ export function eachOf(codes: readonly string[], check: (code: string, i: number
     }
   });
 }
-
-/** Runs check n times (i counts them from 0), as eachOf does, each with a new pattern code. The
-    codes are the same each run (test/setup/random.ts). */
-export const eachCode = (n: number, check: (code: string, i: number) => void): void =>
-  eachOf(
-    Array.from({ length: n }, () => newCode()),
-    check,
-  );

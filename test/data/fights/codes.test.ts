@@ -2,7 +2,7 @@
 // its drills, and a code always builds the same full fight.
 import { assert, describe, expect, test } from "vitest";
 import { isCode } from "../../../src/lib/random";
-import { codesOf, eachCode, variantOf } from "../../codes";
+import { codesOf, eachOf, variantOf } from "../../codes";
 import { FIGHT_DATA } from "../../fights";
 
 describe.each(FIGHT_DATA)("$id", (fight) => {
@@ -16,7 +16,7 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
 
   test("a fight code always rebuilds the same fight", () => {
     const { build, random } = fight.fullFight;
-    eachCode(10, (c) => {
+    eachOf(codesOf(fight), (c) => {
       const once = build("H2", c, random);
       assert.equal(once.code, c);
       assert.equal(JSON.stringify(build("H2", c, random)), JSON.stringify(once));
