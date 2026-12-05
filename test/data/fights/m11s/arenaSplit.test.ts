@@ -1,16 +1,21 @@
-// The Arena Split in the full fight: its tethers, its rounds and where each one sends you. In a
-// file of its own, so it runs beside the other full-fight tests (fight.test.ts).
+// The Arena Split: its rounds, its tethers and where each one sends you, in Practice and in the
+// full fight. The fights come from the fightTest fixture, built once for the whole file.
+// A tethered player stretches their tether across the arena (the owner, 2026-12-03): a portal in
+// the south half means a spot at the north end, and the other way round. A spot at the portal's
+// own end is incorrect, even where the tether would be long enough.
 import { assert } from "vitest";
+import { M11S } from "../../../../src/data/fights/m11s";
 import { MAJESTIC_PUDDLE, PLATFORM_X } from "../../../../src/data/fights/m11s/attacks";
-import { buildFight } from "../../../../src/data/fights/m11s/fight";
+import { DRILLS } from "../../../../src/data/fights/m11s/drills";
+import { lineupPlan, type SplitEnd, type SplitHalf, type SplitSide, splitRound } from "../../../../src/data/fights/m11s/mechanics/split";
 import { cactbot, type LineName } from "../../../../src/data/fights/m11s/sources";
-import { newFightState, partyRoutesOf } from "../../../../src/lib/fight";
-import { stepZone, thrownTo, zoneCenter } from "../../../../src/lib/geometry";
+import { inZone, stepZone, zoneCenter } from "../../../../src/lib/geometry";
 import { partyOf, READY_SLOTS } from "../../../../src/lib/party";
-import type { Point } from "../../../../src/types";
-import { eachCode } from "../../../codes";
-import { buildFight as engineFight, MANY_FIGHTS_TIMEOUT } from "../../../m11s";
+import type { Point, Scene, SlotName, StepResult } from "../../../../src/types";
+import { eachOf, fixedCodes } from "../../../codes";
+import { MANY_FIGHTS_TIMEOUT } from "../../../m11s";
 import { eachFight, fightTest as test } from "../../../m11sCodes";
+import { slotsOf } from "../../../slots";
 
 const SLOTS = READY_SLOTS;
 
@@ -96,21 +101,24 @@ test("Arena Split: the towers send you across only for a tether whose portal is 
     });
 });
 
-test("Arena Split: each Majestic Meteor puddle goes off at its cactbot hit", () => {
-  const rounds = buildFight("H1").segs.filter((seg) => seg.drills[0] === "m-split-fire");
-  rounds.forEach((seg, i) => {
-    const hits = [1, 2, 3].map((n) => cactbot(`Majestic Meteor ${n}` as LineName, i + 1));
-    // With a tether, the first step is the wait for the Fire Breath markers, at their line.
-    const k = seg.scene.tether ? 1 : 0;
-    if (k) {
-      assert.isUndefined(seg.scene.steps[0].drop, `${seg.title}: no puddle while you wait`);
-      assert.equal(seg.due[0], cactbot("--Fire Breath Markers--", i + 1), `${seg.title}: wait until the markers`);
-    }
-    seg.scene.steps.slice(k, k + 3).forEach((st, j) => {
-      assert.equal(st.drop, MAJESTIC_PUDDLE, `${seg.title}: puddle ${j + 1}`);
-      assert.closeTo(seg.due[k + j] + MAJESTIC_PUDDLE.life, hits[j], 0.05, `${seg.title}: puddle ${j + 1} goes off`);
-    });
-    assert.isUndefined(seg.scene.steps[k + 3].drop);
+test("Arena Split: each Majestic Meteor puddle goes off at its cactbot hit", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
+  eachFight(fights("H1"), (f) => {
+    f.segs
+      .filter((seg) => seg.drills[0] === "m-split-fire")
+      .forEach((seg, i) => {
+        const hits = [1, 2, 3].map((n) => cactbot(`Majestic Meteor ${n}` as LineName, i + 1));
+        // With a tether, the first step is the wait for the Fire Breath markers, at their line.
+        const k = seg.scene.tether ? 1 : 0;
+        if (k) {
+          assert.isUndefined(seg.scene.steps[0].drop, `${seg.title}: no puddle while you wait`);
+          assert.equal(seg.due[0], cactbot("--Fire Breath Markers--", i + 1), `${seg.title}: wait until the markers`);
+        }
+        seg.scene.steps.slice(k, k + 3).forEach((st, j) => {
+          assert.equal(st.drop, MAJESTIC_PUDDLE, `${seg.title}: puddle ${j + 1}`);
+          assert.closeTo(seg.due[k + j] + MAJESTIC_PUDDLE.life, hits[j], 0.05, `${seg.title}: puddle ${j + 1} goes off`);
+        });
+        assert.isUndefined(seg.scene.steps[k + 3].drop);
+      });
   });
 });
 
@@ -127,21 +135,80 @@ test("Arena Split: a round 1 tether shows from the first towers, before the knoc
     });
 });
 
-test("Arena Split: every other player's knockback lands on a platform, at Flatliner and every tower", {
-  timeout: MANY_FIGHTS_TIMEOUT,
-}, () => {
-  // How far in from a platform's edge a landing must be: the towers' own margin (landsWell).
-  const MARGIN = 2.5;
-  const onPlatform = ([x, y]: Point): boolean =>
-    y >= MARGIN && y <= 100 - MARGIN && [PLATFORM_X.west, PLATFORM_X.east].some(([x0, x1]) => x >= x0 + MARGIN && x <= x1 - MARGIN);
-  for (const s of SLOTS)
-    eachCode(40, (code) => {
-      const f = engineFight(s, code);
-      const routes = partyRoutesOf(newFightState("watch", f));
-      for (const [who, route] of routes)
-        for (const st of route.filter((x) => x.knock)) {
-          const land = st.knock ? thrownTo(st.knock.from, st.knock.dist, st.p) : st.p;
-          assert.ok(onPlatform(land), `${s}: ${f.segs[st.si].title} throws ${who} to (${land.map((v) => v.toFixed(1))})`);
-        }
+/** The end of the arena a point is in: north above the middle, south below it. */
+const endAt = (p: Point): SplitEnd => (p[1] < 50 ? "north" : "south");
+const opposite = (e: SplitEnd): SplitEnd => (e === "north" ? "south" : "north");
+/** Every point of the arena's floor, one unit apart, to read a zone's whole area. */
+const GRID: Point[] = Array.from({ length: 101 * 101 }, (_x, i): Point => [i % 101, Math.floor(i / 101)]);
+
+/** In a round of tethers, when they resolve: your correct area and every other tethered player's
+    spot are at the end opposite their portal, and no correct spot is at the portal's end. */
+function assertCrossed(sc: Scene, s: SlotName, what: string): void {
+  const k = sc.tethersResolve;
+  if (k === undefined) throw new Error(`${what}: the tethers never resolve`);
+  // Answer each step before it at its shown spot, as the moving marker does.
+  const results: StepResult[] = [];
+  for (const st of sc.steps.slice(0, k)) {
+    const z = stepZone(st, results);
+    if (!z) throw new Error(`${what}: ${st.q} has no zone`);
+    const p = zoneCenter(z);
+    results.push({ p, correct: true, z, drop: st.drop ? p : null });
+  }
+  const step = sc.steps[k];
+  if (sc.tether) {
+    const z = stepZone(step, results);
+    if (!z) throw new Error(`${what}: the tether step has no zone`);
+    const across = opposite(endAt(sc.tether.portal)),
+      inside = GRID.filter((p) => inZone(p, z));
+    assert.isAbove(inside.length, 0, `${what}: a correct spot is left`);
+    assert.ok(
+      inside.every((p) => endAt(p) === across),
+      `${what}: ${s}'s portal is at the ${endAt(sc.tether.portal)} end, so every correct spot is at the ${across} end`,
+    );
+  }
+  for (const [who, portal] of Object.entries(sc.partyTethers ?? {})) {
+    const p = step.party?.[who as SlotName];
+    if (!Array.isArray(p)) throw new Error(`${what}: ${who} has no spot when the tethers resolve`);
+    assert.equal(endAt(p as Point), opposite(endAt(portal)), `${what}: ${who} stretches across from their portal`);
+  }
+}
+
+const SIDES: SplitSide[] = ["west", "east"],
+  ENDS: SplitEnd[] = ["north", "south"],
+  HALVES: SplitHalf[] = ["inner", "outer"];
+
+test("Arena Split: each tether stretches across, at the end opposite its portal, in every round", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
+  for (const s of slotsOf(M11S, "m-split-fire"))
+    for (const side of SIDES)
+      for (const end of ENDS)
+        for (const covered of HALVES)
+          for (const tether of [true, false])
+            for (const endsSide of SIDES) {
+              const sc = splitRound(s, { tether, side, end, covered, endsSide, plan: lineupPlan(s, tether, { side, end }) });
+              assertCrossed(sc, s, `${s} ${side} ${end} ${covered} ${tether ? "tether" : "marker"} ${endsSide}`);
+            }
+});
+
+test("Arena Split: Practice's Fire Breath stretches every tether across, for every slot", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
+  const d = DRILLS.find((x) => x.id === "m-split-fire");
+  if (!d) throw new Error("missing drill m-split-fire");
+  for (const s of slotsOf(M11S, d.id))
+    for (const variant of d.variants ?? [null])
+      eachOf(fixedCodes(40), (code) => assertCrossed(d.build(s, variant), s, `${s} ${variant} ${code}`));
+});
+
+test("Arena Split: the full fight stretches every tether across, in both rounds", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
+  // Many fights share a round: each different round is read once (its zones' whole areas take time).
+  const checked = new Set<string>();
+  for (const s of slotsOf(M11S, "m-split-fire"))
+    eachFight(fights(s), (f) => {
+      const rounds = f.segs.filter((seg) => seg.drills[0] === "m-split-fire");
+      assert.equal(rounds.length, 2, s);
+      for (const [i, seg] of rounds.entries()) {
+        const key = `${s} ${JSON.stringify(seg.scene)}`;
+        if (checked.has(key)) continue;
+        checked.add(key);
+        assertCrossed(seg.scene, s, `${s} round ${i + 1}`);
+      }
     });
 });

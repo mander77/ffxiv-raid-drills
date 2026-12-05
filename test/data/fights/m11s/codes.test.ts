@@ -5,7 +5,7 @@ import { READY_SLOTS } from "../../../../src/lib/party";
 import { changes } from "../../../../src/lib/practice";
 import { isCode, random, withSeed } from "../../../../src/lib/random";
 import type { SlotName } from "../../../../src/types";
-import { CODES, CODES_TRIED, codesOf, eachCode, everyPattern, patternsIn } from "../../../codes";
+import { CODES, CODES_TRIED, codesOf, eachOf, everyPattern, patternsIn } from "../../../codes";
 import {
   ASSAULT_CODES,
   ASSAULT_PATTERNS,
@@ -27,7 +27,7 @@ test("M11S's codes are the fixed codes alone: they reach every variant with no c
 });
 
 test("a pattern code always rebuilds the same drill pattern", () => {
-  eachCode(10, (c) => {
+  eachOf(CODES, (c) => {
     for (const m of DRILLS.filter(changes)) {
       const once = JSON.stringify(withSeed(c, () => m.build("H1", null)));
       assert.equal(JSON.stringify(withSeed(c, () => m.build("H1", null))), once, m.id);
@@ -39,10 +39,10 @@ test("different codes give different patterns", () => {
   const assault = DRILLS.find((m) => m.id === "m-assault");
   if (!assault) throw new Error("missing drill m-assault");
   const patterns = new Set<string>();
-  eachCode(30, (c) => {
+  eachOf(CODES, (c) => {
     patterns.add(JSON.stringify(withSeed(c, () => assault.build("H1", null))));
   });
-  assert.isAbove(patterns.size, 5, `30 codes, only ${patterns.size} patterns`);
+  assert.isAbove(patterns.size, 5, `${CODES.length} codes, only ${patterns.size} patterns`);
 });
 
 // Each list of M11S codes, with the patterns it must reach and how a pattern is built.

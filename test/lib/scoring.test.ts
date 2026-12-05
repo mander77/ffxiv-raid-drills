@@ -1,85 +1,106 @@
-// Practice and Pressure score a click the same way. The same click goes through Practice's
-// answerStep and Pressure's answerFightStep, on the same scene, turn and earlier answers, and
-// both must give the same result: correct or incorrect, the zone, the drop and the reason.
-// It runs every Practice drill and variant for every slot that plays it, and a full fight for
-// every value of every pick, at a grid of clicks over the arena and at the middle of the
-// correct zone.
-import { assert, expect, test } from "vitest";
-import { M11S } from "../../src/data/fights/m11s";
-import { DRILLS } from "../../src/data/fights/m11s/drills";
-import { RANDOM } from "../../src/data/fights/m11s/fight";
-import { answerFightStep, type FightState, newFightState } from "../../src/lib/fight";
-import { rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
-import { READY_SLOTS } from "../../src/lib/party";
-import { answerStep, buildPattern, changes } from "../../src/lib/practice";
-import type { Point, SlotName, StepResult } from "../../src/types";
+// The one rule that scores a click (scoreClick), the zone it reads (askedZone) and the reason it
+// gives (whyNotAt), on steps made up here. Practice (answerStep) and Pressure (answerFightStep)
+// only call scoreClick, so the last test checks that each one passes its click through.
+import { expect, test, vi } from "vitest";
+import { answerFightStep, newFightState } from "../../src/lib/fight";
+import { whyNotAt } from "../../src/lib/geometry";
+import { answerStep } from "../../src/lib/practice";
+import { askedZone, scoreClick } from "../../src/lib/scoring";
+import type { Point, Scene, Step, StepResult } from "../../src/types";
 import { CODES } from "../codes";
-import { buildFight, MANY_FIGHTS_TIMEOUT } from "../m11s";
-import { FIGHT_CASES } from "../m11sCodes";
-import { slotsOf } from "../slots";
+import { buildFight } from "../m11s";
 
-/** Clicks over the whole arena, and one outside it. */
-const GRID: readonly Point[] = [...[20, 50, 80].flatMap((x) => [20, 50, 80].map((y): Point => [x, y])), [-50, -50]];
-
-/** A result as the test compares it. A rule zone holds a function that each answer builds anew,
-    so the zone is compared by its data (JSON leaves the function out). */
-const scoreOf = (r: StepResult | null) => r && { ...r, z: JSON.stringify(r.z) };
-
-/** Pressure's answer to a click at p (null: the correct spot) on step results.length of
-    mechanic si. Each click starts from a fresh copy of the answers. */
-function viaFight(s: FightState, si: number, results: readonly StepResult[], p: Point | null): ReturnType<typeof scoreOf> {
-  s.results[si] = [...results];
-  if (!answerFightStep(s, si, p)) return null;
-  const { missed, ...r } = s.results[si][results.length];
-  assert.isFalse(missed, "a click is never a step you were too slow for");
-  return scoreOf(r);
-}
-
-/** Answers every step of mechanic si, each with every click of GRID and the zone's middle,
-    through both paths, and checks that they agree. It moves on with Practice's answer at the
-    middle. The state is in Watch the Correct Moves, where an answer keeps no clicks and no route. */
-function checkSeg(s: FightState, si: number, name: string): void {
-  const { scene, quarterTurns } = s.fight.segs[si];
-  const results: StepResult[] = [];
-  for (let j = 0; j < scene.steps.length; j++) {
-    const base = stepZone(scene.steps[j], results);
-    if (!base) throw new Error(`${name} step ${j + 1}: no zone`);
-    const middle = zoneCenter(rotZone(base, quarterTurns));
-    for (const p of [middle, ...GRID])
-      expect(viaFight(s, si, results, p), `${name} step ${j + 1} at ${p}`).toEqual(scoreOf(answerStep(scene, quarterTurns, results, p)));
-    const r = answerStep(scene, quarterTurns, results, middle);
-    if (!r) throw new Error(`${name} step ${j + 1}: no answer`);
-    // Watch the Correct Moves answers with the zone's middle.
-    expect(viaFight(s, si, results, null), `${name} step ${j + 1}, the correct spot`).toEqual(scoreOf(r));
-    results.push(r);
-  }
-  assert.isNull(answerStep(scene, quarterTurns, results, [50, 50]), `${name}: Practice has nothing left to answer`);
-  assert.isNull(viaFight(s, si, results, [50, 50]), `${name}: Pressure has nothing left to answer`);
-}
-
-test("Practice and Pressure score every click of every drill and variant the same", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-  const states = new Map<SlotName, FightState>();
-  for (const drill of DRILLS)
-    for (const slot of slotsOf(M11S, drill.id)) {
-      const s = states.get(slot) ?? newFightState("watch", buildFight(slot, CODES[0]));
-      states.set(slot, s);
-      // A drill with no random part, variant or turn builds the same pattern from every code.
-      for (const code of changes(drill) ? CODES : CODES.slice(0, 1)) {
-        const { scene, quarterTurns } = buildPattern(drill, slot, code);
-        // The fight with the drill's pattern as its only mechanic. Answering reads only its segments.
-        s.fight = { ...s.fight, segs: [{ ...s.fight.segs[0], scene, quarterTurns }] };
-        s.results = [[]];
-        checkSeg(s, 0, `${drill.id}, ${slot}, code ${code}`);
-      }
-    }
+// scoreClick stays the real one, wrapped in a spy, so the last test can see each call.
+vi.mock(import("../../src/lib/scoring"), async (importOriginal) => {
+  const mod = await importOriginal();
+  return { ...mod, scoreClick: vi.fn(mod.scoreClick) };
 });
 
-test("Practice and Pressure score every click of a full fight for every pick the same", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-  for (const slot of READY_SLOTS)
-    for (const c of FIGHT_CASES.filter((x) => x.choices !== RANDOM)) {
-      const s = newFightState("watch", buildFight(slot, c.code, c.choices));
-      s.fight.segs.forEach((seg, si) => {
-        checkSeg(s, si, `${slot}, code ${c.code}, ${seg.title}`);
-      });
-    }
+/** A step whose correct spot is a circle of radius 10 north of the middle. */
+const north = (extra: Partial<Step> = {}): Step => ({ q: "Where?", a: ["North."], z: { c: [50, 20], r: 10 }, ...extra });
+
+test("a click in the zone is correct, keeps the spot and gives no reason", () => {
+  expect(scoreClick(north(), [], 0, [52, 22])).toEqual({ p: [52, 22], correct: true, z: { c: [50, 20], r: 10 }, drop: null });
+});
+
+test("a click out of the zone is incorrect, with the step's reason when it has one", () => {
+  const why = () => "The boss hits you there.";
+  expect(scoreClick(north(), [], 0, [50, 80])).toEqual({ p: [50, 80], correct: false, z: { c: [50, 20], r: 10 }, drop: null });
+  expect(scoreClick(north({ whyNot: why }), [], 0, [50, 80])?.why).toBe("The boss hits you there.");
+  // A correct click never asks for a reason.
+  expect(scoreClick(north({ whyNot: why }), [], 0, [50, 20])).not.toHaveProperty("why");
+});
+
+test("no click (p null) is the middle of the zone, the spot Watch the Correct Moves answers with", () => {
+  expect(scoreClick(north(), [], 0, null)).toMatchObject({ p: [50, 20], correct: true });
+});
+
+test("a step you were too slow for is incorrect wherever you stand, with no reason", () => {
+  const r = scoreClick(north({ whyNot: () => "Too far." }), [], 0, [50, 20], true);
+  expect(r).toMatchObject({ p: [50, 20], correct: false });
+  expect(r).not.toHaveProperty("why");
+});
+
+test("a puddle drops where you clicked, or in the middle of the zone after an incorrect click", () => {
+  const step = north({ drop: { r: 5, life: 3 } });
+  expect(scoreClick(step, [], 0, [45, 20])?.drop).toEqual([45, 20]);
+  expect(scoreClick(step, [], 0, [90, 90])?.drop).toEqual([50, 20]);
+});
+
+test("the zone turns with the arena and can depend on earlier answers; a step with no zone scores nothing", () => {
+  // A quarter turn clockwise moves north to east.
+  expect(askedZone(north(), [], 1)).toEqual({ c: [80, 50], r: 10 });
+  expect(scoreClick(north(), [], 1, [80, 50])?.correct).toBe(true);
+  expect(scoreClick(north(), [], 1, [50, 20])?.correct).toBe(false);
+  // zf builds the zone from the answers before it: here, around the last spot.
+  const earlier: StepResult[] = [{ p: [30, 70], correct: true, z: { c: [30, 70], r: 5 }, drop: null }];
+  const follow: Step = { q: "Again?", a: ["Same spot."], zf: (res) => ({ c: res[res.length - 1].p, r: 3 }) };
+  expect(askedZone(follow, earlier, 0)).toEqual({ c: [30, 70], r: 3 });
+  // A rule zone is drawn as it is: turning it is the rule's own job.
+  const rule = { fn: (p: Point) => p[0] < 50, label: [25, 50] as Point, show: [] };
+  expect(askedZone({ q: "West?", a: ["West."], z: rule }, [], 1)).toBe(rule);
+  const none: Step = { q: "Nothing?", a: ["Nothing."] };
+  expect(askedZone(none, [], 0)).toBeUndefined();
+  expect(scoreClick(none, [], 0, [50, 50])).toBeNull();
+});
+
+test("whyNotAt turns the click back to the unturned arena before it asks the step", () => {
+  const seen: Point[] = [];
+  const step = north({
+    whyNot: (p) => {
+      seen.push(p);
+      return "Out.";
+    },
+  });
+  // East on an arena turned a quarter turn is north on the unturned one.
+  expect(whyNotAt(step, [], [80, 50], 1)).toBe("Out.");
+  expect(seen).toEqual([[50, 20]]);
+  expect(whyNotAt(north(), [], [80, 50], 1)).toBeUndefined();
+});
+
+test("Practice and Pressure score a click by passing it to scoreClick as it is", async () => {
+  const { scoreClick: real } = await vi.importActual<typeof import("../../src/lib/scoring")>("../../src/lib/scoring");
+  const first = north(),
+    second = north({ q: "Then?" }),
+    scene: Scene = { setup: [], rule: [], steps: [first, second], overlays: [] },
+    earlier: StepResult[] = [{ p: [50, 20], correct: true, z: { c: [50, 20], r: 10 }, drop: null }];
+  // Each call keeps its arguments as they were when it was called, and its result.
+  const calls: unknown[][] = [];
+  vi.mocked(scoreClick).mockImplementation((step, results, ...rest) => {
+    const r = real(step, results, ...rest);
+    calls.push([step, [...results], ...rest, r]);
+    return r;
+  });
+  // Practice answers the step after the earlier answers, on the arena turned as given.
+  const practice = answerStep(scene, 3, earlier, [10, 50]);
+  expect(calls).toEqual([[second, earlier, 3, [10, 50], practice]]);
+  // Pressure does the same on the fight's mechanic, and passes on a step you were too slow for.
+  const fight = buildFight("H1", CODES[0]);
+  const s = newFightState("watch", { ...fight, segs: [{ ...fight.segs[0], scene, quarterTurns: 3 }] });
+  s.results[0] = [...earlier];
+  calls.length = 0;
+  answerFightStep(s, 0, [10, 50], true);
+  expect(calls).toEqual([[second, earlier, 3, [10, 50], true, expect.anything()]]);
+  expect(s.results[0][1]).toEqual({ ...(calls[0][5] as StepResult), missed: true });
+  vi.mocked(scoreClick).mockRestore();
 });

@@ -308,7 +308,7 @@ test("Meteorain: the tank tethers stay on the arena after you drop your meteor",
 test("Massive Meteor: the stack marker shows on its player, then the stack goes where the party went", () => {
   const drill = DRILLS.find((d) => d.id === "m-massive");
   if (!drill) throw new Error("no m-massive");
-  const scene = buildPattern(drill, "H1", "AB12").scene,
+  const scene = buildPattern(drill, "H1", "5MPA").scene,
     head = scene.headMark,
     st = scene.steps[0];
   if (!head) throw new Error("no stack marker");
@@ -576,7 +576,7 @@ test("Practice: before your first click your own mark stands at your rest spot, 
 test("Practice: before your first click every mechanic shows your own mark once", () => {
   for (const drill of DRILLS)
     for (const slot of (["H1", "H2", "MT", "OT"] as const).filter((x) => drillFor(drill, x)))
-      for (const code of ["K7Q2", "AB12", "ZZ99"]) {
+      for (const code of ["K7Q2", "5MPA", "ZZ99"]) {
         const { scene, quarterTurns } = buildPattern(drill, slot, code);
         if (!scene.party) continue;
         render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);

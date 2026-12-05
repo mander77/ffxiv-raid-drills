@@ -1,4 +1,4 @@
-import { assert, test } from "vitest";
+import { assert } from "vitest";
 import { M11S } from "../../../../src/data/fights/m11s";
 import { DRILLS } from "../../../../src/data/fights/m11s/drills";
 import {
@@ -11,10 +11,10 @@ import {
   RANDOM,
 } from "../../../../src/data/fights/m11s/fight";
 import { choicesText, parseChoices } from "../../../../src/lib/pressure";
-import { eachCode } from "../../../codes";
+import { eachOf, fixedCodes } from "../../../codes";
 import { MANY_FIGHTS_TIMEOUT } from "../../../m11s";
+import { eachFight, fightTest as test } from "../../../m11sCodes";
 
-const REPEATS = 40;
 const segTitled = (f: M11sBuild, title: string) => {
   const seg = f.segs.find((x) => x.title.startsWith(title));
   if (!seg) throw new Error(`no stretch ${title}`);
@@ -74,23 +74,27 @@ const SHOWS: { [K in keyof Picks]: (f: M11sBuild, v: string) => boolean } = {
     (v === "party" ? "In the tower, with the party." : "Anywhere out of the tower."),
 };
 
-test("each choice gives the chosen pattern, in every run", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-  for (const row of CHOICE_ROWS)
-    for (const [v] of row.options) {
-      const c: M11sChoices = { ...RANDOM, [row.key]: v };
-      eachCode(REPEATS, (code, i) => {
-        const f = buildFight(i % 2 ? "H1" : "H2", code, c);
-        assert.equal(f.picks[row.key], v, `${row.label} = ${v}: the fight reports another pick`);
+test("each choice gives the chosen pattern, and the arena shows every pick, in every fight", { timeout: MANY_FIGHTS_TIMEOUT }, ({
+  fights,
+}) => {
+  // The fixture's fights hold each value of every pick, chosen and from Random (fight.test.ts
+  // checks it), for both healers.
+  for (const s of ["H1", "H2"] as const)
+    eachFight(fights(s), (f) => {
+      for (const row of CHOICE_ROWS) {
+        const v = f.picks[row.key],
+          chosen = f.choices[row.key];
+        if (chosen !== "random") assert.equal(v, chosen, `${row.label} = ${chosen}: the fight reports another pick`);
         assert.ok(SHOWS[row.key](f, v), `${row.label} = ${v}: the arena does not show it`);
-      });
-    }
+      }
+    });
 });
 
-test("Random still gives every pattern", () => {
+test("Random still gives every pattern", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
   // One set of fights, read for every pick: each fight holds a value for each of them.
-  const fights = Array.from({ length: 200 }, () => buildFight("H1"));
+  const random = fights("H1").filter((c) => c.choices === RANDOM);
   for (const row of CHOICE_ROWS) {
-    const seen = new Set(fights.map((f) => f.picks[row.key]));
+    const seen = new Set(random.map((c) => c.fight.picks[row.key]));
     assert.sameMembers(
       [...seen],
       row.options.map(([v]) => v),
@@ -103,19 +107,36 @@ test("Random still gives every pattern", () => {
 // these two picks can change each other.
 const COUPLED = new Set(["meteors", "wall"]);
 
+/** The fixed codes the choice tests build: together their fights with Random picks hold every value
+    of every pick (the next test checks it). */
+const CHOICE_CODES = fixedCodes(20);
+
 test("a choice changes only its own part: the rest still comes from the fight code", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-  eachCode(20, (code) => {
+  const plains: M11sBuild[] = [];
+  eachOf(CHOICE_CODES, (code) => {
     const plain = buildFight("H1", code);
+    plains.push(plain);
     for (const row of CHOICE_ROWS)
       for (const [v] of row.options) {
         const f = buildFight("H1", code, { ...RANDOM, [row.key]: v });
         for (const other of CHOICE_ROWS)
           if (other.key !== row.key && !(COUPLED.has(other.key) && COUPLED.has(row.key)))
             assert.equal(f.picks[other.key], plain.picks[other.key], `${code}: choosing ${row.key} changed ${other.key}`);
-        // The same code and choice always build the same fight.
-        assert.deepEqual(buildFight("H1", code, { ...RANDOM, [row.key]: v }).picks, f.picks);
       }
   });
+  // The codes reach every value of every pick, so each choice replaces each value it can.
+  for (const row of CHOICE_ROWS)
+    assert.sameMembers(
+      [...new Set(plains.map((f) => f.picks[row.key]))],
+      row.options.map(([v]) => v),
+      `${row.label}: the codes miss a value`,
+    );
+  // The same code and choice always build the same fight.
+  for (const row of CHOICE_ROWS)
+    for (const [v] of row.options) {
+      const c: M11sChoices = { ...RANDOM, [row.key]: v };
+      assert.deepEqual(buildFight("H1", CHOICE_CODES[0], c).picks, buildFight("H1", CHOICE_CODES[0], c).picks);
+    }
 });
 
 test("Step by step drills follow the picks that fit them", () => {
@@ -156,7 +177,7 @@ test("Step by step drills follow the picks that fit them", () => {
 });
 
 test("Ecliptic: a healer gets the north wall only in the pattern that sends them there", () => {
-  eachCode(20, (code) => {
+  eachOf(CHOICE_CODES, (code) => {
     assert.equal(buildFight("H1", code, { ...RANDOM, wall: "north" }).picks.meteors, "ne-sw");
     assert.equal(buildFight("H2", code, { ...RANDOM, wall: "north" }).picks.meteors, "nw-se");
     // A proximity AoE pick that cannot give the north wall gives way to the wall pick.

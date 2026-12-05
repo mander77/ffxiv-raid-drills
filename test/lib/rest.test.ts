@@ -80,7 +80,7 @@ test("while the arena is split, nobody goes to rest in the gap between the platf
   const platforms = M11S.arena.split?.platformX;
   if (!platforms) throw new Error("M11S splits the arena");
   const onPlatform = (p: Point): boolean => Object.values(platforms).some(([a, b]) => p[0] >= a - 0.5 && p[0] <= b + 0.5);
-  for (const code of ["K7Q2", "AB12", "ZZ99", "HECT"]) {
+  for (const code of ["K7Q2", "5MPA", "ZZ99", "HECT"]) {
     const f = buildFight("H1", code);
     const correct = correctRoute(f);
     const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null);

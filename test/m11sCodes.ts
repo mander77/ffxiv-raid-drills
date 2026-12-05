@@ -1,12 +1,13 @@
 // M11S's fixed pattern codes for the tests: together they reach every pattern of a random part,
 // so a test needs no random repeats. test/data/fights/m11s/codes.test.ts checks each list.
 import { test } from "vitest";
+import { M11S } from "../src/data/fights/m11s";
 import { DRILLS } from "../src/data/fights/m11s/drills";
 import { buildFight, CHOICE_ROWS, type M11sBuild, type M11sChoices, RANDOM } from "../src/data/fights/m11s/fight";
 import { buildOrbital } from "../src/data/fights/m11s/mechanics/void";
 import { buildAssault, buildUltimate } from "../src/data/fights/m11s/mechanics/weapons";
 import { choicesText } from "../src/lib/pressure";
-import type { SlotName } from "../src/types";
+import type { Fight, SlotName } from "../src/types";
 import { CODES, everyPattern, fixedCodes } from "./codes";
 
 /** Where a jump set's weapons stand and which is which, in the order the boss takes them. */
@@ -70,30 +71,53 @@ export const FIGHT_CASES: readonly FightCase[] = [
   })),
 ];
 
+/** The fights the engine's full-fight tests build, for every slot: each code of CODES with
+    Random picks, and one fight for each value of every pick (the end of FIGHT_CASES). Fewer than
+    FIGHT_CASES, because these tests also work out each fight's routes, which costs more than the
+    build. */
+export const FEW_FIGHT_CASES: readonly FightCase[] = [...FIGHT_CASES.slice(0, CODES.length), ...FIGHT_CASES.slice(RANDOM_FIGHTS)];
+
 /** A fight case, built. */
-export interface BuiltFight extends FightCase {
-  fight: M11sBuild;
+// TS note: <F> is a generic type parameter, like BuiltFight<F> in C#. It names the kind of fight.
+export interface BuiltFight<F = M11sBuild> extends FightCase {
+  fight: F;
 }
 
 /** Each fight case built for a slot, once per test file: the tests only read the fights. */
-export type FightsOf = (s: SlotName) => readonly BuiltFight[];
+export type FightsOf<F = M11sBuild> = (s: SlotName) => readonly BuiltFight<F>[];
+
+/** fights(slot) for a fixture: the cases built with build, each slot once, when a test first
+    asks for it. */
+function builtOnce<F>(cases: readonly FightCase[], build: (s: SlotName, c: FightCase) => F): FightsOf<F> {
+  const built = new Map<SlotName, readonly BuiltFight<F>[]>();
+  return (s) => {
+    const fights = built.get(s) ?? cases.map((c) => ({ ...c, fight: build(s, c) }));
+    built.set(s, fights);
+    return fights;
+  };
+}
 
 /** A Vitest test with a `fights` fixture: fights(slot) gives FIGHT_CASES built for that slot. A
     file builds each slot's fights once (scope "file"), when a test first asks for them, so that
     test needs room for the build (MANY_FIGHTS_TIMEOUT). */
 // TS note: test.extend returns a new `test` whose tests also get a `fights` argument.
-export const fightTest = test.extend("fights", { scope: "file" }, (): FightsOf => {
-  const built = new Map<SlotName, readonly BuiltFight[]>();
-  return (s) => {
-    const fights = built.get(s) ?? FIGHT_CASES.map((c) => ({ ...c, fight: buildFight(s, c.code, c.choices) }));
-    built.set(s, fights);
-    return fights;
-  };
-});
+export const fightTest = test.extend(
+  "fights",
+  { scope: "file" },
+  (): FightsOf => builtOnce(FIGHT_CASES, (s, c) => buildFight(s, c.code, c.choices)),
+);
+
+/** fightTest for the tests of the engine (the routes, the fight clock): fights(slot) gives
+    FEW_FIGHT_CASES as the engine and the screens read them (M11S.fullFight.build). */
+export const engineFightTest = test.extend(
+  "fights",
+  { scope: "file" },
+  (): FightsOf<Fight> => builtOnce(FEW_FIGHT_CASES, (s, c) => M11S.fullFight.build(s, c.code, c.choices)),
+);
 
 /** Runs check for each built fight. A failure names the fight's code and its picks, so
     buildFight(slot, code, picks) builds it again. */
-export function eachFight(fights: readonly BuiltFight[], check: (f: M11sBuild) => void): void {
+export function eachFight<F>(fights: readonly BuiltFight<F>[], check: (f: F) => void): void {
   for (const c of fights)
     try {
       check(c.fight);

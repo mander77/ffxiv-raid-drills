@@ -992,7 +992,7 @@ static wins.
   incorrect, even where the tether would be long enough. The site already put every tether there
   (your end is away from your portal, `partyPortals` for the others), so no spot moved. The
   answers now say it ("Stretch it across: south portal, north end."), and a click at the portal's
-  end says so too. `test/data/fights/m11s/splitTethers.test.ts` checks every round, in Practice and
+  end says so too. `test/data/fights/m11s/arenaSplit.test.ts` checks every round, in Practice and
   the full fight, for you and every other tethered player.
 - Meteorain, a tether a tank takes (issue 316): each Fatality tether runs from its portal to its
   rock until its tank stands on its line, then to the tank, and follows them (`Scene.takeTethers`,
@@ -1656,7 +1656,7 @@ static wins.
   spots that throw them where they must land: the same area your own click must be in (owner,
   2026-12-02, issue #306). Before, the second one stood on a fixed ring around the first, and
   about one throw in six of the other players landed off the platforms (M1 thrown to x = -47).
-  `test/data/fights/m11s/fightArenaSplit.test.ts` fails when one does. A no-tether pair that
+  `test/lib/route.test.ts` fails when one does. A no-tether pair that
   lands at one end still sends one of them back to the other end on foot, as the strat says.
 - Before a mechanic, and in Pressure's quiet stretches, everyone stands in one rest formation
   around the boss (owner, 2026-11-28, issue #223): the way the static waits between mechanics,
