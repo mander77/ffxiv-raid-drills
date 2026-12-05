@@ -1,11 +1,10 @@
 // Ecliptic Stampede: the correct areas: the inner puddles, the fireball spots, and a melee's and a
 // tank's spot in their tower.
 
-import { DEG, dist, inArena, inZone } from "../../../../../lib/geometry";
+import { crossCircle, cutOut, nearestTo, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
+import { CENTER, DEG, dist, inArena, inZone } from "../../../../../lib/geometry";
 import type { CircleZone, Point, RectZone, StepResult, Zone } from "../../../../../types";
-import { ATOMIC_PUDDLE, FOUR_WAY_HALF, TANK_TOWER_R } from "../../attacks";
-import { crossCircle, cutOut, nearestTo, rayArea, type Stretch, toEdge } from "../areas";
-import { CENTER } from "../shared";
+import { ATOMIC_PUDDLE, FOUR_WAY_HALF, SPLIT_HALF_W, TANK_TOWER_R } from "../../attacks";
 import { ECL_SOAK_R, ECL_TOWERS, type EclMeteors, type EclWall, wallSpots } from "./plan";
 
 /** How far your two inner puddles may go from your wall, and from the north-south line through
@@ -38,7 +37,7 @@ export function innerPuddle(wall: EclWall, best: Point): (results: StepResult[])
     };
     const mid = north ? 0 : 180;
     const degs = Array.from({ length: 101 }, (_x, i) => mid - 50 + i);
-    const label = fn(best) ? best : (nearestTo(best, fn) ?? best);
+    const label = fn(best) ? best : (nearestTo(best, fn, SPLIT_HALF_W) ?? best);
     return { fn, label, show: rayArea(CENTER, degs, part) };
   };
 }

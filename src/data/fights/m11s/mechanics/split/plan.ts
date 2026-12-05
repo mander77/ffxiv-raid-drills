@@ -1,12 +1,11 @@
 // Arena Split: the platforms, the towers and the portals, where everyone resolves each round,
 // and the random rolls.
 
-import { partyOf } from "../../../../../lib/party";
+import { isTank, partyOf, SLOT_NAMES } from "../../../../../lib/party";
 import { random, shuffle } from "../../../../../lib/random";
 import { assertEveryKey, byLp } from "../../../../../lib/slots";
 import type { Point, RectZone, SlotName } from "../../../../../types";
 import { PLATFORM_X, PORTAL_OUT } from "../../attacks";
-import { SLOT_NAMES } from "../shared";
 
 /* ---------- Arena Split ----------
    Two platforms, west and east, from Flatliner to the Crown of Arcadia, drawn from BossMod
@@ -112,7 +111,7 @@ export interface SplitPlans {
     north, healers and melee south. */
 export const firstTower = (x: SlotName): Quad => ({
   side: homeSide(x),
-  end: partyOf(x).role === "Tank" || partyOf(x).role === "Ranged" ? "north" : "south",
+  end: isTank(x) || partyOf(x).role === "Ranged" ? "north" : "south",
 });
 /** Everyone's first tower. */
 export function firstTowers(): Record<SlotName, Quad> {

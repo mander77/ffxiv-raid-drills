@@ -1,7 +1,8 @@
 // Ecliptic Stampede and Heartbreak Kick: the scenes, with their text and what they draw.
 
-import { dist, inArena } from "../../../../../lib/geometry";
-import { markRole, partyOf } from "../../../../../lib/party";
+import { rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
+import { CENTER, dist, inArena } from "../../../../../lib/geometry";
+import { isTank, markRole, partyBy, partyOf } from "../../../../../lib/party";
 import { random } from "../../../../../lib/random";
 import { restSpot } from "../../../../../lib/rest";
 import { byLp, byRole } from "../../../../../lib/slots";
@@ -25,8 +26,7 @@ import {
 } from "../../attacks";
 import { FOUR_WAY_RULE, kickRule, TWO_WAY_RULE } from "../../rules";
 import { asLine, ECL_MELEE_WAIT, ECL_START_AT, ECL_TOWER_WAY, spotOf, TWO_WAY_MELEE_SIDE } from "../../spots";
-import { rayArea, type Stretch, toEdge } from "../areas";
-import { BOSS, CENTER, POINT_AT, partyBy } from "../shared";
+import { BOSS, POINT_AT } from "../shared";
 import {
   BAITERS,
   CORNER_BOX,
@@ -151,7 +151,7 @@ export function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
         ? ["Here the party soaks it."]
         : [
             "Here the tanks soak it with invulns, one set each.",
-            ...(partyOf(s).role === "Tank" ? ["Here MT takes the 5 and 7 hits, OT the 6. Tanks pick their order."] : []),
+            ...(isTank(s) ? ["Here MT takes the 5 and 7 hits, OT the 6. Tanks pick their order."] : []),
           ]),
     ],
     boss: BOSS,
@@ -285,8 +285,8 @@ export function eclipticScene(s: EclBaiter, { meteors, partner }: EclStart): Sce
 const eclWrathAt = (c: EclCorner): Overlay => eclipticWrath(ECL_PORTAL[PORTAL_FOR[c]], CORNER_STAND[c]);
 /** All four Majestic Meteowrath lines, as they go off together. */
 const eclWraths = (): Overlay[] => ECL_CORNERS.map(eclWrathAt);
-/** The four Ecliptic tether portals, as the arena draws them. */
-const eclPortals = (): Overlay[] =>
+/** The four Ecliptic Stampede tether portals, in the middle of each wall, as the arena draws them. */
+export const eclPortals = (): Overlay[] =>
   (Object.keys(ECL_PORTAL) as Wall[]).map((w): Overlay => {
     const [x, y] = ECL_PORTAL[w];
     return { t: "portal", x, y, vert: w === "north" || w === "south" };

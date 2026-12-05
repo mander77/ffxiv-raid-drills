@@ -1,6 +1,6 @@
 // Answers by slot, role, light party or healer.
 import { assert, test } from "vitest";
-import { type ByRole, type BySlot, byHealer, byLp, byRole, bySlot } from "../../src/lib/slots";
+import { type ByRole, type BySlot, byHealer, byLp, byRole, bySlot, byTank } from "../../src/lib/slots";
 
 test("bySlot gives your slot's value, and fails for a slot with none yet", () => {
   const sides = { MT: "lead", OT: "back", H1: "left", H2: "right", M1: "front", M2: "behind", R1: "far left", R2: "far right" };
@@ -28,4 +28,9 @@ test("byLp gives your light party's value", () => {
 test("byHealer gives a healer's value, and fails for any other slot", () => {
   assert.equal(byHealer("H2", { H1: "NW", H2: "SW" }), "SW");
   assert.throws(() => byHealer("M1", { H1: "NW", H2: "SW" }), "M1 is not a healer");
+});
+
+test("byTank gives a tank's value, and fails for any other slot", () => {
+  assert.equal(byTank("OT", { MT: "north", OT: "south" }), "south");
+  assert.throws(() => byTank("H1", { MT: "north", OT: "south" }), "H1 is not a tank");
 });

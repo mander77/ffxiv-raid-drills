@@ -1,63 +1,98 @@
 // The Learn pictures of Void Stardust and Orbital Omen.
-import { addVec, stepZone, unit, zoneCenter } from "../../../../../lib/geometry";
+import { addVec, angOf, CENTER, dist, stepZone, unit, zoneCenter } from "../../../../../lib/geometry";
 import { partyOf, slotName } from "../../../../../lib/party";
-import { withSeed } from "../../../../../lib/random";
-import { byRole, bySlot } from "../../../../../lib/slots";
-import type { Overlay, Picture, Point, SlotName } from "../../../../../types";
-import { crushingComet, PUDDLE_R, spreadHit } from "../../attacks";
 import {
   ALL,
   around,
-  asDrops,
   at,
-  CENTER,
   circle,
   cluster,
-  FAKE,
-  fakeCircle,
-  fakeDonut,
-  fixedMarksBut,
-  fromDrill,
-  GAPS,
   guide,
   hit,
-  inStack,
   mark,
-  numbered,
-  orbitalSide,
   orderMark,
-  PUDDLE_PIECES,
-  PUDDLES,
   pairsAt,
-  puddle,
-  puddlesOf,
-  RAIDWIDE,
   ring,
   STILL,
   say,
   sceneParty,
   show,
-  spreadHits,
-  stackedMarks,
-  stackHit,
   tag,
   target,
-  VOID_2_AT,
-  VOID_2_BOSS,
-  VOID_2_FRONT,
-  VOID_2_JUMP,
-  VOID_2_NORTH,
-  VOID_RESULTS,
-  weapons,
   you,
   youAt,
   youIn,
-} from "../../pictures/helpers";
+} from "../../../../../lib/picture";
+import { withSeed } from "../../../../../lib/random";
+import { byLp, byRole, bySlot } from "../../../../../lib/slots";
+import type { Boss, Overlay, Picture, Point, Scene, SlotName, StepResult } from "../../../../../types";
+import { crushingComet, PUDDLE_R, spreadHit, voidPuddle } from "../../attacks";
+import { FAKE, fakeCircle, fakeDonut, fromDrill, PARTY_SIZES, RAIDWIDE, spreadHits, stackHit, weapons } from "../../pictures/helpers";
 import { BOSS } from "../shared";
-import { buildJumpSet, faceApproach } from "../weapons";
-import { FIRST_PUDDLE } from "./plan";
+import { atAngle, buildJumpSet, faceApproach } from "../weapons";
+import { behind, FIRST_PUDDLE } from "./plan";
 import { buildOrbital, FIRE_AND_FURY, FIXED_SPREAD_MARKS, spreadMarks, voidAgain } from "./scenes";
-import { cometSpread } from "./zones";
+import { cometSpread, nextPuddle } from "./zones";
+
+const puddle = voidPuddle;
+/* The three puddles at their usual spots, north of the boss and clockwise. The drill's own rule
+   (nextPuddle) places the second and third, so the sizes always agree. */
+const asDrops = (ps: Point[]): StepResult[] => ps.map((p) => ({ p, correct: true, z: { c: p, r: 5 }, drop: p }));
+const PUDDLES: Point[] = [1, 2].reduce((ps: Point[]) => [...ps, zoneCenter(nextPuddle(asDrops(ps)))], [FIRST_PUDDLE]);
+const PUDDLE_PIECES = PUDDLES.map((p) => puddle(p));
+const VOID_RESULTS = asDrops(PUDDLES);
+/** The party stacked one more step clockwise, just past the third puddle, in max melee: the
+    drill's stack spot for these puddles (nextPuddle), moved up a unit so the marks clear waymark C. */
+const STACK_SPOT: Point = [48, 66];
+const stackedMarks = cluster(STACK_SPOT, ALL);
+/** Where a role stands in that stack. */
+const inStack = (l: string): Point => {
+  const i = ALL.findIndex((w) => w[0] === l),
+    m = stackedMarks[i];
+  return m.t === "mark" ? [m.x, m.y] : STACK_SPOT;
+};
+/** Pair spots at the four cardinals, just outside the waymarks. */
+const GAPS: Point[] = [
+  [50, 15],
+  [86, 50],
+  [50, 85],
+  [14, 50],
+];
+
+/* Void Stardust (Second Time): the boss stays on the third weapon of the second set. Here he
+   jumped from NW to NE, so he faces east. The drill (voidAgain) places the puddles, the spread
+   and the stack, so the pictures always agree with it. */
+const VOID_2_BOSS: Boss = { x: atAngle(45)[0], y: atAngle(45)[1], f: 90 };
+const VOID_2_AT: Point = [VOID_2_BOSS.x, VOID_2_BOSS.y];
+/** His jump onto the third weapon. */
+const VOID_2_JUMP = guide(atAngle(315), VOID_2_AT);
+/** The first three steps of a Void Stardust scene, each puddle where the drill puts it. */
+const puddlesOf = (sc: Scene): Point[] => {
+  const ps: Point[] = [];
+  for (const i of [0, 1, 2]) {
+    const z = stepZone(sc.steps[i], asDrops(ps));
+    if (!z) throw new Error("a puddle step has no zone");
+    ps.push(zoneCenter(z));
+  }
+  return ps;
+};
+/** Spots just outside his hitbox, north of him and directly in front of him: incorrect first puddles. */
+const VOID_2_OUT = dist(behind(VOID_2_BOSS), VOID_2_AT);
+const VOID_2_NORTH: Point = [VOID_2_AT[0], VOID_2_AT[1] - VOID_2_OUT],
+  VOID_2_FRONT: Point = at(90, VOID_2_OUT, VOID_2_AT);
+/** How far a puddle's number sits in from its middle, toward the boss, so it stays clear of
+    waymark A. The app's choice. */
+const NUMBER_IN = 4;
+/** Numbered puddles around the boss. */
+const numbered = (ps: Point[]): Overlay[] =>
+  ps.flatMap((p, i) => {
+    const n = at(angOf([VOID_2_AT[0] - p[0], VOID_2_AT[1] - p[1]]), NUMBER_IN, p);
+    return [puddle(p), orderMark(n, i + 1)];
+  });
+/** The fixed Comet spread marks, less your own: a melee's own mark is you. */
+const fixedMarksBut = (s: SlotName, marks: Overlay[]): Overlay[] => marks.filter((o) => !(o.t === "mark" && o.label === s));
+/** Your spot at the boss's side on the Orbital Omen card: light party 1 west, light party 2 east. */
+const orbitalSide = (s: SlotName): Point => byLp(s, [36, 52], [64, 52]);
 
 /** How far out from an Orbital Omen spot its tag sits, so it clears the boss's dot: the app's choice. */
 const TAG_OUT = 7;
@@ -314,10 +349,10 @@ export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = 
     from their drill step (fromDrill). */
 export const VOID_PARTY: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
   "k-void": (s) => around(s, PUDDLES[2]),
-  "k-void-spread": (s) => sceneParty(voidAgain(s, true, BOSS), 3),
-  "k-void-sprint": (s) => sceneParty(voidAgain(s, true, BOSS), 3),
-  "k-void-2": (s) => sceneParty(voidAgain(s, true, VOID_2_BOSS), 3),
-  "k-void-2-start": (s) => sceneParty(voidAgain(s, true, VOID_2_BOSS), 0),
+  "k-void-spread": (s) => sceneParty(voidAgain(s, true, BOSS), 3, PARTY_SIZES),
+  "k-void-sprint": (s) => sceneParty(voidAgain(s, true, BOSS), 3, PARTY_SIZES),
+  "k-void-2": (s) => sceneParty(voidAgain(s, true, VOID_2_BOSS), 3, PARTY_SIZES),
+  "k-void-2-start": (s) => sceneParty(voidAgain(s, true, VOID_2_BOSS), 0, PARTY_SIZES),
   "k-orbital": (s) => around(s, orbitalSide(s)),
   "k-orbital-move": (s) => {
     const z = withSeed("HECT", buildOrbital).steps[0].z;

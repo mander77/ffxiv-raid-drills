@@ -1,6 +1,6 @@
 // The Learn cards: one quiz card per mechanic question.
 
-import { otherLightParty, partyOf } from "../../../../lib/party";
+import { isTank, otherLightParty, partyOf } from "../../../../lib/party";
 import { byHealer, byLp, byRole, bySlot } from "../../../../lib/slots";
 import type { Question, QuizItem, SlotName } from "../../../../types";
 import { TRAIL_DELAY } from "../attacks";
@@ -171,7 +171,7 @@ export const LEARN_CARDS: QuizItem[] = [
   })),
   // A tank gets its own card, so the empty tank values in the spread card below never show.
   mq("k-raw-axe", 1.1, P1, "0:18", (s) =>
-    partyOf(s).role === "Tank"
+    isTank(s)
       ? RAW_AXE_TANK
       : {
           prompt: "Raw Steel Trophy: the boss pulls out an axe. Where do you go?",
@@ -757,7 +757,7 @@ export const LEARN_CARDS: QuizItem[] = [
     rule: METEOR_ORDER_RULE,
   })),
   mq("k-meteor-bait", 16.05, P2, "4:53 to 5:13", (s) => {
-    if (partyOf(s).role === "Tank")
+    if (isTank(s))
       return {
         prompt: "Meteorain: the meteor markers go on the two players closest to the boss. Do you take one?",
         options: [

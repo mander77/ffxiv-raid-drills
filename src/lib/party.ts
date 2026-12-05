@@ -1,5 +1,5 @@
 // Party slots: the light party and the role, and the short name they make (see types/party.ts).
-import type { MarkRole, PartySlot, Role, SlotName } from "../types";
+import type { MarkRole, PartySlot, PartySpot, PartySpots, Role, SlotName } from "../types";
 
 /** The roles whose drills are done, in party list order: you can pick their slots in the header. */
 // TS note: `as const` keeps the exact strings, so ReadyRole below is "Healer", not string.
@@ -58,6 +58,19 @@ export const otherLightParty = (s: SlotName): SlotName => {
   const { lp, role } = partyOf(s);
   return slotName({ lp: lp === 1 ? 2 : 1, role });
 };
+
+/** True for a tank. */
+// TS note: `s is "MT" | "OT"` makes this a type guard, like isReadySlot below. Where it returns
+// true, the compiler knows s is "MT" or "OT", so `isTank(s) ? spots[s] : ...` can read a
+// Record<"MT" | "OT", Point> with no cast.
+export const isTank = (s: SlotName): s is "MT" | "OT" => s === "MT" || s === "OT";
+
+/** The other tank. */
+export const otherTank = (s: SlotName): "MT" | "OT" => (s === "MT" ? "OT" : "MT");
+
+/** Every other player, each at the spot `at` gives them. */
+export const partyBy = (s: SlotName, at: (x: SlotName) => PartySpot): PartySpots =>
+  Object.fromEntries(SLOT_NAMES.filter((x) => x !== s).map((x): [SlotName, PartySpot] => [x, at(x)]));
 
 /** True for a support: a tank or a healer. */
 export const isSupport = (s: SlotName): boolean => partyOf(s).role === "Tank" || partyOf(s).role === "Healer";

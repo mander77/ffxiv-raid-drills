@@ -1,5 +1,17 @@
 import { assert, test } from "vitest";
-import { isReadySlot, isSupport, markRole, otherLightParty, partyOf, READY_SLOTS, ROLES, slotName } from "../../src/lib/party";
+import {
+  isReadySlot,
+  isSupport,
+  isTank,
+  markRole,
+  otherLightParty,
+  otherTank,
+  partyBy,
+  partyOf,
+  READY_SLOTS,
+  ROLES,
+  slotName,
+} from "../../src/lib/party";
 import type { SlotName } from "../../src/types";
 
 test("a slot's short name comes from its light party and its role", () => {
@@ -41,4 +53,20 @@ test("the supports are the tanks and the healers", () => {
     READY_SLOTS.filter((s) => isSupport(s)),
     ["MT", "OT", "H1", "H2"],
   );
+});
+
+test("the tanks are MT and OT, and each one's other tank is the other", () => {
+  assert.deepEqual(
+    READY_SLOTS.filter((s) => isTank(s)),
+    ["MT", "OT"],
+  );
+  assert.equal(otherTank("MT"), "OT");
+  assert.equal(otherTank("OT"), "MT");
+});
+
+test("partyBy puts every other player at the spot it gives them, in party list order", () => {
+  const party = partyBy("H1", (x) => (x === "MT" ? [50, 40] : "you"));
+  assert.deepEqual(Object.keys(party), ["MT", "OT", "H2", "M1", "M2", "R1", "R2"]);
+  assert.deepEqual(party.MT, [50, 40]);
+  assert.equal(party.R2, "you");
 });

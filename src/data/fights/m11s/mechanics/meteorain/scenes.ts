@@ -1,10 +1,10 @@
 // Meteorain and Great Wall of Fire: the scenes, with their text and what they draw.
 
-import { polar, round2, takeTetherEnd } from "../../../../../lib/geometry";
-import { otherLightParty, partyOf } from "../../../../../lib/party";
+import { CENTER, polar, round2, takeTetherEnd } from "../../../../../lib/geometry";
+import { isTank, otherLightParty, otherTank, partyBy, partyOf } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { restSpot } from "../../../../../lib/rest";
-import { byHealer, byRole } from "../../../../../lib/slots";
+import { byHealer, byRole, byTank } from "../../../../../lib/slots";
 import type { Drill, Overlay, PartySpot, Point, Scene, SlotName } from "../../../../../types";
 import {
   HITBOX,
@@ -31,14 +31,13 @@ import {
 } from "../../rules";
 import { cactbot } from "../../sources";
 import { asLine, H2_METEOR_OUT, METEOR_DROP } from "../../spots";
-import { BOSS, byTank, CENTER, otherTank, partyBy } from "../shared";
+import { BOSS } from "../shared";
 import { otherHealer } from "../void";
 import {
   FIRST_STACK,
   FIRST_STACK_TANKS,
   fatality,
   firstSetEnds,
-  isTank,
   LAST_TETHER_WAIT,
   MELEE_BAIT_R,
   METEOR_ROCKS,
@@ -150,7 +149,7 @@ export function meleeFirstMeteor(s: SlotName): Scene {
     other = otherLightParty(s),
     otherRock = ne ? METEOR_ROCKS.sw : METEOR_ROCKS.ne;
   const party = (x: SlotName, with_: PartySpot): PartySpot =>
-    x === "MT" || x === "OT" ? FIRST_STACK_TANKS[x] : x === other ? with_ : stackedAt(x, FIRST_STACK);
+    isTank(x) ? FIRST_STACK_TANKS[x] : x === other ? with_ : stackedAt(x, FIRST_STACK);
   return {
     setup: [
       "The melee bait the first two meteors.",
@@ -217,7 +216,7 @@ export function secondLineStack(s: SlotName): Scene {
         q: "Healers bait the second meteors. Where do you stand for the Line Stack?",
         z: { c: stackBehind(45), r: 7 },
         a: ["NE, behind the NE rock.", "The Line Stack breaks the rock.", walkOut(3, cactbot("Fearsome Fireball", 2))],
-        party: partyBy(s, (x) => (x === "MT" || x === "OT" ? tethers.tanks[x] : x === "H1" || x === "H2" ? healerRock[x] : "you")),
+        party: partyBy(s, (x) => (isTank(x) ? tethers.tanks[x] : x === "H1" || x === "H2" ? healerRock[x] : "you")),
         reveal: [
           lineThrough(45),
           meteorHit(healerRock.H1),
@@ -244,7 +243,7 @@ export function rangedThirdMeteor(s: SlotName): Scene {
   /** The others: the tanks on their tethers, the other ranged with you or on their rock, the rest
       in the Line Stack behind the NW rock. */
   const party = (x: SlotName, ranged: PartySpot): PartySpot =>
-    x === "MT" || x === "OT" ? tethers.tanks[x] : x === other ? ranged : stackedAt(x, stackBehind(315));
+    isTank(x) ? tethers.tanks[x] : x === other ? ranged : stackedAt(x, stackBehind(315));
   return {
     setup: [
       "The ranged bait the third set.",
@@ -587,9 +586,7 @@ export const meteorFirstDrill: Drill["build"] = (s) => {
       {
         q: "Where do you stand for the first Line Stack?",
         z: { c: polar(315, MELEE_R), r: 7 },
-        party: partyBy(s, (x) =>
-          x === "MT" || x === "OT" ? FIRST_STACK_TANKS[x] : x === "M1" ? METEOR_ROCKS.ne : x === "M2" ? METEOR_ROCKS.sw : "you",
-        ),
+        party: partyBy(s, (x) => (isTank(x) ? FIRST_STACK_TANKS[x] : x === "M1" ? METEOR_ROCKS.ne : x === "M2" ? METEOR_ROCKS.sw : "you")),
         a: ["NW, in the Line Stack, behind the tanks.", "The tanks stand in front for this first one."],
         reveal: [lineThrough(315), meteorHit(METEOR_ROCKS.ne), meteorHit(METEOR_ROCKS.sw)],
         hits: [],
@@ -639,9 +636,7 @@ export const meteorSecondDrill: Drill["build"] = (s) =>
             a: ["Under the boss.", "Be one of the two closest players, so the marker goes to you."],
             // Both healers go in (Hector's video, 9:43). The melee and ranged get ready behind the NE
             // rock for the Line Stack; the tanks wait for the tethers.
-            party: partyBy(s, (x) =>
-              x === "MT" || x === "OT" ? FIRST_STACK_TANKS[x] : partyOf(x).role === "Healer" ? "you" : NE_STACK_AT(x),
-            ),
+            party: partyBy(s, (x) => (isTank(x) ? FIRST_STACK_TANKS[x] : partyOf(x).role === "Healer" ? "you" : NE_STACK_AT(x))),
           },
           {
             q: "You have a meteor marker. Where do you drop it?",
@@ -652,9 +647,7 @@ export const meteorSecondDrill: Drill["build"] = (s) =>
             // once you answer: drawn early, it would give away where the Line Stacks go. The NE rock
             // it breaks explodes 2.6 seconds after the meteors land (Explosion).
             // The other healer drops theirs; MT takes the tether to the northern rock, OT the southern (Hector's video, 10:12).
-            party: partyBy(s, (x) =>
-              x === "MT" || x === "OT" ? tethers.tanks[x] : partyOf(x).role === "Healer" ? otherHealerRock(s) : NE_STACK_AT(x),
-            ),
+            party: partyBy(s, (x) => (isTank(x) ? tethers.tanks[x] : partyOf(x).role === "Healer" ? otherHealerRock(s) : NE_STACK_AT(x))),
             revealAt: (p) => [meteorHit(p), rock(p)],
             reveal: [lineThrough(45), meteorHit(otherHealerRock(s)), rock(otherHealerRock(s)), burningRock(METEOR_ROCKS.ne)],
             hits: [lineThrough(45), meteorHit(otherHealerRock(s))],
@@ -678,7 +671,7 @@ export const meteorSecondDrill: Drill["build"] = (s) =>
 export const meteorThirdDrill: Drill["build"] = (s) =>
   partyOf(s).role === "Ranged"
     ? rangedThirdMeteor(s)
-    : partyOf(s).role === "Tank"
+    : isTank(s)
       ? onEarlierTether(s, tankTetherScene(s, 3))
       : (() => {
           const tethers = setTethers(3);
@@ -709,7 +702,7 @@ export const meteorThirdDrill: Drill["build"] = (s) =>
                 a: ["NW, behind the NW rock.", "Farther from the boss than the rock.", walkOut(4, cactbot("Fearsome Fireball", 3))],
                 // R1 drops far SW, R2 NE in max melee (Hector's video, 11:15; wtfdig).
                 party: partyBy(s, (x) =>
-                  x === "MT" || x === "OT" ? tethers.tanks[x] : x === "R1" ? METEOR_ROCKS.sw3 : x === "R2" ? METEOR_ROCKS.ne2 : "you",
+                  isTank(x) ? tethers.tanks[x] : x === "R1" ? METEOR_ROCKS.sw3 : x === "R2" ? METEOR_ROCKS.ne2 : "you",
                 ),
                 // The NE rock, which the second Line Stack broke, explodes while you go.
                 cue: rockBlast(METEOR_ROCKS.ne).map((o) => ({ ...o, until: 0 })),
@@ -744,7 +737,7 @@ export function lastLineStack(s: SlotName): Scene {
         q: "Where do you stand for the fourth Line Stack?",
         z: { c: stackBehind(45), r: 7 },
         a: ["Behind the NE rock, to break it.", walkOut(5, cactbot("Fearsome Fireball", 4))],
-        party: partyBy(s, (x) => (x === "MT" || x === "OT" ? tethers.tanks[x] : "you")),
+        party: partyBy(s, (x) => (isTank(x) ? tethers.tanks[x] : "you")),
         // The NW rock, which the third Line Stack broke, explodes while you go.
         cue: rockBlast(METEOR_ROCKS.nw).map((o) => ({ ...o, until: 0 })),
         reveal: [lineThrough(45), burningRock(METEOR_ROCKS.ne2)],
@@ -779,7 +772,7 @@ export function lastLineStack(s: SlotName): Scene {
   };
   // A tank takes the last tether instead of the Line Stack, then hides with everyone. Both tanks
   // start where they wait for it.
-  if (partyOf(s).role !== "Tank") return scene;
+  if (!isTank(s)) return scene;
   const tank = tankTetherScene(s, 4, tethers);
   return {
     ...scene,

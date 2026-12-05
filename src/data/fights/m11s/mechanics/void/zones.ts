@@ -1,11 +1,11 @@
 // Void Stardust: the correct areas: each puddle after the last, the first puddle, and the open
 // ground for Comet's spread.
 
-import { angOf, DEG, dist, inArena } from "../../../../../lib/geometry";
+import { crossCircle, cutOut, nearestTo, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
+import { angOf, CENTER, DEG, dist, inArena } from "../../../../../lib/geometry";
 import type { Point, RuleZone, SlotName, StepResult, Zone } from "../../../../../types";
-import { HITBOX, MELEE_R, PUDDLE_R, SPREAD_R } from "../../attacks";
-import { crossCircle, cutOut, nearestTo, rayArea, type Stretch, toEdge } from "../areas";
-import { CENTER, OUTSIDE } from "../shared";
+import { HITBOX, MELEE_R, PUDDLE_R, SPLIT_HALF_W, SPREAD_R } from "../../attacks";
+import { OUTSIDE } from "../shared";
 import { cometOpen, fixedAround, openSpots, openSpotter } from "./plan";
 
 export function puddleAfter(c: Point = CENTER): (results: StepResult[]) => Zone {
@@ -23,7 +23,7 @@ export function puddleAfter(c: Point = CENTER): (results: StepResult[]) => Zone 
       return inArena(p) && dq >= PUDDLE_R && dq <= PUDDLE_R + 6 && r >= 6 && r <= MELEE_R && cw > 3 && cw < 110;
     };
     // Next to a wall the ideal spot can be off the arena. Then the shown spot is the nearest correct one.
-    const label = fn(ideal) ? ideal : (nearestTo(ideal, fn) ?? ideal);
+    const label = fn(ideal) ? ideal : (nearestTo(ideal, fn, SPLIT_HALF_W) ?? ideal);
     return { fn, label, show: [{ c: label, r: 4.5 }] };
   };
 }

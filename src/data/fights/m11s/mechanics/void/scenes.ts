@@ -1,14 +1,14 @@
 // Void Stardust and Orbital Omen: the scenes, with their text and what they draw.
 
-import { dist, inArena } from "../../../../../lib/geometry";
-import { markRole, partyOf } from "../../../../../lib/party";
+import { cutOut, far, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
+import { CENTER, dist, inArena } from "../../../../../lib/geometry";
+import { markRole, partyBy, partyOf, SLOT_NAMES } from "../../../../../lib/party";
 import { shuffle } from "../../../../../lib/random";
 import type { Boss, Drill, Lines, Overlay, PartySpot, Point, RectZone, Scene, SlotName, Step, Zone } from "../../../../../types";
 import { crushingComet, fireAndFury, ORBITAL_LANE, SPREAD_R, spreadHit, VOID_PUDDLE } from "../../attacks";
 import { ORBITAL_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "../../rules";
 import { COMET_FIXED_LIST } from "../../spots";
-import { cutOut, far, rayArea, type Stretch, toEdge } from "../areas";
-import { BOSS, CENTER, partyBy, SLOT_NAMES } from "../shared";
+import { BOSS } from "../shared";
 import { buildAssault2, type JumpSet, orderFrom, WHERE } from "../weapons";
 import { behind, cometParty, FIRST_PUDDLE, fixedAround, randomStackHealer } from "./plan";
 import { COMET_SPOT_REACH, cometSpread, firstPuddle, puddleAfter } from "./zones";

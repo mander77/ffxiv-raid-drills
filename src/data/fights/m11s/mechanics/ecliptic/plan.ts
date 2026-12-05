@@ -1,13 +1,14 @@
 // Ecliptic Stampede: the puddle spots, the towers, corners and portals, who is marked, who soaks
 // and who is tethered, where everyone stands, and the random rolls.
 
-import { addVec, dist, unit } from "../../../../../lib/geometry";
+import { addVec, CENTER, dist, unit } from "../../../../../lib/geometry";
+import { partyBy, SLOT_NAMES } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
 import { assertEveryKey } from "../../../../../lib/slots";
 import type { CircleZone, PartySpot, PartySpots, Point, RectZone, SlotName } from "../../../../../types";
 import { HITBOX } from "../../attacks";
-import { CENTER, POINT_AT, partyBy, SLOT_NAMES } from "../shared";
+import { POINT_AT } from "../shared";
 
 /* Ecliptic Stampede: where the two marked players drop their six fire puddles, in the order they
    drop them (Hector's M11S guide video, 19:06 to 20:15). The north one starts on the north wall

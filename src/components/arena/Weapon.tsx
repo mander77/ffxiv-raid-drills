@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
+import { SAFE_INSET, WEAPON_BADGE_R } from "../../lib/drawSizes";
 import { round2, unit } from "../../lib/geometry";
 import type { Point } from "../../types";
-import { SAFE_INSET, WEAPON_BADGE_R } from "./sizes";
 
 /** Where a weapon is, and the line it rests along on the floor (ux, uy): its long side, from the
     handle end to the tip. `held` is a weapon in the boss's hand: its icon alone, with no line. */

@@ -1,46 +1,32 @@
 // The Learn pictures of the Arena Split, Massive Meteor and Arcadion Avalanche.
-import { angOf, dist, polar, stepZone, zoneCenter } from "../../../../../lib/geometry";
-import { withSeed } from "../../../../../lib/random";
-import { byLp, bySlot } from "../../../../../lib/slots";
-import type { Overlay, Picture, Point, Preview, RectZone, Scene, SlotName } from "../../../../../types";
-import { ATTACK, FLATLINER_KNOCKBACK, fireBreath, flatlinerThrow, inYalms, PLATFORM_X, TOWER_KNOCKBACK, TOWER_R } from "../../attacks";
+import { angOf, CENTER, dist, polar, stepZone, zoneCenter } from "../../../../../lib/geometry";
+import { isTank } from "../../../../../lib/party";
 import {
   around,
-  CENTER,
   circle,
-  EAST,
-  FAKE,
-  fakeCircle,
-  fromDrill,
   G1,
   G2,
   guide,
   hit,
   mark,
-  platformPart,
   rect,
   say,
   sceneParty,
   show,
-  spreadHits,
-  stackHit,
-  TOWER_NE,
-  TOWER_NW,
-  TOWER_SE,
-  TOWER_SW,
   tag,
   target,
   tether,
-  tetheredMark,
-  thrown,
-  towers23Example,
-  WEST,
   type Who,
   you,
   youAt,
   youIn,
   yourSpot,
-} from "../../pictures/helpers";
+} from "../../../../../lib/picture";
+import { withSeed } from "../../../../../lib/random";
+import { byLp, bySlot } from "../../../../../lib/slots";
+import type { Overlay, Picture, Point, Preview, RectZone, Scene, SlotName } from "../../../../../types";
+import { ATTACK, FLATLINER_KNOCKBACK, fireBreath, flatlinerThrow, inYalms, PLATFORM_X, TOWER_KNOCKBACK, TOWER_R } from "../../attacks";
+import { FAKE, fakeCircle, fromDrill, PARTY_SIZES, spreadHits, stackHit } from "../../pictures/helpers";
 import { BOSS } from "../shared";
 import {
   firstTowerEnd,
@@ -57,6 +43,26 @@ import {
 } from "./plan";
 import { avalancheScene, firstTowersScene, portalLinePortals, portalLines, portalsOf, splitRound, splitTowers } from "./scenes";
 import { markerCorner } from "./zones";
+
+/* The platforms (PLATFORM_X, from BossMod) and the four towers. */
+const WEST = platformZone("west"),
+  EAST = platformZone("east");
+/** A platform from y0 to y1. */
+const platformPart = (x: readonly [number, number], y0: number, y1: number): RectZone => rect(x[0], y0, x[1], y1);
+const TOWER_NW = SPLIT_TOWER.west.north,
+  TOWER_NE = SPLIT_TOWER.east.north,
+  TOWER_SW = SPLIT_TOWER.west.south,
+  TOWER_SE = SPLIT_TOWER.east.south;
+/** A throw whose distance no source gives: one knockback arrow to the spot the picture chooses. */
+const thrown = ATTACK.thrown;
+/** The example quadrant of the card on towers 2 and 3: your first tower's platform, at its other end. */
+const towers23Example = (s: SlotName): { side: SplitSide; end: SplitEnd } => ({
+  side: homeSide(s),
+  end: otherEnd(firstTowerEnd(s)),
+});
+/** The tethered player on an Arena Split example: your light party's tank, or for a tank, its ranged. */
+const tetheredMark = (s: SlotName, p: Point): Overlay =>
+  isTank(s) ? mark(...p, byLp(s, "R1", "R2"), "D") : mark(...p, byLp(s, "MT", "OT"), "T");
 
 /* The drill scenes the pictures below show, each built one way, so a picture, its other players
    (SPLIT_PARTY) and their tethers always agree. */
@@ -333,12 +339,17 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
 /** Where the other players stand on these answer pictures, for the pictures that do not get it
     from their drill step (fromDrill). */
 export const SPLIT_PARTY: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
-  "k-split-kb": (s) => sceneParty(kbScene(s), 0),
-  "k-split-fb": (s) => sceneParty(fbScene(s), 0, byLp<Point>(s, [29, 42], [71, 58])),
-  "k-split-towers23": (s) => sceneParty(towers23Scene(s), 0),
+  "k-split-kb": (s) => sceneParty(kbScene(s), 0, PARTY_SIZES),
+  "k-split-fb": (s) => sceneParty(fbScene(s), 0, PARTY_SIZES, byLp<Point>(s, [29, 42], [71, 58])),
+  "k-split-towers23": (s) => sceneParty(towers23Scene(s), 0, PARTY_SIZES),
   "k-split-corner": (s) => {
     const sc = cornerScene(s);
-    return sceneParty(sc, sc.steps.length - 1, markerCorner(homeSide(s), "north", byLp<"inner" | "outer">(s, "inner", "outer")));
+    return sceneParty(
+      sc,
+      sc.steps.length - 1,
+      PARTY_SIZES,
+      markerCorner(homeSide(s), "north", byLp<"inner" | "outer">(s, "inner", "outer")),
+    );
   },
   // Everyone landed on the back platform with you, before the slam.
   "k-slab": (s) => around(s, [90, 40]),

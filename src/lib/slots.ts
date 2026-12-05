@@ -1,6 +1,6 @@
-// Answers that depend on your slot, role or light party: bySlot, byRole, byHealer and byLp.
+// Answers that depend on your slot, role or light party: bySlot, byRole, byHealer, byTank and byLp.
 import type { Role, SlotName } from "../types";
-import { partyOf, type ReadyRole, type ReadySlot } from "./party";
+import { isTank, partyOf, type ReadyRole, type ReadySlot } from "./party";
 
 /** The values of a slot-dependent answer: one for every slot you can pick, and any others. */
 // TS note: an intersection (&) must fit both types: a value for every ReadySlot, and maybe values
@@ -22,6 +22,13 @@ export function bySlot<T>(s: SlotName, v: BySlot<T>): T {
     alone reaches, such as a healer's own path through a mechanic; any other slot is a bug. */
 export function byHealer<T>(s: SlotName, v: Record<"H1" | "H2", T>): T {
   if (s !== "H1" && s !== "H2") throw new Error(`${s} is not a healer`);
+  return v[s];
+}
+
+/** Pick a tank's version of a value: byTank(s, {MT:"north", OT:"south"}). Only for code a tank
+    alone reaches; any other slot is a bug. */
+export function byTank<T>(s: SlotName, v: Record<"MT" | "OT", T>): T {
+  if (!isTank(s)) throw new Error(`${s} is not a tank`);
   return v[s];
 }
 

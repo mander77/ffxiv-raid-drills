@@ -98,11 +98,10 @@ export const unit = (v: Point): Point => {
 export const addVec = (a: Point, b: Point, k = 1): Point => [a[0] + b[0] * k, a[1] + b[1] * k];
 export const leftOf = (d: Point): Point => [d[1], -d[0]];
 export const angOf = (d: Point): number => (Math.atan2(d[0], -d[1]) / DEG + 360) % 360;
+/** The arena's center. */
+export const CENTER: Point = [50, 50];
 /** The point r units from c, `deg` degrees clockwise from north. */
-export const polar = (deg: number, r: number, c: Point = [50, 50]): Point => [
-  c[0] + r * Math.sin(deg * DEG),
-  c[1] - r * Math.cos(deg * DEG),
-];
+export const polar = (deg: number, r: number, c: Point = CENTER): Point => [c[0] + r * Math.sin(deg * DEG), c[1] - r * Math.cos(deg * DEG)];
 /** The distance between two points. */
 export const dist = (p: Point, q: Point): number => Math.hypot(p[0] - q[0], p[1] - q[1]);
 /** Where a knockback from `from` throws a player standing at p: `d` units straight away from it. */

@@ -1,7 +1,7 @@
 // Arena Split, Massive Meteor and Arcadion Avalanche: the scenes, with their text and what they draw.
 
-import { addVec, attackHits, dist, inZone, zoneCenter } from "../../../../../lib/geometry";
-import { markRole, partyOf } from "../../../../../lib/party";
+import { addVec, attackHits, CENTER, dist, inZone, zoneCenter } from "../../../../../lib/geometry";
+import { markRole, partyBy, partyOf, SLOT_NAMES } from "../../../../../lib/party";
 import { packAround, stackedAt } from "../../../../../lib/partyRoute";
 import { random } from "../../../../../lib/random";
 import { byRole, bySlot } from "../../../../../lib/slots";
@@ -23,7 +23,7 @@ import {
   wrathLine,
 } from "../../attacks";
 import { AVALANCHE_RULE, FLATLINER_RULE, massiveRule } from "../../rules";
-import { BOSS, CENTER, partyBy, SLOT_NAMES } from "../shared";
+import { BOSS } from "../shared";
 import {
   cornersAfter,
   ENDS,

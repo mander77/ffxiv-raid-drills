@@ -1,31 +1,16 @@
 // The Learn pictures of Dance of Domination.
-import { rotOverlay, zoneCenter } from "../../../../../lib/geometry";
+import { CENTER, rotOverlay, zoneCenter } from "../../../../../lib/geometry";
 import { markRole, otherLightParty, partyOf } from "../../../../../lib/party";
+import { ALL, circle, cluster, mark, PAIRED, rect, ring, show, tag, target, type Who, you } from "../../../../../lib/picture";
 import { bySlot } from "../../../../../lib/slots";
 import type { Overlay, Picture, Point, Preview, SlotName, ZoneShape } from "../../../../../types";
 import { eyeOfTheHurricane } from "../../attacks";
-import {
-  ALL,
-  CENTER,
-  circle,
-  cluster,
-  FAKE,
-  fakeCircle,
-  fromDrill,
-  mark,
-  PAIRED,
-  pairDrawn,
-  RAIDWIDE,
-  rect,
-  ring,
-  show,
-  stackHit,
-  tag,
-  target,
-  type Who,
-  you,
-} from "../../pictures/helpers";
+import { FAKE, fakeCircle, fromDrill, RAIDWIDE, stackHit } from "../../pictures/helpers";
 import { DANCE_PAIRS } from "./plan";
+
+/** Where a pair on a tank's Dance of Domination spot shows: a little in from waymark D or B, so
+    the marks do not cover it. The app's choice; the correct area stays on the spot. */
+const pairDrawn = (p: Point): Point => (p[1] === 50 && p[0] < 30 ? [p[0] + 4.5, p[1]] : p[1] === 50 && p[0] > 70 ? [p[0] - 4.5, p[1]] : p);
 
 /** These Learn pictures, by card id. */
 export const DANCE_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
