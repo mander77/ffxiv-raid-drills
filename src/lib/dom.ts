@@ -17,9 +17,16 @@ export function isPageKey(e: KeyboardEvent, { buttons = false }: PageKeyOptions 
   return target.tagName !== "BUTTON" || (buttons && e.key !== "Enter");
 }
 
+/** The media query for less motion, made once: the fight's frame loop asks on every frame.
+    `from` is the matchMedia it came from, so a new one (a test's) makes it again. */
+let lessMotion: { from: typeof window.matchMedia | undefined; query: MediaQueryList | undefined } | null = null;
+
 /** True when the player's system asks for less motion. */
 export function prefersLessMotion(): boolean {
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+  if (lessMotion?.from !== window.matchMedia) {
+    lessMotion = { from: window.matchMedia, query: window.matchMedia?.("(prefers-reduced-motion: reduce)") };
+  }
+  return lessMotion.query?.matches ?? false;
 }
 
 /** Set an element's attribute only when its value changes. The fight's frame loop writes on every

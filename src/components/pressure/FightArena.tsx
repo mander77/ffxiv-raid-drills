@@ -8,7 +8,6 @@ import type { FightView } from "../../lib/fight";
 import { partyRoutesOf, playerAt, promptOf, takeTethersShown, tethersResolved, youAt } from "../../lib/fight";
 import { dist, rotTakeTether, takeTetherEnd } from "../../lib/geometry";
 import { markRole, partyOf, SLOT_NAMES } from "../../lib/party";
-import type { Stop } from "../../lib/route";
 import { SplitEase } from "../../lib/splitFrame";
 import type { Hit, Marker, Overlay, Point, Scene, SlotName, TakeTether, TankSpots } from "../../types";
 import { type SplitView, splitViewOf } from "../arena/Arena";
@@ -143,16 +142,14 @@ function PartyRunners({ slot, marker, tethers, takes }: PartyRunnersProps) {
   const cords = useRef(new Map<SlotName, SVGGElement>());
   const takeCords = useRef(new Map<SlotName, SVGGElement>());
   const reach = useArenaSizes().split?.tetherStretch ?? Number.POSITIVE_INFINITY;
-  // The routes change only when an answer comes in, so they are built again only then.
-  const cache = useRef<{ key: string; routes: Map<SlotName, Stop[]> } | null>(null);
   useFightFrame((s) => {
-    const key = s.mode + s.results.map((r) => r.length).join();
-    if (cache.current?.key !== key) cache.current = { key, routes: partyRoutesOf(s) };
+    // Built again only when they can change (partyRoutesOf keeps them).
+    const routes = partyRoutesOf(s);
     const resolved = tethersResolved(s);
     const takesShown = takeTethersShown(s);
     const where = new Map<SlotName, Point>([[slot, youAt(s).at]]);
     for (const who of others) {
-      const at = playerAt(s, who, cache.current.routes);
+      const at = playerAt(s, who, routes);
       where.set(who, at);
       const mark = marks.current.get(who);
       if (mark) setAttr(mark, "transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`);

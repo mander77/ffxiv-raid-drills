@@ -427,8 +427,13 @@ export function yourSpot(os: Overlay[], s: SlotName): Point {
   if (m?.t !== "mark") throw new Error("the scene has no mark for " + s);
   return [m.x, m.y];
 }
-/* Meteorain: where H1 and H2 drop their meteors (the second set), from the drill. */
-export const HEALER_METEORS: Point[] = (["H1", "H2"] as const).map((h) => zoneCenter(fromDrill("m-meteor-2", h, null, 1).zone));
+let healerMeteors: Point[] | undefined;
+/** Meteorain: where H1 and H2 drop their meteors (the second set), from the drill. Building the
+    drill takes a while, and only two Learn pictures need it, so it is built the first time. */
+export function healerMeteorsOf(): Point[] {
+  healerMeteors ??= (["H1", "H2"] as const).map((h) => zoneCenter(fromDrill("m-meteor-2", h, null, 1).zone));
+  return healerMeteors;
+}
 /** Where the party stacks behind the NE rock to break it (the second and fourth Line Stacks). */
 export const NE_STACK: Point = polar(45, BEHIND_ROCK);
 /** A meteor marker on each player in a list of pieces. */
