@@ -89,7 +89,7 @@ The fight's data is in `src/data/fights/<id>/`. In M11S's shape:
 | File | What it holds |
 |------|---------------|
 | `sources.json`, `source.gen.ts`, `sources.extra.gen.json`, `sources.ts` | the pinned sources and the lookups |
-| `drills.ts`, `mechanics/` (one folder per area: `plan.ts`, `zones.ts`, `scenes.ts`), `rules.ts`, `attacks.ts` | Practice drills (the `DRILLS` list in `drills.ts`, the scenes they build from in `mechanics/`, one file per area of the fight): steps (`q`, `a`, `z`, `reveal`, `revealAt`, `cue`, `hits`, `lookAhead`, `drop`, `knock`), scenes, attack sizes |
+| `drills.ts`, `mechanics/` (one folder per area: `plan.ts`, `zones.ts`, `scenes.ts`), `rules.ts`, `attacks.ts` | Practice drills (the `DRILLS` list in `drills.ts`, the scenes they build from in `mechanics/`, one folder per area of the fight): steps (`q`, `a`, `z`, `reveal`, `revealAt`, `cue`, `hits`, `lookAhead`, `drop`, `knock`), scenes, attack sizes |
 | `mechanics/<area>/pictures.ts`, `pictures/`, `cards/` | Learn pictures (one file per mechanic folder; `pictures/` joins them and holds their helpers), Learn cards and Timeline cards |
 | `fight/`, `timeline.ts`, `abilities.ts` | the full fight on the clock (one file per phase, the picks in `fight/picks.ts`), the timeline rows, the ability list |
 | `reference.ts` | the Cheat Sheet |
@@ -147,6 +147,11 @@ raidplan or a video cannot be opened, say so under "Not checked" rather than gue
    FIGHT=<id> npx vitest run test/coverage.test.ts
    rm test/zone-sweep.test.ts test/coverage.test.ts
    ```
+
+   Run them from Git Bash or another POSIX shell (`FIGHT=<id>` sets the variable for one
+   command). Each loads the fight's data with `loadFight`, and imports from `src/` through the
+   `@/` alias, so it works from `test/`. `npm run typecheck` and `npm run lint` check the scripts
+   where they are kept: if a rename breaks one, CI fails on it. The whole-area check takes a few minutes; the coverage check, under a minute.
 
    - **The whole-area check** (`zone-sweep`) fails with one line per step whose area lets a
      click that counts as correct stand in an attack. Each line gives the share of the area, the

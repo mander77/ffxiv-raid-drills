@@ -6,17 +6,20 @@
 // It is not one of the site's tests. To run it, copy it into test/ of a review worktree, run
 //   FIGHT=<id> npx vitest run test/coverage.test.ts
 // read the lists it prints, then delete the copy. FIGHT defaults to the first fight.
+// Its imports and globs start at src/ ("@/", "/src/"), so they work in test/, and
+// `npm run typecheck` checks this file where it is kept.
 //
 // Every line it prints is a lead, not a finding: open the source and the site and decide. A
 // lead can be fine on purpose (a cast with no area, a marker line), and the report says why.
 // No list here proves that a mechanic is complete: the review still reads every step.
 import { expect, test } from "vitest";
-import { FIGHTS, fightById } from "../src/data/fights";
-import { drillFor } from "../src/lib/practice";
-import { READY_SLOTS } from "../src/party";
-import type { Choices, Fight, Scene, SlotName, Step } from "../src/types";
+import { FIGHTS, fightById, loadFight } from "@/data/fights";
+import { READY_SLOTS } from "@/lib/party";
+import { drillFor } from "@/lib/practice";
+import type { Choices, Fight, Scene, SlotName, Step } from "@/types";
 
-const fight = fightById(process.env.FIGHT) ?? FIGHTS[0];
+// The catalogue entry has only the fight's names: its data loads on its own.
+const fight = await loadFight(fightById(process.env.FIGHT) ?? FIGHTS[0]);
 const SLOTS = READY_SLOTS;
 const CODES = "2222 2345 3K7Q 4ZZ9 5MPA 6BXR 7HJW 8C3T 9DLE AF4N".split(" ");
 /** How far, in seconds, a site time may be from a source time and still count as the same. */
@@ -44,16 +47,16 @@ interface State {
   states?: State[];
 }
 const gens = import.meta.glob<{ CACTBOT_LINES: readonly Line[]; BOSSMOD_ABILITIES: Record<string, Ability> }>(
-  "../src/data/fights/*/source.gen.ts",
+  "/src/data/fights/*/source.gen.ts",
   { eager: true },
 );
-const extras = import.meta.glob<{ states?: { phases: State[] } }>("../src/data/fights/*/sources.extra.gen.json", {
+const extras = import.meta.glob<{ states?: { phases: State[] } }>("/src/data/fights/*/sources.extra.gen.json", {
   eager: true,
   import: "default",
 });
-const sources = import.meta.glob<string>("../src/data/fights/*/**/*.ts", { eager: true, query: "?raw", import: "default" });
-const gen = gens[`../src/data/fights/${fight.id}/source.gen.ts`];
-const extra = extras[`../src/data/fights/${fight.id}/sources.extra.gen.json`];
+const sources = import.meta.glob<string>("/src/data/fights/*/**/*.ts", { eager: true, query: "?raw", import: "default" });
+const gen = gens[`/src/data/fights/${fight.id}/source.gen.ts`];
+const extra = extras[`/src/data/fights/${fight.id}/sources.extra.gen.json`];
 /** The fight's own files, as text, without the generated ones. */
 const siteText = Object.entries(sources)
   .filter(([path]) => path.includes(`/fights/${fight.id}/`) && !path.endsWith(".gen.ts"))

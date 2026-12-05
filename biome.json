@@ -11,6 +11,7 @@
       "test/**",
       "e2e/**",
       "scripts/**",
+      ".claude/skills/fight-review/scripts/**",
       "*.config.ts",
       "!src/data/fights/*/sources.json",
       "!src/data/fights/*/*.gen.json",

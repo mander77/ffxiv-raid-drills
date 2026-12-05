@@ -5,74 +5,27 @@
 // It is not one of the site's tests. To run it, copy it into test/ of a review worktree, run
 //   FIGHT=<id> npx vitest run test/zone-sweep.test.ts
 // read the list in the failure message, then delete the copy. FIGHT defaults to the first fight.
+// Its imports start at src/ ("@/"), so they work in test/, and `npm run typecheck` checks this
+// file where it is kept. A hit is decided by isAttack and attackHits (src/lib/geometry.ts), as
+// in the answers test.
 //
 // What it covers: every Practice drill, and every scene of the full fight (Pressure) for every
 // value of every pick, so a mechanic that only the full fight plays is checked too. What it
 // leaves out: puddles dropped at earlier steps (test/data/fights/answers.test.ts times those), and
 // look-ahead steps (you do not stand there).
 import { expect, test } from "vitest";
-import { FIGHTS, fightById } from "../src/data/fights";
-import { dist, inZone, stepZone, zoneCenter } from "../src/geometry";
-import { buildPattern, drillFor } from "../src/lib/practice";
-import { READY_SLOTS } from "../src/party";
-import type { Overlay, Point, Scene, SlotName, StepResult } from "../src/types";
+import { FIGHTS, fightById, loadFight } from "@/data/fights";
+import { attackHits, inZone, isAttack, stepZone, zoneCenter } from "@/lib/geometry";
+import { READY_SLOTS } from "@/lib/party";
+import { buildPattern, drillFor } from "@/lib/practice";
+import type { Point, Scene, SlotName, StepResult } from "@/types";
 
-const fight = fightById(process.env.FIGHT) ?? FIGHTS[0];
+// The catalogue entry has only the fight's names: its data loads on its own.
+const fight = await loadFight(fightById(process.env.FIGHT) ?? FIGHTS[0]);
 const SLOTS = READY_SLOTS;
 const CODES = "2222 2345 3K7Q 4ZZ9 5MPA 6BXR 7HJW 8C3T 9DLE AF4N".split(" ");
 /** How far apart the sampled points are, in arena units. */
 const GRID = 0.5;
-
-const isAttack = (o: Overlay): boolean =>
-  o.t === "aoe" ||
-  o.t === "donut" ||
-  o.t === "lineaoe" ||
-  o.t === "band" ||
-  o.t === "puddle" ||
-  o.t === "poly" ||
-  (o.t === "lane" && !o.soft);
-
-function inLine(p: Point, a: Point, b: Point, w: number): boolean {
-  const d: Point = [b[0] - a[0], b[1] - a[1]];
-  const len = Math.hypot(d[0], d[1]);
-  const v: Point = [p[0] - a[0], p[1] - a[1]];
-  const along = (v[0] * d[0] + v[1] * d[1]) / len;
-  const across = Math.abs(v[0] * d[1] - v[1] * d[0]) / len;
-  return along > 0 && along < len && across < w / 2;
-}
-
-function inPoly(p: Point, pts: readonly Point[]): boolean {
-  let inside = false;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
-    const [xi, yi] = pts[i];
-    const [xj, yj] = pts[j];
-    if (yi > p[1] !== yj > p[1] && p[0] < ((xj - xi) * (p[1] - yi)) / (yj - yi) + xi) inside = !inside;
-  }
-  return inside;
-}
-
-/** True when the attack hits a player at p, as test/data/fights/answers.test.ts decides it. */
-function hits(o: Overlay, p: Point): boolean {
-  switch (o.t) {
-    case "aoe":
-    case "puddle":
-      return dist(p, [o.x, o.y]) < o.r;
-    case "donut": {
-      const d = dist(p, [o.x, o.y]);
-      return d > o.r1 && d < o.r2;
-    }
-    case "lineaoe":
-      return inLine(p, [o.x, o.y], [o.x2, o.y2], o.w ?? 1.3);
-    case "band":
-      return inLine(p, [o.x, o.y], [o.x2, o.y2], o.w);
-    case "poly":
-      return inPoly(p, o.pts);
-    case "lane":
-      return p[0] > o.rect[0] && p[0] < o.rect[2] && p[1] > o.rect[1] && p[1] < o.rect[3];
-    default:
-      return false;
-  }
-}
 
 /** The worst case of each step, over both slots and every code: how many sampled points of its
     area are in an attack, and which slots it happens for. */
@@ -96,7 +49,7 @@ function sweep(s: SlotName, where: string, scene: Scene, worst: Worst): void {
           const p: Point = [x, y];
           if (!inZone(p, zone)) continue;
           total++;
-          const hit = attacks.find((o) => hits(o, p));
+          const hit = attacks.find((o) => attackHits(o, p));
           if (hit) {
             bad++;
             example = p;
@@ -119,7 +72,8 @@ test(`every point of each correct area in ${fight.id} is out of its step's attac
   const worst: Worst = new Map();
   for (const s of SLOTS)
     for (const code of CODES) {
-      for (const drill of fight.drills.filter((d) => drillFor(d, s))) sweep(s, `Practice ${drill.id}`, buildPattern(drill, s, code).scene, worst);
+      for (const drill of fight.drills.filter((d) => drillFor(d, s)))
+        sweep(s, `Practice ${drill.id}`, buildPattern(drill, s, code).scene, worst);
       for (const seg of fight.fullFight.build(s, code, fight.fullFight.random).segs) sweep(s, `Pressure "${seg.title}"`, seg.scene, worst);
     }
   // Every value of every pick, so a pattern that random codes rarely build is checked too.
