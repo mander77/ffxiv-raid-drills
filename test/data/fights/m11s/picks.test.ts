@@ -12,8 +12,9 @@ import {
 } from "../../../../src/data/fights/m11s/fight";
 import { choicesText, parseChoices } from "../../../../src/lib/pressure";
 import { eachOf, fixedCodes } from "../../../codes";
+import { eachFight } from "../../../fights";
 import { MANY_FIGHTS_TIMEOUT } from "../../../m11s";
-import { eachFight, fightTest as test } from "../../../m11sCodes";
+import { fightTest as test } from "../../../m11sCodes";
 
 const segTitled = (f: M11sBuild, title: string) => {
   const seg = f.segs.find((x) => x.title.startsWith(title));

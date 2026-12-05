@@ -1,14 +1,14 @@
 // The one rule that scores a click (scoreClick), the zone it reads (askedZone) and the reason it
 // gives (whyNotAt), on steps made up here. Practice (answerStep) and Pressure (answerFightStep)
-// only call scoreClick, so the last test checks that each one passes its click through.
-import { expect, test, vi } from "vitest";
+// only call scoreClick, so the last test checks, on every fight, that each one passes its click through.
+import { describe, expect, test, vi } from "vitest";
 import { answerFightStep, newFightState } from "../../src/lib/fight";
 import { whyNotAt } from "../../src/lib/geometry";
 import { answerStep } from "../../src/lib/practice";
 import { askedZone, scoreClick } from "../../src/lib/scoring";
 import type { Point, Scene, Step, StepResult } from "../../src/types";
 import { CODES } from "../codes";
-import { buildFight } from "../m11s";
+import { ENGINE_FIGHTS } from "../fights";
 
 // scoreClick stays the real one, wrapped in a spy, so the last test can see each call.
 vi.mock(import("../../src/lib/scoring"), async (importOriginal) => {
@@ -78,29 +78,31 @@ test("whyNotAt turns the click back to the unturned arena before it asks the ste
   expect(whyNotAt(north(), [], [80, 50], 1)).toBeUndefined();
 });
 
-test("Practice and Pressure score a click by passing it to scoreClick as it is", async () => {
-  const { scoreClick: real } = await vi.importActual<typeof import("../../src/lib/scoring")>("../../src/lib/scoring");
-  const first = north(),
-    second = north({ q: "Then?" }),
-    scene: Scene = { setup: [], rule: [], steps: [first, second], overlays: [] },
-    earlier: StepResult[] = [{ p: [50, 20], correct: true, z: { c: [50, 20], r: 10 }, drop: null }];
-  // Each call keeps its arguments as they were when it was called, and its result.
-  const calls: unknown[][] = [];
-  vi.mocked(scoreClick).mockImplementation((step, results, ...rest) => {
-    const r = real(step, results, ...rest);
-    calls.push([step, [...results], ...rest, r]);
-    return r;
+describe.each(ENGINE_FIGHTS)("$id", (data) => {
+  test("Practice and Pressure score a click by passing it to scoreClick as it is", async () => {
+    const { scoreClick: real } = await vi.importActual<typeof import("../../src/lib/scoring")>("../../src/lib/scoring");
+    const first = north(),
+      second = north({ q: "Then?" }),
+      scene: Scene = { setup: [], rule: [], steps: [first, second], overlays: [] },
+      earlier: StepResult[] = [{ p: [50, 20], correct: true, z: { c: [50, 20], r: 10 }, drop: null }];
+    // Each call keeps its arguments as they were when it was called, and its result.
+    const calls: unknown[][] = [];
+    vi.mocked(scoreClick).mockImplementation((step, results, ...rest) => {
+      const r = real(step, results, ...rest);
+      calls.push([step, [...results], ...rest, r]);
+      return r;
+    });
+    // Practice answers the step after the earlier answers, on the arena turned as given.
+    const practice = answerStep(scene, 3, earlier, [10, 50]);
+    expect(calls).toEqual([[second, earlier, 3, [10, 50], practice]]);
+    // Pressure does the same on the fight's mechanic, and passes on a step you were too slow for.
+    const fight = data.fullFight.build("H1", CODES[0], data.fullFight.random);
+    const s = newFightState("watch", { ...fight, segs: [{ ...fight.segs[0], scene, quarterTurns: 3 }] });
+    s.results[0] = [...earlier];
+    calls.length = 0;
+    answerFightStep(s, 0, [10, 50], true);
+    expect(calls).toEqual([[second, earlier, 3, [10, 50], true, expect.anything()]]);
+    expect(s.results[0][1]).toEqual({ ...(calls[0][5] as StepResult), missed: true });
+    vi.mocked(scoreClick).mockRestore();
   });
-  // Practice answers the step after the earlier answers, on the arena turned as given.
-  const practice = answerStep(scene, 3, earlier, [10, 50]);
-  expect(calls).toEqual([[second, earlier, 3, [10, 50], practice]]);
-  // Pressure does the same on the fight's mechanic, and passes on a step you were too slow for.
-  const fight = buildFight("H1", CODES[0]);
-  const s = newFightState("watch", { ...fight, segs: [{ ...fight.segs[0], scene, quarterTurns: 3 }] });
-  s.results[0] = [...earlier];
-  calls.length = 0;
-  answerFightStep(s, 0, [10, 50], true);
-  expect(calls).toEqual([[second, earlier, 3, [10, 50], true, expect.anything()]]);
-  expect(s.results[0][1]).toEqual({ ...(calls[0][5] as StepResult), missed: true });
-  vi.mocked(scoreClick).mockRestore();
 });

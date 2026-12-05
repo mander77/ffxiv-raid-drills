@@ -1,6 +1,10 @@
-// The fights the tests run on, with their data loaded.
+// The fights the tests run on, with their data loaded, and the full fights the engine tests build.
+import { test } from "vitest";
 import { FIGHTS, type FightEntry, loadFight } from "../src/data/fights";
-import type { FightData } from "../src/data/fights/types";
+import type { ChoiceRow, FightData } from "../src/data/fights/types";
+import { choicesText } from "../src/lib/pressure";
+import type { Choices, Fight, SlotName } from "../src/types";
+import { CODES } from "./codes";
 import { TEST_FIGHT } from "./fixtures/testFight";
 
 /** The data of every fight of the site, in catalogue order. The safety tests of a fight's own data
@@ -16,3 +20,74 @@ export const ENGINE_FIGHTS: readonly FightData[] = [...FIGHT_DATA, TEST_FIGHT];
 /** A fight's catalogue entry, for a test that sets the fight in the scope or mocks the catalogue:
     its load gives this data. */
 export const entryOf = (data: FightData): FightEntry => ({ id: data.id, info: data.info, load: () => Promise.resolve(data) });
+
+/** One full fight's code and picks. */
+export interface FightCase<C = Choices> {
+  code: string;
+  choices: C;
+}
+
+/** Every value of every pick of a fight, with its other picks Random: none for a fight with no picks. */
+export const everyPickOf = (data: FightData): Choices[] =>
+  data.fullFight.rows.flatMap((row) => row.options.map(([value]) => ({ ...data.fullFight.random, [row.key]: value })));
+
+/** The full fights the engine tests build of a fight, for every slot: each code of CODES with
+    Random picks, then one fight for each value of every pick, with a code of CODES. */
+export const engineCasesOf = (data: FightData): FightCase[] => [
+  ...CODES.map((code) => ({ code, choices: data.fullFight.random })),
+  ...everyPickOf(data).map((choices, i) => ({ code: CODES[i % CODES.length], choices })),
+];
+
+/** A fight case, built, with its picks as text for a failure's message. */
+// TS note: <F, C> are generic type parameters, like BuiltFight<F, C> in C#. F names the kind of
+// fight, C the kind of picks.
+export interface BuiltFight<F = Fight, C = Choices> extends FightCase<C> {
+  fight: F;
+  picks: string;
+}
+
+/** Each fight case built for a slot. */
+export type FightsOf<F = Fight, C = Choices> = (s: SlotName) => readonly BuiltFight<F, C>[];
+
+/** fights(slot) for a fixture: the cases built with build, each slot once, when a test first
+    asks for it. rows name the picks in a failure's message. */
+export function builtOnce<F, C extends Choices>(
+  cases: readonly FightCase<C>[],
+  rows: readonly ChoiceRow[],
+  build: (s: SlotName, c: FightCase<C>) => F,
+): FightsOf<F, C> {
+  const built = new Map<SlotName, readonly BuiltFight<F, C>[]>();
+  return (s) => {
+    const fights = built.get(s) ?? cases.map((c) => ({ ...c, fight: build(s, c), picks: choicesText(rows, c.choices) }));
+    built.set(s, fights);
+    return fights;
+  };
+}
+
+/** A Vitest test for the engine tests, with a `fights` fixture: fights(data, slot) gives the
+    fight's engineCasesOf, built by its own builder (data.fullFight.build) for that slot. A file
+    builds each fight's slots once (scope "file"), when a test first asks for them, so that test
+    needs room for the build (MANY_FIGHTS_TIMEOUT). */
+// TS note: test.extend returns a new `test` whose tests also get a `fights` argument.
+export const engineFightTest = test.extend("fights", { scope: "file" }, () => {
+  const byFight = new Map<string, FightsOf>();
+  return (data: FightData, s: SlotName): readonly BuiltFight[] => {
+    const fights =
+      byFight.get(data.id) ??
+      builtOnce(engineCasesOf(data), data.fullFight.rows, (slot, c) => data.fullFight.build(slot, c.code, c.choices));
+    byFight.set(data.id, fights);
+    return fights(s);
+  };
+});
+
+/** Runs check for each built fight. A failure names the fight's code and its picks, so the
+    fight's builder builds it again. */
+export function eachFight<F, C>(fights: readonly BuiltFight<F, C>[], check: (f: F) => void): void {
+  for (const c of fights)
+    try {
+      check(c.fight);
+    } catch (e) {
+      if (e instanceof Error) e.message = `code ${c.code}${c.picks ? `, picks ${c.picks}` : ""}: ${e.message}`;
+      throw e;
+    }
+}

@@ -1635,8 +1635,9 @@ static wins.
   spot.
 - Every marker walks, never skips (issue #303). A run never leaves before the marker gets to
   where it starts from: one that gets to a spot late walks on from there, and a knockback throws
-  it once it gets to the tower. The only moves faster than a walk are the knockbacks, named in
-  `THROWS` in `test/lib/fight.test.ts`, which walks every marker frame by frame. Before, a late
+  it once it gets to the tower. The only moves faster than a walk are the knockbacks, at a step
+  whose data has one (`Step.knock`): `test/lib/fight.test.ts` walks every marker frame by frame
+  on every fight, and M11S's fightClock test lists its knockbacks. Before, a late
   marker jumped to where it would have been on time (M2 at 7:35, after Massive Meteor).
   - Orbital Omen's third spot was 0.58 seconds late for every slot at a walk. The owner moved
     the spots under the boss (issue #305, see Orbital Omen above), so none is late now.
