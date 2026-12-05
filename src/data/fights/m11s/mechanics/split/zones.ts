@@ -4,7 +4,7 @@
 import { addVec, dist, inZone, polar, thrownTo, unit, zoneCenter } from "../../../../../lib/geometry";
 import { isSupport } from "../../../../../lib/party";
 import { packAround, stackedAt } from "../../../../../lib/partyRoute";
-import type { Overlay, Point, RectZone, SlotName, StepResult, Zone } from "../../../../../types";
+import type { Overlay, Point, RectZone, RuleZone, SlotName, StepResult, Zone } from "../../../../../types";
 import {
   FLATLINER_KNOCKBACK,
   MAJESTIC_PUDDLE,
@@ -280,17 +280,25 @@ function buildTowerHalf(side: SplitSide, end: SplitEnd, knock: Knock): Zone {
     const ok = Array.from({ length: 41 }, (_x, i) => TOWER_CORE + ((TOWER_R - TOWER_CORE) * i) / 40).filter((r) => fn(polar(deg, r, c)));
     return ok.length ? [ok[0], ok[ok.length - 1]] : null;
   };
-  const degs = Array.from({ length: 360 }, (_x, i) => i),
-    from = degs.find((g) => !part(g)) ?? 0;
   const best = addVec(c, d, TOWER_R / 2);
+  // The outline samples 41 x 360 points, and most screens never draw it, so it is built the first
+  // time it is read and kept.
+  let show: RuleZone["show"] | undefined;
   return {
     fn,
     label: fn(best) ? best : (nearestTo(best, fn) ?? best),
-    show: rayArea(
-      c,
-      degs.map((g) => g + from),
-      part,
-    ),
+    get show() {
+      if (!show) {
+        const degs = Array.from({ length: 360 }, (_x, i) => i),
+          from = degs.find((g) => !part(g)) ?? 0;
+        show = rayArea(
+          c,
+          degs.map((g) => g + from),
+          part,
+        );
+      }
+      return show;
+    },
   };
 }
 /** Where a tower at c knocks a player standing at p: TOWER_KNOCKBACK straight away from c. */

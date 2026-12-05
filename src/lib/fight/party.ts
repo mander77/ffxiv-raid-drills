@@ -1,15 +1,48 @@
 // Where the players stand on the fight clock: you, the other players and the tanks.
 
-import type { Point, SlotName, StepResult, TankSpots } from "../../types";
+import type { Fight, Point, SlotName, StepResult, TankSpots } from "../../types";
 import { partyRoutes, partyWent, type YouAt } from "../partyRoute";
 import { restOf } from "../rest";
 import { correctRoute, runnerAt, type Stop } from "../route";
 import type { FightState } from "./clock";
 
+/** The correct route of each fight. In the run, the party falls back on it for a step you have not
+    answered. A fight never changes, so it is worked out once. */
+const correctCache = new WeakMap<Fight, Stop[]>();
+function correctOf(f: Fight): Stop[] {
+  let route = correctCache.get(f);
+  if (!route) {
+    route = correctRoute(f);
+    correctCache.set(f, route);
+  }
+  return route;
+}
+
+/** The last routes partyRoutesOf built for each fight clock, with what they were built from. */
+const routesCache = new WeakMap<FightState, { fight: Fight; route: Stop[]; answers: StepResult[]; routes: Map<SlotName, Stop[]> }>();
+
 /** The other players' routes: on the player, the correct spots; in the run, the spots of the steps
-    you answered, where the party went, each from when you answered it. */
+    you answered, where the party went, each from when you answered it. Both the party's markers
+    and the tanks of a hit ask for them, and they take a while to build, so they are built again
+    only when they can change: on the player never (they follow the correct route), in the run when
+    an answer comes in. */
 export function partyRoutesOf(s: FightState): Map<SlotName, Stop[]> {
-  const correct = s.mode === "watch" ? s.route : correctRoute(s.fight);
+  const answers = s.mode === "watch" ? [] : s.results.flat();
+  const was = routesCache.get(s);
+  const same =
+    was &&
+    was.fight === s.fight &&
+    was.route === s.route &&
+    was.answers.length === answers.length &&
+    was.answers.every((r, i) => r === answers[i]);
+  if (was && same) return was.routes;
+  const routes = buildPartyRoutes(s);
+  routesCache.set(s, { fight: s.fight, route: s.route, answers, routes });
+  return routes;
+}
+
+function buildPartyRoutes(s: FightState): Map<SlotName, Stop[]> {
+  const correct = s.mode === "watch" ? s.route : correctOf(s.fight);
   const correctAt = (si: number, j: number): YouAt | null => correct.find((x) => x.si === si && x.j === j) ?? null;
   if (s.mode === "watch") return partyRoutes(s.fight, correctAt);
   const answered = (si: number, j: number): StepResult | undefined => s.results[si]?.[j];

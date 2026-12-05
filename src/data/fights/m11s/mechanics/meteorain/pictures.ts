@@ -15,7 +15,7 @@ import {
   fakeDonut,
   fakeLine,
   fromDrill,
-  HEALER_METEORS,
+  healerMeteorsOf,
   hit,
   mark,
   meteorMarks,
@@ -212,7 +212,7 @@ export const METEORAIN_PICTURES: Partial<Record<string, (s: SlotName) => Picture
     // and NE. R2's rock lands about where M1's was, so here M1 stands a little east of its rock spot and
     // R2 a little north of its own, each still in its drill's area, so the two marks do not cover each
     // other (the app's choice).
-    const SETS: Point[][] = [[polar(55, 20), METEOR_ROCKS.sw], HEALER_METEORS, [METEOR_ROCKS.sw3, polar(35, 18)]];
+    const SETS: Point[][] = [[polar(55, 20), METEOR_ROCKS.sw], healerMeteorsOf(), [METEOR_ROCKS.sw3, polar(35, 18)]];
     const M: Who[] = [
         ["M1", "D"],
         ["M2", "D"],
@@ -273,7 +273,7 @@ export const METEORAIN_PICTURES: Partial<Record<string, (s: SlotName) => Picture
       under = ring(NO_HEALERS, 9, 0, 60),
       spread = ring(NO_HEALERS, 36, 30, 60);
     return {
-      overlays: [...fromDrill("m-meteor-2", "H1").overlays, ...HEALER_METEORS.map(target)],
+      overlays: [...fromDrill("m-meteor-2", "H1").overlays, ...healerMeteorsOf().map(target)],
       boss: BOSS,
       after: [lineStack(CENTER, NE_STACK)],
       answer: [circle(NE_STACK, 7)],

@@ -170,16 +170,28 @@ export function partyRoutes(
   answeredAt?: (si: number, j: number) => number | undefined,
 ): Map<SlotName, Stop[]> {
   const routes = new Map<SlotName, Stop[]>(SLOT_NAMES.map((who) => [who, []]));
+  // Where the players who stand with you go at step j of mechanic si. Packing them takes a while,
+  // and it is the same for each of them, so each step's is worked out once.
+  const stacks = new Map<string, Map<SlotName, Point> | null>();
+  const stackAt = (seg: FightSeg, si: number, j: number): Map<SlotName, Point> | null => {
+    const key = `${si}:${j}`;
+    if (stacks.has(key)) return stacks.get(key) ?? null;
+    const at = youAt(si, j);
+    const stack = at && withYouAt(seg.scene.steps[j], at, rocksAt(seg.scene, j, seg.quarterTurns), f.rock);
+    stacks.set(key, stack);
+    return stack;
+  };
   f.segs.forEach((seg, si) => {
     if (!seg.scene.party) return;
     // A mechanic on the split arena right after another one there: everyone is on a platform already.
     const onSplit = !!seg.scene.platforms && !!f.segs[si - 1]?.scene.platforms;
-    for (const who of othersOf(seg.scene)) routes.get(who)?.push(...segStops(seg, si, who, f.rock, youAt, answeredAt, onSplit));
+    for (const who of othersOf(seg.scene))
+      routes.get(who)?.push(...segStops(seg, si, who, (j) => stackAt(seg, si, j), answeredAt, onSplit));
   });
   // A mechanic you do not play: nothing waits for your answer. Its index follows the segments, so
   // each mechanic keeps its own.
   f.crowd?.forEach((seg, i) => {
-    for (const who of othersOf(seg.scene)) routes.get(who)?.push(...segStops(seg, f.segs.length + i, who, f.rock, () => null));
+    for (const who of othersOf(seg.scene)) routes.get(who)?.push(...segStops(seg, f.segs.length + i, who, () => null));
   });
   for (const r of routes.values()) r.sort((a, b) => a.hitAt - b.hitAt);
   return routes;
@@ -190,13 +202,13 @@ export function partyRoutes(
     tanks' spots for the scythe). A player the segment lists in `partyPre` goes to it just after
     their last hit instead, as you go to `pre`. `onSplit` is a mechanic on the split arena right after another
     one there: they go on from where the last one left them (or its knockback threw them), so its
-    start spot, Practice's guess at that place, is no stop. */
+    start spot, Practice's guess at that place, is no stop. `stackAt(j)` is where the players who
+    stand with you go at step j (withYouAt), or null. */
 function segStops(
   seg: FightSeg,
   si: number,
   who: SlotName,
-  rockR: number,
-  youAt: (si: number, j: number) => YouAt | null,
+  stackAt: (j: number) => Map<SlotName, Point> | null,
   answeredAt?: (si: number, j: number) => number | undefined,
   onSplit = false,
 ): Stop[] {
@@ -222,8 +234,7 @@ function segStops(
   seg.scene.steps.forEach((st, j) => {
     const spot = st.party?.[who];
     if (spot == null) return;
-    const you = spot === "you" ? youAt(si, j) : null;
-    const p = placed(who, spot, seg.quarterTurns, you && withYouAt(st, you, rocksAt(seg.scene, j, seg.quarterTurns), rockR));
+    const p = placed(who, spot, seg.quarterTurns, spot === "you" ? stackAt(j) : null);
     if (!p) return;
     const early = st.early?.includes(who) ?? false;
     // In the run a player goes only once you answered the step; until then they wait.
