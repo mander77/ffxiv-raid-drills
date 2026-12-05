@@ -87,7 +87,7 @@ function build(s: SlotName, code: string): Fight {
     code,
     choices: {},
     slot: s,
-    reach: { hitbox: 10, melee: 22 },
+    reach: { hitbox: 10, melee: 18 },
     rock: 5,
     turnAfter: 1,
   };
@@ -98,7 +98,7 @@ export const TEST_FIGHT: FightData = {
   info: { short: "TEST", full: "The Test Boss (Savage)", strats: ["Test Strat"] },
   links: { guide: "https://example.com/guide", cactbot: "https://example.com/cactbot", bossmod: "https://example.com/bossmod" },
   sources: [{ href: "https://example.com/guide", label: "Test guide" }],
-  arena: { hitbox: 10, melee: 22, tower: 8, tornado: 10, rock: 5 },
+  arena: { hitbox: 10, melee: 18, tower: 8, tornado: 10, rock: 5 },
   drills: [DRILL],
   learnCards: [LEARN],
   learnGroups: [{ name: "Test", ids: [LEARN.id] }],

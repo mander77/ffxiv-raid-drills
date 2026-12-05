@@ -1675,6 +1675,12 @@ static wins.
   the fight's arena sizes (`ArenaSizes.melee`, M11S's `MELEE_R`), and neighbours stand 6 units
   apart (the app's choice), so the marks overlap only a little even when he faces a diagonal. It
   replaced the app's first formation (the healers and ranged about 12 yalms out).
+  - Healers and ranged do not have to stand in max melee, unless a mechanic needs them there
+    (owner, 2026-12-05). The tanks and the melee do. So on a boss whose max melee band is too
+    narrow for the formation's 6-unit spacing, a healer or ranged may stand a little past max
+    melee: `test/lib/rest.test.ts` checks only that they stand outside his hitbox, behind him
+    (the made-up test fight, hitbox 10 and max melee 18, has such a band).
+    It replaced a plan to shrink the spacing to the band (issue #362, closed).
   - In Practice your own mark stands at your start too, with the others, until your first click
     (owner, 2026-11-28): the mechanic's start for your slot, or your rest spot. A scene that draws
     your mark itself (your tether, your head marker, your last spot on the split arena) keeps it.

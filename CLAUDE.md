@@ -668,6 +668,8 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   with "Look Ahead:". It replaced "Saved for later". "The run" is the scored full fight. "Watch the
   correct moves" is the replay.
 - Never quiz an exact raidwide time. Ask which one comes next and whether it is soon.
+- Max melee: the tanks and the melee stand in it. Healers and ranged do not have to, unless a
+  mechanic needs them there (an answer whose zone or text says so).
 - Player words: `docs/vocabulary.md` is the reference for every word the site shows. Check new
   or converted text against it, and add a rule there when a new idea comes in. In short: one
   idea has one phrase; mechanic names are in Title Case; "under the boss" and "max melee" are the
