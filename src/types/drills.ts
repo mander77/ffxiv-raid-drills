@@ -5,13 +5,13 @@ import type { Role, SlotName } from "./party";
 import type { PlatformSide, Point, Zone } from "./zones";
 
 /** A tether that one player takes: it runs from its portal to its rock until `by` stands on its
-    line (within `reach` of it, between the portal and the rock), then to `by`, and follows them.
+    line (within `onLineWithin` of it, between the portal and the rock), then to `by`, and follows them.
     It is never shown as stretched. Its portal is drawn with it. */
 export interface TakeTether {
   portal: Extract<Overlay, { t: "portal" }>;
   rock: Point;
   by: SlotName;
-  reach: number;
+  onLineWithin: number;
 }
 
 /** A phase of a fight, by its full name: "Phase 1: Trophy Weapons". Each fight lists its own. */

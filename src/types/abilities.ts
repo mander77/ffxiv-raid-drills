@@ -5,7 +5,7 @@ import type { SlotName } from "./party";
 import type { CircleZone } from "./zones";
 
 /** One row of the cheat-sheet timeline. Its categories come from the ability list (timelineCategories). */
-export interface TimelineEvent {
+export interface TimelineRow {
   t: string;
   n: string;
   /** What you do, one short line each. */

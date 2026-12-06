@@ -2,7 +2,7 @@ import { assert, describe, expect, test } from "vitest";
 import { M11S } from "../../../../src/data/fights/m11s";
 import { DRILLS, drillById } from "../../../../src/data/fights/m11s/drills";
 import { READY_SLOTS } from "../../../../src/lib/party";
-import { changes } from "../../../../src/lib/practice";
+import { canChange } from "../../../../src/lib/practice";
 import { isCode, random, withSeed } from "../../../../src/lib/random";
 import type { SlotName } from "../../../../src/types";
 import { CODES, CODES_TRIED, codesOf, eachOf, everyPattern, patternsIn } from "../../../codes";
@@ -28,7 +28,7 @@ test("M11S's codes are the fixed codes alone: they reach every variant with no c
 
 test("a pattern code always rebuilds the same drill pattern", () => {
   eachOf(CODES, (c) => {
-    for (const m of DRILLS.filter(changes)) {
+    for (const m of DRILLS.filter(canChange)) {
       const once = JSON.stringify(withSeed(c, () => m.build("H1", null)));
       assert.equal(JSON.stringify(withSeed(c, () => m.build("H1", null))), once, m.id);
     }

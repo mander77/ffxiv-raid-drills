@@ -26,7 +26,7 @@ export interface DrillScreenProps {
       the screen fresh. */
   tryKey: string;
   /** The place of the mechanic in the list, and how many there are. */
-  i: number;
+  index: number;
   count: number;
   /** True when the mechanic has random parts, so New pattern gives a different one. */
   canChange: boolean;
@@ -76,7 +76,7 @@ export function DrillScreen({
   item,
   pattern,
   tryKey,
-  i,
+  index,
   count,
   canChange,
   onScore,
@@ -273,7 +273,7 @@ export function DrillScreen({
   const bar = (
     <BarBox>
       <span className="flex-1 text-sm text-muted-foreground">
-        Mechanic {i + 1} of {count}
+        Mechanic {index + 1} of {count}
       </span>
       {/* A mechanic with nothing random would look the same again, so it gets no New pattern. */}
       {canChange && (

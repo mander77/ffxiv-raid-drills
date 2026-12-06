@@ -54,7 +54,7 @@ export function firstPuddle(start: Point, c: Point): Zone {
 }
 
 /** How far from a fixed Comet spot a click still counts: the app's choice. */
-export const COMET_SPOT_REACH = 6;
+export const COMET_SPOT_R = 6;
 export function cometSpread(s: SlotName, c: Point = CENTER, f = 0): (results: StepResult[]) => RuleZone {
   const fixed = fixedAround(c, f);
   const fn = cometOpen(c, f);

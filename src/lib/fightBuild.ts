@@ -3,7 +3,7 @@
 // picks from saved settings or a link. Every fight calls these with its own ability list.
 
 import { CATEGORIES } from "../data/categories";
-import type { Ability, Category, ChoiceRow, Choices, Fight, FightBuild, Hit, Reach, SlotName, TimelineEvent, TLEvent } from "../types";
+import type { Ability, Category, ChoiceRow, Choices, Fight, FightBuild, Hit, Reach, SlotName, TimelineLine, TimelineRow } from "../types";
 import { withoutClockRocks } from "./rocks";
 import { sec } from "./time";
 
@@ -17,7 +17,7 @@ export const categoriesAt = (abilities: readonly Ability[], t: number): Category
 
 /** The abilities that row i of the Cheat Sheet's timeline covers: from its time to the next
     row's time. The rows' times are rounded cast starts, so each bound is a second early. */
-export function tlAbilities(abilities: readonly Ability[], timeline: readonly TimelineEvent[], i: number): Ability[] {
+export function tlAbilities(abilities: readonly Ability[], timeline: readonly TimelineRow[], i: number): Ability[] {
   const t0 = sec(timeline[i].t) - 1;
   const t1 = i + 1 < timeline.length ? sec(timeline[i + 1].t) - 1 : Number.POSITIVE_INFINITY;
   return abilities.filter((a) => a.t >= t0 && a.t < t1);
@@ -25,39 +25,66 @@ export function tlAbilities(abilities: readonly Ability[], timeline: readonly Ti
 
 /** Row i's categories, in the order of the colour key, so it shows the same marks as the ability
     list. */
-export function timelineCategories(abilities: readonly Ability[], timeline: readonly TimelineEvent[], i: number): Category[] {
+export function timelineCategories(abilities: readonly Ability[], timeline: readonly TimelineRow[], i: number): Category[] {
   const found = new Set(tlAbilities(abilities, timeline, i).flatMap((a) => a.cats));
   return (Object.keys(CATEGORIES) as Category[]).filter((c) => found.has(c));
 }
 
-/** Every hit of the fight, in time order, from the ability list, its hit rules and the fight's
-    timeline lines. */
-export function buildHits(abilities: readonly Ability[], events: readonly { t: number; name: string }[]): Hit[] {
-  const hits: Hit[] = [];
-  abilities.forEach((a, i) => {
-    const rule = a.hit ?? {};
+/** One way an ability makes hits: its hits when the rule fits it, else null. `next` is when the
+    next ability starts. */
+type HitFinder = (a: Ability, next: number, lines: readonly Pick<TimelineLine, "t" | "name">[]) => Hit[] | null;
+
+/** How an ability makes hits, in order: the first that fits it gives its hits, so the order is
+    part of the rule.
+    - `hit.lines`: each timeline line named after it, up to the next ability, is a hit.
+    - The enrage.
+    - `hit.times`: its own list of hits.
+    - Raid damage, at the ability's time.
+    - Tank damage.
+    - `hit.shared`: a shared hit (a stack or a shared tank buster).
+    - A targeted attack, or one you dodge.
+    An ability that fits none (a cast, a tether) has no hit. */
+const HIT_FINDERS: readonly HitFinder[] = [
+  (a, next, lines) => {
+    const rule = a.hit;
+    if (!rule?.lines) return null;
+    const prefix = `${rule.lines} `;
+    const isHit = (name: string): boolean => name.startsWith(prefix) && /^\d+$/.test(name.slice(prefix.length));
+    return lines
+      .filter((e) => e.t >= a.t && e.t < next && isHit(e.name))
+      .map((e) => ({
+        t: e.t,
+        name: e.name,
+        kind: rule.shared ? "shared" : a.cats.includes("raid") ? "raid" : "aoe",
+        cat: a.cats[0] ?? "spot",
+        ...(rule.area ? { area: rule.area } : {}),
+      }));
+  },
+  (a) => (a.cats.includes("enrage") ? [{ t: a.t, name: a.name, kind: "enrage", cat: "enrage" }] : null),
+  (a) => {
+    if (!a.hit?.times) return null;
+    const cat = a.cats[0] ?? "raid";
+    return a.hit.times.map(({ t, name }) => ({ t, name, kind: cat === "raid" ? "raid" : "aoe", cat }));
+  },
+  (a) => (a.cats.includes("raid") ? [{ t: a.t, name: a.name, kind: "raid", cat: "raid" }] : null),
+  (a) => (a.cats.includes("tank") ? [{ t: a.t, name: a.name, kind: "tank", cat: "tank" }] : null),
+  (a) => (a.hit?.shared ? [{ t: a.t, name: a.name, kind: "shared", cat: a.cats[0] ?? "target" }] : null),
+  (a) =>
+    a.cats.includes("target") || a.cats.includes("dodge")
+      ? [{ t: a.t, name: a.name, kind: "aoe", cat: a.cats.includes("target") ? "target" : "dodge" }]
+      : null,
+];
+
+/** Every hit of the fight, in time order, from the ability list, its hit rule (Ability.hit, read by HIT_FINDERS) and the
+    fight's timeline lines. */
+export function buildHits(abilities: readonly Ability[], lines: readonly Pick<TimelineLine, "t" | "name">[]): Hit[] {
+  const hits = abilities.flatMap((a, i) => {
     const next = abilities[i + 1]?.t ?? Number.POSITIVE_INFINITY;
-    if (rule.lines) {
-      const prefix = `${rule.lines} `;
-      const isHit = (name: string): boolean => name.startsWith(prefix) && /^\d+$/.test(name.slice(prefix.length));
-      for (const e of events)
-        if (e.t >= a.t && e.t < next && isHit(e.name))
-          hits.push({
-            t: e.t,
-            name: e.name,
-            kind: rule.shared ? "shared" : a.cats.includes("raid") ? "raid" : "aoe",
-            cat: a.cats[0] ?? "spot",
-            ...(rule.area ? { area: rule.area } : {}),
-          });
-    } else if (a.cats.includes("enrage")) hits.push({ t: a.t, name: a.name, kind: "enrage", cat: "enrage" });
-    else if (rule.times) {
-      const cat = a.cats[0] ?? "raid";
-      for (const { t, name } of rule.times) hits.push({ t, name, kind: cat === "raid" ? "raid" : "aoe", cat });
-    } else if (a.cats.includes("raid")) hits.push({ t: a.t, name: a.name, kind: "raid", cat: "raid" });
-    else if (a.cats.includes("tank")) hits.push({ t: a.t, name: a.name, kind: "tank", cat: "tank" });
-    else if (rule.shared) hits.push({ t: a.t, name: a.name, kind: "shared", cat: a.cats[0] ?? "target" });
-    else if (a.cats.includes("target") || a.cats.includes("dodge"))
-      hits.push({ t: a.t, name: a.name, kind: "aoe", cat: a.cats.includes("target") ? "target" : "dodge" });
+    for (const find of HIT_FINDERS) {
+      const found = find(a, next, lines);
+      if (found) return found;
+    }
+    return [];
   });
   return hits.sort((a, b) => a.t - b.t);
 }
@@ -67,8 +94,8 @@ export interface FightRules {
   abilities: readonly Ability[];
   /** The boss's reach, for the rest formation. */
   reach: Reach;
-  /** For a fight with rocks: a rock's radius (Fight.rock). */
-  rock?: number;
+  /** For a fight with rocks: a rock's radius (Fight.rockR). */
+  rockR?: number;
   /** How long after a hit the boss turns to face his next spot (Fight.turnAfter). */
   turnAfter: number;
 }
@@ -77,16 +104,16 @@ export interface FightRules {
     its abilities. A line is a raidwide when it is a hit of raid damage (the "raid" category, as
     the Timeline marks it), or the enrage. */
 export function finishFight(f: FightBuild, s: SlotName, rules: FightRules): Fight {
-  const hits = buildHits(rules.abilities, f.events);
-  const raidHit = (e: TLEvent): boolean => hits.some((h) => h.kind === "raid" && h.name === e.name && Math.abs(h.t - e.t) < SAME);
-  const events = f.events.map((e) => {
+  const hits = buildHits(rules.abilities, f.lines);
+  const raidHit = (e: TimelineLine): boolean => hits.some((h) => h.kind === "raid" && h.name === e.name && Math.abs(h.t - e.t) < SAME);
+  const lines = f.lines.map((e) => {
     const cats = categoriesAt(rules.abilities, e.t);
     return { ...e, cats, raidwide: cats.includes("enrage") || raidHit(e) };
   });
   return {
     segs: f.segs.map((seg) => withoutClockRocks(seg, f.rocks ?? [])),
     crowd: f.crowd,
-    events,
+    lines,
     hits,
     end: f.end,
     platforms: f.platforms,
@@ -96,7 +123,7 @@ export function finishFight(f: FightBuild, s: SlotName, rules: FightRules): Figh
     choices: f.choices,
     slot: s,
     reach: rules.reach,
-    rock: rules.rock,
+    rockR: rules.rockR,
     turnAfter: rules.turnAfter,
   };
 }

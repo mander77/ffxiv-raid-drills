@@ -197,13 +197,13 @@ export function drillPicture(
 }
 
 /** Where the other players stand once steps 0 to k of a scene are answered at their correct spots
-    (`youAt` instead for step k, where a picture puts you somewhere else in the zone). */
-export function sceneParty(sc: Scene, k: number, sizes: PartySizes, youAt?: Point): Partial<Record<SlotName, Point>> {
+    (`youStand` instead for step k, where a picture puts you somewhere else in the zone). */
+export function sceneParty(sc: Scene, k: number, sizes: PartySizes, youStand?: Point): Partial<Record<SlotName, Point>> {
   const results: StepResult[] = [];
   sc.steps.slice(0, k + 1).forEach((st, j) => {
     const z = stepZone(st, results);
     if (!z) return;
-    const p = j === k && youAt ? youAt : (st.stand ?? zoneCenter(z));
+    const p = j === k && youStand ? youStand : (st.stand ?? zoneCenter(z));
     results.push({ p, correct: true, z, drop: st.drop ? p : null });
   });
   return Object.fromEntries(partyNow(sc, 0, results, sizes.reach, sizes.rockR));

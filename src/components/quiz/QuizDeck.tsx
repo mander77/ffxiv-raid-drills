@@ -38,9 +38,9 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
   const { card } = useParams();
   const navigate = useNavigate();
   const slot = useSlotStore((s) => s.slot);
-  const fight = useFight().id;
+  const fightId = useFight().id;
   const inFight = useFightLink();
-  const round = useProgressStore((s) => roundOf(s, fight, tab));
+  const round = useProgressStore((s) => roundOf(s, fightId, tab));
   const record = useProgressStore((s) => s.record);
   const visit = useProgressStore((s) => s.visit);
   const newRound = useProgressStore((s) => s.newRound);
@@ -51,8 +51,8 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
 
   // Remember the card, so the tab opens on it again.
   useEffect(() => {
-    if (item) visit(fight, tab, item.id);
-  }, [item, fight, tab, visit]);
+    if (item) visit(fightId, tab, item.id);
+  }, [item, fightId, tab, visit]);
 
   const link = (id: string): string => inFight(`/${tab}/${id}`);
 
@@ -67,7 +67,7 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
             correct={mine ? round.correct : 0}
             done={mine ? round.done : 0}
             onAgain={() => {
-              newRound(fight, tab);
+              newRound(fightId, tab);
               navigate(link(items[0].id));
             }}
           />
@@ -82,7 +82,7 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
   function goNext(): void {
     if (i < items.length - 1) navigate(link(items[i + 1].id));
     else {
-      finish(fight, tab);
+      finish(fightId, tab);
       navigate(inFight(`/${tab}`));
     }
   }
@@ -137,7 +137,7 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
         slot={slot}
         previewAnswers={previewAnswers}
         top={top}
-        onAnswer={(correct) => record(fight, item.id, correct, tab, slot)}
+        onAnswer={(correct) => record({ fightId, slot, id: item.id, correct, tab })}
         onNext={goNext}
       />
     </>

@@ -57,7 +57,7 @@ function Mechanic({ view: v, fight, seg, onGoTo, onGoToStep, onSpawns }: Mechani
   const j = res.length;
   const n = seg.due.length;
   const done = j >= n;
-  const nx = nextSeg(fight, v.si);
+  const upNext = nextSeg(fight, v.si);
   return (
     <div className="space-y-3">
       <h2 className="font-display text-xl tracking-wide">{seg.title}</h2>
@@ -86,16 +86,16 @@ function Mechanic({ view: v, fight, seg, onGoTo, onGoToStep, onSpawns }: Mechani
         <>
           {seg.scene.rule.length > 0 && <RuleBox rule={seg.scene.rule} />}
           <div className="flex flex-wrap items-center gap-3">
-            {nx && (
+            {upNext && (
               // A mechanic's name can be longer than the column: the button wraps, which shadcn's does not.
-              <Button className="h-auto min-h-9 py-2 text-left whitespace-normal" onClick={() => onGoTo(nx)}>
-                Next: {nx.title}
+              <Button className="h-auto min-h-9 py-2 text-left whitespace-normal" onClick={() => onGoTo(upNext)}>
+                Next: {upNext.title}
               </Button>
             )}
             <Button variant="outline" onClick={() => onGoTo(seg)}>
               Watch It Again
             </Button>
-            {nx && v.paused && (
+            {upNext && v.paused && (
               <span className="text-sm text-muted-foreground pointer-coarse:hidden">
                 <Kbd>Enter</Kbd> next
               </span>
@@ -138,23 +138,23 @@ function Between({ paused, fight, onGoTo }: BetweenProps) {
   const [next, setNext] = useState<{ seg: number; ability: number }>({ seg: -1, ability: -1 });
   const { abilities } = useFight();
   useFightFrame((s) => {
-    const nx = upcoming(s.fight, s.t);
-    const seg = nx ? s.fight.segs.indexOf(nx) : -1;
+    const upNext = upcoming(s.fight, s.t);
+    const seg = upNext ? s.fight.segs.indexOf(upNext) : -1;
     const ability = abilities.findIndex((x) => x.t >= s.t);
     setNext((was) => (was.seg === seg && was.ability === ability ? was : { seg, ability }));
   });
-  const nx = next.seg >= 0 ? fight.segs[next.seg] : null;
+  const upNext = next.seg >= 0 ? fight.segs[next.seg] : null;
   const a = next.ability >= 0 ? abilities[next.ability] : null;
   return (
     <div className="space-y-3">
       <h2 className="font-display text-xl tracking-wide">Between mechanics</h2>
-      {nx && (
+      {upNext && (
         <>
           <p className="text-sm">
-            Next mechanic: {nx.title} at {clock(nx.from)}.
+            Next mechanic: {upNext.title} at {clock(upNext.from)}.
           </p>
           {/* The line above names the mechanic, so the button stays short. */}
-          <Button onClick={() => onGoTo(nx)}>Jump to Next Mechanic</Button>
+          <Button onClick={() => onGoTo(upNext)}>Jump to Next Mechanic</Button>
         </>
       )}
       {a && (

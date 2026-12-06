@@ -81,7 +81,12 @@ export function fatality(
     const p = ECL_PORTAL[w];
     tanks[l] = spotOn(p, rockAt);
     lines[l] = { portal: p, rock: rockAt };
-    return { portal: { t: "portal", x: p[0], y: p[1], vert: w === "north" || w === "south" }, rock: rockAt, by: l, reach: TETHER_HALF };
+    return {
+      portal: { t: "portal", x: p[0], y: p[1], vert: w === "north" || w === "south" },
+      rock: rockAt,
+      by: l,
+      onLineWithin: TETHER_HALF,
+    };
   });
   assertEveryKey(TANKS, tanks);
   assertEveryKey(TANKS, lines);

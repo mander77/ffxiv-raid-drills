@@ -7,7 +7,7 @@ import type { SlotName } from "./party";
 import type { CircleZone, PlatformSide, Point } from "./zones";
 
 /** One line on the fight timeline: `name` happens at `t`, in seconds into the fight. */
-export interface TLEvent {
+export interface TimelineLine {
   t: number;
   name: string;
   cast?: boolean;
@@ -28,7 +28,7 @@ export interface FightSeg {
   due: number[];
   /** While the boss stands in the middle: no facing arrow until `at`, when his cast starts
       and he turns to his first spot (facing `f`, degrees clockwise from north). Before he turns,
-      the player cannot know where to go for the last `hidden` steps, so the watched run shows no
+      the player cannot know where to go for the last `hidden` steps, so the player shows no
       spot for them until then. */
   turn?: { at: number; f: number; hidden: number };
   /** When the boss lands on each spot he jumps to, in seconds into the fight: one time for each
@@ -122,14 +122,14 @@ export interface FightCore {
     lib/fightBuild.ts) adds the rest and makes it a Fight. */
 // TS note: an interface can extend another, like a C# class that inherits from a base class.
 export interface FightBuild extends FightCore {
-  events: TLEvent[];
+  lines: TimelineLine[];
 }
 
 /** One full fight on the clock, as the engine (lib/fight/) and the screens use it. `hits` is
-    every hit in time order. Each line of `events` carries the categories of the abilities at its
+    every hit in time order. Each of its `lines` carries the categories of the abilities at its
     time, and whether it is a raidwide. */
 export interface Fight extends FightCore {
-  events: Array<TLEvent & { cats: Category[]; raidwide?: boolean }>;
+  lines: Array<TimelineLine & { cats: Category[]; raidwide?: boolean }>;
   hits: Hit[];
   /** Your slot: the fight is built for it, and you rest at its spot of the rest formation. */
   slot: SlotName;
@@ -137,7 +137,7 @@ export interface Fight extends FightCore {
   reach: Reach;
   /** For a fight with rocks: a rock's radius (ArenaSizes.rock). The players who stand with you
       keep off every rock. */
-  rock?: number;
+  rockR?: number;
   /** How long after a hit the boss turns to face his next spot, in seconds. The fight's own
       choice: no source gives it. */
   turnAfter: number;

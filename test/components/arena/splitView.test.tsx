@@ -13,7 +13,7 @@ import type { FightState } from "../../../src/lib/fight";
 import { stepZone, zoneCenter } from "../../../src/lib/geometry";
 import { buildPattern } from "../../../src/lib/practice";
 import { practiceDrill } from "../../../src/lib/reference";
-import { SPLIT_EASE, SplitEase } from "../../../src/lib/splitFrame";
+import { SPLIT_EASE, SplitEase } from "../../../src/lib/splitFraming";
 import type { StepResult } from "../../../src/types";
 import { render } from "../../render";
 

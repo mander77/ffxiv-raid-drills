@@ -1,7 +1,7 @@
 // Where the players stand on the fight clock: you, the other players and the tanks.
 
 import type { Fight, Point, SlotName, StepResult, TankSpots } from "../../types";
-import { partyRoutes, partyWent, type YouAt } from "../partyRoute";
+import { partyRoutes, partyWent, type YourSpot } from "../partyRoute";
 import { restOf } from "../rest";
 import { correctRoute, runnerAt, type Stop } from "../route";
 import type { FightState } from "./clock";
@@ -43,7 +43,7 @@ export function partyRoutesOf(s: FightState): Map<SlotName, Stop[]> {
 
 function buildPartyRoutes(s: FightState): Map<SlotName, Stop[]> {
   const correct = s.mode === "watch" ? s.route : correctOf(s.fight);
-  const correctAt = (si: number, j: number): YouAt | null => correct.find((x) => x.si === si && x.j === j) ?? null;
+  const correctAt = (si: number, j: number): YourSpot | null => correct.find((x) => x.si === si && x.j === j) ?? null;
   if (s.mode === "watch") return partyRoutes(s.fight, correctAt);
   const answered = (si: number, j: number): StepResult | undefined => s.results[si]?.[j];
   return partyRoutes(

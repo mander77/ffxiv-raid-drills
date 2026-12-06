@@ -134,14 +134,14 @@ function clearStretch(c: Point, deg: number, to: number, holes: readonly Hole[])
   );
   return parts.sort((x, y) => y[1] - y[0] - (x[1] - x[0]))[0] ?? null;
 }
-/** The zone `base` (the area within reach(deg) of c along each ray) without the last puddle. The
+/** The zone `base` (the area within rayLength(deg) of c along each ray) without the last puddle. The
     last puddle is still on the floor when the tethers and markers resolve: it goes off 0.2
     seconds after Fire Breath (cactbot). `best` is the spot to show when it is clear. `away`
     leaves out more circles and bands. */
 function outOfLastPuddle(
   base: Zone,
   c: Point,
-  reach: (deg: number) => number,
+  rayLength: (deg: number) => number,
   best: Point,
   away: readonly Hole[] = [],
 ): (results: StepResult[]) => Zone {
@@ -150,7 +150,7 @@ function outOfLastPuddle(
       last = drops[drops.length - 1];
     const holes: Hole[] = [...(last ? [{ q: last, r: MAJESTIC_PUDDLE.r }] : []), ...away];
     const fn = (p: Point): boolean => inZone(p, base) && holes.every((h) => clearOf(p, h));
-    const part = (deg: number): Stretch | null => clearStretch(c, deg, reach(deg), holes);
+    const part = (deg: number): Stretch | null => clearStretch(c, deg, rayLength(deg), holes);
     const degs = Array.from({ length: 361 }, (_x, d) => d);
     // Start from a ray that misses, so the area is drawn as one piece.
     const from = degs.find((d) => !part(d)) ?? 0;
@@ -167,7 +167,7 @@ function outOfLastPuddle(
   };
 }
 /** How far a ray from the middle of a rectangle runs before it leaves it. */
-const rectReach =
+const rectRayLength =
   (rect: RectZone["rect"]) =>
   (deg: number): number => {
     const u = ray(deg),
@@ -177,7 +177,7 @@ const rectReach =
   };
 /** A zone from a rectangle, without the last puddle (and `away`), best at `best`. */
 const rectOutOfLastPuddle = (rect: RectZone["rect"], best: Point, away: readonly Hole[] = []): ((results: StepResult[]) => Zone) =>
-  outOfLastPuddle({ rect }, zoneCenter({ rect }), rectReach(rect), best, away);
+  outOfLastPuddle({ rect }, zoneCenter({ rect }), rectRayLength(rect), best, away);
 
 /** How deep the wall strip is where a tether stretches, and how far from a waymark's center a
     marker may stand: the app's choice. */

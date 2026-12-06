@@ -3,7 +3,7 @@
 
 import { stepZone, zoneCenter } from "../src/lib/geometry";
 import { partyNow } from "../src/lib/partyRoute";
-import { buildPattern, changes } from "../src/lib/practice";
+import { buildPattern, canChange } from "../src/lib/practice";
 import type { Drill, Fight, FightData, Point, Scene, SlotName, StepResult } from "../src/types";
 import { CODES } from "./codes";
 import { slotsOf } from "./slots";
@@ -25,7 +25,7 @@ export function scenesOf(fight: FightData, d: Drill): BuiltScene[] {
   const built =
     scenes.get(key) ??
     slotsOf(fight, d.id).flatMap((s) =>
-      (changes(d) ? CODES : CODES.slice(0, 1)).map((code) => {
+      (canChange(d) ? CODES : CODES.slice(0, 1)).map((code) => {
         const { scene, quarterTurns } = buildPattern(d, s, code);
         return { sc: scene, k: quarterTurns, s, code };
       }),

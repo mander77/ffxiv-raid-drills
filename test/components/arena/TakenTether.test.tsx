@@ -4,7 +4,7 @@ import { TakenTether } from "../../../src/components/arena/TakenTether";
 import type { TakeTether } from "../../../src/types";
 import { render } from "../../render";
 
-const LINE: TakeTether = { portal: { t: "portal", x: 2.6, y: 50, vert: false }, rock: [60, 40], by: "MT", reach: 3 };
+const LINE: TakeTether = { portal: { t: "portal", x: 2.6, y: 50, vert: false }, rock: [60, 40], by: "MT", onLineWithin: 3 };
 
 const draw = (to: [number, number], other = false) =>
   render(

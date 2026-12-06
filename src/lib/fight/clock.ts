@@ -1,12 +1,23 @@
-// The fight clock: the state of one run, where the fight is, and moving the clock. When a step
+// The fight clock: its state, where the fight is, and moving the clock. When a step
 // can be answered, when the run skips ahead, when a result shows, and the 3-2-1 before a mechanic.
 
 import type { Fight, FightSeg, Hit, Point, StepResult } from "../../types";
 import { clickRoute, correctRoute, type Stop, showOf } from "../route";
 import { scoreClick } from "../scoring";
-import { CAST_GO_LEAD, LEAD, LOOK_SHOW, RESULT_HOLD, RESULT_SHOW, TELL_HOLD, TURN_SHOW } from "./times";
+import {
+  ASK_BEFORE_HIT,
+  CAST_GO_LEAD,
+  JUST_BEFORE,
+  LEAD,
+  LOOK_SHOW,
+  RESULT_HOLD,
+  RESULT_SHOW,
+  SEG_STAYS,
+  TELL_HOLD,
+  TURN_SHOW,
+} from "./times";
 
-/* ---------- the state of one run of the fight clock ---------- */
+/* ---------- the state of the fight clock ---------- */
 
 /** run: you click, like a game. watch: the correct moves play by themselves. */
 export type FightMode = "run" | "watch";
@@ -17,9 +28,6 @@ export interface Click {
   t: number;
   p: Point;
 }
-/** A line of the fight timeline. */
-export type TimelineLine = Fight["events"][number];
-
 export interface FightState {
   mode: FightMode;
   fight: Fight;
@@ -43,13 +51,13 @@ export interface FightState {
   /** The first hit that has not shown yet. */
   nextHit: number;
   /** The timeline lines that show: cactbot's "--sync--" markers are left out. */
-  lines: TimelineLine[];
+  lines: Fight["lines"];
   /** The route the marker runs: the correct spots (watch) or your clicks (run). */
   route: Stop[];
 }
 
-/** A new run of the clock. The run starts LEAD seconds before the first mechanic, as after each
-    skip, so it opens with the 3-2-1 of the first mechanic. */
+/** A new fight clock. The run starts LEAD seconds before the first mechanic, as after each skip,
+    so it opens with the 3-2-1 of the first mechanic; the player starts at the pull. */
 export function newFightState(mode: FightMode, fight: Fight, opts: { paused?: boolean; stops?: boolean } = {}): FightState {
   const t = mode === "run" ? Math.max(0, fight.segs[0].from - LEAD) : 0;
   const hits = fight.hits;
@@ -66,19 +74,19 @@ export function newFightState(mode: FightMode, fight: Fight, opts: { paused?: bo
     clicks: [],
     hits,
     nextHit: firstHitAfter(hits, t),
-    lines: fight.events.filter((e) => !e.name.startsWith("--")),
+    lines: fight.lines.filter((e) => !e.name.startsWith("--")),
     route: mode === "watch" ? correctRoute(fight) : clickRoute(fight, []),
   };
 }
 
 /* ---------- where the fight is ---------- */
 
-/** The mechanic on the arena at time t, or -1 between mechanics. A mechanic stays 3 seconds after
-    its last hit. */
+/** The mechanic on the arena at time t, or -1 between mechanics. A mechanic stays SEG_STAYS seconds
+    after its last hit. */
 export function activeSeg(f: Fight, t: number): number {
   for (let i = f.segs.length - 1; i >= 0; i--) {
     const seg = f.segs[i];
-    if (t >= seg.from) return t <= seg.due[seg.due.length - 1] + 3 ? i : -1;
+    if (t >= seg.from) return t <= seg.due[seg.due.length - 1] + SEG_STAYS ? i : -1;
   }
   return -1;
 }
@@ -98,7 +106,7 @@ function firstHitAfter(hits: readonly Hit[], t: number): number {
     step's hit. Used to go to a mechanic while paused. */
 export function askAt(f: Fight, seg: FightSeg, j: number): number {
   const ready = j === 0 ? (seg.turn ? seg.turn.at + TURN_SHOW : seg.from) : seg.due[j - 1] + f.turnAfter + TURN_SHOW;
-  return Math.max(seg.from, Math.min(seg.due[j] - 0.1, ready));
+  return Math.max(seg.from, Math.min(seg.due[j] - ASK_BEFORE_HIT, ready));
 }
 
 /** When the boss lands on the weapon of step j, or undefined when step j is not a weapon he
@@ -124,7 +132,7 @@ export function watchAt(seg: FightSeg, j: number): number {
 export function stepGoAt(f: Fight, seg: FightSeg, j: number): number {
   const asked = Math.max(askAt(f, seg, j), j > 0 ? watchAt(seg, j - 1) : seg.from);
   const move = watchAt(seg, j);
-  return Math.min(move - 0.05, Math.max(asked, move - CAST_GO_LEAD));
+  return Math.min(move - JUST_BEFORE, Math.max(asked, move - CAST_GO_LEAD));
 }
 
 /** The tell: when step j of a mechanic can be answered in the run. A weapon that waits for the
@@ -155,9 +163,9 @@ export function countdownOf(s: FightState): { n: number; name: string } | null {
   const si = activeSeg(s.fight, s.t);
   const seg = si >= 0 ? s.fight.segs[si] : null;
   if (seg && s.results[si].length < seg.due.length) return null;
-  const nx = upcoming(s.fight, s.t);
-  const left = nx ? nx.from - s.t : 0;
-  return nx && left > 0 && left <= LEAD ? { n: Math.ceil(left), name: nx.title } : null;
+  const upNext = upcoming(s.fight, s.t);
+  const left = upNext ? upNext.from - s.t : 0;
+  return upNext && left > 0 && left <= LEAD ? { n: Math.ceil(left), name: upNext.title } : null;
 }
 
 /* ---------- moving the clock ---------- */
@@ -211,7 +219,7 @@ export function answerFightStep(s: FightState, si: number, p: Point | null, miss
 
 /** Can a click in the run answer now? Not while paused, not before the question shows (a weapon
     only once the boss turns to the first one), and not while the last result shows. */
-export function clickTarget(s: FightState): number {
+export function clickedSeg(s: FightState): number {
   if (s.mode !== "run" || s.paused) return -1;
   const si = activeSeg(s.fight, s.t);
   const seg = si >= 0 ? s.fight.segs[si] : null;
@@ -247,11 +255,11 @@ export function tickFight(s: FightState, dt: number, speed: number): Tick {
     const seg = si >= 0 ? f.segs[si] : null;
     const last = seg ? seg.due[seg.due.length - 1] : 0;
     const done = seg != null && s.results[si].length >= seg.due.length;
-    if (done && s.t < last - 0.05) setClock(s, last - 0.05);
+    if (done && s.t < last - JUST_BEFORE) setClock(s, last - JUST_BEFORE);
     else if (!seg || (done && s.t >= last + RESULT_HOLD)) {
-      const nx = upcoming(f, s.t);
-      if (!nx) return { ...out, done: true };
-      if (nx.from - s.t > LEAD) setClock(s, nx.from - LEAD);
+      const upNext = upcoming(f, s.t);
+      if (!upNext) return { ...out, done: true };
+      if (upNext.from - s.t > LEAD) setClock(s, upNext.from - LEAD);
     }
   }
   while (s.nextHit < s.hits.length && s.hits[s.nextHit].t <= s.t) out.hits.push(s.hits[s.nextHit++]);

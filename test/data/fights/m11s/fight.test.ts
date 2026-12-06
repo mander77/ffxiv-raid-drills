@@ -76,13 +76,13 @@ test("Practice's second towers still mark where you ended the last round", () =>
 
 test("every click is due on a timeline line, and the lines run in time order", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
   eachFight(fights("H1"), (f) => {
-    f.events.forEach((e, j) => {
-      assert.isAtLeast(e.t, j ? f.events[j - 1].t : 0, e.name);
+    f.lines.forEach((e, j) => {
+      assert.isAtLeast(e.t, j ? f.lines[j - 1].t : 0, e.name);
     });
     for (const seg of f.segs)
       for (const d of seg.due)
         assert.ok(
-          f.events.some((e) => Math.abs(e.t - d) < 0.05),
+          f.lines.some((e) => Math.abs(e.t - d) < 0.05),
           `${seg.title}: nothing on the timeline at ${d}`,
         );
   });
@@ -123,7 +123,7 @@ test("the arena is split from Flatliner until the Crown of Arcadia that joins it
   const split = f.platforms?.split;
   if (!split) throw new Error("M11S splits the arena");
   assert.deepEqual(
-    split.map((t) => f.events.find((e) => Math.abs(e.t - t) < 0.05)?.name),
+    split.map((t) => f.lines.find((e) => Math.abs(e.t - t) < 0.05)?.name),
     ["Flatliner", "Crown of Arcadia"],
   );
   for (const seg of f.segs) {
@@ -151,10 +151,10 @@ test("the second Raw Steel Trophy and the second Void Stardust go the other way"
 test("Raw Steel Trophy: the casts list each weapon's tank hit, and the hits mark it as Tank Damage", () => {
   for (const raw of ["axe", "scythe"] as const) {
     const f = buildFight("H1", undefined, { ...RANDOM, raw });
-    const names = f.events.map((e) => e.name);
+    const names = f.lines.map((e) => e.name);
     assert.include(names, "Raw Steel (Axe)");
     assert.include(names, "Raw Steel x2 (Scythe)");
-    const tank = buildHits(ABILITIES, f.events).filter((h) => h.name === "Raw Steel");
+    const tank = buildHits(ABILITIES, f.lines).filter((h) => h.name === "Raw Steel");
     assert.lengthOf(tank, 2, `${raw} first: both Raw Steel rows`);
     for (const h of tank) assert.equal(h.cat, "tank");
   }

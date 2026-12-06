@@ -32,26 +32,35 @@ type FightRounds = Partial<Record<string, Record<RoundTab, Round>>>;
     gives the same value each time. */
 const NO_SCORES: SlotScores = {};
 
+/** One answer to count: to which question or drill (`id`) of which fight, for which slot, and
+    whether it was correct. */
+export interface Answer {
+  fightId: string;
+  slot: SlotName;
+  id: string;
+  correct: boolean;
+}
+
 /** The scores with one more answer to question or drill id, for slot. */
-function withAnswer(scores: Scores, slot: SlotName, id: string, correct: boolean): Scores {
+function withAnswer(scores: Scores, { slot, id, correct }: Answer): Scores {
   const mine = scores[slot] ?? NO_SCORES;
   const was = mine[id] ?? { seen: 0, correct: 0 };
   return { ...scores, [slot]: { ...mine, [id]: { seen: was.seen + 1, correct: was.correct + (correct ? 1 : 0) } } };
 }
 
 /** Every fight's scores, with one more answer in one fight. */
-const withFightAnswer = (all: FightScores, fight: string, slot: SlotName, id: string, correct: boolean): FightScores => ({
+const withFightAnswer = (all: FightScores, a: Answer): FightScores => ({
   ...all,
-  [fight]: withAnswer(all[fight] ?? {}, slot, id, correct),
+  [a.fightId]: withAnswer(all[a.fightId] ?? {}, a),
 });
 
 const NEW_ROUND: Round = { slot: null, done: 0, correct: 0, current: null, finished: false };
 const NO_ROUNDS: Record<RoundTab, Round> = { learn: NEW_ROUND, timeline: NEW_ROUND, practice: NEW_ROUND };
 
 /** Every fight's rounds, with one tab's round in one fight changed by `change`. */
-function withRound(all: FightRounds, fight: string, tab: RoundTab, change: (r: Round) => Round): FightRounds {
-  const rounds = all[fight] ?? NO_ROUNDS;
-  return { ...all, [fight]: { ...rounds, [tab]: change(rounds[tab]) } };
+function withRound(all: FightRounds, fightId: string, tab: RoundTab, change: (r: Round) => Round): FightRounds {
+  const rounds = all[fightId] ?? NO_ROUNDS;
+  return { ...all, [fightId]: { ...rounds, [tab]: change(rounds[tab]) } };
 }
 
 interface ProgressState {
@@ -59,18 +68,18 @@ interface ProgressState {
   rounds: FightRounds;
   /** Count an answer to a question or drill of a fight, in its score and in the round of its
       tab. A round belongs to one slot: an answer for another slot starts a new round. */
-  record: (fight: string, id: string, correct: boolean, tab: RoundTab, slot: SlotName) => void;
+  record: (answer: Answer & { tab: RoundTab }) => void;
   /** Count an answer in its score only, for the quick round and the run on Pressure, which keep
       their own count. */
-  score: (fight: string, id: string, correct: boolean, slot: SlotName) => void;
+  score: (answer: Answer) => void;
   /** Remember the card you are on in a tab. */
-  visit: (fight: string, tab: RoundTab, current: string) => void;
+  visit: (fightId: string, tab: RoundTab, current: string) => void;
   /** End the round of a tab, after its last card. */
-  finish: (fight: string, tab: RoundTab) => void;
+  finish: (fightId: string, tab: RoundTab) => void;
   /** Start the round of a tab again, from its first card. */
-  newRound: (fight: string, tab: RoundTab) => void;
+  newRound: (fightId: string, tab: RoundTab) => void;
   /** Erase every score and round of a fight, of every slot. */
-  reset: (fight: string) => void;
+  reset: (fightId: string) => void;
 }
 
 export const useProgressStore = create<ProgressState>()(
@@ -78,25 +87,26 @@ export const useProgressStore = create<ProgressState>()(
     (set) => ({
       scores: {},
       rounds: {},
-      record: (fight, id, correct, tab, slot) =>
+      record: ({ tab, ...answer }) =>
         set((st) => ({
-          scores: withFightAnswer(st.scores, fight, slot, id, correct),
-          rounds: withRound(st.rounds, fight, tab, (r) => {
+          scores: withFightAnswer(st.scores, answer),
+          rounds: withRound(st.rounds, answer.fightId, tab, (r) => {
+            const { slot, correct } = answer;
             const round = r.slot === slot ? r : { ...r, slot, done: 0, correct: 0 };
             return { ...round, done: round.done + 1, correct: round.correct + (correct ? 1 : 0) };
           }),
         })),
-      score: (fight, id, correct, slot) => set((st) => ({ scores: withFightAnswer(st.scores, fight, slot, id, correct) })),
-      visit: (fight, tab, current) =>
+      score: (answer) => set((st) => ({ scores: withFightAnswer(st.scores, answer) })),
+      visit: (fightId, tab, current) =>
         set((st) => {
-          const r = roundOf(st, fight, tab);
+          const r = roundOf(st, fightId, tab);
           return r.current === current && !r.finished
             ? st
-            : { rounds: withRound(st.rounds, fight, tab, (was) => ({ ...was, current, finished: false })) };
+            : { rounds: withRound(st.rounds, fightId, tab, (was) => ({ ...was, current, finished: false })) };
         }),
-      finish: (fight, tab) => set((st) => ({ rounds: withRound(st.rounds, fight, tab, (r) => ({ ...r, finished: true })) })),
-      newRound: (fight, tab) => set((st) => ({ rounds: withRound(st.rounds, fight, tab, () => NEW_ROUND) })),
-      reset: (fight) => set((st) => ({ scores: { ...st.scores, [fight]: {} }, rounds: { ...st.rounds, [fight]: NO_ROUNDS } })),
+      finish: (fightId, tab) => set((st) => ({ rounds: withRound(st.rounds, fightId, tab, (r) => ({ ...r, finished: true })) })),
+      newRound: (fightId, tab) => set((st) => ({ rounds: withRound(st.rounds, fightId, tab, () => NEW_ROUND) })),
+      reset: (fightId) => set((st) => ({ scores: { ...st.scores, [fightId]: {} }, rounds: { ...st.rounds, [fightId]: NO_ROUNDS } })),
     }),
     {
       name: "raid-drills-progress",
@@ -112,12 +122,12 @@ export const useProgressStore = create<ProgressState>()(
 );
 
 /** The scores of one slot in one fight, for a selector:
-    useProgressStore((st) => scoresOf(st, fight, slot)). */
-export function scoresOf(st: Pick<ProgressState, "scores">, fight: string, slot: SlotName): SlotScores {
-  return st.scores[fight]?.[slot] ?? NO_SCORES;
+    useProgressStore((st) => scoresOf(st, fightId, slot)). */
+export function scoresOf(st: Pick<ProgressState, "scores">, fightId: string, slot: SlotName): SlotScores {
+  return st.scores[fightId]?.[slot] ?? NO_SCORES;
 }
 
 /** The round of one tab in one fight, for a selector. */
-export function roundOf(st: Pick<ProgressState, "rounds">, fight: string, tab: RoundTab): Round {
-  return st.rounds[fight]?.[tab] ?? NEW_ROUND;
+export function roundOf(st: Pick<ProgressState, "rounds">, fightId: string, tab: RoundTab): Round {
+  return st.rounds[fightId]?.[tab] ?? NEW_ROUND;
 }

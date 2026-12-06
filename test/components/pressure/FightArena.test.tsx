@@ -207,7 +207,7 @@ test("Arena Split: every tethered player's tether follows their marker, and all 
   }
 });
 
-/** Whether a player at p stands on a tether they take: within its reach of its line, between its
+/** Whether a player at p stands on a tether they take: within onLineWithin of its line, between its
     portal and its rock. */
 function onLine(l: TakeTether, p: readonly number[]): boolean {
   const a = [l.portal.x, l.portal.y],
@@ -215,7 +215,7 @@ function onLine(l: TakeTether, p: readonly number[]): boolean {
     len = Math.hypot(d[0], d[1]),
     v = [p[0] - a[0], p[1] - a[1]];
   const along = (v[0] * d[0] + v[1] * d[1]) / len;
-  return along >= 0 && along <= len && Math.abs(v[0] * d[1] - v[1] * d[0]) / len <= l.reach;
+  return along >= 0 && along <= len && Math.abs(v[0] * d[1] - v[1] * d[0]) / len <= l.onLineWithin;
 }
 /** When each Meteorain set's tethers show and hit: cactbot's tethers line and Foregone Fatality.
     The last set has no tethers line: they show as the NW rock explodes (the owner, 2026-11-29). */

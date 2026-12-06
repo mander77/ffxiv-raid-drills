@@ -3,7 +3,7 @@
 import { tlAbilities } from "../../../../lib/fightBuild";
 import { shuffle } from "../../../../lib/random";
 import { nearClock } from "../../../../lib/time";
-import type { Ability, QuizItem, TimelineEvent } from "../../../../types";
+import type { Ability, QuizItem, TimelineRow } from "../../../../types";
 import { ABILITIES } from "../abilities";
 import { TIMELINE } from "../timeline";
 
@@ -32,7 +32,7 @@ const POINTS_BACK: Record<string, string> = {
 };
 /** Whether row e can be an incorrect answer on the card for row i: anything, except a name that
     points back to a row that has not happened yet. */
-const canOffer = (e: TimelineEvent, i: number): boolean => {
+const canOffer = (e: TimelineRow, i: number): boolean => {
   const first = POINTS_BACK[e.n];
   return first === undefined || TIMELINE.findIndex((x) => x.n === first) <= i;
 };
@@ -83,7 +83,7 @@ TIMELINE.slice(0, -1).forEach((ev, i) => {
     build: (s) => {
       const correct = TIMELINE[i + 1];
       const names = new Set([correct.n, ev.n]);
-      const picks: TimelineEvent[] = [];
+      const picks: TimelineRow[] = [];
       shuffle(TIMELINE.slice()).forEach((e) => {
         if (picks.length < 3 && !names.has(e.n) && canOffer(e, i)) {
           names.add(e.n);

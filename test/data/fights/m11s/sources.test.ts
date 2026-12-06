@@ -72,7 +72,7 @@ test("every ability in the ability list is at a cactbot line", () => {
 
 test("every timeline line, hit and turn of the full fight is at a cactbot line, a cast start or a line's end", () => {
   for (const f of everyFight()) {
-    for (const e of f.events) assert.ok(isLine(e.t) || isCastStart(e.t) || isLineEnd(e.t), `${e.name} at ${e.t}`);
+    for (const e of f.lines) assert.ok(isLine(e.t) || isCastStart(e.t) || isLineEnd(e.t), `${e.name} at ${e.t}`);
     for (const seg of f.segs) {
       for (const d of seg.due) assert.ok(isLine(d) || isCastStart(d) || isLineEnd(d), `${seg.title}: a hit at ${d}`);
       if (seg.turn) assert.ok(isCastStart(seg.turn.at), `${seg.title}: the turn at ${seg.turn.at}`);

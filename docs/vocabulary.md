@@ -77,7 +77,7 @@ Each kind of text has a place in the code and a job.
 | Card prompt | `Question.prompt` | The question on a Learn or Timeline card. | One or two sentences. |
 | Card answers | `Question.options[].t` | The answers to pick from. | Short. Incorrect answers use the same words as the correct one. |
 | Card explanation | `Question.why` | Why the correct answer is correct. | `Lines`. |
-| Timeline row | `TimelineEvent.n`, `TimelineEvent.job` (`src/data/fights/m11s/timeline.ts`) | The mechanic's name and what you do. | `n` in Title Case. `job` is `Lines`. |
+| Timeline row | `TimelineRow.n`, `TimelineRow.job` (`src/data/fights/m11s/timeline.ts`) | The mechanic's name and what you do. | `n` in Title Case. `job` is `Lines`. |
 | Ability note | `N` in `src/data/fights/m11s/abilities.ts` | What a boss ability does. | One or two sentences. |
 | Picture caption | `Picture.note` (`src/data/fights/m11s/pictures/`) | What the arena picture shows. | One or two sentences. |
 | Picture tag | `tag(...)` and `say(...)` in `src/lib/picture.ts` | A label on the arena. | CAPITAL LETTERS, a few words. Must not cover a waymark (a test checks this). |

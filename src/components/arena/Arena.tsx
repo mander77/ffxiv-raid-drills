@@ -7,15 +7,15 @@ import { ARENA_VIEW, WAYMARKS } from "../../lib/arenaView";
 import { prefersLessMotion } from "../../lib/dom";
 import { LAYERS, type Layer } from "../../lib/layers";
 import {
-  frameTransform,
+  framingTransform,
   type SplitEase,
-  type SplitFrame,
+  type SplitFraming,
   type SplitSizes,
   type SplitView,
-  SQUARE_FRAME,
-  sameFrame,
-  splitFrameOf,
-} from "../../lib/splitFrame";
+  SQUARE_FRAMING,
+  sameFraming,
+  splitFramingOf,
+} from "../../lib/splitFraming";
 import type { Point } from "../../types";
 
 const CLIPPED: ReadonlySet<Layer> = new Set<Layer>(["ground", "drops", "zones"]);
@@ -66,9 +66,9 @@ function Floor({ split, tiles, gone }: FloorProps) {
 /** Draw `frame` on the floor's group, and clip its wrapper to the floor's width (`clip`, the
     clip's address) while the picture is moved, so nothing it slides draws under what sits beside
     the floor. A frame-loop write: it changes only what changed. */
-function drawFrame(world: SVGGElement, wrap: SVGGElement, frame: SplitFrame, clip: string): void {
-  const square = sameFrame(frame, SQUARE_FRAME);
-  const transform = square ? "" : frameTransform(frame);
+function drawFrame(world: SVGGElement, wrap: SVGGElement, frame: SplitFraming, clip: string): void {
+  const square = sameFraming(frame, SQUARE_FRAMING);
+  const transform = square ? "" : framingTransform(frame);
   if (world.style.transform !== transform) world.style.transform = transform;
   if (square) wrap.removeAttribute("clip-path");
   else if (wrap.getAttribute("clip-path") !== clip) wrap.setAttribute("clip-path", clip);
@@ -113,7 +113,7 @@ export function Arena({ label, layers, split = false, view = "whole", pastEnds =
   /** The split's sizes, when the picture is split and the fight's arena can split. */
   const sizes = useArenaSizes();
   const platforms = split ? sizes.split : undefined;
-  const target = platforms ? splitFrameOf(platforms, view, pastEnds) : SQUARE_FRAME;
+  const target = platforms ? splitFramingOf(platforms, view, pastEnds) : SQUARE_FRAMING;
   // On the fight clock the frame loop moves the picture (drawFrame). React draws only the frame
   // the picture starts at, which never changes, so it never undoes the frame loop's writes.
   const [start] = useState(() => ease?.shown ?? target);
@@ -122,7 +122,7 @@ export function Arena({ label, layers, split = false, view = "whole", pastEnds =
     drawFrame(world.current, wrap.current, ease.at(target, s.t, prefersLessMotion()), `url(#${frame})`);
   });
   const drawn = ease ? start : target;
-  const moved = !sameFrame(drawn, SQUARE_FRAME);
+  const moved = !sameFraming(drawn, SQUARE_FRAMING);
   const all: Partial<Record<Layer, ReactNode>> = { ...layers, waymarks: <Waymarks /> };
   return (
     // Choosing a spot on the arena is a pointing task with no keyboard form; the page's buttons
@@ -167,7 +167,7 @@ export function Arena({ label, layers, split = false, view = "whole", pastEnds =
           // Off the fight clock the picture slides to a new framing (a CSS transition), unless
           // the player asks for less motion. A click is read through the transform as it is drawn.
           className={!ease && moved ? "motion-safe:transition-transform motion-safe:duration-500" : undefined}
-          style={moved ? { transform: frameTransform(drawn) } : undefined}
+          style={moved ? { transform: framingTransform(drawn) } : undefined}
         >
           <Floor split={platforms} tiles={tiles} gone={gone} />
           {LAYERS.map((l) => (

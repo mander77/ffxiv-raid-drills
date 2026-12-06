@@ -45,7 +45,7 @@ C# keeps type information at run time. TypeScript does not. When the code runs, 
 - Type guards, such as `(s: unknown): s is ReadySlot`. Where the function returns true, the compiler treats `s` as a `ReadySlot`, like `if (x is ReadySlot s)` in C#. The check itself is plain code you write, so it must match the type. See `isReadySlot` in `src/lib/party.ts`. `isTank(s): s is "MT" | "OT"` in the same file narrows a slot to the two tanks, so `isTank(s) ? spots[s] : ...` can read a `Record<"MT" | "OT", Point>` with no cast.
 - `Record<K, V>`. An object used as a map, like `Dictionary<K, V>`. When `K` is a union, the compiler requires an entry for every member. See `CATEGORY_ICON` in `src/lib/categoryStyle.ts`.
 - Classes, such as `class FightFrames { private fns = new Set<FrameFn>(); dirty = true; add(fn) {...} }`. They work like C# classes, with fields, methods and `this`. `private` is checked by the compiler only; at run time the field is public. This project uses few classes: most code is plain functions and objects. See `FightFrames` in `src/hooks/useFightFrame.ts`.
-- Getters, such as `get shown(): SplitFrame | null { ... }`. Code reads it like a field (`ease.shown`), but it runs the function each time, like a C# read-only property with a `get` body. See `SplitEase` in `src/lib/splitFrame.ts`.
+- Getters, such as `get shown(): SplitFraming | null { ... }`. Code reads it like a field (`ease.shown`), but it runs the function each time, like a C# read-only property with a `get` body. See `SplitEase` in `src/lib/splitFraming.ts`.
 - `WeakMap<K, V>`. A dictionary whose keys are objects, held weakly: an entry goes when nothing else uses its key, like C#'s `ConditionalWeakTable<K, V>`. It makes a cache that never needs clearing. See `movesOf` in `src/lib/route.ts`.
 - `Partial<T>`. The same type with every property optional. `Partial<Record<SlotName, V>>` is a map that may have an entry for each slot, like a `Dictionary<SlotName, V>` that starts empty. See `Scores` in `src/stores/progress.ts`.
 - `?.`, `??` and `??=`. They work as in C#. See `o.r ?? sizes.tower` in `src/components/arena/Shape.tsx` and `groups[o.spawn] ??= []` in `src/components/arena/LiveArena.tsx`.
@@ -80,7 +80,7 @@ The `Overlay` type in `src/types/overlays.ts` is a discriminated union. Every me
 
 `Screen` in `src/pages/PressurePage.tsx` is one too: after `screen.kind === "run"`, TypeScript knows `screen.code`. `Extract<Screen, { kind: "run" }>` names that one member.
 
-A union can also mix a tuple and a function: `runnerAt` in `src/lib/route.ts` takes `home: Point | RestAt`, a fixed point or a function of the time. `Array.isArray(home)` is true only for the point, so in each branch TypeScript knows which one it has. In C#, that is an `is` check on two types.
+A union can also mix a tuple and a function: `runnerAt` in `src/lib/route.ts` takes `rest: Point | RestAt`, a fixed point or a function of the time. `Array.isArray(home)` is true only for the point, so in each branch TypeScript knows which one it has. In C#, that is an `is` check on two types.
 
 `instanceof` narrows a class type, like C#'s `is Element el`. In `isPageKey` in `src/lib/dom.ts`, an event's target is only an `EventTarget`; after `target instanceof Element`, TypeScript lets you read `target.tagName`.
 

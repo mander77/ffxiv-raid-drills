@@ -74,7 +74,7 @@ function build(s: SlotName, code: string): Fight {
       { title: "Test Spread", drills: [DRILL.id], scene: scene(s), quarterTurns: 0, from: 5, due: [10] },
       { title: "Test Spread", drills: [DRILL.id], scene: scene(s, true), quarterTurns: 0, from: 20, due: [25, 30] },
     ],
-    events: [
+    lines: [
       { t: 10, name: "Test Spread", cats: ["spot"] },
       { t: 25, name: "Test Spread", cats: ["spot"] },
       { t: 30, name: "Test Spread 2", cats: ["spot"] },
