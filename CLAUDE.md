@@ -619,7 +619,11 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Party**: the other seven players on the arena, each at their spot (`Step.party`,
   `Scene.party`). They go to a step's spot once you answer it; `early` players go when it is asked.
   The **rest formation** is where everyone, you too, stands between mechanics (`restSpot`): the
-  tanks in front of the boss, the six others on his back in max melee.
+  tanks in front of the boss, the six others on his back in max melee. The **crowd** is the
+  mechanics you do not play that the others still do (`Fight.crowd`: Great Wall of Fire for a
+  player who is not a tank); only their party spots are read. A **pre-position** is a spot a player
+  goes to before a mechanic shows, when its first move is known in advance (`FightSeg.pre`,
+  `FightSeg.partyPre`, `Stop.pre`).
 - **Stack marker**: the marker on the player a stack goes on (`{t:"stackMark"}`). A scene's
   `headMark` is on its player until the step is answered; when it is yours, the full fight puts it
   on your moving marker.
@@ -671,8 +675,10 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   **the run** (`"run"`), where you click your spots and get a score ("run" means only this), and **Watch the Correct Moves**
   (`"watch"`), the player. The **clock** is the fight on the clock in either mode: say "clock",
   not "run", for both. A **frame** is one step of the fight clock (`tickFight`,
-  `useFightFrame`); how the Arena Split frames a platform is its **framing** (`SplitFraming`). The clock's state is a `FightState`, held in `clockRef` on the fight screen;
-  `setClock` moves it to a time. A fight's builder of the full fight is `FightData.fullFight`.
+  `useFightFrame`); how the Arena Split frames a platform is its **framing** (`SplitFraming`). The **split view** is what
+  a split arena's picture frames: one platform or the whole split (`SplitView`, `splitViewOf`). The
+  **ease** is the move from one framing to the next over the fight clock (`SplitEase`). The clock's state is a `FightState`, held in `clockRef` on the fight screen;
+  `seek` moves it to a time. A fight's builder of the full fight is `FightData.fullFight`.
 - **Timeline line**: one line of the fight's cactbot timeline on the clock (`TimelineLine`;
   a fight's are `Fight.lines`). A **timeline row** is one row of the Timeline tab's list, with
   what you do (`TimelineRow`).
@@ -682,6 +688,10 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   data or the fight on the clock.
 - **Segment**: one stretch of the full fight with a mechanic on the arena (`FightSeg`). In the
   code a segment is `seg` and its place in `Fight.segs` is `si` (or `segIndex`).
+- **Hit time**: when a step's attack goes off. A segment holds them in `due` (`due[j]`, step j),
+  a route's stop in `hitAt`. In comments and text, a step "hits", not "resolves" (tethers resolve).
+  The **tell** is when the run lets you answer a step: when it shows, or a moment after the boss
+  turns (`askFrom`, `TELL_HOLD`).
 - **Quarter turns**: how far the arena is turned, in quarter turns clockwise (`quarterTurns`, on a
   `Pattern` and a `FightSeg`; `rot` turns a point by it).
 - **Stop**: one spot on the moving marker's route (`Stop`, `lib/route.ts`). Its times end in
@@ -759,7 +769,8 @@ The plans are GitHub issues. Run `gh issue list --repo mander77/ffxiv-raid-drill
 ## Where to find more
 
 - `docs/how-it-works.md`: how data flows through the app, for a new developer: units, fight
-  data, scoring a click, the Practice loop, the full fight, routes and stores, with two traced
+  data, scoring a click, the Practice loop, the full fight, routes and stores, the newer parts of
+  the fight clock (tethers, the countdown, the Arena Split), with two traced
   paths. `test/docs/how-it-works.test.ts` fails when a link or a name in it no longer exists, so
   update the page when you move or rename what it names.
 - `.claude/skills/fight-review/`: `/fight-review <fight id> [mechanic]` reviews a fight against

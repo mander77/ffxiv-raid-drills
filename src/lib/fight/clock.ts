@@ -28,6 +28,8 @@ export interface Click {
   t: number;
   p: Point;
 }
+/** The state of the fight clock: the fight, its time, and the answers and clicks so far. It
+    changes on every frame, so the fight screen keeps it in a ref (`clockRef`), not in React state. */
 export interface FightState {
   mode: FightMode;
   fight: Fight;

@@ -13,7 +13,7 @@ export interface TimelineLine {
   cast?: boolean;
 }
 
-/** One stretch of the fight with a scene on the arena. `due[i]` is when step i resolves. */
+/** One stretch of the fight with a scene on the arena. `due[i]` is when step i hits. */
 export interface FightSeg {
   title: string;
   /** The Practice drills this stretch tests. Its result counts toward the first one's score,
@@ -24,7 +24,7 @@ export interface FightSeg {
   quarterTurns: number;
   /** When the scene appears on the arena. */
   from: number;
-  /** When each step resolves, in seconds into the fight: `due[i]` is step i's hit. */
+  /** When each step hits, in seconds into the fight: `due[i]` is step i's hit time. */
   due: number[];
   /** While the boss stands in the middle: no facing arrow until `at`, when his cast starts
       and he turns to his first spot (facing `f`, degrees clockwise from north). Before he turns,
