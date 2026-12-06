@@ -1,3 +1,7 @@
+import type { ArenaSizes } from "../data/fights/types";
+import type { Point } from "../types";
+import { round2 } from "./geometry";
+
 /** How an arena picture frames its floor: moved `x` and `y` arena units, drawn `s` times its
     size. The square arena is not moved; the Arena Split frames your platform or the whole split. */
 export interface SplitFrame {
@@ -75,4 +79,75 @@ export class SplitEase {
     this.last = t;
     return this.shown ?? target;
   }
+}
+
+// TS note: NonNullable drops undefined from a type: the split sizes, when the arena has them.
+export type SplitSizes = NonNullable<ArenaSizes["split"]>;
+
+/** How far past a portal a split arena's picture reaches: a portal's thickness (2.2 units each
+    way), with a little room. The app's choice. */
+const PORTAL_ROOM = 3;
+/** How far in from the picture's edge your spots must stay for a framed platform: a mark and
+    its halo, with a little room. The app's choice. */
+const MARK_ROOM = 5;
+
+/** What a split arena's picture shows: one platform ("west" or "east"), framed at the square
+    arena's size, or the whole split, drawn smaller to fit. */
+export type SplitView = "west" | "east" | "whole";
+
+/** How far the split arena reaches out from its center, each way: a platform, its portals and
+    their room. */
+const reachOf = ({ halfWidth, portalOut }: SplitSizes): number => halfWidth + portalOut + PORTAL_ROOM;
+
+/** The west and east edges of what a framed platform's picture shows at the square arena's size,
+    in arena units: from the platform's outer portals, across the gap and the boss, toward the
+    other platform. Zoomed out, it shows more of the other side, never less. */
+function framedX(split: SplitSizes, side: "west" | "east"): readonly [number, number] {
+  const reach = reachOf(split);
+  return side === "west" ? [50 - reach, 50 - reach + 100] : [50 + reach - 100, 50 + reach];
+}
+
+/** The scale of a framed platform: the square arena's size, or smaller so that portals
+    `pastEnds` past the north or south wall fit the floor's height too. */
+function framedScale(pastEnds: number): number {
+  return pastEnds > 0 ? Math.min(1, round2(50 / (50 + pastEnds + PORTAL_ROOM))) : 1;
+}
+
+/** What a split arena's picture frames, given the spots that must stay in view (yours: where you
+    stand, your last click, the spot shown): the platform they are on, when one framed platform
+    holds them all, or else the whole split. No spots, the whole split. */
+export function splitViewOf(keep: readonly Point[], split: SplitSizes | undefined): SplitView {
+  if (!split || keep.length === 0) return "whole";
+  const fits = (side: "west" | "east"): boolean => {
+    const [x0, x1] = framedX(split, side);
+    return keep.every(([x]) => x >= x0 + MARK_ROOM && x <= x1 - MARK_ROOM);
+  };
+  const west = fits("west");
+  const east = fits("east");
+  // Near the boss both framings hold the spots: the side they lean to wins.
+  if (west && east) return keep.reduce((sum, [x]) => sum + x, 0) / keep.length <= 50 ? "west" : "east";
+  return west ? "west" : east ? "east" : "whole";
+}
+
+/** How the split arena is framed. Everything shown fits the square floor's 0 to 100, as the
+    picture is clipped there: what sits beside the floor (Practice's panel and list, Pressure's
+    casts) lines up with that square, and covers the picture's room outside it. The whole split
+    is wider than the square arena (its platforms reach past 0 and 100, and its portals further),
+    so it is drawn smaller about the arena's center. A framed platform keeps the square arena's
+    size and slides sideways, so its outer portals' room meets the floor's outer edge; with
+    portals past its north or south wall (`pastEnds`), it is drawn smaller about the arena's
+    middle row too, so they fit. Either way every piece is drawn at one scale, so each size stays
+    true to the others. */
+export function splitFrameOf(split: SplitSizes, view: SplitView, pastEnds: number): SplitFrame {
+  const reach = reachOf(split);
+  if (view === "whole") {
+    const s = round2(50 / reach);
+    const t = round2(50 * (1 - s));
+    return { x: t, y: t, s };
+  }
+  const s = framedScale(pastEnds);
+  // The outer edge (50 - reach for the west, 50 + reach for the east) lands on 0 or on 100.
+  const x = round2(view === "west" ? s * (reach - 50) : 100 - s * (50 + reach));
+  const y = round2(50 * (1 - s));
+  return { x, y, s };
 }

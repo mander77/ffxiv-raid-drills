@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
+import { tagBox } from "../../lib/drawSizes";
 import {
   rot,
   rotOverlay,
@@ -13,15 +14,18 @@ import {
   zoneCenter,
   zoneCorners,
 } from "../../lib/geometry";
+import { isWeapon, pastEndsOf, pieceLayers } from "../../lib/layers";
 import { markRole, partyOf } from "../../lib/party";
 import { partyNow, youStart } from "../../lib/partyRoute";
 import { bossFor } from "../../lib/practice";
-import type { SplitEase } from "../../lib/splitFrame";
+import { latestRocks } from "../../lib/rocks";
+import { type SplitEase, type SplitView, splitViewOf } from "../../lib/splitFrame";
 import { cn } from "../../lib/utils";
 import type { Boss, Overlay, Point, Scene, SlotName, StepResult, Zone } from "../../types";
-import { Arena, latestRocks, pastEndsOf, pieceLayers, type SplitView, splitViewOf } from "./Arena";
+import { Arena } from "./Arena";
 import { HeadMarker } from "./HeadMarker";
-import { Shape, tagBox } from "./Shape";
+import { Pieces } from "./Pieces";
+import { Shape } from "./Shape";
 import { TakenTether } from "./TakenTether";
 import { Tether } from "./Tether";
 import { TurningBoss } from "./TurningBoss";
@@ -125,7 +129,7 @@ export function LiveArena({
   const boss = placed === undefined ? bossFor(sc, quarterTurns, n, showLast) : placed;
   const bossAt: Point | null = boss ? [boss.x, boss.y] : null;
   const weapons = groups.map((g, i) => {
-    const pos = g.find((o) => o.t === "scythe" || o.t === "axe" || o.t === "sword");
+    const pos = g.find(isWeapon);
     // The weapon he stands on needs no name: his ring on its icon says which one it is.
     const at = pos && "x" in pos ? rotOverlay(pos, quarterTurns) : undefined;
     const onBoss = boss && at && "x" in at && Math.hypot(at.x - boss.x, at.y - boss.y) < 0.5;
@@ -320,34 +324,34 @@ export function LiveArena({
       layers={{
         ground: (
           <>
-            {reveal.ground}
-            {base.ground}
+            <Pieces pieces={reveal.ground} />
+            <Pieces pieces={base.ground} />
             {floor}
           </>
         ),
         weapons: (
           <>
-            {base.weapons}
+            <Pieces pieces={base.weapons} />
             {weapons}
           </>
         ),
         pushes: (
           <>
-            {base.pushes}
-            {reveal.pushes}
+            <Pieces pieces={base.pushes} />
+            <Pieces pieces={reveal.pushes} />
           </>
         ),
         drops: (
           <>
             {drops}
-            {cues.ground}
+            <Pieces pieces={cues.ground} />
           </>
         ),
         tethers: (
           <>
-            {base.tethers}
-            {reveal.tethers}
-            {cues.tethers}
+            <Pieces pieces={base.tethers} />
+            <Pieces pieces={reveal.tethers} />
+            <Pieces pieces={cues.tethers} />
             {otherTethers.map(({ who, portal, at }) => (
               <Tether key={who} portal={portal} to={at} other />
             ))}
@@ -386,9 +390,9 @@ export function LiveArena({
             )}
             {hintZone && hintStep && <ZoneArea zone={hintZone} look={hintStep.lookAhead ? "later" : "pick"} edge />}
             {target && <ZoneArea zone={target} look="pick" edge />}
-            {base.labels}
-            {reveal.labels}
-            {cues.labels}
+            <Pieces pieces={base.labels} />
+            <Pieces pieces={reveal.labels} />
+            <Pieces pieces={cues.labels} />
             {last && lastStep && (lastStep.lookAhead || correctLabel) && (
               <ZoneLabel zone={last.z} kind={lastStep.lookAhead ? "later" : "correct"} boss={bossAt} avoid={tags} />
             )}
@@ -397,9 +401,9 @@ export function LiveArena({
         ),
         marks: (
           <>
-            {base.marks}
-            {reveal.marks}
-            {cues.marks}
+            <Pieces pieces={base.marks} />
+            <Pieces pieces={reveal.marks} />
+            <Pieces pieces={cues.marks} />
             {mine && tetherMark && <Shape overlay={mine.you} />}
             {headOn && head && (
               <>

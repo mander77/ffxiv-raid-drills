@@ -10,6 +10,7 @@ import {
   ROCK_OUTLINE,
   SAFE_INSET,
   TARGET_R,
+  tagBox,
 } from "../../lib/drawSizes";
 import { round2 } from "../../lib/geometry";
 import type { Overlay, Point } from "../../types";
@@ -28,12 +29,6 @@ import { Weapon } from "./Weapon";
 /** A circle as a path, so two of them make a donut with fill-rule evenodd. */
 function circlePath(cx: number, cy: number, r: number): string {
   return `M${round2(cx - r)},${round2(cy)} a${r},${r} 0 1,0 ${2 * r},0 a${r},${r} 0 1,0 ${-2 * r},0`;
-}
-
-/** A name tag's box, as [x0, y0, x1, y1] in arena units: as wide as its text, centred on its spot. */
-export function tagBox(o: Extract<Overlay, { t: "tag" }>): readonly [number, number, number, number] {
-  const w = o.text.length * 1.75 + 2.4;
-  return [o.x - w / 2, o.y - 1.9, o.x + w / 2, o.y + 1.9];
 }
 
 interface RaidwideProps {
@@ -235,14 +230,3 @@ export function Shape({ overlay: o }: ShapeProps) {
       );
   }
 }
-
-/** True for one of the boss's weapons. */
-export const isWeapon = (o: Overlay): boolean => o.t === "axe" || o.t === "sword" || o.t === "scythe";
-
-/** True for the filled area of an attack. */
-const isHit = (o: Overlay): boolean =>
-  o.t === "aoe" || o.t === "raidwide" || o.t === "donut" || o.t === "band" || o.t === "poly" || (o.t === "lane" && !o.soft);
-
-/** Overlays with the attacks first, then the rest (safe rings, towers) on top, so an attack never
-    covers them. */
-export const hitsFirst = (os: readonly Overlay[]): Overlay[] => [...os.filter(isHit), ...os.filter((o) => !isHit(o))];

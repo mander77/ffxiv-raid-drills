@@ -2,7 +2,7 @@
 // apart by colour alone.
 import { render } from "@testing-library/react";
 import { assert, test } from "vitest";
-import { CATEGORY_ICON, CategoryIcons } from "../../src/components/CategoryIcons";
+import { CategoryIcons } from "../../src/components/CategoryIcons";
 import { CATEGORIES } from "../../src/data/categories";
 import type { Category } from "../../src/types";
 
@@ -13,9 +13,7 @@ function iconClasses(container: HTMLElement): string[] {
   return [...container.querySelectorAll("svg")].map((svg) => [...svg.classList].find((c) => c.startsWith("lucide-")) ?? "");
 }
 
-test("every category has an icon, and no two categories share one", () => {
-  const icons = ALL.map((c) => CATEGORY_ICON[c]);
-  assert.equal(new Set(icons).size, ALL.length);
+test("every category draws its own icon", () => {
   const { container } = render(<CategoryIcons cats={ALL} />);
   assert.equal(new Set(iconClasses(container)).size, ALL.length);
 });

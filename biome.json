@@ -93,6 +93,16 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/components/**", "!src/components/ui/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "useComponentExportOnlyModules": "error"
+          }
+        }
+      }
     }
   ],
   "css": {

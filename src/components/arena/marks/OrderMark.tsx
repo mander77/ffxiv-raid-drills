@@ -2,7 +2,7 @@ import { round2 } from "../../../lib/geometry";
 
 /** The badge's radius, in arena units. The app's choice: small, like a subscript, next to a
     player mark (4.8 units across). */
-export const ORDER_R = 1.7;
+const ORDER_R = 1.7;
 
 interface OrderMarkProps {
   x: number;

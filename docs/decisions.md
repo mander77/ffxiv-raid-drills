@@ -914,7 +914,7 @@ Do not propose these again unless the owner brings them up.
   now mark keeps the category colour. The name of a hit over the arena draws its icon in the
   label's text colour, where some category colours would not show; dark mode lifts Enrage's dark
   red, which was lost on the dark background.
-- Player marks are always the top layer (see `LAYERS` in `src/components/arena/Arena.tsx`).
+- Player marks are always the top layer (see `LAYERS` in `src/lib/layers.ts`).
 - Each boss weapon is a small upright icon on a round badge filled with sand (the badge covers the
   middle of its line), sitting on a line drawn at the true
   angle the weapon rests at (`src/components/arena/Weapon.tsx`, one drawing for every screen). The
@@ -1338,7 +1338,7 @@ static wins.
   with its shadow drawn while the step is asked, which would show the answer before the click. A
   raidwide's edge glow leaves its shadow out too.
 - A broken rock never comes back (owner, December 2, issue #310): each rock keeps the last state
-  a cue or an answer gave it (`latestRocks` in `LiveArena`), so once a hit cracks or removes it,
+  a cue or an answer gave it (`latestRocks` in `src/lib/rocks.ts`), so once a hit cracks or removes it,
   it stays that way after the answer stops showing, in the player, the run and Practice. Before,
   the rocks came back whole for 1.5 seconds after the third Shockwave.
 - The rocks the Line Stacks break explode at their real time (owner, December 2, issue #310): the
@@ -1443,7 +1443,7 @@ static wins.
   - The split arena is drawn to scale from BossMod's Flatliner file (`BOSSMOD_SPLIT`, issue #89):
     each platform is 20 yalms wide and 40 long, 16 yalms from the boss to its middle, with a
     12-yalm gap. Together the platforms are wider than the square arena, so the arena draws the
-    whole split smaller about its center to fit the same box (`splitFrameOf` in `Arena.tsx`).
+    whole split smaller about its center to fit the same box (`splitFrameOf` in `src/lib/splitFrame.ts`).
     Before #89 the platforms were drawn half as wide, and the third puddle covered every lineup
     spot.
   - Follow your platform (the owner, issue 240): drawn whole, the split is 62% of the square

@@ -1,5 +1,4 @@
 import { assert, test } from "vitest";
-import { WAYMARKS } from "../../../../src/components/arena/Arena";
 import {
   ATTACK,
   fireBreath,
@@ -58,6 +57,7 @@ import {
   ultimateScene,
 } from "../../../../src/data/fights/m11s/mechanics/weapons";
 import { bossmod } from "../../../../src/data/fights/m11s/sources";
+import { WAYMARKS } from "../../../../src/lib/arenaView";
 import { angOf, attackHits, dist, inPoly, inZone, stepZone, zoneCenter } from "../../../../src/lib/geometry";
 import { partyOf, READY_SLOTS } from "../../../../src/lib/party";
 import { answerStep, buildPattern, changes, drillFor } from "../../../../src/lib/practice";

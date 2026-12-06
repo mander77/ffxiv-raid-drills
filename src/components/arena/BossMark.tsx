@@ -1,13 +1,12 @@
 import { useArenaSizes } from "../../hooks/useArenaSizes";
+import { DOT_R } from "../../lib/drawSizes";
 import { DEG, round2 } from "../../lib/geometry";
 import type { Boss } from "../../types";
 
+const onRing = (deg: number, r: number): string => `${round2(r * Math.sin(deg * DEG))} ${round2(-r * Math.cos(deg * DEG))}`;
+
 /** Half of the opening at his rear, in degrees. */
 const REAR = 45;
-/** The radius of his dot. It is wider than a weapon's badge, so when he stands on a weapon a red
-    band shows around the badge's rim and you see where each one ends. The app's choice. */
-export const DOT_R = 5.8;
-const onRing = (deg: number, r: number): string => `${round2(r * Math.sin(deg * DEG))} ${round2(-r * Math.cos(deg * DEG))}`;
 
 export interface BossMarkProps {
   boss: Boss;

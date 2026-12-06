@@ -3,8 +3,8 @@ import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeAll, test } from "vitest";
 import * as icons from "../../src/components/icons";
-import { KINDS } from "../../src/components/MechanicIcon";
 import { loadEveryFight } from "../../src/data/fights";
+import { KINDS } from "../../src/lib/kinds";
 import { StylesPage } from "../../src/pages/StylesPage";
 import { render } from "../render";
 

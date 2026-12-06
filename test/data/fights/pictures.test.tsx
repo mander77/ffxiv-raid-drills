@@ -2,10 +2,10 @@
 // previews never look like the answer, its labels stay readable, and the party stands on it.
 
 import { assert, describe, expect, test } from "vitest";
-import { WAYMARKS } from "../../../src/components/arena/Arena";
-import { DOT_R } from "../../../src/components/arena/BossMark";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
 import type { FightData } from "../../../src/data/fights/types";
+import { WAYMARKS } from "../../../src/lib/arenaView";
+import { DOT_R } from "../../../src/lib/drawSizes";
 import type { Overlay, Picture, Preview } from "../../../src/types";
 import { FIGHT_DATA } from "../../fights";
 import { staticMarkup } from "../../render";

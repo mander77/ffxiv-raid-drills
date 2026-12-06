@@ -161,8 +161,8 @@ src/components/      React components: Header, Footer (links to the pages that a
                      bar at the top of a narrow screen), IconButton (a button with
                      only an icon, named by its tooltip)
 src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, clicks; in the Arena
-                     Split it frames your platform, splitViewOf), Shape (one
-                     attack, weapon or mark), Weapon (a boss weapon: its icon on the line it rests along; its
+                     Split it frames your platform), Shape (one
+                     attack, weapon or mark), Pieces (a list of overlays, one layer), Weapon (a boss weapon: its icon on the line it rests along; its
                      own overlay type, WeaponOverlay, which Overlay includes), BossMark, ZoneArea (a zone's coloured area), HeadMarker (a stack, spread or meteor marker on a player),
                      ArenaLabel (a name tag), ZoneLabel (a label placed over a zone), LearnPicture
                      (a Learn picture), LiveArena (the live arena), ArenaFrame (the one size rule for
@@ -256,9 +256,22 @@ src/lib/picture.ts   the pieces every fight's Learn pictures draw (tag, mark, ta
                      the party as lists of marks: ALL, G1, PAIRED...), the answer previews (show,
                      hit, youAt, youIn), drillPicture (a picture from a drill step) and sceneParty
                      (where the others stand on it)
-src/lib/drawSizes.ts  drawing sizes the arena's pieces share, such as SAFE_INSET, TARGET_R and
-                     WEAPON_BADGE_R, and the rock's outline: the arena components and a fight's
-                     pictures both read them
+src/lib/drawSizes.ts  drawing sizes the arena's pieces share, such as SAFE_INSET, TARGET_R,
+                     WEAPON_BADGE_R and the boss's DOT_R, the rock's outline, and a name tag's
+                     box (tagBox): the arena components and a fight's pictures both read them
+src/lib/arenaView.ts  the arena picture's frame: its viewBox (ARENA_VIEW, ARENA_ASPECT), the
+                     waymarks (WAYMARKS), and where its floor sits in it, for the side columns
+                     (FLOOR_TOP..., sideColumnHeight)
+src/lib/layers.ts    the layers of an arena picture (LAYERS), and the overlays sorted into them
+                     (pieceLayers, hitsFirst, isWeapon); pastEndsOf (portals past a wall)
+src/lib/rocks.ts     the rock rules: which rock pieces a picture shows (withoutChangedRocks,
+                     latestRocks), the rocks on the floor after a step (sceneRocksAt), and on the
+                     fight clock (clockRocksAt, withoutClockRocks)
+src/lib/categoryStyle.ts  each ability category's icon and colours (CATEGORY_ICON, CATEGORY_TEXT,
+                     CATEGORY_FILL, CATEGORY_BORDER) and categoryNames
+src/lib/kinds.ts     each kind of mechanic: its name, meaning and icon (KINDS)
+src/lib/theme.ts     the light or dark mode's context (ThemeContext), which ThemeProvider fills
+src/lib/timelineCard.ts  the timeline row a Timeline card asks about (timelineRowOf)
 src/lib/time.ts      fight times as text: sec ("1:24" to 84), clock and nearClock (84 to "1:24")
 src/lib/fightScope.ts  the fight in the address (scopeOf, withoutFight, inFight) and FightContext
 src/hooks/useFight.ts  useFight (the data of the fight you are on, once FightGate loaded it); useFightLink.ts (an address in it),
@@ -278,8 +291,9 @@ src/lib/partyRoute.ts  the other players: where each stands at each step (partyN
                      one's route in the full fight (partyRoutes)
 src/lib/rest.ts      the rest formation between mechanics, for every player (restSpot), and where
                      each one rests on the fight clock, around the boss where he stands (restOf)
-src/lib/splitFrame.ts  how an arena picture is framed (SplitFrame: moved and scaled), and SplitEase,
-                     which eases the Arena Split to a new framing over the fight clock
+src/lib/splitFrame.ts  how an arena picture is framed (SplitFrame: moved and scaled), what a split
+                     arena frames (splitViewOf, splitFrameOf), and SplitEase, which eases the
+                     Arena Split to a new framing over the fight clock
 src/data/fights/m11s/  M11S, one folder per fight:
   index.ts           M11S's FightData: joins the files below for the site. The shared code reads
                      only this.
@@ -475,7 +489,10 @@ rebase, run CI or approve a preview again when `main` moves.
 - The site is built with React, Tailwind CSS and shadcn/ui, in the usual React shape:
   - A component used by more than one page gets its own file in `src/components/`, named after
     it (`SlotSwitch.tsx` exports `SlotSwitch`). Inside `src/components/`, every file exports one
-    component (not `icons.tsx`, the icon set, or the shadcn/ui files in `ui/`). A page (one per route) goes in `src/pages/` and
+    component (not `icons.tsx`, the icon set, or the shadcn/ui files in `ui/`), and only
+    components: Biome's `useComponentExportOnlyModules` stops any other export, so Vite's Fast
+    Refresh keeps working. A component's plain functions and constants go in `src/lib/`; a few
+    of those (`kinds.ts`, `categoryStyle.ts`) import their icons from `icons.tsx`. A page (one per route) goes in `src/pages/` and
     is named `<Name>Page`. A custom hook goes in `src/hooks/`, one per file named after it, and its name starts with `use`. A
     small part that only one page uses stays in that page's file.
   - The `src/` folder itself holds only the start-up (`main.tsx`, `App.tsx`, `app.css`). Plain

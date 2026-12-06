@@ -4,10 +4,12 @@
 // The rule: while a step is asked, the others stand where they were for the step before. They go
 // to the step's spot once you answer it, so a mark never gives the answer away. A step's `early`
 // players go as soon as it is asked.
+
 import type { Fight, FightSeg, PartySpot, Point, Reach, Scene, SlotName, Step, StepResult, Zone } from "../types";
 import { dist, inArena, inZone, polar, rot, zoneCenter } from "./geometry";
 import { SLOT_NAMES } from "./party";
 import { restSpot } from "./rest";
+import { sceneRocksAt } from "./rocks";
 import { type Stop, showOf } from "./route";
 
 /** How far from the middle of a stack another player stands, so every mark shows.
@@ -88,14 +90,6 @@ const OFF_WALL = 2;
 /** True when a player at p stands on the arena, OFF_WALL inside its wall. */
 const offWall = ([x, y]: Point): boolean => x >= OFF_WALL && x <= 100 - OFF_WALL && y >= OFF_WALL && y <= 100 - OFF_WALL;
 
-/** The rocks on the floor once step j of the scene is answered, turned `quarterTurns` quarter turns: the
-    scene's own, and those the steps up to j drop, less those gone. */
-export function rocksAt(sc: Scene, j: number, quarterTurns: number): Point[] {
-  const rocks = [...sc.overlays, ...sc.steps.slice(0, j + 1).flatMap((st) => st.reveal ?? [])].filter((o) => o.t === "rock");
-  const gone = (o: (typeof rocks)[number]): boolean => rocks.some((g) => g.state === "gone" && g.x === o.x && g.y === o.y);
-  return rocks.filter((o) => !gone(o)).map((o) => rot([o.x, o.y], quarterTurns));
-}
-
 /** Where every player who stands with you at step `st` goes: packed around where you went,
     inside the step's correct area. They keep OFF_WALL from the wall and from every rock (`rocks`,
     each `rockR` from its middle to its edge) while the area has room for it. */
@@ -144,7 +138,7 @@ export function partyNow(
     const st = sc.steps[j],
       party = st?.party ?? {};
     const r = results[j],
-      stack = st && r ? withYouAt(st, { p: partyWent(r), z: r.z }, rocksAt(sc, j, quarterTurns), rockR) : null;
+      stack = st && r ? withYouAt(st, { p: partyWent(r), z: r.z }, sceneRocksAt(sc, j, quarterTurns), rockR) : null;
     for (const who of at.keys()) {
       const spot = party[who];
       if (spot == null || (only && !only.includes(who))) continue;
@@ -177,7 +171,7 @@ export function partyRoutes(
     const key = `${si}:${j}`;
     if (stacks.has(key)) return stacks.get(key) ?? null;
     const at = youAt(si, j);
-    const stack = at && withYouAt(seg.scene.steps[j], at, rocksAt(seg.scene, j, seg.quarterTurns), f.rock);
+    const stack = at && withYouAt(seg.scene.steps[j], at, sceneRocksAt(seg.scene, j, seg.quarterTurns), f.rock);
     stacks.set(key, stack);
     return stack;
   };

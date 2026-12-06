@@ -1,9 +1,13 @@
 import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { takeTetherEnd, zoneCorners } from "../../lib/geometry";
+import { pastEndsOf, pieceLayers } from "../../lib/layers";
 import { markRole, partyOf } from "../../lib/party";
+import { withoutChangedRocks } from "../../lib/rocks";
+import { splitViewOf } from "../../lib/splitFrame";
 import type { Picture, Point, Preview, SlotName } from "../../types";
-import { Arena, pastEndsOf, pieceLayers, splitViewOf, withoutChangedRocks } from "./Arena";
+import { Arena } from "./Arena";
 import { BossMark } from "./BossMark";
+import { Pieces } from "./Pieces";
 import { Shape } from "./Shape";
 import { TakenTether } from "./TakenTether";
 import { Tether } from "./Tether";
@@ -62,10 +66,14 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
       pastEnds={pastEndsOf(pieces)}
       className={className}
       layers={{
-        ...layers,
+        ground: <Pieces pieces={layers.ground} />,
+        weapons: <Pieces pieces={layers.weapons} />,
+        pushes: <Pieces pieces={layers.pushes} />,
+        labels: <Pieces pieces={layers.labels} />,
+        marks: <Pieces pieces={layers.marks} />,
         tethers: (
           <>
-            {layers.tethers}
+            <Pieces pieces={layers.tethers} />
             {party.flatMap(([who, at]) => {
               const portal = f.partyTethers?.[who];
               return portal ? [<Tether key={who} portal={portal} to={at} other />] : [];

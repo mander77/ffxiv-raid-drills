@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import { ThemeContext, type ThemeState } from "../components/ThemeProvider";
+import { ThemeContext, type ThemeState } from "../lib/theme";
 
 /** The light or dark mode, and a way to change it. Use it inside ThemeProvider (App.tsx). */
 export function useTheme(): ThemeState {

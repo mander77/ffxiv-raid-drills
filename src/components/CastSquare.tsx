@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { CATEGORY_BORDER, CATEGORY_FILL } from "../lib/categoryStyle";
+import { KINDS } from "../lib/kinds";
 import type { Category, DrillKind } from "../types";
-import { CATEGORY_BORDER, CATEGORY_FILL } from "./CategoryIcons";
-import { KINDS, MechanicIcon } from "./MechanicIcon";
+import { MechanicIcon } from "./MechanicIcon";
 
 export interface CastSquareProps {
   /** The row's categories (the first one colours the square), whether it is the boss's own cast,

@@ -9,6 +9,7 @@ import { useWindowKeydown } from "../../hooks/useWindowKeydown";
 import { isPageKey } from "../../lib/dom";
 import { timerOf } from "../../lib/pressure";
 import { shuffle } from "../../lib/random";
+import { timelineRowOf } from "../../lib/timelineCard";
 import type { Option, QuizItem, SlotName } from "../../types";
 import { ArenaFrame } from "../arena/ArenaFrame";
 import { LearnPicture } from "../arena/LearnPicture";
@@ -16,7 +17,7 @@ import { PromptBar } from "../PromptBar";
 import { RuleBox } from "../RuleBox";
 import { StickyBar } from "../StickyBar";
 import { AnswerButton } from "./AnswerButton";
-import { TimelinePicture, timelineRowOf } from "./TimelinePicture";
+import { TimelinePicture } from "./TimelinePicture";
 import { TimerBar } from "./TimerBar";
 
 /** An answer as shown: its text and correctness, and `k`, its place in the question's own list,

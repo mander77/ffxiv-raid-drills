@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { CastSquare } from "../../src/components/CastSquare";
-import { KINDS } from "../../src/components/MechanicIcon";
+import { KINDS } from "../../src/lib/kinds";
 import type { DrillKind } from "../../src/types";
 
 /** The square of a kind, found by its name, as a player pointing at it reads it. */

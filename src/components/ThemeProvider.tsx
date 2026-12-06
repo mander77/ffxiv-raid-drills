@@ -1,19 +1,6 @@
-import { createContext, type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useState } from "react";
 import { useMediaQuery } from "../hooks/useMediaQuery";
-
-/** The modes you can pick. System follows the computer's light or dark setting. */
-export type Theme = "light" | "dark" | "system";
-
-export interface ThemeState {
-  /** The mode you picked. */
-  theme: Theme;
-  /** The mode on screen: your pick, or the computer's setting for System. */
-  resolved: "light" | "dark";
-  setTheme: (theme: Theme) => void;
-}
-
-/** The light or dark mode, for useTheme (src/hooks/useTheme.ts). */
-export const ThemeContext = createContext<ThemeState | null>(null);
+import { type Theme, ThemeContext } from "../lib/theme";
 
 /** Where the browser keeps your pick. index.html reads it too, before the page draws. */
 const STORAGE_KEY = "raid-drills-theme";
