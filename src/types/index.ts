@@ -9,6 +9,7 @@
 export type * from "./abilities";
 export type * from "./drills";
 export type * from "./fight";
+export type * from "./fightData";
 export type * from "./overlays";
 export type * from "./party";
 export type * from "./quiz";

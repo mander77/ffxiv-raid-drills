@@ -3,10 +3,9 @@
 import { useMemo } from "react";
 import { PageContainer } from "../components/PageContainer";
 import { type ChipGroup, QuizDeck } from "../components/quiz/QuizDeck";
-import type { FightData } from "../data/fights/types";
 import { useFight } from "../hooks/useFight";
 import { tabOf } from "../lib/tabs";
-import type { QuizItem } from "../types";
+import type { FightData, QuizItem } from "../types";
 
 /** The Learn cards in fight order, and one chip per mechanic, with its cards in fight order. */
 function deckOf(fight: FightData): { cards: QuizItem[]; chips: ChipGroup[] } {

@@ -2,11 +2,11 @@
 // player text may hold a word that the file's Checklist searches find.
 import { readFileSync } from "node:fs";
 import { assert, describe, test } from "vitest";
-import type { FightData } from "../../src/data/fights/types";
 import { CHECKS, CONVERSIONS } from "../../src/data/vocabulary";
 import { KINDS } from "../../src/lib/kinds";
 import { READY_SLOTS } from "../../src/lib/party";
 import { withSeed } from "../../src/lib/random";
+import type { FightData } from "../../src/types";
 import { FIGHT_DATA } from "../fights";
 import { MANY_FIGHTS_TIMEOUT } from "../m11s";
 import { slotsOf } from "../slots";

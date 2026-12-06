@@ -48,10 +48,10 @@
   "overrides": [
     {
       "includes": [
-        "src/data/fights/m11s/**/*.ts",
-        "!src/data/fights/m11s/index.ts",
-        "!src/data/fights/m11s/fightInfo.ts",
-        "!src/data/fights/m11s/reference.ts"
+        "src/data/fights/*/**/*.ts",
+        "!src/data/fights/*/index.ts",
+        "!src/data/fights/*/fightInfo.ts",
+        "!src/data/fights/*/reference.ts"
       ],
       "linter": {
         "rules": {
@@ -100,6 +100,60 @@
         "rules": {
           "style": {
             "useComponentExportOnlyModules": "error"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/lib/**",
+        "src/components/**",
+        "src/hooks/**",
+        "src/pages/**",
+        "src/stores/**",
+        "!src/components/icons.tsx",
+        "!src/components/ui/**"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "lucide-react": "Import icons from src/components/icons.tsx, where each icon has a name by its meaning."
+                },
+                "patterns": [
+                  {
+                    "group": ["**/data/fights/*", "**/data/fights/*/**", "!**/data/fights/index"],
+                    "message": "The shared code reads a fight through FightData (useFight, or the catalogue in src/data/fights/index.ts), never from its folder."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/data/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "lucide-react": "Import icons from src/components/icons.tsx, where each icon has a name by its meaning."
+                },
+                "patterns": [
+                  {
+                    "group": ["**/components", "**/components/**"],
+                    "message": "Fight data never imports a component: put what it needs in src/lib/ or src/types/."
+                  }
+                ]
+              }
+            }
           }
         }
       }

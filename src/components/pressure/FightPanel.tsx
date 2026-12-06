@@ -103,7 +103,7 @@ function Mechanic({ view: v, fight, seg, onGoTo, onGoToStep, onSpawns }: Mechani
           </div>
         </>
       ) : (
-        seg.scene.spawnPlay && (
+        seg.scene.spawning?.play && (
           <Button variant="outline" onClick={onSpawns}>
             Watch the Spawns Again
           </Button>

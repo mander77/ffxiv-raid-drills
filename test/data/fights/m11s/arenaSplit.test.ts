@@ -43,16 +43,16 @@ test("Arena Split: the tethers swap in the second round", { timeout: MANY_FIGHTS
   for (const s of SLOTS)
     eachFight(fights(s), (f) => {
       const rounds = f.segs.filter((seg) => seg.drills[0] === "m-split-fire"),
-        tethered = rounds.map((seg) => [...(seg.scene.tether ? [s] : []), ...Object.keys(seg.scene.partyTethers ?? {})]);
+        tethered = rounds.map((seg) => [...(seg.scene.tethers?.you ? [s] : []), ...Object.keys(seg.scene.tethers?.party ?? {})]);
       for (const t of tethered) assert.equal(t.length, 4, `${s}: four tethered players each round`);
       assert.deepEqual([...tethered[0], ...tethered[1]].sort(), ["H1", "H2", "M1", "M2", "MT", "OT", "R1", "R2"], `${s}: everyone once`);
       // The tethers come with the towers: each tower mechanic has its round's tethers, on the same portals.
       const first = f.segs.find((seg) => seg.title === "Arena Split: First Towers"),
         towers = f.segs.find((seg) => seg.title === "Arena Split: Second Towers");
-      assert.deepEqual(first?.scene.tether?.portal, rounds[0].scene.tether?.portal, `${s}: the first towers' portal`);
-      assert.deepEqual(towers?.scene.tether?.portal, rounds[1].scene.tether?.portal, `${s}: the second towers' portal`);
-      assert.deepEqual(first?.scene.partyTethers, rounds[0].scene.partyTethers, `${s}: the first towers' other tethers`);
-      assert.deepEqual(towers?.scene.partyTethers, rounds[1].scene.partyTethers, `${s}: the second towers' other tethers`);
+      assert.deepEqual(first?.scene.tethers?.you?.portal, rounds[0].scene.tethers?.you?.portal, `${s}: the first towers' portal`);
+      assert.deepEqual(towers?.scene.tethers?.you?.portal, rounds[1].scene.tethers?.you?.portal, `${s}: the second towers' portal`);
+      assert.deepEqual(first?.scene.tethers?.party, rounds[0].scene.tethers?.party, `${s}: the first towers' other tethers`);
+      assert.deepEqual(towers?.scene.tethers?.party, rounds[1].scene.tethers?.party, `${s}: the second towers' other tethers`);
     });
 });
 
@@ -87,14 +87,15 @@ test("Arena Split: the towers send you across only for a tether whose portal is 
         [rounds[0], side1],
         [rounds[1], side2],
       ] as const) {
-        const portal = seg.scene.tether?.portal;
+        const portal = seg.scene.tethers?.you?.portal;
         if (portal) assert.equal(side, portal[0] < 50 ? "east" : "west", `${s}: across from the portal`);
       }
       // Knocked along from your first tower to the other end, unless you walked back (firstRound).
       const walked = /so you walk to the/.test(rounds[0].scene.setup.join(" "));
-      if (!rounds[0].scene.tether)
+      if (!rounds[0].scene.tethers?.you)
         assert.deepEqual([side1, end1], [home, walked ? tower : other(tower)], `${s}: round 1, knocked along from your first tower`);
-      if (!rounds[1].scene.tether) assert.deepEqual([side2, end2], [side1, other(end1)], `${s}: round 2, knocked along from round 1's end`);
+      if (!rounds[1].scene.tethers?.you)
+        assert.deepEqual([side2, end2], [side1, other(end1)], `${s}: round 2, knocked along from round 1's end`);
       // The second towers are in the quadrant where round 1 ended.
       const p = zoneCenter(stepZone(towers2.scene.steps[0], []) ?? { c: [50, 50], r: 0 });
       assert.equal(p[0] < 50 ? "west" : "east", side1, `${s}: second towers, platform`);
@@ -109,7 +110,7 @@ test("Arena Split: each Majestic Meteor puddle goes off at its cactbot hit", { t
       .forEach((seg, i) => {
         const hits = [1, 2, 3].map((n) => cactbot(`Majestic Meteor ${n}` as LineName, i + 1));
         // With a tether, the first step is the wait for the Fire Breath markers, at their line.
-        const k = seg.scene.tether ? 1 : 0;
+        const k = seg.scene.tethers?.you ? 1 : 0;
         if (k) {
           assert.isUndefined(seg.scene.steps[0].drop, `${seg.title}: no puddle while you wait`);
           assert.equal(seg.due[0], cactbot("--Fire Breath Markers--", i + 1), `${seg.title}: wait until the markers`);
@@ -131,8 +132,8 @@ test("Arena Split: a round 1 tether shows from the first towers, before the knoc
       if (!towers || !round1) throw new Error("no first towers or round 1");
       // The tether comes before the tower's knockback (its hit) and is the same tether as round 1's.
       assert.isBelow(towers.from, towers.due[0], `${s}: shown before the knockback`);
-      assert.deepEqual(towers.scene.tether?.portal, round1.scene.tether?.portal, `${s}: the round 1 tether`);
-      assert.include(towers.scene.setup.join(" "), round1.scene.tether ? "You have a tether" : "No tether", s);
+      assert.deepEqual(towers.scene.tethers?.you?.portal, round1.scene.tethers?.you?.portal, `${s}: the round 1 tether`);
+      assert.include(towers.scene.setup.join(" "), round1.scene.tethers?.you ? "You have a tether" : "No tether", s);
     });
 });
 
@@ -145,7 +146,7 @@ const GRID: Point[] = Array.from({ length: 101 * 101 }, (_x, i): Point => [i % 1
 /** In a round of tethers, when they resolve: your correct area and every other tethered player's
     spot are at the end opposite their portal, and no correct spot is at the portal's end. */
 function assertCrossed(sc: Scene, s: SlotName, what: string): void {
-  const k = sc.tethersResolve;
+  const k = sc.tethers?.resolve;
   if (k === undefined) throw new Error(`${what}: the tethers never resolve`);
   // Answer each step before it at its shown spot, as the moving marker does.
   const results: StepResult[] = [];
@@ -156,18 +157,18 @@ function assertCrossed(sc: Scene, s: SlotName, what: string): void {
     results.push({ p, correct: true, z, drop: st.drop ? p : null });
   }
   const step = sc.steps[k];
-  if (sc.tether) {
+  if (sc.tethers?.you) {
     const z = stepZone(step, results);
     if (!z) throw new Error(`${what}: the tether step has no zone`);
-    const across = opposite(endAt(sc.tether.portal)),
+    const across = opposite(endAt(sc.tethers?.you.portal)),
       inside = GRID.filter((p) => inZone(p, z));
     assert.isAbove(inside.length, 0, `${what}: a correct spot is left`);
     assert.ok(
       inside.every((p) => endAt(p) === across),
-      `${what}: ${s}'s portal is at the ${endAt(sc.tether.portal)} end, so every correct spot is at the ${across} end`,
+      `${what}: ${s}'s portal is at the ${endAt(sc.tethers?.you.portal)} end, so every correct spot is at the ${across} end`,
     );
   }
-  for (const [who, portal] of Object.entries(sc.partyTethers ?? {})) {
+  for (const [who, portal] of Object.entries(sc.tethers?.party ?? {})) {
     const p = step.party?.[who as SlotName];
     if (!Array.isArray(p)) throw new Error(`${what}: ${who} has no spot when the tethers resolve`);
     assert.equal(endAt(p as Point), opposite(endAt(portal)), `${what}: ${who} stretches across from their portal`);

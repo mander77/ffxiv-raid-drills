@@ -3,8 +3,7 @@
 // picks from saved settings or a link. Every fight calls these with its own ability list.
 
 import { CATEGORIES } from "../data/categories";
-import type { ChoiceRow } from "../data/fights/types";
-import type { Ability, Category, Choices, Fight, FightBuild, Hit, Reach, SlotName, TimelineEvent, TLEvent } from "../types";
+import type { Ability, Category, ChoiceRow, Choices, Fight, FightBuild, Hit, Reach, SlotName, TimelineEvent, TLEvent } from "../types";
 import { withoutClockRocks } from "./rocks";
 import { sec } from "./time";
 
@@ -68,8 +67,8 @@ export interface FightRules {
   abilities: readonly Ability[];
   /** The boss's reach, for the rest formation. */
   reach: Reach;
-  /** A rock's radius (Fight.rock). */
-  rock: number;
+  /** For a fight with rocks: a rock's radius (Fight.rock). */
+  rock?: number;
   /** How long after a hit the boss turns to face his next spot (Fight.turnAfter). */
   turnAfter: number;
 }

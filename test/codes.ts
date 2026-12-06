@@ -1,8 +1,7 @@
 // Pattern codes for the tests: fixed lists, and a loop over them that names the code when a test fails.
 
-import type { FightData } from "../src/data/fights/types";
 import { random, withSeed } from "../src/lib/random";
-import type { Drill } from "../src/types";
+import type { Drill, FightData } from "../src/types";
 
 /** The fixed pattern codes the safety tests build, for every fight (codesOf). For M11S they reach
     every variant (test/data/fights/m11s/codes.test.ts checks it) and many weapon spots and orders. */

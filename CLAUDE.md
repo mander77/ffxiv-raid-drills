@@ -239,7 +239,9 @@ src/types/          the shared types, one file per area; index.ts re-exports the
                      (slots, roles), zones (Point, Zone), overlays (Overlay, Boss), drills (Step,
                      Scene, Drill), quiz (QuizItem, Picture), abilities (TimelineEvent, Ability),
                      fight (Fight, FightSeg, Hit, Choices; a split arena in Fight.platforms and
-                     Scene.platforms) and reference (ReferenceEntry)
+                     Scene.platforms), reference (ReferenceEntry) and fightData (FightData: what
+                     a fight gives the site, its data, arena sizes and full fight, `fullFight`;
+                     the contract between the shared code and each fight)
 src/lib/party.ts     party slots: roles, light parties, slot names (SLOT_NAMES), isTank (a type
                      guard), otherTank, isSupport (a tank or a healer), partyBy (every other player
                      at a spot).
@@ -282,8 +284,6 @@ src/lib/reference.ts the Cheat Sheet lookups (learnCard, practiceDrill, slotAnsw
 src/data/fights/index.ts  the catalogue of fights (FIGHTS: each one's id, names and load, an
                      import() of its folder), fightById, and loadFight (its data, loaded once;
                      loadEveryFight). Add a new fight here.
-src/data/fights/types.ts  FightData: what a fight gives the site (its data, arena sizes, and its
-                     full fight, `fullFight`)
 src/data/categories.ts    the ability categories' names (CATEGORIES), shared by every fight
 src/data/sourceLookups.ts the lookups a fight binds to its source.gen.ts (cactbot, bossmod...)
 src/lib/route.ts     the moving marker's route (correctRoute, clickRoute, runnerAt, showOf), shared
@@ -520,12 +520,19 @@ rebase, run CI or approve a preview again when `main` moves.
     `icons.tsx` and its own `samples.tsx`; shadcn/ui's files (`ui/`, `utils.ts`) have none. Find
     elements by role and text, the way a player would.
   - Biome checks every file in `src/`, `test/`, `e2e/`, `scripts/` and the fight-review skill's scripts by itself (globs in
-    `files.includes` in `biome.json`), so a new file needs no entry. Biome formats M11S's data
-    files like every other file. In them (`src/data/fights/m11s/` and every folder in it, but the
+    `files.includes` in `biome.json`), so a new file needs no entry. Biome formats every fight's data
+    files like every other file. In them (every folder in `src/data/fights/<id>/`, but its
     top-level `index.ts`, `fightInfo.ts` and `reference.ts`) it skips the lint rules
     `useTemplate` and `noComponentHookFactories` (a `byRole` key such as `Melee` is a role,
     not a React component). Every fight's
     `sources.json` and generated files stay out: the scripts write them.
+  - Imports go one way, and Biome's `noRestrictedImports` stops the rest: the engine
+    (`src/lib`, `src/components`, `src/hooks`, `src/pages`, `src/stores`) never imports a
+    fight's folder, only the catalogue (`src/data/fights/index.ts`) and `FightData`
+    (`src/types/fightData.ts`); `src/data` never imports `src/components`.
+  - A field only some fights need is an optional group in the shared types, never loose among
+    the shared fields (`Scene.tethers`, `Scene.spawning`, `Fight.platforms`), and the engine
+    skips what a fight leaves out (no `ArenaSizes.rock`: no rock is drawn).
 - Leave the values in `src/data/` and `src/lib/geometry.ts` as they are. They are checked against
   cactbot and BossMod. Names may change, with the owner's OK.
 - A fight time or an attack size is never typed by hand: read it from `source.gen.ts` with
@@ -612,12 +619,13 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Bait circle**: a circle on you the size of the attack you bait, while its step is asked
   (`Step.bait`). The full fight draws it on your moving marker.
 - **Tether**: a line from a portal to a player (`{t:"tether"}`, `Tether.tsx`), red until
-  it is **stretched** (`TETHER_STRETCH`), then blue. A scene's `tether` is your own: it follows
-  you. Its `partyTethers` are the other players' (each one's portal): each follows its player.
-  A **taken tether** (`Scene.takeTethers`, `TakeTether`) runs from its portal to its rock until
+  it is **stretched** (`TETHER_STRETCH`), then blue. A scene's tethers are `Scene.tethers`: its `you` is
+  your own, which follows you. Its `party` are the other players' (each one's portal): each
+  follows its player.
+  A **taken tether** (`Scene.tethers.take`, `TakeTether`) runs from its portal to its rock until
   its player stands on its line (`takeTetherEnd`), then to that player (Meteorain's Fatality
   tethers, which the tanks take). On the fight clock every tether goes at the hit of the step
-  `tethersResolve`, or, for a segment with `FightSeg.tethers`, shows and goes at its times
+  `tethers.resolve`, or, for a segment with `FightSeg.tethers`, shows and goes at its times
   (`takeTethersShown`). A **guide** is a move, not a tether.
 - **Rock**: a meteor on the floor (`{t:"rock"}`). A hit **cracks** it (`state: "broken"`) or
   removes it (`"gone"`); a Line Stack leaves it **burning** (`"burning"`, glowing cracks) until

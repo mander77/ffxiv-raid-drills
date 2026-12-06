@@ -13,7 +13,6 @@ import { CategoryKey } from "../components/CategoryKey";
 import { LineList } from "../components/LineList";
 import { PageContainer } from "../components/PageContainer";
 import { PageTitle } from "../components/PageTitle";
-import type { FightData } from "../data/fights/types";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
 import { useSectionInView } from "../hooks/useSectionInView";
@@ -24,7 +23,7 @@ import { learnCard, practiceDrill, referenceByPhase, slotAnswer } from "../lib/r
 import { tabOf } from "../lib/tabs";
 import { scoresOf, useProgressStore } from "../stores/progress";
 import { useSlotStore } from "../stores/slot";
-import type { ReferenceEntry, SlotName } from "../types";
+import type { FightData, ReferenceEntry, SlotName } from "../types";
 
 /** The phases of the fight in order, each with its mechanics. */
 type SheetPhases = ReturnType<typeof referenceByPhase>;

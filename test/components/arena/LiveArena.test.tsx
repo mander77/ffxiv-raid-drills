@@ -201,7 +201,7 @@ test("Arena Split: your tether follows you, red until it is stretched, and the o
     results.push({ p: zoneCenter(z), correct: true, z, drop: st.drop ? zoneCenter(z) : null });
     rerender(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
   };
-  const portal = scene.tether?.portal;
+  const portal = scene.tethers?.you?.portal;
   if (!portal) throw new Error("no tether");
   const mine = (): string | undefined => tethersOn(container).find((c) => samePoint(c.from, portal))?.name;
   // From the first step: your tether to your mark, at the south end where the towers threw you,
@@ -244,10 +244,10 @@ test.each(["m-split-tower", "m-split-fire", "m-split-towers2"])(
     for (const s of slotsOf(M11S, id))
       eachOf(codes, (code) => {
         const { scene } = buildPattern(drill, s, code),
-          others = scene.partyTethers ?? {},
+          others = scene.tethers?.party ?? {},
           portals = scene.overlays.flatMap((o) => (o.t === "portal" && !o.vert ? [[o.x, o.y]] : []));
         // Four tethers in a round: yours when you have one, and each other tethered player's.
-        assert.equal(Object.keys(others).length + (scene.tether ? 1 : 0), 4, `${s}: four tethered players`);
+        assert.equal(Object.keys(others).length + (scene.tethers?.you ? 1 : 0), 4, `${s}: four tethered players`);
         const results: StepResult[] = [];
         const { container, rerender, unmount } = render(
           <LiveArena scene={scene} quarterTurns={0} results={[]} showLast={false} hint={false} />,
@@ -796,7 +796,7 @@ test("Meteorain: in Practice, a tank's tether runs to its rock until the tank ta
     for (const slot of ["MT", "OT"] as const)
       eachOf(CODES.slice(0, 8), (code) => {
         const { scene, quarterTurns } = buildPattern(drill, slot, code);
-        const lines = scene.takeTethers?.lines ?? [];
+        const lines = scene.tethers?.take?.lines ?? [];
         assert.lengthOf(lines, 2, `${id} ${slot}: both tethers`);
         const props = { scene, quarterTurns, hint: false };
         // While you are asked, each runs to its rock, unless its tank starts in its path: a tether

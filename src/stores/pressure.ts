@@ -3,8 +3,7 @@
 // Watch the correct moves.
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { FightData } from "../data/fights/types";
-import type { Choices } from "../types";
+import type { Choices, FightData } from "../types";
 
 /** The seconds to decide that the quick round offers. */
 export const DECIDE_SECONDS = [4, 6, 8, 10] as const;

@@ -28,12 +28,11 @@ export interface Picture {
   /** Where the other players stand on the answer picture. A player the picture draws itself keeps
       their own mark. */
   party?: Partial<Record<SlotName, Point>>;
-  /** The other players' tethers on the answer picture: each tethered player's portal. Each runs
-      to where that player stands in `party`, lighter than yours. */
-  partyTethers?: Partial<Record<SlotName, Point>>;
-  /** Tethers a player takes: each runs to its player once the picture has them on its line
-      (their mark, or on the answer their spot in `party`), else to its rock. */
-  takeTethers?: readonly TakeTether[];
+  /** For a picture with tethers. `party`: the other players' tethers on the answer picture, each
+      tethered player's portal; each runs to where that player stands in `party`, lighter than
+      yours. `take`: tethers a player takes; each runs to its player once the picture has them on
+      its line (their mark, or on the answer their spot in `party`), else to its rock. */
+  tethers?: { party?: Partial<Record<SlotName, Point>>; take?: readonly TakeTether[] };
 }
 
 export interface Option {

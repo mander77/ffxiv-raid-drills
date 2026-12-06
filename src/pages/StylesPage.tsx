@@ -14,7 +14,6 @@ import { MechanicIcon } from "../components/MechanicIcon";
 import { PageContainer } from "../components/PageContainer";
 import { CATEGORIES } from "../data/categories";
 import { loadEveryFight } from "../data/fights";
-import type { FightData } from "../data/fights/types";
 import { CATEGORY_ICON, CATEGORY_TEXT } from "../lib/categoryStyle";
 import { FightDataContext } from "../lib/fightScope";
 import { KINDS } from "../lib/kinds";
@@ -23,7 +22,7 @@ import { READY_SLOTS } from "../lib/party";
 import { drillFor, kindsOf } from "../lib/practice";
 import { withSeed } from "../lib/random";
 import { pageTitle } from "../lib/tabs";
-import type { Category, Drill, DrillKind, Marker, Overlay, Scene } from "../types";
+import type { Category, Drill, DrillKind, FightData, Marker, Overlay, Scene } from "../types";
 import {
   ANSWER_STYLES,
   ARENA_LINES,

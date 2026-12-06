@@ -1,7 +1,6 @@
 // The lookups of the Cheat Sheet's reference (a fight's `reference`): the cards and drills an
 // entry names, the answer for your slot, and the entries by phase.
-import type { FightData } from "../data/fights/types";
-import type { Drill, QuizItem, ReferenceEntry, SlotName } from "../types";
+import type { Drill, FightData, QuizItem, ReferenceEntry, SlotName } from "../types";
 import { otherLightParty } from "./party";
 
 /** The Learn card with this id. It throws for an id that is not a card, which the tests catch. */

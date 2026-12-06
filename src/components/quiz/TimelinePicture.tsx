@@ -1,9 +1,8 @@
 import { useMemo } from "react";
-import type { FightData } from "../../data/fights/types";
 import { useFight } from "../../hooks/useFight";
 import { clock, sec } from "../../lib/time";
 import { cn } from "../../lib/utils";
-import type { Category } from "../../types";
+import type { Category, FightData } from "../../types";
 import { CategoryIcons } from "../CategoryIcons";
 
 /** At least this many rows show after the one that just happened, and at most MAX_ROWS. */

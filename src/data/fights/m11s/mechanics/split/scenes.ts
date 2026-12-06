@@ -389,8 +389,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
     platforms: {},
     boss: BOSS,
     overlays: portalsOf(r.endsSide),
-    ...(tether ? { tether: { portal, you } } : {}),
-    partyTethers: partyPortals(s, r.plan, r.endsSide),
+    tethers: { ...(tether ? { you: { portal, you } } : {}), party: partyPortals(s, r.plan, r.endsSide) },
     party: { slot: s, start: { ...party.start, [s]: party.you } },
     steps: [
       ...(tether
@@ -482,7 +481,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
     rule: SPLIT_ROUND_RULE,
   };
   // Every tether resolves at the last step: each one's line goes off (Majestic Meteowrath).
-  return { ...sc, tethersResolve: sc.steps.length - 1 };
+  return { ...sc, tethers: { ...sc.tethers, resolve: sc.steps.length - 1 } };
 }
 
 /** "east", "south"...: the way a unit vector points. */
@@ -526,8 +525,7 @@ export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, 
     platforms: {},
     boss: BOSS,
     overlays: [...SPLIT_TOWERS, ...portalsOf(endsSide)],
-    ...(tether ? { tether: { portal: tether.portal, you: mark } } : {}),
-    partyTethers: partyPortals(s, r1, endsSide),
+    tethers: { ...(tether ? { you: { portal: tether.portal, you: mark } } : {}), party: partyPortals(s, r1, endsSide) },
     // Each player starts at their tower, as the lineup left them (Hector's video, 12:53). You start
     // in its middle, your tether's end, which is in neither half: your lineup spot can be in the answer.
     party: { slot: s, start: { ...Object.fromEntries(SLOT_NAMES.filter((x) => x !== s).map((x) => [x, lineupSpot(x)])), [s]: at } },
@@ -582,8 +580,7 @@ export function splitTowers(
     boss: BOSS,
     // With a tether, your mark is the tether's end, drawn with it.
     overlays: [...SPLIT_TOWERS, ...portalsOf(endsSide), ...(mine ? [] : [mark])],
-    ...(mine ? { tether: mine } : {}),
-    partyTethers: partyPortals(s, r2, endsSide),
+    tethers: { ...(mine ? { you: mine } : {}), party: partyPortals(s, r2, endsSide) },
     party: { slot: s, start: { ...cornersAfter(s, r1), [s]: [mark.x, mark.y] } },
     steps: [
       {

@@ -24,7 +24,7 @@ November 24: the site can hold more than one fight. This is step 0 of issue #99 
 drafts a new fight). M11S is still the only fight, so nothing changed for the player.
 
 - Each fight has a folder, `src/data/fights/<id>/`. Its `index.ts` exports one `FightData`
-  (`src/data/fights/types.ts`): its names and strats, sources, drills, cards, pictures, timeline,
+  (`src/types/fightData.ts`): its names and strats, sources, drills, cards, pictures, timeline,
   abilities, reference, arena sizes and full fight. `FIGHTS` in `src/data/fights/index.ts` lists
   the fights. The shared code reads a fight only through `FightData`, never from a fight's files,
   so a new fight needs no change to the shared code. A made-up test fight in
@@ -71,6 +71,17 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   registry when fight 2 or 3 shows the need: when each new fight adds members to `Overlay` and
   cases to `Shape.tsx`, fills the shared types with groups that only one fight uses, or puts
   `if (the fight has X)` branches in the engine. Start with the overlays, where fights differ most.
+- December 5 (issue #345): the fight-only fields that were still required or loose became
+  optional groups. `ArenaSizes.tornado` and `ArenaSizes.rock`, `Fight.rock` and
+  `FightRules.rock` are optional: a fight with no rocks or tornadoes leaves them out, and the
+  arena draws none. `Scene`'s tethers are one group, `Scene.tethers` (`you`, `party`, `take`,
+  `resolve`), as are a `Picture`'s (`party`, `take`), and its spawning pieces are
+  `Scene.spawning` (`play`, `ahead`). The test fight gives none of them. The contract,
+  `FightData` with `ArenaSizes` and `ChoiceRow`, moved from `src/data/fights/types.ts` to
+  `src/types/fightData.ts`, so the engine imports nothing from `src/data/` but the catalogue.
+  Biome's `noRestrictedImports` now enforces the import direction: the engine never imports a
+  fight's folder, and `src/data` never imports a component. The lint override for the data
+  files is a glob over every fight's folder, so fight 2's `byRole` keys pass too.
 
 ## Each fight loads on its own (issue #263)
 
@@ -986,14 +997,14 @@ static wins.
   to each other", and the Toxic Friends Arena Split raidplan (slide 3) says "use body language".
   So each try rolls who walks, the setup says it, and both slots learn both ways (`firstRound`).
 - Arena Split, the other players' tethers (issue 308): every tethered player shows their tether,
-  in the towers and the rounds, in Pressure and Practice (`Scene.partyTethers`). They are drawn
+  in the towers and the rounds, in Pressure and Practice (`Scene.tethers.party`). They are drawn
   thinner and lighter than yours, so yours reads first (the owner). Who is tethered
   and their portal come from the round's plan: a tether ends on the platform across from its
   portal, at the end away from it (`partyPortals`). The towers now draw all four portals, as the
   rounds do. On the fight clock every tether goes at Majestic Meteowrath's hit (cactbot), the
-  round's last step (`tethersResolve`). Practice keeps them on the answer, as it did with the
+  round's last step (`Scene.tethers.resolve`). Practice keeps them on the answer, as it did with the
   tethers it drew there before. The Learn pictures of the towers and the rounds show them too, on
-  the answer picture with the other players (`Picture.partyTethers`), from the same scene as the
+  the answer picture with the other players (`Picture.tethers.party`), from the same scene as the
   players; the towers pictures now show all four portals.
 - Arena Split, a tether stretches across (owner, 2026-12-03, issue 326): a portal in the south
   half means a spot at the north end, and the other way round. A spot at the portal's own end is
@@ -1003,13 +1014,13 @@ static wins.
   end says so too. `test/data/fights/m11s/arenaSplit.test.ts` checks every round, in Practice and
   the full fight, for you and every other tethered player.
 - Meteorain, a tether a tank takes (issue 316): each Fatality tether runs from its portal to its
-  rock until its tank stands on its line, then to the tank, and follows them (`Scene.takeTethers`,
+  rock until its tank stands on its line, then to the tank, and follows them (`Scene.tethers.take`,
   `takeTetherEnd`). No source gives when a tank takes it (cactbot has only "--tethers--" and
   Foregone Fatality; BossMod's ForegoneFatality only counts casts), so the arena uses the game's
   rule: a tether goes to whoever stands in it. "On its line" is `TETHER_HALF` each side, the same
   width a tank's correct answer has. While a tank's step is asked, the other tank has not moved,
   so both tethers run to their rocks and the answer does not show. On the fight clock the tethers
-  go at the hit of `tethersResolve` (the tank's step, and the Last Line Stack's first step).
+  go at the hit of `Scene.tethers.resolve` (the tank's step, and the Last Line Stack's first step).
   For the other roles the Second and Third Sets have no step due at that hit, so their segments
   give the tethers cactbot's times (`FightSeg.tethers`, issue 323): from "--tethers--" until
   Foregone Fatality. The Last Line Stack has no "--tethers--" line: its tethers show as the NW

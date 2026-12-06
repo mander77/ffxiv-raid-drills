@@ -4,7 +4,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
-import type { FightInfo } from "./src/data/fights/types.ts";
+import type { FightInfo } from "./src/types/fightData.ts";
 import { LongestFirst } from "./test/sequencer.ts";
 
 /** Each fight's short name, from its fightInfo.ts, in the order of the fight folders. The config

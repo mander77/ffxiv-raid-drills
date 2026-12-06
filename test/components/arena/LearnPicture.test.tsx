@@ -26,7 +26,7 @@ test.each(["k-split-kb", "k-split-fb", "k-split-corner", "k-split-towers23"])(
     for (const s of SLOT_NAMES) {
       const f = LEARN_PICTURES[id]?.(s);
       if (!f) throw new Error(`no picture ${id}`);
-      const tethered = Object.entries(f.partyTethers ?? {});
+      const tethered = Object.entries(f.tethers?.party ?? {});
       assert.isAtLeast(tethered.length, 3, `${s}: the others' tethers`);
       const { container, unmount } = render(<LearnPicture fig={f} answered label={id} />);
       const marks = new Map(

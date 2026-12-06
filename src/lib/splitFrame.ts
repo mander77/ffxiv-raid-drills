@@ -1,5 +1,4 @@
-import type { ArenaSizes } from "../data/fights/types";
-import type { Point } from "../types";
+import type { ArenaSizes, Point } from "../types";
 import { round2 } from "./geometry";
 
 /** How an arena picture frames its floor: moved `x` and `y` arena units, drawn `s` times its

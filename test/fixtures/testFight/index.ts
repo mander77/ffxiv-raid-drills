@@ -1,8 +1,7 @@
 // A second, made-up fight for the tests: the smallest FightData that fills every tab, in its own
 // folder, with no change to the shared code. Its names and numbers are the tests' own choice, not a
 // real fight.
-import type { FightData } from "../../../src/data/fights/types";
-import type { Drill, Fight, Point, QuizItem, Scene, SlotName, Step } from "../../../src/types";
+import type { Drill, Fight, FightData, Point, QuizItem, Scene, SlotName, Step } from "../../../src/types";
 
 const PHASE = "Phase 1: Test Phase";
 
@@ -88,7 +87,6 @@ function build(s: SlotName, code: string): Fight {
     choices: {},
     slot: s,
     reach: { hitbox: 10, melee: 18 },
-    rock: 5,
     turnAfter: 1,
   };
 }
@@ -98,7 +96,7 @@ export const TEST_FIGHT: FightData = {
   info: { short: "TEST", full: "The Test Boss (Savage)", strats: ["Test Strat"] },
   links: { guide: "https://example.com/guide", cactbot: "https://example.com/cactbot", bossmod: "https://example.com/bossmod" },
   sources: [{ href: "https://example.com/guide", label: "Test guide" }],
-  arena: { hitbox: 10, melee: 18, tower: 8, tornado: 10, rock: 5 },
+  arena: { hitbox: 10, melee: 18, tower: 8 },
   drills: [DRILL],
   learnCards: [LEARN],
   learnGroups: [{ name: "Test", ids: [LEARN.id] }],

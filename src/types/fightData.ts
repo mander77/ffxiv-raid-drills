@@ -1,24 +1,16 @@
 // What a fight gives the site: everything the tabs, the arena and the full fight read from it.
-// Each fight has its own folder in src/data/fights/ and builds one FightData in its index.ts. The
+// This is the contract between the shared code and each fight. Each fight has its own folder in
+// src/data/fights/ and builds one FightData in its index.ts. The
 // shared code never imports a fight's files; it reads the fight you are on (useFight) or the
 // catalogue of fights (FIGHTS in index.ts), which loads each fight's data when it opens.
-import type {
-  Ability,
-  Category,
-  Choices,
-  Drill,
-  Fight,
-  Overlay,
-  Phase,
-  Picture,
-  Point,
-  QuizItem,
-  ReferenceEntry,
-  Role,
-  SlotName,
-  TankSpots,
-  TimelineEvent,
-} from "../../types";
+import type { Ability, Category, TimelineEvent } from "./abilities";
+import type { Drill, Phase } from "./drills";
+import type { Choices, Fight, TankSpots } from "./fight";
+import type { Overlay } from "./overlays";
+import type { Role, SlotName } from "./party";
+import type { Picture, QuizItem } from "./quiz";
+import type { ReferenceEntry } from "./reference";
+import type { Point } from "./zones";
 
 /** The fight's names, and the strats its positions follow (the group's wtfdig guide). */
 export interface FightInfo {
@@ -45,11 +37,12 @@ export interface ArenaSizes {
   melee: number;
   /** A tower's radius, when a tower overlay gives none. */
   tower: number;
-  /** A tornado's radius: the voidzone it puts on the floor. */
-  tornado: number;
-  /** A rock's radius: as far out from its middle as it blocks a line of sight. The arena draws
-      every rock this size. */
-  rock: number;
+  /** For a fight with tornadoes: a tornado's radius, the voidzone it puts on the floor. Left
+      out, the arena draws no tornado. */
+  tornado?: number;
+  /** For a fight with rocks: a rock's radius, as far out from its middle as it blocks a line of
+      sight. The arena draws every rock this size. Left out, it draws no rock. */
+  rock?: number;
   /** When the arena splits in two: each platform's left and right edge, the half width of the
       drawing that shows both, how far outside the outer walls the tether portals stand, and how
       long a tether is before it counts as stretched. */

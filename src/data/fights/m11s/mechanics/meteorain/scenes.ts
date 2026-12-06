@@ -200,7 +200,7 @@ export function secondLineStack(s: SlotName): Scene {
     boss: BOSS,
     overlays: [rock(METEOR_ROCKS.ne), rock(METEOR_ROCKS.sw)],
     // The tank tethers, which each tank takes on its line.
-    takeTethers: { lines: tethers.takes },
+    tethers: { take: { lines: tethers.takes } },
     // Everyone, you too, is where the first set left them: the melee by the rocks they dropped,
     // the ranged in the NW Line Stack. The healers go in for the markers.
     party: { slot: s, start: { ...firstSetEnds(s), H1: stackedAt("H1", CENTER), H2: stackedAt("H2", CENTER) } },
@@ -259,7 +259,7 @@ export function rangedThirdMeteor(s: SlotName): Scene {
       rock(METEOR_ROCKS.sw),
       rock(METEOR_ROCKS.sw2),
     ],
-    takeTethers: { lines: tethers.takes },
+    tethers: { take: { lines: tethers.takes } },
     // The healers are by their rocks, and the melee and ranged, you too, behind the NE rock,
     // where the second set left them.
     party: { slot: s, start: { ...secondSetEnds(s), ...tethers.tanks } },
@@ -536,8 +536,7 @@ export function tankTetherScene(s: SlotName, set: TetherSet, given?: ReturnType<
     overlays: onFloor.map(rock),
     // Both tethers run to their rocks until each tank stands on its own, so the other tank's spot
     // shows only once you answer. They go once they hit (Foregone Fatality), when your step is due.
-    takeTethers: { lines: tethers.takes },
-    tethersResolve: 0,
+    tethers: { take: { lines: tethers.takes }, resolve: 0 },
     // The second set starts where the first left everyone: the tanks in front, under the boss. A
     // tether takes whoever stands in its path, so when the OT's runs through their spot it is
     // theirs from the start. Practice's third set adds a start (onEarlierTether); the last set
@@ -614,7 +613,7 @@ export const meteorSecondDrill: Drill["build"] = (s) =>
         boss: BOSS,
         overlays: [rock(METEOR_ROCKS.ne), rock(METEOR_ROCKS.sw)],
         // The tank tethers come just after the markers, with the second step.
-        takeTethers: { from: 1, lines: tethers.takes },
+        tethers: { take: { from: 1, lines: tethers.takes } },
         // Everyone, you too, is where the first set left them (firstSetEnds).
         party: { slot: s, start: firstSetEnds(s) },
         // Both healers carry a meteor marker from the markers until the drop: you, and the other
@@ -683,7 +682,7 @@ export const meteorThirdDrill: Drill["build"] = (s) =>
             ],
             boss: BOSS,
             overlays: [rock(METEOR_ROCKS.nw), rock(METEOR_ROCKS.sw), rock(METEOR_ROCKS.sw2)],
-            takeTethers: { lines: tethers.takes },
+            tethers: { take: { lines: tethers.takes } },
             // R1 and R2 carry their meteor markers until the meteors land (cactbot's "--Meteor Markers 3--").
             headMark: meteorBaiters("R1", "R2", METEOR_ROCKS.sw3),
             // The tanks are on their tethers, and the ranged in close for the meteor markers (Hector's
@@ -726,8 +725,7 @@ export function lastLineStack(s: SlotName): Scene {
     overlays: [rock(METEOR_ROCKS.ne2), rock(METEOR_ROCKS.sw), rock(METEOR_ROCKS.sw2), rock(METEOR_ROCKS.sw3)],
     // The tethers hit at the third Foregone Fatality, before the first step is due: they and their
     // portals go with that step's hit (BossMod turns ForegoneFatality off with that Line Stack).
-    takeTethers: { lines: tethers.takes },
-    tethersResolve: 0,
+    tethers: { take: { lines: tethers.takes }, resolve: 0 },
     // The ranged are on the rocks they dropped, the others, you too, where the third Line Stack was.
     // The tanks wait in max melee, east and south, until the last tethers show (LAST_TETHER_WAIT).
     party: { slot: s, start: { ...thirdSetEnds(s), ...LAST_TETHER_WAIT } },
@@ -792,7 +790,7 @@ function onEarlierTether(s: SlotName, scene: Scene): Scene {
   /** A tank who starts in the path of a new tether takes it at once: a tether takes whoever stands
       in its path, so it would be theirs before you answer. */
   const inNewPath = (tanks: Record<"MT" | "OT", Point>): boolean =>
-    (scene.takeTethers?.lines ?? []).some((t) => Object.values(tanks).some((p) => takeTetherEnd(t, p) !== t.rock));
+    (scene.tethers?.take?.lines ?? []).some((t) => Object.values(tanks).some((p) => takeTetherEnd(t, p) !== t.rock));
   // The app's choice: an earlier tether that would leave a tank in a new tether's path rolls again.
   let before = roll();
   while (inNewPath(before.tanks)) before = roll();

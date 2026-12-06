@@ -5,7 +5,7 @@
 // FightDataContext. Components read them with useFightScope and useFight (src/hooks/).
 import { createContext } from "react";
 import { FIGHTS, type FightEntry, fightById } from "../data/fights";
-import type { FightData } from "../data/fights/types";
+import type { FightData } from "../types";
 
 export interface FightScope {
   /** The fight, or null when the address names none and there is more than one to pick from. */

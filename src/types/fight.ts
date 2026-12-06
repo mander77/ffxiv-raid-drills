@@ -36,7 +36,7 @@ export interface FightSeg {
   jumps?: readonly number[];
   /** When each piece with a `spawn` number spawns, in seconds into the fight, for a scene whose
       pieces come in one at a time (in M11S, Ultimate Trophy Weapons). A piece shows from its
-      time, and nobody can know its spot before then. Left out, the scene's spawnAhead rule shows
+      time, and nobody can know its spot before then. Left out, the scene's `spawning.ahead` rule shows
       them. */
   spawns?: readonly number[];
   /** Where to pre-position before this stretch, when the first move is known in advance (the
@@ -51,10 +51,10 @@ export interface FightSeg {
   /** The first hit of an attack that hits several times until the last due (Massive Meteor's
       five): Watch the Correct Moves shows the last answer from then, while the attack goes off. */
   firstHit?: number;
-  /** When the scene's tethers a player takes (Scene.takeTethers) show on the fight clock: from
+  /** When the scene's tethers a player takes (Scene.tethers.take) show on the fight clock: from
       `from` until `until`, the hit that resolves them. For a scene with no step due at that hit
       (Meteorain's sets, for the roles that do not take a tether). Left out, they show from their
-      step and go at the hit of the scene's `tethersResolve`. */
+      step and go at the hit of the scene's `tethers.resolve`. */
   tethers?: { from: number; until: number };
 }
 
@@ -135,8 +135,9 @@ export interface Fight extends FightCore {
   slot: SlotName;
   /** The boss's reach, for the rest formation (restSpot in lib/rest.ts). */
   reach: Reach;
-  /** A rock's radius (ArenaSizes.rock): the players who stand with you keep off every rock. */
-  rock: number;
+  /** For a fight with rocks: a rock's radius (ArenaSizes.rock). The players who stand with you
+      keep off every rock. */
+  rock?: number;
   /** How long after a hit the boss turns to face his next spot, in seconds. The fight's own
       choice: no source gives it. */
   turnAfter: number;
