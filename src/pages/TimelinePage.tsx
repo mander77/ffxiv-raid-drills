@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { PageContainer } from "../components/PageContainer";
 import { type ChipGroup, QuizDeck } from "../components/quiz/QuizDeck";
 import { useFight } from "../hooks/useFight";
+import { inFightOrder } from "../lib/practice";
 import { tabOf } from "../lib/tabs";
 import { sec } from "../lib/time";
 import type { FightData, QuizItem } from "../types";
@@ -11,7 +12,7 @@ import type { FightData, QuizItem } from "../types";
 /** The Timeline cards in fight order, and one chip per phase ("P2 · Arena Split"), with the cards
     that ask about a moment in it. */
 function deckOf(fight: FightData): { cards: QuizItem[]; chips: ChipGroup[] } {
-  const cards = [...fight.timelineCards].sort((a, b) => a.order - b.order);
+  const cards = [...fight.timelineCards].sort(inFightOrder);
   /** When each phase starts, in seconds. */
   const starts = fight.phases.map((p, k) => (k === 0 ? 0 : Math.min(...p.rows.map((a) => a.t))));
   const chips = fight.phases

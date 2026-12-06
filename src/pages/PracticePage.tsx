@@ -10,7 +10,7 @@ import { DrillScreen } from "../components/practice/DrillScreen";
 import { RoundDone } from "../components/RoundDone";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
-import { buildPattern, changes, drillFor } from "../lib/practice";
+import { buildPattern, changes, drillsFor } from "../lib/practice";
 import { isCode, newCode } from "../lib/random";
 import { tabOf } from "../lib/tabs";
 import { roundOf, useProgressStore } from "../stores/progress";
@@ -23,7 +23,7 @@ export function PracticePage() {
   const { id: fight, drills } = useFight();
   const link = useFightLink();
   /** The mechanics your role plays, in fight order. */
-  const inOrder = useMemo(() => drills.filter((d) => drillFor(d, slot)).sort((a, b) => a.order - b.order), [drills, slot]);
+  const inOrder = useMemo(() => drillsFor(drills, slot), [drills, slot]);
   /** The address of a mechanic with a new pattern. For clicks only: drawing must not make random
       codes, so a redirect uses the code the page made once (see `fresh`). */
   const withNewCode = (id: string): string => link(`/practice/${id}/${newCode()}`);

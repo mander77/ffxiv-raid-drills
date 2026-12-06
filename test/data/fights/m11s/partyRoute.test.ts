@@ -4,7 +4,7 @@
 import { assert, test } from "vitest";
 import { M11S } from "../../../../src/data/fights/m11s";
 import { REACH } from "../../../../src/data/fights/m11s/attacks";
-import { DRILLS } from "../../../../src/data/fights/m11s/drills";
+import { DRILLS, drillById } from "../../../../src/data/fights/m11s/drills";
 import { CORNER_STAND, ECL_PORTAL, ECL_START, type EclCorner } from "../../../../src/data/fights/m11s/mechanics/ecliptic";
 import { LAST_TETHER_WAIT, METEOR_ROCKS } from "../../../../src/data/fights/m11s/mechanics/meteorain";
 import { platformZone } from "../../../../src/data/fights/m11s/mechanics/split";
@@ -94,7 +94,7 @@ test("the Ecliptic fireballs start you where the towers and tethers left you, no
 
 test("each Meteorain set starts you where the set before left you, not at the rest formation", () => {
   // The first set comes after a quiet stretch, so it starts at rest.
-  const sets = ["m-meteor-1", "m-meteor-2", "m-meteor-3", "m-meteor-4"].map((id) => DRILLS.find((d) => d.id === id));
+  const sets = ["m-meteor-1", "m-meteor-2", "m-meteor-3", "m-meteor-4"].map((id) => drillById(id));
   /** The rock a tank's tether runs to in set 2: MT the northern one, OT the southern one. */
   const tetherRock = { 2: { MT: METEOR_ROCKS.ne, OT: METEOR_ROCKS.sw } } as const;
   /** On the line from one of the portals to `rock`: a tether's line. */

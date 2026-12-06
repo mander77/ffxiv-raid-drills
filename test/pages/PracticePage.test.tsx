@@ -1,20 +1,23 @@
 // Practice: a mechanic opens with a pattern code in the address, a click answers, Show me helps
 // without counting, and an incorrect spot waits for Next step.
+
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { assert, beforeAll, beforeEach, test } from "vitest";
 import { TooltipProvider } from "../../src/components/ui/tooltip";
+import { M11S } from "../../src/data/fights/m11s";
 import { DRILLS } from "../../src/data/fights/m11s/drills";
 import { rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
-import { buildPattern } from "../../src/lib/practice";
+import { buildPattern, inFightOrder } from "../../src/lib/practice";
+import { practiceDrill } from "../../src/lib/reference";
 import { PracticePage } from "../../src/pages/PracticePage";
 import { useProgressStore } from "../../src/stores/progress";
 import { useSlotStore } from "../../src/stores/slot";
 import type { Point } from "../../src/types";
 import { renderAt, stubScreenMatrix, where } from "../render";
 
-const FIRST = [...DRILLS].sort((a, b) => a.order - b.order)[0];
+const FIRST = [...DRILLS].sort(inFightOrder)[0];
 const CODE = "K7Q2";
 
 beforeAll(stubScreenMatrix);
@@ -91,7 +94,7 @@ test("an incorrect spot says so and counts, and Reset starts over", async () => 
 test("the mechanic's panel names what you do in it, and the list opens another mechanic with a new code", async () => {
   open(`/practice/${FIRST.id}/${CODE}`);
   assert.ok(within(screen.getByRole("region", { name: "The mechanic" })).getByText("Spread"));
-  const second = [...DRILLS].sort((a, b) => a.order - b.order)[1];
+  const second = [...DRILLS].sort(inFightOrder)[1];
   await userEvent.setup().click(screen.getAllByRole("link", { name: new RegExp(`${second.title}$`) })[0]);
   assert.match(where() ?? "", new RegExp(`^/practice/${second.id}/[2-9A-HJ-NP-Z]{4}$`));
 });
@@ -105,8 +108,8 @@ async function answerOff(steps: number): Promise<void> {
     if (next) await user.click(next);
   }
 }
-const VOID = DRILLS.find((m) => m.id === "m-void");
-const SHORTER = DRILLS.find((m) => m.id === "m-void-2");
+const VOID = practiceDrill(M11S, "m-void");
+const SHORTER = practiceDrill(M11S, "m-void-2");
 
 test("Void Stardust has more steps than its second time after it, which the next tests rely on", () => {
   if (!VOID || !SHORTER) throw new Error("no m-void or m-void-2");

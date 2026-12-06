@@ -1,6 +1,6 @@
 import { assert, describe, expect, test } from "vitest";
 import { M11S } from "../../../../src/data/fights/m11s";
-import { DRILLS } from "../../../../src/data/fights/m11s/drills";
+import { DRILLS, drillById } from "../../../../src/data/fights/m11s/drills";
 import { READY_SLOTS } from "../../../../src/lib/party";
 import { changes } from "../../../../src/lib/practice";
 import { isCode, random, withSeed } from "../../../../src/lib/random";
@@ -36,8 +36,7 @@ test("a pattern code always rebuilds the same drill pattern", () => {
 });
 
 test("different codes give different patterns", () => {
-  const assault = DRILLS.find((m) => m.id === "m-assault");
-  if (!assault) throw new Error("missing drill m-assault");
+  const assault = drillById("m-assault");
   const patterns = new Set<string>();
   eachOf(CODES, (c) => {
     patterns.add(JSON.stringify(withSeed(c, () => assault.build("H1", null))));

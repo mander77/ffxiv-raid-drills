@@ -1,16 +1,18 @@
 // The Arena Split frames your platform at the square arena's size (smaller while portals past its
 // north or south wall show), or shows the whole split smaller when your spots are on both platforms.
+
 import { act } from "@testing-library/react";
 import { assert, describe, test, vi } from "vitest";
 import { Arena, type ArenaProps } from "../../../src/components/arena/Arena";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
-import { DRILLS } from "../../../src/data/fights/m11s/drills";
+import { M11S } from "../../../src/data/fights/m11s";
 import { LEARN_PICTURES } from "../../../src/data/fights/m11s/pictures";
 import { FightFrameContext, FightFrames } from "../../../src/hooks/useFightFrame";
 import type { FightState } from "../../../src/lib/fight";
 import { stepZone, zoneCenter } from "../../../src/lib/geometry";
 import { buildPattern } from "../../../src/lib/practice";
+import { practiceDrill } from "../../../src/lib/reference";
 import { SPLIT_EASE, SplitEase } from "../../../src/lib/splitFrame";
 import type { StepResult } from "../../../src/types";
 import { render } from "../../render";
@@ -23,8 +25,7 @@ const EAST = "translate(-30.5px, 0px) scale(1)";
 const WHOLE = "translate(19px, 19px) scale(0.62)";
 
 test("Practice frames the platform you stand on, and shows both when a knockback throws you across", () => {
-  const drill = DRILLS.find((d) => d.id === "m-split-tower");
-  if (!drill) throw new Error("no m-split-tower");
+  const drill = practiceDrill(M11S, "m-split-tower");
   // H1 soaks a west tower with a tether: its portal is on the west side, so the tower throws them east.
   const { scene, quarterTurns } = buildPattern(drill, "H1", "UEHC");
   const asked = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
@@ -38,8 +39,7 @@ test("Practice frames the platform you stand on, and shows both when a knockback
 });
 
 test("the full fight frames the platform it is given", () => {
-  const drill = DRILLS.find((d) => d.id === "m-split-tower");
-  if (!drill) throw new Error("no m-split-tower");
+  const drill = practiceDrill(M11S, "m-split-tower");
   const { scene, quarterTurns } = buildPattern(drill, "H1", "UEHC");
   const { container } = render(
     <LiveArena
@@ -76,8 +76,7 @@ test("portals past the north or south wall zoom a framed platform out, so they s
 });
 
 test("Practice zooms out while the portal lines' portals are on the arena, and only then", () => {
-  const drill = DRILLS.find((d) => d.id === "m-split-fire");
-  if (!drill) throw new Error("no m-split-fire");
+  const drill = practiceDrill(M11S, "m-split-fire");
   // H1, no tether, on the west platform: the last step reads the portal lines from their portals.
   const { scene, quarterTurns } = buildPattern(drill, "H1", "R4DZ");
   const results: StepResult[] = [];

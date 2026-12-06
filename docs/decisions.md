@@ -82,6 +82,15 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   Biome's `noRestrictedImports` now enforces the import direction: the engine never imports a
   fight's folder, and `src/data` never imports a component. The lint override for the data
   files is a glob over every fight's folder, so fight 2's `byRole` keys pass too.
+- December 6 (issue #349): Practice and Pressure's fight share one layout, `PlayLayout`
+  (`src/components/PlayLayout.tsx`), and the bar over their lists is `BarBox`. A screen gives
+  its head (a prompt or the cast bar), whether it sticks below lg, its panel, its bar and its
+  list; the layout places them. Both screens measure the same as before at 1280 px and 375 px.
+  "Your drills in fight order" is `drillsFor`, and every sort in fight order uses
+  `inFightOrder` (both in `src/lib/practice.ts`). A drill is found by id with `drillById` in
+  M11S's own code and tests, and with `practiceDrill(fight, id)` in the tests of shared code.
+  The Ecliptic fireball cards keep their own party build: it uses the card's seed, not the fixed
+  one `fromDrill` gives a picture's party, so it is not the same build.
 - December 6 (issue #348): the Learn cards, 1,190 lines in one file, are split by area into
   `cards/learn/<area>.ts`, one file per mechanic folder and `others.ts`. Each exports its
   mechanics as `LearnGroup`s (a chip's name and its cards), and `cards/learn/index.ts` builds

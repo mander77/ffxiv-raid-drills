@@ -4,22 +4,20 @@ import { cn } from "@/lib/utils";
 import { useFight } from "../../hooks/useFight";
 import { useFightLink } from "../../hooks/useFightLink";
 import { useLineDrag } from "../../hooks/useLineDrag";
-import { drillFor, kindsOf } from "../../lib/practice";
+import { drillsFor, kindsOf } from "../../lib/practice";
 import { useSlotStore } from "../../stores/slot";
 import type { Drill } from "../../types";
 import { CastSquare } from "../CastSquare";
 
-/** The mechanics in fight order, under their phases. */
+/** The mechanics, given in fight order, under their phases. */
 // TS note: reduce builds the list of phases, each with its mechanics, in fight order.
 const phasesOf = (drills: readonly Drill[]): { name: Drill["phase"]; drills: Drill[] }[] =>
-  [...drills]
-    .sort((a, b) => a.order - b.order)
-    .reduce<{ name: Drill["phase"]; drills: Drill[] }[]>((acc, d) => {
-      const last = acc[acc.length - 1];
-      if (last && last.name === d.phase) last.drills.push(d);
-      else acc.push({ name: d.phase, drills: [d] });
-      return acc;
-    }, []);
+  drills.reduce<{ name: Drill["phase"]; drills: Drill[] }[]>((acc, d) => {
+    const last = acc[acc.length - 1];
+    if (last && last.name === d.phase) last.drills.push(d);
+    else acc.push({ name: d.phase, drills: [d] });
+    return acc;
+  }, []);
 
 /** No square has a category: a mechanic's square shows its kind. */
 const NO_CATS = [] as const;
@@ -74,7 +72,7 @@ export function MechanicList({ axis, current, onPick, className }: MechanicListP
   const { drills } = useFight();
   const slot = useSlotStore((s) => s.slot);
   // Only the mechanics your role plays.
-  const phases = useMemo(() => phasesOf(drills.filter((d) => drillFor(d, slot))), [drills, slot]);
+  const phases = useMemo(() => phasesOf(drillsFor(drills, slot)), [drills, slot]);
   const box = useRef<HTMLElement>(null);
   const on = useRef<HTMLAnchorElement>(null);
   /** The box's scroll when a drag started. */

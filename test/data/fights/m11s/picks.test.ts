@@ -1,6 +1,6 @@
 import { assert } from "vitest";
 import { M11S } from "../../../../src/data/fights/m11s";
-import { DRILLS } from "../../../../src/data/fights/m11s/drills";
+import { DRILLS, drillById } from "../../../../src/data/fights/m11s/drills";
 import {
   buildFight,
   CHOICE_ROWS,
@@ -141,19 +141,14 @@ test("a choice changes only its own part: the rest still comes from the fight co
 });
 
 test("Step by step drills follow the picks that fit them", () => {
-  const drill = (id: string) => {
-    const m = DRILLS.find((x) => x.id === id);
-    if (!m) throw new Error(`missing drill ${id}`);
-    return m;
-  };
   const orders = CHOICE_ROWS.find((r) => r.key === "set1")?.options.map(([o]) => o) ?? [];
   assert.lengthOf(orders, 6);
   for (const o of orders) {
-    assert.equal(orderIn(drill("m-assault").build("H1", null, o).steps), o, `Assault Evolved follows ${o}`);
-    assert.equal(orderIn(drill("m-void").build("H2", "spread", o).steps.slice(5)), o, `Void Stardust's second set follows ${o}`);
+    assert.equal(orderIn(drillById("m-assault").build("H1", null, o).steps), o, `Assault Evolved follows ${o}`);
+    assert.equal(orderIn(drillById("m-void").build("H2", "spread", o).steps.slice(5)), o, `Void Stardust's second set follows ${o}`);
   }
   for (const dir of ["cw", "ccw"]) {
-    const first = drill("m-ultimate")
+    const first = drillById("m-ultimate")
       .build("H1", null, dir)
       .overlays.find((x) => x.spawn === 0 && WEAPON.has(x.t));
     assert.ok(first && "x" in first && first.x < 50 === (dir === "cw"), `Ultimate follows ${dir}`);

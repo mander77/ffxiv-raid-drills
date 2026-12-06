@@ -5,27 +5,20 @@
 import { describe, expect, test } from "vitest";
 import { M11S } from "../../../../src/data/fights/m11s";
 import { ATOMIC_PUDDLE } from "../../../../src/data/fights/m11s/attacks";
-import { DRILLS } from "../../../../src/data/fights/m11s/drills";
+import { drillById } from "../../../../src/data/fights/m11s/drills";
 import { ECL_SOAK_R } from "../../../../src/data/fights/m11s/mechanics/ecliptic";
 import { FIRST_PUDDLE } from "../../../../src/data/fights/m11s/mechanics/void";
 import { dist, attackHits as hits, inZone, isAttack, stepZone, zoneCenter } from "../../../../src/lib/geometry";
 import { READY_SLOTS } from "../../../../src/lib/party";
 import { buildPattern } from "../../../../src/lib/practice";
 import { withSeed } from "../../../../src/lib/random";
-import type { Drill, Point, StepResult } from "../../../../src/types";
+import type { Point, StepResult } from "../../../../src/types";
 import { CODES } from "../../../codes";
 import { MANY_FIGHTS_TIMEOUT } from "../../../m11s";
 import { attacksOf, message, moved, nameOf, problemsIn } from "../../../safety";
 import { slotsOf } from "../../../slots";
 
 const SLOTS = READY_SLOTS;
-
-/** A drill by its id. */
-function drillById(id: string): Drill {
-  const d = DRILLS.find((x) => x.id === id);
-  if (!d) throw new Error(`missing drill ${id}`);
-  return d;
-}
 
 describe("no correct answer stands in an attack", () => {
   test("a correct spot moved into an attack fails, with a clear message", () => {

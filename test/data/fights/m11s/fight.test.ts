@@ -1,7 +1,7 @@
 import { assert } from "vitest";
 import { ABILITIES } from "../../../../src/data/fights/m11s/abilities";
 import { ATTACK, busterPieces, floorAttacks } from "../../../../src/data/fights/m11s/attacks";
-import { DRILLS } from "../../../../src/data/fights/m11s/drills";
+import { DRILLS, drillById } from "../../../../src/data/fights/m11s/drills";
 import { buildFight, CHOICE_ROWS, RANDOM } from "../../../../src/data/fights/m11s/fight";
 import { bossmod, cactbot, castStart, type LineName } from "../../../../src/data/fights/m11s/sources";
 import { buildHits } from "../../../../src/lib/fightBuild";
@@ -69,7 +69,7 @@ test("no full-fight scene marks your own slot: the moving marker is you", { time
 
 test("Practice's second towers still mark where you ended the last round", () => {
   for (const s of SLOTS) {
-    const scene = DRILLS.find((d) => d.id === "m-split-towers2")?.build(s, null);
+    const scene = drillById("m-split-towers2").build(s, null);
     assert.isTrue(scene?.overlays.some((o) => o.t === "mark" && o.label === s));
   }
 });
