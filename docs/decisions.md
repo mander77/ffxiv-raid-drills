@@ -82,6 +82,11 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   Biome's `noRestrictedImports` now enforces the import direction: the engine never imports a
   fight's folder, and `src/data` never imports a component. The lint override for the data
   files is a glob over every fight's folder, so fight 2's `byRole` keys pass too.
+- December 6 (issue #348): the Learn cards, 1,190 lines in one file, are split by area into
+  `cards/learn/<area>.ts`, one file per mechanic folder and `others.ts`. Each exports its
+  mechanics as `LearnGroup`s (a chip's name and its cards), and `cards/learn/index.ts` builds
+  `LEARN_CARDS` (sorted by `order`) and `LEARN_GROUPS` from them, so a new card is added in one
+  place. Moves only: every card's text, id, order and chip are the same.
 - December 6 (issue #347): each strat text is written once. The Raw Steel axe spread spots and
   the Dance pair spots are in `spots.ts` (`AXE_SPREAD_SPOT`, `DANCE_PAIR_SPOT`); a card's
   incorrect answers read the other light party's spot. The Ecliptic tower cards read
@@ -702,8 +707,8 @@ Do not propose these again unless the owner brings them up.
   the boss does, not only where you stand.
 - After an answer, the correct answer holds its explanation, and an incorrect pick gets a "Your pick" tag.
 - Cards whose answer is your own spot show your role marker on the answer picture.
-- Back, Next and one chip per mechanic (`LEARN_GROUPS` in `src/data/fights/m11s/cards/groups.ts`). A test makes sure
-  that each card is in exactly one chip.
+- Back, Next and one chip per mechanic (`LEARN_GROUPS`, built in `src/data/fights/m11s/cards/learn/index.ts`
+  from the area files, so each card is in exactly one chip; a test checks it too).
 - One prompt bar on every tab that asks something (owner's choice, November 23, "Option A"): Learn,
   Timeline, Pressure's quick round and Practice share `PromptBar`. It holds the question (with
   Practice's step count), Lock In, and after the answer Next. The owner wanted navigation the same
