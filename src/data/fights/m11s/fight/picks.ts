@@ -153,4 +153,11 @@ export const choose = <T extends string>(choice: T | "random", rolled: T): T => 
 // cleanChoices already checked the order against the six known ones, so the split is safe.
 export const orderOf = (choice: WeaponOrder | "random"): JumpWeaponType[] | undefined =>
   choice === "random" ? undefined : (choice.split("-") as JumpWeaponType[]);
-export const orderIn = (A: { W: Array<{ type: JumpWeaponType }> }): WeaponOrder => A.W.map((w) => w.type).join("-") as WeaponOrder;
+/** The order of a jump set's weapons, as a pick. */
+export function orderIn(A: { W: Array<{ type: JumpWeaponType }> }): WeaponOrder {
+  const order = A.W.map((w) => w.type).join("-");
+  // TS note: find with a type guard (o is the order) gives a WeaponOrder, not a plain string.
+  const known = ORDER_LIST.find((o): o is WeaponOrder => o === order);
+  if (!known) throw new Error(`No weapon order ${order}`);
+  return known;
+}

@@ -50,13 +50,14 @@ const PARTY_OF: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName,
     (a card about an order or a time, with no one moment of the drill). */
 // TS note: Object.fromEntries builds the same kind of map back from [id, function] pairs.
 export const LEARN_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = Object.fromEntries(
-  Object.entries(PICTURES).map(([id, fn]) => [
-    id,
-    (s: SlotName): Picture => {
-      const f = (fn as (s: SlotName) => Picture)(s),
+  Object.entries(PICTURES).flatMap(([id, fn]) => {
+    if (!fn) return [];
+    const withParty = (s: SlotName): Picture => {
+      const f = fn(s),
         own = PARTY_OF[id];
       const rest = f.split ? {} : Object.fromEntries(SLOT_NAMES.filter((x) => x !== s).map((x) => [x, restSpot(x, f.boss ?? BOSS, REACH)]));
       return { ...f, party: own ? own(s) : (f.party ?? rest) };
-    },
-  ]),
+    };
+    return [[id, withParty]];
+  }),
 );

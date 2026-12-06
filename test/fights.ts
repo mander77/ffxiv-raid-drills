@@ -1,10 +1,16 @@
 // The fights the tests run on, with their data loaded, and the full fights the engine tests build.
 import { test } from "vitest";
-import { FIGHTS, type FightEntry, loadFight } from "../src/data/fights";
+import { FIGHTS, loadFight } from "../src/data/fights";
 import { choicesText } from "../src/lib/pressure";
 import type { ChoiceRow, Choices, Fight, FightData, SlotName } from "../src/types";
 import { CODES } from "./codes";
 import { TEST_FIGHT } from "./fixtures/testFight";
+
+/** The time limit, in milliseconds, of a test that builds hundreds of fights or patterns in one
+    loop, for every slot. Such a test takes up to about 10 seconds on a fast computer and twice that
+    on a busy CI runner, where a tighter limit failed with nothing wrong. Fewer repeats would check
+    fewer patterns, so these tests get more room instead. */
+export const MANY_FIGHTS_TIMEOUT = 60_000;
 
 /** The data of every fight of the site, in catalogue order. The safety tests of a fight's own data
     run on these: the test fight is not real data. */
@@ -15,10 +21,6 @@ export const FIGHT_DATA: readonly FightData[] = await Promise.all(FIGHTS.map(loa
 /** Every fight of the site, and the made-up test fight. The tests of the shared engine (the fight
     clock, Practice, Pressure) run on each, so they cannot lean on M11S. */
 export const ENGINE_FIGHTS: readonly FightData[] = [...FIGHT_DATA, TEST_FIGHT];
-
-/** A fight's catalogue entry, for a test that sets the fight in the scope or mocks the catalogue:
-    its load gives this data. */
-export const entryOf = (data: FightData): FightEntry => ({ id: data.id, info: data.info, load: () => Promise.resolve(data) });
 
 /** One full fight's code and picks. */
 export interface FightCase<C = Choices> {
@@ -32,7 +34,7 @@ export const everyPickOf = (data: FightData): Choices[] =>
 
 /** The full fights the engine tests build of a fight, for every slot: each code of CODES with
     Random picks, then one fight for each value of every pick, with a code of CODES. */
-export const engineCasesOf = (data: FightData): FightCase[] => [
+const engineCasesOf = (data: FightData): FightCase[] => [
   ...CODES.map((code) => ({ code, choices: data.fullFight.random })),
   ...everyPickOf(data).map((choices, i) => ({ code: CODES[i % CODES.length], choices })),
 ];

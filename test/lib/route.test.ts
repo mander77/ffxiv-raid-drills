@@ -17,10 +17,8 @@ import {
   THROW_TIME,
 } from "../../src/lib/route";
 import type { Fight, Point, StepResult } from "../../src/types";
-import { ENGINE_FIGHTS, eachFight, engineFightTest as test } from "../fights";
-import { MANY_FIGHTS_TIMEOUT } from "../m11s";
+import { ENGINE_FIGHTS, eachFight, MANY_FIGHTS_TIMEOUT, engineFightTest as test } from "../fights";
 
-const SLOTS = READY_SLOTS;
 const near = (a: Point, b: Point): boolean => dist(a, b) < 1e-6;
 /** Each fight's correct route, worked out once: many tests read it. */
 const routes = new WeakMap<Fight, Stop[]>();
@@ -43,7 +41,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   const fight = (code: string): Fight => data.fullFight.build("H1", code, data.fullFight.random);
 
   test("the correct route has one stop for every step of the fight, in time order", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-    for (const s of SLOTS)
+    for (const s of READY_SLOTS)
       eachFight(fights(data, s), (f) => {
         const route = routeOf(f);
         assert.equal(
@@ -59,7 +57,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   test("every spot of the correct route is a correct answer, so the watched run scores all correct", {
     timeout: MANY_FIGHTS_TIMEOUT,
   }, ({ fights }) => {
-    for (const s of SLOTS)
+    for (const s of READY_SLOTS)
       eachFight(fights(data, s), (f) => {
         const route = routeOf(f);
         f.segs.forEach((seg, si) => {
@@ -84,7 +82,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   }) => {
     const late: string[] = [];
     const known = LATE_KNOWN.filter((k) => k.fight === data.id);
-    for (const s of SLOTS)
+    for (const s of READY_SLOTS)
       eachFight(fights(data, s), (f) => {
         const route = routeOf(f);
         // A look-ahead stop is never reached on purpose, so it does not count.
@@ -103,7 +101,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   });
 
   test("a step with a spot to stand on (a sword's pocket) sends the route to that spot", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-    for (const s of SLOTS)
+    for (const s of READY_SLOTS)
       eachFight(fights(data, s), (f) => {
         for (const st of routeOf(f)) {
           const stand = f.segs[st.si].scene.steps[st.j].stand;
@@ -113,7 +111,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   });
 
   test("in a quiet stretch the runner pre-positions for the next mechanic", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-    for (const s of SLOTS)
+    for (const s of READY_SLOTS)
       eachFight(fights(data, s), (f) => {
         const route = routeOf(f),
           moves = route.filter((st) => !st.lookAhead);
@@ -129,7 +127,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   });
 
   test("the watched run shows no weapon spot before the boss turns to the first weapon", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-    for (const s of SLOTS)
+    for (const s of READY_SLOTS)
       eachFight(fights(data, s), (f) => {
         const route = routeOf(f);
         f.segs.forEach((seg, si) => {

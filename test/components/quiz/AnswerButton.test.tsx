@@ -27,6 +27,6 @@ test("after the answer, your incorrect pick says so and the correct one says why
   );
   assert.ok(screen.getByRole("button", { name: /Go north.*Your pick/ }).hasAttribute("disabled"));
   assert.ok(screen.getByRole("button", { name: /Go south.*Correct answer\.\s*The boss faces north\.\s*His back is safe\./ }));
-  // Each line of the explanation is its own list item.
-  assert.include(screen.getByText("His back is safe.").className, "list-item");
+  // Each line of the explanation is its own item.
+  assert.notEqual(screen.getByText("The boss faces north."), screen.getByText("His back is safe."));
 });

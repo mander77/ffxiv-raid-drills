@@ -13,17 +13,14 @@ import { inZone, stepZone, zoneCenter } from "../../../../src/lib/geometry";
 import { partyOf, READY_SLOTS } from "../../../../src/lib/party";
 import type { Point, Scene, SlotName, StepResult } from "../../../../src/types";
 import { eachOf, fixedCodes } from "../../../codes";
-import { eachFight } from "../../../fights";
-import { MANY_FIGHTS_TIMEOUT } from "../../../m11s";
+import { eachFight, MANY_FIGHTS_TIMEOUT } from "../../../fights";
 import { fightTest as test } from "../../../m11sCodes";
 import { slotsOf } from "../../../slots";
-
-const SLOTS = READY_SLOTS;
 
 test("Arena Split: one round with a tether, and you stack for Massive Meteor where round 2 ended", { timeout: MANY_FIGHTS_TIMEOUT }, ({
   fights,
 }) => {
-  for (const s of SLOTS)
+  for (const s of READY_SLOTS)
     eachFight(fights(s), (f) => {
       const rounds = f.segs.filter((seg) => seg.drills[0] === "m-split-fire");
       assert.equal(rounds.length, 2);
@@ -40,7 +37,7 @@ test("Arena Split: one round with a tether, and you stack for Massive Meteor whe
 });
 
 test("Arena Split: the tethers swap in the second round", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of SLOTS)
+  for (const s of READY_SLOTS)
     eachFight(fights(s), (f) => {
       const rounds = f.segs.filter((seg) => seg.drills[0] === "m-split-fire"),
         tethered = rounds.map((seg) => [...(seg.scene.tethers?.you ? [s] : []), ...Object.keys(seg.scene.tethers?.party ?? {})]);
@@ -71,7 +68,7 @@ const endOf = (g: { scene: { setup: readonly string[] } }): string => {
 test("Arena Split: the towers send you across only for a tether whose portal is on your side", { timeout: MANY_FIGHTS_TIMEOUT }, ({
   fights,
 }) => {
-  for (const s of SLOTS)
+  for (const s of READY_SLOTS)
     eachFight(fights(s), (f) => {
       const rounds = f.segs.filter((seg) => seg.drills[0] === "m-split-fire"),
         towers2 = f.segs.find((seg) => seg.title === "Arena Split: Second Towers"),
@@ -125,7 +122,7 @@ test("Arena Split: each Majestic Meteor puddle goes off at its cactbot hit", { t
 });
 
 test("Arena Split: a round 1 tether shows from the first towers, before the knockback", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of SLOTS)
+  for (const s of READY_SLOTS)
     eachFight(fights(s), (f) => {
       const towers = f.segs.find((seg) => seg.title === "Arena Split: First Towers"),
         round1 = f.segs.find((seg) => seg.title === "Arena Split: Fire Breath");

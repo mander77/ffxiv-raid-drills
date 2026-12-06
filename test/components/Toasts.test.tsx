@@ -3,10 +3,11 @@ import { assert, beforeEach, test, vi } from "vitest";
 import { ThemeProvider } from "../../src/components/ThemeProvider";
 import { Toasts } from "../../src/components/Toasts";
 import { toastSuccess, useToastStore } from "../../src/stores/toast";
+import { stubMatchMedia } from "../render";
 
 beforeEach(() => {
   useToastStore.setState({ wanted: false });
-  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
+  stubMatchMedia();
   return () => vi.unstubAllGlobals();
 });
 

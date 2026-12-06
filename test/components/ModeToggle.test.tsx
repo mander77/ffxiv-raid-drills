@@ -3,14 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, assert, beforeEach, test, vi } from "vitest";
 import { ModeToggle } from "../../src/components/ModeToggle";
 import { ThemeProvider } from "../../src/components/ThemeProvider";
+import { stubMatchMedia } from "../render";
 
 /** A computer set to light or dark mode. */
 function systemMode(dark: boolean): void {
-  vi.stubGlobal("matchMedia", (q: string) => ({
-    matches: q.includes("dark") && dark,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
+  stubMatchMedia((q) => q.includes("dark") && dark);
 }
 
 beforeEach(() => {

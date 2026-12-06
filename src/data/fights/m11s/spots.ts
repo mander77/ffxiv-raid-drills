@@ -23,7 +23,7 @@ interface AxeSpot {
 
 /** Where each player but the tanks spreads for Raw Steel Trophy's axe: the direction, and how far
     out. The tanks stack in front. */
-export const AXE_SPREAD_SPOT = {
+const AXE_SPREAD_SPOT = {
   H1: { dir: "SSW", out: "far out" },
   H2: { dir: "SSE", out: "far out" },
   M1: { dir: "SW", out: "in max melee" },
@@ -44,7 +44,7 @@ export const axeDirsOf = (xs: readonly SlotName[]): string => xs.map((x) => `${x
 /* ---------- Dance of Domination ---------- */
 
 /** Each player's pair spot, relative to new north, and their partner. */
-export const DANCE_PAIR_SPOT: Record<SlotName, { spot: string; with: SlotName }> = {
+const DANCE_PAIR_SPOT: Record<SlotName, { spot: string; with: SlotName }> = {
   H1: { spot: "relative SW, the outer spot", with: "R1" },
   H2: { spot: "relative SE, the outer spot", with: "R2" },
   M1: { spot: "relative west, the inner spot", with: "MT" },

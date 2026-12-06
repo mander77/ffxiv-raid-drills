@@ -88,7 +88,7 @@ const allPuddles = (m: EclMeteors): Overlay[] => [...wallSpots("north", m), ...w
    Pressure's Settings pick it). With the tanks, any spot out of the tower is correct; for a melee,
    any spot in max melee (the owner, 2026-11-28), which is all out of the tower: the tower is
    inside the boss's hitbox. */
-export function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
+function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
   const tower = kickTower(CENTER),
     hit = towerHit(CENTER);
   const outside = (deg: number): Stretch | null => [TOWER_R, toEdge(CENTER, deg)];

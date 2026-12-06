@@ -19,7 +19,7 @@ import { practiceDrill } from "../../../src/lib/reference";
 import { restSpot } from "../../../src/lib/rest";
 import type { StepResult } from "../../../src/types";
 import { CODES, eachOf, variantOf } from "../../codes";
-import { MANY_FIGHTS_TIMEOUT } from "../../m11s";
+import { MANY_FIGHTS_TIMEOUT } from "../../fights";
 import { render } from "../../render";
 import { slotsOf } from "../../slots";
 

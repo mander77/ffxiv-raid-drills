@@ -68,3 +68,21 @@ test("a faint line attack is drawn lighter", () => {
   );
   assert.include(html, 'class="aoeband faint"');
 });
+
+test("a zone label sits above its zone, or below it at the top edge, and inside the picture", () => {
+  const above = staticMarkup(<ZoneLabel zone={{ c: [50, 50], r: 10 }} kind="correct" />);
+  // 3 units above the circle's top (40): the middle is at 37, so the 4.2-high box starts at 34.9.
+  assert.include(above, '<rect x="41.5" y="34.9"');
+  assert.include(above, '<text x="50" y="37">Correct spot</text>');
+  const below = staticMarkup(<ZoneLabel zone={{ c: [99, 1], r: 3 }} kind="go" />);
+  assert.include(below, 'x="90"', "kept inside the picture on the right");
+  assert.include(below, "Go here");
+});
+
+test("a zone label on the boss moves straight out of his ring", () => {
+  // A small zone on the boss's south side: above it would be on him, so the label goes south.
+  const svg = staticMarkup(<ZoneLabel zone={{ c: [50, 55], r: 3 }} kind="correct" boss={[50, 50]} />);
+  const y = Number(svg.match(/<rect x="[\d.-]+" y="([\d.-]+)"/)?.[1]);
+  assert.isAtLeast(y, 50 + 14.5, "the box's top is past his ring and its ticks");
+  assert.include(svg, 'x="41.5"', "straight below him");
+});

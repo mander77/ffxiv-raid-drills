@@ -179,10 +179,10 @@ const rectRayLength =
 const rectOutOfLastPuddle = (rect: RectZone["rect"], best: Point, away: readonly Hole[] = []): ((results: StepResult[]) => Zone) =>
   outOfLastPuddle({ rect }, zoneCenter({ rect }), rectRayLength(rect), best, away);
 
-/** How deep the wall strip is where a tether stretches, and how far from a waymark's center a
-    marker may stand: the app's choice. */
-export const WALL_STRIP = 5,
-  WAYMARK_REACH = 6.5;
+/** How deep the wall strip is where a tether stretches: the app's choice. */
+export const WALL_STRIP = 5;
+/** How far from a waymark's center a marker may stand: the app's choice. */
+const WAYMARK_R = 6.5;
 /** The best tether spot: the north or south wall at `end`, just outside the portal lines, so the
     tether makes room for the others (Hector's video). */
 export function tetherBest(side: SplitSide, end: SplitEnd, covered: SplitHalf): Point {
@@ -222,9 +222,9 @@ export function markerSpot(side: SplitSide, end: SplitEnd, covered: SplitHalf, l
 export function markerRect(side: SplitSide, end: SplitEnd, covered: SplitHalf): RectZone["rect"] {
   const { p } = WAYMARK[side][end],
     [h0, h1] = halfX(side, otherHalf(covered));
-  const x0 = Math.max(h0, p[0] - WAYMARK_REACH),
-    x1 = Math.min(h1, p[0] + WAYMARK_REACH);
-  const [y0, y1] = end === "north" ? [p[1] - WAYMARK_REACH, p[1]] : [p[1], p[1] + WAYMARK_REACH];
+  const x0 = Math.max(h0, p[0] - WAYMARK_R),
+    x1 = Math.min(h1, p[0] + WAYMARK_R);
+  const [y0, y1] = end === "north" ? [p[1] - WAYMARK_R, p[1]] : [p[1], p[1] + WAYMARK_R];
   return [x0, y0, x1, y1];
 }
 /** The best spot of a marker's area, before any puddle drops: the corner, or the nearest spot to

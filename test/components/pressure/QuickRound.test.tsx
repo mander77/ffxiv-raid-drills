@@ -5,13 +5,10 @@ import { assert, beforeEach, test, vi } from "vitest";
 import { QuickRound } from "../../../src/components/pressure/QuickRound";
 import { QUICK_SIZE } from "../../../src/lib/pressure";
 import { usePressureStore } from "../../../src/stores/pressure";
-import { useProgressStore } from "../../../src/stores/progress";
-import { useSlotStore } from "../../../src/stores/slot";
-import { render } from "../../render";
+import { render, resetStores } from "../../render";
 
 beforeEach(() => {
-  useSlotStore.setState({ slot: "H1" });
-  useProgressStore.getState().reset("m11s");
+  resetStores();
   usePressureStore.setState({ secs: 6 });
 });
 

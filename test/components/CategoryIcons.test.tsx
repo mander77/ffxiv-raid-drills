@@ -4,23 +4,25 @@ import { render } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { CategoryIcons } from "../../src/components/CategoryIcons";
 import { CATEGORIES } from "../../src/data/categories";
+import { CATEGORY_ICON } from "../../src/lib/categoryStyle";
 import type { Category } from "../../src/types";
+import { drawsIcon } from "../render";
 
 const ALL = Object.keys(CATEGORIES) as Category[];
 
-/** The lucide classes of the icons drawn in a container: what tells two icons apart. */
-function iconClasses(container: HTMLElement): string[] {
-  return [...container.querySelectorAll("svg")].map((svg) => [...svg.classList].find((c) => c.startsWith("lucide-")) ?? "");
-}
+/** What each icon in a container draws: what tells two icons apart. */
+const shapes = (container: HTMLElement): string[] => [...container.querySelectorAll("svg")].map((svg) => svg.innerHTML);
 
 test("every category draws its own icon", () => {
   const { container } = render(<CategoryIcons cats={ALL} />);
-  assert.equal(new Set(iconClasses(container)).size, ALL.length);
+  assert.equal(new Set(shapes(container)).size, ALL.length);
 });
 
 test("a row with two categories shows both icons, in order", () => {
   const { container } = render(<CategoryIcons cats={["tank", "dodge"]} />);
-  assert.deepEqual(iconClasses(container), ["lucide-tank-damage", "lucide-circle-arrow-up-right-exit"]);
+  const [first, second] = container.querySelectorAll("svg");
+  assert.isTrue(drawsIcon(first, CATEGORY_ICON.tank));
+  assert.isTrue(drawsIcon(second, CATEGORY_ICON.dodge));
 });
 
 test("a row with no category shows no icon", () => {

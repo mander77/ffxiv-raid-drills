@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, assert, test, vi } from "vitest";
 import { useIsWide, WIDE_QUERY } from "../../src/hooks/useIsWide";
+import { stubMatchMedia } from "../render";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -12,11 +13,7 @@ function Width() {
 
 /** A browser whose screen is this many rem wide. */
 function screenOf(rem: number): void {
-  vi.stubGlobal("matchMedia", (query: string) => ({
-    matches: query === WIDE_QUERY && rem >= 64,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
+  stubMatchMedia((query) => query === WIDE_QUERY && rem >= 64);
 }
 
 test("the wide layouts start at Tailwind's lg breakpoint, 64rem", () => {
