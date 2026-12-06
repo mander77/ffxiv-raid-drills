@@ -1,15 +1,17 @@
 // QuizDeck: a tab of question cards, one at a time, with Back, Next and the chips.
+
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { assert, beforeEach, test } from "vitest";
 import { QuizDeck } from "../../../src/components/quiz/QuizDeck";
 import { LEARN_CARDS } from "../../../src/data/fights/m11s/cards";
+import { inFightOrder } from "../../../src/lib/practice";
 import { useProgressStore } from "../../../src/stores/progress";
 import { useSlotStore } from "../../../src/stores/slot";
 import { renderAt, where } from "../../render";
 
-const CARDS = [...LEARN_CARDS].sort((a, b) => a.order - b.order).slice(0, 3);
+const CARDS = [...LEARN_CARDS].sort(inFightOrder).slice(0, 3);
 const CHIPS = [
   { name: "First", ids: [CARDS[0].id] },
   { name: "Last", ids: [CARDS[1].id, CARDS[2].id] },

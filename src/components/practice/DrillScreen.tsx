@@ -1,19 +1,18 @@
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { useIsWide } from "../../hooks/useIsWide";
 import { useWindowKeydown } from "../../hooks/useWindowKeydown";
 import { isPageKey } from "../../lib/dom";
 import { KINDS } from "../../lib/kinds";
 import { answerStep, kindsOf, type Pattern, type StepStatus, statusAfter } from "../../lib/practice";
 import type { Drill, Point, StepResult } from "../../types";
-import { ArenaFrame, type ArenaFrameProps } from "../arena/ArenaFrame";
 import { LiveArena } from "../arena/LiveArena";
+import { BarBox } from "../BarBox";
 import { IconButton } from "../IconButton";
 import { NextMechanicIcon, ResetIcon } from "../icons";
 import { LastAnswer } from "../LastAnswer";
 import { MechanicIcon } from "../MechanicIcon";
+import { PlayLayout } from "../PlayLayout";
 import { PromptBar } from "../PromptBar";
 import { RuleBox } from "../RuleBox";
 import { SetupText } from "../SetupText";
@@ -68,7 +67,7 @@ const freshTry = (tryKey: string): TryState => ({
 });
 
 /** The screen of one Practice mechanic (a drill): click where you stand on the arena, one step at
-    a time. It has the layout of Pressure's player. On a wide screen: on the left, the question with
+    a time. It has the layout of Pressure's player (PlayLayout). On a wide screen: on the left, the question with
     Show me (or why a spot was incorrect, or the result) over the mechanic, its steps, the last
     answer and, at the end, the rule; on the right, a bar over the list of mechanics, where you pick
     another mechanic. On a narrow screen, the same in one column: the left side over the arena, the
@@ -95,8 +94,6 @@ export function DrillScreen({
   const { results, status, shown, helped, at } = saved.tryKey === tryKey ? saved : freshTry(tryKey);
   /** Changes this try's state; a change names only the fields it sets. */
   const update = (change: Partial<TryState>): void => setSaved({ tryKey, results, status, shown, helped, at, ...change });
-  /** A wide screen (lg, 1024 px and up): the columns sit beside the arena, as in Pressure. */
-  const wide = useIsWide();
 
   const n = results.length;
   const done = n >= sc.steps.length;
@@ -272,9 +269,9 @@ export function DrillScreen({
       )}
     </section>
   );
-  /** The bar over the list of mechanics, in the place and the look of Pressure's bar. */
+  /** The bar over the list of mechanics, in the look of the run's bar. */
   const bar = (
-    <div className="flex items-center gap-2 rounded-lg border bg-card py-1.5 pr-1.5 pl-3">
+    <BarBox>
       <span className="flex-1 text-sm text-muted-foreground">
         Mechanic {i + 1} of {count}
       </span>
@@ -284,41 +281,17 @@ export function DrillScreen({
           New Pattern
         </Button>
       )}
-    </div>
+    </BarBox>
   );
-  /** The same places as in Pressure's player (see FightScreen). */
-  const sides: Partial<ArenaFrameProps> = wide
-    ? {
-        before: (
-          <div className="flex w-80 flex-col gap-3">
-            {hud}
-            <ScrollArea className="min-h-0 flex-1">{panel}</ScrollArea>
-          </div>
-        ),
-        beside: (
-          <div className="flex w-80 flex-col gap-2">
-            {bar}
-            <MechanicList axis="y" current={item.id} onPick={onPick} className="flex-1" />
-          </div>
-        ),
-        // On a tall screen the list of mechanics runs on to the bottom of the screen.
-        tallSides: true,
-        className: "mx-0 ml-80 mr-80 min-w-0 flex-1",
-      }
-    : {
-        // The prompt bar sticks to the top of the screen while you scroll down to the arena.
-        bar: hud,
-        over: <div className="pb-2">{panel}</div>,
-        under: (
-          <div className="space-y-2">
-            {bar}
-            <MechanicList axis="x" current={item.id} onPick={onPick} />
-          </div>
-        ),
-        fill: true,
-      };
-  const arena = (
-    <ArenaFrame {...sides}>
+  return (
+    // The prompt bar sticks to the top of a narrow screen while you scroll down to the arena.
+    <PlayLayout
+      head={hud}
+      stickyHead
+      panel={panel}
+      bar={bar}
+      list={(place) => <MechanicList {...place} current={item.id} onPick={onPick} />}
+    >
       <LiveArena
         key={tryKey}
         scene={sc}
@@ -330,7 +303,6 @@ export function DrillScreen({
         onPointClick={seen ? undefined : handleArenaClick}
         className="block h-auto w-full"
       />
-    </ArenaFrame>
+    </PlayLayout>
   );
-  return wide ? <div className="flex justify-center">{arena}</div> : arena;
 }

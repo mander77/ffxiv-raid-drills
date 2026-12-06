@@ -33,7 +33,7 @@ import {
   towerHit,
   twoWayFireball,
 } from "../../attacks";
-import { DRILLS } from "../../drills";
+import { drillById } from "../../drills";
 import { FAKE, fakeCircle, fromDrill, PARTY_SIZES, RAIDWIDE, stackHit } from "../../pictures/helpers";
 import { BOSS } from "../shared";
 import { otherHealer } from "../void";
@@ -358,11 +358,10 @@ function meleeEclTetherPic(s: SlotName): Picture {
   };
 }
 
-/** The other players of a fireball card, from the same seeded build as its picture. */
+/** The other players of a fireball card, from the same seeded build as its picture: the card's
+    seed, not the fixed one fromDrill gives its own party, so they stand where your pattern puts them. */
 function fireballParty(seed: string, id: string, s: SlotName, v: string): Partial<Record<SlotName, Point>> {
-  const m = DRILLS.find((x) => x.id === id);
-  if (!m) throw new Error("missing drill " + id);
-  return withSeed(seed, () => sceneParty(m.build(s, v), 0, PARTY_SIZES));
+  return withSeed(seed, () => sceneParty(drillById(id).build(s, v), 0, PARTY_SIZES));
 }
 
 /* The Ecliptic example of k-ecl-prio, k-ecl-center and k-ecl-tether: proximity AoEs NW and SE,

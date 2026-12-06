@@ -1,15 +1,17 @@
 // The Timeline tab: which mechanic comes next, one card at a time.
+
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { assert, beforeEach, test } from "vitest";
 import { LEARN_CARDS, TIMELINE_CARDS } from "../../src/data/fights/m11s/cards";
+import { inFightOrder } from "../../src/lib/practice";
 import { TimelinePage } from "../../src/pages/TimelinePage";
 import { useProgressStore } from "../../src/stores/progress";
 import { useSlotStore } from "../../src/stores/slot";
 import { renderAt } from "../render";
 
-const TIMELINE = [...TIMELINE_CARDS].sort((a, b) => a.order - b.order);
+const TIMELINE = [...TIMELINE_CARDS].sort(inFightOrder);
 
 beforeEach(() => {
   useSlotStore.setState({ slot: "H1" });

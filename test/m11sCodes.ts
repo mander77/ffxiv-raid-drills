@@ -1,7 +1,8 @@
 // M11S's fixed pattern codes for the tests: together they reach every pattern of a random part,
 // so a test needs no random repeats. test/data/fights/m11s/codes.test.ts checks each list.
+
 import { test } from "vitest";
-import { DRILLS } from "../src/data/fights/m11s/drills";
+import { drillById } from "../src/data/fights/m11s/drills";
 import { buildFight, CHOICE_ROWS, type M11sBuild, type M11sChoices, RANDOM } from "../src/data/fights/m11s/fight";
 import { buildOrbital } from "../src/data/fights/m11s/mechanics/void";
 import { buildAssault, buildUltimate } from "../src/data/fights/m11s/mechanics/weapons";
@@ -41,8 +42,7 @@ export const ORBITAL_CODES = everyPattern(ORBITAL_PATTERNS, orbitalPattern);
     healer marked for the stack. */
 export const VOID_PATTERNS = ASSAULT_PATTERNS * 2;
 export const voidPattern = (s: SlotName): unknown => {
-  const drill = DRILLS.find((d) => d.id === "m-void");
-  if (!drill) throw new Error("missing drill m-void");
+  const drill = drillById("m-void");
   return drill.build(s, "stack");
 };
 /** A code for each pattern of Void Stardust into the Second Weapons. */

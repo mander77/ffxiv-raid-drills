@@ -5,12 +5,12 @@ import { assert, beforeAll, test, vi } from "vitest";
 import { DrillScreen, type DrillScreenProps } from "../../../src/components/practice/DrillScreen";
 import { TooltipProvider } from "../../../src/components/ui/tooltip";
 import { DRILLS } from "../../../src/data/fights/m11s/drills";
-import { buildPattern, drillFor } from "../../../src/lib/practice";
+import { buildPattern, drillsFor } from "../../../src/lib/practice";
 import { renderAt, stubScreenMatrix } from "../../render";
 
 beforeAll(stubScreenMatrix);
 
-const ITEM = [...DRILLS].sort((a, b) => a.order - b.order).find((d) => drillFor(d, "H1"));
+const ITEM = drillsFor(DRILLS, "H1")[0];
 
 /** The screen of the first mechanic for H1, with every handler noted. */
 function drawScreen(): Pick<DrillScreenProps, "onReset" | "onNextMechanic"> {

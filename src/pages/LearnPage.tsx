@@ -4,12 +4,13 @@ import { useMemo } from "react";
 import { PageContainer } from "../components/PageContainer";
 import { type ChipGroup, QuizDeck } from "../components/quiz/QuizDeck";
 import { useFight } from "../hooks/useFight";
+import { inFightOrder } from "../lib/practice";
 import { tabOf } from "../lib/tabs";
 import type { FightData, QuizItem } from "../types";
 
 /** The Learn cards in fight order, and one chip per mechanic, with its cards in fight order. */
 function deckOf(fight: FightData): { cards: QuizItem[]; chips: ChipGroup[] } {
-  const cards = [...fight.learnCards].sort((a, b) => a.order - b.order);
+  const cards = [...fight.learnCards].sort(inFightOrder);
   const chips = fight.learnGroups
     .map((g) => ({ name: g.name, ids: cards.filter((c) => g.ids.includes(c.id)).map((c) => c.id) }))
     .filter((g) => g.ids.length > 0);

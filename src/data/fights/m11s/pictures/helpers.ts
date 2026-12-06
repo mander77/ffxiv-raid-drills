@@ -6,7 +6,7 @@ import { angOf, CENTER } from "../../../../lib/geometry";
 import { drillPicture, type PartySizes, spotsOf } from "../../../../lib/picture";
 import type { Overlay, Picture, Point, SlotName, Zone } from "../../../../types";
 import { ATTACK, COMET_R, inYalms, proteanCone, REACH, raidwide, SPREAD_R, spreadHit } from "../attacks";
-import { DRILLS } from "../drills";
+import { drillById } from "../drills";
 import { atAngle, type JumpWeapon, type JumpWeaponType } from "../mechanics/weapons";
 
 /* ---------- the boss attacks an answer assumes ---------- */
@@ -61,7 +61,5 @@ const LEGACY_MARKS: Record<string, { after: boolean }> = { "m-raw-axe": { after:
 
 /** Step k of the M11S drill `id` as a picture (drillPicture in lib/picture.ts). */
 export function fromDrill(id: string, s: SlotName, v: string | null = null, k = 0): Picture & { zone: Zone; hits: Overlay[] } {
-  const m = DRILLS.find((x) => x.id === id);
-  if (!m) throw new Error("missing drill " + id);
-  return drillPicture(m, s, v, k, { ...PARTY_SIZES, legacy: LEGACY_MARKS[id] });
+  return drillPicture(drillById(id), s, v, k, { ...PARTY_SIZES, legacy: LEGACY_MARKS[id] });
 }

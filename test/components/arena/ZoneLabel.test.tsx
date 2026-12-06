@@ -1,11 +1,13 @@
 // A zone's label sits beside its area, never on it, so even a small correct area stays in sight.
+
 import { assert, test } from "vitest";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
 import { Shape } from "../../../src/components/arena/Shape";
 import { ZoneLabel } from "../../../src/components/arena/ZoneLabel";
-import { DRILLS } from "../../../src/data/fights/m11s/drills";
+import { M11S } from "../../../src/data/fights/m11s";
 import { stepZone, zoneCorners } from "../../../src/lib/geometry";
 import { buildPattern } from "../../../src/lib/practice";
+import { practiceDrill } from "../../../src/lib/reference";
 import type { Zone } from "../../../src/types";
 import { render, staticMarkup } from "../../render";
 
@@ -30,8 +32,7 @@ function zoneBox(z: Zone): number[] {
 }
 
 test("the label of a small area decided by a rule (a tower half) sits beside it, not on it", () => {
-  const drill = DRILLS.find((d) => d.id === "m-split-tower");
-  if (!drill) throw new Error("no m-split-tower");
+  const drill = practiceDrill(M11S, "m-split-tower");
   for (const code of ["2222", "2345", "3K7Q"]) {
     const z = stepZone(buildPattern(drill, "H1", code).scene.steps[0], []);
     if (!z) throw new Error("no zone");
@@ -51,8 +52,7 @@ test("a label keeps clear of the name tags on the arena", () => {
 });
 
 test("Show Me draws the area's outline again over the players' marks, under your own", () => {
-  const drill = DRILLS.find((d) => d.id === "m-split-tower");
-  if (!drill) throw new Error("no m-split-tower");
+  const drill = practiceDrill(M11S, "m-split-tower");
   const { scene, quarterTurns } = buildPattern(drill, "H1", "2222");
   const { container } = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint />);
   const layerOf = (el: Element | null) => el?.closest("[data-layer]")?.getAttribute("data-layer");

@@ -25,6 +25,12 @@ export function kindsOf(drill: Drill): readonly DrillKind[] {
 /** True when your slot's role plays this drill (Drill.roles). */
 export const drillFor = (d: Drill, s: SlotName): boolean => !d.roles || d.roles.includes(partyOf(s).role);
 
+/** Sorts drills or cards (anything with an order) in fight order: `list.sort(inFightOrder)`. */
+export const inFightOrder = (a: Pick<Drill, "order">, b: Pick<Drill, "order">): number => a.order - b.order;
+
+/** The drills your slot's role plays, in fight order. */
+export const drillsFor = (drills: readonly Drill[], s: SlotName): Drill[] => drills.filter((d) => drillFor(d, s)).sort(inFightOrder);
+
 /** Build a mechanic's pattern from its code. The code seeds every random choice, so the same code
     builds the same pattern: a link with a code opens the pattern it names. */
 export function buildPattern(item: Drill, slot: SlotName, code: string): Pattern {

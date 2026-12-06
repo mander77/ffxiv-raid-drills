@@ -1,7 +1,10 @@
 import { assert, describe, test } from "vitest";
+import { M11S } from "../../src/data/fights/m11s";
 import { DRILLS } from "../../src/data/fights/m11s/drills";
 import { inZone, rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
-import { answerStep, buildPattern, kindsOf, statusAfter } from "../../src/lib/practice";
+import { READY_SLOTS } from "../../src/lib/party";
+import { answerStep, buildPattern, drillFor, drillsFor, inFightOrder, kindsOf, statusAfter } from "../../src/lib/practice";
+import { practiceDrill } from "../../src/lib/reference";
 import type { Point, StepResult } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 import { slotsOf } from "../slots";
@@ -14,6 +17,21 @@ function correctSpot(pattern: ReturnType<typeof buildPattern>, results: StepResu
 }
 
 describe.each(ENGINE_FIGHTS)("$id", (fight) => {
+  test("your drills are the ones your role plays, in fight order", () => {
+    for (const slot of READY_SLOTS) {
+      const mine = drillsFor(fight.drills, slot);
+      assert.deepEqual(
+        mine.map((d) => d.id),
+        fight.drills
+          .filter((d) => drillFor(d, slot))
+          .map((d) => d.id)
+          .sort((a, b) => practiceDrill(fight, a).order - practiceDrill(fight, b).order),
+        slot,
+      );
+      for (let i = 1; i < mine.length; i++) assert.isAtMost(inFightOrder(mine[i - 1], mine[i]), 0, slot);
+    }
+  });
+
   test("the same code builds the same pattern", () => {
     for (const m of fight.drills) {
       const s = slotsOf(fight, m.id)[0];
@@ -58,12 +76,7 @@ test("an incorrect spot waits for Next step, and its puddle drops in the correct
 });
 
 test("a weapon mechanic is a party stack, proteans or a light party stack; most mechanics are one kind", () => {
-  const byId = (id: string) => {
-    const d = DRILLS.find((x) => x.id === id);
-    if (!d) throw new Error(`no mechanic ${id}`);
-    return d;
-  };
-  assert.deepEqual(kindsOf(byId("m-assault")), ["stack", "protean", "lightPartyStack"]);
-  assert.deepEqual(kindsOf(byId("m-ultimate")), ["stack", "protean", "lightPartyStack"]);
-  assert.deepEqual(kindsOf(byId("m-orbital")), ["sequence"]);
+  assert.deepEqual(kindsOf(practiceDrill(M11S, "m-assault")), ["stack", "protean", "lightPartyStack"]);
+  assert.deepEqual(kindsOf(practiceDrill(M11S, "m-ultimate")), ["stack", "protean", "lightPartyStack"]);
+  assert.deepEqual(kindsOf(practiceDrill(M11S, "m-orbital")), ["sequence"]);
 });

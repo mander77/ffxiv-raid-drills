@@ -290,3 +290,10 @@ export const DRILLS: readonly Drill[] = [
     build: kickDrill,
   },
 ];
+
+/** The M11S drill with this id. It throws for an id that is not a drill. */
+export function drillById(id: string): Drill {
+  const drill = DRILLS.find((d) => d.id === id);
+  if (!drill) throw new Error(`No drill ${id}`);
+  return drill;
+}

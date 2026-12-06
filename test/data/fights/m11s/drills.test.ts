@@ -14,7 +14,7 @@ import {
   TOWER_R,
   wrathLine,
 } from "../../../../src/data/fights/m11s/attacks";
-import { DRILLS } from "../../../../src/data/fights/m11s/drills";
+import { DRILLS, drillById } from "../../../../src/data/fights/m11s/drills";
 import { DANCE_LINES, DANCE_PAIRS } from "../../../../src/data/fights/m11s/mechanics/dance";
 import {
   ECL_CORNERS,
@@ -392,8 +392,7 @@ test("Void Stardust spread: any open spot, drawn as four slices around the boss"
 });
 
 test("Raw Steel Trophy axe: the spread area stays a spread away from the other spread spots", () => {
-  const drill = DRILLS.find((m) => m.id === "m-raw-axe");
-  if (!drill) throw new Error("missing drill m-raw-axe");
+  const drill = drillById("m-raw-axe");
   // The tanks do not spread: they stack in front for the tank buster.
   for (const s of SLOTS.filter((x) => partyOf(x).role !== "Tank")) {
     const z = zoneOf(stepZone(drill.build(s, null).steps[0], []));
@@ -410,8 +409,7 @@ test("Raw Steel Trophy axe: the spread area stays a spread away from the other s
 });
 
 test("Raw Steel Trophy axe: it draws the tank stack and six spreads, at BossMod's size", () => {
-  const drill = DRILLS.find((m) => m.id === "m-raw-axe");
-  if (!drill) throw new Error("missing drill m-raw-axe");
+  const drill = drillById("m-raw-axe");
   const st = drill.build("H1", null).steps[0];
   const circles = (st.reveal ?? []).filter((o) => o.t === "aoe");
   assert.equal(circles.length, 7, "one Shared Tank Buster and six spreads");
@@ -422,8 +420,7 @@ test("Raw Steel Trophy axe: it draws the tank stack and six spreads, at BossMod'
 });
 
 test("Void Stardust into the second weapons: every correct spot is inside its zone", () => {
-  const drill = DRILLS.find((m) => m.id === "m-void");
-  if (!drill) throw new Error("missing drill m-void");
+  const drill = drillById("m-void");
   eachOf(VOID_CODES, () => {
     for (const s of SLOTS)
       for (const v of ["stack", "spread"]) {
@@ -475,8 +472,7 @@ test("Orbital Omen: the sets other than #2 come in any order, as in Hector's vid
 });
 
 test("Meteorain: both healers go under the boss for the markers first", () => {
-  const drill = DRILLS.find((m) => m.id === "m-meteor-2");
-  if (!drill) throw new Error("missing drill m-meteor-2");
+  const drill = drillById("m-meteor-2");
   for (const s of ["H1", "H2"] as const) {
     const z = zoneOf(drill.build(s, null).steps[0].z);
     assert.ok(inZone([50, 50], z), `${s}: under the boss`);
@@ -485,8 +481,7 @@ test("Meteorain: both healers go under the boss for the markers first", () => {
 });
 
 test("Meteorain: your meteor marker comes once you are under the boss, and the other healer has one too", () => {
-  const drill = DRILLS.find((m) => m.id === "m-meteor-2");
-  if (!drill) throw new Error("missing drill m-meteor-2");
+  const drill = drillById("m-meteor-2");
   for (const s of ["H1", "H2"] as const) {
     const sc = drill.build(s, null);
     assert.deepInclude(sc.headMark, { you: true, at: 1, follow: true, marker: "meteor" });
@@ -496,8 +491,7 @@ test("Meteorain: your meteor marker comes once you are under the boss, and the o
 });
 
 test("Meteorain: the second Line Stack shows only once you dropped your meteor", () => {
-  const drill = DRILLS.find((m) => m.id === "m-meteor-2");
-  if (!drill) throw new Error("missing drill m-meteor-2");
+  const drill = drillById("m-meteor-2");
   const isLineStack = (o: Overlay): boolean => o.t === "band" && Boolean(o.stack);
   for (const s of ["H1", "H2"] as const) {
     const drop = drill.build(s, null).steps[1];
@@ -512,8 +506,7 @@ test("Meteorain: the melee and the ranged carry their meteor markers until their
     ["m-meteor-1", ["M1", "M2"]],
     ["m-meteor-3", ["R1", "R2"]],
   ] as const) {
-    const drill = DRILLS.find((m) => m.id === id);
-    if (!drill) throw new Error(`missing drill ${id}`);
+    const drill = drillById(id);
     const head = drill.build("H1", null).headMark;
     assert.deepInclude(head, { you: false, marker: "meteor" }, `${id}: until the first step is answered`);
     assert.isUndefined(head?.at, `${id}: from the start`);
@@ -522,8 +515,7 @@ test("Meteorain: the melee and the ranged carry their meteor markers until their
 });
 
 test("Meteorain: H1 drops NW in max melee, H2 farther out on the SW line", () => {
-  const drill = DRILLS.find((m) => m.id === "m-meteor-2");
-  if (!drill) throw new Error("missing drill m-meteor-2");
+  const drill = drillById("m-meteor-2");
   const h1 = zoneOf(drill.build("H1", null).steps[1].z),
     h2 = zoneOf(drill.build("H2", null).steps[1].z);
   assert.ok(inZone(METEOR_ROCKS.nw, h1));
@@ -534,8 +526,7 @@ test("Meteorain: H1 drops NW in max melee, H2 farther out on the SW line", () =>
 });
 
 test("Meteorain: no healer's drop spot is too close to a rock already down", () => {
-  const drill = DRILLS.find((m) => m.id === "m-meteor-2");
-  if (!drill) throw new Error("missing drill m-meteor-2");
+  const drill = drillById("m-meteor-2");
   for (const s of ["H1", "H2"] as const) {
     const z = zoneOf(drill.build(s, null).steps[1].z);
     // Every accepted spot on a fine grid over the arena.
@@ -549,8 +540,7 @@ test("Meteorain: no healer's drop spot is too close to a rock already down", () 
 });
 
 test("Meteorain: the first Line Stack spot is outside the boss's hitbox, inside the line", () => {
-  const drill = DRILLS.find((m) => m.id === "m-meteor-1");
-  if (!drill) throw new Error("missing drill m-meteor-1");
+  const drill = drillById("m-meteor-1");
   const z = zoneOf(drill.build("H1", null).steps[0].z);
   if (!("c" in z)) throw new Error("expected a circle");
   assert.ok(Math.hypot(z.c[0] - 50, z.c[1] - 50) - z.r > HITBOX, "past the tanks at his hitbox");
@@ -567,8 +557,7 @@ test("Meteorain: the rocks near the boss are in max melee, and each stack spot i
     ["m-meteor-3", METEOR_ROCKS.nw],
     ["m-meteor-4", METEOR_ROCKS.ne2],
   ] as const) {
-    const drill = DRILLS.find((m) => m.id === id);
-    if (!drill) throw new Error(`missing drill ${id}`);
+    const drill = drillById(id);
     const z = zoneOf(drill.build("H1", null).steps[0].z);
     if (!("c" in z)) throw new Error("expected a circle");
     assert.ok(Math.hypot(z.c[0] - 50, z.c[1] - 50) - z.r > Math.hypot(rock[0] - 50, rock[1] - 50), `${id}: behind the rock`);
@@ -576,8 +565,7 @@ test("Meteorain: the rocks near the boss are in max melee, and each stack spot i
 });
 
 test("Void Stardust into the weapons: the puddles are gone when the weapons start", () => {
-  const drill = DRILLS.find((m) => m.id === "m-void");
-  if (!drill) throw new Error("missing drill m-void");
+  const drill = drillById("m-void");
   for (const s of SLOTS)
     for (const v of ["stack", "spread"]) {
       const steps = drill.build(s, v).steps,
@@ -670,8 +658,7 @@ test("Void Stardust stack: one more step clockwise, just past the third puddle, 
 });
 
 test("Void Stardust: every puddle and the stack are in max melee", () => {
-  const drill = DRILLS.find((m) => m.id === "m-void");
-  if (!drill) throw new Error("missing drill m-void");
+  const drill = drillById("m-void");
   for (const s of SLOTS)
     for (const v of ["stack", "spread"]) {
       const sc = drill.build(s, v);
@@ -723,8 +710,7 @@ test("Dance of Domination: every pair spot is clear of the 10-yalm Hurricane Exp
     }
   // The H1 and H2 answers are those spots, and a ranged pairs on its healer's. A melee pairs on its
   // tank's spot, with a smaller circle: that spot is close to two lines.
-  const drill = DRILLS.find((m) => m.id === "m-dance");
-  if (!drill) throw new Error("missing drill m-dance");
+  const drill = drillById("m-dance");
   const SUPPORT_OF: Partial<Record<SlotName, SlotName>> = { M1: "MT", M2: "OT", R1: "H1", R2: "H2" };
   for (const s of SLOTS) {
     const z = zoneOf(drill.build(s, null).steps[0].z);
@@ -1016,7 +1002,7 @@ test("Powerful Gust: each tornado cones its two baits, support on its left and D
     assert.deepEqual(apex, t, "the cone starts at its tornado");
     assert.closeTo(angOf([middle[0] - t[0], middle[1] - t[1]]), angOf([p[0] - t[0], p[1] - t[1]]), 1e-9, "and points at its bait");
   });
-  const tornado = DRILLS.find((m) => m.id === "m-tornado");
+  const tornado = drillById("m-tornado");
   for (const s of SLOTS) {
     const step = tornado?.build(s, null).steps[0];
     assert.deepEqual(step?.reveal, GUST_CONES, `${s} sees all eight cones after answering`);
@@ -1140,7 +1126,7 @@ test("Arena Split: no correct tether spot stands in Fire Breath or sends your li
 
 test("each Arena Split tower shows how many players soak it, as its drill says", () => {
   for (const id of ["m-split-tower", "m-split-towers2", "m-avalanche"]) {
-    const d = DRILLS.find((x) => x.id === id);
+    const d = drillById(id);
     assert.ok(d?.soak, `${id} has a soak count`);
     const towers = d.build("H1", d.variants?.[0] ?? null).overlays.filter((o) => o.t === "tower");
     assert.isAbove(towers.length, 0, `${id} draws its towers`);
@@ -1150,8 +1136,7 @@ test("each Arena Split tower shows how many players soak it, as its drill says",
 
 test("each Arena Split tower step shows the four towers going off and your knockback after the answer", () => {
   for (const id of ["m-split-tower", "m-split-towers2", "m-avalanche"]) {
-    const d = DRILLS.find((x) => x.id === id);
-    if (!d) throw new Error(`missing drill ${id}`);
+    const d = drillById(id);
     for (const v of d.variants ?? [null]) {
       const step = d.build("H1", v).steps[0],
         reveal = step.reveal ?? [];
@@ -1168,8 +1153,7 @@ test("each Arena Split tower step shows the four towers going off and your knock
 
 test("Practice puts your tether's portal at a tower in the half away from where you land, as the full fight does", () => {
   for (const id of ["m-split-tower", "m-split-towers2"]) {
-    const d = DRILLS.find((x) => x.id === id);
-    if (!d) throw new Error(`missing drill ${id}`);
+    const d = drillById(id);
     for (let i = 0; i < 40; i++) {
       const sc = withSeed(`T${i}`, () => d.build("H1", "tether")),
         portal = sc.tethers?.you?.portal,
@@ -1304,8 +1288,7 @@ test("Two-way Fireball: only the melee stand on the hitbox; a marked player is j
 });
 
 test("Heartbreak Kick with the tanks: out of the tower is one ring with the tower as its hole", () => {
-  const drill = DRILLS.find((d) => d.id === "m-hb");
-  if (!drill) throw new Error("missing m-hb");
+  const drill = drillById("m-hb");
   const z = zoneOf(drill.build("H1", "tanks").steps[0].z);
   if (!("fn" in z)) throw new Error("a rule zone");
   assert.equal(z.show.length, 1, "one shape");
@@ -1348,8 +1331,7 @@ test("Arena Split lineup: an incorrect click says what is wrong there", () => {
 });
 
 test("Arena Split lineup: a marker off the waymark's corner is told where to stand", () => {
-  const d = DRILLS.find((x) => x.id === "m-split-fire");
-  if (!d) throw new Error("missing drill m-split-fire");
+  const d = drillById("m-split-fire");
   const code = ["2222", "2345", "3K7Q", "4ZZ9", "5MPA", "6BXR"].find((c) =>
     buildPattern(d, "H1", c).scene.setup?.[0].startsWith("No tether"),
   );
@@ -1414,8 +1396,7 @@ test("Arcadion Avalanche: the slam covers your platform but its far outer corner
 });
 
 test("only the healers and ranged play Ecliptic Stampede's puddles", () => {
-  const puddles = DRILLS.find((d) => d.id === "m-ecl-start");
-  if (!puddles) throw new Error("missing drill m-ecl-start");
+  const puddles = drillById("m-ecl-start");
   assert.deepEqual(
     (["MT", "H1", "M1", "M2", "R1"] as const).filter((s) => drillFor(puddles, s)),
     ["H1", "R1"],
@@ -1439,7 +1420,7 @@ test("Arena Split round 1: a tower pair with no tethers ends at both ends, and e
 
 test("Meteorain: every correct melee drop is 6 yalms from every correct healer drop, so no two rocks explode", () => {
   // The drop is the second step of each set's drill: the melee's in the first, the healers' in the second.
-  const dropZone = (id: string, s: SlotName): Zone => zoneOf(DRILLS.find((d) => d.id === id)?.build(s, null).steps[1].z);
+  const dropZone = (id: string, s: SlotName): Zone => zoneOf(drillById(id).build(s, null).steps[1].z);
   const points = (z: Zone): Point[] => {
     const out: Point[] = [];
     for (let x = 0; x <= 100; x += 0.5) for (let y = 0; y <= 100; y += 0.5) if (inZone([x, y], z)) out.push([x, y]);
@@ -1448,4 +1429,9 @@ test("Meteorain: every correct melee drop is 6 yalms from every correct healer d
   const melee = [...points(dropZone("m-meteor-1", "M1")), ...points(dropZone("m-meteor-1", "M2"))];
   const healers = [...points(dropZone("m-meteor-2", "H1")), ...points(dropZone("m-meteor-2", "H2"))];
   for (const a of melee) for (const b of healers) assert.isAtLeast(dist(a, b), ROCK_GAP, `(${a}) and (${b})`);
+});
+
+test("drillById finds a drill by its id, and throws for an id that is not one", () => {
+  for (const d of DRILLS) assert.equal(drillById(d.id), d);
+  assert.throws(() => drillById("m-nothing"), "No drill m-nothing");
 });

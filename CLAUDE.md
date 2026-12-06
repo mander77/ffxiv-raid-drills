@@ -159,7 +159,9 @@ src/components/      React components: Header, Footer (links to the pages that a
                      list, one short line each), Tally, ChipRow, PromptBar (the question and its buttons,
                      then how the answer went, on every tab that asks), StickyBar (keeps a prompt
                      bar at the top of a narrow screen), IconButton (a button with
-                     only an icon, named by its tooltip)
+                     only an icon, named by its tooltip), PlayLayout (the layout Practice and
+                     Pressure's fight share: the arena between its two columns on a wide screen,
+                     one column below lg) and BarBox (the box of the bar over a list)
 src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, clicks; in the Arena
                      Split it frames your platform), Shape (one
                      attack, weapon or mark), Pieces (a list of overlays, one layer), Weapon (a boss weapon: its icon on the line it rests along; its
@@ -179,10 +181,12 @@ src/pages/           React pages, one per route: HomePage (/), LearnPage (/learn
                      CheatSheetPage (/sheet), StylesPage (/styles, linked from the footer)
 src/pages/styles/samples.tsx  the styles page's sample tables: categories, mechanic kinds, icons,
                      weapons, arena pieces, attacks and answer styles
-src/components/practice/  Practice: DrillScreen (one drill's screen, in the layout of Pressure's
+src/components/practice/  Practice: DrillScreen (one drill's screen, in PlayLayout, like Pressure's
                      player: clicks, Show Me, the prompt, the panel, the bar and the list),
                      MechanicList (the mechanics under their phases: a click opens one)
-src/lib/practice.ts  Practice rules as plain functions: buildPattern, answerStep, statusAfter, bossFor
+src/lib/practice.ts  Practice rules as plain functions: buildPattern, answerStep, statusAfter, bossFor,
+                     drillsFor (the drills your role plays, in fight order) and inFightOrder (sorts
+                     drills or cards in fight order)
 src/lib/scoring.ts   the one rule that scores a click (scoreClick) and a step's correct zone
                      (askedZone): Practice, Pressure and the correct route all call it
 src/components/pressure/  Pressure: PressureStart, QuickRound, FightScreen (the run and the player:
@@ -303,7 +307,9 @@ src/data/fights/m11s/  M11S, one folder per fight:
                      only this.
   fightInfo.ts       the fight's names and the strats (FIGHT_INFO), for the header and Home
   drills.ts          the Practice drills (DRILLS) only: each one's id, title, kind and roles, and
-                     its build: one function from its mechanic's scenes.ts (danceDrill...)
+                     its build: one function from its mechanic's scenes.ts (danceDrill...); and
+                     drillById, which the fight's own code and tests use. A test of shared code
+                     finds a drill with practiceDrill(fight, id) (src/lib/reference.ts)
   mechanics/         what the drills, the pictures and the full fight build from, one folder per
                      area of the fight, each with plan.ts, zones.ts, scenes.ts, pictures.ts and
                      index.ts (see "A mechanic folder" below), and one file they all share:

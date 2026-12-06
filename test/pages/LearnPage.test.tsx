@@ -1,18 +1,20 @@
 // The Learn and Timeline tabs: one card at a time, with previews on the picture, Lock in, the
 // keyboard keys, Back and Next, the chips, and the end of a round.
+
 import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { Route, Routes } from "react-router";
 import { assert, beforeEach, test } from "vitest";
 import { LEARN_CARDS, TIMELINE_CARDS } from "../../src/data/fights/m11s/cards";
+import { inFightOrder } from "../../src/lib/practice";
 import { LearnPage } from "../../src/pages/LearnPage";
 import { TimelinePage } from "../../src/pages/TimelinePage";
 import { useProgressStore } from "../../src/stores/progress";
 import { useSlotStore } from "../../src/stores/slot";
 import { renderAt, where } from "../render";
 
-const LEARN = [...LEARN_CARDS].sort((a, b) => a.order - b.order);
-const TIMELINE = [...TIMELINE_CARDS].sort((a, b) => a.order - b.order);
+const LEARN = [...LEARN_CARDS].sort(inFightOrder);
+const TIMELINE = [...TIMELINE_CARDS].sort(inFightOrder);
 
 beforeEach(() => {
   useSlotStore.setState({ slot: "H1" });

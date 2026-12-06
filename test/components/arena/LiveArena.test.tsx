@@ -15,6 +15,7 @@ import { round2, stepZone, takeTetherEnd, zoneCenter } from "../../../src/lib/ge
 import { partyOf, READY_SLOTS } from "../../../src/lib/party";
 import { partyStart, withYouAt, youStart } from "../../../src/lib/partyRoute";
 import { buildPattern, drillFor } from "../../../src/lib/practice";
+import { practiceDrill } from "../../../src/lib/reference";
 import { restSpot } from "../../../src/lib/rest";
 import type { StepResult } from "../../../src/types";
 import { CODES, eachOf, variantOf } from "../../codes";
@@ -24,8 +25,7 @@ import { slotsOf } from "../../slots";
 
 /** Assault Evolved for H1, with the first weapon answered correctly. */
 function afterFirstJump() {
-  const drill = DRILLS.find((d) => d.id === "m-assault");
-  if (!drill) throw new Error("no m-assault");
+  const drill = practiceDrill(M11S, "m-assault");
   const { scene, quarterTurns } = buildPattern(drill, "H1", "K7Q2");
   const z = stepZone(scene.steps[0], []);
   if (!z) throw new Error("no zone");
@@ -110,8 +110,7 @@ test("the next step's cue shows after a correct answer, and waits after an incor
 });
 
 test("Void Stardust: every puddle fades when Comet is asked, but stays for the stack", () => {
-  const drill = DRILLS.find((d) => d.id === "m-void");
-  if (!drill) throw new Error("no m-void");
+  const drill = practiceDrill(M11S, "m-void");
   // Answer every step up to the third puddle, so the step after it (Comet or the stack) is asked.
   const puddlesBefore = (variant: string) => {
     const scene = drill.build("H1", variant),
@@ -148,8 +147,7 @@ test("both Void Stardusts: the stack step shows Crushing Comet where the party s
   const r = crushingComet([0, 0]);
   if (r.t !== "aoe") throw new Error("Crushing Comet is not a circle");
   for (const id of ["m-void", "m-void-2"]) {
-    const drill = DRILLS.find((d) => d.id === id);
-    if (!drill) throw new Error(`no ${id}`);
+    const drill = practiceDrill(M11S, id);
     const scene = drill.build("H1", "stack"),
       stack = scene.steps.map((st) => Boolean(st.drop)).lastIndexOf(true) + 1,
       results: StepResult[] = [];
@@ -237,8 +235,7 @@ const samePoint = (a: readonly number[], b: readonly number[]): boolean => Math.
 test.each(["m-split-tower", "m-split-fire", "m-split-towers2"])(
   "Arena Split: %s: every tethered player has a tether from their portal to their mark, at every step",
   (id) => {
-    const drill = DRILLS.find((d) => d.id === id);
-    if (!drill) throw new Error(`no ${id}`);
+    const drill = practiceDrill(M11S, id);
     // Three codes of each variant: with your tether and without. Drawing every code is too slow.
     const codes = (drill.variants ?? []).flatMap((v) => CODES.filter((c) => variantOf(drill, c) === v).slice(0, 3));
     for (const s of slotsOf(M11S, id))
@@ -281,8 +278,7 @@ test.each(["m-split-tower", "m-split-fire", "m-split-towers2"])(
 );
 
 test("Meteorain: the tanks pick up Foregone Fatality's tethers, which never stretch", () => {
-  const drill = DRILLS.find((m) => m.id === "m-meteor-3");
-  if (!drill) throw new Error("missing drill m-meteor-3");
+  const drill = practiceDrill(M11S, "m-meteor-3");
   const scene = drill.build("H1", null);
   render(<LiveArena scene={scene} quarterTurns={0} results={[]} showLast={false} hint={false} />);
   assert.equal(screen.getAllByLabelText("Tether").length, 2);
@@ -292,8 +288,7 @@ test("Meteorain: the tanks pick up Foregone Fatality's tethers, which never stre
 });
 
 test("Meteorain: the tank tethers stay on the arena after you drop your meteor", () => {
-  const drill = DRILLS.find((m) => m.id === "m-meteor-2");
-  if (!drill) throw new Error("missing drill m-meteor-2");
+  const drill = practiceDrill(M11S, "m-meteor-2");
   const scene = drill.build("H1", null),
     results: StepResult[] = [];
   for (const st of scene.steps) {
@@ -306,8 +301,7 @@ test("Meteorain: the tank tethers stay on the arena after you drop your meteor",
 });
 
 test("Massive Meteor: the stack marker shows on its player, then the stack goes where the party went", () => {
-  const drill = DRILLS.find((d) => d.id === "m-massive");
-  if (!drill) throw new Error("no m-massive");
+  const drill = practiceDrill(M11S, "m-massive");
   const scene = buildPattern(drill, "H1", "5MPA").scene,
     head = scene.headMark,
     st = scene.steps[0];
@@ -360,8 +354,7 @@ test("Crushing Comet: the stack marker shows on the other healer, who stands wit
 });
 
 test("Ultimate Trophy Weapons: Practice shows three weapons, the fight clock shows the ones that spawned", () => {
-  const drill = DRILLS.find((d) => d.id === "m-ultimate");
-  if (!drill) throw new Error("no m-ultimate");
+  const drill = practiceDrill(M11S, "m-ultimate");
   const { scene, quarterTurns } = buildPattern(drill, "H1", "K7Q2");
   const shown = (container: HTMLElement) => container.querySelectorAll(".spawn:not(.later)");
   const practice = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
@@ -387,8 +380,7 @@ test("Ultimate Trophy Weapons: Practice shows three weapons, the fight clock sho
 });
 
 test("Ecliptic Stampede: your tether shows from the tether step, follows you to the corner, and never reads as stretched", () => {
-  const drill = DRILLS.find((m) => m.id === "m-ecl-towers");
-  if (!drill) throw new Error("missing drill m-ecl-towers");
+  const drill = practiceDrill(M11S, "m-ecl-towers");
   const { scene } = buildPattern(drill, "H1", "K7Q2");
   const results: StepResult[] = [];
   const answer = () => {
@@ -421,8 +413,7 @@ test("Ecliptic Stampede: your tether shows from the tether step, follows you to 
 });
 
 test("Arena Split: Lineup: the arena splits only once you answer where you stand for Flatliner", () => {
-  const drill = DRILLS.find((d) => d.id === "m-split-line");
-  if (!drill) throw new Error("no m-split-line");
+  const drill = practiceDrill(M11S, "m-split-line");
   const { scene, quarterTurns } = buildPattern(drill, "H1", "K7Q2");
   const z = stepZone(scene.steps[0], []);
   if (!z) throw new Error("no zone");
@@ -541,8 +532,7 @@ test("Void Stardust into the weapons: after Comet, no tank or melee mark stays o
 });
 
 test("Meteorain: Second Set: both healers carry a meteor marker from the markers until the drop", () => {
-  const drill = DRILLS.find((d) => d.id === "m-meteor-2");
-  if (!drill) throw new Error("no m-meteor-2");
+  const drill = practiceDrill(M11S, "m-meteor-2");
   const scene = drill.build("H1", null);
   const results: StepResult[] = [];
   const markersAfter = (n: number) => {
@@ -565,8 +555,7 @@ test("Meteorain: Second Set: both healers carry a meteor marker from the markers
 });
 
 test("Practice: before your first click your own mark stands at your rest spot, like the others", () => {
-  const drill = DRILLS.find((d) => d.id === "m-hb");
-  if (!drill) throw new Error("no m-hb");
+  const drill = practiceDrill(M11S, "m-hb");
   const { scene, quarterTurns } = buildPattern(drill, "H1", "K7Q2");
   const { rerender } = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
   const mine = screen.getByText("H1").closest("g.start");
@@ -602,8 +591,7 @@ test("Practice: before your first click every mechanic shows your own mark once"
 test("Meteorain: Last Line Stack: the tethers and their portals are gone once they hit", () => {
   // The last tethers hit at the third Foregone Fatality, before the fourth Line Stack's answer is
   // due. From then on, through Triple Tyrannhilation, no tether or portal is on the arena.
-  const drill = DRILLS.find((d) => d.id === "m-meteor-4");
-  if (!drill) throw new Error("no m-meteor-4");
+  const drill = practiceDrill(M11S, "m-meteor-4");
   for (const slot of slotsOf(M11S, drill.id))
     eachOf(CODES.slice(0, 8), (code) => {
       const { scene, quarterTurns } = buildPattern(drill, slot, code);
@@ -738,8 +726,7 @@ test(
 );
 
 test("Practice: Meteorain: Last Line Stack: a rock a Shockwave broke never shows whole again, while asked or reviewed", () => {
-  const drill = DRILLS.find((d) => d.id === "m-meteor-4");
-  if (!drill) throw new Error("no m-meteor-4");
+  const drill = practiceDrill(M11S, "m-meteor-4");
   for (const slot of slotsOf(M11S, drill.id)) {
     const { scene, quarterTurns } = buildPattern(drill, slot, CODES[0]);
     const results: StepResult[] = [];
@@ -763,8 +750,7 @@ test("Practice: Meteorain: Last Line Stack: a rock a Shockwave broke never shows
 });
 
 test("Practice: Meteorain: Last Line Stack: the Line Stack cracks the NE rock, which explodes with the next step", () => {
-  const drill = DRILLS.find((d) => d.id === "m-meteor-4");
-  if (!drill) throw new Error("no m-meteor-4");
+  const drill = practiceDrill(M11S, "m-meteor-4");
   for (const slot of slotsOf(M11S, drill.id)) {
     const { scene, quarterTurns } = buildPattern(drill, slot, CODES[0]);
     const st = scene.steps[0];
@@ -805,8 +791,7 @@ test("Meteorain: in Practice, a tank's tether runs to its rock until the tank ta
   const near = (a: readonly number[] | undefined, b: readonly number[]): boolean =>
     a !== undefined && Math.abs(a[0] - b[0]) < 0.02 && Math.abs(a[1] - b[1]) < 0.02;
   for (const id of ["m-meteor-2", "m-meteor-3"]) {
-    const drill = DRILLS.find((d) => d.id === id);
-    if (!drill) throw new Error(`no ${id}`);
+    const drill = practiceDrill(M11S, id);
     for (const slot of ["MT", "OT"] as const)
       eachOf(CODES.slice(0, 8), (code) => {
         const { scene, quarterTurns } = buildPattern(drill, slot, code);

@@ -1,11 +1,9 @@
 import { type ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import type { CastControls } from "../../hooks/useCastTimeline";
 import { useFight } from "../../hooks/useFight";
 import { FightFrameContext, FightFrames } from "../../hooks/useFightFrame";
 import { useFightKeys } from "../../hooks/useFightKeys";
-import { useIsWide } from "../../hooks/useIsWide";
 import {
   type Answered,
   activeSeg,
@@ -27,7 +25,8 @@ import {
 import type { Speed } from "../../stores/pressure";
 import { useProgressStore } from "../../stores/progress";
 import type { Fight, FightSeg, Point, SlotName } from "../../types";
-import { ArenaFrame, type ArenaFrameProps } from "../arena/ArenaFrame";
+import { BarBox } from "../BarBox";
+import { PlayLayout } from "../PlayLayout";
 import { CastBar } from "./CastBar";
 import { CastList } from "./CastList";
 import { Countdown } from "./Countdown";
@@ -104,9 +103,6 @@ export function FightScreen({
   const [replays, setReplays] = useState(0);
   const score = useProgressStore((s) => s.score);
   const fightId = useFight().id;
-  /** A wide screen (lg, 1024 px and up): the run's cast bar, prompt and bar sit beside the arena,
-      and the player has three columns. */
-  const wide = useIsWide();
 
   /** Draw what changed: the view when its key changed, and every part that moves. */
   function refresh(): void {
@@ -257,7 +253,7 @@ export function FightScreen({
 
   /** The run's bar, in the place and the look of the player's play bar. */
   const runBar = (
-    <div className="flex items-center gap-2 rounded-lg border bg-card py-1.5 pr-1.5 pl-3">
+    <BarBox>
       <RunProgress />
       <Button variant="outline" size="sm" onClick={togglePause}>
         {view.waitingForGo ? "Go" : view.paused ? "Resume" : "Pause"}
@@ -265,7 +261,7 @@ export function FightScreen({
       <Button variant="outline" size="sm" onClick={() => onQuit?.(clockRef.current)}>
         Quit
       </Button>
-    </div>
+    </BarBox>
   );
   const playBar = (
     <FightPlayBar
@@ -287,68 +283,17 @@ export function FightScreen({
   /** The bar for the mode: the player's play bar, or the run's bar. */
   const controls = mode === "watch" ? playBar : runBar;
 
-  /** What sits against the arena's floor, the same in the run and the player. A wide screen: what
-      the boss casts and what it means before it (the player: the cast bar over the mechanic, which
-      scrolls inside when it is long; the run: the cast bar over the prompt), and the bar over the
-      casts coming up beside it. In a row, the arena grows up to its size limit (mx-0: no margins to
-      centre it) and keeps room on each side for its columns. Below that, one column: the same
-      over the arena, and the bar over the casts coming up, sideways, under it; the arena keeps its
-      full size, and the page scrolls. */
-  const sides: Partial<ArenaFrameProps> = wide
-    ? {
-        before: (
-          <div className="flex w-80 flex-col gap-3">
-            {mode === "watch" ? (
-              <>
-                <CastBar />
-                <ScrollArea className="min-h-0 flex-1">{mechanicPanel}</ScrollArea>
-              </>
-            ) : (
-              <FightHud />
-            )}
-          </div>
-        ),
-        beside: (
-          <div className="flex w-80 flex-col gap-2">
-            {controls}
-            <CastList axis="y" className="flex-1" controls={mode === "watch" ? castControls : undefined} />
-          </div>
-        ),
-        // On a tall screen the side columns run on to the bottom of the screen.
-        tallSides: true,
-        className: "mx-0 ml-80 mr-80 min-w-0 flex-1",
-      }
-    : mode === "watch"
-      ? {
-          over: (
-            <div className="space-y-3 pb-2">
-              <CastBar />
-              {mechanicPanel}
-            </div>
-          ),
-          under: (
-            <div className="space-y-2">
-              {controls}
-              <CastList axis="x" controls={castControls} />
-            </div>
-          ),
-          fill: true,
-        }
-      : {
-          // The run's prompt sticks to the top of the screen, like the prompt bar on the other tabs.
-          bar: <FightHud />,
-          under: (
-            <div className="space-y-2">
-              {controls}
-              <CastList axis="x" />
-            </div>
-          ),
-          fill: true,
-        };
   const arena = (
-    // On a wide screen the whole arena fits on the screen. Below that, it fills its column (`fill`)
-    // and the page scrolls, as on a phone.
-    <ArenaFrame {...sides}>
+    // What sits against the floor is the same in the run and the player but for the head: the run
+    // asks with its prompt, which sticks below lg like a prompt bar; the player shows the boss's
+    // cast bar over the mechanic.
+    <PlayLayout
+      head={mode === "watch" ? <CastBar /> : <FightHud />}
+      stickyHead={mode === "run"}
+      panel={mode === "watch" ? mechanicPanel : undefined}
+      bar={controls}
+      list={(place) => <CastList {...place} controls={mode === "watch" ? castControls : undefined} />}
+    >
       <FightArena
         view={view}
         slot={slot}
@@ -386,15 +331,8 @@ export function FightScreen({
           </div>
         )
       )}
-    </ArenaFrame>
+    </PlayLayout>
   );
 
-  return (
-    <FightFrameContext value={frames}>
-      {/* The run and the player look the same (owner's choice); only what sits against the floor
-          differs. A wide screen: three columns in the middle of the page, which read as one. Below
-          that, one column: never half of each (owner's choice). */}
-      {wide ? <div className="flex justify-center">{arena}</div> : arena}
-    </FightFrameContext>
-  );
+  return <FightFrameContext value={frames}>{arena}</FightFrameContext>;
 }

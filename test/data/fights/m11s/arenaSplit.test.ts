@@ -6,7 +6,7 @@
 import { assert } from "vitest";
 import { M11S } from "../../../../src/data/fights/m11s";
 import { MAJESTIC_PUDDLE, PLATFORM_X } from "../../../../src/data/fights/m11s/attacks";
-import { DRILLS } from "../../../../src/data/fights/m11s/drills";
+import { drillById } from "../../../../src/data/fights/m11s/drills";
 import { lineupPlan, type SplitEnd, type SplitHalf, type SplitSide, splitRound } from "../../../../src/data/fights/m11s/mechanics/split";
 import { cactbot, type LineName } from "../../../../src/data/fights/m11s/sources";
 import { inZone, stepZone, zoneCenter } from "../../../../src/lib/geometry";
@@ -192,8 +192,7 @@ test("Arena Split: each tether stretches across, at the end opposite its portal,
 });
 
 test("Arena Split: Practice's Fire Breath stretches every tether across, for every slot", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-  const d = DRILLS.find((x) => x.id === "m-split-fire");
-  if (!d) throw new Error("missing drill m-split-fire");
+  const d = drillById("m-split-fire");
   for (const s of slotsOf(M11S, d.id))
     for (const variant of d.variants ?? [null])
       eachOf(fixedCodes(40), (code) => assertCrossed(d.build(s, variant), s, `${s} ${variant} ${code}`));
