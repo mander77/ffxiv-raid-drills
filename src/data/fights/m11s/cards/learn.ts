@@ -1,12 +1,16 @@
 // The Learn cards: one quiz card per mechanic question.
 
-import { isTank, otherLightParty, partyOf } from "../../../../lib/party";
+import { isTank, otherLightParty, partyOf, slotName } from "../../../../lib/party";
 import { byHealer, byLp, byRole, bySlot } from "../../../../lib/slots";
 import type { Question, QuizItem, SlotName } from "../../../../types";
 import { TRAIL_DELAY } from "../attacks";
+import { firstTower } from "../mechanics/split";
 import {
   AVALANCHE_RULE,
   DANCE_NORTH_RULE,
+  ECL_PAIR_TOWER_RULE,
+  ECL_TANK_TOWER_RULE,
+  FAR_WEAPON_RULE,
   FIRST_WEAPON_RULE,
   FLATLINER_RULE,
   FOUR_WAY_RULE,
@@ -23,19 +27,34 @@ import {
   TWO_WAY_RULE,
   VOID_2_SPREAD_RULE,
   VOID_2_START_RULE,
+  VOID_OPPOSITE,
+  VOID_STACK_RULE,
 } from "../rules";
 import {
   asLine,
+  axeDirsOf,
+  axeSpreadOf,
   COMET_FIXED_LIST,
   cometFixed,
+  dancePairOf,
   ECL_MELEE_WAIT,
   ECL_START_AT,
+  ECL_TOWER_WAY,
   METEOR_DROP,
   meteorDropOf,
   spotOf,
   TWO_WAY_MELEE_SIDE,
 } from "../spots";
 import { P1, P2, P3, P4, type Phase } from "../timeline";
+
+/* ---------- lines several cards build ---------- */
+/** Your end of the Flatliner lineup in words: "West (light party 1), south end of the lineup." */
+const lineupLine = ({ side, end }: ReturnType<typeof firstTower>): string =>
+  `${side === "west" ? "West (light party 1)" : "East (light party 2)"}, ${end} end of the lineup.`;
+/** Which Ecliptic tank tower each tank takes. */
+const ECL_TANK_TOWERS_WHY = `The tanks soak the tank towers: MT ${ECL_TOWER_WAY.MT}, OT ${ECL_TOWER_WAY.OT}.`;
+/** Which way each melee counts to their two-player tower. */
+const ECL_MELEE_WAY_WHY = `M1 goes ${ECL_TOWER_WAY.M1}, M2 ${ECL_TOWER_WAY.M2}.`;
 
 /* ---------- mechanic questions ---------- */
 function mq(id: string, order: number, phase: Phase, time: string, build: (s: SlotName) => Question): QuizItem {
@@ -177,30 +196,11 @@ export const LEARN_CARDS: QuizItem[] = [
           prompt: "Raw Steel Trophy: the boss pulls out an axe. Where do you go?",
           options: [
             {
-              t: bySlot(s, {
-                H1: "Spread SSW, far out.",
-                H2: "Spread SSE, far out.",
-                M1: "Spread SW, in max melee.",
-                M2: "Spread SE, in max melee.",
-                R1: "Spread WSW, at the west wall.",
-                R2: "Spread ESE, at the east wall.",
-                MT: "",
-                OT: "",
-              }),
+              t: `Spread ${axeSpreadOf(s)}.`,
               correct: true,
             },
-            {
-              t: bySlot(s, {
-                H1: "Spread SSE, far out.",
-                H2: "Spread SSW, far out.",
-                M1: "Spread SE, in max melee.",
-                M2: "Spread SW, in max melee.",
-                R1: "Spread ESE, at the east wall.",
-                R2: "Spread WSW, at the west wall.",
-                MT: "",
-                OT: "",
-              }),
-            },
+            // The other light party's spot: the mirror image.
+            { t: `Spread ${axeSpreadOf(otherLightParty(s))}.` },
             { t: "Stack south behind the boss with the party." },
             { t: "Stack with the tanks in front of the boss." },
           ],
@@ -208,24 +208,13 @@ export const LEARN_CARDS: QuizItem[] = [
             "The two tanks stack in front for a Shared Tank Buster.",
             "The other six each get an AoE, so they spread.",
             byRole(s, {
-              Healer: "The healers take the far south spots: H1 SSW, H2 SSE.",
-              Melee: "The melee stay in max melee: M1 SW, M2 SE.",
-              Ranged: "The ranged take the walls: R1 WSW, R2 ESE.",
+              Healer: `The healers take the far south spots: ${axeDirsOf(["H1", "H2"])}.`,
+              Melee: `The melee stay in max melee: ${axeDirsOf(["M1", "M2"])}.`,
+              Ranged: `The ranged take the walls: ${axeDirsOf(["R1", "R2"])}.`,
               Tank: "",
             }),
           ],
-          rule: [
-            bySlot(s, {
-              H1: "Axe: your spread spot is SSW, far out.",
-              H2: "Axe: your spread spot is SSE, far out.",
-              M1: "Axe: your spread spot is SW, in max melee.",
-              M2: "Axe: your spread spot is SE, in max melee.",
-              R1: "Axe: your spread spot is WSW, at the west wall.",
-              R2: "Axe: your spread spot is ESE, at the east wall.",
-              MT: "",
-              OT: "",
-            }),
-          ],
+          rule: [`Axe: your spread spot is ${axeSpreadOf(s)}.`],
         },
   ),
   mq("k-raw-second", 9, P1, "2:36", () => ({
@@ -434,7 +423,7 @@ export const LEARN_CARDS: QuizItem[] = [
             Melee: "Spread at your fixed spot as usual, then run.",
             Ranged: "Spread at any open spot as usual, then run.",
             Tank: "Spread at your fixed spot as usual, then run.",
-          }) + " Use Sprint or a movement ability if needed. A scholar can use Expedient for the party.",
+          }) + ` ${FAR_WEAPON_RULE}`,
         correct: true,
       },
       { t: "Spread anywhere, then wait for the boss to face the scythe." },
@@ -445,9 +434,9 @@ export const LEARN_CARDS: QuizItem[] = [
       "The second set of weapons is out during Void Stardust.",
       "Look Ahead: find the first weapon before the puddles.",
       "Stack or spread at the usual spots first, then run.",
-      "If it is far: use Expedient, Sprint or a movement ability.",
+      FAR_WEAPON_RULE,
     ],
-    rule: ["Look Ahead: find the first weapon before the puddles.", "If it is far: use Expedient, Sprint or a movement ability."],
+    rule: ["Look Ahead: find the first weapon before the puddles.", FAR_WEAPON_RULE],
   })),
   mq("k-assault-2", 5, P1, "1:33", () => ({
     prompt: "Void Stardust is over and the second set of three weapons hangs around the boss. Which weapon does he go to first?",
@@ -482,11 +471,8 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-void-2", 6, P1, "1:56", () => ({
     prompt: "The first Void Stardust ended with a STACK. How does the second one end?",
     options: [{ t: "Spread.", correct: true }, { t: "Stack again." }, { t: "Pair Stacks." }, { t: "A Tank Buster only." }],
-    why: [
-      "The ending is always the opposite of the first Void Stardust.",
-      "Tanks and melee take the first spread's spots, turned with the boss.",
-    ],
-    rule: ["The second Void Stardust is always the opposite of the first.", ...VOID_2_SPREAD_RULE],
+    why: [VOID_OPPOSITE, "Tanks and melee take the first spread's spots, turned with the boss."],
+    rule: [VOID_OPPOSITE, ...VOID_2_SPREAD_RULE],
   })),
   mq("k-void-2-stack", 6.1, P1, "1:56", () => ({
     prompt: "The first Void Stardust ended with a SPREAD. How does the second one end?",
@@ -496,8 +482,8 @@ export const LEARN_CARDS: QuizItem[] = [
       { t: "Pair Stacks." },
       { t: "A Tank Buster only." },
     ],
-    why: ["The ending is always the opposite of the first Void Stardust.", "Stack one more step clockwise, just past the third puddle."],
-    rule: ["The second Void Stardust is always the opposite of the first.", "Stack one more step clockwise, just past the third puddle."],
+    why: [VOID_OPPOSITE, VOID_STACK_RULE],
+    rule: [VOID_OPPOSITE, VOID_STACK_RULE],
   })),
   mq("k-dance", 8, P1, "2:15", (s) => ({
     prompt: "Dance of Domination Trophy: what does it do to the party?",
@@ -532,41 +518,16 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-dance-pair", 8.1, P1, "2:31", (s) => ({
     prompt: "Dance of Domination pairs. Where do you go?",
     options: [
+      { t: asLine(dancePairOf(s)), correct: true },
+      // The other light party's spot: the mirror image.
+      { t: asLine(dancePairOf(otherLightParty(s))) },
+      // Another role's spot in your light party.
       {
-        t: bySlot(s, {
-          H1: "Relative SW, the outer spot, with R1.",
-          H2: "Relative SE, the outer spot, with R2.",
-          M1: "Relative west, the inner spot, with MT.",
-          M2: "Relative east, the inner spot, with OT.",
-          R1: "Relative SW, the outer spot, with H1.",
-          R2: "Relative SE, the outer spot, with H2.",
-          MT: "Relative west, the inner spot, with M1.",
-          OT: "Relative east, the inner spot, with M2.",
-        }),
-        correct: true,
-      },
-      {
-        t: bySlot(s, {
-          H1: "Relative SE, the outer spot, with R2.",
-          H2: "Relative SW, the outer spot, with R1.",
-          M1: "Relative east, the inner spot, with OT.",
-          M2: "Relative west, the inner spot, with MT.",
-          R1: "Relative SE, the outer spot, with H2.",
-          R2: "Relative SW, the outer spot, with H1.",
-          MT: "Relative east, the inner spot, with M2.",
-          OT: "Relative west, the inner spot, with M1.",
-        }),
-      },
-      {
-        t: bySlot(s, {
-          H1: "Relative east, in max melee, with a tank.",
-          H2: "Relative east, in max melee, with a tank.",
-          M1: "Relative SW, the outer spot, with R1.",
-          M2: "Relative SE, the outer spot, with R2.",
-          R1: "Relative west, the inner spot, with MT.",
-          R2: "Relative east, the inner spot, with OT.",
-          MT: "Relative SW, the outer spot, with H1.",
-          OT: "Relative SE, the outer spot, with H2.",
+        t: byRole(s, {
+          Healer: "Relative east, in max melee, with a tank.",
+          Melee: asLine(dancePairOf(slotName({ lp: partyOf(s).lp, role: "Healer" }))),
+          Ranged: asLine(dancePairOf(slotName({ lp: partyOf(s).lp, role: "Melee" }))),
+          Tank: asLine(dancePairOf(slotName({ lp: partyOf(s).lp, role: "Ranged" }))),
         }),
       },
       { t: "In the middle, with the party." },
@@ -879,43 +840,10 @@ export const LEARN_CARDS: QuizItem[] = [
   mq("k-split-side", 18, P3, "6:02", (s) => ({
     prompt: "Flatliner splits the arena. Where do you go?",
     options: [
-      {
-        t: bySlot(s, {
-          H1: "West (light party 1), south end of the lineup.",
-          H2: "East (light party 2), south end of the lineup.",
-          M1: "West (light party 1), south end of the lineup.",
-          M2: "East (light party 2), south end of the lineup.",
-          R1: "West (light party 1), north end of the lineup.",
-          R2: "East (light party 2), north end of the lineup.",
-          MT: "West (light party 1), north end of the lineup.",
-          OT: "East (light party 2), north end of the lineup.",
-        }),
-        correct: true,
-      },
-      {
-        t: bySlot(s, {
-          H1: "West (light party 1), north end of the lineup.",
-          H2: "East (light party 2), north end of the lineup.",
-          M1: "West (light party 1), north end of the lineup.",
-          M2: "East (light party 2), north end of the lineup.",
-          R1: "West (light party 1), south end of the lineup.",
-          R2: "East (light party 2), south end of the lineup.",
-          MT: "West (light party 1), south end of the lineup.",
-          OT: "East (light party 2), south end of the lineup.",
-        }),
-      },
-      {
-        t: bySlot(s, {
-          H1: "East (light party 2), south end of the lineup.",
-          H2: "West (light party 1), south end of the lineup.",
-          M1: "East (light party 2), south end of the lineup.",
-          M2: "West (light party 1), south end of the lineup.",
-          R1: "East (light party 2), north end of the lineup.",
-          R2: "West (light party 1), north end of the lineup.",
-          MT: "East (light party 2), north end of the lineup.",
-          OT: "West (light party 1), north end of the lineup.",
-        }),
-      },
+      { t: lineupLine(firstTower(s)), correct: true },
+      // The other end, then the other platform.
+      { t: lineupLine({ ...firstTower(s), end: firstTower(s).end === "north" ? "south" : "north" }) },
+      { t: lineupLine({ ...firstTower(s), side: firstTower(s).side === "west" ? "east" : "west" }) },
       { t: "Stay in the middle with the boss." },
     ],
     why: ["Hector No Buddies: light party 1 west, light party 2 east.", "Tanks and ranged go north, healers and melee south."],
@@ -1064,32 +992,31 @@ export const LEARN_CARDS: QuizItem[] = [
       Tank: () => ({
         prompt: "Ecliptic towers: two are tank towers. Which one do you soak?",
         options: [
-          { t: "The first tank tower clockwise from A.", correct: s === "MT" },
-          { t: "The first tank tower counterclockwise from A.", correct: s === "OT" },
+          { t: "The first tank tower clockwise from A.", correct: spotOf(ECL_TOWER_WAY, s) === "clockwise" },
+          { t: "The first tank tower counterclockwise from A.", correct: spotOf(ECL_TOWER_WAY, s) === "counterclockwise" },
           { t: "A two-player tower, on its edge." },
           { t: "None. Tanks stay under the boss." },
         ],
         why: [
-          "MT takes the first tank tower clockwise from A.",
-          "OT takes the first tank tower counterclockwise from A.",
+          `MT takes the first tank tower ${ECL_TOWER_WAY.MT} from A.`,
+          `OT takes the first tank tower ${ECL_TOWER_WAY.OT} from A.`,
           "A tank tower takes one player.",
         ],
-        rule: ["Tank towers: MT clockwise, OT counterclockwise from A."],
+        rule: [ECL_TANK_TOWER_RULE],
       }),
       Melee: () => ({
         prompt: "Ecliptic towers: R1 and R2 have puddles. Which tower do you soak?",
         options: [
-          { t: "The first two-player tower clockwise from A, on its edge.", correct: partyOf(s).lp === 1 },
-          { t: "The first two-player tower counterclockwise from A, on its edge.", correct: partyOf(s).lp === 2 },
+          { t: "The first two-player tower clockwise from A, on its edge.", correct: spotOf(ECL_TOWER_WAY, s) === "clockwise" },
+          {
+            t: "The first two-player tower counterclockwise from A, on its edge.",
+            correct: spotOf(ECL_TOWER_WAY, s) === "counterclockwise",
+          },
           { t: "The first tower clockwise from A." },
           { t: "None. Melee stay under the boss." },
         ],
-        why: [
-          "The tanks soak the tank towers: MT clockwise, OT counterclockwise.",
-          "M1 goes clockwise, M2 counterclockwise.",
-          "A healer or ranged soaks it with you.",
-        ],
-        rule: ["Tank towers: MT clockwise, OT counterclockwise from A.", "Two-player towers: M1 clockwise, M2 counterclockwise."],
+        why: [ECL_TANK_TOWERS_WHY, ECL_MELEE_WAY_WHY, "A healer or ranged soaks it with you."],
+        rule: [ECL_TANK_TOWER_RULE, ECL_PAIR_TOWER_RULE],
       }),
       Healer: () => ({
         prompt: "Ecliptic towers: R1 and R2 have puddles. Which tower do you soak?",
@@ -1100,18 +1027,14 @@ export const LEARN_CARDS: QuizItem[] = [
           { t: "None. Healers stay out of the towers." },
         ],
         why: [
-          "The tanks soak the tank towers: MT clockwise, OT counterclockwise.",
-          "M1 goes clockwise, M2 counterclockwise.",
+          ECL_TANK_TOWERS_WHY,
+          ECL_MELEE_WAY_WHY,
           ...byHealer(s, {
             H1: ["H1 is first in H1 > H2 > R1 > R2, so H1 goes clockwise."],
             H2: ["H1 goes clockwise, so H2 goes counterclockwise."],
           }),
         ],
-        rule: [
-          "Tank towers: MT clockwise, OT counterclockwise from A.",
-          "Two-player towers: M1 clockwise, M2 counterclockwise.",
-          "No puddles? First in H1 > H2 > R1 > R2 goes clockwise.",
-        ],
+        rule: [ECL_TANK_TOWER_RULE, ECL_PAIR_TOWER_RULE, "No puddles? First in H1 > H2 > R1 > R2 goes clockwise."],
       }),
       Ranged: () => ({
         prompt: "Ecliptic towers: H1 and H2 have puddles. Which tower do you soak?",
@@ -1123,19 +1046,15 @@ export const LEARN_CARDS: QuizItem[] = [
           { t: "None. Ranged stay out of the towers." },
         ],
         why: [
-          "The tanks soak the tank towers: MT clockwise, OT counterclockwise.",
-          "M1 goes clockwise, M2 counterclockwise.",
+          ECL_TANK_TOWERS_WHY,
+          ECL_MELEE_WAY_WHY,
           byLp(
             s,
             "H1 and H2 are marked, so R1 comes first and goes clockwise.",
             "R1 comes first and goes clockwise, so R2 goes counterclockwise.",
           ),
         ],
-        rule: [
-          "Tank towers: MT clockwise, OT counterclockwise from A.",
-          "Two-player towers: M1 clockwise, M2 counterclockwise.",
-          "No puddles? First in H1 > H2 > R1 > R2 goes clockwise.",
-        ],
+        rule: [ECL_TANK_TOWER_RULE, ECL_PAIR_TOWER_RULE, "No puddles? First in H1 > H2 > R1 > R2 goes clockwise."],
       }),
     })(),
   ),

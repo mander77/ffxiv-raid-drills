@@ -1,11 +1,12 @@
 // The M11S fight timeline and the phase labels.
+import { isTank } from "../../../lib/party";
 import { byRole, bySlot } from "../../../lib/slots";
 import { nearClock } from "../../../lib/time";
 import type { Lines, SlotName, TimelineEvent } from "../../../types";
 import { TRAIL_DELAY } from "./attacks";
-import { kickRule, LAST_TETHER_RULE, TRIPLE_RULE } from "./rules";
+import { FAR_WEAPON_RULE, kickRule, LAST_TETHER_RULE, TRIPLE_RULE, VOID_STACK_RULE, WALL_INVULN_RULE, WALL_SHARED_RULE } from "./rules";
 import { cactbot, type LineName } from "./sources";
-import { cometFixed, ECL_MELEE_WAIT, ECL_START_AT, ECL_TOWER_WAY, meteorDropOf, spotOf, TWO_WAY_MELEE_SIDE } from "./spots";
+import { axeSpreadOf, cometFixed, ECL_MELEE_WAIT, ECL_START_AT, ECL_TOWER_WAY, meteorDropOf, spotOf, TWO_WAY_MELEE_SIDE } from "./spots";
 
 /** The phases of the fight in order, by this app's names. Drills, cards and the ability list
     take their phase from here. */
@@ -22,18 +23,7 @@ const at = (name: LineName, n = 1): string => nearClock(cactbot(name, n));
 /** Where you spread for Raw Steel Trophy's axe, and the scythe's stack. A tank has its own lines,
     so its values here are never shown. */
 const SPREAD_JOB = (s: SlotName): Lines => [
-  "Axe: tanks stack, you spread " +
-    bySlot(s, {
-      H1: "SSW far out",
-      H2: "SSE far out",
-      M1: "SW in max melee",
-      M2: "SE in max melee",
-      R1: "WSW at the west wall",
-      R2: "ESE at the east wall",
-      MT: "in front",
-      OT: "in front",
-    }) +
-    ".",
+  `Axe: tanks stack, you spread ${isTank(s) ? "in front" : axeSpreadOf(s)}.`,
   "Scythe: tanks spread, party stacks south.",
 ];
 /** Where you spread for Comet: a tank's or melee's fixed spot, or any open spot. */
@@ -43,19 +33,6 @@ const cometJob = (s: SlotName): string => {
 };
 /** Where you drop your meteor in Meteorain. */
 const dropYours = (s: SlotName): string => "Drop yours " + meteorDropOf(s) + ".";
-/** What a tank does in the first Great Wall of Fire (the owner, 2026-12-04). */
-const WALL_INVULN_JOB = [
-  "MT: invuln, then take both hits in front, north then 45 degrees clockwise.",
-  "OT: wait in front of the boss, off both lines.",
-  "Then step off the line before its fire trail.",
-];
-/** What a tank does in the second Great Wall of Fire (the owner, 2026-11-29 and 2026-12-04). */
-const WALL_SHARED_JOB = [
-  "No invuln: keep it for Heartbreak Kick.",
-  "First hit north: MT in front, OT behind.",
-  "Second hit 45 degrees clockwise: OT in front, MT behind.",
-  "Then step off the line before its fire trail.",
-];
 /** What a healer or a ranged does in Ecliptic Stampede, after their start spot. */
 const ECL_BAITER_JOB = [
   `Marked: puddles ${at("Atomic Impact 1")} to ${at("Atomic Impact 6")}, along your wall.`,
@@ -104,10 +81,10 @@ export const TIMELINE: readonly TimelineEvent[] = [
     job: (s) => [
       "Bait 3 puddles from north, each just outside the last, clockwise, in max melee.",
       `At ${at("Comet/Crushing Comet?")}: a spread (Comet) or a Party Stack on a healer (Crushing Comet).`,
-      "Stack: one more step clockwise, just past the third puddle.",
+      VOID_STACK_RULE,
       cometJob(s),
       "Look Ahead: find the first weapon of the next set.",
-      "If it is far: use Sprint, a movement ability or Expedient.",
+      FAR_WEAPON_RULE,
     ],
   },
   {
@@ -214,7 +191,7 @@ export const TIMELINE: readonly TimelineEvent[] = [
     n: "Great Wall of Fire",
     job: (s) => [
       "Two Tank Busters. MT takes both with an invuln.",
-      ...byRole(s, { Healer: ["Shield and heal the MT."], Melee: [], Ranged: [], Tank: WALL_INVULN_JOB }),
+      ...byRole(s, { Healer: ["Shield and heal the MT."], Melee: [], Ranged: [], Tank: WALL_INVULN_RULE }),
       "Stay out of each fire trail.",
       `It goes off about ${TRAIL_DELAY} seconds later.`,
     ],
@@ -305,7 +282,7 @@ export const TIMELINE: readonly TimelineEvent[] = [
     n: "Great Wall of Fire (Second Time)",
     job: (s) => [
       "Two Shared Tank Busters. Tanks share them with smaller cooldowns.",
-      ...byRole(s, { Healer: ["Heal them."], Melee: [], Ranged: [], Tank: WALL_SHARED_JOB }),
+      ...byRole(s, { Healer: ["Heal them."], Melee: [], Ranged: [], Tank: WALL_SHARED_RULE }),
       "Stay out of each fire trail.",
     ],
   },

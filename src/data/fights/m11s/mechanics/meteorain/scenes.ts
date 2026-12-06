@@ -27,6 +27,8 @@ import {
   RANGED_METEOR_RULE,
   TRIPLE_RULE,
   WALL_INVULN_RULE,
+  WALL_NO_INVULN,
+  WALL_OT_WAITS,
   WALL_SHARED_RULE,
 } from "../../rules";
 import { cactbot } from "../../sources";
@@ -305,7 +307,7 @@ export function wallOfFireScene(s: SlotName): Scene {
     setup: [
       "Second Great Wall of Fire: two Shared Tank Busters, each a line from the boss.",
       "The tanks share each one: one in front, one behind on the line.",
-      "No invuln: keep it for Heartbreak Kick.",
+      WALL_NO_INVULN,
       "Each line leaves a fire trail that goes off a few seconds later.",
     ],
     ordered: true,
@@ -363,7 +365,7 @@ const invulnSpot = (j: number, x: SlotName): Point => (isTank(x) ? WALL_INVULN_T
 const INVULN_SETUP = [
   "First Great Wall of Fire: two Tank Busters, each a line from the boss.",
   "MT uses an invuln and takes both hits alone.",
-  "OT waits in front of the boss, off both lines.",
+  WALL_OT_WAITS,
   "Each line leaves a fire trail that goes off a few seconds later.",
 ];
 

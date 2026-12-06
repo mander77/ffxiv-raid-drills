@@ -2,7 +2,7 @@
 // once so they stay the same.
 import { byRole } from "../../../lib/slots";
 import type { Lines, SlotName } from "../../../types";
-import { METEOR_DROP } from "./spots";
+import { ECL_TOWER_WAY, METEOR_DROP } from "./spots";
 
 export const RAW_STEEL_RULE: Lines = [
   "Raw Steel Trophy: he holds the weapon.",
@@ -78,19 +78,43 @@ export const kickRule = (s: SlotName): Lines => [
   }),
 ];
 
+/** The second Void Stardust ends the other way from the first: a spread after a stack, a stack
+    after a spread (the owner's wording, 2026-12-06). */
+export const VOID_OPPOSITE = "The second Void Stardust is always the opposite of the first.";
+
+/** Where the party stacks when Void Stardust ends with a stack. */
+export const VOID_STACK_RULE = "Stack one more step clockwise, just past the third puddle.";
+
+/** What to do when the first weapon after Void Stardust is far (the owner, 2026-12-06: no
+    Expedient, since not every party has a scholar). */
+export const FAR_WEAPON_RULE = "If the first weapon is far: use Sprint or a movement ability.";
+
 export const VOID_2_SPREAD_RULE: Lines = ["Spread: the first spread's spots, turned with the boss.", "His front is relative north."];
 
-/** The first Great Wall of Fire: the MT takes both hits with an invuln (the owner, 2026-12-04). */
+/** In the first Great Wall of Fire, the OT stays clear of the MT's two hits. */
+export const WALL_OT_WAITS = "OT waits in front, off both lines.";
+
+/** The first Great Wall of Fire: the MT takes both hits with an invuln (the owner, 2026-12-04).
+    The drill, the Learn card and the timeline all show it. */
 export const WALL_INVULN_RULE: Lines = [
   "First time: MT invulns both hits, north then 45 degrees clockwise.",
-  "OT waits in front, off both lines.",
+  WALL_OT_WAITS,
   "Then step off the line before its fire trail.",
 ];
 
+/** Why the second Great Wall of Fire takes no invuln (the owner's wording, 2026-12-06). */
+export const WALL_NO_INVULN = "No invuln: keep it for Heartbreak Kick.";
+
 /** The second Great Wall of Fire: no invuln, so it is back for Heartbreak Kick. */
 export const WALL_SHARED_RULE: Lines = [
-  "Second time: no invuln, keep it for Heartbreak Kick.",
+  WALL_NO_INVULN,
   "First hit north: MT in front, OT behind.",
   "Second hit 45 degrees clockwise: OT in front, MT behind.",
   "Then step off the line before its fire trail.",
 ];
+
+/** The Ecliptic tank towers: which way from A each tank counts. */
+export const ECL_TANK_TOWER_RULE = `Tank towers: MT ${ECL_TOWER_WAY.MT}, OT ${ECL_TOWER_WAY.OT} from A.`;
+
+/** The Ecliptic two-player towers: which way from A each melee counts. */
+export const ECL_PAIR_TOWER_RULE = `Two-player towers: M1 ${ECL_TOWER_WAY.M1}, M2 ${ECL_TOWER_WAY.M2}.`;

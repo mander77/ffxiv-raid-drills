@@ -26,6 +26,7 @@ import {
   tankCone,
 } from "../../attacks";
 import { FIRST_WEAPON_RULE, RAW_STEEL_RULE, SCYTHE_RULE, TORNADO_RULE } from "../../rules";
+import { asLine, axeSpreadOf } from "../../spots";
 import { BOSS } from "../shared";
 import {
   AXE_SPREAD_SPOTS,
@@ -454,17 +455,8 @@ export const rawAxeDrill: Drill["build"] = (s) =>
           {
             q: "Click your spread spot.",
             z: axeSpread(s),
-            a: bySlot(s, {
-              H1: ["SSW, far out."],
-              H2: ["SSE, far out."],
-              M1: ["SW, in max melee."],
-              M2: ["SE, in max melee."],
-              R1: ["WSW, at the west wall."],
-              R2: ["ESE, at the east wall."],
-              // A tank plays tankRawAxe; these are the same lines.
-              MT: ["In front of the boss, stacked with OT."],
-              OT: ["In front of the boss, stacked with MT."],
-            }),
+            // A tank plays tankRawAxe; its line is the same.
+            a: [isTank(s) ? `In front of the boss, stacked with ${otherTank(s)}.` : asLine(axeSpreadOf(s))],
             ...axeHits(s),
             party: axeParty(s),
           },

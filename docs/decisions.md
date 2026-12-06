@@ -82,6 +82,15 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   Biome's `noRestrictedImports` now enforces the import direction: the engine never imports a
   fight's folder, and `src/data` never imports a component. The lint override for the data
   files is a glob over every fight's folder, so fight 2's `byRole` keys pass too.
+- December 6 (issue #347): each strat text is written once. The Raw Steel axe spread spots and
+  the Dance pair spots are in `spots.ts` (`AXE_SPREAD_SPOT`, `DANCE_PAIR_SPOT`); a card's
+  incorrect answers read the other light party's spot. The Ecliptic tower cards read
+  `ECL_TOWER_WAY`, and the Flatliner lineup card builds its answers from `firstTower`. The
+  owner picked one wording for each rule that had drifted: the first Great Wall of Fire uses
+  the rule's wording (`WALL_INVULN_RULE`) in the timeline too; the second starts "No invuln:
+  keep it for Heartbreak Kick."; a far first weapon is "If the first weapon is far: use Sprint
+  or a movement ability." with no Expedient; and the ending is "The second Void Stardust is
+  always the opposite of the first." All are in `rules.ts`.
 - December 5 (issue #346): `LiveArena` was two components behind one prop: a missing `runner`
   meant Practice. The fight clock's props are now one optional `clock` prop
   (`LiveArenaClock`), so the mode is one visible fact. What the arena draws is chosen by
@@ -1259,8 +1268,8 @@ static wins.
   MT NW, OT NE, M1 SW, M2 SE. The map shows the open ground as four slices, one for each side
   of the boss between the fixed spots, out to the arena edge.
 - The stack and the spread do not move toward the first weapon of the second set (owner,
-  2026-11-23: an earlier rule did). For a long run, use Sprint, a movement ability or a
-  scholar's Expedient.
+  2026-11-23: an earlier rule did). For a long run, use Sprint or a movement ability (the
+  owner, 2026-12-06: the site no longer names Expedient, since not every party has a scholar).
 - The second Void Stardust: the boss stays on the third weapon. The group starts at his butt,
   directly behind him, and goes clockwise around him.
 - Between mechanics, Pressure keeps the boss where the last mechanic left him until cactbot's

@@ -315,9 +315,13 @@ src/data/fights/m11s/  M11S, one folder per fight:
     ecliptic/        Ecliptic Stampede for every role, and Heartbreak Kick
     split/           Arena Split (plans, towers, portal lines), Massive Meteor, Arcadion Avalanche
     meteorain/       Meteorain (rocks, Fatality tethers, line stacks) and Great Wall of Fire
-  rules.ts           rule lines that a drill and a Learn card both show, written once
+  rules.ts           rule lines that a drill, a Learn card or the timeline share, written once
+                     (the Great Wall of Fire tank rules, the Void Stardust ending and the far
+                     weapon line, the Ecliptic towers...). A line two places show goes here.
   spots.ts           each slot's spot in words, for the mechanics whose spots a drill, a Learn card
-                     and the timeline all name (Comet, the meteor drops, Ecliptic Stampede)
+                     and the timeline all name (the Raw Steel axe spread, the Dance pairs, Comet,
+                     the meteor drops, Ecliptic Stampede). A card's incorrect answer reads another
+                     slot's spot (otherLightParty) rather than typing it again
   pictures/          Learn card pictures: index.ts (LEARN_PICTURES, from every mechanic
                      folder's pictures.ts), helpers.ts (what several mechanics share: the attacks
                      an answer assumes at M11S's sizes, FAKE, and fromDrill) and
