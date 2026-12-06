@@ -33,6 +33,11 @@ async function chipRow(page: Page): Promise<Locator> {
 
 const maskOf = (row: Locator): Promise<string> => row.evaluate((el) => getComputedStyle(el).maskImage);
 
+// The gradient's direction: the dev server keeps the words ("to left"), the built site that CI
+// tests writes an angle ("270deg").
+const TO_LEFT = /to left|270deg/;
+const TO_RIGHT = /to right|\b90deg/;
+
 /** Scrolls the row to a place, given as a share of how far it can scroll (0 to 1), and waits
     for its scroll event. */
 const scrollRowTo = (row: Locator, share: number): Promise<void> =>
@@ -48,7 +53,7 @@ const scrollRowTo = (row: Locator, share: number): Promise<void> =>
 test("a row of chips that does not fit fades each edge with more chips past it", async ({ page }) => {
   const row = await chipRow(page);
   // At the left end, only the right edge fades: the gradient runs to the left.
-  await expect.poll(() => maskOf(row)).toContain("to left");
+  await expect.poll(() => maskOf(row)).toMatch(TO_LEFT);
 
   // In the middle, both edges fade: the gradient ends at 100%.
   await scrollRowTo(row, 0.5);
@@ -56,7 +61,7 @@ test("a row of chips that does not fit fades each edge with more chips past it",
 
   // At the right end, only the left edge fades.
   await scrollRowTo(row, 1);
-  await expect.poll(() => maskOf(row)).toContain("to right");
+  await expect.poll(() => maskOf(row)).toMatch(TO_RIGHT);
   expect(await maskOf(row)).not.toContain("100%");
 });
 
@@ -66,6 +71,6 @@ test("a sideways scroll of the row of chips stays where the player put it", asyn
   await page.mouse.wheel(300, 0);
   // The scroll fades the left edge too, so the row draws again; it must not snap back to the
   // current chip, at the left end.
-  await expect.poll(() => maskOf(row)).not.toContain("to left");
+  await expect.poll(() => maskOf(row)).not.toMatch(TO_LEFT);
   expect(await row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 });
