@@ -11,5 +11,4 @@ test("a bar box holds what the bar says and its buttons, in one row", () => {
   );
   const box = screen.getByText("Mechanic 1 of 20").parentElement as HTMLElement;
   assert.equal(screen.getByRole("button", { name: "New Pattern" }).parentElement, box);
-  assert.include(box.className, "flex");
 });

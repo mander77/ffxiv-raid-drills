@@ -9,8 +9,8 @@ import { DANCE_LINES, DANCE_PAIRS, danceParty, danceSupport } from "./plan";
 import { dancePairZone } from "./zones";
 
 /** Dance of Domination's rule: the pairs of your role's kind (wtfdig). */
-export const DANCE_SUPPORT_RULE = ["H1 and R1: relative SW.", "H2 and R2: relative SE."];
-export const DANCE_MELEE_RULE = ["MT and M1: relative west, the inner spot.", "OT and M2: relative east, the inner spot."];
+const DANCE_SUPPORT_RULE = ["H1 and R1: relative SW.", "H2 and R2: relative SE."];
+const DANCE_MELEE_RULE = ["MT and M1: relative west, the inner spot.", "OT and M2: relative east, the inner spot."];
 
 /** Practice's Dance of Domination: Pairs (m-dance). */
 export const danceDrill: Drill["build"] = (s) => ({

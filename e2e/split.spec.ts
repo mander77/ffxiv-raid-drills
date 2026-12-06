@@ -1,29 +1,34 @@
 // The Arena Split on a phone and a wide screen: the arena frames your platform, large enough to
 // see the correct area, with nothing drawn past its edge and every portal of yours in view, and a
 // click where the correct area is drawn counts as correct.
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
+
+/** The arena you play on: a picture named "Arena map...". */
+const arenaOf = (page: Page): Locator => page.getByRole("img", { name: /^Arena map/ });
 
 /** A point inside the correct area Show Me draws, in page pixels: of the points inside its
     shape, the one nearest its middle. Also its drawn width and height. */
 function drawnAnswer(page: Page): Promise<{ at: [number, number]; w: number; h: number }> {
-  return page.locator("svg.arena [data-layer=zones] .zone.pick").evaluateAll((els) => {
-    const inside: [number, number][] = [];
-    let w = 0;
-    let h = 0;
-    for (const el of els as SVGGeometryElement[]) {
-      const box = el.getBoundingClientRect();
-      w = Math.max(w, box.width);
-      h = Math.max(h, box.height);
-      const toShape = el.getScreenCTM()?.inverse();
-      for (let x = box.left; x <= box.right; x += 0.5)
-        for (let y = box.top; y <= box.bottom; y += 0.5)
-          if (el.isPointInFill(new DOMPoint(x, y).matrixTransform(toShape))) inside.push([x, y]);
-    }
-    if (inside.length === 0) throw new Error("no correct area drawn");
-    const mid = [inside.reduce((a, p) => a + p[0], 0) / inside.length, inside.reduce((a, p) => a + p[1], 0) / inside.length];
-    const near = (p: [number, number]): number => Math.hypot(p[0] - mid[0], p[1] - mid[1]);
-    return { at: inside.reduce((a, p) => (near(p) < near(a) ? p : a)), w, h };
-  });
+  return arenaOf(page)
+    .locator("[data-layer=zones] .zone.pick")
+    .evaluateAll((els) => {
+      const inside: [number, number][] = [];
+      let w = 0;
+      let h = 0;
+      for (const el of els as SVGGeometryElement[]) {
+        const box = el.getBoundingClientRect();
+        w = Math.max(w, box.width);
+        h = Math.max(h, box.height);
+        const toShape = el.getScreenCTM()?.inverse();
+        for (let x = box.left; x <= box.right; x += 0.5)
+          for (let y = box.top; y <= box.bottom; y += 0.5)
+            if (el.isPointInFill(new DOMPoint(x, y).matrixTransform(toShape))) inside.push([x, y]);
+      }
+      if (inside.length === 0) throw new Error("no correct area drawn");
+      const mid = [inside.reduce((a, p) => a + p[0], 0) / inside.length, inside.reduce((a, p) => a + p[1], 0) / inside.length];
+      const near = (p: [number, number]): number => Math.hypot(p[0] - mid[0], p[1] - mid[1]);
+      return { at: inside.reduce((a, p) => (near(p) < near(a) ? p : a)), w, h };
+    });
 }
 
 /** A box in page pixels: left, top, right, bottom. */
@@ -34,7 +39,7 @@ type Box = [number, number, number, number];
     platform is the one the picture frames; with the whole split, both are. Another player's tether
     can run to the other platform, out of the frame, so it is left out. */
 function splitPieces(page: Page): Promise<{ frame: Box; view: string; mine: { what: string; box: Box }[] }> {
-  return page.locator("svg.arena").evaluate((svg: SVGSVGElement) => {
+  return arenaOf(page).evaluate((svg: SVGSVGElement) => {
     const world = svg.querySelector<SVGGElement>("rect.floor")?.parentElement as SVGGElement | null;
     const ctm = svg.getScreenCTM();
     const vb = svg.viewBox.baseVal;
@@ -95,7 +100,7 @@ for (const [screen, width] of [
           });
           expect(covered, `step ${step}: the arena covers the Reset button`).toBe(false);
           await page.getByRole("button", { name: "Show Me" }).click();
-          await page.locator("svg.arena").evaluate((svg) => svg.scrollIntoView({ block: "center" }));
+          await arenaOf(page).evaluate((svg) => svg.scrollIntoView({ block: "center" }));
           const { at } = await drawnAnswer(page);
           await page.mouse.click(at[0], at[1]);
           const chip = { name: `Step ${step}, correct` };
@@ -121,7 +126,7 @@ for (const [screen, width] of [
       for (let step = 1; step <= steps; step++) {
         await page.getByRole("button", { name: "Show Me" }).click();
         // The middle of the screen: on a phone the prompt bar sticks over the top of the page.
-        await page.locator("svg.arena").evaluate((svg) => svg.scrollIntoView({ block: "center" }));
+        await arenaOf(page).evaluate((svg) => svg.scrollIntoView({ block: "center" }));
         const { at, w, h } = await drawnAnswer(page);
         // Drawn at the square arena's size: even the smallest area is a fair target on a phone.
         // Fire Breath's last step zooms out a little, to show the portals past the platform's

@@ -35,8 +35,7 @@ import { choicesText } from "../../src/lib/pressure";
 import { restOf } from "../../src/lib/rest";
 import { correctRoute, MOVEMENT_SPEED, REACT, runnerAt, SHOW_DELAY, type Stop, THROW_TIME } from "../../src/lib/route";
 import type { Choices, FightData, Point, SlotName } from "../../src/types";
-import { ENGINE_FIGHTS, everyPickOf } from "../fights";
-import { MANY_FIGHTS_TIMEOUT } from "../m11s";
+import { ENGINE_FIGHTS, everyPickOf, MANY_FIGHTS_TIMEOUT } from "../fights";
 
 /** Every value of every pick, the others Random; Random alone for a fight with no picks. */
 const everyPick = (data: FightData): Choices[] => {

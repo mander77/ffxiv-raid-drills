@@ -5,7 +5,7 @@ import type { Lines } from "../src/types";
 
 /** The most words one line may have. Most lines are about 10 words; a few that join a step with its
     reason are longer. */
-export const MAX_WORDS = 16;
+const MAX_WORDS = 16;
 
 /** At least one line, no empty line, no line repeated, and each line short. */
 export function assertLines(lines: Lines, what: string): void {

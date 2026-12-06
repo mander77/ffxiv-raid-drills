@@ -354,7 +354,7 @@ export function heldWeapon(type: JumpWeaponType): Overlay[] {
 /** The axe going off, as you (s) see it: the Shared Tank Buster on the tanks, and a spread on
     each of the other six on their spots. `hits` leaves out your own spread: you take it, and only
     the others must miss you. */
-export function axeHits(s: SlotName): { reveal: Overlay[]; hits: Overlay[] } {
+function axeHits(s: SlotName): { reveal: Overlay[]; hits: Overlay[] } {
   const others = Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== s);
   const hits = [rawSteelBuster(AXE_TANKS), ...others.map(([, p]) => rawSteelImpact(p))];
   return { reveal: [...hits, rawSteelImpact(AXE_SPREAD_SPOTS[s])], hits };
@@ -369,11 +369,11 @@ export const GUST_CONES: Overlay[] = TORNADO_BAITS.flatMap(({ tornado, support, 
   ...gust(tornado, dps),
 ]);
 /** The Powerful Gust cones on every bait spot but `bait`: the cones that must miss you there. */
-export const gustsBut = (bait: Point): Overlay[] =>
+const gustsBut = (bait: Point): Overlay[] =>
   TORNADO_BAITS.flatMap(({ tornado, support, dps }) => [support, dps].filter((p) => p !== bait).flatMap((p) => gust(tornado, p)));
 /* Raw Steel Trophy's axe for a tank: you and the other tank stack in front of the boss for the
    Shared Tank Buster, while the other six spread (wtfdig: "Stack for TB"). */
-export function tankRawAxe(s: SlotName): Scene {
+function tankRawAxe(s: SlotName): Scene {
   const spreads = Object.values(AXE_SPREAD_SPOTS).map((p) => rawSteelImpact(p)),
     other = otherTank(s);
   return {
@@ -402,7 +402,7 @@ export function tankRawAxe(s: SlotName): Scene {
 }
 /* Raw Steel Trophy's scythe for a tank: a cone on each tank, MT NW and OT NE (wtfdig: "NW for split
    TB", "NE for split TB"), and the party stacks south. */
-export function tankRawScythe(s: SlotName): Scene {
+function tankRawScythe(s: SlotName): Scene {
   const mine = byTank(s, { MT: 0, OT: 1 }),
     spot = byTank(s, SCYTHE_TANK_SPOTS),
     other = otherTank(s);

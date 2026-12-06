@@ -7,8 +7,7 @@ import { KINDS } from "../../src/lib/kinds";
 import { READY_SLOTS } from "../../src/lib/party";
 import { withSeed } from "../../src/lib/random";
 import type { FightData } from "../../src/types";
-import { FIGHT_DATA } from "../fights";
-import { MANY_FIGHTS_TIMEOUT } from "../m11s";
+import { FIGHT_DATA, MANY_FIGHTS_TIMEOUT } from "../fights";
 import { slotsOf } from "../slots";
 
 const DOC = readFileSync(new URL("../../docs/vocabulary.md", import.meta.url), "utf8");

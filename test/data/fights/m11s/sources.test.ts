@@ -24,7 +24,6 @@ import { READY_SLOTS } from "../../../../src/lib/party";
 import { jumpsNext } from "../../../../src/lib/scene";
 import { nearClock } from "../../../../src/lib/time";
 
-const SLOTS = READY_SLOTS;
 /** Two times closer than this are the same time: the sources write one decimal. */
 const SAME = 0.05;
 
@@ -50,7 +49,7 @@ const clocks = (line: string): string[] => line.match(/\b\d{1,2}:\d\d\b/g) ?? []
 
 /** Every full fight the choices can make: each Raw Steel Trophy weapon and each Fireball. */
 function everyFight() {
-  return SLOTS.flatMap((s) =>
+  return READY_SLOTS.flatMap((s) =>
     (["axe", "scythe"] as const).flatMap((raw) =>
       (["two", "four"] as const).map((fireball) => buildFight(s, "ABCD", m11sChoices({ raw, fireball }))),
     ),
@@ -139,7 +138,7 @@ test("each scene start that matches no source is still a question for the owner"
 
 test("every time the text shows is a cactbot line, to the nearest second", () => {
   const texts: [string, string][] = [];
-  for (const s of SLOTS) {
+  for (const s of READY_SLOTS) {
     for (const row of TIMELINE) for (const line of [row.t, ...row.job(s)]) texts.push([row.n, line]);
     for (const c of [...LEARN_CARDS, ...TIMELINE_CARDS]) {
       const q = c.build(s);

@@ -5,10 +5,8 @@ import { FIRE_AND_FURY } from "../../../../src/data/fights/m11s/mechanics/void";
 import { LEARN_PICTURES } from "../../../../src/data/fights/m11s/pictures";
 import { partyOf, READY_SLOTS } from "../../../../src/lib/party";
 
-const SLOTS = READY_SLOTS;
-
 test("Ecliptic towers show their soakers: a T on a tank tower, 2 dots on a two-player tower", () => {
-  for (const s of SLOTS) {
+  for (const s of READY_SLOTS) {
     const towers = LEARN_PICTURES["k-ecl-prio"]?.(s).overlays.filter((o) => o.t === "tower") ?? [];
     assert.deepEqual(
       towers.map((t) => [t.soak, t.tank ?? false]),
@@ -42,7 +40,7 @@ test("the Heartbreak Kick tower is under the boss, in the middle (BossMod)", () 
 });
 
 test("Orbital Omen: the incorrect previews (behind, in front, far away) draw the real Fire and Fury cones", () => {
-  for (const s of SLOTS) {
+  for (const s of READY_SLOTS) {
     const options = LEARN_PICTURES["k-orbital"]?.(s).options;
     for (const k of [1, 2, 3]) {
       const cones = options?.[k]?.pieces.filter((o) => o.t !== "mark");

@@ -93,7 +93,6 @@ export function portalAt(side: SplitSide, half: SplitEnd, endsSide: SplitSide): 
 }
 export const SIDES: readonly SplitSide[] = ["west", "east"],
   ENDS: readonly SplitEnd[] = ["north", "south"];
-export const randomEndsSide = randomSide;
 /** A quadrant of the split arena: a platform and its end. */
 export interface Quad {
   side: SplitSide;

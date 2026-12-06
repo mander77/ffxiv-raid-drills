@@ -3,9 +3,7 @@
 
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Route, Routes } from "react-router";
 import { assert, beforeAll, beforeEach, test } from "vitest";
-import { TooltipProvider } from "../../src/components/ui/tooltip";
 import { M11S } from "../../src/data/fights/m11s";
 import { DRILLS } from "../../src/data/fights/m11s/drills";
 import { rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
@@ -13,27 +11,20 @@ import { buildPattern, inFightOrder } from "../../src/lib/practice";
 import { practiceDrill } from "../../src/lib/reference";
 import { PracticePage } from "../../src/pages/PracticePage";
 import { useProgressStore } from "../../src/stores/progress";
-import { useSlotStore } from "../../src/stores/slot";
 import type { Point } from "../../src/types";
-import { renderAt, stubScreenMatrix, where } from "../render";
+import { openRoute, resetStores, stubScreenMatrix, where } from "../render";
 
 const FIRST = [...DRILLS].sort(inFightOrder)[0];
 const CODE = "K7Q2";
 
 beforeAll(stubScreenMatrix);
 beforeEach(() => {
-  useSlotStore.setState({ slot: "H1" });
-  useProgressStore.getState().reset("m11s");
+  resetStores();
 });
 const open = (path: string) =>
-  renderAt(
-    path,
-    <Routes>
-      <Route path="/practice/:drill?/:code?" element={<PracticePage />} />
-    </Routes>,
-    // The app wraps every page in a TooltipProvider, for the icon buttons.
-    { wrapper: TooltipProvider },
-  );
+  openRoute(path, {
+    "/practice/:drill?/:code?": <PracticePage />,
+  });
 const arena = (): Element => screen.getByRole("img", { name: /Arena map/ });
 const clickAt = (p: Point): boolean => fireEvent.click(arena(), { clientX: p[0], clientY: p[1] });
 

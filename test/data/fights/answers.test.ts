@@ -7,8 +7,7 @@
 
 import { describe, expect, test } from "vitest";
 import { codesOf } from "../../codes";
-import { FIGHT_DATA } from "../../fights";
-import { MANY_FIGHTS_TIMEOUT } from "../../m11s";
+import { FIGHT_DATA, MANY_FIGHTS_TIMEOUT } from "../../fights";
 import { message, type Problem, problemsIn } from "../../safety";
 import { slotsOf } from "../../slots";
 

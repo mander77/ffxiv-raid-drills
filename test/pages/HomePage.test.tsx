@@ -1,9 +1,10 @@
 import { screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { assert, test } from "vitest";
+import { CheatSheetTabIcon, LearnTabIcon, PracticeTabIcon, PressureTabIcon, TimelineTabIcon } from "../../src/components/icons";
 import { HomePage } from "../../src/pages/HomePage";
 import { useSlotStore } from "../../src/stores/slot";
-import { render } from "../render";
+import { drawsIcon, render } from "../render";
 
 test("Home links to the tabs that exist, in order, and shows your slot", () => {
   useSlotStore.setState({ slot: "H2" });
@@ -31,18 +32,14 @@ test("each Start Here card shows its own tab's icon, hidden from screen readers"
       <HomePage />
     </MemoryRouter>,
   );
-  const icons = screen.getAllByRole("listitem").map((li) => {
-    const icon = li.querySelector("svg[class*='lucide-']");
+  const cards = screen.getAllByRole("listitem");
+  const icons = [LearnTabIcon, PracticeTabIcon, TimelineTabIcon, PressureTabIcon, CheatSheetTabIcon];
+  assert.lengthOf(cards, icons.length);
+  cards.forEach((li, i) => {
+    const icon = li.querySelector("svg");
     assert.equal(icon?.getAttribute("aria-hidden"), "true");
-    return [...(icon?.classList ?? [])].find((c) => c.startsWith("lucide-") && c !== "lucide-icon");
+    assert.isTrue(drawsIcon(icon, icons[i]), `card ${i + 1}`);
   });
-  assert.deepEqual(icons, [
-    "lucide-message-circle-question-mark",
-    "lucide-footprints",
-    "lucide-list-video",
-    "lucide-swords",
-    "lucide-clipboard-list",
-  ]);
   // The card's link is still named by its text alone.
   assert.ok(screen.getByRole("link", { name: /^1\s*Learn/ }));
 });

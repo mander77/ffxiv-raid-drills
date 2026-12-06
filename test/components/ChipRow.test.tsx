@@ -1,25 +1,21 @@
-// ChipRow: a row of chips that scrolls sideways.
-import { fireEvent, render, screen } from "@testing-library/react";
+// ChipRow: a row of chips that scrolls sideways. How it fades its edges is the browser's CSS:
+// e2e/layout.spec.ts.
+import { render, screen, within } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { ChipRow } from "../../src/components/ChipRow";
 
-test("ChipRow fades each edge that has more chips past it", async () => {
+test("ChipRow is a group named by its label, with its chips", () => {
   render(
     <ChipRow label="Go to a Mechanic">
       <button type="button">A</button>
+      <button type="button">B</button>
     </ChipRow>,
   );
   const row = screen.getByRole("group", { name: "Go to a Mechanic" });
-  // happy-dom does no layout, so give the row a size: 100 wide, with 300 of chips.
-  Object.defineProperty(row, "clientWidth", { value: 100 });
-  Object.defineProperty(row, "scrollWidth", { value: 300 });
-  row.scrollLeft = 0;
-  fireEvent.scroll(row);
-  assert.include(row.className, "to_left");
-  row.scrollLeft = 100;
-  fireEvent.scroll(row);
-  assert.include(row.className, "calc(100%-2rem)", "both edges");
-  row.scrollLeft = 200;
-  fireEvent.scroll(row);
-  assert.include(row.className, "to_right,transparent,black_2rem)]");
+  assert.deepEqual(
+    within(row)
+      .getAllByRole("button")
+      .map((b) => b.textContent),
+    ["A", "B"],
+  );
 });

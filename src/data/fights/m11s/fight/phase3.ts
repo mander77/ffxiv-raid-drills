@@ -13,8 +13,8 @@ import {
   otherEnd,
   otherSide,
   portalAt,
-  randomEndsSide,
   randomHalf,
+  randomSide,
   randomStackWearer,
   roundPair,
   SPLIT_INNER,
@@ -77,11 +77,11 @@ export function arenaSplit(s: SlotName, c: M11sChoices, segs: FightSeg[]) {
     swing = end();
   const cover1 = randomHalf(),
     cover2 = randomHalf(),
-    ends1 = randomEndsSide(),
-    ends2 = randomEndsSide();
+    ends1 = randomSide(),
+    ends2 = randomSide();
   // The side of your tether's portal in each round: you end on the platform across from it.
-  const portalSide1 = randomEndsSide(),
-    portalSide2 = randomEndsSide();
+  const portalSide1 = randomSide(),
+    portalSide2 = randomSide();
   // The end the side portal lines' portals stand at, in each round.
   const lineEnd1 = end(),
     lineEnd2 = end();

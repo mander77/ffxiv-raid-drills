@@ -379,11 +379,13 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      test/slots.ts gives
                      the slots each drill of a fight is tested for (slotsOf(fight, id): a role plays
                      only its drills, Drill.roles). test/m11s.ts builds an
-                     M11S fight the way the engine reads it; test/fixtures/testFight is a made-up
+                     M11S fight the way the engine reads it, and gives a card's correct answer
+                     (correctAnswer); test/fixtures/testFight is a made-up
                      second fight, small, with what the engine tests need (two mechanics, one of
                      two steps, and the party). test/fights.ts loads
                      every fight (FIGHT_DATA, which the safety tests loop over) and gives
-                     ENGINE_FIGHTS (FIGHT_DATA and the test fight): the engine tests run on each.
+                     ENGINE_FIGHTS (FIGHT_DATA and the test fight): the engine tests run on each,
+                     and MANY_FIGHTS_TIMEOUT, the time limit of a test that builds many fights.
                      It also gives engineCasesOf (the full fights an engine test builds of a
                      fight: each code of CODES with Random picks, and each value of every pick),
                      engineFightTest, whose `fights(data, slot)` fixture builds them once per test
@@ -400,15 +402,22 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      fixture builds FIGHT_CASES once per test file. Tests that read the same fights share one file, so the fixture
                      builds them once. A test loops over these lists, never over random repeats. test/render.tsx draws
                      inside a fight (render and staticMarkup, M11S unless a test names another),
-                     the router set-up for page tests (renderAt), the whole app in an awaited act
-                     (renderAppAt), and renderOnClock, a fight clock for a component.
+                     the router set-up for page tests (renderAt; openRoute, pages at their routes),
+                     the stores as a new player finds them (resetStores), a media query stub
+                     (stubMatchMedia), an arena piece in an svg (drawInSvg), a kind's square
+                     (kindSquare), whether an svg draws an icon (drawsIcon: an icon has no role,
+                     so a test compares its shapes), the whole app in an awaited act
+                     (renderAppAt), and renderOnClock, a fight clock for a component. A test
+                     finds elements by role and text, never by a lucide or Tailwind class; only the
+                     arena's own SVG pieces, which have no role, are checked by their shapes.
                      test/sequencer.ts orders the test files, the longest first from both
                      projects (vite.config.ts), so the slowest start at once.
                      test/setup/ runs before every test file: random.ts seeds Math.random, so
                      every run gives the same result; dom.ts cleans up after each React test.
                      The .tsx tests, test/stores, test/lib/dom.test.ts, test/lib/share.test.ts and test/lib/reloadOnce.test.ts run in happy-dom (the
                      "dom" project in vite.config.ts), the rest in Node.js
-e2e/                 Playwright browser tests
+e2e/                 Playwright browser tests. layout.spec.ts checks what only the real CSS shows
+                     (the prompt bar that sticks on a phone, a chip row's fade)
 ```
 
 ## How to work with the owner

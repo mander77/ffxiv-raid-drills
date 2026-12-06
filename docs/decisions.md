@@ -82,6 +82,13 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   Biome's `noRestrictedImports` now enforces the import direction: the engine never imports a
   fight's folder, and `src/data` never imports a component. The lint override for the data
   files is a glob over every fight's folder, so fight 2's `byRole` keys pass too.
+- December 6 (issue #352): tests find elements by role and text, never by a lucide or Tailwind
+  class. An icon has no role, so a test compares what it draws with the icon itself (`drawsIcon`).
+  What only the real CSS shows (the prompt bar that sticks on a phone, a chip row's fade) is a
+  browser test, `e2e/layout.spec.ts`. Every section of the styles page is named by its heading, so
+  a test, and a screen reader, finds it by role. The shared test set-up is in `test/render.tsx`
+  (`resetStores`, `openRoute`, `stubMatchMedia`). The mechanic barrels hold only what other files
+  import, and knip reports no unused export outside shadcn/ui's own files.
 - December 6 (issue #350): one name per idea in the engine, with no change in behaviour. A line of
   the cactbot timeline on the clock is a `TimelineLine` (`Fight.lines`, in `fight/lines.ts`); a row
   of the Timeline tab is a `TimelineRow`. "Reach" is only the boss's: a taken tether's distance is

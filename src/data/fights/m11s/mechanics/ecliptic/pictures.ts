@@ -20,7 +20,7 @@ import {
   youIn,
 } from "../../../../../lib/picture";
 import { withSeed } from "../../../../../lib/random";
-import { byLp, byRole } from "../../../../../lib/slots";
+import { assertEveryKey, byLp, byRole } from "../../../../../lib/slots";
 import type { Overlay, Picture, Point, SlotName, Zone } from "../../../../../types";
 import {
   fourWayFireball,
@@ -393,7 +393,7 @@ function eclExample(s: SlotName, when: "towers" | "tethers"): Partial<Record<Slo
       : role === "Tank"
         ? { [s]: CORNER_STAND.sw, H1: s === "MT" ? CORNER_STAND.ne : CORNER_STAND.se, H2: CORNER_STAND.nw }
         : { H1: CORNER_STAND.sw, H2: CORNER_STAND.nw };
-  const tethers: Record<SlotName, Point> = {
+  const tethers: Partial<Record<SlotName, Point>> = {
     ...healers,
     MT: CORNER_STAND.ne,
     OT: CORNER_STAND.se,
@@ -401,7 +401,8 @@ function eclExample(s: SlotName, when: "towers" | "tethers"): Partial<Record<Slo
     R1: at(45, 5),
     M1: at(225, 5),
     M2: at(135, 5),
-  } as Record<SlotName, Point>;
+  };
+  assertEveryKey(SLOT_NAMES, tethers);
   const spots = when === "towers" ? towers : tethers;
   return Object.fromEntries(SLOT_NAMES.filter((x) => x !== s).map((x) => [x, spots[x]]));
 }
@@ -422,7 +423,7 @@ function rangedEclExample(s: SlotName, when: "towers" | "tethers"): Partial<Reco
     H2: wallSpots("north", "nw-se")[5],
     H1: wallSpots("south", "nw-se")[5],
   };
-  const tethers: Record<SlotName, Point> = {
+  const tethers: Partial<Record<SlotName, Point>> = {
     [s]: CORNER_STAND.sw,
     [otherLightParty(s)]: CORNER_STAND.nw,
     MT: CORNER_STAND.ne,
@@ -431,7 +432,8 @@ function rangedEclExample(s: SlotName, when: "towers" | "tethers"): Partial<Reco
     H1: at(45, 5),
     M1: at(225, 5),
     M2: at(135, 5),
-  } as Record<SlotName, Point>;
+  };
+  assertEveryKey(SLOT_NAMES, tethers);
   const spots = when === "towers" ? towers : tethers;
   return Object.fromEntries(SLOT_NAMES.filter((x) => x !== s).map((x) => [x, spots[x]]));
 }

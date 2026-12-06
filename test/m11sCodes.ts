@@ -59,7 +59,7 @@ const RANDOM_FIGHTS = 200;
 /** The fights the full-fight tests build, for every slot: fixed codes with Random picks, then one
     fight for each value of every pick, with the other picks from a code of CODES.
     test/data/fights/m11s/codes.test.ts checks that they reach every value of every pick for every slot. */
-export const FIGHT_CASES: readonly M11sCase[] = [
+const FIGHT_CASES: readonly M11sCase[] = [
   ...fixedCodes(RANDOM_FIGHTS).map((code) => ({ code, choices: RANDOM })),
   ...CHOICE_ROWS.flatMap((row) => row.options.map(([value]): M11sChoices => ({ ...RANDOM, [row.key]: value }))).map((choices, i) => ({
     code: CODES[i % CODES.length],

@@ -4,14 +4,11 @@ import { afterEach, assert, beforeEach, test, vi } from "vitest";
 import { ThemeProvider } from "../../src/components/ThemeProvider";
 import { useTheme } from "../../src/hooks/useTheme";
 import type { ThemeState } from "../../src/lib/theme";
+import { stubMatchMedia } from "../render";
 
 /** A computer set to light or dark mode. */
 function systemMode(dark: boolean): void {
-  vi.stubGlobal("matchMedia", (q: string) => ({
-    matches: q.includes("dark") && dark,
-    addEventListener: () => {},
-    removeEventListener: () => {},
-  }));
+  stubMatchMedia((q) => q.includes("dark") && dark);
 }
 
 /** The setter of the last Mode drawn, for the test to call. */

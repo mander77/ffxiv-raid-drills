@@ -4,7 +4,8 @@ import { assert, test } from "vitest";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
 import { LEARN_PICTURES } from "../../../src/data/fights/m11s/pictures";
 import { SLOT_NAMES } from "../../../src/lib/party";
-import { render } from "../../render";
+import type { Overlay } from "../../../src/types";
+import { render, staticMarkup } from "../../render";
 
 /** The first picture with a correct area to show after the answer. */
 const FIG = Object.values(LEARN_PICTURES)
@@ -54,3 +55,18 @@ test.each(["k-split-kb", "k-split-fb", "k-split-corner", "k-split-towers23"])(
     }
   },
 );
+
+test("a rock shown broken or gone replaces the whole rock at its spot, and no other", () => {
+  const rocks: Overlay[] = [
+    { t: "rock", x: 10, y: 90 },
+    { t: "rock", x: 26, y: 74 },
+    { t: "rock", x: 39, y: 61 },
+  ];
+  const changed: Overlay[] = [
+    { t: "rock", x: 10, y: 90, state: "broken" },
+    { t: "rock", x: 26, y: 74, state: "gone" },
+  ];
+  const html = staticMarkup(<LearnPicture fig={{ overlays: rocks, after: changed }} answered={true} label="rocks" />);
+  assert.equal(html.match(/class="rock"/g)?.length, 1);
+  assert.equal(html.match(/class="rock broken"/g)?.length, 1);
+});

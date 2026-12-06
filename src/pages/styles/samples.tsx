@@ -130,7 +130,7 @@ export const WEAPONS: readonly { overlay: ComponentProps<typeof Weapon>["overlay
 
 /** The standard attacks, drawn on an arena 40 yalms across (BossMod's ArenaBoundsSquare(20), as in
     M11S and M10S). The sizes below are examples, the app's choice, not any fight's attack. */
-export const EXAMPLE = standardAttacks(20);
+const EXAMPLE = standardAttacks(20);
 export const MID: Point = [50, 50];
 
 /** A line or a piece on the arena: its name, what it means and its picture. A marker on a player
@@ -241,9 +241,9 @@ export const ARENA_LINES: readonly ArenaLine[] = [
     (a variant, a weapon order) show every piece a mechanic can draw. The app's choice. */
 
 /** The middle of the arena, closer up, for an attack much smaller than the arena. */
-export const CLOSE = "25 25 50 50";
+const CLOSE = "25 25 50 50";
 /** Closer still, for the "size unknown" mark. */
-export const CLOSER = "35 35 30 30";
+const CLOSER = "35 35 30 30";
 /** One standard attack on this page: its name, what it means, and its picture. */
 export interface AttackSample {
   name: string;
@@ -255,7 +255,7 @@ export interface AttackSample {
 
 /** A rock's stages, close up: whole, cracked by a hit, its explosion when a Line Stack cracked it,
     and gone. */
-export const ROCK_VIEW = "42 42 16 16";
+const ROCK_VIEW = "42 42 16 16";
 /** A wider view, for a rock's explosion. */
 const ROCK_WIDE_VIEW = "28 28 44 44";
 export const ROCKS: readonly AttackSample[] = [
@@ -343,7 +343,7 @@ export const ATTACKS: readonly AttackSample[] = [
 export const EXAMPLE_SOAK = 2;
 
 /** A sample answer's buttons do nothing. */
-export function noop(): void {}
+function noop(): void {}
 
 /** How the site shows an answer, each with the component that draws it. */
 export const ANSWER_STYLES: readonly { name: string; meaning: string; sample: ReactNode }[] = [

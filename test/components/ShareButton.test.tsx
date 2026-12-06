@@ -3,10 +3,11 @@ import { afterEach, assert, beforeEach, test, vi } from "vitest";
 import { ShareButton } from "../../src/components/ShareButton";
 import { ThemeProvider } from "../../src/components/ThemeProvider";
 import { Toasts } from "../../src/components/Toasts";
+import { stubMatchMedia } from "../render";
 
 beforeEach(() => {
   // A desktop browser: no share sheet, so the link goes to the clipboard.
-  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
+  stubMatchMedia();
   Object.defineProperty(navigator, "clipboard", { value: { writeText: vi.fn(async () => {}) }, configurable: true });
 });
 afterEach(() => {

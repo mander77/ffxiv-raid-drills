@@ -43,7 +43,6 @@ import {
   type Quad,
   quadCorner,
   randomEnd,
-  randomEndsSide,
   randomHalf,
   randomPath,
   randomSide,
@@ -90,15 +89,15 @@ import {
 } from "./zones";
 
 /** The answers before Flatliner and at the lineup, for the healers and melee, who go south. */
-export const FLATLINER_WEST = ["Close to the boss, on his west side, a little south.", "You get knocked to the west platform, south end."];
-export const FLATLINER_EAST = ["Close to the boss, on his east side, a little south.", "You get knocked to the east platform, south end."];
-export const LINEUP_WEST = ["West platform (light party 1), south end.", "Healers and melee go south."];
-export const LINEUP_EAST = ["East platform (light party 2), south end.", "Healers and melee go south."];
+const FLATLINER_WEST = ["Close to the boss, on his west side, a little south.", "You get knocked to the west platform, south end."];
+const FLATLINER_EAST = ["Close to the boss, on his east side, a little south.", "You get knocked to the east platform, south end."];
+const LINEUP_WEST = ["West platform (light party 1), south end.", "Healers and melee go south."];
+const LINEUP_EAST = ["East platform (light party 2), south end.", "Healers and melee go south."];
 /** The same for the ranged, who go north with the tanks. */
-export const FLATLINER_NW = ["Close to the boss, on his west side, a little north.", "You get knocked to the west platform, north end."];
-export const FLATLINER_NE = ["Close to the boss, on his east side, a little north.", "You get knocked to the east platform, north end."];
-export const LINEUP_NW = ["West platform (light party 1), north end.", "Tanks and ranged go north."];
-export const LINEUP_NE = ["East platform (light party 2), north end.", "Tanks and ranged go north."];
+const FLATLINER_NW = ["Close to the boss, on his west side, a little north.", "You get knocked to the west platform, north end."];
+const FLATLINER_NE = ["Close to the boss, on his east side, a little north.", "You get knocked to the east platform, north end."];
+const LINEUP_NW = ["West platform (light party 1), north end.", "Tanks and ranged go north."];
+const LINEUP_NE = ["East platform (light party 2), north end.", "Tanks and ranged go north."];
 const SPLIT_TOWERS: Overlay[] = SPLIT_TOWER_SPOTS.map((p) => soakTower(p, SPLIT_SOAK));
 /** What your tower step shows after the answer: the four towers going off (Explosion) and your
     knockback, from the best spot of your tower. The other three towers must miss you. */
@@ -812,7 +811,7 @@ export const firstTowersDrill: Drill["build"] = (s, v) => {
     { you1, plans } = randomSplit(s, t),
     home = homeSide(s),
     // Drawn after the round, where a tether's portal drew it, so the codes keep their patterns.
-    endsSide = randomEndsSide();
+    endsSide = randomSide();
   // Your portal: on your side to send you across, across to keep you on your platform.
   return firstTowersScene(
     s,
@@ -830,7 +829,7 @@ export const fireBreathDrill: Drill["build"] = (s, v) => {
     side: you1.side,
     end: you1.end,
     covered: randomHalf(),
-    endsSide: randomEndsSide(),
+    endsSide: randomSide(),
     plan: plans.r1,
     lineEnd: randomEnd(),
     pair: roundPair(s, plans),
@@ -842,7 +841,7 @@ export const secondTowersDrill: Drill["build"] = (s, v) => {
     { you1, you2, plans } = randomSplit(s, !t2),
     { side, end } = you1,
     // Drawn after the round, where a tether's portal drew it, so the codes keep their patterns.
-    endsSide = randomEndsSide();
+    endsSide = randomSide();
   return splitTowers(
     s,
     side,

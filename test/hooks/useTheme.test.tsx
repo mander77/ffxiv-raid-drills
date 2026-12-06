@@ -3,6 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { afterEach, assert, test, vi } from "vitest";
 import { ThemeProvider } from "../../src/components/ThemeProvider";
 import { useTheme } from "../../src/hooks/useTheme";
+import { stubMatchMedia } from "../render";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -14,7 +15,7 @@ function Mode() {
 }
 
 test("inside ThemeProvider it gives the mode on screen", () => {
-  vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
+  stubMatchMedia();
   render(
     <ThemeProvider>
       <Mode />

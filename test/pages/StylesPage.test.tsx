@@ -1,33 +1,41 @@
 // The styles page: every icon of icons.tsx is on it, so a new icon cannot be left off.
-import { cleanup, screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeAll, test } from "vitest";
 import * as icons from "../../src/components/icons";
 import { loadEveryFight } from "../../src/data/fights";
 import { KINDS } from "../../src/lib/kinds";
 import { StylesPage } from "../../src/pages/StylesPage";
-import { render } from "../render";
+import { drawsIcon, iconShape, render } from "../render";
 
 // The page waits for every fight's data. Loaded first, it draws at once.
 beforeAll(async () => {
   await loadEveryFight();
 });
 
-/** The lucide class of an icon, "lucide-check" for the check mark: what tells two icons apart. */
-function lucideClass(Icon: icons.LucideIcon): string {
-  const { container } = render(<Icon />);
-  const name = [...(container.querySelector("svg")?.classList ?? [])].find((c) => c.startsWith("lucide-"));
-  cleanup();
-  assert.ok(name, "an icon has a lucide- class");
-  return name;
+/** A section of the page, found by its heading. */
+const section = (name: string): HTMLElement => screen.getByRole("region", { name });
+
+/** The names of the cards in a section, in order. */
+const cardNames = (name: string): string[] =>
+  within(section(name))
+    .getAllByRole("heading", { level: 3 })
+    .map((h) => h.textContent ?? "");
+
+/** The card of an icon, found by its name. */
+function card(name: string): HTMLElement {
+  const found = screen.getAllByRole("listitem").find((li) => within(li).queryByRole("heading", { level: 3, name }));
+  if (!found) throw new Error(`No card ${name}`);
+  return found;
 }
 
 test("the styles page shows every icon of icons.tsx", () => {
   // TS note: Object.entries of a module gives each named export with its name. LucideIcon is only
   // a type, so it is not among them.
-  const wanted = Object.entries(icons).map(([name, Icon]) => [name, lucideClass(Icon as icons.LucideIcon)]);
+  const wanted = Object.entries(icons).map(([name, Icon]) => [name, iconShape(Icon as icons.LucideIcon)]);
   const { container } = render(<StylesPage />);
-  for (const [name, cls] of wanted) assert.ok(container.querySelector(`svg.${cls}`), `${name} is on the page`);
+  const shown = new Set([...container.querySelectorAll("svg")].map((svg) => svg.innerHTML));
+  for (const [name, shape] of wanted) assert.isTrue(shown.has(shape), `${name} is on the page`);
 });
 
 test("the styles page shows how an answer looks, with the site's own components", () => {
@@ -46,40 +54,34 @@ test("the styles page names every kind of mechanic and the boss's weapons", () =
 
 test("related kinds of mechanic sit together, under one heading", () => {
   render(<StylesPage />);
-  const tethers = screen.getByRole("heading", { level: 2, name: "Tethers" }).closest("section");
-  assert.ok(tethers);
-  const names = [...tethers.querySelectorAll("h3")].map((h) => h.textContent);
-  assert.deepEqual(names, ["Chains (Break Your Chains)", "Pair Tether"]);
+  assert.deepEqual(cardNames("Tethers"), ["Chains (Break Your Chains)", "Pair Tether"]);
 });
 
 test("a click on an icon's card opens it zoomed in, in a dialog named after it", async () => {
   render(<StylesPage />);
   await userEvent.click(screen.getByRole("button", { name: "Wild Charge" }));
   const dialog = screen.getByRole("dialog", { name: "Wild Charge" });
-  assert.ok(dialog.querySelector("svg.lucide-wild-charge"));
+  assert.isTrue(drawsIcon(dialog.querySelector("svg"), icons.WildChargeIcon));
 });
 
 test("the styles page shows the tether beside the guide, short, stretched and another player's, and the head markers", () => {
   render(<StylesPage />);
-  const lines = screen.getByRole("heading", { level: 2, name: "Lines on the Arena" }).closest("section");
-  assert.ok(lines);
-  assert.deepEqual(
-    [...lines.querySelectorAll("h3")].map((h) => h.textContent),
-    [
-      "Guide",
-      "Boss Turn",
-      "Tether",
-      "Stretched Tether",
-      "Another Player's Tether",
-      "Portal",
-      "Stack Marker",
-      "Spread Marker",
-      "Meteor Marker",
-      "Order Number",
-      "Line to Stack In",
-      "Another Player's Line",
-    ],
-  );
+  assert.deepEqual(cardNames("Lines on the Arena"), [
+    "Guide",
+    "Boss Turn",
+    "Tether",
+    "Stretched Tether",
+    "Another Player's Tether",
+    "Portal",
+    "Stack Marker",
+    "Spread Marker",
+    "Meteor Marker",
+    "Order Number",
+    "Line to Stack In",
+    "Another Player's Line",
+  ]);
+  // The arena's pieces have no role: they are checked by what they draw.
+  const lines = section("Lines on the Arena");
   assert.ok(lines.querySelector(".tether.other"), "another player's tether");
   assert.ok(lines.querySelector(".stackmk"), "a stack marker");
   assert.ok(lines.querySelector(".target"), "a spread marker");
@@ -94,7 +96,7 @@ test("the styles page shows the tether beside the guide, short, stretched and an
 
 test("each marker on a player, and the line stack, lists the mechanics that draw it", () => {
   render(<StylesPage />);
-  const used = (name: string) => screen.getByRole("heading", { level: 3, name }).closest("li")?.textContent ?? "";
+  const used = (name: string) => card(name).textContent ?? "";
   // The weapons' Light Party Stack: the sword's lines from the boss through each healer.
   assert.include(used("Line to Stack In"), "Assault Evolved: Three Weapons");
   assert.include(used("Another Player's Line"), "Arena Split: Fire Breath");
@@ -109,12 +111,8 @@ test("each marker on a player, and the line stack, lists the mechanics that draw
 
 test("the styles page shows a rock's stages: whole, cracked, burning, exploding and gone", () => {
   render(<StylesPage />);
-  const rocks = screen.getByRole("heading", { level: 2, name: "Rocks" }).closest("section");
-  assert.ok(rocks);
-  assert.deepEqual(
-    [...rocks.querySelectorAll("h3")].map((h) => h.textContent),
-    ["Rock", "Cracked Rock", "Burning Rock", "Exploding Rock", "Gone"],
-  );
+  assert.deepEqual(cardNames("Rocks"), ["Rock", "Cracked Rock", "Burning Rock", "Exploding Rock", "Gone"]);
+  const rocks = section("Rocks");
   assert.equal(rocks.querySelectorAll("polygon.rock").length, 1);
   assert.equal(rocks.querySelectorAll("g.rock.broken").length, 1);
   assert.equal(rocks.querySelectorAll("g.rock.burning polyline").length, 6);
@@ -126,46 +124,39 @@ test("the styles page shows a rock's stages: whole, cracked, burning, exploding 
 
 test("the styles page draws each standard attack, and the mark of an unknown size", () => {
   render(<StylesPage />);
-  const attacks = screen.getByRole("heading", { level: 2, name: "Standard Attacks" }).closest("section");
-  assert.ok(attacks);
-  assert.deepEqual(
-    [...attacks.querySelectorAll("h3")].map((h) => h.textContent),
-    [
-      "Raidwide",
-      "Line of Sight",
-      "Circle",
-      "Donut",
-      "Cone",
-      "Proteans",
-      "Line",
-      "Cross",
-      "Half Arena",
-      "Knockback Arrows",
-      "Knocked Back",
-      "Puddle",
-      "Tower to Soak",
-      "Size Unknown",
-    ],
-  );
+  assert.deepEqual(cardNames("Standard Attacks"), [
+    "Raidwide",
+    "Line of Sight",
+    "Circle",
+    "Donut",
+    "Cone",
+    "Proteans",
+    "Line",
+    "Cross",
+    "Half Arena",
+    "Knockback Arrows",
+    "Knocked Back",
+    "Puddle",
+    "Tower to Soak",
+    "Size Unknown",
+  ]);
+  const attacks = section("Standard Attacks");
   assert.ok(attacks.querySelector(".unknown"), "the size unknown mark");
   assert.equal(attacks.querySelectorAll(".tower .soak .player").length, 2, "a tower shows one dot per player who soaks it");
 });
 
 test("proteans are eight cones, a knockback shows hollow arrows, and a tower one dot per player", () => {
   render(<StylesPage />);
-  const card = (name: string) => screen.getByRole("heading", { level: 3, name }).closest("li");
-  const proteans = card("Proteans");
-  assert.equal(proteans?.querySelectorAll("polygon.aoe").length, 8, "eight cones");
-  assert.equal(card("Knockback Arrows")?.querySelectorAll("polygon.push").length, 8, "eight hollow arrows");
-  assert.equal(card("Knocked Back")?.querySelectorAll("polygon.push").length, 1, "one arrow, from you to where you land");
-  assert.ok(card("Raidwide")?.querySelector(".raidwide .glow"), "a raidwide glows inside the arena's edge");
-  assert.equal(card("Tower to Soak")?.querySelectorAll(".tower .soak .player").length, 2, "two dots on the ring");
+  assert.equal(card("Proteans").querySelectorAll("polygon.aoe").length, 8, "eight cones");
+  assert.equal(card("Knockback Arrows").querySelectorAll("polygon.push").length, 8, "eight hollow arrows");
+  assert.equal(card("Knocked Back").querySelectorAll("polygon.push").length, 1, "one arrow, from you to where you land");
+  assert.ok(card("Raidwide").querySelector(".raidwide .glow"), "a raidwide glows inside the arena's edge");
+  assert.equal(card("Tower to Soak").querySelectorAll(".tower .soak .player").length, 2, "two dots on the ring");
 });
 
 test("the mechanic cards show their icons only, with no attack on the arena", () => {
   render(<StylesPage />);
-  const card = screen.getByRole("heading", { level: 3, name: "Proteans (Clock Spots)" }).closest("li");
-  assert.notOk(card?.querySelector("svg.arena"));
+  assert.notOk(card("Proteans (Clock Spots)").querySelector("svg.arena"));
 });
 
 test("the styles page has its own title, with no fight", () => {
@@ -173,12 +164,9 @@ test("the styles page has its own title, with no fight", () => {
   assert.equal(document.title, "Styles – FFXIV Raid Drills");
 });
 
-test("each category's square shows its seconds on the category's fill, in its foreground colour", () => {
+test("each category's card shows its square, with its seconds", () => {
   render(<StylesPage />);
-  const squares = [...document.querySelectorAll("[data-secs]")].filter((s) => s.className.includes("bg-cat-"));
-  assert.lengthOf(squares, 7);
-  for (const s of squares) {
-    assert.equal(s.textContent, "12");
-    assert.match(s.className, /bg-cat-(\w+) text-cat-\1-foreground/);
-  }
+  const cards = within(section("Categories of the Timeline")).getAllByRole("listitem");
+  assert.lengthOf(cards, 7);
+  for (const c of cards) assert.ok(within(c).getByText("12"));
 });

@@ -2,14 +2,11 @@
 
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { Route, Routes } from "react-router";
 import { assert, beforeEach, test } from "vitest";
 import { QuizDeck } from "../../../src/components/quiz/QuizDeck";
 import { LEARN_CARDS } from "../../../src/data/fights/m11s/cards";
 import { inFightOrder } from "../../../src/lib/practice";
-import { useProgressStore } from "../../../src/stores/progress";
-import { useSlotStore } from "../../../src/stores/slot";
-import { renderAt, where } from "../../render";
+import { openRoute, resetStores, where } from "../../render";
 
 const CARDS = [...LEARN_CARDS].sort(inFightOrder).slice(0, 3);
 const CHIPS = [
@@ -18,17 +15,13 @@ const CHIPS = [
 ];
 
 beforeEach(() => {
-  useSlotStore.setState({ slot: "H1" });
-  useProgressStore.getState().reset("m11s");
+  resetStores();
 });
 
 const open = (path: string) =>
-  renderAt(
-    path,
-    <Routes>
-      <Route path="/learn/:card?" element={<QuizDeck tab="learn" items={CARDS} chips={CHIPS} chipLabel="Go to a Mechanic" />} />
-    </Routes>,
-  );
+  openRoute(path, {
+    "/learn/:card?": <QuizDeck tab="learn" items={CARDS} chips={CHIPS} chipLabel="Go to a Mechanic" />,
+  });
 
 test("with no card in the address it opens the first card", () => {
   open("/learn");

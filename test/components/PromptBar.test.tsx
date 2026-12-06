@@ -1,7 +1,9 @@
 // PromptBar: the question and its buttons, then how the answer went, on every tab that asks.
 import { cleanup, render, screen } from "@testing-library/react";
 import { assert, test } from "vitest";
+import { CorrectIcon, IncorrectIcon } from "../../src/components/icons";
 import { PromptBar } from "../../src/components/PromptBar";
+import { drawsIcon } from "../render";
 
 test("while the question is open, the bar shows the count, the question and the buttons", () => {
   const { container } = render(
@@ -21,9 +23,9 @@ test("after the answer, a check mark when correct and a cross when not, and no c
       Correct.
     </PromptBar>,
   );
-  assert.ok(container.querySelector("svg.lucide-check"));
+  assert.isTrue(drawsIcon(container.querySelector("svg"), CorrectIcon));
   assert.equal(screen.queryByText("2/4"), null);
   cleanup();
   const bad = render(<PromptBar tone="incorrect">Not there.</PromptBar>);
-  assert.ok(bad.container.querySelector("svg.lucide-x"));
+  assert.isTrue(drawsIcon(bad.container.querySelector("svg"), IncorrectIcon));
 });

@@ -14,11 +14,9 @@ import { buildPattern } from "../../../../src/lib/practice";
 import { withSeed } from "../../../../src/lib/random";
 import type { Point, StepResult } from "../../../../src/types";
 import { CODES } from "../../../codes";
-import { MANY_FIGHTS_TIMEOUT } from "../../../m11s";
+import { MANY_FIGHTS_TIMEOUT } from "../../../fights";
 import { attacksOf, message, moved, nameOf, problemsIn } from "../../../safety";
 import { slotsOf } from "../../../slots";
-
-const SLOTS = READY_SLOTS;
 
 describe("no correct answer stands in an attack", () => {
   test("a correct spot moved into an attack fails, with a clear message", () => {
@@ -58,7 +56,7 @@ describe("no correct answer stands in an attack", () => {
     // Near the boss the four lines overlap, and the fire puddles on the floor reach the intercards.
     const drill = drillById("m-ecl-four");
     let checked = 0;
-    for (const s of SLOTS)
+    for (const s of READY_SLOTS)
       for (const code of CODES) {
         const { scene } = buildPattern(drill, s, code);
         const step = scene.steps[0];

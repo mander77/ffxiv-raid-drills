@@ -3,7 +3,7 @@
 // side in light and dark mode. Each sample is the site's own component, so it shows the real style.
 // The standard attacks come from src/lib/attacks.ts, the functions every fight draws them with.
 // A click on an icon's card opens it zoomed in.
-import { type ReactNode, use, useMemo } from "react";
+import { type ReactNode, use, useId, useMemo } from "react";
 import "../components/arena/arena.css";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { cn } from "@/lib/utils";
@@ -110,10 +110,7 @@ export function StylesPage() {
             <p className="text-muted-foreground">How the site shows an answer, and every icon it uses.</p>
           </header>
 
-          <section className="space-y-4" aria-labelledby="answers">
-            <h2 id="answers" className="font-display text-2xl font-bold">
-              Answers
-            </h2>
+          <Section title="Answers">
             <ul className="grid gap-3 lg:grid-cols-2">
               {ANSWER_STYLES.map((a) => (
                 <li key={a.name} className="space-y-3 rounded-lg border bg-card p-4">
@@ -125,33 +122,28 @@ export function StylesPage() {
                 </li>
               ))}
             </ul>
-          </section>
+          </Section>
 
           {KIND_GROUPS.map((group) => (
-            <section key={group.title} className="space-y-4">
-              <h2 className="font-display text-2xl font-bold">{group.title}</h2>
+            <Section key={group.title} title={group.title}>
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {group.kinds.map((kind) => (
                   <KindItem key={kind} kind={kind} fights={fights} />
                 ))}
               </ul>
-            </section>
+            </Section>
           ))}
 
-          <section className="space-y-4" aria-labelledby="categories">
-            <h2 id="categories" className="font-display text-2xl font-bold">
-              Categories of the Timeline
-            </h2>
+          <Section title="Categories of the Timeline">
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {(Object.keys(CATEGORIES) as Category[]).map((cat) => (
                 <CategoryItem key={cat} cat={cat} fights={fights} />
               ))}
             </ul>
-          </section>
+          </Section>
 
           {INTERFACE_GROUPS.map((group) => (
-            <section key={group.title} className="space-y-4">
-              <h2 className="font-display text-2xl font-bold">{group.title}</h2>
+            <Section key={group.title} title={group.title}>
               <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {group.icons.map(({ icon: Icon, name, meaning }) => (
                   <IconItem
@@ -163,11 +155,10 @@ export function StylesPage() {
                   />
                 ))}
               </ul>
-            </section>
+            </Section>
           ))}
 
-          <section className="space-y-4">
-            <h2 className="font-display text-2xl font-bold">Lines on the Arena</h2>
+          <Section title="Lines on the Arena">
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {ARENA_LINES.map((l) => (
                 <IconItem
@@ -181,10 +172,9 @@ export function StylesPage() {
                 </IconItem>
               ))}
             </ul>
-          </section>
+          </Section>
 
-          <section className="space-y-4">
-            <h2 className="font-display text-2xl font-bold">Rocks</h2>
+          <Section title="Rocks">
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {ROCKS.map((r) => (
                 <IconItem
@@ -196,10 +186,9 @@ export function StylesPage() {
                 />
               ))}
             </ul>
-          </section>
+          </Section>
 
-          <section className="space-y-4">
-            <h2 className="font-display text-2xl font-bold">Standard Attacks</h2>
+          <Section title="Standard Attacks">
             <p className="text-muted-foreground">Every attack is one of these. Its size and place change, and for some, its direction.</p>
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {ATTACKS.map((a) => (
@@ -212,10 +201,9 @@ export function StylesPage() {
                 />
               ))}
             </ul>
-          </section>
+          </Section>
 
-          <section className="space-y-4">
-            <h2 className="font-display text-2xl font-bold">The Boss's Weapons</h2>
+          <Section title="The Boss's Weapons">
             <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {WEAPONS.map((w) => (
                 <IconItem
@@ -235,10 +223,28 @@ export function StylesPage() {
                 />
               ))}
             </ul>
-          </section>
+          </Section>
         </PageContainer>
       </main>
     </FightDataContext>
+  );
+}
+
+interface SectionProps {
+  title: string;
+  children: ReactNode;
+}
+
+/** One section of the page, named by its heading, so a screen reader can jump to it. */
+function Section({ title, children }: SectionProps) {
+  const id = useId();
+  return (
+    <section className="space-y-4" aria-labelledby={id}>
+      <h2 id={id} className="font-display text-2xl font-bold">
+        {title}
+      </h2>
+      {children}
+    </section>
   );
 }
 

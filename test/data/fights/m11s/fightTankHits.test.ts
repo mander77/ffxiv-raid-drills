@@ -10,7 +10,8 @@ import { READY_SLOTS } from "../../../../src/lib/party";
 import { choicesText } from "../../../../src/lib/pressure";
 import { clock } from "../../../../src/lib/time";
 import type { Point } from "../../../../src/types";
-import { buildFight as engineFight, MANY_FIGHTS_TIMEOUT } from "../../../m11s";
+import { MANY_FIGHTS_TIMEOUT } from "../../../fights";
+import { buildFight as engineFight } from "../../../m11s";
 import { FEW_FIGHT_CASES } from "../../../m11sCodes";
 
 /** The fights these tests play: FEW_FIGHT_CASES (fixed codes, and each value of every pick),
