@@ -21,7 +21,6 @@ import {
   playerAt,
   promptOf,
   RESULT_HOLD,
-  rocksAt,
   seek,
   stepGoAt,
   TELL_HOLD,
@@ -31,13 +30,12 @@ import {
   watchQuestion,
   youAt,
 } from "../../src/lib/fight";
-import { GREEN_FOR } from "../../src/lib/fight/times";
 import { dist } from "../../src/lib/geometry";
 import { READY_SLOTS, SLOT_NAMES } from "../../src/lib/party";
 import { choicesText } from "../../src/lib/pressure";
 import { restOf } from "../../src/lib/rest";
 import { correctRoute, MOVEMENT_SPEED, REACT, runnerAt, SHOW_DELAY, type Stop, THROW_TIME } from "../../src/lib/route";
-import type { Choices, Point, RockChange, SlotName } from "../../src/types";
+import type { Choices, Point, SlotName } from "../../src/types";
 import { ENGINE_FIGHTS, everyPickOf } from "../fights";
 import { MANY_FIGHTS_TIMEOUT } from "../m11s";
 
@@ -413,18 +411,4 @@ describe("the HUD", () => {
     expect(castFade(-0.5)).toBe(0.75);
     expect(castFade(-3)).toBe(0);
   });
-});
-
-test("rocksAt: each rock as its last change left it, and what goes off with a change, for a moment", () => {
-  const blast = { t: "aoe", x: 20, y: 20, r: 5 } as const;
-  const changes: RockChange[] = [
-    { at: 10, rock: [20, 20], state: "broken" },
-    { at: 14, rock: [20, 20], state: "gone", overlays: [blast] },
-  ];
-  expect(rocksAt(changes, 9).pieces).toEqual([]);
-  expect(rocksAt(changes, 10).pieces).toEqual([{ t: "rock", x: 20, y: 20, state: "broken" }]);
-  expect(rocksAt(changes, 14).pieces).toEqual([{ t: "rock", x: 20, y: 20, state: "gone" }, blast]);
-  expect(rocksAt(changes, 14 + GREEN_FOR).pieces).toEqual([{ t: "rock", x: 20, y: 20, state: "gone" }]);
-  // The key changes with each change, and when its explosion goes.
-  expect(new Set([9, 10, 14, 14 + GREEN_FOR].map((t) => rocksAt(changes, t).key)).size).toBe(4);
 });

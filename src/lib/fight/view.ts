@@ -1,7 +1,8 @@
 // What the arena shows at the fight clock's time.
 
-import type { Boss, Fight, Overlay, RockChange, Scene, StepResult, Zone } from "../../types";
+import type { Boss, Fight, Scene, StepResult, Zone } from "../../types";
 import { rotOverlay } from "../geometry";
+import { clockRocksAt } from "../rocks";
 import { bossAfter, facingNext, jumpsNext } from "../scene";
 import { askedZone } from "../scoring";
 import { activeSeg, type FightState, jumpAt, lookHold } from "./clock";
@@ -86,7 +87,7 @@ export function viewOf(s: FightState): FightView {
   const joining = join !== undefined;
   if (join) sc = { ...sc, overlays: [...sc.overlays, ...join.overlays] };
   // The rocks that changed on the clock by now (Fight.rocks), and what goes off with them.
-  const rocks = s.fight.rocks ? rocksAt(s.fight.rocks, s.t) : null;
+  const rocks = s.fight.rocks ? clockRocksAt(s.fight.rocks, s.t) : null;
   if (rocks) sc = { ...sc, overlays: [...sc.overlays, ...rocks.pieces] };
   const quarterTurns = seg ? seg.quarterTurns : 0;
   let boss: Boss | null = stay
@@ -166,23 +167,4 @@ export function takeTethersShown(s: FightState): boolean {
   const takes = seg?.scene.takeTethers;
   if (!seg || !takes || tethersResolved(s)) return false;
   return seg.tethers ? s.t >= seg.tethers.from : s.results[si].length >= (takes.from ?? 0);
-}
-
-/** The rocks that have changed on the clock by time t (Fight.rocks), each as its last change left
-    it, and what goes off with a change, for GREEN_FOR seconds from it (the app's choice: as long as
-    an answer's green shows). `key` changes when they do. */
-export function rocksAt(changes: readonly RockChange[], t: number): { pieces: Overlay[]; key: string } {
-  const past = changes.filter((c) => c.at <= t);
-  const now = past.filter((c) => t < c.at + GREEN_FOR);
-  const last = new Map(past.map((c) => [String(c.rock), c]));
-  return {
-    pieces: [
-      ...[...last.values()].map(
-        (c): Overlay =>
-          c.state === "whole" ? { t: "rock", x: c.rock[0], y: c.rock[1] } : { t: "rock", x: c.rock[0], y: c.rock[1], state: c.state },
-      ),
-      ...now.flatMap((c) => c.overlays ?? []),
-    ],
-    key: `${past.length}/${now.length}`,
-  };
 }

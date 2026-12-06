@@ -3,7 +3,7 @@ import type { FightData } from "../../data/fights/types";
 import { useFight } from "../../hooks/useFight";
 import { clock, sec } from "../../lib/time";
 import { cn } from "../../lib/utils";
-import type { Category, QuizItem } from "../../types";
+import type { Category } from "../../types";
 import { CategoryIcons } from "../CategoryIcons";
 
 /** At least this many rows show after the one that just happened, and at most MAX_ROWS. */
@@ -28,13 +28,6 @@ const stripOf = ({ phases, enrage }: FightData): { name: string; start: number; 
 function phaseAt({ abilities, phases }: FightData, now: number): number {
   const nearest = abilities.reduce((best, a) => (Math.abs(a.t - now) < Math.abs(best.t - now) ? a : best));
   return phases.findIndex((p) => p.name === nearest.phase);
-}
-
-/** The timeline row a Timeline card asks about (ids "n-<row>" and "r-<row>": row <row> just
-    happened; "h-<row>": the raidwide in row <row> just hit), or null for any other card. */
-export function timelineRowOf(item: QuizItem): number | null {
-  const m = /^[nrh]-(\d+)$/.exec(item.id);
-  return m ? Number(m[1]) : null;
 }
 
 export interface TimelinePictureProps {

@@ -1,8 +1,9 @@
 // ThemeProvider: light and dark mode, kept in the browser, on the page's <html>.
 import { act, render, screen } from "@testing-library/react";
 import { afterEach, assert, beforeEach, test, vi } from "vitest";
-import { ThemeProvider, type ThemeState } from "../../src/components/ThemeProvider";
+import { ThemeProvider } from "../../src/components/ThemeProvider";
 import { useTheme } from "../../src/hooks/useTheme";
+import type { ThemeState } from "../../src/lib/theme";
 
 /** A computer set to light or dark mode. */
 function systemMode(dark: boolean): void {

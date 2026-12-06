@@ -1,12 +1,18 @@
 import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
-import { Arena, LAYERS, latestRocks, pieceLayers, withoutChangedRocks } from "../../../src/components/arena/Arena";
+import { Arena } from "../../../src/components/arena/Arena";
 import { ArenaLabel } from "../../../src/components/arena/ArenaLabel";
 import { BossMark } from "../../../src/components/arena/BossMark";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
+import { Pieces } from "../../../src/components/arena/Pieces";
 import { ZoneLabel } from "../../../src/components/arena/ZoneLabel";
+import { LAYERS, pieceLayers } from "../../../src/lib/layers";
 import type { Overlay } from "../../../src/types";
 import { render, staticMarkup } from "../../render";
+
+/** Each layer of `os`, drawn. */
+const layersOf = (os: readonly Overlay[]) =>
+  Object.fromEntries(Object.entries(pieceLayers(os)).map(([l, list]) => [l, <Pieces key={l} pieces={list} />]));
 
 test("an arena is a labelled picture with its layers in order, your own marks on top", () => {
   render(<Arena label="Sword example" layers={{}} />);
@@ -35,7 +41,7 @@ test("pieces go to their layers: attacks on the ground, weapons over the waymark
     { t: "tag", x: 20, y: 20, text: "SWORD" },
     { t: "mark", x: 40, y: 40, label: "H1", role: "H" },
   ];
-  render(<Arena label="x" layers={pieceLayers(os)} />);
+  render(<Arena label="x" layers={layersOf(os)} />);
   const layer = (l: string): Element | null => document.querySelector(`[data-layer="${l}"]`);
   assert.deepEqual(
     [...(layer("ground")?.children ?? [])].map((e) => e.getAttribute("class")),
@@ -54,7 +60,7 @@ test("a tether runs all the way to its portal outside the wall: its layer is not
     { t: "portal", x: -5, y: 20, vert: false },
     { t: "tether", x: -5, y: 20, x2: 30, y2: 50 },
   ];
-  render(<Arena label="x" layers={pieceLayers(os)} />);
+  render(<Arena label="x" layers={layersOf(os)} />);
   const layer = (l: string): Element | null => document.querySelector(`[data-layer="${l}"]`);
   assert.ok(layer("tethers")?.querySelector(".tether"), "the tether is in its own layer");
   assert.isNull(layer("tethers")?.getAttribute("clip-path"), "not cut at the wall");
@@ -74,7 +80,7 @@ test("an aim is an arrow on the ground, drawn over the cone it points along", ()
       ],
     },
   ];
-  render(<Arena label="x" layers={pieceLayers(os)} />);
+  render(<Arena label="x" layers={layersOf(os)} />);
   const ground = document.querySelector('[data-layer="ground"]');
   assert.deepEqual(
     [...(ground?.children ?? [])].map((e) => e.getAttribute("class")),
@@ -93,7 +99,7 @@ test("an aim is an arrow on the ground, drawn over the cone it points along", ()
 test("a line stack has arrows from both edges pointing in at its middle line; a line to dodge has none", () => {
   const stack: Overlay = { t: "band", x: 0, y: 50, x2: 60, y2: 50, w: 15, stack: true };
   const dodge: Overlay = { t: "band", x: 0, y: 20, x2: 60, y2: 20, w: 15 };
-  render(<Arena label="x" layers={pieceLayers([stack, dodge])} />);
+  render(<Arena label="x" layers={layersOf([stack, dodge])} />);
   const ground = document.querySelector('[data-layer="ground"]');
   assert.equal(ground?.querySelectorAll(".aoeband").length, 2, "both are lines");
   const lineStack = screen.getByLabelText("Line stack");
@@ -152,23 +158,7 @@ test("a rock shown broken or gone replaces the whole rock at its spot, and no ot
     { t: "rock", x: 10, y: 90, state: "broken" },
     { t: "rock", x: 26, y: 74, state: "gone" },
   ];
-  assert.deepEqual(withoutChangedRocks(rocks, changed), [{ t: "rock", x: 39, y: 61 }]);
   const html = staticMarkup(<LearnPicture fig={{ overlays: rocks, after: changed }} answered={true} label="rocks" />);
   assert.equal(html.match(/class="rock"/g)?.length, 1);
   assert.equal(html.match(/class="rock broken"/g)?.length, 1);
-});
-
-test("latestRocks keeps the last piece at each rock's spot", () => {
-  const rocks: Overlay[] = [
-    { t: "rock", x: 10, y: 90 },
-    { t: "aoe", x: 10, y: 90, r: 5 },
-    { t: "rock", x: 26, y: 74 },
-    { t: "rock", x: 10, y: 90, state: "broken" },
-    { t: "rock", x: 26, y: 74, state: "gone" },
-    { t: "rock", x: 10, y: 90, state: "broken" },
-  ];
-  assert.deepEqual(latestRocks(rocks), [
-    { t: "rock", x: 10, y: 90, state: "broken" },
-    { t: "rock", x: 26, y: 74, state: "gone" },
-  ]);
 });

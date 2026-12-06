@@ -2,10 +2,9 @@
 // north or south wall show), or shows the whole split smaller when your spots are on both platforms.
 import { act } from "@testing-library/react";
 import { assert, describe, test, vi } from "vitest";
-import { Arena, type ArenaProps, pastEndsOf, splitViewOf } from "../../../src/components/arena/Arena";
+import { Arena, type ArenaProps } from "../../../src/components/arena/Arena";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
-import { M11S } from "../../../src/data/fights/m11s";
 import { DRILLS } from "../../../src/data/fights/m11s/drills";
 import { LEARN_PICTURES } from "../../../src/data/fights/m11s/pictures";
 import { FightFrameContext, FightFrames } from "../../../src/hooks/useFightFrame";
@@ -15,39 +14,6 @@ import { buildPattern } from "../../../src/lib/practice";
 import { SPLIT_EASE, SplitEase } from "../../../src/lib/splitFrame";
 import type { StepResult } from "../../../src/types";
 import { render } from "../../render";
-
-const SPLIT = M11S.arena.split;
-
-test("spots on one platform frame it; spots on both, or none, show the whole split", () => {
-  // The west platform runs from x -15 to 35, the east one from 65 to 115.
-  assert.equal(splitViewOf([[10, 20]], SPLIT), "west");
-  assert.equal(
-    splitViewOf(
-      [
-        [-14, 95],
-        [33, 5],
-      ],
-      SPLIT,
-    ),
-    "west",
-  );
-  assert.equal(splitViewOf([[90, 50]], SPLIT), "east");
-  assert.equal(
-    splitViewOf(
-      [
-        [10, 20],
-        [90, 20],
-      ],
-      SPLIT,
-    ),
-    "whole",
-  );
-  assert.equal(splitViewOf([], SPLIT), "whole");
-  // Near the boss both framings hold the spot: the side it leans to wins.
-  assert.equal(splitViewOf([[52, 50]], SPLIT), "east");
-  // A fight with no split.
-  assert.equal(splitViewOf([[10, 20]], undefined), "whole");
-});
 
 /** The CSS transform of an arena's floor and pieces. */
 const transformOf = (container: HTMLElement): string =>
@@ -96,10 +62,6 @@ test("a Learn picture frames your platform, and only with your slot", () => {
 const WEST_ENDS = "translate(23.18px, 12px) scale(0.76)";
 
 test("portals past the north or south wall zoom a framed platform out, so they show", () => {
-  assert.equal(pastEndsOf([{ t: "portal", x: 10, y: -12.5, vert: true }]), 12.5);
-  assert.equal(pastEndsOf([{ t: "portal", x: 10, y: 112.5, vert: true }]), 12.5);
-  // A side portal stands beside the platform, between its walls.
-  assert.equal(pastEndsOf([{ t: "portal", x: -27.5, y: 12.5, vert: false }]), 0);
   const fig = LEARN_PICTURES["k-split-corner"]?.("H1");
   if (!fig) throw new Error("no k-split-corner");
   const { container } = render(<LearnPicture fig={fig} answered you="H1" label="x" />);

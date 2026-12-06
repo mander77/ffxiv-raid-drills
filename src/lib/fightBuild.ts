@@ -4,22 +4,8 @@
 
 import { CATEGORIES } from "../data/categories";
 import type { ChoiceRow } from "../data/fights/types";
-import type {
-  Ability,
-  Category,
-  Choices,
-  Fight,
-  FightBuild,
-  FightSeg,
-  Hit,
-  Overlay,
-  Point,
-  Reach,
-  RockChange,
-  SlotName,
-  TimelineEvent,
-  TLEvent,
-} from "../types";
+import type { Ability, Category, Choices, Fight, FightBuild, Hit, Reach, SlotName, TimelineEvent, TLEvent } from "../types";
+import { withoutClockRocks } from "./rocks";
 import { sec } from "./time";
 
 /** Two times closer than this are the same time: the sources write one decimal. */
@@ -86,32 +72,6 @@ export interface FightRules {
   rock: number;
   /** How long after a hit the boss turns to face his next spot (Fight.turnAfter). */
   turnAfter: number;
-}
-
-/** A scene's segment for the clock: the pieces of a rock that changes on the clock (Fight.rocks),
-    and what goes off with it, leave its overlays, cues and reveals, since the clock draws them at
-    their own time. A step's hits keep them: its spot must still miss them. */
-export function withoutClockRocks(seg: FightSeg, rocks: readonly RockChange[]): FightSeg {
-  if (!rocks.length) return seg;
-  // A piece is the same whatever step it shows until (`until`).
-  const same = ({ until: _, ...o }: Overlay): string => JSON.stringify(o);
-  const off = rocks.flatMap((c) => c.overlays ?? []).map(same);
-  const keep = (o: Overlay): boolean =>
-    !(o.t === "rock" && rocks.some((c) => c.rock[0] === o.x && c.rock[1] === o.y)) && !off.includes(same(o));
-  const sc = seg.scene;
-  return {
-    ...seg,
-    scene: {
-      ...sc,
-      overlays: sc.overlays.filter(keep),
-      steps: sc.steps.map((st) => ({
-        ...st,
-        ...(st.cue && { cue: st.cue.filter(keep) }),
-        ...(st.reveal && { reveal: st.reveal.filter(keep) }),
-        ...(st.revealAt && { revealAt: (p: Point) => (st.revealAt?.(p) ?? []).filter(keep) }),
-      })),
-    },
-  };
 }
 
 /** The full fight as the engine uses it: every hit, and each timeline line with the categories of

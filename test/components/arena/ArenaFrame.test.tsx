@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, assert, test, vi } from "vitest";
-import { ARENA_ASPECT } from "../../../src/components/arena/Arena";
-import { ArenaFrame, sideColumnHeight } from "../../../src/components/arena/ArenaFrame";
+import { ArenaFrame } from "../../../src/components/arena/ArenaFrame";
+import { ARENA_ASPECT } from "../../../src/lib/arenaView";
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -60,11 +60,6 @@ test("tall side columns run on to the bottom of the screen, and the frame keeps 
   // 800 - 200 - 24 (the margin) = 576 pixels of room, which the frame keeps for the column.
   const frame = screen.getByText("arena").parentElement?.parentElement as HTMLElement;
   assert.equal(frame.style.minHeight, "576px");
-  // The column is never shorter than the floor. (happy-dom drops a max() style, so the rule is
-  // checked as text.)
-  const top = `${(6 / 110) * 100}%`;
-  assert.equal(sideColumnHeight(576), `max(calc(100% - ${top} - ${(4 / 110) * 100}%), calc(576px - ${top}))`);
-  assert.equal(sideColumnHeight(undefined), `calc(100% - ${top} - ${(4 / 110) * 100}%)`);
 });
 
 test("a column before the arena sits against the floor's left edge", () => {

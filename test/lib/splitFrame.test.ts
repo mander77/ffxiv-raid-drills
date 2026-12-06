@@ -1,7 +1,18 @@
 // The Arena Split's framing moves on the fight clock: it eases over SPLIT_EASE seconds, holds while
 // paused, and lands at once on a seek, on its first frame and with less motion.
 import { assert, describe, test } from "vitest";
-import { frameBetween, frameTransform, SEEK_GAP, SPLIT_EASE, SplitEase, SQUARE_FRAME, sameFrame } from "../../src/lib/splitFrame";
+import { M11S } from "../../src/data/fights/m11s";
+import {
+  frameBetween,
+  frameTransform,
+  SEEK_GAP,
+  SPLIT_EASE,
+  SplitEase,
+  SQUARE_FRAME,
+  sameFrame,
+  splitFrameOf,
+  splitViewOf,
+} from "../../src/lib/splitFrame";
 
 /** Your framed west platform. */
 const WEST = { x: 30.5, y: 0, s: 1 };
@@ -112,4 +123,46 @@ describe("SplitEase", () => {
     runTo(ease, SQUARE_FRAME, 361, 361.8);
     assert.deepEqual(ease.at(WEST, 361.8 + FRAME, true), WEST);
   });
+});
+
+const SPLIT = M11S.arena.split;
+
+test("spots on one platform frame it; spots on both, or none, show the whole split", () => {
+  // The west platform runs from x -15 to 35, the east one from 65 to 115.
+  assert.equal(splitViewOf([[10, 20]], SPLIT), "west");
+  assert.equal(
+    splitViewOf(
+      [
+        [-14, 95],
+        [33, 5],
+      ],
+      SPLIT,
+    ),
+    "west",
+  );
+  assert.equal(splitViewOf([[90, 50]], SPLIT), "east");
+  assert.equal(
+    splitViewOf(
+      [
+        [10, 20],
+        [90, 20],
+      ],
+      SPLIT,
+    ),
+    "whole",
+  );
+  assert.equal(splitViewOf([], SPLIT), "whole");
+  // Near the boss both framings hold the spot: the side it leans to wins.
+  assert.equal(splitViewOf([[52, 50]], SPLIT), "east");
+  // A fight with no split.
+  assert.equal(splitViewOf([[10, 20]], undefined), "whole");
+});
+
+test("a framed platform keeps the square arena's size and slides; the whole split is drawn smaller", () => {
+  if (!SPLIT) throw new Error("no split");
+  assert.deepEqual(splitFrameOf(SPLIT, "west", 0), { x: 30.5, y: 0, s: 1 });
+  assert.deepEqual(splitFrameOf(SPLIT, "east", 0), { x: -30.5, y: 0, s: 1 });
+  assert.deepEqual(splitFrameOf(SPLIT, "whole", 0), { x: 19, y: 19, s: 0.62 });
+  // Portals 12.5 units past a wall zoom the framed platform out.
+  assert.deepEqual(splitFrameOf(SPLIT, "west", 12.5), { x: 23.18, y: 12, s: 0.76 });
 });

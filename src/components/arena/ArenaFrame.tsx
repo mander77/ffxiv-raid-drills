@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { useFitToScreen } from "../../hooks/useFitToScreen";
+import { ARENA_ASPECT, FLOOR_LEFT_FROM_RIGHT, FLOOR_RIGHT, FLOOR_SIDE, FLOOR_TOP, sideColumnHeight } from "../../lib/arenaView";
 import { StickyBar } from "../StickyBar";
-import { ARENA_ASPECT, ARENA_VIEW } from "./Arena";
 
 /** The widest an arena gets, in pixels. The app's choice: wider only adds scrolling. */
 const ARENA_MAX = 720;
@@ -12,11 +12,6 @@ const ARENA_MIN = 360;
 /** The room left at the bottom of the screen under an arena, in pixels: the page's bottom padding
     (py-6 on every page), so an arena at the end of the page does not make it scroll. */
 const SCREEN_MARGIN = 24;
-
-/** A share of a whole, as a CSS percentage. */
-function pct(part: number, whole: number): string {
-  return `${(part / whole) * 100}%`;
-}
 
 export interface ArenaFrameProps {
   children: ReactNode;
@@ -43,25 +38,6 @@ export interface ArenaFrameProps {
       when the screen is taller than the arena. They are never shorter than the floor. */
   tallSides?: boolean;
   className?: string;
-}
-
-/** The floor's top and bottom in the picture, as shares of the frame, for the side columns. */
-const FLOOR_TOP = pct(-ARENA_VIEW.y, ARENA_VIEW.height);
-const FLOOR_BOTTOM = pct(ARENA_VIEW.height + ARENA_VIEW.y - 100, ARENA_VIEW.height);
-/** How far the floor's right edge is from the frame's left, and its left edge from the frame's right. */
-const FLOOR_RIGHT = pct(-ARENA_VIEW.x + 100, ARENA_VIEW.width);
-const FLOOR_LEFT_FROM_RIGHT = pct(ARENA_VIEW.width + ARENA_VIEW.x, ARENA_VIEW.width);
-/** The room beside the floor and under it in the picture, as shares of the frame's width (a margin
-    in percent is a share of the width). The picture's room under the floor is as tall as the room
-    beside it is wide. */
-const FLOOR_SIDE = pct(-ARENA_VIEW.x, ARENA_VIEW.width);
-
-/** The CSS height of a side column. It starts at the floor's top and ends at the floor's bottom, or,
-    given the room from the frame's top to the bottom of the screen, there when that is lower.
-    Percentages are shares of the picture's height, as the column's `top` is. */
-export function sideColumnHeight(room: number | undefined): string {
-  const floor = `calc(100% - ${FLOOR_TOP} - ${FLOOR_BOTTOM})`;
-  return room === undefined ? floor : `max(${floor}, calc(${room}px - ${FLOOR_TOP}))`;
 }
 
 /** The size of every arena you play on, on Learn, Practice and Pressure: as large as its column,

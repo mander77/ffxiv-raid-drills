@@ -4,8 +4,9 @@
 import { assert, describe, test } from "vitest";
 import { dist, inZone, rot } from "../../src/lib/geometry";
 import { SLOT_NAMES } from "../../src/lib/party";
-import { partyRoutes, partyStart, partyWent, rocksAt, withYouAt } from "../../src/lib/partyRoute";
+import { partyRoutes, partyStart, partyWent, withYouAt } from "../../src/lib/partyRoute";
 import { restOf } from "../../src/lib/rest";
+import { sceneRocksAt } from "../../src/lib/rocks";
 import { correctRoute, runnerAt } from "../../src/lib/route";
 import type { Point, SlotName } from "../../src/types";
 import { CODES } from "../codes";
@@ -54,7 +55,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         /** Where step i's data puts each player it names: a spot of its own, or with you. Worked out
             once for each step, as placedBefore reads the steps before it many times. */
         const placedAt = sc.steps.map((st, i) => {
-          const withYou = withYouAt(st, { p: partyWent(results[i]), z: results[i].z }, rocksAt(sc, i, k), rock);
+          const withYou = withYouAt(st, { p: partyWent(results[i]), z: results[i].z }, sceneRocksAt(sc, i, k), rock);
           return new Map(
             Object.entries(st.party ?? {}).map(([who, spot]) => [
               who as SlotName,
@@ -172,7 +173,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           const marker = sc.headMark && (sc.headMark.marker ?? "stack") === "stack" && (sc.headMark.at ?? 0) === j;
           if (st.drop || marker) return;
           const r = results[j],
-            stack = withYouAt(st, { p: partyWent(r), z: r.z }, rocksAt(sc, j, k), rock);
+            stack = withYouAt(st, { p: partyWent(r), z: r.z }, sceneRocksAt(sc, j, k), rock);
           for (const [who, p] of stack) assert.isTrue(inZone(p, r.z), `${d.id} ${code} step ${j}: ${who} in the area`);
         });
         void k;
@@ -186,7 +187,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         const results = correctResults(sc);
         sc.steps.forEach((st, j) => {
           const r = results[j],
-            rocks = rocksAt(sc, j, k);
+            rocks = sceneRocksAt(sc, j, k);
           const near = [...withYouAt(st, { p: partyWent(r), z: r.z }, rocks, rock)].filter(
             ([, [x, y]]) => x < 2 || x > 98 || y < 2 || y > 98 || rocks.some((c) => dist([x, y], c) < rock + 2),
           );

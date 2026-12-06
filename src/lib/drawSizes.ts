@@ -1,6 +1,6 @@
 // Drawing sizes the arena's pieces share, in arena units.
 
-import type { Point } from "../types";
+import type { Overlay, Point } from "../types";
 import { DEG } from "./geometry";
 
 /** How far inside its true edge a safe ring is drawn, in arena units. The scythe's safe edge is
@@ -122,3 +122,13 @@ export const BURST_STREAKS: readonly (readonly [Point, Point])[] = BURSTING_ROCK
     app's choice, for the picture. A turn's arrowhead is as wide. */
 export const HEAD_LEN = 4.2;
 export const HEAD_HALF = 2.8;
+
+/** The radius of the boss's dot. It is wider than a weapon's badge, so when he stands on a weapon a red
+    band shows around the badge's rim and you see where each one ends. The app's choice. */
+export const DOT_R = 5.8;
+
+/** A name tag's box, as [x0, y0, x1, y1] in arena units: as wide as its text, centred on its spot. */
+export function tagBox(o: Extract<Overlay, { t: "tag" }>): readonly [number, number, number, number] {
+  const w = o.text.length * 1.75 + 2.4;
+  return [o.x - w / 2, o.y - 1.9, o.x + w / 2, o.y + 1.9];
+}
