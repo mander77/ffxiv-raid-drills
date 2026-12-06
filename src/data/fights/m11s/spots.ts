@@ -13,6 +13,51 @@ export function spotOf<T>(v: Partial<Record<SlotName, T>>, s: SlotName): T {
   return value;
 }
 
+/* ---------- Raw Steel Trophy: Axe ---------- */
+
+/** An axe spread spot: its direction, and how far out. */
+interface AxeSpot {
+  dir: string;
+  out: string;
+}
+
+/** Where each player but the tanks spreads for Raw Steel Trophy's axe: the direction, and how far
+    out. The tanks stack in front. */
+export const AXE_SPREAD_SPOT = {
+  H1: { dir: "SSW", out: "far out" },
+  H2: { dir: "SSE", out: "far out" },
+  M1: { dir: "SW", out: "in max melee" },
+  M2: { dir: "SE", out: "in max melee" },
+  R1: { dir: "WSW", out: "at the west wall" },
+  R2: { dir: "ESE", out: "at the east wall" },
+} as const satisfies Partial<Record<SlotName, AxeSpot>>;
+
+/** Your axe spread spot in one phrase: "SSW, far out". */
+export const axeSpreadOf = (s: SlotName): string => {
+  const { dir, out } = spotOf<AxeSpot>(AXE_SPREAD_SPOT, s);
+  return `${dir}, ${out}`;
+};
+
+/** The axe spread directions of some players: "H1 SSW, H2 SSE". */
+export const axeDirsOf = (xs: readonly SlotName[]): string => xs.map((x) => `${x} ${spotOf<AxeSpot>(AXE_SPREAD_SPOT, x).dir}`).join(", ");
+
+/* ---------- Dance of Domination ---------- */
+
+/** Each player's pair spot, relative to new north, and their partner. */
+export const DANCE_PAIR_SPOT: Record<SlotName, { spot: string; with: SlotName }> = {
+  H1: { spot: "relative SW, the outer spot", with: "R1" },
+  H2: { spot: "relative SE, the outer spot", with: "R2" },
+  M1: { spot: "relative west, the inner spot", with: "MT" },
+  M2: { spot: "relative east, the inner spot", with: "OT" },
+  R1: { spot: "relative SW, the outer spot", with: "H1" },
+  R2: { spot: "relative SE, the outer spot", with: "H2" },
+  MT: { spot: "relative west, the inner spot", with: "M1" },
+  OT: { spot: "relative east, the inner spot", with: "M2" },
+};
+
+/** Your pair spot and partner in one phrase: "relative SW, the outer spot, with R1". */
+export const dancePairOf = (s: SlotName): string => `${DANCE_PAIR_SPOT[s].spot}, with ${DANCE_PAIR_SPOT[s].with}`;
+
 /* ---------- Void Stardust: Comet ---------- */
 
 /** The fixed Comet spread spots of the tanks and melee (owner, 2026-11-25). Healers and ranged

@@ -237,7 +237,7 @@ The header switch is "Light Party", with the buttons 1 and 2.
 | spread | Move apart (as a verb, lower case). | |
 | cross | Move to the other side: "cross under the boss". | |
 | Look Ahead | Spot something now and act on it later. Starts the line. | find early, watch where, read early, saved for later |
-| Sprint, Expedient | Game actions: keep their names. | |
+| Sprint | A game action: keep its name. | |
 
 ## Damage, mitigation and heals
 

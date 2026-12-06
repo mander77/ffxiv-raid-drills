@@ -6,7 +6,7 @@ import { markRole, partyBy, partyOf, SLOT_NAMES } from "../../../../../lib/party
 import { shuffle } from "../../../../../lib/random";
 import type { Boss, Drill, Lines, Overlay, PartySpot, Point, RectZone, Scene, SlotName, Step, Zone } from "../../../../../types";
 import { crushingComet, fireAndFury, ORBITAL_LANE, SPREAD_R, spreadHit, VOID_PUDDLE } from "../../attacks";
-import { ORBITAL_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE } from "../../rules";
+import { FAR_WEAPON_RULE, ORBITAL_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE, VOID_OPPOSITE, VOID_STACK_RULE } from "../../rules";
 import { COMET_FIXED_LIST } from "../../spots";
 import { BOSS } from "../shared";
 import { buildAssault2, type JumpSet, orderFrom, WHERE } from "../weapons";
@@ -165,7 +165,7 @@ function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORT
             zf: next,
             revealAt: (p) => [crushingComet(p)],
             party: withYou,
-            a: ["Stack one more step clockwise, just past the third puddle.", "Stay in max melee."],
+            a: [VOID_STACK_RULE, "Stay in max melee."],
           },
   ];
 }
@@ -236,10 +236,7 @@ export function voidIntoWeapons(s: SlotName, spread: boolean, A: JumpSet, stackO
       q: "Look Ahead: which weapon goes first after Void Stardust? Click it.",
       z: { c: first.p, r: 9 },
       lookAhead: true,
-      a: [
-        "The " + first.type + ", " + where + ": its flat side is square to the boss.",
-        "If it is far: use Sprint, a movement ability or Expedient.",
-      ],
+      a: ["The " + first.type + ", " + where + ": its flat side is square to the boss.", FAR_WEAPON_RULE],
     },
     ...voidSteps(s, spread),
     // The weapons start here, and the puddles are gone.
@@ -247,7 +244,7 @@ export function voidIntoWeapons(s: SlotName, spread: boolean, A: JumpSet, stackO
       ...A.steps[0],
       clearDrops: true,
       q: "The " + (spread ? "spread" : "stack") + " went off. The boss goes to the first weapon. Click where you go.",
-      a: [...A.steps[0].a, "Too far? Use Sprint or a movement ability.", "A scholar can use Expedient for the party."],
+      a: [...A.steps[0].a, FAR_WEAPON_RULE],
     },
   ];
   steps.push(...A.steps.slice(1));
@@ -271,8 +268,8 @@ export function voidIntoWeapons(s: SlotName, spread: boolean, A: JumpSet, stackO
       "Look Ahead: find the first weapon before the puddles.",
       "Its flat side is square to the boss.",
       "Puddles: start north. Each one just outside the last, clockwise, in max melee.",
-      spread ? `Comet spread fixed spots: ${COMET_FIXED_LIST}.` : "Stack one more step clockwise, just past the third puddle.",
-      "If the first weapon is far: use Expedient, Sprint or a movement ability.",
+      spread ? `Comet spread fixed spots: ${COMET_FIXED_LIST}.` : VOID_STACK_RULE,
+      FAR_WEAPON_RULE,
       "Then the other two weapons, clockwise. Use the normal rule for each.",
     ],
   };
@@ -287,7 +284,7 @@ export function voidAgain(s: SlotName, spread: boolean, boss: Boss, stackOn: Slo
       "The party stands directly behind the boss.",
       "Drop the first puddle there. Then two more.",
       spread ? "Then a spread (Comet)." : "Then a Party Stack on a healer (Crushing Comet).",
-      "It is always the opposite of the first.",
+      VOID_OPPOSITE,
     ],
     ordered: true,
     boss,
@@ -298,8 +295,8 @@ export function voidAgain(s: SlotName, spread: boolean, boss: Boss, stackOn: Slo
     rule: [
       ...VOID_2_START_RULE,
       "Each one just outside the last, clockwise around him.",
-      ...(spread ? VOID_2_SPREAD_RULE : ["Stack one more step clockwise, just past the third puddle."]),
-      "The second Void Stardust is always the opposite of the first.",
+      ...(spread ? VOID_2_SPREAD_RULE : [VOID_STACK_RULE]),
+      VOID_OPPOSITE,
     ],
   };
 }
