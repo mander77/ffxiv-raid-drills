@@ -23,13 +23,19 @@ export function ChipRow({ label, children }: ChipRowProps) {
     setFadeRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
   }
 
+  // The chip centred last: the row scrolls to the current chip only when it changes, so a scroll
+  // by the player stays.
+  const centred = useRef<HTMLElement | null>(null);
+
   // TS note: useLayoutEffect runs after React puts the elements on the page, before the browser
   // paints them, so code that measures or scrolls goes here. With no list of dependencies it runs
   // after every draw, because any draw can change the current chip.
   useLayoutEffect(() => {
     const el = row.current;
-    const on = el?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (el && on && el.scrollWidth > el.clientWidth) el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
+    const on = el?.querySelector<HTMLElement>('[aria-current="true"]') ?? null;
+    if (el && on && on !== centred.current && el.scrollWidth > el.clientWidth)
+      el.scrollLeft = on.offsetLeft - (el.clientWidth - on.offsetWidth) / 2;
+    centred.current = on;
     updateFades();
   });
 
