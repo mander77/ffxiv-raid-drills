@@ -89,8 +89,11 @@ address and builds the pattern with `buildPattern`. It draws
 - After the last step, and only without Show Me, `DrillScreen` calls `onScore`. The page passes
   it on to `record` in the progress store.
 - [src/components/arena/LiveArena.tsx](../src/components/arena/LiveArena.tsx) draws the scene
-  with the answers so far. It places the other players with `partyNow`
-  ([src/lib/partyRoute.ts](../src/lib/partyRoute.ts)).
+  with the answers so far. `arenaPieces` ([src/lib/arenaPieces.ts](../src/lib/arenaPieces.ts))
+  chooses what it draws. In Practice that includes the other players, placed with `partyNow`
+  ([src/lib/partyRoute.ts](../src/lib/partyRoute.ts)). The full fight draws the same arena
+  through `FightArena`, with a `clock` prop: the clock places the boss, and the fight screen
+  draws you and the party.
 
 ## 5. The full fight
 
@@ -198,14 +201,16 @@ In Practice:
 In the run:
 
 1. [src/components/arena/Arena.tsx](../src/components/arena/Arena.tsx): `toArena`, as above.
-2. [src/components/pressure/FightArena.tsx](../src/components/pressure/FightArena.tsx): passes
+2. [src/components/arena/LiveArena.tsx](../src/components/arena/LiveArena.tsx): passes the point
+   on as `onPointClick`, as in Practice.
+3. [src/components/pressure/FightArena.tsx](../src/components/pressure/FightArena.tsx): passes
    `onPointClick` on to the fight screen.
-3. [src/components/pressure/FightScreen.tsx](../src/components/pressure/FightScreen.tsx):
+4. [src/components/pressure/FightScreen.tsx](../src/components/pressure/FightScreen.tsx):
    `handlePointClick` asks `clickTarget` which segment can take a click now.
-4. [src/lib/fight/clock.ts](../src/lib/fight/clock.ts): `answerFightStep` calls `scoreClick`,
+5. [src/lib/fight/clock.ts](../src/lib/fight/clock.ts): `answerFightStep` calls `scoreClick`,
    adds the result to the state, saves the click, and builds the route again with `clickRoute`.
    At a segment's last step it returns `scored`.
-5. `FightScreen`: `showAnswer` shows the result, and calls `score` in
+6. `FightScreen`: `showAnswer` shows the result, and calls `score` in
    [src/stores/progress.ts](../src/stores/progress.ts) when a segment is done. `refresh` draws.
 
 ## Traced: the clock moves the players in Watch the Correct Moves

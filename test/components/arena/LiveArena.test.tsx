@@ -73,7 +73,7 @@ test("the arena's name says that a click picks where you stand, only when it doe
       showLast={false}
       hint={false}
       onPointClick={() => {}}
-      pickSpot={false}
+      clock={{ boss: null, runner: null, pickSpot: false }}
     />,
   );
   assert.ok(screen.getByRole("img", { name: "Arena map." }));
@@ -369,7 +369,14 @@ test("Ultimate Trophy Weapons: Practice shows three weapons, the fight clock sho
   cleanup();
   for (const spawned of [0, 1, 2, 6]) {
     const { container } = render(
-      <LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} spawned={spawned} />,
+      <LiveArena
+        scene={scene}
+        quarterTurns={quarterTurns}
+        results={[]}
+        showLast={false}
+        hint={false}
+        clock={{ boss: null, runner: null, spawned }}
+      />,
     );
     const weapons = [...shown(container)];
     assert.lengthOf(weapons, spawned, `${spawned} spawned`);
@@ -457,7 +464,14 @@ test("Arcadion Avalanche: the towers go once they go off, and the platform he th
 test("an attack the fight draws on the floor is clipped to the arena, as the ground is", () => {
   const { scene, quarterTurns } = afterFirstJump();
   const { container } = render(
-    <LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} floor={<g data-testid="trail" />} />,
+    <LiveArena
+      scene={scene}
+      quarterTurns={quarterTurns}
+      results={[]}
+      showLast={false}
+      hint={false}
+      clock={{ boss: null, runner: null, floor: <g data-testid="trail" /> }}
+    />,
   );
   const ground = container.querySelector('[data-layer="ground"]');
   assert.ok(ground?.querySelector('[data-testid="trail"]'), "in the ground layer");

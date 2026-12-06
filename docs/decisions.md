@@ -82,6 +82,13 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   Biome's `noRestrictedImports` now enforces the import direction: the engine never imports a
   fight's folder, and `src/data` never imports a component. The lint override for the data
   files is a glob over every fight's folder, so fight 2's `byRole` keys pass too.
+- December 5 (issue #346): `LiveArena` was two components behind one prop: a missing `runner`
+  meant Practice. The fight clock's props are now one optional `clock` prop
+  (`LiveArenaClock`), so the mode is one visible fact. What the arena draws is chosen by
+  `arenaPieces` in `src/lib/arenaPieces.ts`, a plain function with its own test, and
+  `LiveArena` only draws it. `pickSpot` and `correctLabel` moved into `clock`: Practice
+  always labels the correct spot, and its arena takes clicks exactly when it has
+  `onPointClick`.
 
 ## Each fight loads on its own (issue #263)
 

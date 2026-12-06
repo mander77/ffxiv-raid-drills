@@ -42,7 +42,14 @@ test("the full fight frames the platform it is given", () => {
   if (!drill) throw new Error("no m-split-tower");
   const { scene, quarterTurns } = buildPattern(drill, "H1", "UEHC");
   const { container } = render(
-    <LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} view="east" />,
+    <LiveArena
+      scene={scene}
+      quarterTurns={quarterTurns}
+      results={[]}
+      showLast={false}
+      hint={false}
+      clock={{ boss: null, runner: null, view: "east" }}
+    />,
   );
   assert.equal(transformOf(container), EAST);
 });
