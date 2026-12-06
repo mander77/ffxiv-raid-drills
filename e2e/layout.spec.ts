@@ -28,6 +28,7 @@ test("a row of chips that does not fit fades its right edge, where more chips ar
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/learn");
   const row = page.getByRole("group", { name: "Go to a Mechanic" });
-  // The first chip is the current one, so the row starts at its left end: the gradient runs to the left.
-  await expect.poll(() => row.evaluate((el) => getComputedStyle(el).maskImage)).toContain("to left");
+  // The first chip is the current one, so the row starts at its left end: the gradient runs to the
+  // left. A browser writes that direction as "to left" or as 270deg.
+  await expect.poll(() => row.evaluate((el) => getComputedStyle(el).maskImage)).toMatch(/^linear-gradient\((to left|270deg),/);
 });
