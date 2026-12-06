@@ -326,8 +326,10 @@ src/data/fights/m11s/  M11S, one folder per fight:
                      folder's pictures.ts), helpers.ts (what several mechanics share: the attacks
                      an answer assumes at M11S's sizes, FAKE, and fromDrill) and
                      others.ts (the pictures of a mechanic with no folder: Charybdistopia)
-  cards/             the quiz cards: learn.ts (LEARN_CARDS), timeline.ts (TIMELINE_CARDS),
-                     groups.ts (LEARN_GROUPS), index.ts
+  cards/             the quiz cards: learn/ (the Learn cards, one file per mechanic folder, and
+                     others.ts; each exports its mechanics, a LearnGroup each: a chip's name and
+                     cards. learn/index.ts lists them in chip order and builds LEARN_CARDS and
+                     LEARN_GROUPS), timeline.ts (TIMELINE_CARDS), index.ts
   fight/             the full fight: index.ts (buildFight), picks.ts (Picks, CHOICE_ROWS),
                      shared.ts, phase1.ts to phase4.ts (each phase's segments, due and jump times),
                      events.ts (the timeline lines). fightFor calls the phases in the order they
