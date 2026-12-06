@@ -68,7 +68,7 @@ export interface LiveArenaProps {
   /** The correct area of your marker's next spot, in blue (Watch the correct moves). */
   target?: Zone | null;
   /** How many weapons have spawned on the fight clock. Each one shows as it spawns. Left out,
-      the scene's spawnAhead rule shows them. */
+      the scene's `spawning.ahead` rule shows them. */
   spawned?: number;
   /** Attacks the fight draws on the floor (a fire trail going off), clipped to the arena. */
   floor?: ReactNode;
@@ -123,9 +123,9 @@ export function LiveArena({
     groups[o.spawn].push(o);
   }
   // Weapons that resolved fade; the one just answered stays until the next step. On the fight
-  // clock each weapon shows as it spawns; with spawnAhead, each answered step brings in one more.
+  // clock each weapon shows as it spawns; with `spawning.ahead`, each answered step brings in one more.
   const gone = showLast ? n - 1 : n;
-  const visible = spawned ?? (sc.spawnAhead != null ? sc.spawnAhead + n : Number.POSITIVE_INFINITY);
+  const visible = spawned ?? (sc.spawning?.ahead != null ? sc.spawning?.ahead + n : Number.POSITIVE_INFINITY);
   const boss = placed === undefined ? bossFor(sc, quarterTurns, n, showLast) : placed;
   const bossAt: Point | null = boss ? [boss.x, boss.y] : null;
   const weapons = groups.map((g, i) => {
@@ -140,13 +140,13 @@ export function LiveArena({
         key={i}
         className={cn("spawn", i < gone && "gone", i >= visible && "later")}
         // Practice plays the spawns one second apart. On the clock each comes in at its own time.
-        style={sc.spawnPlay && spawned == null ? { animationDelay: `${0.3 + i}s` } : undefined}
+        style={sc.spawning?.play && spawned == null ? { animationDelay: `${0.3 + i}s` } : undefined}
       >
         {pieces.map((o, j) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: the pieces of a weapon never change order.
           <Shape key={j} overlay={rotOverlay(o, quarterTurns)} />
         ))}
-        {sc.spawnPlay && pos && "x" in pos && (
+        {sc.spawning?.play && pos && "x" in pos && (
           <text
             className="ord"
             x={round2(pos.x + unit([50 - pos.x, 50 - pos.y])[0] * ORD_IN)}
@@ -201,20 +201,20 @@ export function LiveArena({
 
   // Your tether, from its portal to where you stand: your last click, or your mark before the first.
   // It shows once its step (`from`) is asked.
-  const mine = runner === undefined ? sc.tether : undefined;
+  const mine = runner === undefined ? sc.tethers?.you : undefined;
   const lastSpot = [...results].reverse().find((r) => !r.missed)?.p;
   const tetherTo: Point | undefined = mine && (lastSpot ?? [mine.you.x, mine.you.y]);
   // A head marker (stack, spread or meteor), on its player until the step is answered. Yours rides
   // on your moving marker in the full fight, so it is not drawn here then.
   const head = sc.headMark;
   // The other players, where they stand now (Practice). On the fight clock they move by themselves.
-  const others = runner === undefined ? partyNow(sc, quarterTurns, results, reach, reach.rock) : new Map<SlotName, Point>();
+  const others = runner === undefined ? partyNow(sc, quarterTurns, results, reach, reach.rock ?? 0) : new Map<SlotName, Point>();
   // The tethers a player takes (Practice; the fight clock moves them with its players): each to
   // its player once they stand on its line, else to its rock. They show from their step until the
   // step whose hit resolves them is answered, and on that answer while no next question is asked
   // (at the end, or after an incorrect answer), to show who took each one.
-  const takes = runner === undefined ? sc.takeTethers : undefined;
-  const resolve = sc.tethersResolve;
+  const takes = runner === undefined ? sc.tethers?.take : undefined;
+  const resolve = sc.tethers?.resolve;
   const onResolveAnswer = showLast && n === (resolve ?? -1) + 1 && (asked < n || n === sc.steps.length);
   const takesShown = Boolean(takes && asked >= (takes.from ?? 0) && (resolve == null || n <= resolve || onResolveAnswer));
   const youNow = lastSpot ?? youStart(sc, quarterTurns, reach) ?? undefined;
@@ -226,7 +226,7 @@ export function LiveArena({
     : [];
   // The other players' tethers, each from its portal to where its player stands now.
   const otherTethers = [...others].flatMap(([who, at]) => {
-    const portal = sc.partyTethers?.[who];
+    const portal = sc.tethers?.party?.[who];
     return portal ? [{ who, portal: rot(portal, quarterTurns), at }] : [];
   });
   // A marker on another player of the party rides on that player, so it is not drawn here.
@@ -319,7 +319,7 @@ export function LiveArena({
       ease={ease}
       pastEnds={pastEndsOf([...scenePieces, ...revealed, ...cuePieces])}
       gone={plat?.gone && n > plat.gone.after ? plat.gone.side : undefined}
-      className={cn("live", done && "locked", sc.spawnPlay && "play", className)}
+      className={cn("live", done && "locked", sc.spawning?.play && "play", className)}
       onPointClick={done ? undefined : onPointClick}
       layers={{
         ground: (

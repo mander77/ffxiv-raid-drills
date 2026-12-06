@@ -1,9 +1,8 @@
 // The fights the tests run on, with their data loaded, and the full fights the engine tests build.
 import { test } from "vitest";
 import { FIGHTS, type FightEntry, loadFight } from "../src/data/fights";
-import type { ChoiceRow, FightData } from "../src/data/fights/types";
 import { choicesText } from "../src/lib/pressure";
-import type { Choices, Fight, SlotName } from "../src/types";
+import type { ChoiceRow, Choices, Fight, FightData, SlotName } from "../src/types";
 import { CODES } from "./codes";
 import { TEST_FIGHT } from "./fixtures/testFight";
 

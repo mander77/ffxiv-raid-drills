@@ -167,10 +167,10 @@ const near = (a: readonly number[], b: readonly number[]): boolean => Math.abs(a
 test("Arena Split: every tethered player's tether follows their marker, and all go when they resolve", () => {
   for (const mode of ["watch", "run"] as const) {
     const s = newFightState(mode, buildFight("H1", "K7Q2"), { paused: true });
-    const tethered = s.fight.segs.filter((x) => x.scene.partyTethers);
+    const tethered = s.fight.segs.filter((x) => x.scene.tethers?.party);
     assert.equal(tethered.length, 4, "both towers and both rounds");
     for (const seg of tethered) {
-      const others = Object.entries(seg.scene.partyTethers ?? {});
+      const others = Object.entries(seg.scene.tethers?.party ?? {});
       const tethersAt = (t: number) => {
         seek(s, t);
         tickFight(s, 0, 1);
@@ -195,10 +195,10 @@ test("Arena Split: every tethered player's tether follows their marker, and all 
             `${mode} ${seg.title} at ${t}: ${who}'s tether runs from their portal to their marker`,
           );
         }
-        assert.equal(mine.length, seg.scene.tether ? 1 : 0, `${mode} ${seg.title}: yours`);
+        assert.equal(mine.length, seg.scene.tethers?.you ? 1 : 0, `${mode} ${seg.title}: yours`);
       }
       // A round's tethers resolve as their lines go off: none is left after that hit.
-      const resolve = seg.scene.tethersResolve;
+      const resolve = seg.scene.tethers?.resolve;
       if (resolve != null) {
         const { party, mine } = tethersAt(seg.due[resolve] + 0.5);
         assert.equal(party.length + mine.length, 0, `${mode} ${seg.title}: the tethers are gone once they resolve`);
@@ -234,10 +234,10 @@ test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until
   for (const slot of SLOT_NAMES)
     for (const code of CODES.slice(0, 3)) {
       const s = newFightState("watch", buildFight(slot, code), { paused: true });
-      const segs = s.fight.segs.filter((x) => x.scene.takeTethers);
+      const segs = s.fight.segs.filter((x) => x.scene.tethers?.take);
       assert.lengthOf(segs, 3, "the second, third and last sets");
       for (const seg of segs) {
-        const lines = seg.scene.takeTethers?.lines ?? [];
+        const lines = seg.scene.tethers?.take?.lines ?? [];
         const tethersAt = (t: number) => {
           seek(s, t);
           tickFight(s, 0, 1);
@@ -286,7 +286,7 @@ test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until
 test("Meteorain: in the run, the other tank's tether runs to its rock until you answer", () => {
   for (const slot of ["MT", "OT"] as const) {
     const s = newFightState("run", buildFight(slot, "K7Q2"), { paused: true });
-    for (const seg of s.fight.segs.filter((x) => x.scene.takeTethers && x.scene.tethersResolve === 0)) {
+    for (const seg of s.fight.segs.filter((x) => x.scene.tethers?.take && x.scene.tethers?.resolve === 0)) {
       seek(s, seg.due[0] - 0.5);
       tickFight(s, 0, 1);
       const frame = renderOnClock(
@@ -295,7 +295,7 @@ test("Meteorain: in the run, the other tank's tether runs to its rock until you 
       frame(s);
       const cords = shownTethers(document.body as HTMLElement, "");
       cleanup();
-      for (const l of seg.scene.takeTethers?.lines ?? []) {
+      for (const l of seg.scene.tethers?.take?.lines ?? []) {
         const cord = cords.find((c) => near(c.from, [l.portal.x, l.portal.y]));
         assert.ok(cord && near(cord.to, l.rock), `${slot} ${seg.title}: ${l.by}'s tether still runs to its rock`);
       }

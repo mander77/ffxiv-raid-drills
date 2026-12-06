@@ -74,7 +74,7 @@ test("between the third and last tethers each tank waits in max melee, and takes
       seen = new Set<string>();
     for (const code of fixedCodes(300)) {
       const f = buildFight(s, code),
-        tethersOf = (title: string) => f.segs.find((seg) => seg.title === title)?.scene.takeTethers?.lines ?? [],
+        tethersOf = (title: string) => f.segs.find((seg) => seg.title === title)?.scene.tethers?.take?.lines ?? [],
         mine = (title: string) => tethersOf(title).find((l) => l.by === s);
       const was = mine("Meteorain: Third Set"),
         last = mine("Meteorain: Last Line Stack");

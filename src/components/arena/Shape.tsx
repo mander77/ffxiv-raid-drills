@@ -79,6 +79,7 @@ export function Shape({ overlay: o }: ShapeProps) {
     case "lineaoe":
       return <line className="lineaoe" x1={round2(o.x)} y1={round2(o.y)} x2={round2(o.x2)} y2={round2(o.y2)} strokeWidth={o.w || 1.3} />;
     case "tornado":
+      if (sizes.tornado === undefined) return null;
       return (
         <g className="tornado" transform={`translate(${round2(o.x)} ${round2(o.y)})`}>
           <circle r={sizes.tornado} />
@@ -86,11 +87,12 @@ export function Shape({ overlay: o }: ShapeProps) {
         </g>
       );
     case "rock": {
-      if (o.state === "gone") return null;
+      const rock = sizes.rock;
+      if (o.state === "gone" || rock === undefined) return null;
       /* Drawn at the size it blocks (the fight's rock radius), so a player in its shadow looks it.
          A cracked rock is the same rock, split by jagged cracks into four pieces. A burning rock is
          whole, with glowing cracks across it. */
-      const at = (p: Point): string => pt([o.x + p[0] * sizes.rock, o.y + p[1] * sizes.rock]);
+      const at = (p: Point): string => pt([o.x + p[0] * rock, o.y + p[1] * rock]);
       if (o.state === "burning")
         return (
           <g className="rock burning">
@@ -113,10 +115,12 @@ export function Shape({ overlay: o }: ShapeProps) {
     case "burst": {
       // A burning rock in the act of exploding: the flash, its four pieces pushed apart, and
       // motion lines past them as they fly out.
-      const at = (p: Point): string => pt([o.x + p[0] * sizes.rock, o.y + p[1] * sizes.rock]);
+      const rock = sizes.rock;
+      if (rock === undefined) return null;
+      const at = (p: Point): string => pt([o.x + p[0] * rock, o.y + p[1] * rock]);
       return (
         <g className="burst">
-          <circle className="flash" cx={round2(o.x)} cy={round2(o.y)} r={round2(BURST_FLASH * sizes.rock)} />
+          <circle className="flash" cx={round2(o.x)} cy={round2(o.y)} r={round2(BURST_FLASH * rock)} />
           {BURSTING_ROCK.map((piece) => (
             <polygon key={at(piece[0]) + at(piece[3])} points={piece.map(at).join(" ")} />
           ))}

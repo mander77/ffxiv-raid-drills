@@ -265,7 +265,7 @@ export function DrillScreen({
       )}
       {/* The rule says why the spot is correct: at the end, and with Show me, which gives where. */}
       {(done || shown) && <RuleBox rule={sc.rule} />}
-      {!done && sc.spawnPlay && (
+      {!done && sc.spawning?.play && (
         <Button variant="outline" onClick={onReplaySpawns}>
           Watch the Spawns Again
         </Button>

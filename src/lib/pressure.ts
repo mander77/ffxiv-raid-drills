@@ -1,7 +1,6 @@
 // The rules of Pressure, as plain functions: which cards the quick round asks, its timer (time to
 // read, then time to decide), and the address of the player.
-import type { ChoiceRow, FightData } from "../data/fights/types";
-import type { Choices, QuizItem, Score } from "../types";
+import type { ChoiceRow, Choices, FightData, QuizItem, Score } from "../types";
 
 /** How many cards a quick round asks. */
 export const QUICK_SIZE = 12;

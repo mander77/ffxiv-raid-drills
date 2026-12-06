@@ -2,7 +2,7 @@
 // their data, and each fight's data loads once.
 import { assert, test, vi } from "vitest";
 import { FIGHTS, type FightEntry, fightById, loadEveryFight, loadFight } from "../../../src/data/fights";
-import type { FightData } from "../../../src/data/fights/types";
+import type { FightData } from "../../../src/types";
 import { FIGHT_DATA } from "../../fights";
 
 test("each entry has the id and the names of the fight its load gives", () => {

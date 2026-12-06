@@ -131,26 +131,26 @@ export interface Scene {
   /** The arena is two platforms in this scene, in a fight whose arena splits (ArenaSizes.split).
       Left out, it is one square. */
   platforms?: ScenePlatforms;
-  /** The pieces with a `spawn` number come in one at a time, with an animation. */
-  spawnPlay?: boolean;
-  /** How many of the pieces with a `spawn` number show before the first hit. Each answered step
-      shows one more. The full fight shows them at their spawn times instead (FightSeg.spawns). */
-  spawnAhead?: number;
-  /** Your tether: it runs from its portal to where you stand, from step `from` (the first step
-      when left out). Before your first answer you stand at your mark `you`. A `fixed` tether is
-      never shown as stretched (no source gives its stretch distance). */
-  tether?: { portal: Point; you: Extract<Overlay, { t: "mark" }>; from?: number; fixed?: boolean };
-  /** The other players' tethers (the Arena Split): each tethered player's portal. Each runs from
-      its portal to where that player stands, red until it is stretched, as yours does. */
-  partyTethers?: Partial<Record<SlotName, Point>>;
-  /** Tethers a player takes (Meteorain's Foregone Fatality), shown from when step `from` is asked
-      (the first step when left out). */
-  takeTethers?: { from?: number; lines: readonly TakeTether[] };
-  /** The step whose hit resolves the scene's tethers, yours and the others' and those a player
-      takes: the fight clock takes them off at that hit. Practice keeps them on the answer, to show
-      where each one stretched to or who took it; one a player takes goes once the next question is
-      asked. */
-  tethersResolve?: number;
+  /** For a scene whose pieces spawn: the pieces with a `spawn` number. With `play`, they come
+      in one at a time, with an animation. `ahead` is how many of them show before the first hit;
+      each answered step shows one more. The full fight shows them at their spawn times instead
+      (FightSeg.spawns). */
+  spawning?: { play?: boolean; ahead?: number };
+  /** For a scene with tethers. `you`: your tether, from its portal to where you stand, from step
+      `from` (the first step when left out); before your first answer you stand at your mark
+      `you`, and a `fixed` tether is never shown as stretched (no source gives its stretch
+      distance). `party`: the other players' tethers (the Arena Split), each player's portal;
+      each runs to where that player stands, red until it is stretched, as yours does. `take`:
+      tethers a player takes (Meteorain's Foregone Fatality), shown from when step `from` is asked
+      (the first step when left out). `resolve`: the step whose hit resolves them all: the fight
+      clock takes them off at that hit. Practice keeps them on the answer, to show where each one
+      stretched to or who took it; one a player takes goes once the next question is asked. */
+  tethers?: {
+    you?: { portal: Point; you: Extract<Overlay, { t: "mark" }>; from?: number; fixed?: boolean };
+    party?: Partial<Record<SlotName, Point>>;
+    take?: { from?: number; lines: readonly TakeTether[] };
+    resolve?: number;
+  };
   /** A marker on one player's head, from when step `at` (0 when left out) is asked until it is
       answered: then a stack is where the party went, and a meteor is dropped. `on` is the player
       who has it, where they stand. With `follow`, they stand with the party instead: on your last

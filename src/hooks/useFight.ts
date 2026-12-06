@@ -1,7 +1,7 @@
 // The fight you are on, for a component.
 import { useContext } from "react";
-import type { FightData } from "../data/fights/types";
 import { FightDataContext } from "../lib/fightScope";
+import type { FightData } from "../types";
 
 /** The data of the fight you are on. FightGate loads it before any fight page draws, so it is
     there on every page of a fight; anywhere else this throws. */

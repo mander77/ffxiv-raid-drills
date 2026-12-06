@@ -1,7 +1,7 @@
 // M11S, The Tyrant (Savage), as the site reads it: one FightData built from the files in this
 // folder. The files keep their own names and shapes; this file only joins them up.
 import { finishFight, timelineCategories } from "../../../lib/fightBuild";
-import type { FightData } from "../types";
+import type { FightData } from "../../../types";
 import { ABILITIES, ENRAGE, PHASES } from "./abilities";
 import {
   busterPieces,

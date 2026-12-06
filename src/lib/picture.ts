@@ -180,9 +180,9 @@ export function drillPicture(
   const party = sceneParty(seeded, k, opts);
   // The tethers a player takes, from their step until the hit that resolves them, from the same
   // build as the other players, so each one's player stands on its line.
-  const takes = seeded.takeTethers,
-    resolve = seeded.tethersResolve;
-  const takeTethers = takes && k >= (takes.from ?? 0) && (resolve === undefined || k <= resolve) ? takes.lines : undefined;
+  const takes = seeded.tethers?.take,
+    resolve = seeded.tethers?.resolve;
+  const take = takes && k >= (takes.from ?? 0) && (resolve === undefined || k <= resolve) ? takes.lines : undefined;
   return {
     overlays: [...sc.overlays, ...start],
     boss: sc.boss ?? sc.bossAt?.(k),
@@ -192,7 +192,7 @@ export function drillPicture(
     zone: st.z,
     hits,
     party,
-    takeTethers,
+    ...(take ? { tethers: { take } } : {}),
   };
 }
 

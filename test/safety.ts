@@ -1,12 +1,11 @@
 // The checks the safety tests run on every drill of every fight (test/data/fights/reveal.test.ts
 // and answers.test.ts). A fight's own tests use them too, to show that a broken drill fails.
 
-import type { FightData } from "../src/data/fights/types";
 import { attackHits as hits, inZone, isAttack, stepZone, zoneCenter } from "../src/lib/geometry";
 import { partyOf, SLOT_NAMES } from "../src/lib/party";
 import { partyStart } from "../src/lib/partyRoute";
 import { buildPattern } from "../src/lib/practice";
-import type { Drill, Overlay, Point, SlotName, Step, StepResult } from "../src/types";
+import type { Drill, FightData, Overlay, Point, SlotName, Step, StepResult } from "../src/types";
 import { variantOf } from "./codes";
 
 /** One piece, as text, so two pieces with the same values compare equal. */
@@ -59,7 +58,7 @@ export function othersOnAnswer(fight: FightData, drill: Drill, slot: SlotName, c
   const { scene } = buildPattern(drill, slot, code);
   const mine = scene.steps[0];
   const myZone = stepZone(mine, []);
-  const me = scene.tether?.you;
+  const me = scene.tethers?.you?.you;
   // On the split arena everyone starts where the last mechanic left them, you too. Where your own
   // mark already stands in your answer, the others standing in theirs tell you nothing more.
   if (!myZone || scene.platforms || (me && inZone([me.x, me.y], myZone))) return [];

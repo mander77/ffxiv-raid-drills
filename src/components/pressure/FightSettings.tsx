@@ -13,13 +13,12 @@ import {
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import type { ChoiceRow } from "../../data/fights/types";
 import { useFight } from "../../hooks/useFight";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { partyOf } from "../../lib/party";
 import { choicesText } from "../../lib/pressure";
 import { useSlotStore } from "../../stores/slot";
-import type { Choices } from "../../types";
+import type { ChoiceRow, Choices } from "../../types";
 import { DragHandleIcon, SettingsIcon } from "../icons";
 
 export interface FightSettingsProps {

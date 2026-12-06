@@ -109,7 +109,7 @@ function cornerScene(s: SlotName): Scene {
 }
 
 /** These Learn pictures, by card id. The other tethered players' tethers show on the answer
-    picture, with the other players (partyTethers). */
+    picture, with the other players (tethers.party). */
 export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
   // Flatliner knocks everyone back from the boss before the split, so each spot gets a knockback arrow.
   // No source gives its distance: the arrow ends at the lineup spot (the app's choice).
@@ -156,7 +156,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
     const kb = ATTACK.knockback(SPLIT_TOWER[home][firstTowerEnd(s)], inYalms(TOWER_KNOCKBACK), me);
     return {
       overlays: d.overlays,
-      partyTethers: d.partyTethers,
+      tethers: { party: d.tethers?.party },
       boss: BOSS,
       split: true,
       before: [tether(portal, me), you(s, me)],
@@ -188,7 +188,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
     const tankTether = tether(portalAt(otherSide(side), byLp(s, "north", "south"), "west"), tethered);
     return {
       overlays: sc.overlays,
-      partyTethers: sc.partyTethers,
+      tethers: { party: sc.tethers?.party },
       split: sc.platforms !== undefined,
       boss: sc.boss,
       before: [you(s, start)],
@@ -221,7 +221,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
     // The portal lines' portals show before the answer; the half they hit only after it.
     return {
       overlays: [...portalsOf("west"), ...portalLinePortals(side, covered, byLp<SplitEnd>(s, "north", "south"))],
-      partyTethers: cornerScene(s).partyTethers,
+      tethers: { party: cornerScene(s).tethers?.party },
       split: true,
       boss: BOSS,
       before: [you(s, byLp<Point>(s, [31, 50], [69, 50]))],
@@ -250,7 +250,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
       odd = SPLIT_TOWER[otherSide(side)][end];
     return {
       overlays: sc.overlays,
-      partyTethers: sc.partyTethers,
+      tethers: { party: sc.tethers?.party },
       split: sc.platforms !== undefined,
       boss: sc.boss,
       after: [guide(last, answer)],

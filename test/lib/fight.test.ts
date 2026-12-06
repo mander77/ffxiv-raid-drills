@@ -1,5 +1,4 @@
 import { describe, expect, test } from "vitest";
-import type { FightData } from "../../src/data/fights/types";
 import {
   activeSeg,
   answerFightStep,
@@ -35,7 +34,7 @@ import { READY_SLOTS, SLOT_NAMES } from "../../src/lib/party";
 import { choicesText } from "../../src/lib/pressure";
 import { restOf } from "../../src/lib/rest";
 import { correctRoute, MOVEMENT_SPEED, REACT, runnerAt, SHOW_DELAY, type Stop, THROW_TIME } from "../../src/lib/route";
-import type { Choices, Point, SlotName } from "../../src/types";
+import type { Choices, FightData, Point, SlotName } from "../../src/types";
 import { ENGINE_FIGHTS, everyPickOf } from "../fights";
 import { MANY_FIGHTS_TIMEOUT } from "../m11s";
 

@@ -46,9 +46,9 @@ export interface FightArenaProps {
 export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, onPointClick, className }: FightArenaProps) {
   const segIndex = view.si;
   const bossAt: Point = view.boss ? [view.boss.x, view.boss.y] : [50, 50];
-  const tether = view.scene.tether;
+  const tether = view.scene.tethers?.you;
   // The tethers a player takes: each frame shows them only while they are up (takeTethersShown).
-  const taken = view.scene.takeTethers?.lines.map((t) => rotTakeTether(t, view.quarterTurns));
+  const taken = view.scene.tethers?.take?.lines.map((t) => rotTakeTether(t, view.quarterTurns));
   // Your head marker (stack, spread or meteor) rides on your moving marker while its step is asked.
   const head = view.scene.headMark;
   const myMarker = head?.you && view.results.length === (head.at ?? 0) ? head : undefined;
@@ -113,7 +113,7 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
       }
       party={
         // A mechanic that does not draw the party yet leaves them off the arena.
-        (segIndex < 0 || view.scene.party) && <PartyRunners slot={slot} marker={marked} tethers={view.scene.partyTethers} takes={taken} />
+        (segIndex < 0 || view.scene.party) && <PartyRunners slot={slot} marker={marked} tethers={view.scene.tethers?.party} takes={taken} />
       }
     />
   );

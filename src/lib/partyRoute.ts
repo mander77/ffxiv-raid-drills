@@ -171,7 +171,7 @@ export function partyRoutes(
     const key = `${si}:${j}`;
     if (stacks.has(key)) return stacks.get(key) ?? null;
     const at = youAt(si, j);
-    const stack = at && withYouAt(seg.scene.steps[j], at, sceneRocksAt(seg.scene, j, seg.quarterTurns), f.rock);
+    const stack = at && withYouAt(seg.scene.steps[j], at, sceneRocksAt(seg.scene, j, seg.quarterTurns), f.rock ?? 0);
     stacks.set(key, stack);
     return stack;
   };
@@ -207,9 +207,9 @@ function segStops(
   onSplit = false,
 ): Stop[] {
   const start = onSplit ? undefined : seg.scene.party?.start?.[who];
-  // A player who takes a tether (Scene.takeTethers) goes to it only once it shows: before then,
+  // A player who takes a tether (Scene.tethers.take) goes to it only once it shows: before then,
   // nobody can know where it runs. The segment gives that time (FightSeg.tethers).
-  const takes = seg.tethers && seg.scene.takeTethers?.lines.some((l) => l.by === who) ? seg.tethers.from : undefined;
+  const takes = seg.tethers && seg.scene.tethers?.take?.lines.some((l) => l.by === who) ? seg.tethers.from : undefined;
   const notBefore = (t: number): number => (takes != null ? Math.max(t, takes) : t);
   // On the split arena the rest formation is the gap between the platforms, so there they go
   // straight to their start, or straight on, and never rest.

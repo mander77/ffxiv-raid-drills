@@ -75,10 +75,10 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
           <>
             <Pieces pieces={layers.tethers} />
             {party.flatMap(([who, at]) => {
-              const portal = f.partyTethers?.[who];
+              const portal = f.tethers?.party?.[who];
               return portal ? [<Tether key={who} portal={portal} to={at} other />] : [];
             })}
-            {f.takeTethers?.map((t) => (
+            {f.tethers?.take?.map((t) => (
               <TakenTether key={t.by} tether={t} to={takeTetherEnd(t, placed.get(t.by))} other={you !== undefined && t.by !== you} />
             ))}
           </>

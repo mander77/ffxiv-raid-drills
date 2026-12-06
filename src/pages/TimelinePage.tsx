@@ -3,11 +3,10 @@
 import { useMemo } from "react";
 import { PageContainer } from "../components/PageContainer";
 import { type ChipGroup, QuizDeck } from "../components/quiz/QuizDeck";
-import type { FightData } from "../data/fights/types";
 import { useFight } from "../hooks/useFight";
 import { tabOf } from "../lib/tabs";
 import { sec } from "../lib/time";
-import type { QuizItem } from "../types";
+import type { FightData, QuizItem } from "../types";
 
 /** The Timeline cards in fight order, and one chip per phase ("P2 · Arena Split"), with the cards
     that ask about a moment in it. */

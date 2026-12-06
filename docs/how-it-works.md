@@ -35,7 +35,7 @@ FIGHTS (catalogue) ──loadFight──► FightData ──► drills[]  ──
   `FIGHTS`: only its id, its names and `load`. `loadFight` loads its data the first time one of
   its pages opens.
 - **The fight data.** Each fight's folder has an `index.ts` that exports one `FightData`
-  ([src/data/fights/types.ts](../src/data/fights/types.ts)). For M11S, that is `M11S` in
+  ([src/types/fightData.ts](../src/types/fightData.ts)). For M11S, that is `M11S` in
   [src/data/fights/m11s/index.ts](../src/data/fights/m11s/index.ts). The shared code reads only
   this object, never a fight's own files.
 - **FightGate** ([src/components/FightGate.tsx](../src/components/FightGate.tsx)) waits for the

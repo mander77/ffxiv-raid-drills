@@ -27,7 +27,7 @@ const CROWDED = ["m11s m-meteor-4 step 1", "m11s m-meteor-4 step 2", "m11s m-met
 
 describe.each(ENGINE_FIGHTS)("$id", (data) => {
   const reach = { hitbox: data.arena.hitbox, melee: data.arena.melee },
-    rock = data.arena.rock,
+    rock = data.arena.rock ?? 0,
     withParty = drillsWithParty(data);
 
   test("every step of a drill with the party has a spot for every other player", () => {

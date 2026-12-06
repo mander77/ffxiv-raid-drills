@@ -6,10 +6,10 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { MemoryRouter, useLocation } from "react-router";
 import { App } from "../src/App";
 import { M11S } from "../src/data/fights/m11s";
-import type { FightData } from "../src/data/fights/types";
 import { FightFrameContext, FightFrames } from "../src/hooks/useFightFrame";
 import type { FightState } from "../src/lib/fight";
 import { FightDataContext } from "../src/lib/fightScope";
+import type { FightData } from "../src/types";
 
 export interface FightRenderOptions extends RenderOptions {
   /** The fight the component draws in: M11S when left out. */

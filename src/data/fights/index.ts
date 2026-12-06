@@ -2,8 +2,9 @@
 // folder here with an index.ts that exports its FightData, and add an entry to FIGHTS.
 // FIGHTS is a light catalogue: each fight's id and names, for the header and the fight picker.
 // A fight's data loads only when one of its pages first opens (loadFight), from its own file.
+
+import type { FightData, FightInfo } from "../../types";
 import { FIGHT_INFO as M11S_INFO } from "./m11s/fightInfo";
-import type { FightData, FightInfo } from "./types";
 
 /** One fight in the catalogue: its id in an address, its names, and how to load its data. */
 export interface FightEntry {

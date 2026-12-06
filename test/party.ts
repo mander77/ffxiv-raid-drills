@@ -1,10 +1,10 @@
 // The other players on a fight's Practice scenes and full fights, for the tests of their routes:
 // each scene and fight built once per test file, the correct answers, and where the party stands.
-import type { FightData } from "../src/data/fights/types";
+
 import { stepZone, zoneCenter } from "../src/lib/geometry";
 import { partyNow } from "../src/lib/partyRoute";
 import { buildPattern, changes } from "../src/lib/practice";
-import type { Drill, Fight, Point, Scene, SlotName, StepResult } from "../src/types";
+import type { Drill, Fight, FightData, Point, Scene, SlotName, StepResult } from "../src/types";
 import { CODES } from "./codes";
 import { slotsOf } from "./slots";
 
@@ -68,7 +68,7 @@ export function partyAfter(fight: FightData, sc: Scene, k: number): Map<SlotName
   if (known) return known;
   const results = correctResults(sc),
     reach = { hitbox: fight.arena.hitbox, melee: fight.arena.melee },
-    each = Array.from({ length: sc.steps.length + 1 }, (_x, j) => partyNow(sc, k, results.slice(0, j), reach, fight.arena.rock));
+    each = Array.from({ length: sc.steps.length + 1 }, (_x, j) => partyNow(sc, k, results.slice(0, j), reach, fight.arena.rock ?? 0));
   standings.set(sc, each);
   return each;
 }

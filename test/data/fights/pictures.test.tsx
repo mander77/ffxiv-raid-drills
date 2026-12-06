@@ -3,10 +3,9 @@
 
 import { assert, describe, expect, test } from "vitest";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
-import type { FightData } from "../../../src/data/fights/types";
 import { WAYMARKS } from "../../../src/lib/arenaView";
 import { DOT_R } from "../../../src/lib/drawSizes";
-import type { Overlay, Picture, Preview } from "../../../src/types";
+import type { FightData, Overlay, Picture, Preview } from "../../../src/types";
 import { FIGHT_DATA } from "../../fights";
 import { staticMarkup } from "../../render";
 import { slotsOf } from "../../slots";

@@ -857,7 +857,7 @@ test("Arena Split: a round puts you in close, then at your end, out of the porta
               // Your tether: red in close, blue at the lineup spot. Where you start, in the middle
               // of the platform, a portal near the far end can already stretch it.
               if (tether) {
-                const t = sc.tether;
+                const t = sc.tethers?.you;
                 if (!t) throw new Error(`${what}: no tether`);
                 assert.isFalse(isStretched(t.portal, p1), `${what}: not stretched in close`);
                 assert.ok(isStretched(t.portal, lineup), `${what}: stretched at the lineup`);
@@ -867,18 +867,18 @@ test("Arena Split: a round puts you in close, then at your end, out of the porta
                   `${what}: the portal's side`,
                 );
                 assert.ok(atEnd(t.portal, end === "north" ? "south" : "north"), `${what}: the portal's half`);
-              } else assert.isUndefined(sc.tether, what);
+              } else assert.isUndefined(sc.tethers?.you, what);
               // At the lineup, every other tether is stretched: two on each platform, one at each end.
               const plan = lineupPlan(s, tether, { side, end }),
                 lineupParty = sc.steps[k + 3].party ?? {},
-                cords = Object.entries(sc.partyTethers ?? {}).map(([l, portal]) => {
+                cords = Object.entries(sc.tethers?.party ?? {}).map(([l, portal]) => {
                   const p = lineupParty[l as SlotName];
                   if (!Array.isArray(p)) throw new Error(`${what}: ${l} has no lineup spot`);
                   return { portal, p };
                 });
               assert.equal(cords.length, tether ? 3 : 4, `${what}: the other tethers`);
               assert.sameMembers(
-                Object.keys(sc.partyTethers ?? {}),
+                Object.keys(sc.tethers?.party ?? {}),
                 Object.keys(plan).filter((l) => l !== s && plan[l as SlotName].tether),
                 `${what}: each is a tethered player's`,
               );
@@ -929,9 +929,9 @@ test("Arena Split: where you stand in a tower sends you where you need to go", (
           }
         // With a tether, it runs from its portal to your mark; without one, none is drawn.
         if (portal) {
-          assert.deepEqual(sc.tether?.portal, portal);
+          assert.deepEqual(sc.tethers?.you?.portal, portal);
           assert.ok(!sc.overlays.some((o) => o.t === "mark" && o.label === "H1"), `${what}: your mark is the tether's end`);
-        } else assert.isUndefined(sc.tether, what);
+        } else assert.isUndefined(sc.tethers?.you, what);
       }
 });
 
@@ -1065,10 +1065,10 @@ test("Arena Split: when the tethers go off, a line runs from each portal through
     assert.equal(breaths.length, 4, "every marker's Fire Breath, 6 yalms wide from the boss (BossMod)");
     assert.equal(reveal.filter((o) => o.t === "band").length, 8, "no other lines");
     // The markers other than you show at the lineup: every other player with no tether.
-    const markers = Object.keys(lineup.party ?? {}).filter((l) => !(l in (sc.partyTethers ?? {})));
+    const markers = Object.keys(lineup.party ?? {}).filter((l) => !(l in (sc.tethers?.party ?? {})));
     assert.equal(markers.length, tether ? 4 : 3, "the other markers");
     // The tethers resolve as their lines go off.
-    assert.equal(sc.tethersResolve, sc.steps.length - 1, "the tethers resolve at the lineup");
+    assert.equal(sc.tethers?.resolve, sc.steps.length - 1, "the tethers resolve at the lineup");
     // Your own line (or Fire Breath) goes through you; the others' lines and the other markers'
     // Fire Breath are the ones to miss.
     const hits = (lineup.hits ?? []).filter((o) => o.t === "band");
@@ -1172,7 +1172,7 @@ test("Practice puts your tether's portal at a tower in the half away from where 
     if (!d) throw new Error(`missing drill ${id}`);
     for (let i = 0; i < 40; i++) {
       const sc = withSeed(`T${i}`, () => d.build("H1", "tether")),
-        portal = sc.tether?.portal,
+        portal = sc.tethers?.you?.portal,
         step = sc.steps[0];
       if (!portal || !step.knock) throw new Error(`${id}: no tether or knockback`);
       const to = landing(step.knock.from, zoneCenter(zoneOf(stepZone(step, []))));
