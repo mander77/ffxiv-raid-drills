@@ -78,8 +78,6 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
   });
   return (
     <LiveArena
-      view={splitView}
-      ease={ease}
       // A new mechanic draws a new arena, so its weapons spawn in again.
       key={`${segIndex >= 0 ? segIndex : view.scene.platforms ? "split" : "idle"}-${replay}`}
       scene={view.scene}
@@ -87,34 +85,38 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
       results={view.results}
       showLast={view.showAnswer}
       hint={false}
-      boss={view.boss}
-      wentOff={(i) => view.wentOff[i] ?? false}
-      correctLabel={correctLabel}
-      pickSpot={pickSpot}
-      target={view.target}
-      spawned={view.spawned}
       onPointClick={onPointClick}
       className={cn("cursor-pointer", className)}
-      floor={<FloorAttacks at={bossAt} />}
-      effects={
-        <>
-          {hit && <HitEffect key={hit.n} hit={hit.hit} at={hit.at} tanks={hit.tanks} split={view.scene.platforms !== undefined} />}
-          <CountdownRing at={bossAt} />
-        </>
-      }
-      runner={
-        <Runner
-          slot={slot}
-          portal={tether && view.results.length >= (tether.from ?? 0) ? tether.portal : undefined}
-          fixed={tether?.fixed}
-          head={myMarker}
-          bait={bait}
-        />
-      }
-      party={
+      clock={{
+        boss: view.boss,
+        spawned: view.spawned,
+        wentOff: (i) => view.wentOff[i] ?? false,
+        correctLabel,
+        pickSpot,
+        target: view.target,
+        view: splitView,
+        ease,
+        floor: <FloorAttacks at={bossAt} />,
+        effects: (
+          <>
+            {hit && <HitEffect key={hit.n} hit={hit.hit} at={hit.at} tanks={hit.tanks} split={view.scene.platforms !== undefined} />}
+            <CountdownRing at={bossAt} />
+          </>
+        ),
+        runner: (
+          <Runner
+            slot={slot}
+            portal={tether && view.results.length >= (tether.from ?? 0) ? tether.portal : undefined}
+            fixed={tether?.fixed}
+            head={myMarker}
+            bait={bait}
+          />
+        ),
         // A mechanic that does not draw the party yet leaves them off the arena.
-        (segIndex < 0 || view.scene.party) && <PartyRunners slot={slot} marker={marked} tethers={view.scene.tethers?.party} takes={taken} />
-      }
+        party: (segIndex < 0 || view.scene.party) && (
+          <PartyRunners slot={slot} marker={marked} tethers={view.scene.tethers?.party} takes={taken} />
+        ),
+      }}
     />
   );
 }

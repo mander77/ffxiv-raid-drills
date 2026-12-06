@@ -165,7 +165,8 @@ src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, click
                      attack, weapon or mark), Pieces (a list of overlays, one layer), Weapon (a boss weapon: its icon on the line it rests along; its
                      own overlay type, WeaponOverlay, which Overlay includes), BossMark, ZoneArea (a zone's coloured area), HeadMarker (a stack, spread or meteor marker on a player),
                      ArenaLabel (a name tag), ZoneLabel (a label placed over a zone), LearnPicture
-                     (a Learn picture), LiveArena (the live arena), ArenaFrame (the one size rule for
+                     (a Learn picture), LiveArena (the live arena, in Practice
+                     and, with its `clock` prop, in the full fight), ArenaFrame (the one size rule for
                      every arena you play on), TurningBoss, Tether (a tether from its portal to a
                      player), TakenTether (a tether a player takes, with its portal), svg.ts (pt, the
                      "x,y" text of a path), arena.css
@@ -266,6 +267,9 @@ src/lib/arenaView.ts  the arena picture's frame: its viewBox (ARENA_VIEW, ARENA_
                      (FLOOR_TOP..., sideColumnHeight)
 src/lib/layers.ts    the layers of an arena picture (LAYERS), and the overlays sorted into them
                      (pieceLayers, hitsFirst, isWeapon); pastEndsOf (portals past a wall)
+src/lib/arenaPieces.ts  what the live arena draws (arenaPieces): the pieces by layer, your
+                     answers, and in Practice the party, the tethers and your start; on the fight
+                     clock (ClockFacts) the clock places the boss and the fight screen draws the rest
 src/lib/rocks.ts     the rock rules: which rock pieces a picture shows (withoutChangedRocks,
                      latestRocks), the rocks on the floor after a step (sceneRocksAt), and on the
                      fight clock (clockRocksAt, withoutClockRocks)

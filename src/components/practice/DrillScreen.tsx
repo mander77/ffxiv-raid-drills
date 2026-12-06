@@ -328,7 +328,6 @@ export function DrillScreen({
         showLast={status !== "ask" || done}
         hint={shown && status !== "incorrect"}
         onPointClick={seen ? undefined : handleArenaClick}
-        pickSpot={!seen}
         className="block h-auto w-full"
       />
     </ArenaFrame>
