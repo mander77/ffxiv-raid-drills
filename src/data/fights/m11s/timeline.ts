@@ -2,7 +2,7 @@
 import { isTank } from "../../../lib/party";
 import { byRole, bySlot } from "../../../lib/slots";
 import { nearClock } from "../../../lib/time";
-import type { Lines, SlotName, TimelineEvent } from "../../../types";
+import type { Lines, SlotName, TimelineRow } from "../../../types";
 import { TRAIL_DELAY } from "./attacks";
 import { FAR_WEAPON_RULE, kickRule, LAST_TETHER_RULE, TRIPLE_RULE, VOID_STACK_RULE, WALL_INVULN_RULE, WALL_SHARED_RULE } from "./rules";
 import { cactbot, type LineName } from "./sources";
@@ -41,7 +41,7 @@ const ECL_BAITER_JOB = [
   "Then your tether: the wall opposite your portal, then clockwise to the corner.",
   "Fireball after puddles: north wall west or NW, south wall east or NE.",
 ];
-export const TIMELINE: readonly TimelineEvent[] = [
+export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Crown of Arcadia"),
     n: "Crown of Arcadia",

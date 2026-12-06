@@ -13,7 +13,7 @@ import { atAngle, type JumpWeapon, type JumpWeaponType } from "../mechanics/weap
 export const RAIDWIDE = raidwide();
 /* Made-up attacks, drawn only in incorrect answers. They are not in the fight, so BossMod has no
    size for them: these sizes, in yalms, are the app's choice. The real sizes are in attacks.ts.
-   `reach` is how far a made-up line or donut runs: past the arena's edge. */
+   `length` is how far a made-up line or donut runs: past the arena's edge. */
 export const FAKE = {
   buster: 2.8,
   platformBuster: 2.4,
@@ -24,14 +24,14 @@ export const FAKE = {
   voidDonut: 4.4,
   tripleDonut: 4.8,
   line: 4,
-  reach: 60,
+  length: 60,
 };
 /** A made-up circle, r yalms. */
 export const fakeCircle = (c: Point, r: number): Overlay => ATTACK.circle(c, r);
 /** A made-up donut, safe within `inner` yalms of c. */
-export const fakeDonut = (c: Point, inner: number): Overlay => ATTACK.donut(c, inner, FAKE.reach);
+export const fakeDonut = (c: Point, inner: number): Overlay => ATTACK.donut(c, inner, FAKE.length);
 /** A made-up line from the boss in the middle through `to`. */
-export const fakeLine = (to: Point): Overlay => ATTACK.line(CENTER, angOf([to[0] - CENTER[0], to[1] - CENTER[1]]), FAKE.reach, FAKE.line);
+export const fakeLine = (to: Point): Overlay => ATTACK.line(CENTER, angOf([to[0] - CENTER[0], to[1] - CENTER[1]]), FAKE.length, FAKE.line);
 /** A spread: one AoE on every player, a spread's size unless `hit` draws another. */
 export const spreadHits = (os: Overlay[], hit = spreadHit): Overlay[] => spotsOf(os).map((p) => hit(p));
 /** A stack: one AoE that the whole group shares, centered on the group, never smaller than the

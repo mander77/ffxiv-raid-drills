@@ -32,7 +32,7 @@ export function bossAfter(f: Fight, t: number): { si: number; boss: Boss; since:
   if (si < 0) return { si, boss: MIDDLE, since: Number.NEGATIVE_INFINITY };
   const seg = f.segs[si];
   const end = endOf(si);
-  const middle = f.events.find((e) => e.name === "--middle--" && e.t > end && e.t <= t);
+  const middle = f.lines.find((e) => e.name === "--middle--" && e.t > end && e.t <= t);
   if (middle) return { si, boss: MIDDLE, since: middle.t };
   const sc = seg.scene;
   const boss = sc.bossAt ? sc.bossAt(seg.due.length) : sc.boss ? rotOverlay(sc.boss, seg.quarterTurns) : MIDDLE;

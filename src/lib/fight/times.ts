@@ -4,6 +4,13 @@
 
 /** With nothing on the floor, the run skips to this many seconds before the next mechanic. */
 export const LEAD = 3;
+/** How long a mechanic stays on the arena after its last hit. */
+export const SEG_STAYS = 3;
+/** The latest a step can be answered: this long before its hit. */
+export const ASK_BEFORE_HIT = 0.1;
+/** A moment just before a step's correct move or a mechanic's last hit: where a click on a step
+    chip lands, and where the run waits once every step of a mechanic is answered. */
+export const JUST_BEFORE = 0.05;
 /** The run: how long the result of a finished mechanic shows after its last hit. */
 export const RESULT_HOLD = 2;
 /** The run: how long the result of a step shows before the next question. */

@@ -83,13 +83,13 @@ test("Watch the Correct Moves shows Massive Meteor's stack from its first hit un
   // A paused frame fills in the correct moves up to now.
   seek(s, seg.firstHit - 0.2);
   tickFight(s, 0, 1);
-  expect(viewOf(s).showAnswer).toBe(false);
+  expect(viewOf(s).showLast).toBe(false);
   for (const t of [seg.firstHit + 0.1, seg.due[0] - 0.1]) {
     seek(s, t);
     tickFight(s, 0, 1);
     const v = viewOf(s);
     expect(v.si).toBe(si);
-    expect(v.showAnswer).toBe(true);
+    expect(v.showLast).toBe(true);
   }
 });
 

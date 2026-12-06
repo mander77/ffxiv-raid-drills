@@ -1,6 +1,6 @@
 // The full fight's timeline lines, with cactbot's names.
 
-import type { TLEvent } from "../../../../types";
+import type { TimelineLine } from "../../../../types";
 import { ENRAGE } from "../abilities";
 import { bossmod, cactbot, castStart, type LineName, lineEnd, numberedAfter, tenth } from "../sources";
 import { puddles, SET1, SET2, ULTIMATE } from "./phase1";
@@ -8,7 +8,7 @@ import { puddles, SET1, SET2, ULTIMATE } from "./phase1";
 /* The timeline lines, with cactbot's names. Where the arena is the test, the names stay as
    general as cactbot's before it syncs: "Comet/Crushing Comet", "Assault Evolved 1". `w1` and `w2`
    are the weapons of the two Raw Steel Trophies, `fireball` Ecliptic Stampede's fireball. */
-export function fightEvents(w1: string, w2: string, fireball: string): TLEvent[] {
+export function fightLines(w1: string, w2: string, fireball: string): TimelineLine[] {
   // The nth Raw Steel Trophy with weapon w: its cast and its hits.
   const raw = (w: string, n: number): Array<[number, string]> =>
     w === "axe"
@@ -192,5 +192,5 @@ export function fightEvents(w1: string, w2: string, fireball: string): TLEvent[]
     ...kicks(3),
     [ENRAGE, "Heartbreaker (Enrage)"],
   ];
-  return lines.map(([t, name]): TLEvent => ({ t, name, cast: BOSS_CAST.has(name) || name.endsWith(" drops") }));
+  return lines.map(([t, name]): TimelineLine => ({ t, name, cast: BOSS_CAST.has(name) || name.endsWith(" drops") }));
 }

@@ -66,11 +66,11 @@ export function promptOf(s: FightState): Prompt {
       ring: s.paused ? null : { empty: 1 - Math.min(1, left / Math.max(0.1, seg.due[j] - start)), urgent: left <= URGENT && !watch },
     };
   }
-  const nx = upcoming(f, s.t);
+  const upNext = upcoming(f, s.t);
   const text = seg
-    ? `Done. ${nx ? `Next: ${nx.title}` : "No more mechanics"}`
-    : nx
-      ? `Next: ${nx.title} in ${Math.ceil(nx.from - s.t)} s`
+    ? `Done. ${upNext ? `Next: ${upNext.title}` : "No more mechanics"}`
+    : upNext
+      ? `Next: ${upNext.title} in ${Math.ceil(upNext.from - s.t)} s`
       : "No more mechanics";
   return { tone: "idle", count: "", text, ring: null };
 }

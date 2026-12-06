@@ -41,11 +41,11 @@ export function QuickRound({ onBack }: QuickRoundProps) {
     setCounts(NO_COUNTS);
   }
   function handleAnswer(id: string, correct: boolean): void {
-    score(fight.id, id, correct, slot);
+    score({ fightId: fight.id, slot, id, correct });
     setCounts((c) => (correct ? { ...c, correct: c.correct + 1 } : { ...c, incorrect: c.incorrect + 1 }));
   }
   function handleTimeout(id: string): void {
-    score(fight.id, id, false, slot);
+    score({ fightId: fight.id, slot, id, correct: false });
     setCounts((c) => ({ ...c, froze: c.froze + 1 }));
   }
 

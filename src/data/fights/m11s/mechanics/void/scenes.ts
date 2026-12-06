@@ -11,7 +11,7 @@ import { COMET_FIXED_LIST } from "../../spots";
 import { BOSS } from "../shared";
 import { buildAssault2, type JumpSet, orderFrom, WHERE } from "../weapons";
 import { behind, cometParty, FIRST_PUDDLE, fixedAround, randomStackHealer } from "./plan";
-import { COMET_SPOT_REACH, cometSpread, firstPuddle, puddleAfter } from "./zones";
+import { COMET_SPOT_R, cometSpread, firstPuddle, puddleAfter } from "./zones";
 
 /** The tank and melee marks on their spread spots around a boss at c, facing f. */
 export const spreadMarks = (c: Point = CENTER, f = 0): Overlay[] =>
@@ -178,10 +178,10 @@ function fixedCometStep(s: SlotName, mine: { p: Point; dir: string }, c: Point, 
     others = spots.map(spreadHit);
   // Near your spot, on the arena, and a spread away from every other player.
   const holes = spots.map((q) => ({ q, r: SPREAD_R }));
-  const fn = (p: Point): boolean => dist(p, mine.p) <= COMET_SPOT_REACH && inArena(p) && holes.every((h) => far(p, h.q, h.r));
+  const fn = (p: Point): boolean => dist(p, mine.p) <= COMET_SPOT_R && inArena(p) && holes.every((h) => far(p, h.q, h.r));
   const part = (deg: number): Stretch | null => {
-    const reach = Math.min(COMET_SPOT_REACH, toEdge(mine.p, deg));
-    return reach > 0.3 ? (cutOut([[0, reach]], mine.p, deg, holes)[0] ?? null) : null;
+    const len = Math.min(COMET_SPOT_R, toEdge(mine.p, deg));
+    return len > 0.3 ? (cutOut([[0, len]], mine.p, deg, holes)[0] ?? null) : null;
   };
   return {
     q: "Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?",

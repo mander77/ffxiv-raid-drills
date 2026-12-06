@@ -60,7 +60,7 @@ import { bossmod } from "../../../../src/data/fights/m11s/sources";
 import { WAYMARKS } from "../../../../src/lib/arenaView";
 import { angOf, attackHits, dist, inPoly, inZone, stepZone, zoneCenter } from "../../../../src/lib/geometry";
 import { partyOf, READY_SLOTS } from "../../../../src/lib/party";
-import { answerStep, buildPattern, changes, drillFor } from "../../../../src/lib/practice";
+import { answerStep, buildPattern, canChange, drillFor } from "../../../../src/lib/practice";
 import { withSeed } from "../../../../src/lib/random";
 import { facingNext, jumpsNext } from "../../../../src/lib/scene";
 import type { Overlay, Point, PolyShape, Scene, SlotName, StepResult, Zone } from "../../../../src/types";
@@ -94,13 +94,13 @@ test("every map drill builds for each slot that plays it and every variant", () 
 
 test("drills with no random parts build the same pattern every time", () => {
   // JSON leaves out the zone functions, but keeps every drawn piece and every fixed zone.
-  for (const m of DRILLS.filter((x) => !changes(x)))
+  for (const m of DRILLS.filter((x) => !canChange(x)))
     for (const s of SLOTS.filter((x) => drillFor(m, x))) {
       const first = JSON.stringify(m.build(s, null));
       for (let i = 0; i < 20; i++)
         assert.equal(JSON.stringify(m.build(s, null)), first, `${m.id} changed between builds, so mark it random`);
     }
-  assert.equal(DRILLS.filter((x) => !changes(x)).length, 7, "7 fixed drills");
+  assert.equal(DRILLS.filter((x) => !canChange(x)).length, 7, "7 fixed drills");
 });
 
 test("Assault Evolved: the faced weapon goes first, then clockwise", () => {

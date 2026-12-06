@@ -3,7 +3,7 @@
 // src/data/fights/ and builds one FightData in its index.ts. The
 // shared code never imports a fight's files; it reads the fight you are on (useFight) or the
 // catalogue of fights (FIGHTS in index.ts), which loads each fight's data when it opens.
-import type { Ability, Category, TimelineEvent } from "./abilities";
+import type { Ability, Category, TimelineRow } from "./abilities";
 import type { Drill, Phase } from "./drills";
 import type { Choices, Fight, TankSpots } from "./fight";
 import type { Overlay } from "./overlays";
@@ -107,7 +107,7 @@ export interface FightData {
   pictures: Partial<Record<string, (s: SlotName) => Picture>>;
   /** Timeline: the cards, and the rows of the cheat-sheet timeline. */
   timelineCards: readonly QuizItem[];
-  timeline: readonly TimelineEvent[];
+  timeline: readonly TimelineRow[];
   /** The line under the Cheat Sheet's timeline: where its times come from. */
   timelineNote: string;
   /** The Cheat Sheet: every mechanic in fight order. */

@@ -17,8 +17,8 @@ interface TetherProps {
 /** A tether from its portal to a player: a solid cord on a light outline, red until it is long
     enough, then blue. Its name says which, for a screen reader, and its title shows on hover. */
 export function Tether({ portal, to, stretched, fixed = false, other = false }: TetherProps) {
-  const reach = useArenaSizes().split?.tetherStretch ?? Number.POSITIVE_INFINITY;
-  const isStretched = !fixed && (stretched ?? dist(portal, to) >= reach);
+  const stretch = useArenaSizes().split?.tetherStretch ?? Number.POSITIVE_INFINITY;
+  const isStretched = !fixed && (stretched ?? dist(portal, to) >= stretch);
   const ends = { x1: round2(portal[0]), y1: round2(portal[1]), x2: round2(to[0]), y2: round2(to[1]) };
   const name = fixed ? "Tether" : isStretched ? "Tether, stretched" : "Tether, not stretched";
   return (

@@ -135,7 +135,7 @@ fullFight.build ──► Fight ──newFightState──► FightState (clockRe
   ([src/hooks/useFightFrame.ts](../src/hooks/useFightFrame.ts)). `FightFrames.run` calls them
   all. Each one moves its own SVG elements through refs, without a React draw.
   In the Arena Split the arena eases to your framed platform the same way: `SplitEase`
-  ([src/lib/splitFrame.ts](../src/lib/splitFrame.ts)) moves it over the fight clock, so it pauses
+  ([src/lib/splitFraming.ts](../src/lib/splitFraming.ts)) moves it over the fight clock, so it pauses
   and runs at 2x with the clock, and a seek lands at once.
 - **Seek.** `seek` moves the clock to any time (the player's play bar, a link with `?t=`).
   Going back forgets the answers after that time.
@@ -206,7 +206,7 @@ In the run:
 3. [src/components/pressure/FightArena.tsx](../src/components/pressure/FightArena.tsx): passes
    `onPointClick` on to the fight screen.
 4. [src/components/pressure/FightScreen.tsx](../src/components/pressure/FightScreen.tsx):
-   `handlePointClick` asks `clickTarget` which segment can take a click now.
+   `handlePointClick` asks `clickedSeg` which segment can take a click now.
 5. [src/lib/fight/clock.ts](../src/lib/fight/clock.ts): `answerFightStep` calls `scoreClick`,
    adds the result to the state, saves the click, and builds the route again with `clickRoute`.
    At a segment's last step it returns `scored`.

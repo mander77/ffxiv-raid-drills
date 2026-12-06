@@ -12,7 +12,7 @@ import type { FightBuild, FightSeg, SlotName } from "../../../../types";
 import { FIGHT_END } from "../abilities";
 import { CROWN_STRIPS } from "../attacks";
 import { cactbot, castStart } from "../sources";
-import { fightEvents } from "./events";
+import { fightLines } from "./lines";
 import { drawVoidStacks, phase1 } from "./phase1";
 import { meteorRocks, phase2, wallOfFireCrowds } from "./phase2";
 import { arenaSplit, drawMassiveStack, phase3 } from "./phase3";
@@ -68,7 +68,7 @@ function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
     { fireball, meteors, wall, corner } = ecl;
   const melee = partyOf(s).role === "Melee",
     tank = isTank(s);
-  const events = fightEvents(w1, w2, fireball);
+  const lines = fightLines(w1, w2, fireball);
   const picks: Picks = {
     raw: w1,
     void: stackFirst ? "stack" : "spread",
@@ -128,7 +128,7 @@ function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
   return {
     segs,
     crowd,
-    events,
+    lines,
     end: FIGHT_END,
     platforms: { split: [cactbot("Flatliner (split)"), cactbot("Crown of Arcadia", 3)], join, gone },
     rocks: meteorRocks(),

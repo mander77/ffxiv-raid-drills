@@ -198,14 +198,16 @@ src/components/pressure/  Pressure: PressureStart, QuickRound, FightScreen (the 
                      run's RunResult, Countdown (3-2-1) and RunProgress,
                      RunScore and WatchDone (the end screens)
 src/lib/fight/       the fight clock's rules as plain functions; index.ts re-exports them all:
-  times.ts           the clock's times, in seconds (LEAD, RESULT_HOLD, CASTS_AHEAD...)
+  times.ts           the clock's times, in seconds, each the app's choice (LEAD, RESULT_HOLD,
+                     CASTS_AHEAD, SEG_STAYS, ASK_BEFORE_HIT...)
   clock.ts           the state of one run (newFightState), where the fight is (activeSeg,
                      askAt), and moving the clock (seek, answerFightStep, tickFight)
   view.ts            what the arena shows (viewOf)
   prompt.ts          the prompt above the arena (promptOf) and the cast bar (castOf)
   casts.ts           the casts coming up (castsAhead, castPositions, castFade)
   party.ts           where you, the other players and the tanks stand (youAt, partyRoutesOf)
-src/lib/fightBuild.ts  the shared steps from a fight's data to what the site uses: buildHits,
+src/lib/fightBuild.ts  the shared steps from a fight's data to what the site uses: buildHits
+                     (each ability's hits, by the first rule of HIT_FINDERS that fits),
                      categoriesAt, tlAbilities and timelineCategories (the ability list's
                      categories), finishFight (a fight's build into the Fight the engine uses) and
                      cleanChoices (pattern picks from saved settings or a link)
@@ -242,7 +244,7 @@ notes/<fight>/videos/<video id>.json  a guide video's chapters, written by npm r
                      check". Never edit it by hand.
 src/types/          the shared types, one file per area; index.ts re-exports them all: party
                      (slots, roles), zones (Point, Zone), overlays (Overlay, Boss), drills (Step,
-                     Scene, Drill), quiz (QuizItem, Picture), abilities (TimelineEvent, Ability),
+                     Scene, Drill), quiz (QuizItem, Picture), abilities (TimelineRow, Ability),
                      fight (Fight, FightSeg, Hit, Choices; a split arena in Fight.platforms and
                      Scene.platforms), reference (ReferenceEntry) and fightData (FightData: what
                      a fight gives the site, its data, arena sizes and full fight, `fullFight`;
@@ -299,8 +301,8 @@ src/lib/partyRoute.ts  the other players: where each stands at each step (partyN
                      one's route in the full fight (partyRoutes)
 src/lib/rest.ts      the rest formation between mechanics, for every player (restSpot), and where
                      each one rests on the fight clock, around the boss where he stands (restOf)
-src/lib/splitFrame.ts  how an arena picture is framed (SplitFrame: moved and scaled), what a split
-                     arena frames (splitViewOf, splitFrameOf), and SplitEase, which eases the
+src/lib/splitFraming.ts  how an arena picture is framed (SplitFraming: moved and scaled), what a split
+                     arena frames (splitViewOf, splitFramingOf), and SplitEase, which eases the
                      Arena Split to a new framing over the fight clock
 src/data/fights/m11s/  M11S, one folder per fight:
   index.ts           M11S's FightData: joins the files below for the site. The shared code reads
@@ -338,7 +340,7 @@ src/data/fights/m11s/  M11S, one folder per fight:
                      LEARN_GROUPS), timeline.ts (TIMELINE_CARDS), index.ts
   fight/             the full fight: index.ts (buildFight), picks.ts (Picks, CHOICE_ROWS),
                      shared.ts, phase1.ts to phase4.ts (each phase's segments, due and jump times),
-                     events.ts (the timeline lines). fightFor calls the phases in the order they
+                     lines.ts (the timeline lines). fightFor calls the phases in the order they
                      roll their random parts: keep that order, or fight codes change
   timeline.ts        the fight timeline and "what you do" per row
   reference.ts       the Cheat Sheet's mechanics in fight order (REFERENCE): a Learn picture
@@ -635,11 +637,11 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Bait circle**: a circle on you the size of the attack you bait, while its step is asked
   (`Step.bait`). The full fight draws it on your moving marker.
 - **Tether**: a line from a portal to a player (`{t:"tether"}`, `Tether.tsx`), red until
-  it is **stretched** (`TETHER_STRETCH`), then blue. A scene's tethers are `Scene.tethers`: its `you` is
+  it is **stretched** (`TETHER_STRETCH`; in the code its length is `stretch`), then blue. A scene's tethers are `Scene.tethers`: its `you` is
   your own, which follows you. Its `party` are the other players' (each one's portal): each
   follows its player.
   A **taken tether** (`Scene.tethers.take`, `TakeTether`) runs from its portal to its rock until
-  its player stands on its line (`takeTetherEnd`), then to that player (Meteorain's Fatality
+  its player stands on its line, within `onLineWithin` of it (`takeTetherEnd`), then to that player (Meteorain's Fatality
   tethers, which the tanks take). On the fight clock every tether goes at the hit of the step
   `tethers.resolve`, or, for a segment with `FightSeg.tethers`, shows and goes at its times
   (`takeTethersShown`). A **guide** is a move, not a tether.
@@ -647,7 +649,8 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   removes it (`"gone"`); a Line Stack leaves it **burning** (`"burning"`, glowing cracks) until
   it explodes; it keeps the last state a cue or an answer gave it (`latestRocks`). A **burst**
   (`{t:"burst"}`) is a cracked rock in the act of exploding, drawn in its explosion. On the fight clock, `Fight.rocks` alone draws
-  each rock, from when it lands until it leaves, at its own times.
+  each rock, from when it lands until it leaves, at its own times. A rock's place is `rock` (a
+  point, `RockChange.rock`, `TakeTether.rock`); its radius is `rockR` (`Fight.rockR`).
 - **Kind**: what you do in a Practice mechanic: spread, a stack (party, pair, light party or role
   stack), line stack, bait, puddle drop sequence, proteans (clock spots), dodge sequence, tower,
   knockback tower, tank tower, wild charge, look ahead, knockback, chains, pair
@@ -666,15 +669,25 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   kept for each one. Not the same as **Fight**, the full fight on the clock.
 - **Fight**: the full fight on the clock (`Fight`, `FightScreen`), in two modes (`FightMode`):
   **the run** (`"run"`), where you click your spots and get a score ("run" means only this), and **Watch the Correct Moves**
-  (`"watch"`), the player. A **frame** is one step of the fight clock (`tickFight`,
-  `useFightFrame`). The clock's state is a `FightState`, held in `clockRef` on the fight screen;
+  (`"watch"`), the player. The **clock** is the fight on the clock in either mode: say "clock",
+  not "run", for both. A **frame** is one step of the fight clock (`tickFight`,
+  `useFightFrame`); how the Arena Split frames a platform is its **framing** (`SplitFraming`). The clock's state is a `FightState`, held in `clockRef` on the fight screen;
   `setClock` moves it to a time. A fight's builder of the full fight is `FightData.fullFight`.
+- **Timeline line**: one line of the fight's cactbot timeline on the clock (`TimelineLine`;
+  a fight's are `Fight.lines`). A **timeline row** is one row of the Timeline tab's list, with
+  what you do (`TimelineRow`).
+- **Reach**: how far the boss reaches, his hitbox and melee range (`Reach`), and nothing else.
+  The arena's sizes are `sizes` (`ArenaSizes`).
+- **Fight id**: a fight's id, such as `m11s`, is `fightId` in the code; `fight` is the fight's
+  data or the fight on the clock.
 - **Segment**: one stretch of the full fight with a mechanic on the arena (`FightSeg`). In the
   code a segment is `seg` and its place in `Fight.segs` is `si` (or `segIndex`).
 - **Quarter turns**: how far the arena is turned, in quarter turns clockwise (`quarterTurns`, on a
   `Pattern` and a `FightSeg`; `rot` turns a point by it).
 - **Stop**: one spot on the moving marker's route (`Stop`, `lib/route.ts`). Its times end in
-  `At`: `hitAt`, `showAt`, `clickAt`.
+  `At`: `hitAt`, `showAt`, `clickAt`. The **runner** is a marker moving along a route (`runnerAt`).
+  **Your spot** is where you went for a step, the spot the players who stand with you go to
+  (`YourSpot`).
 - **Jump set**: the weapons the boss jumps to in order, in Assault Evolved and Ultimate Trophy
   Weapons (`JumpSet`, `buildJumpSet`).
 - **Pick**: one random part of the full fight, such as the first weapon order. `Picks` are the

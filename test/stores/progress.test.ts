@@ -12,17 +12,17 @@ beforeEach(() => {
 const st = () => useProgressStore.getState();
 
 test("an answer counts in its score and in the round of its tab", () => {
-  st().record(F, "k-sword", true, "learn", "H1");
-  st().record(F, "k-sword", false, "learn", "H1");
+  st().record({ fightId: F, slot: "H1", id: "k-sword", correct: true, tab: "learn" });
+  st().record({ fightId: F, slot: "H1", id: "k-sword", correct: false, tab: "learn" });
   assert.deepEqual(scoresOf(st(), F, "H1")["k-sword"], { seen: 2, correct: 1 });
   assert.include(roundOf(st(), F, "learn"), { slot: "H1", done: 2, correct: 1 });
   assert.include(roundOf(st(), F, "timeline"), { done: 0 }, "the other tab's round is apart");
 });
 
 test("an answer for another slot starts a new round, and each slot keeps its own scores", () => {
-  st().record(F, "k-sword", true, "learn", "H1");
-  st().record(F, "k-sword", false, "learn", "H2");
-  st().record(F, "k-axe", true, "learn", "H2");
+  st().record({ fightId: F, slot: "H1", id: "k-sword", correct: true, tab: "learn" });
+  st().record({ fightId: F, slot: "H2", id: "k-sword", correct: false, tab: "learn" });
+  st().record({ fightId: F, slot: "H2", id: "k-axe", correct: true, tab: "learn" });
   assert.include(roundOf(st(), F, "learn"), { slot: "H2", done: 2, correct: 1 });
   assert.deepEqual(scoresOf(st(), F, "H1"), { "k-sword": { seen: 1, correct: 1 } });
   assert.deepEqual(scoresOf(st(), F, "H2"), {
@@ -32,7 +32,7 @@ test("an answer for another slot starts a new round, and each slot keeps its own
 });
 
 test("each fight keeps its own scores and rounds", () => {
-  st().record(F, "k-sword", true, "learn", "H1");
+  st().record({ fightId: F, slot: "H1", id: "k-sword", correct: true, tab: "learn" });
   st().visit(F, "learn", "k-sword");
   assert.deepEqual(scoresOf(st(), OTHER, "H1"), {});
   assert.include(roundOf(st(), OTHER, "learn"), { done: 0, current: null });
@@ -51,15 +51,15 @@ test("a finished round opens again on a new card, and reset erases every slot", 
   assert.isTrue(roundOf(st(), F, "learn").finished);
   st().visit(F, "learn", "k-axe");
   assert.isFalse(roundOf(st(), F, "learn").finished);
-  st().record(F, "k-axe", true, "learn", "H1");
-  st().score(F, "k-axe", true, "H2");
+  st().record({ fightId: F, slot: "H1", id: "k-axe", correct: true, tab: "learn" });
+  st().score({ fightId: F, slot: "H2", id: "k-axe", correct: true });
   st().reset(F);
   assert.deepEqual(st().scores[F], {});
   assert.include(roundOf(st(), F, "learn"), { done: 0, current: null, finished: false });
 });
 
 test("the quick round counts an answer in the score of its slot only", () => {
-  st().score(F, "k-sword", false, "H2");
+  st().score({ fightId: F, slot: "H2", id: "k-sword", correct: false });
   assert.deepEqual(scoresOf(st(), F, "H2")["k-sword"], { seen: 1, correct: 0 });
   assert.deepEqual(scoresOf(st(), F, "H1"), {});
   assert.include(roundOf(st(), F, "learn"), { done: 0 });

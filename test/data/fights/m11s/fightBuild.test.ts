@@ -7,10 +7,10 @@ import { buildFight, CHOICE_ROWS, RANDOM, TURN_AFTER } from "../../../../src/dat
 import { categoriesAt, cleanChoices, finishFight } from "../../../../src/lib/fightBuild";
 
 describe("finishFight", () => {
-  const f = finishFight(buildFight("H1", "ABCD"), "H1", { abilities: ABILITIES, reach: REACH, rock: COMET_R, turnAfter: TURN_AFTER });
+  const f = finishFight(buildFight("H1", "ABCD"), "H1", { abilities: ABILITIES, reach: REACH, rockR: COMET_R, turnAfter: TURN_AFTER });
 
   test("a line is a raidwide when it is a hit of raid damage, or the enrage", () => {
-    const names = [...new Set(f.events.filter((e) => e.raidwide).map((e) => e.name))];
+    const names = [...new Set(f.lines.filter((e) => e.raidwide).map((e) => e.name))];
     expect(names).toEqual([
       "Crown of Arcadia",
       "Dance of Domination 1",
@@ -26,7 +26,7 @@ describe("finishFight", () => {
   });
 
   test("each line carries the categories of the abilities at its time", () => {
-    for (const e of f.events) expect(e.cats).toEqual(categoriesAt(ABILITIES, e.t));
+    for (const e of f.lines) expect(e.cats).toEqual(categoriesAt(ABILITIES, e.t));
   });
 
   test("it keeps the fight's slot and its turn time", () => {

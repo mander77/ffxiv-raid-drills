@@ -3,7 +3,7 @@ import { takeTetherEnd, zoneCorners } from "../../lib/geometry";
 import { pastEndsOf, pieceLayers } from "../../lib/layers";
 import { markRole, partyOf } from "../../lib/party";
 import { withoutChangedRocks } from "../../lib/rocks";
-import { splitViewOf } from "../../lib/splitFrame";
+import { splitViewOf } from "../../lib/splitFraming";
 import type { Picture, Point, Preview, SlotName } from "../../types";
 import { Arena } from "./Arena";
 import { BossMark } from "./BossMark";

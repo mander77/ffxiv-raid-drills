@@ -10,7 +10,7 @@ import { DrillScreen } from "../components/practice/DrillScreen";
 import { RoundDone } from "../components/RoundDone";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
-import { buildPattern, changes, drillsFor } from "../lib/practice";
+import { buildPattern, canChange, drillsFor } from "../lib/practice";
 import { isCode, newCode } from "../lib/random";
 import { tabOf } from "../lib/tabs";
 import { roundOf, useProgressStore } from "../stores/progress";
@@ -20,14 +20,14 @@ export function PracticePage() {
   const { drill, code } = useParams();
   const navigate = useNavigate();
   const slot = useSlotStore((s) => s.slot);
-  const { id: fight, drills } = useFight();
+  const { id: fightId, drills } = useFight();
   const link = useFightLink();
   /** The mechanics your role plays, in fight order. */
   const inOrder = useMemo(() => drillsFor(drills, slot), [drills, slot]);
   /** The address of a mechanic with a new pattern. For clicks only: drawing must not make random
       codes, so a redirect uses the code the page made once (see `fresh`). */
   const withNewCode = (id: string): string => link(`/practice/${id}/${newCode()}`);
-  const round = useProgressStore((s) => roundOf(s, fight, "practice"));
+  const round = useProgressStore((s) => roundOf(s, fightId, "practice"));
   const record = useProgressStore((s) => s.record);
   const visit = useProgressStore((s) => s.visit);
   const finish = useProgressStore((s) => s.finish);
@@ -47,8 +47,8 @@ export function PracticePage() {
 
   // Remember the mechanic, so the tab opens on it again.
   useEffect(() => {
-    if (item) visit(fight, "practice", item.id);
-  }, [item, fight, visit]);
+    if (item) visit(fightId, "practice", item.id);
+  }, [item, fightId, visit]);
 
   const lede = <p className="text-muted-foreground">{tabOf("/practice")?.lede}</p>;
 
@@ -65,7 +65,7 @@ export function PracticePage() {
               correct={mine ? round.correct : 0}
               done={mine ? round.done : 0}
               onAgain={() => {
-                newRound(fight, "practice");
+                newRound(fightId, "practice");
                 navigate(withNewCode(inOrder[0].id));
               }}
             />
@@ -84,7 +84,7 @@ export function PracticePage() {
   function goNext(): void {
     if (i < inOrder.length - 1) navigate(withNewCode(inOrder[i + 1].id));
     else {
-      finish(fight, "practice");
+      finish(fightId, "practice");
       navigate(link("/practice"));
     }
   }
@@ -98,10 +98,10 @@ export function PracticePage() {
           tryKey={`${item.id}-${okCode}-${slot}-${tries}`}
           item={item}
           pattern={pattern}
-          i={i}
+          index={i}
           count={inOrder.length}
-          canChange={changes(item)}
-          onScore={(correct) => record(fight, item.id, correct, "practice", slot)}
+          canChange={canChange(item)}
+          onScore={(correct) => record({ fightId, slot, id: item.id, correct, tab: "practice" })}
           onNextMechanic={goNext}
           onReset={() => setTries((t) => t + 1)}
           onNewPattern={() => navigate(withNewCode(item.id))}

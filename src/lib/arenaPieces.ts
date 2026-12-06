@@ -7,7 +7,7 @@ import { isWeapon, type PieceLayer, pastEndsOf, pieceLayers } from "./layers";
 import { partyNow, youStart } from "./partyRoute";
 import { bossFor } from "./practice";
 import { latestRocks } from "./rocks";
-import { type SplitView, splitViewOf } from "./splitFrame";
+import { type SplitView, splitViewOf } from "./splitFraming";
 
 /** How far in from a weapon, toward the arena center, its order number goes, so it stays clear
     of the weapon's name on the outer side. The app's choice. */

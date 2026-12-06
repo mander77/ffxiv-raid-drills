@@ -82,6 +82,16 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   Biome's `noRestrictedImports` now enforces the import direction: the engine never imports a
   fight's folder, and `src/data` never imports a component. The lint override for the data
   files is a glob over every fight's folder, so fight 2's `byRole` keys pass too.
+- December 6 (issue #350): one name per idea in the engine, with no change in behaviour. A line of
+  the cactbot timeline on the clock is a `TimelineLine` (`Fight.lines`, in `fight/lines.ts`); a row
+  of the Timeline tab is a `TimelineRow`. "Reach" is only the boss's: a taken tether's distance is
+  `onLineWithin`, a tether's length its `stretch`, a rock's radius on the clock `rockR`. How the
+  Arena Split frames a platform is its framing (`SplitFraming`, `src/lib/splitFraming.ts`); a
+  frame is one step of the clock. Where you went for a step is `YourSpot`. The progress store
+  takes one `Answer` object, `segStops` takes its options as an object, `buildHits` is an ordered
+  list of rules (`HIT_FINDERS`), and `runnerAt` is split into small named moves. The clock's
+  numbers (`SEG_STAYS`, `ASK_BEFORE_HIT`, `JUST_BEFORE`) are named in `times.ts`, as the app's
+  choice. Dumps of every hit and of 1.5 million runner samples match the old code.
 - December 6 (issue #349): Practice and Pressure's fight share one layout, `PlayLayout`
   (`src/components/PlayLayout.tsx`), and the bar over their lists is `BarBox`. A screen gives
   its head (a prompt or the cast bar), whether it sticks below lg, its panel, its bar and its
@@ -612,7 +622,7 @@ make sure that each one still matches the code before you start it.
     Evolved 1"). A cast is a dashed, outlined square with its name in plain text; a hit is a filled
     square with its name in bold; a small key says Cast and Hit. Which lines are casts comes from
     BossMod: the abilities it lists as "Boss->self, N s cast, single-target", matched by the
-    ability id on each cactbot line (`BOSS_CAST` in `src/data/fights/m11s/fight/events.ts`). A Cometite puddle's
+    ability id on each cactbot line (`BOSS_CAST` in `src/data/fights/m11s/fight/lines.ts`). A Cometite puddle's
     "drops" line is the start of its cast, so it counts as a cast too.
   - When a hit crosses the now mark in a playing fight, the mark flashes in the hit's category
     colour (it glows and grows for 0.6 s) and the hit's square pops (owner's idea: show that it went
@@ -1484,7 +1494,7 @@ static wins.
   - The split arena is drawn to scale from BossMod's Flatliner file (`BOSSMOD_SPLIT`, issue #89):
     each platform is 20 yalms wide and 40 long, 16 yalms from the boss to its middle, with a
     12-yalm gap. Together the platforms are wider than the square arena, so the arena draws the
-    whole split smaller about its center to fit the same box (`splitFrameOf` in `src/lib/splitFrame.ts`).
+    whole split smaller about its center to fit the same box (`splitFramingOf` in `src/lib/splitFraming.ts`).
     Before #89 the platforms were drawn half as wide, and the third puddle covered every lineup
     spot.
   - Follow your platform (the owner, issue 240): drawn whole, the split is 62% of the square

@@ -13,7 +13,7 @@ import { cactbot } from "../../../src/data/fights/m11s/sources";
 import { newFightState, RESULT_HOLD, seek, tickFight, viewOf } from "../../../src/lib/fight";
 import { round2, stepZone, takeTetherEnd, zoneCenter } from "../../../src/lib/geometry";
 import { partyOf, READY_SLOTS } from "../../../src/lib/party";
-import { partyStart, withYouAt, youStart } from "../../../src/lib/partyRoute";
+import { partyStart, withYourSpot, youStart } from "../../../src/lib/partyRoute";
 import { buildPattern, drillFor } from "../../../src/lib/practice";
 import { practiceDrill } from "../../../src/lib/reference";
 import { restSpot } from "../../../src/lib/rest";
@@ -348,7 +348,7 @@ test("Crushing Comet: the stack marker shows on the other healer, who stands wit
   const at = markerAfter(3);
   const third = results[2].p;
   assert.notDeepEqual(third, last);
-  const h2 = withYouAt(scene.steps[2], { p: third, z: results[2].z }).get("H2") ?? [0, 0];
+  const h2 = withYourSpot(scene.steps[2], { p: third, z: results[2].z }).get("H2") ?? [0, 0];
   assert.equal(at, `translate(${round2(h2[0])} ${round2(h2[1])})`, "on H2, beside your last spot");
   assert.isUndefined(markerAfter(4), "gone once the party stacks");
 });
@@ -712,8 +712,8 @@ test(
               continue;
             }
             key = v.key;
-            const props = { scene: v.scene, quarterTurns: v.quarterTurns, results: v.results, showLast: v.showAnswer, hint: false };
-            const same = JSON.stringify([v.scene.overlays, v.scene.steps.map((st) => st.reveal), v.results, v.showAnswer, v.quarterTurns]);
+            const props = { scene: v.scene, quarterTurns: v.quarterTurns, results: v.results, showLast: v.showLast, hint: false };
+            const same = JSON.stringify([v.scene.overlays, v.scene.steps.map((st) => st.reveal), v.results, v.showLast, v.quarterTurns]);
             const rocks = drawn.get(same) ?? drawnRocks(props);
             drawn.set(same, rocks);
             check(rocks, `t=${s.t.toFixed(2)}`);

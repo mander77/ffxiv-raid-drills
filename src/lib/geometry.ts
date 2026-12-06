@@ -120,7 +120,7 @@ export function takeTetherEnd(t: TakeTether, at: Point | undefined): Point {
     v: Point = [at[0] - portal[0], at[1] - portal[1]];
   const along = (v[0] * d[0] + v[1] * d[1]) / len,
     off = Math.abs(v[0] * d[1] - v[1] * d[0]) / len;
-  return along >= 0 && along <= len && off <= t.reach ? at : t.rock;
+  return along >= 0 && along <= len && off <= t.onLineWithin ? at : t.rock;
 }
 /** A tether a player takes, turned with the arena. */
 export const rotTakeTether = (t: TakeTether, quarterTurns: number): TakeTether => ({

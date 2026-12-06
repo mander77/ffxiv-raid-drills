@@ -68,7 +68,7 @@ export const M11S: FightData = {
       finishFight(buildFight(s, code, m11sChoices(choices)), s, {
         abilities: ABILITIES,
         reach: REACH,
-        rock: COMET_R,
+        rockR: COMET_R,
         turnAfter: TURN_AFTER,
       }),
     busterPieces,

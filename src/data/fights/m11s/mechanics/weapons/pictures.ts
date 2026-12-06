@@ -3,7 +3,7 @@
 import { WEAPON_BADGE_R } from "../../../../../lib/drawSizes";
 import { CENTER, zoneCenter } from "../../../../../lib/geometry";
 import { isTank, otherLightParty } from "../../../../../lib/party";
-import { withYouAt } from "../../../../../lib/partyRoute";
+import { withYourSpot } from "../../../../../lib/partyRoute";
 import {
   ALL,
   at,
@@ -45,7 +45,7 @@ function gustsFrom(t: Point): Overlay[] {
 function jumpParty(s: SlotName, type: JumpWeaponType, a: number): Partial<Record<SlotName, Point>> {
   const st = buildJumpSet(s, [{ a, p: atAngle(a), type }]).steps[0],
     me = st.stand ?? (st.z ? zoneCenter(st.z) : CENTER);
-  const stack = withYouAt(st, { p: me, z: st.z });
+  const stack = withYourSpot(st, { p: me, z: st.z });
   return Object.fromEntries(Object.entries(st.party ?? {}).map(([x, p]) => [x, p === "you" ? (stack.get(x as SlotName) ?? me) : p]));
 }
 

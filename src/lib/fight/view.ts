@@ -29,7 +29,7 @@ export interface FightView {
   quarterTurns: number;
   results: StepResult[];
   /** Show the last answer on the floor. */
-  showAnswer: boolean;
+  showLast: boolean;
   boss: Boss | null;
   /** For each answer, whether its puddle has gone off. */
   wentOff: boolean[];
@@ -55,7 +55,7 @@ export function viewOf(s: FightState): FightView {
   // On the player, the green answer shows for GREEN_FOR seconds after its hit. In the run, it
   // shows with its result for RESULT_SHOW seconds; at the end of a mechanic it stays.
   const lastHit = seg && res.length ? seg.due[res.length - 1] : Number.NEGATIVE_INFINITY;
-  const showAnswer =
+  const showLast =
     res.length > 0 &&
     (s.mode === "watch" ? s.t - lastHit < GREEN_FOR : res.length >= (seg?.due.length ?? 0) || s.t < s.answeredAt + RESULT_SHOW);
   // After a weapon hits, he turns to face the next one, then lands on it at its jump time.
@@ -112,7 +112,7 @@ export function viewOf(s: FightState): FightView {
     turned,
     facing,
     jumped,
-    showAnswer,
+    showLast,
     s.paused,
     s.waitingForGo,
     gone,
@@ -128,7 +128,7 @@ export function viewOf(s: FightState): FightView {
     scene: sc,
     quarterTurns,
     results: [...res],
-    showAnswer,
+    showLast,
     boss,
     wentOff,
     target,

@@ -3,20 +3,20 @@ import { round2 } from "./geometry";
 
 /** How an arena picture frames its floor: moved `x` and `y` arena units, drawn `s` times its
     size. The square arena is not moved; the Arena Split frames your platform or the whole split. */
-export interface SplitFrame {
+export interface SplitFraming {
   x: number;
   y: number;
   s: number;
 }
 
 /** The square arena: not moved, at its own size. */
-export const SQUARE_FRAME: SplitFrame = { x: 0, y: 0, s: 1 };
+export const SQUARE_FRAMING: SplitFraming = { x: 0, y: 0, s: 1 };
 
-export const sameFrame = (a: SplitFrame, b: SplitFrame): boolean => a.x === b.x && a.y === b.y && a.s === b.s;
+export const sameFraming = (a: SplitFraming, b: SplitFraming): boolean => a.x === b.x && a.y === b.y && a.s === b.s;
 
 /** A frame as a CSS transform. Every frame lists the same functions, so the browser can slide
     from one to the other. */
-export const frameTransform = ({ x, y, s }: SplitFrame): string => `translate(${x}px, ${y}px) scale(${s})`;
+export const framingTransform = ({ x, y, s }: SplitFraming): string => `translate(${x}px, ${y}px) scale(${s})`;
 
 /** How long the arena takes to move to a new frame on the fight clock, in seconds of fight time:
     into the Arena Split, from one framing to the next, and back out when the platforms join.
@@ -32,7 +32,7 @@ export const SEEK_GAP = 0.5;
 const easeInOut = (p: number): number => (p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2);
 
 /** The frame `p` of the way from `a` to `b` (p from 0 to 1, eased). */
-export function frameBetween(a: SplitFrame, b: SplitFrame, p: number): SplitFrame {
+export function framingBetween(a: SplitFraming, b: SplitFraming, p: number): SplitFraming {
   const e = easeInOut(Math.min(1, Math.max(0, p)));
   const mix = (u: number, v: number): number => Math.round((u + (v - u) * e) * 100) / 100;
   return { x: mix(a.x, b.x), y: mix(a.y, b.y), s: mix(a.s, b.s) };
@@ -44,8 +44,8 @@ export function frameBetween(a: SplitFrame, b: SplitFrame, p: number): SplitFram
     and when the player asks for less motion. The fight screen keeps one for the whole fight, so
     it keeps easing when a new mechanic draws a new arena. */
 export class SplitEase {
-  private from: SplitFrame = SQUARE_FRAME;
-  private to: SplitFrame | null = null;
+  private from: SplitFraming = SQUARE_FRAMING;
+  private to: SplitFraming | null = null;
   /** When the move started, on the fight clock. */
   private start = 0;
   /** The fight clock at the last frame. */
@@ -54,16 +54,16 @@ export class SplitEase {
   // TS note: `get` makes a getter: `ease.shown` reads like a field but runs the code, like a C#
   // read-only property.
   /** The frame shown at the last frame, or null before the first. */
-  get shown(): SplitFrame | null {
-    return this.to && frameBetween(this.from, this.to, (this.last - this.start) / SPLIT_EASE);
+  get shown(): SplitFraming | null {
+    return this.to && framingBetween(this.from, this.to, (this.last - this.start) / SPLIT_EASE);
   }
 
   /** The frame to show at fight time `t`, moving toward `target`. */
-  at(target: SplitFrame, t: number, lessMotion: boolean): SplitFrame {
+  at(target: SplitFraming, t: number, lessMotion: boolean): SplitFraming {
     const step = t - this.last;
     const seek = step < 0 || step > SEEK_GAP;
     const was = this.shown;
-    const changed = this.to === null || !sameFrame(target, this.to);
+    const changed = this.to === null || !sameFraming(target, this.to);
     // Paused (the clock stands still), a move holds where it is; a new frame lands at once.
     if (!was || lessMotion || seek || (changed && step === 0)) {
       // Land: no move from where the picture was.
@@ -137,7 +137,7 @@ export function splitViewOf(keep: readonly Point[], split: SplitSizes | undefine
     portals past its north or south wall (`pastEnds`), it is drawn smaller about the arena's
     middle row too, so they fit. Either way every piece is drawn at one scale, so each size stays
     true to the others. */
-export function splitFrameOf(split: SplitSizes, view: SplitView, pastEnds: number): SplitFrame {
+export function splitFramingOf(split: SplitSizes, view: SplitView, pastEnds: number): SplitFraming {
   const reach = reachOf(split);
   if (view === "whole") {
     const s = round2(50 / reach);

@@ -72,7 +72,7 @@ export function packAround(
 }
 
 /** Where you went for a step, and its correct area, for the players who stand with you. */
-export interface YouAt {
+export interface YourSpot {
   p: Point;
   z?: Zone;
 }
@@ -93,7 +93,7 @@ const offWall = ([x, y]: Point): boolean => x >= OFF_WALL && x <= 100 - OFF_WALL
 /** Where every player who stands with you at step `st` goes: packed around where you went,
     inside the step's correct area. They keep OFF_WALL from the wall and from every rock (`rocks`,
     each `rockR` from its middle to its edge) while the area has room for it. */
-export const withYouAt = (st: Step, you: YouAt, rocks: readonly Point[] = [], rockR = 0): Map<SlotName, Point> => {
+export const withYourSpot = (st: Step, you: YourSpot, rocks: readonly Point[] = [], rockR = 0): Map<SlotName, Point> => {
   const who = SLOT_NAMES.filter((x) => st.party?.[x] === "you");
   const z = you.z;
   const clear = (p: Point): boolean => offWall(p) && rocks.every((c) => dist(p, c) >= rockR + OFF_WALL);
@@ -138,7 +138,7 @@ export function partyNow(
     const st = sc.steps[j],
       party = st?.party ?? {};
     const r = results[j],
-      stack = st && r ? withYouAt(st, { p: partyWent(r), z: r.z }, sceneRocksAt(sc, j, quarterTurns), rockR) : null;
+      stack = st && r ? withYourSpot(st, { p: partyWent(r), z: r.z }, sceneRocksAt(sc, j, quarterTurns), rockR) : null;
     for (const who of at.keys()) {
       const spot = party[who];
       if (spot == null || (only && !only.includes(who))) continue;
@@ -155,12 +155,12 @@ export function partyNow(
 }
 
 /** Each other player's route through the full fight, from the party spots of every mechanic that
-    draws the party. `youAt` is where the party went for step j of mechanic si: the correct spot
+    draws the party. `yourSpot` is where the party went for step j of mechanic si: the correct spot
     on the player, or your answer in the run. `answeredAt` is when you answered it in the run
     (undefined while it is not answered yet, so the players wait); the player leaves it out. */
 export function partyRoutes(
   f: Fight,
-  youAt: (si: number, j: number) => YouAt | null,
+  yourSpot: (si: number, j: number) => YourSpot | null,
   answeredAt?: (si: number, j: number) => number | undefined,
 ): Map<SlotName, Stop[]> {
   const routes = new Map<SlotName, Stop[]>(SLOT_NAMES.map((who) => [who, []]));
@@ -170,8 +170,8 @@ export function partyRoutes(
   const stackAt = (seg: FightSeg, si: number, j: number): Map<SlotName, Point> | null => {
     const key = `${si}:${j}`;
     if (stacks.has(key)) return stacks.get(key) ?? null;
-    const at = youAt(si, j);
-    const stack = at && withYouAt(seg.scene.steps[j], at, sceneRocksAt(seg.scene, j, seg.quarterTurns), f.rock ?? 0);
+    const at = yourSpot(si, j);
+    const stack = at && withYourSpot(seg.scene.steps[j], at, sceneRocksAt(seg.scene, j, seg.quarterTurns), f.rockR ?? 0);
     stacks.set(key, stack);
     return stack;
   };
@@ -180,15 +180,25 @@ export function partyRoutes(
     // A mechanic on the split arena right after another one there: everyone is on a platform already.
     const onSplit = !!seg.scene.platforms && !!f.segs[si - 1]?.scene.platforms;
     for (const who of othersOf(seg.scene))
-      routes.get(who)?.push(...segStops(seg, si, who, (j) => stackAt(seg, si, j), answeredAt, onSplit));
+      routes.get(who)?.push(...segStops(seg, si, who, { stackAt: (j) => stackAt(seg, si, j), answeredAt, onSplit }));
   });
   // A mechanic you do not play: nothing waits for your answer. Its index follows the segments, so
   // each mechanic keeps its own.
   f.crowd?.forEach((seg, i) => {
-    for (const who of othersOf(seg.scene)) routes.get(who)?.push(...segStops(seg, f.segs.length + i, who, () => null));
+    for (const who of othersOf(seg.scene)) routes.get(who)?.push(...segStops(seg, f.segs.length + i, who, { stackAt: () => null }));
   });
   for (const r of routes.values()) r.sort((a, b) => a.hitAt - b.hitAt);
   return routes;
+}
+
+/** How a player's stops in a mechanic depend on you and on the mechanic before it. */
+interface SegStopsOptions {
+  /** Where the players who stand with you go at step j (withYourSpot), or null. */
+  stackAt: (j: number) => Map<SlotName, Point> | null;
+  /** The run: when you answered step j of mechanic si (partyRoutes). */
+  answeredAt?: (si: number, j: number) => number | undefined;
+  /** A mechanic on the split arena right after another one there (see below). */
+  onSplit?: boolean;
 }
 
 /** One player's stops in one mechanic. A start spot of the mechanic is a stop of its own: they go
@@ -196,16 +206,8 @@ export function partyRoutes(
     tanks' spots for the scythe). A player the segment lists in `partyPre` goes to it just after
     their last hit instead, as you go to `pre`. `onSplit` is a mechanic on the split arena right after another
     one there: they go on from where the last one left them (or its knockback threw them), so its
-    start spot, Practice's guess at that place, is no stop. `stackAt(j)` is where the players who
-    stand with you go at step j (withYouAt), or null. */
-function segStops(
-  seg: FightSeg,
-  si: number,
-  who: SlotName,
-  stackAt: (j: number) => Map<SlotName, Point> | null,
-  answeredAt?: (si: number, j: number) => number | undefined,
-  onSplit = false,
-): Stop[] {
+    start spot, Practice's guess at that place, is no stop. */
+function segStops(seg: FightSeg, si: number, who: SlotName, { stackAt, answeredAt, onSplit = false }: SegStopsOptions): Stop[] {
   const start = onSplit ? undefined : seg.scene.party?.start?.[who];
   // A player who takes a tether (Scene.tethers.take) goes to it only once it shows: before then,
   // nobody can know where it runs. The segment gives that time (FightSeg.tethers).

@@ -24,6 +24,9 @@ export const REST_GAP = 8;
 /** How long a knockback takes to throw you to where you land, in seconds: the app's choice, a
     quick flight that you can follow by eye. */
 export const THROW_TIME = 0.6;
+/** How close counts as already there, for a move before a mechanic, in arena units. The app's
+    choice: closer than this, the runner does not move. */
+const NEAR = 0.5;
 
 /** One stop on the route: the spot `p`, the hit at `hitAt` (seconds into the fight) that the spot
     is for, and `showAt`, when that mechanic appears on the arena. `si` and `j` say which segment and
@@ -151,83 +154,103 @@ function movesOf(route: readonly Stop[]): Stop[] {
   return moves;
 }
 
+/** Where a runner stands, and from when it may leave there: a move never leaves before the runner
+    got to where it starts from, so a late runner walks on from there and never skips ahead. */
+interface Runner {
+  at: Point;
+  free: number;
+}
+
+/** A move at time t: still under way (`moving`, where the runner is now), or over (`done`, the
+    runner where it ended). */
+type Move = { moving: Point } | { done: Runner };
+
+/** The point a share `k` (0 to 1) of the way from a to b. */
+const between = (a: Point, b: Point, k: number): Point => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+
+/** One straight move to p at MOVEMENT_SPEED, leaving at `leave`, or once the runner is free if that
+    is later. A runner already at p does not move. */
+function moveTo(r: Runner, p: Point, leave: number, t: number): Move {
+  if (r.at[0] === p[0] && r.at[1] === p[1]) return { done: r };
+  const leaves = Math.max(leave, r.free),
+    arrives = leaves + dist(r.at, p) / MOVEMENT_SPEED;
+  if (t < leaves) return { moving: r.at };
+  if (t < arrives) return { moving: between(r.at, p, (t - leaves) / (arrives - leaves)) };
+  return { done: { at: p, free: arrives } };
+}
+
+/** A move to p, unless the runner is already about there (within NEAR): then it stays. */
+const moveIfFar = (r: Runner, p: Point, leave: number, t: number): Move => (dist(r.at, p) > NEAR ? moveTo(r, p, leave, t) : { done: r });
+
+/** A knockback: the runner is thrown at the hit, or once a late runner gets to the spot, over
+    THROW_TIME, to where it lands. */
+function thrown(r: Runner, knock: NonNullable<Stop["knock"]>, hitAt: number, t: number): Move {
+  const starts = Math.max(hitAt, r.free);
+  if (t < starts) return { moving: r.at };
+  const land = thrownTo(knock.from, knock.dist, r.at),
+    k = (t - starts) / THROW_TIME;
+  return k < 1 ? { moving: between(r.at, land, k) } : { done: { at: land, free: starts + THROW_TIME } };
+}
+
+/** Before a mechanic after a quiet stretch: to the rest spot around the boss where the last
+    mechanic left him, once he stands there, and to the new rest spot if he moves (back to the
+    middle) before the mechanic shows. */
+function toRest(r: Runner, rest: RestAt, leave: number, showAt: number, t: number): Move {
+  const first = rest(leave),
+    leaves = Math.max(leave, first.since + REACT);
+  // When the runner gets to the first rest spot, leaving on time: the second move leaves no earlier.
+  const arrives = leaves + dist(r.at, first.p) / MOVEMENT_SPEED;
+  const toFirst = moveIfFar(r, first.p, leaves, t);
+  if ("moving" in toFirst) return toFirst;
+  const later = rest(Math.min(t, showAt));
+  return later.since > first.since ? moveIfFar(toFirst.done, later.p, Math.max(arrives, later.since + REACT), t) : toFirst;
+}
+
+/** The runner's move before the first spot of a mechanic: to its pre-position (Stop.pre), to the
+    rest spot after a quiet stretch of REST_GAP seconds or more, or none (a `straight` stop never
+    rests first). */
+function beforeMechanic(r: Runner, stop: Stop, rest: RestAt, lastHit: number, t: number): Move {
+  const leave = lastHit + REACT;
+  if (stop.pre) return moveIfFar(r, stop.pre, leave, t);
+  if (!stop.straight && stop.showAt - lastHit >= REST_GAP) return toRest(r, rest, leave, stop.showAt, t);
+  return { done: r };
+}
+
 /** Where the runner is at time t, and its target: the stop for the next hit, once that mechanic is
-    on the arena (null before it shows, and at the end). The runner waits on each spot until that
-    spot's hit, plus REACT, then runs straight to the next spot at MOVEMENT_SPEED. It leaves for the
-    first spot of a mechanic SHOW_DELAY seconds after the mechanic appears, or, for your own click, as soon as
-    you clicked (but not before the hit of the spot it stands on). Before a mechanic with its
-    own pre-position (Stop.pre), it goes there just after the last hit. Before any other
-    mechanic, after a quiet stretch of REST_GAP seconds or more, it goes to its rest spot, and
-    again once the boss moves in that stretch (back to the middle): `home` gives the spot at a
-    time, or is one fixed spot. A `straight` stop (Stop.straight) never rests first. Look-ahead
-    stops are skipped: the player does not move for them. A stop with a knockback throws the
-    runner at its hit, over THROW_TIME, to where it lands; it moves on from there. A run never
-    leaves before the runner gets to where it starts from, so a late runner walks on from there
-    and never skips ahead. The runner starts at its rest spot. */
+    on the arena (null before it shows, and at the end).
+    - It starts at its rest spot. `rest` gives the rest spot at a time, or is one fixed spot.
+    - Before a mechanic it goes to the mechanic's pre-position, or after a quiet stretch to its
+      rest spot (beforeMechanic).
+    - It leaves for each spot SHOW_DELAY seconds after the mechanic appears, or, for your own
+      click, as soon as you clicked; never before the hit of the spot it stands on, plus REACT.
+    - It runs straight to each spot at MOVEMENT_SPEED, and waits there until the spot's hit.
+    - A knockback throws it at the hit to where it lands; it moves on from there.
+    - Look-ahead stops are skipped: the player does not move for them. */
 // TS note: `Point | RestAt` is a union: either a point or a function. Array.isArray tells them
 // apart at run time, and TypeScript narrows the type inside each branch.
-export function runnerAt(route: Stop[], t: number, home: Point | RestAt): { at: Point; target: Stop | null } {
-  const rest: RestAt = Array.isArray(home) ? () => ({ p: home, since: -Infinity }) : home;
+export function runnerAt(route: Stop[], t: number, rest: Point | RestAt): { at: Point; target: Stop | null } {
+  const restAt: RestAt = Array.isArray(rest) ? () => ({ p: rest, since: -Infinity }) : rest;
   const moves = movesOf(route);
   const target = moves.find((stop) => stop.hitAt > t && stop.showAt <= t) ?? null;
-  let at = rest(0).p,
+  let runner: Runner = { at: restAt(0).p, free: -Infinity },
     lastHit = -Infinity,
-    segIndex = -1,
-    // When the runner got to `at`: no run leaves before it, so a late arrival never jumps ahead.
-    free = -Infinity;
-  /* One straight run from `at` to p, leaving at `leave`, or once the runner gets to `at` if that
-     is later. Returns where the runner is at t if t falls before the end of this run, or null
-     when the run is over by t. */
-  const leg = (p: Point, leave: number): Point | null => {
-    // Already there: nothing to run, and the runner is still free from when it got there.
-    if (at[0] === p[0] && at[1] === p[1]) return null;
-    const leaves = Math.max(leave, free),
-      arrive = leaves + dist(at, p) / MOVEMENT_SPEED;
-    if (t < leaves) return at;
-    if (t < arrive) {
-      const progress = (t - leaves) / (arrive - leaves);
-      return [at[0] + (p[0] - at[0]) * progress, at[1] + (p[1] - at[1]) * progress];
-    }
-    at = p;
-    free = arrive;
-    return null;
-  };
+    segIndex = -1;
   for (const stop of moves) {
     if (stop.si !== segIndex) {
-      // the first move of a mechanic
       segIndex = stop.si;
-      const leave = lastHit + REACT;
-      if (stop.pre) {
-        const go = dist(at, stop.pre) > 0.5 ? leg(stop.pre, leave) : null;
-        if (go) return { at: go, target };
-      } else if (!stop.straight && stop.showAt - lastHit >= REST_GAP) {
-        // To the rest spot, around the boss where the last mechanic left him, once it can.
-        const first = rest(leave),
-          off = Math.max(leave, first.since + REACT);
-        const arrive = off + dist(at, first.p) / MOVEMENT_SPEED;
-        const go = dist(at, first.p) > 0.5 ? leg(first.p, off) : null;
-        if (go) return { at: go, target };
-        // When he moves before the mechanic (back to the middle), to the new rest spot.
-        const later = rest(Math.min(t, stop.showAt));
-        const again = later.since > first.since && dist(at, later.p) > 0.5 ? leg(later.p, Math.max(arrive, later.since + REACT)) : null;
-        if (again) return { at: again, target };
-      }
+      const before = beforeMechanic(runner, stop, restAt, lastHit, t);
+      if ("moving" in before) return { at: before.moving, target };
+      runner = before.done;
     }
-    const step = leg(stop.p, Math.max(lastHit + REACT, stop.clickAt ?? stop.showAt + SHOW_DELAY));
-    if (step) return { at: step, target };
+    const toSpot = moveTo(runner, stop.p, Math.max(lastHit + REACT, stop.clickAt ?? stop.showAt + SHOW_DELAY), t);
+    if ("moving" in toSpot) return { at: toSpot.moving, target };
+    runner = toSpot.done;
     if (stop.knock) {
-      // The throw starts at the hit, or once a late runner gets to the spot.
-      const thrown = Math.max(stop.hitAt, free);
-      if (t < thrown) return { at, target };
-      const from = at,
-        land = thrownTo(stop.knock.from, stop.knock.dist, at),
-        progress = (t - thrown) / THROW_TIME;
-      if (progress < 1) return { at: [from[0] + (land[0] - from[0]) * progress, from[1] + (land[1] - from[1]) * progress], target };
-      at = land;
-      free = lastHit = thrown + THROW_TIME;
-      continue;
-    }
-    lastHit = stop.hitAt;
+      const knocked = thrown(runner, stop.knock, stop.hitAt, t);
+      if ("moving" in knocked) return { at: knocked.moving, target };
+      runner = knocked.done;
+      lastHit = runner.free;
+    } else lastHit = stop.hitAt;
   }
-  return { at, target };
+  return { at: runner.at, target };
 }

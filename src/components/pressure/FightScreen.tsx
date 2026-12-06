@@ -10,7 +10,7 @@ import {
   answerFightStep,
   askAt,
   CAST_GO_LEAD,
-  clickTarget,
+  clickedSeg,
   type FightMode,
   type FightState,
   type FightView,
@@ -115,7 +115,7 @@ export function FightScreen({
   function showAnswer(a: Answered | null): void {
     if (!a || mode !== "run") return;
     setResult((was) => ({ n: (was?.n ?? 0) + 1, kind: a.kind }));
-    if (a.scored) score(fightId, a.scored.drill, a.scored.allCorrect, slot);
+    if (a.scored) score({ fightId, slot, id: a.scored.drill, correct: a.scored.allCorrect });
   }
 
   // One step of the clock per animation frame.
@@ -216,7 +216,7 @@ export function FightScreen({
       return;
     }
     const s = clockRef.current;
-    const si = clickTarget(s);
+    const si = clickedSeg(s);
     if (si < 0) return;
     showAnswer(answerFightStep(s, si, p));
     refresh();
@@ -228,9 +228,9 @@ export function FightScreen({
   function goToNextSeg(): boolean {
     const s = clockRef.current;
     const si = activeSeg(s.fight, s.t);
-    const nx = si >= 0 ? nextSeg(s.fight, si) : null;
-    if (!s.paused || !nx || s.results[si].length < s.fight.segs[si].due.length) return false;
-    goToSeg(nx);
+    const upNext = si >= 0 ? nextSeg(s.fight, si) : null;
+    if (!s.paused || !upNext || s.results[si].length < s.fight.segs[si].due.length) return false;
+    goToSeg(upNext);
     return true;
   }
   useFightKeys({

@@ -22,7 +22,7 @@ function drawScreen(): Pick<DrillScreenProps, "onReset" | "onNextMechanic"> {
       item={ITEM}
       pattern={buildPattern(ITEM, "H1", "K7Q2")}
       tryKey="first"
-      i={0}
+      index={0}
       count={DRILLS.length}
       canChange
       onScore={() => {}}

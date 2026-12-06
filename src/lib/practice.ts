@@ -8,7 +8,7 @@ import { facingNext } from "./scene";
 import { scoreClick } from "./scoring";
 
 /** True when a new try at this drill can look different: random parts, a variant or a turn. */
-export const changes = (m: Drill): boolean => Boolean(m.random || m.variants || m.rotate);
+export const canChange = (m: Drill): boolean => Boolean(m.random || m.variants || m.rotate);
 
 /** A mechanic's pattern: its scene, and `quarterTurns`, how many quarter turns the arena is turned. */
 export interface Pattern {

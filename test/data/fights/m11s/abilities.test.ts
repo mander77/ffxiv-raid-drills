@@ -24,7 +24,7 @@ test("every row is on the fight clock, at the fight clock's time", () => {
   for (const a of ABILITIES) {
     assert.isBelow(a.t, f.end, `${a.name} is after the end of the fight clock`);
     assert.ok(
-      f.events.some((e) => Math.abs(e.t - a.t) < 0.05),
+      f.lines.some((e) => Math.abs(e.t - a.t) < 0.05),
       `${a.name} at ${a.t} is not a line on the fight timeline`,
     );
   }
@@ -32,14 +32,14 @@ test("every row is on the fight clock, at the fight clock's time", () => {
 
 test("the enrage is the last line of the fight, and the clock ends just after it", () => {
   const f = buildFight("H1"),
-    last = f.events[f.events.length - 1];
+    last = f.lines[f.lines.length - 1];
   assert.equal(last.t, ENRAGE, "the last timeline line is the enrage");
   assert.isAbove(f.end, ENRAGE, "the clock ends after the enrage");
   assert.equal(f.end, FIGHT_END);
 });
 
 test("the hit rules in the ability list make the fight's hits", () => {
-  const hits = buildHits(ABILITIES, buildFight("H1").events);
+  const hits = buildHits(ABILITIES, buildFight("H1").lines);
   const dance = hits.filter((h) => /^Dance of Domination \d$/.test(h.name));
   assert.deepEqual(
     dance.map((h) => h.name),
@@ -68,5 +68,5 @@ test("the hit rules in the ability list make the fight's hits", () => {
 
 test("every hit of the full fight is at a cactbot line", () => {
   const times = new Set<number>(CACTBOT_LINES.map((l) => l.t));
-  for (const h of buildHits(ABILITIES, buildFight("H1").events)) assert.ok(times.has(h.t), `${h.name} at ${h.t} is not a cactbot line`);
+  for (const h of buildHits(ABILITIES, buildFight("H1").lines)) assert.ok(times.has(h.t), `${h.name} at ${h.t} is not a cactbot line`);
 });

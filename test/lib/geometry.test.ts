@@ -51,7 +51,7 @@ test("stepZone gives a step's fixed zone, or builds it from the answers so far",
 });
 
 test("takeTetherEnd: a taken tether ends at its player on its line, else at its rock", () => {
-  const t: TakeTether = { portal: { t: "portal", x: 0, y: 50, vert: false }, rock: [40, 50], by: "MT", reach: 3 };
+  const t: TakeTether = { portal: { t: "portal", x: 0, y: 50, vert: false }, rock: [40, 50], by: "MT", onLineWithin: 3 };
   assert.deepEqual(takeTetherEnd(t, undefined), [40, 50], "nobody there: at the rock");
   assert.deepEqual(takeTetherEnd(t, [20, 52]), [20, 52], "on the line: at the player");
   assert.deepEqual(takeTetherEnd(t, [20, 54]), [40, 50], "too far to the side: at the rock");

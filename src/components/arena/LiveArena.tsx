@@ -3,7 +3,7 @@ import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { arenaPieces, type ClockFacts } from "../../lib/arenaPieces";
 import { round2 } from "../../lib/geometry";
 import { markRole, partyOf } from "../../lib/party";
-import type { SplitEase, SplitView } from "../../lib/splitFrame";
+import type { SplitEase, SplitView } from "../../lib/splitFraming";
 import { cn } from "../../lib/utils";
 import type { Point, Scene, StepResult, Zone } from "../../types";
 import { Arena } from "./Arena";
