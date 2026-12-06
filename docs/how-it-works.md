@@ -71,8 +71,10 @@ on none.
    then `rotZone` turns it with the arena.
 2. `inZone` tests the click against it ([src/lib/geometry.ts](../src/lib/geometry.ts)).
 3. An incorrect click gets a reason from `whyNotAt`, when the step has `whyNot`.
-4. The result is a `StepResult`: the spot `p`, `correct`, the zone `z`, and `drop` (where a
-   puddle lands).
+4. The result is a `StepResult` ([src/types/drills.ts](../src/types/drills.ts)): the spot `p`,
+   `correct`, the zone `z`, `drop` (where a puddle lands), and `why`, the reason of an incorrect
+   click. `missed` marks a step of the run that you were too slow for: `scoreClick` gets
+   `missed` true, and the step is incorrect wherever the spot is.
 
 `scoreClick` with no point (`null`) answers at the middle of the zone. The correct route uses
 that for Watch the Correct Moves.
@@ -134,9 +136,8 @@ fullFight.build ──► Fight ──newFightState──► FightState (clockRe
   the cast bar, the casts coming up) adds a function with `useFightFrame`
   ([src/hooks/useFightFrame.ts](../src/hooks/useFightFrame.ts)). `FightFrames.run` calls them
   all. Each one moves its own SVG elements through refs, without a React draw.
-  In the Arena Split the arena eases to your framed platform the same way: `SplitEase`
-  ([src/lib/splitFraming.ts](../src/lib/splitFraming.ts)) moves it over the fight clock, so it pauses
-  and runs at 2x with the clock, and a seek lands at once.
+  Section 9 has the parts that move this way: the countdown, the Arena Split's ease and the
+  tethers.
 - **Seek.** `seek` moves the clock to any time (the player's play bar, a link with `?t=`).
   Going back forgets the answers after that time.
 
@@ -180,14 +181,64 @@ Zustand keeps the state that more than one page needs, saved in the browser
 `pressure/:code?/:picks?` and `sheet`. `scopeOf` ([src/lib/fightScope.ts](../src/lib/fightScope.ts))
 reads the fight from the address. The tabs are listed in [src/lib/tabs.ts](../src/lib/tabs.ts).
 
+## 9. More of the fight clock
+
+These parts of the clock came after the first five. Each one runs on the fight clock, so a pause
+stops it and 2x speeds it up.
+
+- **The run's arena.** `FightArena`
+  ([src/components/pressure/FightArena.tsx](../src/components/pressure/FightArena.tsx)) draws a
+  `LiveArena` with its `clock` prop: the boss where the clock puts him, your moving marker
+  (`Runner`), the other players (`PartyRunners`) and the effects below.
+- **Paused frames do nothing.** The frame loop in `FightScreen` still runs while paused, but a
+  frame where the clock stands still (no time passed, no hit, no answer) is skipped, unless a
+  part of the screen asked for one with `invalidate` (`dirty` in
+  [src/hooks/useFightFrame.ts](../src/hooks/useFightFrame.ts)): a part that just drew new
+  elements, or a box that changed size. A seek, an answer or a click calls `refresh` itself.
+- **Hit flashes.** When a frame passes hits, `FightScreen` keeps the last one with `setHit`, with
+  where the boss stands and where the tanks are (`tanksAt`). `HitEffect` in `FightArena` flashes
+  the floor in the hit's category colour, or draws a tank buster on the tanks where they stand.
+- **The countdown.** In the run, the last `LEAD` seconds before a mechanic show 3-2-1
+  (`countdownOf` in [src/lib/fight/clock.ts](../src/lib/fight/clock.ts), drawn by `Countdown`).
+  While a step is asked, `CountdownRing` around the boss empties as its hit comes, and turns red
+  at the end (`promptOf` gives it).
+- **Stops at each mechanic.** With `stops` on, `tickFight` pauses the run when a new mechanic
+  shows and sets `waitingForGo`. The Pause button then says Go; Go, a step chip or a click on a cast clears it.
+- **The Arena Split.** A fight whose arena splits has `Fight.platforms`. `viewOf` draws the two
+  platforms from the split until the arena joins again, also between mechanics. `splitViewOf`
+  ([src/lib/splitFraming.ts](../src/lib/splitFraming.ts)) picks what the picture frames: the
+  platform your marker is on, or the whole split. `SplitEase` eases the picture to a new framing
+  over `SPLIT_EASE` seconds of the clock. A seek, a pause or less motion lands it at once.
+  `FightArena` keeps one `SplitEase` for the whole fight, so the move goes on into the next
+  mechanic.
+- **The rest formation waits for the split.** The rest formation stands in the gap between the
+  platforms, so while the arena is split nobody goes to it: `restOf`
+  ([src/lib/rest.ts](../src/lib/rest.ts)) says it starts at the end of the split. A move from one
+  mechanic on the split arena to the next goes straight (`Stop.straight`).
+- **Pre-positions.** A segment whose first move is known in advance has `pre`
+  ([src/types/fight.ts](../src/types/fight.ts)): the runner goes there just after the last hit
+  before it, not to its rest spot. `partyPre` does the same for the other players it names.
+- **The crowd.** `Fight.crowd` holds the mechanics you do not play that the others still do
+  (Great Wall of Fire for a player who is not a tank). `partyRoutes` reads only their party
+  spots, so the others move while you stand.
+- **Tethers.** `Scene.tethers` ([src/types/drills.ts](../src/types/drills.ts)) holds your tether
+  (`you`, drawn by `Runner`, which follows you) and the other players' (`party`, drawn by
+  `PartyRunners`). `Tether` ([src/components/arena/Tether.tsx](../src/components/arena/Tether.tsx))
+  draws one, red until it is stretched past `TETHER_STRETCH`, then blue. A taken tether (`take`)
+  runs from its portal to its rock until its player stands on its line, then to that player
+  (`TakenTether`). On the clock `takeTethersShown` says when taken tethers show, and
+  `tethersResolved` when the tethers go.
+
 ## Traced: a click becomes a scored answer
 
 In Practice:
 
 1. [src/components/arena/Arena.tsx](../src/components/arena/Arena.tsx): the SVG's `onClick` calls
-   `toArena`, which turns page pixels into arena units with the SVG's screen matrix.
+   `toArena`, which turns page pixels into arena units with the screen matrix of the group that
+   holds the floor, not the SVG's. So a click stays correct when the Arena Split scales and moves
+   the floor.
 2. [src/components/arena/LiveArena.tsx](../src/components/arena/LiveArena.tsx): passes the point
-   on as `onPointClick`.
+   on as `onPointClick`, until every step is answered: then the arena takes no click.
 3. [src/components/practice/DrillScreen.tsx](../src/components/practice/DrillScreen.tsx):
    `handleArenaClick` calls `answerStep`.
 4. [src/lib/practice.ts](../src/lib/practice.ts): `answerStep` takes the next step and calls
@@ -201,12 +252,13 @@ In Practice:
 In the run:
 
 1. [src/components/arena/Arena.tsx](../src/components/arena/Arena.tsx): `toArena`, as above.
-2. [src/components/arena/LiveArena.tsx](../src/components/arena/LiveArena.tsx): passes the point
-   on as `onPointClick`, as in Practice.
-3. [src/components/pressure/FightArena.tsx](../src/components/pressure/FightArena.tsx): passes
-   `onPointClick` on to the fight screen.
-4. [src/components/pressure/FightScreen.tsx](../src/components/pressure/FightScreen.tsx):
-   `handlePointClick` asks `clickedSeg` which segment can take a click now.
+2. [src/components/pressure/FightArena.tsx](../src/components/pressure/FightArena.tsx): the
+   run's arena is `FightArena`, which draws a `LiveArena` with its `clock` prop.
+   `LiveArena` passes the point on as `onPointClick`, as in Practice, and `FightArena` gives it
+   to the fight screen.
+3. [src/components/pressure/FightScreen.tsx](../src/components/pressure/FightScreen.tsx):
+   `FightArena` is drawn by the fight screen, which owns the clock.
+4. `FightScreen`: `handlePointClick` asks `clickedSeg` which segment can take a click now.
 5. [src/lib/fight/clock.ts](../src/lib/fight/clock.ts): `answerFightStep` calls `scoreClick`,
    adds the result to the state, saves the click, and builds the route again with `clickRoute`.
    At a segment's last step it returns `scored`.

@@ -14,6 +14,8 @@ export function rot(p: Point, quarterTurns: number): Point {
   return [x, y];
 }
 
+/** A zone turned a quarter turn `quarterTurns` times. A rule zone (`fn`) is not turned: its rule
+    reads turned points itself. */
 export function rotZone(z: Zone, quarterTurns: number): Zone {
   // TS note: `"fn" in z` checks for a field at run time. TypeScript also uses it to narrow
   // the type: after this line, z is a CircleZone or a RectZone, never a RuleZone.
@@ -48,12 +50,15 @@ export function rotOverlay<T extends object>(o: T, quarterTurns: number): T {
   return n as T;
 }
 
+/** Whether point p is inside zone z: in its circle or rectangle, or passing its rule. */
 export function inZone(p: Point, z: Zone): boolean {
   if ("fn" in z) return z.fn(p);
   if ("c" in z) return Math.hypot(p[0] - z.c[0], p[1] - z.c[1]) <= z.r;
   return p[0] >= z.rect[0] && p[0] <= z.rect[2] && p[1] >= z.rect[1] && p[1] <= z.rect[3];
 }
 
+/** The middle of a zone: a circle's center, a rectangle's middle, or a rule zone's `label` spot.
+    Watch the Correct Moves answers there. */
 export function zoneCenter(z: Zone): Point {
   if ("fn" in z) return z.label;
   if ("c" in z) return z.c;

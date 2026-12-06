@@ -1,4 +1,4 @@
-// Map drills: steps, scenes and drills.
+// Practice drills: steps, scenes and drills.
 
 import type { Boss, Overlay } from "./overlays";
 import type { Role, SlotName } from "./party";
@@ -35,6 +35,8 @@ export interface Puddle {
   life: number;
 }
 
+/** One question of a drill: the question, the correct move and its zone, and what the arena
+    shows once it is answered. */
 export interface Step {
   q: string;
   /** The correct move, one short line each. The first line is the move itself: a prompt bar or

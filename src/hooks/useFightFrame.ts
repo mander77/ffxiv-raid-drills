@@ -36,6 +36,7 @@ export class FightFrames {
   }
 }
 
+/** The fight screen's FightFrames, for useFightFrame in the parts below it. */
 export const FightFrameContext = createContext<FightFrames | null>(null);
 
 /** Run fn on every frame of the fight clock. fn moves its own elements through refs, so the
