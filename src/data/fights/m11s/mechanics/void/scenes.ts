@@ -160,7 +160,7 @@ function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORT
             party: cometParty(s, c, f),
             early: ["MT", "OT", "M1", "M2"],
             // Comet's spread circles: yours, and the tanks' and melee's on their fixed spots, which must miss you.
-            revealAt: (p) => [spreadHit(p), ...tankMeleeSpreads],
+            revealOnSpot: (p) => [spreadHit(p), ...tankMeleeSpreads],
             hits: tankMeleeSpreads,
             answer: [
               "Any open spot. Healers and ranged have no fixed spread spot.",
@@ -171,7 +171,7 @@ function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORT
         : {
             question: "Puddles done. Where does the party stack?",
             zoneFrom: next,
-            revealAt: (p) => [crushingComet(p)],
+            revealOnSpot: (p) => [crushingComet(p)],
             party: withYou,
             answer: [VOID_STACK_RULE, "Stay in max melee."],
           },
@@ -201,7 +201,7 @@ function fixedCometStep(s: SlotName, mine: { p: Point; dir: string }, c: Point, 
     puddlesOff: true,
     party,
     early: (["MT", "OT", "M1", "M2"] as const).filter((x) => x !== s),
-    revealAt: (p) => [spreadHit(p), ...others],
+    revealOnSpot: (p) => [spreadHit(p), ...others],
     hits: others,
     answer: [
       `Your fixed spot: ${f ? "relative " : ""}${mine.dir}, in max melee.`,

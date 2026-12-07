@@ -84,7 +84,7 @@ function allBuilds(s: SlotName): Fight[] {
 const drawsSomething = (step: Step, i: number, scene: Scene): boolean =>
   !!(
     step.reveal?.length ||
-    step.revealAt ||
+    step.revealOnSpot ||
     step.cue?.length ||
     step.drop ||
     step.hits?.length ||

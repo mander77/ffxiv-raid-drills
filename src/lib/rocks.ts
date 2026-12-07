@@ -66,7 +66,7 @@ export function withoutClockRocks(seg: FightSeg, rocks: readonly RockChange[]): 
         ...st,
         ...(st.cue && { cue: st.cue.filter(keep) }),
         ...(st.reveal && { reveal: st.reveal.filter(keep) }),
-        ...(st.revealAt && { revealAt: (p: Point) => (st.revealAt?.(p) ?? []).filter(keep) }),
+        ...(st.revealOnSpot && { revealOnSpot: (p: Point) => (st.revealOnSpot?.(p) ?? []).filter(keep) }),
       })),
     },
   };

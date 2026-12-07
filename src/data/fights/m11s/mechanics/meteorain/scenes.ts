@@ -178,7 +178,7 @@ function meleeFirstMeteor(s: SlotName): Scene {
         zone: ne ? M1_METEOR : M2_METEOR,
         answer: ne ? [asLine(METEOR_DROP.M1)] : [asLine(METEOR_DROP.M2), "It starts the SW row of rocks."],
         party: partyBy(s, (x) => party(x, otherRock)),
-        revealAt: (p) => [meteorHit(p), rock(p)],
+        revealOnSpot: (p) => [meteorHit(p), rock(p)],
         // The first Line Stack goes NW through the party as the meteors land.
         reveal: [lineThrough(315), meteorHit(otherRock), rock(otherRock)],
         hits: [lineThrough(315), meteorHit(otherRock)],
@@ -295,7 +295,7 @@ function rangedThirdMeteor(s: SlotName): Scene {
           ? [asLine(METEOR_DROP.R1), "In line with the other two SW rocks."]
           : [asLine(METEOR_DROP.R2), "The last Line Stack breaks it."],
         party: partyBy(s, (x) => party(x, otherRock)),
-        revealAt: (p) => [meteorHit(p), rock(p)],
+        revealOnSpot: (p) => [meteorHit(p), rock(p)],
         // The third Line Stack breaks the NW rock just before the meteors land; it explodes after
         // the drop. Its spot must miss that explosion too.
         reveal: [lineThrough(315), burningRock(METEOR_ROCKS.nw), meteorHit(otherRock), rock(otherRock)],
@@ -481,7 +481,7 @@ function healerSecondMeteor(s: SlotName): Scene {
         // it breaks explodes 2.6 seconds after the meteors land (Explosion).
         // The other healer drops theirs; MT takes the tether to the northern rock, OT the southern (Hector's video, 10:12).
         party: partyBy(s, (x) => (isTank(x) ? tethers.tanks[x] : partyOf(x).role === "Healer" ? otherHealerRock(s) : NE_STACK_AT(x))),
-        revealAt: (p) => [meteorHit(p), rock(p)],
+        revealOnSpot: (p) => [meteorHit(p), rock(p)],
         reveal: [lineThrough(45), meteorHit(otherHealerRock(s)), rock(otherHealerRock(s)), burningRock(METEOR_ROCKS.ne)],
         hits: [lineThrough(45), meteorHit(otherHealerRock(s))],
       },

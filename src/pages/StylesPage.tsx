@@ -67,7 +67,7 @@ function piecesOf(scene: Scene): Overlay[] {
       ...(st.cue ?? []),
       ...(st.hits ?? []),
       ...(st.leave ? [st.leave] : []),
-      ...(st.revealAt?.(st.stand ?? MID) ?? []),
+      ...(st.revealOnSpot?.(st.stand ?? MID) ?? []),
     ]),
     ...(head ? [markerPiece(head.marker ?? "stack")] : []),
   ];

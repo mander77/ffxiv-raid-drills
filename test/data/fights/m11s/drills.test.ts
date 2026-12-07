@@ -720,7 +720,7 @@ test("Dance of Domination: every pair spot is clear of the 10-yalm Hurricane Exp
   // The pair shares the 6-yalm Eye of the Hurricane stack where it stands.
   const at: Point = [30, 90];
   for (const s of READY_SLOTS)
-    assert.deepEqual(drill.build(s, null).steps[0].revealAt?.(at), [ATTACK.circle(at, bossmod("EyeOfTheHurricane").range)]);
+    assert.deepEqual(drill.build(s, null).steps[0].revealOnSpot?.(at), [ATTACK.circle(at, bossmod("EyeOfTheHurricane").range)]);
 });
 
 /** True when p is on the west (or east) platform, or at its north (or south) end. */
@@ -1345,7 +1345,7 @@ test("Arena Split lineup: a marker off the waymark's corner is told where to sta
 
 test("Void Stardust, Comet: you see a spread circle on you and on each tank and melee spot", () => {
   const st = voidAgain("H1", true, { x: 50, y: 50, f: 0 }).steps[3];
-  const shown = st.revealAt?.([20, 50]) ?? [];
+  const shown = st.revealOnSpot?.([20, 50]) ?? [];
   assert.equal(shown.length, 5);
   assert.equal(st.hits?.length, 4, "only the other players' circles must miss you");
   const spread = ATTACK.circle([0, 0], bossmod("CometSpread").range);

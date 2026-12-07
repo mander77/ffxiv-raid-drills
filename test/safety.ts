@@ -12,7 +12,7 @@ import { variantOf } from "./codes";
 const keyOf = (o: Overlay): string => JSON.stringify(o);
 
 // What a step reveals happens once you click: it must never be on the arena before that click, or
-// it gives the answer away. That is the step's `reveal`, its `revealAt` (at the correct spot)
+// it gives the answer away. That is the step's `reveal`, its `revealOnSpot` (at the correct spot)
 // and its `hits` (the attacks that go off on the click). While step i is asked, the arena draws
 // the scene's `overlays` and the `cue` of every step up to i.
 
@@ -26,7 +26,7 @@ export function shownEarly(drill: Drill, slot: SlotName, code: string): string[]
     if (!zone) throw new Error(`${drill.id} step ${i + 1} has no zone`);
     const p = step.stand ?? zoneCenter(zone);
     const before = new Set([...scene.overlays, ...scene.steps.slice(0, i + 1).flatMap((st) => st.cue ?? [])].map(keyOf));
-    const revealed = new Map([...(step.reveal ?? []), ...(step.revealAt?.(p) ?? []), ...(step.hits ?? [])].map((o) => [keyOf(o), o]));
+    const revealed = new Map([...(step.reveal ?? []), ...(step.revealOnSpot?.(p) ?? []), ...(step.hits ?? [])].map((o) => [keyOf(o), o]));
     for (const [key, o] of revealed)
       if (before.has(key)) found.push(`${drill.id}, ${slot}, code ${code}, step ${i + 1}: ${o.t} shows before the click`);
     results.push({ spot: p, correct: true, zone, drop: step.drop ? p : null });
