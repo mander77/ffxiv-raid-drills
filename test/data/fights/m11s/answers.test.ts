@@ -85,7 +85,7 @@ describe("no correct answer stands in an attack", () => {
       for (const step of scene.steps) {
         const zone = stepZone(step, results);
         if (!zone) throw new Error(`m-ecl-start has a step with no zone`);
-        if (step.zf)
+        if (step.zoneFrom)
           for (let x = 0; x <= 100; x += 0.5)
             for (let y = 0; y <= 100; y += 0.5) {
               const p: Point = [x, y];

@@ -82,7 +82,7 @@ test("every map drill builds for each slot that plays it and every variant", () 
         const sc = m.build(s, v);
         assert.isAbove(sc.steps.length, 0, m.id);
         for (const st of sc.steps) {
-          assert.ok(st.zone || st.zf, `${m.id}: step without a zone`);
+          assert.ok(st.zone || st.zoneFrom, `${m.id}: step without a zone`);
           assertLines(st.answer, `${m.id} answer`);
         }
         assertLines(sc.setup, `${m.id} setup`);
@@ -662,7 +662,7 @@ test("Void Stardust: every puddle and the stack are in max melee", () => {
       const sc = drill.build(s, v);
       const results: StepResult[] = [VOID_RESULTS[0]];
       for (const st of sc.steps.slice(1, v === "stack" ? 5 : 4)) {
-        const z = st.zone ?? st.zf?.(results);
+        const z = st.zone ?? st.zoneFrom?.(results);
         if (!z) throw new Error("missing zone");
         const p = zoneCenter(z);
         assert.ok(inZone(p, z), `${st.question}: the shown spot`);
@@ -686,7 +686,7 @@ test("Second Void Stardust: the puddles and the stack go around the boss on the 
   const sc = voidAgain("H1", false, boss);
   const results: StepResult[] = [];
   for (const st of sc.steps) {
-    const z = st.zone ?? st.zf?.(results);
+    const z = st.zone ?? st.zoneFrom?.(results);
     if (!z) throw new Error("missing zone");
     const p = zoneCenter(z);
     assert.ok(inZone(p, z), `${st.question}: the shown spot`);
@@ -761,7 +761,7 @@ test("Arena Split: a round puts you in close, then at your end, out of the porta
               // Answer each step at its shown spot, as the moving marker does.
               const results: StepResult[] = [];
               for (const st of sc.steps) {
-                const z = zoneOf(st.zf ? st.zf(results) : st.zone),
+                const z = zoneOf(st.zoneFrom ? st.zoneFrom(results) : st.zone),
                   p = zoneCenter(z);
                 assert.ok(inZone(p, z), `${what}: ${st.question}`);
                 results.push({ p, correct: true, zone: z, drop: st.drop ? p : null });
@@ -829,12 +829,12 @@ test("Arena Split: a round puts you in close, then at your end, out of the porta
               for (const x of side === "west"
                 ? [PLATFORM_X.west[1] - 6.5, PLATFORM_X.west[1]]
                 : [PLATFORM_X.east[0], PLATFORM_X.east[0] + 6.5]) {
-                const third = zoneOf(sc.steps[k + 2].zf?.(results.slice(0, k + 2))),
+                const third = zoneOf(sc.steps[k + 2].zoneFrom?.(results.slice(0, k + 2))),
                   dir = end === "north" ? -1 : 1,
                   far = Array.from({ length: 13 }, (_x, i): Point => [x, p2[1] + dir * (21 - i * 0.5)]).find((q) => inZone(q, third));
                 if (!far) continue;
                 const worst = [...results.slice(0, k + 2), { ...results[k + 2], p: far, drop: far }],
-                  z4 = zoneOf(sc.steps[k + 3].zf?.(worst));
+                  z4 = zoneOf(sc.steps[k + 3].zoneFrom?.(worst));
                 assert.ok(inZone(zoneCenter(z4), z4), `${what}: a clear spot is left`);
               }
               for (const st of sc.steps) assertLines(st.answer, sc.setup.join(" "));
@@ -1075,7 +1075,7 @@ test("Arena Split: no correct tether spot stands in Fire Breath or sends your li
         for (const endsSide of ["west", "east"] as const) {
           const lineup = splitRound("H1", { tether: true, side, end, covered, endsSide, plan: lineupPlan("H1", true, { side, end }) })
             .steps[4];
-          const zone = lineup.zf?.([]),
+          const zone = lineup.zoneFrom?.([]),
             portal = portalAt(side === "west" ? "east" : "west", end === "north" ? "south" : "north", endsSide);
           assert.ok(zone && "fn" in zone);
           // The four markers, each at the best spot of its own drill in this pattern, each with
@@ -1091,7 +1091,7 @@ test("Arena Split: no correct tether spot stands in Fire Breath or sends your li
                 endsSide,
                 plan: lineupPlan("H1", false, { side: sd, end: e }),
               });
-              const z = own.steps[3].zf?.([]);
+              const z = own.steps[3].zoneFrom?.([]);
               assert.ok(z);
               return zoneCenter(z);
             }),

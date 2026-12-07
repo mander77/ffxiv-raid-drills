@@ -423,14 +423,14 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
           ]),
       {
         question: "Second puddle?",
-        zf: next,
+        zoneFrom: next,
         drop: MAJESTIC_PUDDLE,
         party: party.puddle(1),
         answer: ["Just outside the first puddle, toward the " + end + " end.", whyEnd, "Stay tight against the inner edge."],
       },
       {
         question: "Third puddle?",
-        zf: next,
+        zoneFrom: next,
         drop: MAJESTIC_PUDDLE,
         party: party.puddle(2),
         answer: ["Just outside the second puddle, toward the " + end + " end again.", "Stay tight against the inner edge."],
@@ -438,7 +438,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
       tether
         ? {
             question: "The portal lines cover half of each platform. Where do you stretch your tether?",
-            zf: tetherSpot(
+            zoneFrom: tetherSpot(
               side,
               end,
               covered,
@@ -466,7 +466,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
           }
         : {
             question: "The portal lines cover half of each platform. You have a marker. Where do you stand?",
-            zf: markerSpot(side, end, covered, [...otherWraths(r), ...otherBreaths(r)]),
+            zoneFrom: markerSpot(side, end, covered, [...otherWraths(r), ...otherBreaths(r)]),
             // Your own Fire Breath goes through you, as it should; the others' lines must miss you.
             whyNot: lineupWhyNot(r, null),
             cue: portalLinePortals(side, covered, r.lineEnd ?? "north"),
@@ -534,7 +534,7 @@ export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, 
     steps: [
       {
         question: "Where in your tower do you stand?",
-        zf: () => towerHalf(home, end, knock),
+        zoneFrom: () => towerHalf(home, end, knock),
         knock: { from: at, dist: TOWER_KNOCKBACK },
         ...towerReveal(home, end, knock),
         party: towers.party,
@@ -587,7 +587,7 @@ export function splitTowers(
     steps: [
       {
         question: "Which tower, and which side of it?",
-        zf: () => towerHalf(side, end, knock),
+        zoneFrom: () => towerHalf(side, end, knock),
         knock: { from: SPLIT_TOWER[side][end], dist: TOWER_KNOCKBACK },
         ...towerReveal(side, end, knock),
         party: towers.party,
@@ -720,7 +720,7 @@ export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face
         question: "Which tower, and which side of it?",
         party: towers.party,
         partyKnock: towers.from,
-        zf: () => towerHalf(side, end, side === back ? "along" : "across"),
+        zoneFrom: () => towerHalf(side, end, side === back ? "along" : "across"),
         knock: { from: SPLIT_TOWER[side][end], dist: TOWER_KNOCKBACK },
         ...towerReveal(side, end, side === back ? "along" : "across"),
         answer: [

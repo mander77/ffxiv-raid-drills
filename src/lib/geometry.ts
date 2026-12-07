@@ -134,7 +134,7 @@ export const rotTakeTether = (t: TakeTether, quarterTurns: number): TakeTether =
   rock: rot(t.rock, quarterTurns),
 });
 /** The zone a step asks for: its fixed zone, or the zone built from the answers so far. */
-export const stepZone = (step: Step, results: StepResult[]): Zone | undefined => (step.zf ? step.zf(results) : step.zone);
+export const stepZone = (step: Step, results: StepResult[]): Zone | undefined => (step.zoneFrom ? step.zoneFrom(results) : step.zone);
 export const inArena = (p: Point): boolean => p[0] >= 0 && p[0] <= 100 && p[1] >= 0 && p[1] <= 100;
 
 /** True for an overlay that hurts the players inside it. A soft lane only shows where something
