@@ -68,61 +68,63 @@ export type EclipticRolls = ReturnType<typeof eclipticRolls>;
 
 /** Great Wall of Fire and Orbital Omen again, then Ecliptic Stampede. Ecliptic Stampede's scenes
     are built at the end (drawEcliptic), once every other random part is rolled. */
-export function phase4(s: SlotName, e: EclipticRolls): FightSeg[] {
+export function phase4(s: SlotName, e: EclipticRolls) {
   const melee = partyOf(s).role === "Melee";
-  return [
-    ...wallOfFire(2, s),
-    {
-      title: "Orbital Omen",
-      drills: ["m-orbital"],
-      scene: drill("m-orbital", s),
-      quarterTurns: 0,
-      from: cactbot("Orbital Omen (castbar)", 2),
-      due: [cactbot("Orbital Omen 1", 2), cactbot("Orbital Omen 2", 2), cactbot("Orbital Omen 3", 2), cactbot("Orbital Omen 4", 2)],
-    },
-    {
-      title: e.wall === "none" ? "Ecliptic Stampede: Towers and Tether" : "Ecliptic Stampede: Puddles",
-      drills: [e.wall === "none" ? "m-ecl-towers" : "m-ecl-start"],
-      scene: LATER,
-      quarterTurns: 0,
-      from: cactbot("--middle--", 7),
-      // Its scene is built at the end, once every other random part is rolled.
-      // Your start spot as the markers come (with the Mammoth Meteor cast). Marked: one drop at each
-      // Atomic Impact, then your wait spot as the tether lines go off. Not marked: under the boss by
-      // the first Atomic Impact, in your tower when it goes off, at your corner as the tether lines go off.
-      // A melee: under the boss as the markers come, on the edge of your tower, by the boss as the lines go off.
-      // The tower step is asked (and the towers show) when their cast starts: the step before it,
-      // under the boss while the puddles drop, is due then.
-      due: melee
+  const wall = wallOfFire(2, s);
+  const orbital: FightSeg = {
+    title: "Orbital Omen",
+    drills: ["m-orbital"],
+    scene: drill("m-orbital", s),
+    quarterTurns: 0,
+    from: cactbot("Orbital Omen (castbar)", 2),
+    due: [cactbot("Orbital Omen 1", 2), cactbot("Orbital Omen 2", 2), cactbot("Orbital Omen 3", 2), cactbot("Orbital Omen 4", 2)],
+  };
+  const ecliptic: FightSeg = {
+    title: e.wall === "none" ? "Ecliptic Stampede: Towers and Tether" : "Ecliptic Stampede: Puddles",
+    drills: [e.wall === "none" ? "m-ecl-towers" : "m-ecl-start"],
+    scene: LATER,
+    quarterTurns: 0,
+    from: cactbot("--middle--", 7),
+    // Its scene is built at the end, once every other random part is rolled.
+    // Your start spot as the markers come (with the Mammoth Meteor cast). Marked: one drop at each
+    // Atomic Impact, then your wait spot as the tether lines go off. Not marked: under the boss by
+    // the first Atomic Impact, in your tower when it goes off, at your corner as the tether lines go off.
+    // A melee: under the boss as the markers come, on the edge of your tower, by the boss as the lines go off.
+    // The tower step is asked (and the towers show) when their cast starts: the step before it,
+    // under the boss while the puddles drop, is due then.
+    due: melee
+      ? [
+          castStart("MammothMeteor", "Mammoth Meteor x2"),
+          castStart("CosmicKissEcliptic", "Cosmic Kiss", 4),
+          cactbot("Cosmic Kiss", 4),
+          cactbot("Majestic Meteowrath x4"),
+        ]
+      : e.wall === "none"
         ? [
             castStart("MammothMeteor", "Mammoth Meteor x2"),
             castStart("CosmicKissEcliptic", "Cosmic Kiss", 4),
             cactbot("Cosmic Kiss", 4),
             cactbot("Majestic Meteowrath x4"),
           ]
-        : e.wall === "none"
-          ? [
-              castStart("MammothMeteor", "Mammoth Meteor x2"),
-              castStart("CosmicKissEcliptic", "Cosmic Kiss", 4),
-              cactbot("Cosmic Kiss", 4),
-              cactbot("Majestic Meteowrath x4"),
-            ]
-          : [
-              castStart("MammothMeteor", "Mammoth Meteor x2"),
-              ...([1, 2, 3, 4, 5, 6] as const).map((n) => cactbot(`Atomic Impact ${n}`)),
-              cactbot("Majestic Meteowrath x4"),
-            ],
-    },
-    {
-      title: "Ecliptic Stampede: " + e.fireball,
-      drills: [e.ecl],
-      scene: LATER,
-      quarterTurns: 0,
-      from: cactbot("Majestic Meteowrath x4"),
-      due: [cactbot("Two-way Fireball / Four-way Fireball")],
-    },
-  ];
+        : [
+            castStart("MammothMeteor", "Mammoth Meteor x2"),
+            ...([1, 2, 3, 4, 5, 6] as const).map((n) => cactbot(`Atomic Impact ${n}`)),
+            cactbot("Majestic Meteowrath x4"),
+          ],
+  };
+  const fireballs: FightSeg = {
+    title: "Ecliptic Stampede: " + e.fireball,
+    drills: [e.ecl],
+    scene: LATER,
+    quarterTurns: 0,
+    from: cactbot("Majestic Meteowrath x4"),
+    due: [cactbot("Two-way Fireball / Four-way Fireball")],
+  };
+  return { segs: [...wall, orbital, ecliptic, fireballs], ecliptic, fireballs };
 }
+
+/** Phase 4's segments, as phase4 built them. */
+export type Phase4 = ReturnType<typeof phase4>;
 
 /* Heartbreak Kick, last so the random parts above keep their codes. Its tower is hit 5, then 6,
    then 7 times. Each set asks twice, at its first hit and at its last, so you hold your spot
@@ -156,10 +158,9 @@ export function heartbreakKick(s: SlotName, c: M11sChoices) {
 
 /* Ecliptic Stampede with no puddles rolls its own random parts (the tank towers, the other player
    in the middle), so its scene is built last: the parts above keep their codes whatever your pick. */
-export function drawEcliptic(s: SlotName, segs: FightSeg[], e: EclipticRolls): void {
+export function drawEcliptic(s: SlotName, p4: Phase4, e: EclipticRolls): void {
   const melee = partyOf(s).role === "Melee",
     tank = isTank(s);
-  const eclSeg = segs.find((seg) => seg.drills[0] === "m-ecl-start" || seg.drills[0] === "m-ecl-towers");
   const eclScene = melee
     ? meleeEclScene(s, e.meteors)
     : tank
@@ -167,15 +168,13 @@ export function drawEcliptic(s: SlotName, segs: FightSeg[], e: EclipticRolls): v
       : e.start?.partner
         ? eclipticScene(eclBaiter(s), e.start)
         : eclipticFreeScene(eclBaiter(s), e.corner, e.meteors);
-  if (eclSeg) eclSeg.scene = eclScene;
+  p4.ecliptic.scene = eclScene;
   // The fireballs go on from where Ecliptic Stampede left every player.
-  const fireSeg = segs.find((seg) => seg.drills[0] === e.ecl);
-  if (fireSeg)
-    fireSeg.scene = melee
-      ? e.four
-        ? meleeFourWayScene(s, [e.meteors, eclScene.ecl])
-        : meleeTwoWayScene(s, [e.meteors, eclScene.ecl])
-      : e.four
-        ? eclFourWayScene(e.place, e.meteors, eclScene.ecl)
-        : eclTwoWayScene(e.place, e.meteors, eclScene.ecl);
+  p4.fireballs.scene = melee
+    ? e.four
+      ? meleeFourWayScene(s, [e.meteors, eclScene.ecl])
+      : meleeTwoWayScene(s, [e.meteors, eclScene.ecl])
+    : e.four
+      ? eclFourWayScene(e.place, e.meteors, eclScene.ecl)
+      : eclTwoWayScene(e.place, e.meteors, eclScene.ecl);
 }

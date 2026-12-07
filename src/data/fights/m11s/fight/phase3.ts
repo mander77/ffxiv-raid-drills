@@ -30,27 +30,29 @@ import { drill } from "./shared";
 
 /** The lineup and the first towers. The first towers' scene comes with the rest of Arena Split
     (arenaSplit), once the tether round is known. */
-export function phase3(s: SlotName): FightSeg[] {
-  return [
-    {
-      title: "Arena Split: Lineup",
-      drills: ["m-split-line"],
-      scene: drill("m-split-line", s),
-      quarterTurns: 0,
-      from: castStart("Flatliner", "Flatliner (split)"),
-      due: [cactbot("Flatliner (split)"), cactbot("Majestic Meteor")],
-    },
-    // Its scene comes with the rest of Arena Split below, once the tether round is known.
-    {
-      title: "Arena Split: First Towers",
-      drills: ["m-split-tower"],
-      scene: drill("m-split-tower", s),
-      quarterTurns: 0,
-      from: cactbot("--tethers--", 3),
-      due: [cactbot("Explosion", 6)],
-    },
-  ];
+export function phase3(s: SlotName) {
+  const lineup: FightSeg = {
+    title: "Arena Split: Lineup",
+    drills: ["m-split-line"],
+    scene: drill("m-split-line", s),
+    quarterTurns: 0,
+    from: castStart("Flatliner", "Flatliner (split)"),
+    due: [cactbot("Flatliner (split)"), cactbot("Majestic Meteor")],
+  };
+  // Its scene comes with the rest of Arena Split below, once the tether round is known.
+  const firstTowers: FightSeg = {
+    title: "Arena Split: First Towers",
+    drills: ["m-split-tower"],
+    scene: drill("m-split-tower", s),
+    quarterTurns: 0,
+    from: cactbot("--tethers--", 3),
+    due: [cactbot("Explosion", 6)],
+  };
+  return { segs: [lineup, firstTowers], firstTowers };
 }
+
+/** Phase 3's segments, as phase3 built them. */
+export type Phase3 = ReturnType<typeof phase3>;
 
 /* The rest of Arena Split, built last so the random parts above keep their codes. You have a
    tether in one round of the two and not in the other. Each tower knocks you away from its
@@ -67,7 +69,7 @@ export function phase3(s: SlotName): FightSeg[] {
    and so are the other tethered players and the side of your portal; in the second round the
    tethers swap. Then the boss faces a random platform and turns to the other over a random
    side. */
-export function arenaSplit(s: SlotName, c: M11sChoices, segs: FightSeg[]) {
+export function arenaSplit(s: SlotName, c: M11sChoices, p3: Phase3) {
   const t1 = choose(c.tether, random() < 0.5 ? "first" : "second") === "first";
   const end = (): SplitEnd => (random() < 0.5 ? "north" : "south");
   // Two draws that once picked your end in a tether round, kept so the picks after them keep their codes.
@@ -110,8 +112,7 @@ export function arenaSplit(s: SlotName, c: M11sChoices, segs: FightSeg[]) {
   // The first towers come with the round 1 tethers: yours, if you have one, shows from the start,
   // so you can see before the knockback which way it needs you to go. Its portal is in the half
   // away from where round 1 ends.
-  const first = segs.find((seg) => seg.drills[0] === "m-split-tower");
-  if (first) first.scene = firstTowersScene(s, t1 ? { portal: portalAt(portalSide1, otherEnd(end1), ends1) } : null, ends1, plans);
+  p3.firstTowers.scene = firstTowersScene(s, t1 ? { portal: portalAt(portalSide1, otherEnd(end1), ends1) } : null, ends1, plans);
   const rounds: FightSeg[] = [
     {
       title: "Arena Split: Fire Breath",
@@ -146,38 +147,38 @@ export function arenaSplit(s: SlotName, c: M11sChoices, segs: FightSeg[]) {
       from: cactbot("Explosion", 7),
       due: round(2, !t1),
     },
-    {
-      title: "Massive Meteor",
-      drills: ["m-massive"],
-      scene: massiveScene(s, side2, { who: s, end: end2 }, plans.r2),
-      quarterTurns: 0,
-      from: castStart("MassiveMeteorBoss", "Massive Meteor (castbar)"),
-      due: [lineEnd("Massive Meteor x5")],
-      // The party waits where the stack goes, and holds it from the first hit until the fifth.
-      pre: zoneCenter(SPLIT_INNER[side2]),
-      firstHit: cactbot("Massive Meteor x5"),
-    },
-    /* The towers' cast starts at 7:28.8, while Massive Meteor still hits, so they show once it ends.
-       The boss turns to the platform he grabs when his own cast starts (7:33.1): before that,
-       nobody can know where to go. */
-    {
-      title: "Arcadion Avalanche",
-      drills: ["m-avalanche"],
-      scene: avalancheScene(s, side2, end2, face, swing, plans.r2),
-      quarterTurns: 0,
-      from: lineEnd("Massive Meteor x5"),
-      turn: { at: castStart("ArcadionAvalancheBoss1", "Arcadion Avalanche (castbar)"), f: face === "west" ? 270 : 90, hidden: 2 },
-      due: [cactbot("Explosion", 8), cactbot("Arcadion Avalanche")],
-    },
   ];
-  return { rounds, t1, side2, plans };
+  const massive: FightSeg = {
+    title: "Massive Meteor",
+    drills: ["m-massive"],
+    scene: massiveScene(s, side2, { who: s, end: end2 }, plans.r2),
+    quarterTurns: 0,
+    from: castStart("MassiveMeteorBoss", "Massive Meteor (castbar)"),
+    due: [lineEnd("Massive Meteor x5")],
+    // The party waits where the stack goes, and holds it from the first hit until the fifth.
+    pre: zoneCenter(SPLIT_INNER[side2]),
+    firstHit: cactbot("Massive Meteor x5"),
+  };
+  /* The towers' cast starts at 7:28.8, while Massive Meteor still hits, so they show once it ends.
+     The boss turns to the platform he grabs when his own cast starts (7:33.1): before that,
+     nobody can know where to go. */
+  const avalanche: FightSeg = {
+    title: "Arcadion Avalanche",
+    drills: ["m-avalanche"],
+    scene: avalancheScene(s, side2, end2, face, swing, plans.r2),
+    quarterTurns: 0,
+    from: lineEnd("Massive Meteor x5"),
+    turn: { at: castStart("ArcadionAvalancheBoss1", "Arcadion Avalanche (castbar)"), f: face === "west" ? 270 : 90, hidden: 2 },
+    due: [cactbot("Explosion", 8), cactbot("Arcadion Avalanche")],
+  };
+  rounds.push(massive, avalanche);
+  return { rounds, massive, avalanche, t1, side2, plans };
 }
 
 /** Arena Split's random parts, as arenaSplit rolled them. */
 export type ArenaSplit = ReturnType<typeof arenaSplit>;
 
 /** Who has Massive Meteor's stack marker is random too, so it is drawn after every other random part. */
-export function drawMassiveStack(s: SlotName, segs: FightSeg[], split: ArenaSplit): void {
-  const massive = segs.find((seg) => seg.drills[0] === "m-massive");
-  if (massive) massive.scene = massiveScene(s, split.side2, randomStackWearer(s, split.plans.r2), split.plans.r2);
+export function drawMassiveStack(s: SlotName, split: ArenaSplit): void {
+  split.massive.scene = massiveScene(s, split.side2, randomStackWearer(s, split.plans.r2), split.plans.r2);
 }
