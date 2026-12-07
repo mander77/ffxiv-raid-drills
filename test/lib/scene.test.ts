@@ -6,7 +6,7 @@ import { ENGINE_FIGHTS } from "../fights";
 
 /** A scene whose boss stands north for one step, then jumps south and faces it. */
 const SCENE = {
-  bossAt: (n: number): Boss => (n < 1 ? { x: 50, y: 20, f: 0 } : { x: 50, y: 80, f: 180 }),
+  bossByStep: (n: number): Boss => (n < 1 ? { x: 50, y: 20, f: 0 } : { x: 50, y: 80, f: 180 }),
 } as Scene;
 
 test("he jumps next only when his next place is elsewhere", () => {

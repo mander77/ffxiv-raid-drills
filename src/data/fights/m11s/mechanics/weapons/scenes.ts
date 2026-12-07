@@ -330,7 +330,7 @@ export function assaultScene(A: JumpSet, s: SlotName): Scene {
       "Scythe: the butt is the end with the upright handle. The point is the blade tip.",
     ],
     overlays: A.overlays,
-    bossAt: (n) => A.states[Math.min(n, A.states.length - 1)],
+    bossByStep: (n) => A.states[Math.min(n, A.states.length - 1)],
     steps: A.steps,
     party: { slot: s },
     rule: [
@@ -368,7 +368,7 @@ export function ultimateScene(U: JumpSet, onClock = false): Scene {
     ],
     spawning: { play: true, ahead: 3 },
     overlays: U.overlays,
-    bossAt: (n) => U.states[Math.min(n, U.states.length - 1)],
+    bossByStep: (n) => U.states[Math.min(n, U.states.length - 1)],
     steps: U.steps,
     party: { slot: U.slot },
     rule: [

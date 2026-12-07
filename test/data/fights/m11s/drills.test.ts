@@ -1369,8 +1369,8 @@ test("Void Stardust ending in a stack: a healer has the marker from the stack st
 test("Void Stardust into the second weapons: at the first weapon step the boss faces it", () => {
   const A = buildAssault2("H1"),
     sc = voidIntoWeapons("H1", true, A);
-  assert.isNull(sc.bossAt?.(4).f ?? null, "no facing during the puddles and the spread");
-  assert.deepInclude(sc.bossAt?.(5), { x: 50, y: 50, f: A.W[0].a });
+  assert.isNull(sc.bossByStep?.(4).f ?? null, "no facing during the puddles and the spread");
+  assert.deepInclude(sc.bossByStep?.(5), { x: 50, y: 50, f: A.W[0].a });
 });
 
 test("Arcadion Avalanche: the slam covers your platform but its far outer corner, which is the correct area", () => {

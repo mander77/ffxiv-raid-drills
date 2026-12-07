@@ -185,7 +185,7 @@ export function drillPicture(
   const take = takes && k >= (takes.fromStep ?? 0) && (resolve === undefined || k <= resolve) ? takes.lines : undefined;
   return {
     overlays: [...sc.overlays, ...start],
-    boss: sc.boss ?? sc.bossAt?.(k),
+    boss: sc.boss ?? sc.bossByStep?.(k),
     split: sc.platforms !== undefined,
     after: [...hits, ...placed, you(s, st.stand ?? zoneCenter(st.zone))],
     answer: [st.zone],

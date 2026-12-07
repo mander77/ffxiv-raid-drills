@@ -96,7 +96,7 @@ test("the boss turns to the first weapon when his cast starts, at least 6 second
     assert.closeTo(set2.turn.at, 86.7, 0.05, "second set: 1:32.7 minus the 6.0 s cast");
     assert.isAtLeast(set1.due[0] - set1.turn.at, 6, "time to react before the first hit");
     assert.isAtLeast(set2.due[5] - set2.turn.at, 6, "time to react before the first weapon of the second set");
-    assert.equal(set1.turn.f, set1.scene.bossAt?.(0).f, "he faces the first weapon of the first set");
+    assert.equal(set1.turn.f, set1.scene.bossByStep?.(0).f, "he faces the first weapon of the first set");
   });
 });
 

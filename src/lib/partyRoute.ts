@@ -118,7 +118,7 @@ export const youStart = (sc: Scene, quarterTurns: number, reach: Reach): Point |
 
 /** One player's start: the scene's start for them, or their rest spot around the boss. */
 function startOf(sc: Scene, who: SlotName, quarterTurns: number, reach: Reach): Point {
-  const boss = sc.bossAt ? sc.bossAt(0) : (sc.boss ?? { x: 50, y: 50, f: 0 });
+  const boss = sc.bossByStep ? sc.bossByStep(0) : (sc.boss ?? { x: 50, y: 50, f: 0 });
   return rot(sc.party?.start?.[who] ?? restSpot(who, boss, reach), quarterTurns);
 }
 

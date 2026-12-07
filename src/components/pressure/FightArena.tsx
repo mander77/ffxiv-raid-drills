@@ -45,7 +45,7 @@ export interface FightArenaProps {
     countdown ring around the boss and your moving marker. */
 export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, onPointClick, className }: FightArenaProps) {
   const segIndex = view.si;
-  const bossAt: Point = view.boss ? [view.boss.x, view.boss.y] : CENTER;
+  const bossSpot: Point = view.boss ? [view.boss.x, view.boss.y] : CENTER;
   const tether = view.scene.tethers?.you;
   // The tethers a player takes: each frame shows them only while they are up (takeTethersShown).
   const taken = view.scene.tethers?.take?.lines.map((t) => rotTakeTether(t, view.quarterTurns));
@@ -96,11 +96,11 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
         target: view.target,
         splitView,
         ease,
-        floor: <FloorAttacks at={bossAt} />,
+        floor: <FloorAttacks at={bossSpot} />,
         effects: (
           <>
             {hit && <HitEffect key={hit.n} hit={hit.hit} at={hit.at} tanks={hit.tanks} split={view.scene.platforms !== undefined} />}
-            <CountdownRing at={bossAt} />
+            <CountdownRing at={bossSpot} />
           </>
         ),
         runner: (

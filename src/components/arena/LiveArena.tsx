@@ -65,7 +65,7 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
   const sizes = useArenaSizes();
   const a = arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, sizes, clock });
   const { last, hint: shown, head } = a;
-  const bossAt: Point | null = a.boss ? [a.boss.x, a.boss.y] : null;
+  const bossSpot: Point | null = a.boss ? [a.boss.x, a.boss.y] : null;
   const lastLook = last && (last.step.lookAhead ? "later" : last.result.correct ? "correct" : "missedCorrect");
   const hintLook = shown && (shown.step.lookAhead ? "later" : "pick");
   const pickSpot = onPointClick !== undefined && (clock?.pickSpot ?? true);
@@ -176,9 +176,9 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
             <Pieces pieces={a.reveal.labels} />
             <Pieces pieces={a.cues.labels} />
             {last && (last.step.lookAhead || correctLabel) && (
-              <ZoneLabel zone={last.result.zone} kind={last.step.lookAhead ? "later" : "correct"} boss={bossAt} avoid={a.tags} />
+              <ZoneLabel zone={last.result.zone} kind={last.step.lookAhead ? "later" : "correct"} boss={bossSpot} avoid={a.tags} />
             )}
-            {shown && <ZoneLabel zone={shown.zone} kind={shown.step.lookAhead ? "later" : "go"} boss={bossAt} avoid={a.tags} />}
+            {shown && <ZoneLabel zone={shown.zone} kind={shown.step.lookAhead ? "later" : "go"} boss={bossSpot} avoid={a.tags} />}
           </>
         ),
         marks: (
