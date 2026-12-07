@@ -133,7 +133,7 @@ test("drillPicture draws a legacy drill's own players: the start ones, and with 
     boss: { x: 50, y: 50, f: 0 },
     overlays: [],
     party: { slot: "H1", start: { MT: [50, 30] } },
-    steps: [{ question: "Where?", z: { c: [50, 80], r: 10 }, a: ["South."], party: { MT: [50, 30], OT: [60, 30] } }],
+    steps: [{ question: "Where?", z: { c: [50, 80], r: 10 }, answer: ["South."], party: { MT: [50, 30], OT: [60, 30] } }],
   };
   const drill: Drill = { id: "t-legacy", order: 1, phase: "Test", time: "0:10", title: "Legacy", kind: "spread", build: () => sc };
   const plain = drillPicture(drill, "H1", null, 0, SIZES),

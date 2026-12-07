@@ -397,7 +397,10 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
               question: "Where do you wait for the Fire Breath markers?",
               z: SPLIT_BACK[side],
               party: party.wait,
-              a: ["A step back from the middle of the platform's inner edge.", "Fire Breath marks the four players closest to the boss."],
+              answer: [
+                "A step back from the middle of the platform's inner edge.",
+                "Fire Breath marks the four players closest to the boss.",
+              ],
             },
             {
               question: "Where do you bait the first puddle?",
@@ -405,7 +408,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
               drop: MAJESTIC_PUDDLE,
               cue: [yourEnd],
               party: party.first,
-              a: ["In close, at the middle of the platform's inner edge.", "Bait the puddles with the party."],
+              answer: ["In close, at the middle of the platform's inner edge.", "Bait the puddles with the party."],
             },
           ]
         : [
@@ -415,7 +418,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
               drop: MAJESTIC_PUDDLE,
               cue: [yourEnd],
               party: party.first,
-              a: ["In close, at the middle of the platform's inner edge.", "Bait Fire Breath and the first puddle there."],
+              answer: ["In close, at the middle of the platform's inner edge.", "Bait Fire Breath and the first puddle there."],
             },
           ]),
       {
@@ -423,14 +426,14 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
         zf: next,
         drop: MAJESTIC_PUDDLE,
         party: party.puddle(1),
-        a: ["Just outside the first puddle, toward the " + end + " end.", whyEnd, "Stay tight against the inner edge."],
+        answer: ["Just outside the first puddle, toward the " + end + " end.", whyEnd, "Stay tight against the inner edge."],
       },
       {
         question: "Third puddle?",
         zf: next,
         drop: MAJESTIC_PUDDLE,
         party: party.puddle(2),
-        a: ["Just outside the second puddle, toward the " + end + " end again.", "Stay tight against the inner edge."],
+        answer: ["Just outside the second puddle, toward the " + end + " end again.", "Stay tight against the inner edge."],
       },
       tether
         ? {
@@ -454,7 +457,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
             ],
             hits: [...otherWraths(r), ...otherBreaths(r)],
             party: party.lineup,
-            a: [
+            answer: [
               "The " + end + " wall, just outside the portal lines.",
               "Stretch it across: " + toward + " portal, " + end + " end.",
               PORTAL_LINES_WHY,
@@ -470,7 +473,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
             reveal: [...portalLines(side, covered), yourBreath(r), ...otherWraths(r), ...otherMarkers(r)],
             hits: [...otherWraths(r), ...otherBreaths(r)],
             party: party.lineup,
-            a: [
+            answer: [
               "The wall-side corner of waymark " + wm.n + ", out of the portal lines.",
               PORTAL_LINES_WHY,
               "Stay out of the third puddle.",
@@ -536,7 +539,7 @@ export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, 
         ...towerReveal(home, end, knock),
         party: towers.party,
         partyKnock: towers.from,
-        a: [
+        answer: [
           ...towerAnswer(home, end, knock, tether !== null),
           bySlot(s, {
             H1: "Your tower is the SW one, with M1.",
@@ -589,7 +592,7 @@ export function splitTowers(
         ...towerReveal(side, end, knock),
         party: towers.party,
         partyKnock: towers.from,
-        a: [...towerAnswer(side, end, knock, tether !== null), "Your tower is in the quadrant you ended in."],
+        answer: [...towerAnswer(side, end, knock, tether !== null), "Your tower is in the quadrant you ended in."],
       },
     ],
     rule: ["Towers: the quadrant you ended the last tethers and markers in.", ...TOWER_RULE],
@@ -631,7 +634,7 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
         question: "Where do you stack?",
         z: SPLIT_INNER[side],
         party,
-        a: [
+        answer: [
           "In close, at the middle of the platform's inner edge.",
           "All four on the platform stack, so the melee can hit the boss.",
           ...byRole(s, { Healer: ["Both healers may end on one platform: stay near the middle."], Melee: [], Ranged: [], Tank: [] }),
@@ -720,7 +723,7 @@ export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face
         zf: () => towerHalf(side, end, side === back ? "along" : "across"),
         knock: { from: SPLIT_TOWER[side][end], dist: TOWER_KNOCKBACK },
         ...towerReveal(side, end, side === back ? "along" : "across"),
-        a: [
+        answer: [
           side === back
             ? "The " + way(knockDir(side, end, "along")) + " side of the " + quadrant(side, end) + " tower: stay on this platform."
             : "The " + way(knockDir(side, end, "across")) + " side of the " + quadrant(side, end) + " tower: get knocked across.",
@@ -732,7 +735,7 @@ export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face
         question: "He turns over the " + swing + " side. Where do you go?",
         z: corner,
         cue: turn,
-        a: [
+        answer: [
           "The " +
             (safe === "north" ? "N" : "S") +
             (back === "west" ? "W" : "E") +
@@ -774,7 +777,7 @@ export const lineupDrill: Drill["build"] = (s) => {
         knock: { from: CENTER, dist: FLATLINER_KNOCKBACK },
         revealAt: flatlinerThrow,
         party: partyBy(s, (x) => (x === pair ? "you" : flatlinerSpotOf(x))),
-        a: bySlot(s, {
+        answer: bySlot(s, {
           H1: FLATLINER_WEST,
           H2: FLATLINER_EAST,
           M1: FLATLINER_WEST,
@@ -789,7 +792,7 @@ export const lineupDrill: Drill["build"] = (s) => {
         question: "Click your lineup spot.",
         z: lineupZone(home, end),
         party: partyBy(s, (x) => (x === pair ? "you" : lineupSpot(x))),
-        a: bySlot(s, {
+        answer: bySlot(s, {
           H1: LINEUP_WEST,
           H2: LINEUP_EAST,
           M1: LINEUP_WEST,

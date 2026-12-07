@@ -74,7 +74,7 @@ function weaponTagAt(p: Point, u: Point): Point {
     that must miss you, and the spot to stand on when the zone has one. */
 interface WeaponStep {
   z: Zone;
-  a: Lines;
+  answer: Lines;
   reveal: Overlay[];
   hits: Overlay[];
   stand?: Point;
@@ -85,7 +85,7 @@ function axeStep(P: Point, where: string): WeaponStep {
   const middle = addVec(P, unit([50 - P[0], 50 - P[1]]), 28);
   return {
     z: { c: middle, r: 7 },
-    a: ["Axe, " + where + ": Party Stack in the middle.", "Stay outside the axe AoE."],
+    answer: ["Axe, " + where + ": Party Stack in the middle.", "Stay outside the axe AoE."],
     // The axe's hit around him, and the Party Stack the party takes in the middle.
     reveal: [axeHit(P), axeStack(middle)],
     hits: [axeHit(P)],
@@ -107,7 +107,7 @@ function scytheStep(s: SlotName, P: Point, pointAt: number, where: string): Weap
     // scythe is drawn; M1 behind him on the butt side, M2 on the point side; R1 in front of him on the
     // butt side, R2 on the point side (wtfdig).
     z: scytheSpot(P, polar(pointAt - 90 + CLOCK[s], SCYTHE_CLOCK_R, P)),
-    a: [
+    answer: [
       "Scythe, " +
         where +
         ": close in " +
@@ -166,7 +166,7 @@ function swordStep(s: SlotName, P: Point, d: Point, sv: Point, own: string, wher
       show: [hole ? { poly, hole } : { poly }],
       label: addVec(P, unit(addVec([-d[0], -d[1]], sv)), (HW + SWORD_CLEAR) * Math.SQRT2 + 4),
     },
-    a: [
+    answer: [
       "Sword, " + where + ": the pocket behind him, on his " + own + ".",
       "It is on the side he jumped from.",
       "Stand a few steps in from its inner corner.",
@@ -242,7 +242,7 @@ export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
       sv: Point = [L[0] * side, L[1] * side];
     const where = w.where || WHERE[Math.round(w.a / 45) % 8];
     const pointAt = angOf(scytheAxis(w, i));
-    const { z, a, reveal, hits, stand } =
+    const { z, answer, reveal, hits, stand } =
       w.type === "axe"
         ? axeStep(P, where)
         : w.type === "scythe"
@@ -259,7 +259,7 @@ export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
       );
     };
     const party = weaponParty(s, w.type, P, pointAt - 90, pocketSpot(P, d, [-sv[0], -sv[1]]), otherPocket);
-    return { question: ORDINALS[i] + " weapon: click where you go.", z, a, reveal, leave, stand, party, hits };
+    return { question: ORDINALS[i] + " weapon: click where you go.", z, answer, reveal, leave, stand, party, hits };
   });
   return { W, states, steps, overlays, slot: s };
 }
@@ -426,7 +426,7 @@ function tankRawAxe(s: SlotName): Scene {
         question: "Click where you stand.",
         z: { c: AXE_TANKS, r: 5 },
         stand: byTank(s, AXE_TANK_SPOTS),
-        a: ["In front of the boss, stacked with " + other + ".", "You share the tank buster. The other six spread."],
+        answer: ["In front of the boss, stacked with " + other + ".", "You share the tank buster. The other six spread."],
         // You share the buster on purpose; the six spreads must miss you.
         reveal: [rawSteelBuster(AXE_TANKS), ...spreads],
         hits: spreads,
@@ -458,7 +458,7 @@ function tankRawScythe(s: SlotName): Scene {
       {
         question: "Click where you stand.",
         z: { c: spot, r: 8 },
-        a: [
+        answer: [
           byTank(s, { MT: "NW, in front of the boss, for your own tank cone.", OT: "NE, in front of the boss, for your own tank cone." }),
           `${other} takes the other cone. The party stacks south.`,
         ],
@@ -492,7 +492,7 @@ export const rawAxeDrill: Drill["build"] = (s) =>
             question: "Click your spread spot.",
             z: axeSpread(s),
             // A tank plays tankRawAxe; its line is the same.
-            a: [isTank(s) ? `In front of the boss, stacked with ${otherTank(s)}.` : asLine(axeSpreadOf(s))],
+            answer: [isTank(s) ? `In front of the boss, stacked with ${otherTank(s)}.` : asLine(axeSpreadOf(s))],
             ...axeHits(s),
             party: axeParty(s),
           },
@@ -519,7 +519,7 @@ export const rawScytheDrill: Drill["build"] = (s) =>
           {
             question: "Click where the party stacks.",
             z: SCYTHE_STACK,
-            a: ["South, directly behind the boss, inside the shared cone."],
+            answer: ["South, directly behind the boss, inside the shared cone."],
             reveal: SCYTHE_CLEAVES,
             hits: SCYTHE_CLEAVES.slice(0, 2),
             party: scytheParty(s),
@@ -542,7 +542,7 @@ export const tornadoDrill: Drill["build"] = (s) => ({
       question: "Click your tornado bait spot.",
       party: partyBy(s, (x) => TORNADO_BAIT_OF[x]),
       z: tornadoBait(TORNADO_BAIT_OF[s], tornadoOf(s)),
-      a: bySlot(s, {
+      answer: bySlot(s, {
         H1: ["West tornado, on its north side."],
         H2: ["East tornado, on its south side."],
         M1: ["West tornado, on its south side."],

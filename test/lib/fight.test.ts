@@ -188,7 +188,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       const seg = s.fight.segs[0];
       s.t = seg.due[0] - 1;
       const p = promptOf(s);
-      expect(p.text).toBe(seg.scene.steps[0].a[0]);
+      expect(p.text).toBe(seg.scene.steps[0].answer[0]);
       expect(p.tone).toBe("ask");
       expect(p.ring?.urgent).toBe(false);
     });

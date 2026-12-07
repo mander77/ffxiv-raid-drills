@@ -24,7 +24,7 @@ export const danceDrill: Drill["build"] = (s) => ({
       question: "Click your pair spot.",
       z: dancePairZone(DANCE_PAIRS[danceSupport(s)]),
       party: danceParty(s),
-      a: [asLine(dancePairOf(s))],
+      answer: [asLine(dancePairOf(s))],
       // The lines explode as the pairs land (Hurricane Explosion, 10 yalms wide), and the pair
       // shares its stack where it stands.
       reveal: DANCE_LINES.map((l) => hurricaneLine([l.x, l.y], [l.x2, l.y2])),

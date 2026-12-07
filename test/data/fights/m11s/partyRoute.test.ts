@@ -211,7 +211,7 @@ test("after each weapon, nobody stands in the sword's cross, the axe's hit or th
     for (const { sc, k, code } of scenesOf(M11S, d)) {
       sc.steps.forEach((st, j) => {
         const reveal = st.reveal ?? [],
-          kind = st.a[0].split(",")[0];
+          kind = st.answer[0].split(",")[0];
         // The attacks everyone dodges: the cross (the reveal less its two Line Stacks), or the weapon's first piece.
         const dodge = kind === "Sword" ? reveal.slice(0, -2) : kind === "Axe" || kind === "Scythe" ? reveal.slice(0, 1) : [];
         for (const [who, p] of partyAfter(M11S, sc, k)[j + 1])

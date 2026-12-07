@@ -217,7 +217,7 @@ export function DrillScreen({
             tone: "incorrect",
             text: (
               <p>
-                <span className="font-semibold">Not there.</span> {last.why ?? sc.steps[n - 1].a[0]}
+                <span className="font-semibold">Not there.</span> {last.why ?? sc.steps[n - 1].answer[0]}
               </p>
             ),
             actions: (
@@ -235,7 +235,7 @@ export function DrillScreen({
             state: "ask",
             tone: "ask",
             count: `${n + 1}/${sc.steps.length}`,
-            text: <p className="font-medium">{shown ? sc.steps[n].a[0] : sc.steps[n].question}</p>,
+            text: <p className="font-medium">{shown ? sc.steps[n].answer[0] : sc.steps[n].question}</p>,
             actions: (
               <>
                 <Button size="sm" variant="outline" aria-pressed={shown} onClick={handleShowMe}>
@@ -282,9 +282,9 @@ export function DrillScreen({
       {multi && <StepChips count={sc.steps.length} results={results} at={at ?? undefined} onPick={done ? goToStep : undefined} />}
       {/* Your answer goes under the chips: the last one, or the step the chips show. */}
       {seen ? (
-        <LastAnswer correct={seen.r.correct} answer={sc.steps[seen.at].a} why={seen.r.why} />
+        <LastAnswer correct={seen.r.correct} answer={sc.steps[seen.at].answer} why={seen.r.why} />
       ) : (
-        last && <LastAnswer correct={last.correct} answer={sc.steps[n - 1].a} why={last.why} />
+        last && <LastAnswer correct={last.correct} answer={sc.steps[n - 1].answer} why={last.why} />
       )}
       {/* The rule says why the spot is correct: at the end, and with Show me, which gives where. */}
       {(done || shown) && <RuleBox rule={sc.rule} />}

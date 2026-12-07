@@ -22,7 +22,8 @@ const segTitled = (f: M11sBuild, title: string) => {
 };
 const WEAPON = new Set(["axe", "sword", "scythe"]);
 /** The weapons in the order the boss takes them, read from the step answers ("Axe, east: ..."). */
-const orderIn = (steps: Array<{ a: readonly string[] }>): string => steps.map((st) => st.a[0].split(",")[0].toLowerCase()).join("-");
+const orderIn = (steps: Array<{ answer: readonly string[] }>): string =>
+  steps.map((st) => st.answer[0].split(",")[0].toLowerCase()).join("-");
 
 /* What the arena shows for each pick, read from the built scenes, not only from f.picks. */
 const SHOWS: { [K in keyof Picks]: (f: M11sBuild, v: string) => boolean } = {
@@ -32,7 +33,7 @@ const SHOWS: { [K in keyof Picks]: (f: M11sBuild, v: string) => boolean } = {
   // The Void Stardust stretch asks for the first weapon, then the puddles, then all three weapons.
   set2: (f, v) =>
     orderIn(segTitled(f, "Void Stardust into").scene.steps.slice(5)) === v &&
-    segTitled(f, "Void Stardust into").scene.steps[0].a[0].startsWith(`The ${v.split("-")[0]},`),
+    segTitled(f, "Void Stardust into").scene.steps[0].answer[0].startsWith(`The ${v.split("-")[0]},`),
   // The first of the six weapons spawns south and slightly west for clockwise, slightly east otherwise.
   ult: (f, v) => {
     const o = segTitled(f, "Ultimate Trophy Weapons").scene.overlays.find((x) => x.spawn === 0 && WEAPON.has(x.t));
@@ -59,7 +60,7 @@ const SHOWS: { [K in keyof Picks]: (f: M11sBuild, v: string) => boolean } = {
   // With no puddles, you go under the boss, and the fireball says where your tether ended.
   wall: (f, v) =>
     v === "none"
-      ? segTitled(f, "Ecliptic Stampede: Towers and Tether").scene.steps[1].a[0].startsWith("Under the boss") &&
+      ? segTitled(f, "Ecliptic Stampede: Towers and Tether").scene.steps[1].answer[0].startsWith("Under the boss") &&
         Boolean(
           f.segs.find((seg) => /^m-ecl-(two|four)$/.test(seg.drills[0]))?.scene.setup.some((line) => line.startsWith("You took a tether")),
         )
@@ -67,10 +68,10 @@ const SHOWS: { [K in keyof Picks]: (f: M11sBuild, v: string) => boolean } = {
           f.segs
             .find((seg) => /^m-ecl-(two|four)$/.test(seg.drills[0]))
             ?.scene.setup.some((line) => line.includes(`${v.toUpperCase()} wall`)),
-        ) && segTitled(f, "Ecliptic Stampede: Puddles").scene.steps[1].a[0].includes(`${v} wall`),
+        ) && segTitled(f, "Ecliptic Stampede: Puddles").scene.steps[1].answer[0].includes(`${v} wall`),
   // With the party, the answer is in the tower; with the tanks, out of it.
   kick: (f, v) =>
-    segTitled(f, "Heartbreak Kick").scene.steps[0].a[0] ===
+    segTitled(f, "Heartbreak Kick").scene.steps[0].answer[0] ===
     (v === "party" ? "In the tower, with the party." : "Anywhere out of the tower."),
 };
 

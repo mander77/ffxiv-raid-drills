@@ -163,13 +163,13 @@ function meleeFirstMeteor(s: SlotName): Scene {
       {
         question: "The melee bait the first meteors. Where do you go?",
         z: { c: CENTER, r: MELEE_BAIT_R },
-        a: ["Under the boss.", "Be one of the two closest players, so the marker goes to you."],
+        answer: ["Under the boss.", "Be one of the two closest players, so the marker goes to you."],
         party: partyBy(s, (x) => party(x, "you")),
       },
       {
         question: "You have a meteor marker. Where do you drop it?",
         z: ne ? M1_METEOR : M2_METEOR,
-        a: ne ? [asLine(METEOR_DROP.M1)] : [asLine(METEOR_DROP.M2), "It starts the SW row of rocks."],
+        answer: ne ? [asLine(METEOR_DROP.M1)] : [asLine(METEOR_DROP.M2), "It starts the SW row of rocks."],
         party: partyBy(s, (x) => party(x, otherRock)),
         revealAt: (p) => [meteorHit(p), rock(p)],
         // The first Line Stack goes NW through the party as the meteors land.
@@ -211,7 +211,7 @@ function secondLineStack(s: SlotName): Scene {
       {
         question: "Healers bait the second meteors. Where do you stand for the Line Stack?",
         z: { c: stackBehind(45), r: 7 },
-        a: ["NE, behind the NE rock.", "The Line Stack breaks the rock.", walkOut(3, cactbot("Fearsome Fireball", 2))],
+        answer: ["NE, behind the NE rock.", "The Line Stack breaks the rock.", walkOut(3, cactbot("Fearsome Fireball", 2))],
         party: partyBy(s, (x) => (isTank(x) ? tethers.tanks[x] : x === "H1" || x === "H2" ? healerRock[x] : "you")),
         reveal: [
           lineThrough(45),
@@ -265,7 +265,7 @@ function rangedThirdMeteor(s: SlotName): Scene {
       {
         question: "The ranged bait the third meteors. Where do you go?",
         z: THIRD_BAIT,
-        a: [
+        answer: [
           "Under the boss, away from the NE rock.",
           "Be one of the two closest players, so the marker goes to you.",
           "The broken NE rock explodes now: stay out of it.",
@@ -277,7 +277,7 @@ function rangedThirdMeteor(s: SlotName): Scene {
       {
         question: "You have a meteor marker. Where do you drop it?",
         z: sw ? R1_METEOR : R2_METEOR,
-        a: sw
+        answer: sw
           ? [asLine(METEOR_DROP.R1), "In line with the other two SW rocks."]
           : [asLine(METEOR_DROP.R2), "The last Line Stack breaks it."],
         party: partyBy(s, (x) => party(x, otherRock)),
@@ -312,7 +312,7 @@ function tankFirstStack(s: SlotName): Scene {
         question: "Where do you stand for the first Line Stack?",
         z: FIRST_STACK_FRONT,
         stand: byTank(s, FIRST_STACK_TANKS),
-        a: ["NW, under the boss, in front of the Line Stack.", "Farther out than the melee who bait the meteors."],
+        answer: ["NW, under the boss, in front of the Line Stack.", "Farther out than the melee who bait the meteors."],
         party: partyBy(s, (x) =>
           x === other
             ? byTank(other, FIRST_STACK_TANKS)
@@ -376,7 +376,7 @@ export function tankTetherScene(s: SlotName, set: TetherSet, given?: ReturnType<
         z: tetherLine(mine.portal, mine.rock, byTank(s, tethers.tanks), tankKeepsClearOf(set)),
         // The rock the last set broke explodes while you wait on your tether.
         cue: f.earlier ? rockBlast(f.earlier).map((o) => ({ ...o, until: 0 })) : [],
-        a: [
+        answer: [
           north ? "On the tether to the northern rock." : "On the tether to the southern rock.",
           "On its line, clear of the party and of every rock.",
           drops.length > 0 ? "Not under the boss: the meteor baiters stand there." : "Not under the boss.",
@@ -410,7 +410,7 @@ function firstLineStack(s: SlotName): Scene {
         question: "Where do you stand for the first Line Stack?",
         z: { c: polar(315, MELEE_R), r: 7 },
         party: partyBy(s, (x) => (isTank(x) ? FIRST_STACK_TANKS[x] : x === "M1" ? METEOR_ROCKS.ne : x === "M2" ? METEOR_ROCKS.sw : "you")),
-        a: ["NW, in the Line Stack, behind the tanks.", "The tanks stand in front for this first one."],
+        answer: ["NW, in the Line Stack, behind the tanks.", "The tanks stand in front for this first one."],
         reveal: [lineThrough(315), meteorHit(METEOR_ROCKS.ne), meteorHit(METEOR_ROCKS.sw)],
         hits: [],
       },
@@ -452,7 +452,7 @@ function healerSecondMeteor(s: SlotName): Scene {
       {
         question: "Healers bait the next meteors. Where do you go?",
         z: { c: CENTER, r: HITBOX },
-        a: ["Under the boss.", "Be one of the two closest players, so the marker goes to you."],
+        answer: ["Under the boss.", "Be one of the two closest players, so the marker goes to you."],
         // Both healers go in (Hector's video, 9:43). The melee and ranged get ready behind the NE
         // rock for the Line Stack; the tanks wait for the tethers.
         party: partyBy(s, (x) => (isTank(x) ? FIRST_STACK_TANKS[x] : partyOf(x).role === "Healer" ? "you" : NE_STACK_AT(x))),
@@ -460,7 +460,7 @@ function healerSecondMeteor(s: SlotName): Scene {
       {
         question: "You have a meteor marker. Where do you drop it?",
         z: byHealer(s, { H1: H1_METEOR, H2: H2_METEOR }),
-        a: byHealer(s, { H1: [asLine(METEOR_DROP.H1)], H2: [asLine(METEOR_DROP.H2), asLine(H2_METEOR_OUT)] }),
+        answer: byHealer(s, { H1: [asLine(METEOR_DROP.H1)], H2: [asLine(METEOR_DROP.H2), asLine(H2_METEOR_OUT)] }),
         // The tank tethers to M1's and M2's rocks come just after the markers. The second Line
         // Stack goes off NE, through the party, just before the meteors land, so it shows only
         // once you answer: drawn early, it would give away where the Line Stacks go. The NE rock
@@ -510,7 +510,7 @@ function thirdLineStack(s: SlotName): Scene {
       {
         question: "Where do you stand for this Line Stack?",
         z: { c: stackBehind(315), r: 7 },
-        a: ["NW, behind the NW rock.", "Farther from the boss than the rock.", walkOut(4, cactbot("Fearsome Fireball", 3))],
+        answer: ["NW, behind the NW rock.", "Farther from the boss than the rock.", walkOut(4, cactbot("Fearsome Fireball", 3))],
         // R1 drops far SW, R2 NE in max melee (Hector's video, 11:15; wtfdig).
         party: partyBy(s, (x) => (isTank(x) ? tethers.tanks[x] : x === "R1" ? METEOR_ROCKS.sw3 : x === "R2" ? METEOR_ROCKS.ne2 : "you")),
         // The NE rock, which the second Line Stack broke, explodes while you go.
@@ -570,7 +570,7 @@ function lastLineStack(s: SlotName): Scene {
       {
         question: "Where do you stand for the fourth Line Stack?",
         z: { c: stackBehind(45), r: 7 },
-        a: ["Behind the NE rock, to break it.", walkOut(5, cactbot("Fearsome Fireball", 4))],
+        answer: ["Behind the NE rock, to break it.", walkOut(5, cactbot("Fearsome Fireball", 4))],
         party: partyBy(s, (x) => (isTank(x) ? tethers.tanks[x] : "you")),
         // The NW rock, which the third Line Stack broke, explodes while you go.
         cue: rockBlast(METEOR_ROCKS.nw).map((o) => ({ ...o, until: 0 })),
@@ -581,7 +581,7 @@ function lastLineStack(s: SlotName): Scene {
       {
         question: "Triple Tyrannhilation is next. Where do you hide?",
         z: TRIPLE_HIDE,
-        a: ["SW, behind the row of three rocks.", "Stay until the third hit."],
+        answer: ["SW, behind the row of three rocks.", "Stay until the third hit."],
         // The NE rock, which the fourth Line Stack broke, explodes while you go.
         cue: rockBlast(METEOR_ROCKS.ne2).map((o) => ({ ...o, until: 1 })),
         reveal: tripleHit(1),
@@ -590,14 +590,14 @@ function lastLineStack(s: SlotName): Scene {
       {
         question: "The first Shockwave broke the nearest rock. Where now?",
         z: TRIPLE_HIDE,
-        a: ["Stay behind the row of rocks.", "Each Shockwave breaks the nearest rock."],
+        answer: ["Stay behind the row of rocks.", "Each Shockwave breaks the nearest rock."],
         reveal: tripleHit(2),
         party: hide,
       },
       {
         question: "Only the last rock is left. Where now?",
         z: TRIPLE_HIDE,
-        a: ["Stay behind the last rock.", "It blocks the third and last Shockwave."],
+        answer: ["Stay behind the last rock.", "It blocks the third and last Shockwave."],
         reveal: tripleHit(3),
         party: hide,
       },

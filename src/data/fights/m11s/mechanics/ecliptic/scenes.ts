@@ -112,7 +112,7 @@ function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
     (n, i): Step => ({
       question: `Heartbreak Kick: ${n} hits. Where do you stand?`,
       z: where(i),
-      a:
+      answer:
         way === "party"
           ? byRole(s, {
               Healer: ["In the tower, with the party.", "Heal between the hits."],
@@ -209,7 +209,7 @@ export function eclipticScene(s: EclBaiter, { meteors, partner }: EclStart): Sce
       ...(i < 4 ? { z: wallDrop(p) } : { zf: innerPuddle(wall, p) }),
       stand: p,
       drop: ATOMIC_PUDDLE,
-      a: answer(i),
+      answer: answer(i),
       // The other marked player drops a puddle along the other wall at the same time; the towers
       // appear while the fifth puddle drops.
       // The proximity AoEs show with the first one, as you pick your wall.
@@ -235,7 +235,7 @@ export function eclipticScene(s: EclBaiter, { meteors, partner }: EclStart): Sce
       {
         question: "Where do you stand?",
         z: { c: ECL_START[s], r: 9 },
-        a: [asLine(ECL_START_AT[s])],
+        answer: [asLine(ECL_START_AT[s])],
         party: eclStartParty(s, underBoss),
         // The markers come as you get there, on you and on one other player.
         reveal: startMarkers([s, partner]),
@@ -245,7 +245,7 @@ export function eclipticScene(s: EclBaiter, { meteors, partner }: EclStart): Sce
       {
         question: "Puddles done. The others soak the towers and take the tethers. Where do you wait?",
         z: ECL_WAIT[wall],
-        a:
+        answer:
           wall === "north"
             ? [
                 "NW of the boss, close to his middle.",
@@ -379,7 +379,7 @@ export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclM
       {
         question: "Where do you stand?",
         z: { c: ECL_START[s], r: 9 },
-        a: [asLine(ECL_START_AT[s])],
+        answer: [asLine(ECL_START_AT[s])],
         party: eclStartParty(s, underBoss),
         // The markers come as you get there, on two of the others.
         reveal: startMarkers(marked),
@@ -391,7 +391,7 @@ export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclM
         cue: proximityDots(meteors),
         // The marked players go to their walls; everyone else stacks under the boss with you.
         party: partyBy(s, (x) => (isMarked(x) ? onWall(x, 0) : "you")),
-        a: ["Under the boss, with the tanks and melee.", "The marked players drop their puddles along the north and south walls."],
+        answer: ["Under the boss, with the tanks and melee.", "The marked players drop their puddles along the north and south walls."],
       },
       {
         question: "Towers. Which one do you soak?",
@@ -399,7 +399,7 @@ export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclM
         stand: tower,
         cue: [...allPuddles(meteors), ...towers],
         party: partyBy(s, (x) => (isMarked(x) ? onWall(x, 5) : (soakers[x] ?? underBoss(x)))),
-        a: [`The ${mine.toUpperCase()} two-player tower, dead center.`, why, "A melee stands on its edge, by the boss."],
+        answer: [`The ${mine.toUpperCase()} two-player tower, dead center.`, why, "A melee stands on its edge, by the boss."],
         // The towers go off: you soak your own, and the other three must miss you.
         reveal: hitsOf,
         hits: hitsOf.filter((_h, i) => ECL_CORNERS[i] !== mine),
@@ -409,7 +409,10 @@ export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclM
         z: CORNER_BOX[corner],
         stand,
         cue: eclPortals(),
-        a: [`The ${corner.toUpperCase()} corner.`, `Opposite your portal is the ${OPPOSITE[wall]} wall. Then clockwise, to the corner.`],
+        answer: [
+          `The ${corner.toUpperCase()} corner.`,
+          `Opposite your portal is the ${OPPOSITE[wall]} wall. Then clockwise, to the corner.`,
+        ],
         // All four lines go off. Yours goes through you; the other three must miss you.
         reveal: eclWraths(),
         hits: ECL_CORNERS.filter((c) => c !== corner).map(eclWrathAt),
@@ -447,7 +450,7 @@ export function eclTwoWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan):
         question: "Which Line Stack do you join? Click it.",
         party: fireballParty(plan, false),
         z: twoWaySpot(east, tethered ? TWO_WAY_TETHERED : TWO_WAY_MARKED),
-        a: tethered
+        answer: tethered
           ? [`The ${side} Line Stack, behind the players by the boss.`, "The melee bait it under the boss, so stay farther out."]
           : [`The ${side} Line Stack, in max melee.`, "The melee bait it under the boss, in front of you."],
         // You join one Line Stack; the other must miss you.
@@ -477,7 +480,7 @@ export function eclFourWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan)
         question: "Which Pair Stack do you take?",
         z,
         party: fireballParty(plan, true),
-        a: isEclCorner(p)
+        answer: isEclCorner(p)
           ? [`${p.toUpperCase()}, on your corner's intercardinal, behind the player by the boss.`]
           : p === "south"
             ? ["NE, under the boss."]
@@ -524,7 +527,7 @@ export function meleeEclScene(
       {
         question: "Ecliptic Stampede starts. Where do you stand?",
         z: { c: CENTER, r: HITBOX },
-        a: [asLine(ECL_START_AT[s]), "Melee never get the puddle markers."],
+        answer: [asLine(ECL_START_AT[s]), "Melee never get the puddle markers."],
         party: eclStartParty(s, () => "you"),
         // The markers come as you get there, on two of the healers and ranged.
         reveal: startMarkers(marked),
@@ -534,7 +537,7 @@ export function meleeEclScene(
         question: `${marked[0]} and ${marked[1]} are marked. Where do you stay while they drop their puddles?`,
         z: { c: CENTER, r: HITBOX },
         cue: proximityDots(meteors),
-        a: ["Under the boss, with the tanks.", "The marked players drop their puddles along the north and south walls."],
+        answer: ["Under the boss, with the tanks.", "The marked players drop their puddles along the north and south walls."],
         party: partyBy(s, (x) => (isMarked(x) ? onWall(x, 0) : "you")),
       },
       {
@@ -543,7 +546,7 @@ export function meleeEclScene(
         stand: edge,
         cue: [...allPuddles(meteors), ...towers],
         party: partyBy(s, (x) => (isMarked(x) ? onWall(x, 5) : (soakers[x] ?? underBoss(x)))),
-        a: [
+        answer: [
           `The ${mine.toUpperCase()} two-player tower, on its edge by the boss.`,
           `${s} takes the first two-player tower ${spotOf(ECL_TOWER_WAY, s)} from A.`,
           "A healer or ranged stands dead center, so the tether goes to them.",
@@ -556,7 +559,7 @@ export function meleeEclScene(
         question: "The others take the tethers. Where do you wait?",
         z: { c: wait, r: 3.5 },
         cue: eclPortals(),
-        a: [`${spotOf(ECL_MELEE_WAIT, s)}, under the boss.`, "No tether goes to you, and the four tether lines miss you."],
+        answer: [`${spotOf(ECL_MELEE_WAIT, s)}, under the boss.`, "No tether goes to you, and the four tether lines miss you."],
         party: partyBy(s, (x) => eclEnd(plan, x)),
         reveal: eclWraths(),
         hits: eclWraths(),
@@ -585,7 +588,7 @@ export function meleeTwoWayScene(s: SlotName, [meteors, plan]: [EclMeteors, EclP
         question: "Which Line Stack do you bait? Click it.",
         party: fireballParty(plan, false),
         z: twoWaySpot(!west, TWO_WAY_MELEE),
-        a: [`The ${spotOf(TWO_WAY_MELEE_SIDE, s)} Line Stack, under the boss.`, "You bait it: the others stand behind you."],
+        answer: [`The ${spotOf(TWO_WAY_MELEE_SIDE, s)} Line Stack, under the boss.`, "You bait it: the others stand behind you."],
         reveal: [twoWayFireball(CENTER, [0, 50]), twoWayFireball(CENTER, [100, 50])],
         hits: [twoWayFireball(CENTER, west ? [100, 50] : [0, 50])],
       },
@@ -607,7 +610,7 @@ export function meleeFourWayScene(s: SlotName, [meteors, plan]: [EclMeteors, Ecl
         question: "Which Pair Stack do you take?",
         party: fireballParty(plan, true),
         z: fourWayNear(deg, { c: POINT_AT(deg, dist(FOUR_WAY_NEAR.north.c, CENTER)), r: FOUR_WAY_NEAR.north.r }),
-        a: [`${spotOf(ECL_MELEE_WAIT, s)}, under the boss.`],
+        answer: [`${spotOf(ECL_MELEE_WAIT, s)}, under the boss.`],
         reveal: [315, 45, 225, 135].map((a) => fourWayFireball(CENTER, POINT_AT(a, 10))),
         hits: [315, 45, 225, 135].filter((a) => a !== deg).map((a) => fourWayFireball(CENTER, POINT_AT(a, 10))),
       },
@@ -644,7 +647,7 @@ export function tankEclScene(s: SlotName, corner: EclCorner, meteors: EclMeteors
       {
         question: "Ecliptic Stampede starts. Where do you stand?",
         z: { c: CENTER, r: HITBOX },
-        a: [asLine(ECL_START_AT[s]), "Tanks never get the puddle markers."],
+        answer: [asLine(ECL_START_AT[s]), "Tanks never get the puddle markers."],
         party: eclStartParty(s, () => "you"),
         reveal: startMarkers(marked),
         hits: [],
@@ -653,7 +656,7 @@ export function tankEclScene(s: SlotName, corner: EclCorner, meteors: EclMeteors
         question: `${marked[0]} and ${marked[1]} are marked. Where do you stay while they drop their puddles?`,
         z: { c: CENTER, r: HITBOX },
         cue: proximityDots(meteors),
-        a: ["Under the boss, with the melee.", "The marked players drop their puddles along the north and south walls."],
+        answer: ["Under the boss, with the melee.", "The marked players drop their puddles along the north and south walls."],
         party: partyBy(s, (x) => (isMarked(x) ? onWall(x, 0) : "you")),
       },
       {
@@ -662,7 +665,7 @@ export function tankEclScene(s: SlotName, corner: EclCorner, meteors: EclMeteors
         stand: tower,
         cue: [...allPuddles(meteors), ...towers],
         party: partyBy(s, (x) => (isMarked(x) ? onWall(x, 5) : (soakers[x] ?? underBoss(x)))),
-        a: [
+        answer: [
           `The ${mine.toUpperCase()} tank tower, alone: anywhere in it.`,
           `${s} takes the first tank tower ${spotOf(ECL_TOWER_WAY, s)} from A.`,
         ],
@@ -674,7 +677,10 @@ export function tankEclScene(s: SlotName, corner: EclCorner, meteors: EclMeteors
         z: CORNER_BOX[corner],
         stand,
         cue: eclPortals(),
-        a: [`The ${corner.toUpperCase()} corner.`, `Opposite your portal is the ${OPPOSITE[wall]} wall. Then clockwise, to the corner.`],
+        answer: [
+          `The ${corner.toUpperCase()} corner.`,
+          `Opposite your portal is the ${OPPOSITE[wall]} wall. Then clockwise, to the corner.`,
+        ],
         reveal: eclWraths(),
         hits: ECL_CORNERS.filter((c) => c !== corner).map(eclWrathAt),
         party: partyBy(s, (x) => eclEnd(plan, x)),
