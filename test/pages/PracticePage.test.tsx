@@ -63,7 +63,7 @@ test("a link with a code keeps that pattern", () => {
 test("a correct click answers the step and counts in your score", () => {
   open(`/practice/${FIRST.id}/${CODE}`);
   clickAt(firstRightSpot());
-  assert.ok(screen.getByText("Correct", { selector: "[role=status]" }));
+  assert.ok(screen.getAllByRole("status").some((s) => s.textContent === "Correct"));
   assert.deepEqual(useProgressStore.getState().scores.m11s?.H1?.[FIRST.id], { seen: 1, correct: 1 });
   assert.ok(arena().querySelector(".zlabel"), "the correct spot is tagged");
 });
@@ -75,7 +75,7 @@ test("Show me draws the spot, and a try with it does not count", async () => {
   assert.ok(arena().querySelector(".zone.pick"), "the correct area shows in blue");
   assert.equal(screen.getByRole("button", { name: "Hide" }).getAttribute("aria-pressed"), "true");
   clickAt(firstRightSpot());
-  assert.ok(screen.getByText("Correct", { selector: "[role=status]" }));
+  assert.ok(screen.getAllByRole("status").some((s) => s.textContent === "Correct"));
   assert.isUndefined(useProgressStore.getState().scores.m11s?.H1?.[FIRST.id]);
 });
 

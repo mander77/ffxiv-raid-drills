@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { useFight } from "../../hooks/useFight";
@@ -45,6 +45,9 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
   const visit = useProgressStore((s) => s.visit);
   const newRound = useProgressStore((s) => s.newRound);
   const finish = useProgressStore((s) => s.finish);
+  /** You went from card to card here: each new card puts the focus on its question, as the button
+      you used goes with the old card. Not on the first card the page opens on. */
+  const [moved, setMoved] = useState(false);
 
   const i = items.findIndex((it) => it.id === card);
   const item = i >= 0 ? items[i] : undefined;
@@ -55,6 +58,10 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
   }, [item, fightId, tab, visit]);
 
   const link = (id: string): string => inFight(`/${tab}/${id}`);
+  function goTo(id: string): void {
+    setMoved(true);
+    navigate(link(id));
+  }
 
   // A fight with no cards on this tab yet: say so, as there is no first card to open.
   if (items.length === 0) {
@@ -90,7 +97,7 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
   if (!item) return <Navigate to={link(items[0].id)} replace />;
 
   function goNext(): void {
-    if (i < items.length - 1) navigate(link(items[i + 1].id));
+    if (i < items.length - 1) goTo(items[i + 1].id);
     else {
       finish(fightId, tab);
       navigate(inFight(`/${tab}`));
@@ -104,17 +111,11 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
           <span className="font-semibold text-foreground">{item.phase}</span> · {item.time} · Card {i + 1} of {items.length}
         </p>
         <div className="flex gap-2">
-          <Button variant="outline" size="sm" aria-label="Back a Card" disabled={i <= 0} onClick={() => navigate(link(items[i - 1].id))}>
+          <Button variant="outline" size="sm" aria-label="Back a Card" disabled={i <= 0} onClick={() => goTo(items[i - 1].id)}>
             <PreviousCardIcon aria-hidden="true" />
             Back
           </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            aria-label="Next Card"
-            disabled={i >= items.length - 1}
-            onClick={() => navigate(link(items[i + 1].id))}
-          >
+          <Button variant="outline" size="sm" aria-label="Next Card" disabled={i >= items.length - 1} onClick={() => goTo(items[i + 1].id)}>
             Next
             <NextCardIcon aria-hidden="true" />
           </Button>
@@ -128,7 +129,7 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
             size="sm"
             className="shrink-0 rounded-full"
             aria-current={g.ids.includes(item.id) ? "true" : undefined}
-            onClick={() => navigate(link(g.ids[0]))}
+            onClick={() => goTo(g.ids[0])}
           >
             {g.name}
           </Button>
@@ -149,6 +150,7 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
         top={top}
         onAnswer={(correct) => record({ fightId, slot, id: item.id, correct, tab })}
         onNext={goNext}
+        focusQuestion={moved}
       />
     </>
   );

@@ -20,26 +20,39 @@ export interface PromptBarProps {
       three lines, the longest a Practice prompt runs on a 375 px phone: the bar's height never
       changes, so the arena under it stays still. */
   steady?: boolean;
+  /** Names what the bar says after an answer. A bar that stays on screen glows again when it
+      changes, as a new bar would. */
+  glowKey?: string;
   className?: string;
 }
 
 /** The prompt bar, the same on every tab that asks something (Learn, Timeline, Pressure's quick
     round, Practice): the question, its count and the buttons that go on, in one place. After the
     answer it turns green or red and says how it went, where the eye already is, and glows once.
-    On a narrow screen put it in a StickyBar, so it stays in view while the page scrolls. */
-export function PromptBar({ tone = "ask", count, children, actions, steady = false, className }: PromptBarProps) {
+    On a narrow screen put it in a StickyBar, so it stays in view while the page scrolls.
+    The text is a live region, so a screen reader reads each new question or result. Keep one bar
+    on screen while the question changes: a region drawn new, with its text already in it, may not
+    be read. Put no other live region inside it. */
+export function PromptBar({ tone = "ask", count, children, actions, steady = false, glowKey, className }: PromptBarProps) {
   return (
     <div
       className={cn(
-        "flex items-center gap-3 rounded-lg border px-3 py-2",
+        "relative flex items-center gap-3 rounded-lg border px-3 py-2",
         steady && "max-lg:flex-wrap",
         tone === "ask" && "bg-card",
         tone === "correct" && "border-success-foreground bg-success",
         tone === "incorrect" && "border-danger-foreground bg-danger",
-        tone !== "ask" && "motion-safe:animate-attention",
         className,
       )}
     >
+      {/* The glow, drawn new for each result, so it plays again while the bar stays. */}
+      {tone !== "ask" && (
+        <span
+          key={glowKey}
+          aria-hidden="true"
+          className="pointer-events-none absolute -inset-px rounded-lg motion-safe:animate-attention"
+        />
+      )}
       {tone === "correct" ? (
         <CorrectIcon aria-hidden="true" className="shrink-0 text-success-foreground" />
       ) : tone === "incorrect" ? (
@@ -53,7 +66,11 @@ export function PromptBar({ tone = "ask", count, children, actions, steady = fal
       )}
       <div
         className={cn("min-w-0 flex-1 text-sm", steady && "max-lg:flex max-lg:min-h-15 max-lg:flex-col max-lg:justify-center")}
+        // The bar's one live region. Only what changes is read (aria-atomic false): after an
+        // answer the result, not the question again.
+        role="status"
         aria-live="polite"
+        aria-atomic="false"
       >
         {children}
       </div>

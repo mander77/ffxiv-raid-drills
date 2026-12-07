@@ -97,6 +97,8 @@ export function QuickRound({ onBack }: QuickRoundProps) {
       onAnswer={(correct) => handleAnswer(item.id, correct)}
       onTimeout={() => handleTimeout(item.id)}
       onNext={() => setI(i + 1)}
+      // Every card after the first replaces the one whose Next you used.
+      focusQuestion={i > 0}
     />
   );
 }

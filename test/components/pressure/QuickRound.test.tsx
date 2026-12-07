@@ -19,6 +19,11 @@ test("it asks one card at a time, and Next goes on to the next", async () => {
   await user.click(within(screen.getByRole("group", { name: "Answers" })).getAllByRole("button")[0]);
   await user.click(screen.getByRole("button", { name: "Next" }));
   assert.ok(screen.getByText(new RegExp(`Card 2 of ${QUICK_SIZE}`)));
+  assert.equal(
+    document.activeElement,
+    within(screen.getByRole("status")).getByRole("heading", { level: 2 }),
+    "the new card's question takes the focus from the Next that went",
+  );
 });
 
 test("Quit goes back to the start", async () => {

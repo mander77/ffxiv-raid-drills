@@ -40,12 +40,25 @@ export interface QuestionCardProps {
   decideSecs?: number;
   /** Called once, when the time runs out before an answer. */
   onTimeout?: () => void;
+  /** The card replaces one you went on from: the question takes the focus, which was on a
+      button of the card before, so the keyboard and a screen reader carry on from the question. */
+  focusQuestion?: boolean;
 }
 
 /** A multiple-choice card. A Learn card has an arena picture, and its answers show on the picture
     before you lock one in. A Timeline card has a picture of the fight timeline instead.
     Give it a `key` per card and slot, so each card starts fresh. */
-export function QuestionCard({ item, slot, previewAnswers = false, top, onAnswer, onNext, decideSecs, onTimeout }: QuestionCardProps) {
+export function QuestionCard({
+  item,
+  slot,
+  previewAnswers = false,
+  top,
+  onAnswer,
+  onNext,
+  decideSecs,
+  onTimeout,
+  focusQuestion = false,
+}: QuestionCardProps) {
   // TS note: a function passed to useState runs only on the first draw, so the answers are built
   // and shuffled once per card, not on every draw.
   const [q] = useState(() => item.build(slot));
@@ -56,6 +69,7 @@ export function QuestionCard({ item, slot, previewAnswers = false, top, onAnswer
   const [sel, setSel] = useState<number | null>(null);
   /** The answer you point at or move to with Tab. It shows on the picture while you do. */
   const [hover, setHover] = useState<number | null>(null);
+  const question = useRef<HTMLHeadingElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const correct = useRef<HTMLButtonElement>(null);
   const rule = useRef<HTMLDivElement>(null);
@@ -85,6 +99,11 @@ export function QuestionCard({ item, slot, previewAnswers = false, top, onAnswer
     if (previews) setSel(i);
     else lockIn(i);
   }
+
+  // A new card: the question takes the focus from the button that went on, which is gone.
+  useEffect(() => {
+    if (focusQuestion) question.current?.focus({ preventScroll: true });
+  }, [focusQuestion]);
 
   // After the answer, Next takes the focus, so Enter goes on, and what changed scrolls into view.
   // On a wide screen the rule sits under the prompt bar, always in view, and the answers scroll in
@@ -148,12 +167,15 @@ export function QuestionCard({ item, slot, previewAnswers = false, top, onAnswer
         )
       }
     >
-      {answered && (
-        <p className="font-semibold" role="status">
-          {slow ? "Froze: the time ran out." : pickedCorrect ? "Correct." : "Not this one."}
-        </p>
-      )}
-      <h2 className={cn("text-balance", answered ? "text-muted-foreground" : "text-base font-semibold")}>{q.prompt}</h2>
+      {answered && <p className="font-semibold">{slow ? "Froze: the time ran out." : pickedCorrect ? "Correct." : "Not this one."}</p>}
+      {/* tabIndex -1: the code can focus the question, but Tab passes it by. */}
+      <h2
+        ref={question}
+        tabIndex={-1}
+        className={cn("text-balance outline-none", answered ? "text-muted-foreground" : "text-base font-semibold")}
+      >
+        {q.prompt}
+      </h2>
     </PromptBar>
   );
   const choices = (
