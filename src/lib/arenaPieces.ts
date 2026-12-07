@@ -3,14 +3,14 @@
 import type { ArenaSizes, Boss, Overlay, Point, Scene, SlotName, Step, StepResult, TakeTether, Zone } from "../types";
 import { tagBox } from "./drawSizes";
 import { rot, rotOverlay, rotTakeTether, rotZone, stepZone, takeTetherEnd, thrownTo, unit, zoneCenter, zoneCorners } from "./geometry";
-import { isWeapon, type PieceLayer, pastEndsOf, pieceLayers } from "./layers";
+import { type PieceLayer, pastEndsOf, pieceLayers } from "./layers";
 import { partyNow, youStart } from "./partyRoute";
 import { bossFor } from "./practice";
 import { latestRocks } from "./rocks";
 import { type SplitView, splitViewOf } from "./splitFraming";
 
-/** How far in from a weapon, toward the arena center, its order number goes, so it stays clear
-    of the weapon's name on the outer side. The app's choice. */
+/** How far in from a spawn group's piece, toward the arena center, its order number goes, so it
+    stays clear of the piece's name on the outer side. The app's choice. */
 const ORD_IN = 10;
 
 /** How far north of you a stack marker that follows the party stands, when another player has
@@ -22,7 +22,7 @@ const HEAD_BESIDE = 5;
 export interface ClockFacts {
   /** The boss, where the clock places him. */
   boss: Boss | null;
-  /** How many weapons have spawned. Each one shows as it spawns. */
+  /** How many spawn groups have spawned (the weapons, in M11S). Each one shows as it spawns. */
   spawned?: number;
   /** Whether the puddle of step i has gone off, so it fades. */
   wentOff?: (i: number) => boolean;
@@ -42,9 +42,10 @@ export interface ArenaPiecesInput {
   clock?: ClockFacts;
 }
 
-/** One weapon of a scene that spawns its weapons, with its own pieces. */
-export interface WeaponGroup {
-  /** Turned by the pattern. The weapon the boss stands on loses its name tag: his ring says
+/** One spawn group of a scene whose pieces spawn (Scene.spawning): the pieces with the same
+    `spawn` number, such as one of the boss's weapons with its name tag. */
+export interface SpawnGroup {
+  /** Turned by the pattern. The group the boss stands on loses its name tag: his ring says
       which one it is. */
   pieces: Overlay[];
   /** It has resolved, so it fades. */
@@ -74,7 +75,7 @@ export interface ArenaPieces {
   /** The step whose question shows: after an incorrect answer, the one answered. */
   asked: number;
   boss: Boss | null;
-  weapons: WeaponGroup[];
+  spawns: SpawnGroup[];
   /** The scene's pieces, its rocks as they are now, by layer. */
   base: Record<PieceLayer, Overlay[]>;
   /** What the last answer revealed, by layer. */
@@ -112,7 +113,7 @@ export interface ArenaPieces {
   /** How far past the walls the portals reach. */
   pastEnds: number;
   /** What the split arena frames, from your answers: where you stand, the last answer and Show me. */
-  view: SplitView;
+  splitView: SplitView;
 }
 
 /** What the live arena draws for a scene and your answers, in Practice or on the fight clock. */
@@ -122,18 +123,19 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
   const asking = showLast ? n - 1 : n;
   const boss = clock ? clock.boss : bossFor(sc, quarterTurns, n, showLast);
 
-  // The weapons with a spawn index each get their own group. Weapons that resolved fade; the one
-  // just answered stays until the next step. On the fight clock each weapon shows as it spawns;
+  // The pieces with a spawn number each get their own group. Groups that resolved fade; the one
+  // just answered stays until the next step. On the fight clock each group shows as it spawns;
   // with `spawning.ahead`, each answered step brings in one more.
-  const spawns: Overlay[][] = [];
+  const groups: Overlay[][] = [];
   for (const o of sc.overlays) {
     if (o.spawn == null) continue;
-    spawns[o.spawn] ??= [];
-    spawns[o.spawn].push(o);
+    groups[o.spawn] ??= [];
+    groups[o.spawn].push(o);
   }
   const visible = clock?.spawned ?? (sc.spawning?.ahead != null ? sc.spawning.ahead + n : Number.POSITIVE_INFINITY);
-  const weapons = spawns.map((g, i): WeaponGroup => {
-    const pos = g.find(isWeapon);
+  const spawns = groups.map((g, i): SpawnGroup => {
+    // A group stands where its first piece with a place stands. A name tag only labels a piece.
+    const pos = g.find((o) => "x" in o && o.t !== "tag");
     const at = pos && "x" in pos ? rotOverlay(pos, quarterTurns) : undefined;
     const onBoss = boss && at && "x" in at && Math.hypot(at.x - boss.x, at.y - boss.y) < 0.5;
     const toCenter = pos && "x" in pos ? unit([50 - pos.x, 50 - pos.y]) : undefined;
@@ -290,7 +292,7 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
     done,
     asked,
     boss,
-    weapons,
+    spawns,
     base: pieceLayers(scenePieces),
     reveal: pieceLayers(revealed.filter((o) => o.t !== "rock")),
     cues: pieceLayers(cuePieces.filter((o) => o.t !== "rock")),
@@ -309,6 +311,6 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
     split: plat !== undefined && (plat.splitAfter === undefined || n > plat.splitAfter),
     ...(plat?.gone && n > plat.gone.after ? { gone: plat.gone.side } : {}),
     pastEnds: pastEndsOf([...scenePieces, ...revealed, ...cuePieces]),
-    view: splitViewOf(keep, sizes.split),
+    splitView: splitViewOf(keep, sizes.split),
   };
 }

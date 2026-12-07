@@ -153,7 +153,7 @@ describe("the Arena Split", () => {
         results={[]}
         showLast={false}
         hint={false}
-        clock={{ boss: null, runner: null, view: "east" }}
+        clock={{ boss: null, runner: null, splitView: "east" }}
       />,
     );
     assert.equal(transformOf(container), EAST);

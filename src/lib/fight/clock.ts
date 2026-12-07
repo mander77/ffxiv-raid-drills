@@ -38,10 +38,10 @@ export interface FightState {
   paused: boolean;
   /** The run: the fight time of your last answer, so its result shows for a moment. */
   answeredAt: number;
-  /** The run: stop at each new mechanic, so you can look before the clock runs. */
-  stops: boolean;
-  /** The run: the last mechanic it stopped at. */
-  stoppedAt: number;
+  /** The run: pause at each new mechanic, so you can look before the clock runs. */
+  pauseAtMechanics: boolean;
+  /** The run: the last mechanic (its place in Fight.segs) it paused at. */
+  pausedAtSeg: number;
   /** The run: stopped at a new mechanic, waiting for you to press Go. */
   waitingForGo: boolean;
   /** One list of answers per mechanic. */
@@ -60,7 +60,7 @@ export interface FightState {
 
 /** A new fight clock. The run starts LEAD seconds before the first mechanic, as after each skip,
     so it opens with the 3-2-1 of the first mechanic; the player starts at the pull. */
-export function newFightState(mode: FightMode, fight: Fight, opts: { paused?: boolean; stops?: boolean } = {}): FightState {
+export function newFightState(mode: FightMode, fight: Fight, opts: { paused?: boolean; pauseAtMechanics?: boolean } = {}): FightState {
   const t = mode === "run" ? Math.max(0, fight.segs[0].from - LEAD) : 0;
   const hits = fight.hits;
   return {
@@ -69,8 +69,8 @@ export function newFightState(mode: FightMode, fight: Fight, opts: { paused?: bo
     t,
     paused: opts.paused ?? false,
     answeredAt: Number.NEGATIVE_INFINITY,
-    stops: mode === "run" && (opts.stops ?? false),
-    stoppedAt: -1,
+    pauseAtMechanics: mode === "run" && (opts.pauseAtMechanics ?? false),
+    pausedAtSeg: -1,
     waitingForGo: false,
     results: fight.segs.map(() => []),
     clicks: [],
@@ -221,7 +221,7 @@ export function answerFightStep(s: FightState, si: number, p: Point | null, miss
 
 /** Can a click in the run answer now? Not while paused, not before the question shows (a weapon
     only once the boss turns to the first one), and not while the last result shows. */
-export function clickedSeg(s: FightState): number {
+export function segOpenToClick(s: FightState): number {
   if (s.mode !== "run" || s.paused) return -1;
   const si = activeSeg(s.fight, s.t);
   const seg = si >= 0 ? s.fight.segs[si] : null;
@@ -279,10 +279,10 @@ export function tickFight(s: FightState, dt: number, speed: number): Tick {
     if (a) out.answers.push(a);
   });
   if (s.t >= f.end) return { ...out, done: true };
-  if (s.stops && !s.paused) {
+  if (s.pauseAtMechanics && !s.paused) {
     const si = activeSeg(f, s.t);
-    if (si > s.stoppedAt && s.results[si].length === 0) {
-      s.stoppedAt = si;
+    if (si > s.pausedAtSeg && s.results[si].length === 0) {
+      s.pausedAtSeg = si;
       s.paused = true;
       s.waitingForGo = true;
     }

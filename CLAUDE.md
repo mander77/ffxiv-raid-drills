@@ -135,8 +135,8 @@ src/lib/tabs.ts      the tabs: path, label and one-line intro; tabOf
 src/lib/share.ts     sharing the address of the page
 src/stores/slot.ts   your slot (one you can pick: a ReadySlot), a Zustand store kept in the browser
 src/stores/progress.ts  your scores (kept in the browser) and the round of Learn, Practice and Timeline
-src/stores/pressure.ts  your Pressure settings: seconds to decide, stops, pattern picks (saved as
-                     they are; choicesOf cleans a fight's own), speed
+src/stores/pressure.ts  your Pressure settings: seconds to decide, pauseAtMechanics, pattern picks
+                     (saved as they are; choicesOf cleans a fight's own), speed
 src/stores/toast.ts  the toasts (toastSuccess): sonner loads with the first toast, not with the page
 src/components/      React components: Header, Footer (links to the pages that are not tabs),
                      FightGate (the fight's pages: an unknown fight opens Home; it loads
@@ -686,8 +686,9 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   **the run** (`"run"`), where you click your spots and get a score ("run" means only this), and **Watch the Correct Moves**
   (`"watch"`), the player. The **clock** is the fight on the clock in either mode: say "clock",
   not "run", for both. A **frame** is one step of the fight clock (`tickFight`,
-  `useFightFrame`); how the Arena Split frames a platform is its **framing** (`SplitFraming`). The **split view** is what
-  a split arena's picture frames: one platform or the whole split (`SplitView`, `splitViewOf`). The
+  `useFightFrame`; `onFrame` on the fight screen); how the Arena Split frames a platform is its **framing** (`SplitFraming`). The **split view** is what
+  a split arena's picture frames: one platform or the whole split (`SplitView`, `splitViewOf`;
+  `splitView` on the live arena, apart from `FightView`, the fight screen's `view`). The
   **ease** is the move from one framing to the next over the fight clock (`SplitEase`). The clock's state is a `FightState`, held in `clockRef` on the fight screen;
   `seek` moves it to a time. A fight's builder of the full fight is `FightData.fullFight`.
 - **Timeline line**: one line of the fight's cactbot timeline on the clock (`TimelineLine`;
@@ -708,7 +709,13 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Stop**: one spot on the moving marker's route (`Stop`, `lib/route.ts`). Its times end in
   `At`: `hitAt`, `showAt`, `clickAt`. The **runner** is a marker moving along a route (`runnerAt`).
   **Your spot** is where you went for a step, the spot the players who stand with you go to
-  (`YourSpot`).
+  (`YourSpot`). A stop is only a spot on a route: whether the run pauses at each new mechanic is
+  **pause at mechanics** (`pauseAtMechanics`, a Pressure setting and `FightState.pauseAtMechanics`),
+  and the last segment it paused at is `pausedAtSeg`.
+- **Open to click**: the segment a click in the run can answer now (`segOpenToClick`), or -1.
+- **Spawn group**: the pieces of a scene with the same `spawn` number, which show and fade together
+  (`SpawnGroup`, `ArenaPieces.spawns`). In M11S each one is a weapon with its name tag. A group
+  stands where its first piece with a place stands, not counting its name tag.
 - **Jump set**: the weapons the boss jumps to in order, in Assault Evolved and Ultimate Trophy
   Weapons (`JumpSet`, `buildJumpSet`).
 - **Pick**: one random part of the full fight, such as the first weapon order. `Picks` are the

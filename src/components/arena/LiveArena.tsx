@@ -35,7 +35,7 @@ export interface LiveArenaClock extends ClockFacts {
   /** What the fight draws over the arena: the flash of a hit, the countdown ring, a tank buster. */
   effects?: ReactNode;
   /** What the split arena frames, from your moving marker. */
-  view?: SplitView;
+  splitView?: SplitView;
   /** The fight clock's ease to a new framing (see Arena). */
   ease?: SplitEase;
 }
@@ -75,7 +75,7 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
     <Arena
       label={arenaLabel(a.done, pickSpot)}
       split={a.split}
-      view={clock?.view ?? a.view}
+      view={clock?.splitView ?? a.splitView}
       ease={clock?.ease}
       pastEnds={a.pastEnds}
       gone={a.gone}
@@ -92,7 +92,7 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
         weapons: (
           <>
             <Pieces pieces={a.base.weapons} />
-            {a.weapons.map((w, i) => (
+            {a.spawns.map((w, i) => (
               <g
                 // biome-ignore lint/suspicious/noArrayIndexKey: a weapon's spawn index is its identity.
                 key={i}

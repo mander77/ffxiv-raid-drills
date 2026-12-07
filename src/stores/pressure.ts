@@ -15,13 +15,14 @@ export type Speed = (typeof SPEEDS)[number];
 
 interface PressureState {
   secs: DecideSeconds;
-  stops: boolean;
+  /** The run pauses at each new mechanic, so you can look before the clock runs. */
+  pauseAtMechanics: boolean;
   /** The pattern picks of each fight, by fight id, as saved. Each fight cleans its own picks when
       they are read (choicesOf), so the store needs no fight's data when it loads. */
   choices: Partial<Record<string, unknown>>;
   speed: Speed;
   setSecs: (secs: DecideSeconds) => void;
-  setStops: (stops: boolean) => void;
+  setPauseAtMechanics: (pauseAtMechanics: boolean) => void;
   setChoices: (fight: string, choices: Choices) => void;
   setSpeed: (speed: Speed) => void;
 }
@@ -32,29 +33,31 @@ export const usePressureStore = create<PressureState>()(
   persist(
     (set) => ({
       secs: 6,
-      stops: false,
+      pauseAtMechanics: false,
       choices: {},
       speed: 1,
       setSecs: (secs) => set({ secs }),
-      setStops: (stops) => set({ stops }),
+      setPauseAtMechanics: (pauseAtMechanics) => set({ pauseAtMechanics }),
       setChoices: (fight, choices) => set((st) => ({ choices: { ...st.choices, [fight]: choices } })),
       setSpeed: (speed) => set({ speed }),
     }),
     {
       name: "raid-drills-pressure",
       storage: createJSONStorage(() => localStorage),
-      partialize: (s) => ({ secs: s.secs, stops: s.stops, choices: s.choices, speed: s.speed }),
+      partialize: (s) => ({ secs: s.secs, pauseAtMechanics: s.pauseAtMechanics, choices: s.choices, speed: s.speed }),
       // The shape of the saved data. merge checks each value, so saved data of another version
       // goes to merge as it is. Version 2 keeps the picks of each fight.
       version: 2,
       migrate: (saved) => saved,
       // A saved value the app does not know (an old or edited one) falls back to the default.
       merge: (saved, current) => {
-        const s = (saved ?? {}) as Partial<PressureState>;
+        // Settings saved before the rename call pauseAtMechanics `stops`: read that too, so a
+        // player keeps their setting.
+        const s = (saved ?? {}) as Partial<PressureState> & { stops?: unknown };
         return {
           ...current,
           secs: pick(DECIDE_SECONDS, s.secs, current.secs),
-          stops: s.stops === true,
+          pauseAtMechanics: (s.pauseAtMechanics ?? s.stops) === true,
           choices: typeof s.choices === "object" && s.choices !== null ? s.choices : {},
           speed: pick(SPEEDS, s.speed, current.speed),
         };

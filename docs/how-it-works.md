@@ -92,7 +92,9 @@ address and builds the pattern with `buildPattern`. It draws
   it on to `record` in the progress store.
 - [src/components/arena/LiveArena.tsx](../src/components/arena/LiveArena.tsx) draws the scene
   with the answers so far. `arenaPieces` ([src/lib/arenaPieces.ts](../src/lib/arenaPieces.ts))
-  chooses what it draws. In Practice that includes the other players, placed with `partyNow`
+  chooses what it draws. A scene whose pieces spawn one at a time puts each `spawn` number in its
+  own spawn group (`SpawnGroup`, `spawns`), which fades once it has resolved. In Practice that
+  includes the other players, placed with `partyNow`
   ([src/lib/partyRoute.ts](../src/lib/partyRoute.ts)). The full fight draws the same arena
   through `FightArena`, with a `clock` prop: the clock places the boss, and the fight screen
   draws you and the party.
@@ -172,7 +174,7 @@ Zustand keeps the state that more than one page needs, saved in the browser
 - `useProgressStore` ([src/stores/progress.ts](../src/stores/progress.ts)): your scores for each
   fight and slot (`record`, `score`), and the round on each tab.
 - `usePressureStore` ([src/stores/pressure.ts](../src/stores/pressure.ts)): Pressure's settings:
-  seconds to decide, stops, speed, and each fight's pattern picks (`choicesOf` cleans them).
+  seconds to decide, whether the run pauses at each new mechanic (`pauseAtMechanics`), speed, and each fight's pattern picks (`choicesOf` cleans them).
 
 ## 8. Pages and addresses
 
@@ -202,8 +204,8 @@ stops it and 2x speeds it up.
   (`countdownOf` in [src/lib/fight/clock.ts](../src/lib/fight/clock.ts), drawn by `Countdown`).
   While a step is asked, `CountdownRing` around the boss empties as its hit comes, and turns red
   at the end (`promptOf` gives it).
-- **Stops at each mechanic.** With `stops` on, `tickFight` pauses the run when a new mechanic
-  shows and sets `waitingForGo`. The Pause button then says Go; Go, a step chip or a click on a cast clears it.
+- **Pauses at each mechanic.** With `pauseAtMechanics` on, `tickFight` pauses the run when a new mechanic
+  shows, notes it in `pausedAtSeg` and sets `waitingForGo`. The Pause button then says Go; Go, a step chip or a click on a cast clears it.
 - **The Arena Split.** A fight whose arena splits has `Fight.platforms`. `viewOf` draws the two
   platforms from the split until the arena joins again, also between mechanics. `splitViewOf`
   ([src/lib/splitFraming.ts](../src/lib/splitFraming.ts)) picks what the picture frames: the
@@ -258,7 +260,7 @@ In the run:
    to the fight screen.
 3. [src/components/pressure/FightScreen.tsx](../src/components/pressure/FightScreen.tsx):
    `FightArena` is drawn by the fight screen, which owns the clock.
-4. `FightScreen`: `handlePointClick` asks `clickedSeg` which segment can take a click now.
+4. `FightScreen`: `handlePointClick` asks `segOpenToClick` which segment can take a click now.
 5. [src/lib/fight/clock.ts](../src/lib/fight/clock.ts): `answerFightStep` calls `scoreClick`,
    adds the result to the state, saves the click, and builds the route again with `clickRoute`.
    At a segment's last step it returns `scored`.
@@ -270,7 +272,7 @@ In the run:
 1. [src/components/pressure/FightScreen.tsx](../src/components/pressure/FightScreen.tsx): the
    first draw calls `newFightState` with mode `"watch"`. It builds the route with
    `correctRoute` ([src/lib/route.ts](../src/lib/route.ts)).
-2. `FightScreen`: an effect starts the `requestAnimationFrame` loop. Each frame calls `step`,
+2. `FightScreen`: an effect starts the `requestAnimationFrame` loop. Each frame calls `onFrame`,
    with the seconds since the last frame.
 3. [src/lib/fight/clock.ts](../src/lib/fight/clock.ts): `tickFight` moves `t` on (times the
    speed). At each step's time (`watchAt`) it calls `answerFightStep` with that step's spot on

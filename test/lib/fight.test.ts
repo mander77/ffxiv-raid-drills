@@ -11,7 +11,6 @@ import {
   castOf,
   castPositions,
   castsAhead,
-  clickedSeg,
   countdownOf,
   type FightState,
   LEAD,
@@ -21,6 +20,7 @@ import {
   promptOf,
   RESULT_HOLD,
   seek,
+  segOpenToClick,
   stepGoAt,
   TELL_HOLD,
   tickFight,
@@ -108,9 +108,9 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       const s = newFightState("run", fight());
       const seg = s.fight.segs[0];
       s.t = seg.from;
-      if (askFrom(seg, 0) > seg.from) expect(clickedSeg(s)).toBe(-1);
+      if (askFrom(seg, 0) > seg.from) expect(segOpenToClick(s)).toBe(-1);
       s.t = askFrom(seg, 0);
-      expect(clickedSeg(s)).toBe(0);
+      expect(segOpenToClick(s)).toBe(0);
       s.t = seg.due[0] - 0.01;
       const tick = tickFight(s, 0.02, 1);
       expect(tick.answers[0]?.kind).toBe("slow");
@@ -142,8 +142,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       expect(activeSeg(s.fight, s.t)).toBe(0);
     });
 
-    test("stops at each new mechanic when asked", () => {
-      const s = newFightState("run", fight(), { stops: true });
+    test("pauses at each new mechanic when asked", () => {
+      const s = newFightState("run", fight(), { pauseAtMechanics: true });
       tickFight(s, LEAD + 0.01, 1);
       expect(s.paused).toBe(true);
       expect(s.waitingForGo).toBe(true);
@@ -294,7 +294,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         for (const x of skipsOf(s, (st) => {
           tickFight(st, FRAME, 1);
           // You click each step's correct spot as soon as it is asked.
-          const si = clickedSeg(st);
+          const si = segOpenToClick(st);
           if (si >= 0) answerFightStep(st, si, correct.get(`${si}/${st.results[si].length}`) ?? null);
         }))
           skips.add(`${slot}: ${x}`);

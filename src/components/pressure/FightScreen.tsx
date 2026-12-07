@@ -10,13 +10,13 @@ import {
   answerFightStep,
   askAt,
   CAST_GO_LEAD,
-  clickedSeg,
   type FightMode,
   type FightState,
   type FightView,
   newFightState,
   nextSeg,
   seek,
+  segOpenToClick,
   stepGoAt,
   tanksAt,
   tickFight,
@@ -46,7 +46,7 @@ export interface FightScreenProps {
   /** Open paused at this moment (a shared link to the player). */
   startAt?: number;
   /** The run: stop at each new mechanic, so you can look first. */
-  stops?: boolean;
+  pauseAtMechanics?: boolean;
   /** The player's speed. */
   speed?: Speed;
   onSpeed?: (speed: Speed) => void;
@@ -73,7 +73,7 @@ export function FightScreen({
   fight,
   slot,
   startAt,
-  stops = false,
+  pauseAtMechanics = false,
   speed = 1,
   onSpeed,
   onDone,
@@ -85,7 +85,7 @@ export function FightScreen({
   // TS note: the fight clock is a plain object that changes on every frame, outside React, so it
   // lives in a ref. The first draw makes it once (the function passed to useState runs once).
   const [first] = useState(() => {
-    const s = newFightState(mode, fight, { paused: startAt !== undefined, stops });
+    const s = newFightState(mode, fight, { paused: startAt !== undefined, pauseAtMechanics });
     if (startAt !== undefined) seek(s, startAt);
     return s;
   });
@@ -118,8 +118,8 @@ export function FightScreen({
     if (a.scored) score({ fightId, slot, id: a.scored.drill, correct: a.scored.allCorrect });
   }
 
-  // One step of the clock per animation frame.
-  const step = useEffectEvent((dt: number) => {
+  // One frame of the clock per animation frame.
+  const onFrame = useEffectEvent((dt: number) => {
     if (ended.current) return;
     const s = clockRef.current;
     const was = s.t;
@@ -149,7 +149,7 @@ export function FightScreen({
   useEffect(() => {
     let last = performance.now();
     let id = requestAnimationFrame(function loop(now: number) {
-      step(Math.max(0, Math.min(0.25, (now - last) / 1000)));
+      onFrame(Math.max(0, Math.min(0.25, (now - last) / 1000)));
       last = now;
       id = requestAnimationFrame(loop);
     });
@@ -205,7 +205,7 @@ export function FightScreen({
     scrub: seekTo,
   };
   function restart(): void {
-    clockRef.current = newFightState(mode, fight, { paused: clockRef.current.paused, stops });
+    clockRef.current = newFightState(mode, fight, { paused: clockRef.current.paused, pauseAtMechanics });
     onPause?.(clockRef.current.paused ? 0 : null);
     refresh();
   }
@@ -216,7 +216,7 @@ export function FightScreen({
       return;
     }
     const s = clockRef.current;
-    const si = clickedSeg(s);
+    const si = segOpenToClick(s);
     if (si < 0) return;
     showAnswer(answerFightStep(s, si, p));
     refresh();
@@ -244,7 +244,7 @@ export function FightScreen({
     if (built.current === next) return;
     built.current = next;
     const was = clockRef.current;
-    const s = newFightState(mode, next, { paused: was.paused, stops });
+    const s = newFightState(mode, next, { paused: was.paused, pauseAtMechanics });
     seek(s, was.t);
     clockRef.current = s;
     refresh();

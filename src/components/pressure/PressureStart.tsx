@@ -17,10 +17,10 @@ export interface PressureStartProps {
 export function PressureStart({ onQuick, onRun, onWatch }: PressureStartProps) {
   const secs = usePressureStore((s) => s.secs);
   const setSecs = usePressureStore((s) => s.setSecs);
-  const stops = usePressureStore((s) => s.stops);
-  const setStops = usePressureStore((s) => s.setStops);
+  const pauseAtMechanics = usePressureStore((s) => s.pauseAtMechanics);
+  const setPauseAtMechanics = usePressureStore((s) => s.setPauseAtMechanics);
   const secsLabel = useId();
-  const stopsId = useId();
+  const pauseAtMechanicsId = useId();
   return (
     <div className="grid gap-6 md:grid-cols-2">
       <Card>
@@ -67,8 +67,8 @@ export function PressureStart({ onQuick, onRun, onWatch }: PressureStartProps) {
           </p>
           {/* A first run can stop at each new mechanic, so you can look before the clock runs. */}
           <div className="flex items-center gap-2">
-            <Checkbox id={stopsId} checked={stops} onCheckedChange={(v) => setStops(v === true)} />
-            <Label htmlFor={stopsId}>Stop at each new mechanic, so I can look first</Label>
+            <Checkbox id={pauseAtMechanicsId} checked={pauseAtMechanics} onCheckedChange={(v) => setPauseAtMechanics(v === true)} />
+            <Label htmlFor={pauseAtMechanicsId}>Stop at each new mechanic, so I can look first</Label>
           </div>
           <div className="flex flex-wrap gap-3">
             <Button onClick={onRun}>Start the Run</Button>
