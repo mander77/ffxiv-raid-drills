@@ -12,6 +12,7 @@ import { practiceDrill } from "../../src/lib/reference";
 import { PracticePage } from "../../src/pages/PracticePage";
 import { useProgressStore } from "../../src/stores/progress";
 import type { Point } from "../../src/types";
+import { TEST_FIGHT } from "../fixtures/testFight";
 import { openRoute, resetStores, stubScreenMatrix, where } from "../render";
 
 const FIRST = [...DRILLS].sort(inFightOrder)[0];
@@ -43,6 +44,14 @@ test("the first mechanic is one step, which these tests rely on", () => {
 test("Practice with no mechanic opens the first one with a new pattern code", () => {
   open("/practice");
   assert.match(where() ?? "", new RegExp(`^/practice/${FIRST.id}/[2-9A-HJ-NP-Z]{4}$`));
+});
+
+test("a fight with no mechanics for your role says so, and does not break", () => {
+  // The test fight's one mechanic, played by the tanks only: a healer has none.
+  const tanksOnly = { ...TEST_FIGHT, drills: TEST_FIGHT.drills.map((d) => ({ ...d, roles: ["Tank" as const] })) };
+  openRoute("/practice", { "/practice/:drill?/:code?": <PracticePage /> }, tanksOnly);
+  assert.ok(screen.getByText("Not yet available for your role."));
+  assert.equal(where(), "/practice");
 });
 
 test("a link with a code keeps that pattern", () => {

@@ -52,6 +52,19 @@ export function PracticePage() {
 
   const lede = <p className="text-muted-foreground">{tabOf("/practice")?.lede}</p>;
 
+  // A fight with no mechanics for your role yet: say so, as there is no first one to open.
+  if (inOrder.length === 0) {
+    return (
+      <main>
+        <PageTitle />
+        <PageContainer className="space-y-6 py-6">
+          {lede}
+          <p>Not yet available for your role.</p>
+        </PageContainer>
+      </main>
+    );
+  }
+
   // /practice with no mechanic: the round is done, or it opens on the mechanic you were on, or the first.
   if (drill === undefined) {
     if (round.finished) {

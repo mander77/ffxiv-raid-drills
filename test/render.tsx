@@ -55,8 +55,8 @@ export const renderAt = (path: string, ui: ReactNode, options?: FightRenderOptio
 export const where = (): string => screen.getByTestId("where").textContent ?? "";
 
 /** Draws pages at path, each at its route pattern ("/learn/:card?"), with the address probe and
-    the TooltipProvider the app puts around every page. */
-export const openRoute = (path: string, pages: Record<string, ReactNode>): RenderResult =>
+    the TooltipProvider the app puts around every page, in `fight` (M11S when left out). */
+export const openRoute = (path: string, pages: Record<string, ReactNode>, fight?: FightData): RenderResult =>
   renderAt(
     path,
     <Routes>
@@ -64,7 +64,7 @@ export const openRoute = (path: string, pages: Record<string, ReactNode>): Rende
         <Route key={route} path={route} element={page} />
       ))}
     </Routes>,
-    { wrapper: TooltipProvider },
+    { wrapper: TooltipProvider, fight },
   );
 
 /** The stores as a new player finds them: your slot (H1 unless you give one), and no progress in

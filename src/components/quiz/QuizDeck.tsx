@@ -56,6 +56,16 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
 
   const link = (id: string): string => inFight(`/${tab}/${id}`);
 
+  // A fight with no cards on this tab yet: say so, as there is no first card to open.
+  if (items.length === 0) {
+    return (
+      <>
+        <PageTitle />
+        <p>Not yet available for this fight.</p>
+      </>
+    );
+  }
+
   // /learn with no card: the round is done, or it opens on the card you were on, or the first one.
   if (card === undefined) {
     if (round.finished) {

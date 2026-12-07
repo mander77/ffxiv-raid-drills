@@ -39,3 +39,9 @@ test("a chip goes to the first card of its group", async () => {
   await userEvent.setup().click(screen.getByRole("button", { name: "Last" }));
   assert.equal(where(), `/learn/${CARDS[1].id}`);
 });
+
+test("a tab with no cards says so, and does not break", () => {
+  openRoute("/learn", { "/learn/:card?": <QuizDeck tab="learn" items={[]} chips={[]} chipLabel="Go to a Mechanic" /> });
+  assert.ok(screen.getByText("Not yet available for this fight."));
+  assert.equal(where(), "/learn");
+});
