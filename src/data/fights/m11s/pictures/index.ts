@@ -17,6 +17,7 @@ import { METEORAIN_PARTY, METEORAIN_PICTURES } from "../mechanics/meteorain/pict
 import { BOSS } from "../mechanics/shared";
 import { SPLIT_PARTY, SPLIT_PICTURES } from "../mechanics/split/pictures";
 import { VOID_PARTY, VOID_PICTURES } from "../mechanics/void/pictures";
+import { WALL_PICTURES } from "../mechanics/wall/pictures";
 import { WEAPONS_PARTY, WEAPONS_PICTURES } from "../mechanics/weapons/pictures";
 import { OTHER_PICTURES } from "./others";
 
@@ -29,6 +30,7 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
   ...VOID_PICTURES,
   ...DANCE_PICTURES,
   ...OTHER_PICTURES,
+  ...WALL_PICTURES,
   ...METEORAIN_PICTURES,
   ...SPLIT_PICTURES,
   ...ECLIPTIC_PICTURES,

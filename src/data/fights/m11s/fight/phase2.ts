@@ -4,7 +4,8 @@
 import { isTank, partyOf } from "../../../../lib/party";
 import type { FightSeg, RockChange, Scene, SlotName } from "../../../../types";
 import { rockBlast } from "../attacks";
-import { LAST_TETHER_WAIT, METEOR_ROCKS, SW_ROW, tankTetherScene, wallOfFireCrowd } from "../mechanics/meteorain";
+import { LAST_TETHER_WAIT, METEOR_ROCKS, SW_ROW, tankTetherScene } from "../mechanics/meteorain";
+import { wallOfFireCrowd } from "../mechanics/wall";
 import { cactbot, castStart } from "../sources";
 import { drill } from "./shared";
 

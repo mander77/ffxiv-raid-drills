@@ -4,14 +4,7 @@
 import type { Drill } from "../../../types";
 import { danceDrill } from "./mechanics/dance";
 import { eclFourWayDrill, eclStartDrill, eclTowersDrill, eclTwoWayDrill, kickDrill } from "./mechanics/ecliptic";
-import {
-  meteorFirstDrill,
-  meteorLastDrill,
-  meteorSecondDrill,
-  meteorThirdDrill,
-  wallOfFireDrill,
-  wallOfFireInvulnDrill,
-} from "./mechanics/meteorain";
+import { meteorFirstDrill, meteorLastDrill, meteorSecondDrill, meteorThirdDrill } from "./mechanics/meteorain";
 import {
   avalancheDrill,
   fireBreathDrill,
@@ -22,6 +15,7 @@ import {
   secondTowersDrill,
 } from "./mechanics/split";
 import { orbitalDrill, voidAgainDrill, voidDrill } from "./mechanics/void";
+import { wallOfFireDrill, wallOfFireInvulnDrill } from "./mechanics/wall";
 import { assaultDrill, rawAxeDrill, rawScytheDrill, tornadoDrill, ultimateDrill } from "./mechanics/weapons";
 import { P1, P2, P3, P4 } from "./timeline";
 

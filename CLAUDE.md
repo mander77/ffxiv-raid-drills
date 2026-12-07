@@ -318,13 +318,17 @@ src/data/fights/m11s/  M11S, one folder per fight:
                      area of the fight, each with plan.ts, zones.ts, scenes.ts, pictures.ts and
                      index.ts (see "A mechanic folder" below), and one file they all share:
     shared.ts        the boss (BOSS), the spot just outside his hitbox (OUTSIDE), POINT_AT
-    weapons/         jump sets (JumpWeapon, buildJumpSet): Assault Evolved, Ultimate Trophy
+    weapons/         jump sets (JumpWeapon, buildJumpSet, with one step builder per weapon:
+                     axeStep, scytheStep, swordStep): Assault Evolved, Ultimate Trophy
                      Weapons and its tornadoes, the held weapon and Raw Steel Trophy
     void/            Void Stardust (puddles, Comet, Crushing Comet) and Orbital Omen
     dance/           Dance of Domination: the floor cuts and the pair spots
     ecliptic/        Ecliptic Stampede for every role, and Heartbreak Kick
     split/           Arena Split (plans, towers, portal lines), Massive Meteor, Arcadion Avalanche
-    meteorain/       Meteorain (rocks, Fatality tethers, line stacks) and Great Wall of Fire
+    meteorain/       Meteorain (rocks, Fatality tethers, line stacks; TETHER_SETS: what
+                     happens in each set with tank tethers)
+    wall/            Great Wall of Fire: the tank drills, the first time with the MT's invuln,
+                     and the crowd scene for the players who do not play it
   rules.ts           rule lines that a drill, a Learn card or the timeline share, written once
                      (the Great Wall of Fire tank rules, the Void Stardust ending and the far
                      weapon line, the Ecliptic towers...). A line two places show goes here.
