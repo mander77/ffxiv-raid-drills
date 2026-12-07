@@ -55,48 +55,54 @@ export function phase1(s: SlotName, c: M11sChoices) {
      appears when its cast starts (cactbot's StartsUsing or the ability before it). When the
      mechanic before it ends just then, the scene waits for the first cactbot line after that
      mechanic's last hit, so its result stays on the arena for a moment. */
+  // Built one by one in fight order, so their random parts keep their order. The Void Stardust
+  // segments get their stack marker at the end (drawVoidStacks).
+  const raw1: FightSeg = {
+    title: "Raw Steel Trophy: " + titleCase(w1),
+    drills: ["m-raw-" + w1],
+    scene: drill("m-raw-" + w1, s),
+    quarterTurns: 0,
+    from: castStart("RawSteelTrophyAxe", "Raw Steel Trophy (Scythe/Axe)"),
+    due: [cactbot("Heavy Hitter (Scythe)/Impact x6 (Axe)")],
+  };
+  const assault: FightSeg = {
+    title: "Assault Evolved",
+    drills: ["m-assault"],
+    scene: assault1,
+    quarterTurns: 0,
+    from: cactbot("Trophy Weapons"),
+    turn: face1 != null ? { at: castStart("AssaultEvolvedLongCast", "Assault Evolved"), f: face1, hidden: A1.steps.length } : undefined,
+    due: SET1,
+    jumps: JUMPS1,
+  };
+  // The second set of weapons spawns when this Void Stardust starts, and the drill runs through all three.
+  const void1: FightSeg = {
+    title: "Void Stardust into the Second Weapons",
+    drills: ["m-void"],
+    scene: voidIntoWeapons(s, !stackFirst, A2),
+    quarterTurns: 0,
+    from: cactbot("Trophy Weapons", 2),
+    turn: { at: castStart("AssaultEvolvedLongCast", "Assault Evolved", 2), f: A2.W[0].a, hidden: A2.steps.length },
+    due: [cactbot("Void Stardust"), ...placed(puddles(1)), cactbot("Comet"), ...SET2],
+    jumps: JUMPS2,
+    pre: FIRST_PUDDLE,
+  };
+  // 1:46 is typed by hand: no cactbot line comes between the last weapon (1:45.1) and the first
+  // puddle (1:47.2). A question for the owner.
+  const void2: FightSeg = {
+    title: "Void Stardust (Second Time)",
+    drills: ["m-void-2"],
+    scene: voidAgain(s, stackFirst, lastBoss),
+    quarterTurns: 0,
+    from: 106,
+    due: [...placed(puddles(2)), cactbot("Comet", 2)],
+    pre: behind(lastBoss),
+  };
   const segs: FightSeg[] = [
-    {
-      title: "Raw Steel Trophy: " + titleCase(w1),
-      drills: ["m-raw-" + w1],
-      scene: drill("m-raw-" + w1, s),
-      quarterTurns: 0,
-      from: castStart("RawSteelTrophyAxe", "Raw Steel Trophy (Scythe/Axe)"),
-      due: [cactbot("Heavy Hitter (Scythe)/Impact x6 (Axe)")],
-    },
-    {
-      title: "Assault Evolved",
-      drills: ["m-assault"],
-      scene: assault1,
-      quarterTurns: 0,
-      from: cactbot("Trophy Weapons"),
-      turn: face1 != null ? { at: castStart("AssaultEvolvedLongCast", "Assault Evolved"), f: face1, hidden: A1.steps.length } : undefined,
-      due: SET1,
-      jumps: JUMPS1,
-    },
-    // The second set of weapons spawns when this Void Stardust starts, and the drill runs through all three.
-    {
-      title: "Void Stardust into the Second Weapons",
-      drills: ["m-void"],
-      scene: voidIntoWeapons(s, !stackFirst, A2),
-      quarterTurns: 0,
-      from: cactbot("Trophy Weapons", 2),
-      turn: { at: castStart("AssaultEvolvedLongCast", "Assault Evolved", 2), f: A2.W[0].a, hidden: A2.steps.length },
-      due: [cactbot("Void Stardust"), ...placed(puddles(1)), cactbot("Comet"), ...SET2],
-      jumps: JUMPS2,
-      pre: FIRST_PUDDLE,
-    },
-    // 1:46 is typed by hand: no cactbot line comes between the last weapon (1:45.1) and the first
-    // puddle (1:47.2). A question for the owner.
-    {
-      title: "Void Stardust (Second Time)",
-      drills: ["m-void-2"],
-      scene: voidAgain(s, stackFirst, lastBoss),
-      quarterTurns: 0,
-      from: 106,
-      due: [...placed(puddles(2)), cactbot("Comet", 2)],
-      pre: behind(lastBoss),
-    },
+    raw1,
+    assault,
+    void1,
+    void2,
     // The lines on the floor show only with the 7th and last hit, so the scene with the lines
     // appears then, not at the Trophy cast. Until then the arena stays empty.
     {
@@ -138,7 +144,7 @@ export function phase1(s: SlotName, c: M11sChoices) {
       due: [cactbot("Powerful Gust")],
     },
   );
-  return { segs, w1, w2, stackFirst, A1, A2, U, lastBoss };
+  return { segs, void1, void2, w1, w2, stackFirst, A1, A2, U, lastBoss };
 }
 
 /** Phase 1's random parts, as phase1 rolled them. */
@@ -146,10 +152,8 @@ export type Phase1 = ReturnType<typeof phase1>;
 
 /** The healer with Crushing Comet's stack marker, in the Void Stardust that ends in a stack. It is
     random too, so it is drawn after every other random part. */
-export function drawVoidStacks(s: SlotName, segs: FightSeg[], p1: Phase1): void {
+export function drawVoidStacks(s: SlotName, p1: Phase1): void {
   const comet = randomStackHealer(s);
-  const voids = segs.filter((seg) => seg.drills[0] === "m-void" || seg.drills[0] === "m-void-2");
-  for (const seg of voids)
-    seg.scene =
-      seg.drills[0] === "m-void" ? voidIntoWeapons(s, !p1.stackFirst, p1.A2, comet) : voidAgain(s, p1.stackFirst, p1.lastBoss, comet);
+  p1.void1.scene = voidIntoWeapons(s, !p1.stackFirst, p1.A2, comet);
+  p1.void2.scene = voidAgain(s, p1.stackFirst, p1.lastBoss, comet);
 }

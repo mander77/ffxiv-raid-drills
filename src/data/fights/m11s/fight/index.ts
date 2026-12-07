@@ -50,14 +50,17 @@ function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
   const p1 = phase1(s, c);
   const ecl = eclipticRolls(s, c);
   const crowd = wallOfFireCrowds(s);
-  const segs: FightSeg[] = [...p1.segs, ...phase2(s), ...phase3(s), ...phase4(s, ecl)];
-  const split = arenaSplit(s, c, segs);
+  const p2 = phase2(s),
+    p3 = phase3(s),
+    p4 = phase4(s, ecl);
+  const segs: FightSeg[] = [...p1.segs, ...p2, ...p3.segs, ...p4.segs];
+  const split = arenaSplit(s, c, p3);
   segs.push(...split.rounds);
   const { seg: kickSeg, kick } = heartbreakKick(s, c);
   segs.push(kickSeg);
-  drawEcliptic(s, segs, ecl);
-  drawMassiveStack(s, segs, split);
-  drawVoidStacks(s, segs, p1);
+  drawEcliptic(s, p4, ecl);
+  drawMassiveStack(s, split);
+  drawVoidStacks(s, p1);
   // TS note: sort with a compare function, like List.Sort(Comparison) in C#. It keeps equal items in order.
   segs.sort((a, b) => a.from - b.from);
   /* A Practice scene can mark where you stand (Arena Split's towers mark where you ended the
@@ -115,10 +118,8 @@ function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
     " Heartbreak Kick: " +
     (kick === "party" ? "the party soaks it." : "the tanks soak it with invulns.");
   // The platform Arcadion Avalanche throws is gone from the slam until Crown of Arcadia.
-  const avalanche = segs.find((seg) => seg.drills[0] === "m-avalanche"),
-    gone = avalanche?.scene.platforms?.gone
-      ? { side: avalanche.scene.platforms.gone.side, from: cactbot("Arcadion Avalanche") }
-      : undefined;
+  const thrown = split.avalanche.scene.platforms?.gone,
+    gone = thrown ? { side: thrown.side, from: cactbot("Arcadion Avalanche") } : undefined;
   // Crown of Arcadia's outer strips show from its cast start until it joins the arena again: the
   // one on the platform that stayed (the other platform is gone).
   const join = {
