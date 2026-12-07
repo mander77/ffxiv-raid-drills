@@ -48,7 +48,7 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   "every bare address asks" over "old deep links open M11S". The header's fight picker opens the
   same tab in the other fight.
 - Saved data: progress (`raid-drills-progress`, version 2) and the Pressure picks
-  (`raid-drills-pressure`, version 2) are kept for each fight. The seconds to decide, the stops,
+  (`raid-drills-pressure`, version 2) are kept for each fight. The seconds to decide, the pause at each mechanic,
   the speed and the slot stay shared. The owner said old links and saved data need not keep
   working while the app has no real users, so saved progress of version 1 is dropped. The
   pattern codes still build the same patterns: every `random()` call stays in its order.

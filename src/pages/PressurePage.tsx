@@ -46,7 +46,7 @@ export function PressurePage() {
   const link = useFightLink();
   const saved = usePressureStore((s) => s.choices[fight.id]);
   const choices = useMemo(() => choicesOf(saved, fight), [saved, fight]);
-  const stops = usePressureStore((s) => s.stops);
+  const pauseAtMechanics = usePressureStore((s) => s.pauseAtMechanics);
   const [screen, setScreen] = useState<Screen>({ kind: "start" });
 
   function startRun(c: string, ch: Choices): void {
@@ -63,7 +63,8 @@ export function PressurePage() {
     if (!isCode(code)) return <Navigate to={link("/pressure")} replace />;
     body = <Player key={code.toUpperCase()} code={code.toUpperCase()} picks={picks} onRun={startRun} />;
   } else if (screen.kind === "quick") body = <QuickRound onBack={() => setScreen({ kind: "start" })} />;
-  else if (screen.kind === "run") body = <Run key={`${screen.n}-${slot}`} screen={screen} stops={stops} onEnd={setScreen} />;
+  else if (screen.kind === "run")
+    body = <Run key={`${screen.n}-${slot}`} screen={screen} pauseAtMechanics={pauseAtMechanics} onEnd={setScreen} />;
   else if (screen.kind === "score")
     body = (
       <RunScore
@@ -98,12 +99,12 @@ export function PressurePage() {
 
 interface RunProps {
   screen: Extract<Screen, { kind: "run" }>;
-  stops: boolean;
+  pauseAtMechanics: boolean;
   onEnd: (next: Screen) => void;
 }
 
 /** The run: every mechanic in fight order at real speed. Click your spot before each hit lands. */
-function Run({ screen, stops, onEnd }: RunProps) {
+function Run({ screen, pauseAtMechanics, onEnd }: RunProps) {
   const slot = useSlotStore((s) => s.slot);
   const { build } = useFight().fullFight;
   const fight = useMemo(() => build(slot, screen.code, screen.choices), [build, slot, screen.code, screen.choices]);
@@ -112,7 +113,7 @@ function Run({ screen, stops, onEnd }: RunProps) {
       mode="run"
       fight={fight}
       slot={slot}
-      stops={stops}
+      pauseAtMechanics={pauseAtMechanics}
       onDone={(s) => onEnd({ kind: "score", fight, results: s.results.map((r) => [...r]), stopped: false })}
       // Quit: your score so far, or the start screen when you answered nothing.
       onQuit={(s) =>

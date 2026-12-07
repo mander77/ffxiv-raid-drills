@@ -13,7 +13,7 @@ import { openRoute, resetStores, stubScreenMatrix, where } from "../render";
 beforeAll(stubScreenMatrix);
 beforeEach(() => {
   resetStores();
-  usePressureStore.setState({ secs: 6, stops: false, choices: {}, speed: 1 });
+  usePressureStore.setState({ secs: 6, pauseAtMechanics: false, choices: {}, speed: 1 });
 });
 const open = (path: string) =>
   openRoute(path, {

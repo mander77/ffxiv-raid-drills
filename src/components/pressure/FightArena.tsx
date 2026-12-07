@@ -94,7 +94,7 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
         correctLabel,
         pickSpot,
         target: view.target,
-        view: splitView,
+        splitView,
         ease,
         floor: <FloorAttacks at={bossAt} />,
         effects: (

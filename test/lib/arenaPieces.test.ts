@@ -2,7 +2,7 @@ import { assert, describe, test } from "vitest";
 import { arenaPieces } from "../../src/lib/arenaPieces";
 import { rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { answerStep, bossFor, buildPattern } from "../../src/lib/practice";
-import type { Boss, StepResult } from "../../src/types";
+import type { Boss, Scene, StepResult } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 import { slotsOf } from "../slots";
 
@@ -77,4 +77,24 @@ describe.each(ENGINE_FIGHTS)("$id", (fight) => {
       for (const d of puddles({ boss: null, wentOff: () => false })) assert.isFalse(d.fading, `${m.id} ${d.step}`);
     }
   });
+});
+
+test("a spawn group with no weapon gets its order number, by its piece and not its name tag", () => {
+  const scene: Scene = {
+    setup: [],
+    rule: [],
+    steps: [],
+    overlays: [
+      { t: "tag", spawn: 0, x: 50, y: 10, text: "TOWER" },
+      { t: "tower", spawn: 0, x: 50, y: 20 },
+    ],
+    spawning: { play: true },
+  };
+  const a = arenaPieces({ scene, quarterTurns: 0, results: [], showLast: false, hint: false, sizes: ENGINE_FIGHTS[0].arena });
+  assert.lengthOf(a.spawns, 1);
+  // The order number goes in from the tower toward the arena center.
+  const order = a.spawns[0].order;
+  assert.isDefined(order);
+  assert.equal(order?.[0], 50);
+  assert.isAbove(order?.[1] ?? 0, 20);
 });
