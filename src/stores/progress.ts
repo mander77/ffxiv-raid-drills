@@ -113,10 +113,16 @@ export const useProgressStore = create<ProgressState>()(
       storage: createJSONStorage(() => localStorage),
       // Keep the scores; a round starts again with each visit.
       partialize: (st) => ({ scores: st.scores }),
-      // The shape of the saved data. Saved data of another version is dropped: version 2 keeps
-      // the scores of each fight.
+      // The shape of the saved data. Version 2 keeps the scores of each fight. Saved data of
+      // version 1 is dropped: it had no fights. At the next version bump, write a migrate that
+      // keeps the scores.
       version: 2,
       migrate: () => ({ scores: {} }),
+      // Saved scores that are not an object (an edited or broken value) fall back to none.
+      merge: (saved, current) => {
+        const scores = (saved as Partial<ProgressState> | undefined)?.scores;
+        return { ...current, scores: typeof scores === "object" && scores !== null ? scores : {} };
+      },
     },
   ),
 );
