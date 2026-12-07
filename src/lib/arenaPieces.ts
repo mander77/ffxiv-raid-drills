@@ -116,24 +116,94 @@ export interface ArenaPieces {
   splitView: SplitView;
 }
 
+type Mark = Extract<Overlay, { t: "mark" }>;
+type HeadMark = NonNullable<ArenaPieces["head"]>;
+
 /** What the live arena draws for a scene and your answers, in Practice or on the fight clock. */
 export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, sizes, clock }: ArenaPiecesInput): ArenaPieces {
   const n = results.length;
   const done = n >= sc.steps.length;
   const asking = showLast ? n - 1 : n;
+  // After a correct answer the next question is already asked; after an incorrect one it waits
+  // for Next step.
+  const asked = showLast && !results[n - 1]?.correct ? n - 1 : n;
   const boss = clock ? clock.boss : bossFor(sc, quarterTurns, n, showLast);
+  const lastResult = showLast ? results[n - 1] : undefined;
+  const last = lastResult ? { result: lastResult, step: sc.steps[n - 1] } : undefined;
+  const { scenePieces, revealed, cuePieces } = piecesShown(sc, quarterTurns, results, showLast, asked);
+  const allPieces = [...scenePieces, ...revealed, ...cuePieces];
+  const mine = lastClick(results);
+  const lastSpot = mine >= 0 ? results[mine].p : undefined;
 
-  // The pieces with a spawn number each get their own group. Groups that resolved fade; the one
-  // just answered stays until the next step. On the fight clock each group shows as it spawns;
-  // with `spawning.ahead`, each answered step brings in one more.
+  // On the fight clock the fight screen draws the party, the tethers and your start: they move
+  // with the clock. Practice draws them here, from your answers.
+  const others = clock ? new Map<SlotName, Point>() : partyNow(sc, quarterTurns, results, sizes, sizes.rock ?? 0);
+  const tethers = clock ? { otherTethers: [], taken: [] } : tetherPieces(sc, quarterTurns, results, showLast, asked, sizes, others);
+  const head = headMarkPieces(sc, quarterTurns, n, lastSpot, others, clock !== undefined);
+  // Your own mark before your first click (Practice), where you stand then, like the others: the
+  // mechanic's start or your rest spot, unless the scene draws your mark itself.
+  const drawn = drawnMark(sc, quarterTurns, tethers.tetherMark, head.head);
+  const myStart = !clock && n === 0 && !drawn ? youStart(sc, quarterTurns, sizes) : null;
+
+  // Show me: the correct area of the step asked.
+  const hintStep = hint ? sc.steps[n] : undefined;
+  const hintBase = hintStep ? stepZone(hintStep, [...results]) : undefined;
+  const hintZone = hintBase ? rotZone(hintBase, quarterTurns) : undefined;
+
+  // During the split the arena frames your platform: where you stand now, the last answer (your
+  // click, and the correct area when it was not) and the area Show me gives all stay in view.
+  const here = standingAt(sc, quarterTurns, results, drawn ?? myStart);
+  const keep: Point[] = [
+    ...(here ? [here] : []),
+    ...(lastResult && !lastResult.missed ? [lastResult.p] : []),
+    ...(lastResult && !lastResult.correct ? zoneCorners(lastResult.z) : []),
+    ...(hintZone ? zoneCorners(hintZone) : []),
+  ];
+  const plat = sc.platforms;
+
+  return {
+    done,
+    asked,
+    boss,
+    spawns: spawnGroups(sc, quarterTurns, n, asking, boss, clock?.spawned),
+    base: pieceLayers(scenePieces),
+    reveal: pieceLayers(revealed.filter((o) => o.t !== "rock")),
+    cues: pieceLayers(cuePieces.filter((o) => o.t !== "rock")),
+    ...(last ? { last } : {}),
+    drops: dropsOf(sc, results, asking, asked, clock?.wentOff),
+    ...tethers,
+    others: [...others],
+    ...head,
+    myStart,
+    tags: allPieces.flatMap((o) => (o.t === "tag" ? [tagBox(o)] : [])),
+    ...(hintZone && hintStep ? { hint: { zone: hintZone, step: hintStep } } : {}),
+    split: plat !== undefined && (plat.splitAfter === undefined || n > plat.splitAfter),
+    ...(plat?.gone && n > plat.gone.after ? { gone: plat.gone.side } : {}),
+    pastEnds: pastEndsOf(allPieces),
+    splitView: splitViewOf(keep, sizes.split),
+  };
+}
+
+/** The spawn groups of a scene, `n` steps answered. The pieces with a spawn number each get their
+    own group. Groups that resolved fade; the one just answered stays until the next step. On the
+    fight clock each group shows as it spawns (`spawned` of them so far); with `spawning.ahead`,
+    each answered step brings in one more. */
+function spawnGroups(
+  sc: Scene,
+  quarterTurns: number,
+  n: number,
+  asking: number,
+  boss: Boss | null,
+  spawned: number | undefined,
+): SpawnGroup[] {
   const groups: Overlay[][] = [];
   for (const o of sc.overlays) {
     if (o.spawn == null) continue;
     groups[o.spawn] ??= [];
     groups[o.spawn].push(o);
   }
-  const visible = clock?.spawned ?? (sc.spawning?.ahead != null ? sc.spawning.ahead + n : Number.POSITIVE_INFINITY);
-  const spawns = groups.map((g, i): SpawnGroup => {
+  const visible = spawned ?? (sc.spawning?.ahead != null ? sc.spawning.ahead + n : Number.POSITIVE_INFINITY);
+  return groups.map((g, i): SpawnGroup => {
     // A group stands where its first piece with a place stands. A name tag only labels a piece.
     const pos = g.find((o) => "x" in o && o.t !== "tag");
     const at = pos && "x" in pos ? rotOverlay(pos, quarterTurns) : undefined;
@@ -147,33 +217,43 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
         ? { order: [pos.x + toCenter[0] * ORD_IN, pos.y + toCenter[1] * ORD_IN] }
         : {}),
       // On the clock each comes in at its own time.
-      ...(sc.spawning?.play && clock?.spawned == null ? { delay: 0.3 + i } : {}),
+      ...(sc.spawning?.play && spawned == null ? { delay: 0.3 + i } : {}),
     };
   });
+}
 
-  // What answer i revealed: its attack, and the rocks it broke. An attack that follows the party
-  // (revealAt) goes where the party went: your click when it was correct, else the correct spot. A
-  // result is already turned, so it is not turned again.
-  const revealOf = (i: number): Overlay[] => {
-    const r = results[i];
-    const st = sc.steps[i];
-    return [
-      ...(st.reveal?.map((o) => rotOverlay(o, quarterTurns)) ?? []),
-      ...(st.revealAt ? st.revealAt(r.correct ? r.p : zoneCenter(r.z)) : []),
-    ];
-  };
-  const lastResult = showLast ? results[n - 1] : undefined;
-  const last = lastResult ? { result: lastResult, step: sc.steps[n - 1] } : undefined;
-  const revealed = last ? revealOf(n - 1) : [];
-  // After a correct answer the next question is already asked; after an incorrect one it waits
-  // for Next step.
-  const asked = showLast && !results[n - 1]?.correct ? n - 1 : n;
+/** What answer `r` of step `st` revealed: its attack, and the rocks it broke. An attack that
+    follows the party (revealAt) goes where the party went: your click when it was correct, else
+    the correct spot. A result is already turned, so it is not turned again. */
+function revealOf(st: Step, r: StepResult, quarterTurns: number): Overlay[] {
+  return [
+    ...(st.reveal?.map((o) => rotOverlay(o, quarterTurns)) ?? []),
+    ...(st.revealAt ? st.revealAt(r.correct ? r.p : zoneCenter(r.z)) : []),
+  ];
+}
+
+/** The cues of step `st`, turned. */
+function cueOf(st: Step, quarterTurns: number): Overlay[] {
+  return (st.cue ?? []).map((o) => rotOverlay(o, quarterTurns));
+}
+
+/** The scene's pieces (its rocks as they are now), what the last answer revealed, and the cues
+    shown so far, with step `asked` asked. */
+function piecesShown(
+  sc: Scene,
+  quarterTurns: number,
+  results: readonly StepResult[],
+  showLast: boolean,
+  asked: number,
+): { scenePieces: Overlay[]; revealed: Overlay[]; cuePieces: Overlay[] } {
+  const n = results.length;
+  const reveal = (i: number) => revealOf(sc.steps[i], results[i], quarterTurns);
+  const cue = (i: number) => cueOf(sc.steps[i], quarterTurns);
   // Cues show with their step's question and stay, each piece in its layer, unless `until` takes
   // it off as it does a scene piece.
-  const cueOf = (i: number): Overlay[] => (sc.steps[i].cue ?? []).map((o) => rotOverlay(o, quarterTurns));
   const cuePieces = sc.steps
     .slice(0, asked + 1)
-    .flatMap((_, i) => cueOf(i))
+    .flatMap((_, i) => cue(i))
     .filter((o) => o.until == null || n <= o.until);
   const sceneOverlays = sc.overlays
     .filter((o) => o.spawn == null && (o.until == null || n <= o.until))
@@ -183,134 +263,132 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
   // it, it never comes back whole.
   const rocks = latestRocks([
     ...sceneOverlays,
-    ...sc.steps.slice(0, Math.max(asked + 1, n)).flatMap((_, i) => [...(i <= asked ? cueOf(i) : []), ...(i < n ? revealOf(i) : [])]),
+    ...sc.steps.slice(0, Math.max(asked + 1, n)).flatMap((_, i) => [...(i <= asked ? cue(i) : []), ...(i < n ? reveal(i) : [])]),
   ]);
-  const scenePieces = [...sceneOverlays.filter((o) => o.t !== "rock"), ...rocks];
+  return {
+    scenePieces: [...sceneOverlays.filter((o) => o.t !== "rock"), ...rocks],
+    revealed: showLast && n > 0 ? reveal(n - 1) : [],
+    cuePieces,
+  };
+}
 
-  // On the fight clock the fight screen draws your tether, the party, their tethers and your
-  // start: they move with the clock.
-  const practice = clock === undefined;
+/** The index of your last click: the last answer that was not missed, or -1. */
+function lastClick(results: readonly StepResult[]): number {
+  return results.reduce((at, r, i) => (r.missed ? at : i), -1);
+}
+
+/** Your tether and the tethers the others have or take, in Practice, where `others` stand. */
+// TS note: ReadonlyMap is a Map the function can read but not change, like IReadOnlyDictionary in C#.
+function tetherPieces(
+  sc: Scene,
+  quarterTurns: number,
+  results: readonly StepResult[],
+  showLast: boolean,
+  asked: number,
+  sizes: ArenaSizes,
+  others: ReadonlyMap<SlotName, Point>,
+): Pick<ArenaPieces, "yourTether" | "tetherMark" | "otherTethers" | "taken"> {
+  const n = results.length;
+  const mine = lastClick(results);
+  const lastSpot = mine >= 0 ? results[mine].p : undefined;
   // Your tether, from its portal to where you stand: your last click, or your mark before the
   // first. It shows once its step (`from`) is asked.
-  const mine = practice ? sc.tethers?.you : undefined;
-  const lastSpot = [...results].reverse().find((r) => !r.missed)?.p;
-  const tetherTo: Point | undefined = mine && (lastSpot ?? [mine.you.x, mine.you.y]);
-  const tetherMark = mine && n === 0 && !mine.from ? mine.you : undefined;
-  const others = practice ? partyNow(sc, quarterTurns, results, sizes, sizes.rock ?? 0) : new Map<SlotName, Point>();
+  const yours = sc.tethers?.you;
+  const tetherMark = yours && n === 0 && !yours.from ? yours.you : undefined;
   // The tethers a player takes: each to its player once they stand on its line, else to its
   // rock. They show from their step until the step whose hit resolves them is answered, and on
   // that answer while no next question is asked (at the end, or after an incorrect answer), to
   // show who took each one.
-  const takes = practice ? sc.tethers?.take : undefined;
+  const takes = sc.tethers?.take;
   const resolve = sc.tethers?.resolve;
-  const onResolveAnswer = showLast && n === (resolve ?? -1) + 1 && (asked < n || done);
+  const onResolveAnswer = showLast && n === (resolve ?? -1) + 1 && (asked < n || n >= sc.steps.length);
   const takesShown = Boolean(takes && asked >= (takes.from ?? 0) && (resolve == null || n <= resolve || onResolveAnswer));
   const youNow = lastSpot ?? youStart(sc, quarterTurns, sizes) ?? undefined;
-  const taken = takesShown
-    ? (takes?.lines ?? []).map((t) => {
-        const line = rotTakeTether(t, quarterTurns);
-        return { line, to: takeTetherEnd(line, t.by === sc.party?.slot ? youNow : others.get(t.by)) };
-      })
-    : [];
-  const otherTethers = [...others].flatMap(([who, at]) => {
-    const portal = sc.tethers?.party?.[who];
-    return portal ? [{ who, portal: rot(portal, quarterTurns), at }] : [];
-  });
+  return {
+    ...(yours && asked >= (yours.from ?? 0)
+      ? { yourTether: { portal: yours.portal, to: lastSpot ?? [yours.you.x, yours.you.y], fixed: yours.fixed } }
+      : {}),
+    ...(tetherMark ? { tetherMark } : {}),
+    otherTethers: [...others].flatMap(([who, at]) => {
+      const portal = sc.tethers?.party?.[who];
+      return portal ? [{ who, portal: rot(portal, quarterTurns), at }] : [];
+    }),
+    taken: takesShown
+      ? (takes?.lines ?? []).map((t) => {
+          const line = rotTakeTether(t, quarterTurns);
+          return { line, to: takeTetherEnd(line, t.by === sc.party?.slot ? youNow : others.get(t.by)) };
+        })
+      : [],
+  };
+}
 
-  // A head marker (stack, spread or meteor), on its player until the step is answered. Yours
-  // rides on your moving marker on the fight clock, and one on another player of the party rides
-  // on that player, so neither is drawn here.
+/** A head marker (stack, spread or meteor), on its player until the step is answered, and the
+    markers on the other players while its step is asked: on the one who has it and those it
+    `also` names, or with `all` on every one of them. On the clock yours rides on your moving
+    marker, and one on another player of the party rides on that player, so neither is drawn
+    here. */
+function headMarkPieces(
+  sc: Scene,
+  quarterTurns: number,
+  n: number,
+  lastSpot: Point | undefined,
+  others: ReadonlyMap<SlotName, Point>,
+  onClock: boolean,
+): { head?: HeadMark; marked: [SlotName, Point][] } {
   const marker = sc.headMark;
-  const headAsked = marker !== undefined && n === (marker.at ?? 0);
-  const onParty = Boolean(marker && sc.party && !marker.you);
-  const headMark =
-    marker && headAsked && !(marker.you && !practice) && !onParty
-      ? marker.follow && lastSpot
-        ? { ...marker.on, x: lastSpot[0], y: lastSpot[1] - (marker.you ? 0 : HEAD_BESIDE) }
-        : rotOverlay(marker.on, quarterTurns)
-      : undefined;
-  // Your own mark before your first click (Practice), where you stand then, like the others: the
-  // mechanic's start or your rest spot. A scene that draws your mark itself (your tether's mark,
-  // your head marker or a mark of its own) shows it instead.
-  const ownMark = sc.overlays.find((o) => o.t === "mark" && o.label === sc.party?.slot);
-  const drawsYou = Boolean(tetherMark) || Boolean(headMark && marker?.you) || ownMark !== undefined;
-  const myStart = practice && n === 0 && !drawsYou ? youStart(sc, quarterTurns, sizes) : null;
-  // The markers on the other players while the head mark's step is asked: on the one who has it
-  // and those it `also` names, or with `all` on every one of them.
-  const marked = headAsked
-    ? [...others].filter(([who]) => marker.all || (onParty && who === marker.on.label) || marker.also?.includes(who))
-    : [];
+  if (marker === undefined || n !== (marker.at ?? 0)) return { marked: [] };
+  const onParty = Boolean(sc.party && !marker.you);
+  const marked = [...others].filter(([who]) => marker.all || (onParty && who === marker.on.label) || marker.also?.includes(who));
+  if (onParty || (marker.you && onClock)) return { marked };
+  const mark =
+    marker.follow && lastSpot
+      ? { ...marker.on, x: lastSpot[0], y: lastSpot[1] - (marker.you ? 0 : HEAD_BESIDE) }
+      : rotOverlay(marker.on, quarterTurns);
+  return { head: { mark, marker }, marked };
+}
 
-  // The puddles dropped before the last step with clearDrops (up to the one asked) are gone. A
-  // puddle goes off two steps after it drops, or when a step with puddlesOff is asked: it fades
-  // out then. A puddle with no end to its life (an Ecliptic fire puddle) stays.
+/** Your mark before your first click, when the scene draws it itself: your tether's mark, your
+    head marker or a mark of its own. Else null. */
+function drawnMark(sc: Scene, quarterTurns: number, tetherMark: Mark | undefined, head: HeadMark | undefined): Point | null {
+  if (tetherMark) return [tetherMark.x, tetherMark.y];
+  if (head?.marker.you) return [head.mark.x, head.mark.y];
+  const own = sc.overlays.find((o) => o.t === "mark" && o.label === sc.party?.slot);
+  return own?.t === "mark" ? rot([own.x, own.y], quarterTurns) : null;
+}
+
+/** Where you stand now: your last click (thrown on, when its step had a knockback), or before
+    your first click, `before`. */
+function standingAt(sc: Scene, quarterTurns: number, results: readonly StepResult[], before: Point | null): Point | null {
+  const i = lastClick(results);
+  if (i < 0) return before;
+  const clicked = results[i].p;
+  const knock = sc.steps[i].knock;
+  return knock ? thrownTo(rot(knock.from, quarterTurns), knock.dist, clicked) : clicked;
+}
+
+/** The puddles you dropped and the pieces steps leave behind, in step order. The puddles dropped
+    before the last step with clearDrops (up to the one asked) are gone. A puddle goes off two
+    steps after it drops, or when a step with puddlesOff is asked: it fades out then. On the clock
+    `wentOff` says when. A puddle with no end to its life (an Ecliptic fire puddle) stays. */
+function dropsOf(
+  sc: Scene,
+  results: readonly StepResult[],
+  asking: number,
+  asked: number,
+  wentOff: ((i: number) => boolean) | undefined,
+): Drop[] {
+  const n = results.length;
   const kept = sc.steps.slice(0, asking + 1).reduce((from, st, i) => (st.clearDrops ? i : from), 0);
   const allOff = sc.steps.slice(0, asked + 1).some((st) => st.puddlesOff);
   const drops: Drop[] = [];
   results.forEach((r, i) => {
     const puddle = sc.steps[i].drop;
     if (r.drop && puddle && i >= kept) {
-      const fading = clock?.wentOff ? clock.wentOff(i) : Number.isFinite(puddle.life) && (allOff || i <= n - 2);
+      const fading = wentOff ? wentOff(i) : Number.isFinite(puddle.life) && (allOff || i <= n - 2);
       drops.push({ step: i, at: r.drop, r: puddle.r, fading });
     }
     const leave = sc.steps[i].leave;
     if (leave) drops.push({ step: i, leave });
   });
-
-  // Show me: the correct area of the step asked.
-  const hintStep = hint ? sc.steps[n] : undefined;
-  const hintBase = hintStep ? stepZone(hintStep, [...results]) : undefined;
-  const hintZone = hintBase ? rotZone(hintBase, quarterTurns) : undefined;
-
-  // During the split the arena frames your platform: where you stand now, the last answer (your
-  // click, and the correct area when it was not) and the area Show me gives all stay in view.
-  const lastMine = results.reduce((at, r, i) => (r.missed ? at : i), -1);
-  const clicked = lastMine >= 0 ? results[lastMine].p : undefined;
-  const knock = lastMine >= 0 ? sc.steps[lastMine].knock : undefined;
-  /** Where you stand now: your last click (thrown on, when its step had a knockback), or before
-      your first click, your mark. */
-  const here: Point | null = clicked
-    ? knock
-      ? thrownTo(rot(knock.from, quarterTurns), knock.dist, clicked)
-      : clicked
-    : tetherMark
-      ? [tetherMark.x, tetherMark.y]
-      : headMark && marker?.you
-        ? [headMark.x, headMark.y]
-        : ownMark?.t === "mark"
-          ? rot([ownMark.x, ownMark.y], quarterTurns)
-          : myStart;
-  const keep: Point[] = [
-    ...(here ? [here] : []),
-    ...(lastResult && !lastResult.missed ? [lastResult.p] : []),
-    ...(lastResult && !lastResult.correct ? zoneCorners(lastResult.z) : []),
-    ...(hintZone ? zoneCorners(hintZone) : []),
-  ];
-  const plat = sc.platforms;
-
-  return {
-    done,
-    asked,
-    boss,
-    spawns,
-    base: pieceLayers(scenePieces),
-    reveal: pieceLayers(revealed.filter((o) => o.t !== "rock")),
-    cues: pieceLayers(cuePieces.filter((o) => o.t !== "rock")),
-    ...(last ? { last } : {}),
-    drops,
-    ...(mine && tetherTo && asked >= (mine.from ?? 0) ? { yourTether: { portal: mine.portal, to: tetherTo, fixed: mine.fixed } } : {}),
-    ...(tetherMark ? { tetherMark } : {}),
-    others: [...others],
-    otherTethers,
-    taken,
-    ...(headMark && marker ? { head: { mark: headMark, marker } } : {}),
-    marked,
-    myStart,
-    tags: [...scenePieces, ...revealed, ...cuePieces].flatMap((o) => (o.t === "tag" ? [tagBox(o)] : [])),
-    ...(hintZone && hintStep ? { hint: { zone: hintZone, step: hintStep } } : {}),
-    split: plat !== undefined && (plat.splitAfter === undefined || n > plat.splitAfter),
-    ...(plat?.gone && n > plat.gone.after ? { gone: plat.gone.side } : {}),
-    pastEnds: pastEndsOf([...scenePieces, ...revealed, ...cuePieces]),
-    splitView: splitViewOf(keep, sizes.split),
-  };
+  return drops;
 }

@@ -92,7 +92,8 @@ address and builds the pattern with `buildPattern`. It draws
   it on to `record` in the progress store.
 - [src/components/arena/LiveArena.tsx](../src/components/arena/LiveArena.tsx) draws the scene
   with the answers so far. `arenaPieces` ([src/lib/arenaPieces.ts](../src/lib/arenaPieces.ts))
-  chooses what it draws. A scene whose pieces spawn one at a time puts each `spawn` number in its
+  chooses what it draws. It joins named parts in the same file: `spawnGroups`, `tetherPieces`,
+  `headMarkPieces`, `dropsOf` and `standingAt`. A scene whose pieces spawn one at a time puts each `spawn` number in its
   own spawn group (`SpawnGroup`, `spawns`), which fades once it has resolved. In Practice that
   includes the other players, placed with `partyNow`
   ([src/lib/partyRoute.ts](../src/lib/partyRoute.ts)). The full fight draws the same arena
@@ -131,6 +132,8 @@ fullFight.build ──► Fight ──newFightState──► FightState (clockRe
 - **The view.** `viewOf` ([src/lib/fight/view.ts](../src/lib/fight/view.ts)) says what the arena
   shows: the segment, its answers, the boss. It has a `key`. React draws the arena again only
   when the key changes (a new segment, an answer, the boss's turn), not 60 times a second.
+  `sceneOnClock` and `bossOnClock` each give the scene or the boss with the part of the key that
+  covers it, so a new input goes into the key next to its value.
   Some things change at their own time, not with an answer: the rocks of `Fight.rocks` (`clockRocksAt`)
   land, crack and explode on the clock. `finishFight` takes their pieces out of the scenes, which
   Practice still uses, so they are not drawn twice.

@@ -1,6 +1,6 @@
 // What the arena shows at the fight clock's time.
 
-import type { Boss, Fight, Scene, StepResult, Zone } from "../../types";
+import type { Boss, Fight, FightSeg, Scene, StepResult, Zone } from "../../types";
 import { CENTER, rotOverlay } from "../geometry";
 import { clockRocksAt } from "../rocks";
 import { nextStop } from "../route";
@@ -44,31 +44,52 @@ export interface FightView {
 
 /** What the arena and the panel show at the fight state's time (see FightView). */
 export function viewOf(s: FightState): FightView {
-  const f = s.fight;
-  const si = activeSeg(f, s.t);
-  const seg = si >= 0 ? f.segs[si] : null;
+  const si = activeSeg(s.fight, s.t);
+  const seg = si >= 0 ? s.fight.segs[si] : null;
   const res = seg ? s.results[si] : [];
-  const turned = Boolean(seg?.turn && s.t >= seg.turn.at);
-  const stay = seg ? null : bossBetween(f, s.t);
-  const plat = f.platforms;
-  const inSplit = Boolean(plat && s.t >= plat.split[0] && s.t < plat.split[1]);
-  const where = seg ? String(si) : stay ? `stay${stay.si}` : inSplit ? "split" : "idle";
   // On the player, the green answer shows for GREEN_FOR seconds after its hit. In the run, it
   // shows with its result for RESULT_SHOW seconds; at the end of a mechanic it stays.
   const lastHit = seg && res.length ? seg.due[res.length - 1] : Number.NEGATIVE_INFINITY;
   const showLast =
     res.length > 0 &&
     (s.mode === "watch" ? s.t - lastHit < GREEN_FOR : res.length >= (seg?.due.length ?? 0) || s.t < s.answeredAt + RESULT_SHOW);
-  // After a weapon hits, he turns to face the next one, then lands on it at its jump time.
-  const facing = res.length > 0 && s.t >= lastHit + f.turnAfter;
-  const landAt = seg ? jumpAt(seg, res.length) : undefined;
-  const jumped = Boolean(seg && landAt !== undefined && s.t >= landAt && jumpsNext(seg.scene, res.length));
   // A puddle goes off its life in seconds after it drops.
   const wentOff = res.map((r, i) => {
     const puddle = seg?.scene.steps[i].drop;
     return Boolean(seg && r.drop && puddle && s.t >= seg.due[i] + puddle.life);
   });
   const gone = wentOff.filter(Boolean).length;
+  const scene = sceneOnClock(s, seg);
+  const quarterTurns = seg ? seg.quarterTurns : 0;
+  const boss = bossOnClock(s, seg, scene.scene, res.length, lastHit);
+  // The marker's next spot, in blue on the player, once the answers before it are in.
+  const target = s.mode === "watch" ? targetZone(s) : null;
+  // The weapons that have spawned, when the mechanic spawns them on the clock.
+  const spawned = seg?.spawns ? seg.spawns.filter((at) => s.t >= at).length : undefined;
+  // The scene and the boss each give the key of what they cover; the rest is here.
+  const key = `${si}:${scene.key}:${boss.key}:${res.length}:${showLast}:${gone}:${target ? "t" : ""}:${spawned}:${s.paused}:${s.waitingForGo}`;
+  return {
+    key,
+    si,
+    scene: scene.scene,
+    quarterTurns,
+    results: [...res],
+    showLast,
+    boss: boss.boss,
+    wentOff,
+    target,
+    spawned,
+    paused: s.paused,
+    waitingForGo: s.waitingForGo,
+  };
+}
+
+/** The scene on the arena at the fight clock's time: the segment's, or between mechanics an
+    empty arena, with what the clock changes on it (the split, a platform that is gone, the
+    attacks that join it, the rocks). `key` changes when any of it does. */
+function sceneOnClock(s: FightState, seg: FightSeg | null): { scene: Scene; key: string } {
+  const plat = s.fight.platforms;
+  const inSplit = Boolean(plat && s.t >= plat.split[0] && s.t < plat.split[1]);
   // A scene that splits the arena at one of its hits (splitAfter) is whole until that hit, on
   // the clock, whether or not you have answered that step yet.
   const splitAfter = seg?.scene.platforms?.splitAfter;
@@ -85,58 +106,40 @@ export function viewOf(s: FightState): FightView {
   if (lost && sc.platforms) sc = { ...sc, platforms: { ...sc.platforms, gone: { side: lost, after: -1 } } };
   // The attacks that join the arena again (`Fight.platforms.join`).
   const join = plat?.join && s.t >= plat.join.from && s.t < plat.split[1] ? plat.join : undefined;
-  const joining = join !== undefined;
   if (join) sc = { ...sc, overlays: [...sc.overlays, ...join.overlays] };
   // The rocks that changed on the clock by now (Fight.rocks), and what goes off with them.
   const rocks = s.fight.rocks ? clockRocksAt(s.fight.rocks, s.t) : null;
   if (rocks) sc = { ...sc, overlays: [...sc.overlays, ...rocks.pieces] };
-  const quarterTurns = seg ? seg.quarterTurns : 0;
-  let boss: Boss | null = stay
-    ? stay.boss
-    : sc.bossAt
-      ? sc.bossAt(res.length + (jumped ? 1 : 0))
-      : sc.boss
-        ? rotOverlay(sc.boss, quarterTurns)
-        : null;
+  return { scene: sc, key: `${inSplit}:${sc.platforms !== undefined}:${lost}:${join !== undefined}:${rocks?.key}` };
+}
+
+/** Where the boss stands and faces at the fight clock's time, on the scene `sc` of segment `seg`,
+    with `answered` steps answered, the last one hit at `lastHit`. `key` changes when he moves or
+    turns. */
+function bossOnClock(
+  s: FightState,
+  seg: FightSeg | null,
+  sc: Scene,
+  answered: number,
+  lastHit: number,
+): { boss: Boss | null; key: string } {
+  const stay = seg ? null : bossBetween(s.fight, s.t);
+  if (stay) return { boss: stay.boss, key: `stay${stay.si}` };
+  const turned = Boolean(seg?.turn && s.t >= seg.turn.at);
+  // After a weapon hits, he turns to face the next one, then lands on it at its jump time.
+  const facing = answered > 0 && s.t >= lastHit + s.fight.turnAfter;
+  const landAt = seg ? jumpAt(seg, answered) : undefined;
+  const jumped = Boolean(seg && landAt !== undefined && s.t >= landAt && jumpsNext(seg.scene, answered));
+  let boss: Boss | null = sc.bossAt
+    ? sc.bossAt(answered + (jumped ? 1 : 0))
+    : sc.boss
+      ? rotOverlay(sc.boss, seg ? seg.quarterTurns : 0)
+      : null;
   // In the middle, before his cast, he faces no weapon. When the cast starts he turns to the first one.
   if (boss && seg?.turn && boss.x === CENTER[0] && boss.y === CENTER[1]) boss = { ...boss, f: turned ? seg.turn.f : null };
   // Once he has landed, he faces the way he jumped.
-  if (boss && facing && !jumped) boss = facingNext(sc, res.length, boss);
-  // The marker's next spot, in blue on the player, once the answers before it are in.
-  const target = s.mode === "watch" ? targetZone(s) : null;
-  // The weapons that have spawned, when the mechanic spawns them on the clock.
-  const spawned = seg?.spawns ? seg.spawns.filter((at) => s.t >= at).length : undefined;
-  const key = [
-    where,
-    sc.platforms !== undefined,
-    res.length,
-    turned,
-    facing,
-    jumped,
-    showLast,
-    s.paused,
-    s.waitingForGo,
-    gone,
-    target ? "t" : "",
-    spawned,
-    joining,
-    lost,
-    rocks?.key,
-  ].join(":");
-  return {
-    key,
-    si,
-    scene: sc,
-    quarterTurns,
-    results: [...res],
-    showLast,
-    boss,
-    wentOff,
-    target,
-    spawned,
-    paused: s.paused,
-    waitingForGo: s.waitingForGo,
-  };
+  if (boss && facing && !jumped) boss = facingNext(sc, answered, boss);
+  return { boss, key: `${turned}:${facing}:${jumped}` };
 }
 
 /** The correct area of the marker's next spot, when the answers before it are in. */
