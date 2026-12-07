@@ -16,6 +16,7 @@ import { PageTitle } from "../components/PageTitle";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
 import { useSectionInView } from "../hooks/useSectionInView";
+import { ARENA_ASPECT } from "../lib/arenaView";
 import { categoryNames } from "../lib/categoryStyle";
 import { prefersLessMotion } from "../lib/dom";
 import { drillFor } from "../lib/practice";
@@ -78,13 +79,18 @@ function MechanicCard({ entry, slot }: MechanicCardProps) {
       {/* From tablet width the text sits beside the picture; on a phone, under it. */}
       <CardContent className="flex flex-col gap-4 px-4 md:flex-row md:items-start">
         {fig && (
-          <LearnPicture
-            fig={fig}
-            you={slot}
-            answered
-            label={`${entry.name} on the arena. The green area shows the answer.`}
-            className="block h-auto w-full md:w-sm md:shrink-0 lg:w-md xl:w-xl"
-          />
+          // The browser lays out and paints a picture only near the screen, so the long page opens
+          // faster. The box takes the arena's shape, so it is the same height before the picture
+          // draws, and a jump to a section lands where it should.
+          <div className="w-full [content-visibility:auto] md:w-sm md:shrink-0 lg:w-md xl:w-xl" style={{ aspectRatio: ARENA_ASPECT }}>
+            <LearnPicture
+              fig={fig}
+              you={slot}
+              answered
+              label={`${entry.name} on the arena. The green area shows the answer.`}
+              className="block h-full w-full"
+            />
+          </div>
         )}
         <div className="min-w-0 space-y-4">
           <LineList lines={rules} className="space-y-1" />
