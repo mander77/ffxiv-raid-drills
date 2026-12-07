@@ -633,6 +633,11 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   code too: not "ok" or "bad". A step in the run is `"correct"`, `"incorrect"` or `"slow"`
   (`Answered.kind`).
 - **Step**: one question of a drill. Its **status** (`StepStatus`) is ask, correct or incorrect.
+  A step has its `question`, its `answer` lines and its correct `zone`, or `zoneFrom` when the zone
+  comes from the earlier answers. An answered step is a `StepResult`: its `spot`, `correct` and
+  `zone`. A step's place in its scene is its **step index**: `stepIndex` (`Scene.headMark`, the
+  step chips) or `fromStep` (the step a tether shows from), never `at` or `from`, which are a
+  time or a point.
 - **Phase**: a phase of the fight (Phase 1 to 4), and nothing else.
 - **Look ahead**: a step where you spot something early and act on it later (`Step.lookAhead`).
   The screen says "Look Ahead", at the start of the line, every time.

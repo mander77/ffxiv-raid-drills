@@ -89,7 +89,7 @@ The fight's data is in `src/data/fights/<id>/`. In M11S's shape:
 | File | What it holds |
 |------|---------------|
 | `sources.json`, `source.gen.ts`, `sources.extra.gen.json`, `sources.ts` | the pinned sources and the lookups |
-| `drills.ts`, `mechanics/` (one folder per area: `plan.ts`, `zones.ts`, `scenes.ts`), `rules.ts`, `attacks.ts` | Practice drills (the `DRILLS` list in `drills.ts`, the scenes they build from in `mechanics/`, one folder per area of the fight): steps (`q`, `a`, `z`, `reveal`, `revealAt`, `cue`, `hits`, `lookAhead`, `drop`, `knock`), scenes, attack sizes |
+| `drills.ts`, `mechanics/` (one folder per area: `plan.ts`, `zones.ts`, `scenes.ts`), `rules.ts`, `attacks.ts` | Practice drills (the `DRILLS` list in `drills.ts`, the scenes they build from in `mechanics/`, one folder per area of the fight): steps (`question`, `answer`, `zone`, `zoneFrom`, `reveal`, `revealAt`, `cue`, `hits`, `lookAhead`, `drop`, `knock`), scenes, attack sizes |
 | `mechanics/<area>/pictures.ts`, `pictures/`, `cards/` | Learn pictures (one file per mechanic folder; `pictures/` joins them and holds their helpers), Learn cards (`cards/learn/`, one file per mechanic folder) and Timeline cards |
 | `fight/`, `timeline.ts`, `abilities.ts` | the full fight on the clock (one file per phase, the picks in `fight/picks.ts`), the timeline rows, the ability list |
 | `reference.ts` | the Cheat Sheet |
