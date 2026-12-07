@@ -168,7 +168,7 @@ test("Watch the Correct Moves: the spot it clicks is correct for every step", { 
           const zone = rotZone(base, seg.quarterTurns),
             p = zoneCenter(zone);
           assert.ok(inZone(p, zone), `${seg.title}: step ${j + 1}`);
-          results.push({ p, correct: true, zone: zone, drop: st.drop ? p : null });
+          results.push({ spot: p, correct: true, zone, drop: st.drop ? p : null });
         });
       }
     });

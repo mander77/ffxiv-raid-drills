@@ -37,7 +37,7 @@ import { cometSpread, nextPuddle } from "./zones";
 const puddle = voidPuddle;
 /* The three puddles at their usual spots, north of the boss and clockwise. The drill's own rule
    (nextPuddle) places the second and third, so the sizes always agree. */
-const asDrops = (ps: Point[]): StepResult[] => ps.map((p) => ({ p, correct: true, zone: { c: p, r: 5 }, drop: p }));
+const asDrops = (ps: Point[]): StepResult[] => ps.map((p) => ({ spot: p, correct: true, zone: { c: p, r: 5 }, drop: p }));
 const PUDDLES: Point[] = [1, 2].reduce((ps: Point[]) => [...ps, zoneCenter(nextPuddle(asDrops(ps)))], [FIRST_PUDDLE]);
 const PUDDLE_PIECES = PUDDLES.map((p) => puddle(p));
 const VOID_RESULTS = asDrops(PUDDLES);

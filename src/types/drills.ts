@@ -19,7 +19,7 @@ export type Phase = string;
 
 /** One answered step. In the full fight, `missed` means time ran out with no click. */
 export interface StepResult {
-  p: Point;
+  spot: Point;
   correct: boolean;
   zone: Zone;
   drop: Point | null;

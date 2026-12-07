@@ -29,7 +29,7 @@ export function shownEarly(drill: Drill, slot: SlotName, code: string): string[]
     const revealed = new Map([...(step.reveal ?? []), ...(step.revealAt?.(p) ?? []), ...(step.hits ?? [])].map((o) => [keyOf(o), o]));
     for (const [key, o] of revealed)
       if (before.has(key)) found.push(`${drill.id}, ${slot}, code ${code}, step ${i + 1}: ${o.t} shows before the click`);
-    results.push({ p, correct: true, zone: zone, drop: step.drop ? p : null });
+    results.push({ spot: p, correct: true, zone, drop: step.drop ? p : null });
   });
   return found;
 }
@@ -157,7 +157,7 @@ export function problemsIn(fight: FightData, drill: Drill, slot: SlotName, code:
         if (hits(o, p)) problems.push({ drill: drill.id, variant, slot, code, step: i + 1, attack: nameOf(o) });
       }
     }
-    results.push({ p, correct: true, zone: zone, drop: step.drop ? p : null });
+    results.push({ spot: p, correct: true, zone, drop: step.drop ? p : null });
   });
   return problems;
 }

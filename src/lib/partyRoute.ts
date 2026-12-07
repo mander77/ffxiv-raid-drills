@@ -78,7 +78,7 @@ export interface YourSpot {
 }
 
 /** Where the party went for an answer: your click when it was correct, else the correct spot. */
-export const partyWent = (r: StepResult): Point => (r.correct ? r.p : zoneCenter(r.zone));
+export const partyWent = (r: StepResult): Point => (r.correct ? r.spot : zoneCenter(r.zone));
 
 /** The players drawn with you: every slot but yours. */
 const othersOf = (sc: Scene): SlotName[] => (sc.party ? SLOT_NAMES.filter((x) => x !== sc.party?.slot) : []);

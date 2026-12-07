@@ -204,7 +204,7 @@ export function sceneParty(sc: Scene, k: number, sizes: PartySizes, youStand?: P
     const z = stepZone(st, results);
     if (!z) return;
     const p = j === k && youStand ? youStand : (st.stand ?? zoneCenter(z));
-    results.push({ p, correct: true, zone: z, drop: st.drop ? p : null });
+    results.push({ spot: p, correct: true, zone: z, drop: st.drop ? p : null });
   });
   return Object.fromEntries(partyNow(sc, 0, results, sizes.reach, sizes.rockR));
 }

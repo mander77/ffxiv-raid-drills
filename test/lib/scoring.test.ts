@@ -20,24 +20,24 @@ vi.mock(import("../../src/lib/scoring"), async (importOriginal) => {
 const north = (extra: Partial<Step> = {}): Step => ({ question: "Where?", answer: ["North."], zone: { c: [50, 20], r: 10 }, ...extra });
 
 test("a click in the zone is correct, keeps the spot and gives no reason", () => {
-  expect(scoreClick(north(), [], 0, [52, 22])).toEqual({ p: [52, 22], correct: true, zone: { c: [50, 20], r: 10 }, drop: null });
+  expect(scoreClick(north(), [], 0, [52, 22])).toEqual({ spot: [52, 22], correct: true, zone: { c: [50, 20], r: 10 }, drop: null });
 });
 
 test("a click out of the zone is incorrect, with the step's reason when it has one", () => {
   const why = () => "The boss hits you there.";
-  expect(scoreClick(north(), [], 0, [50, 80])).toEqual({ p: [50, 80], correct: false, zone: { c: [50, 20], r: 10 }, drop: null });
+  expect(scoreClick(north(), [], 0, [50, 80])).toEqual({ spot: [50, 80], correct: false, zone: { c: [50, 20], r: 10 }, drop: null });
   expect(scoreClick(north({ whyNot: why }), [], 0, [50, 80])?.why).toBe("The boss hits you there.");
   // A correct click never asks for a reason.
   expect(scoreClick(north({ whyNot: why }), [], 0, [50, 20])).not.toHaveProperty("why");
 });
 
 test("no click (p null) is the middle of the zone, the spot Watch the Correct Moves answers with", () => {
-  expect(scoreClick(north(), [], 0, null)).toMatchObject({ p: [50, 20], correct: true });
+  expect(scoreClick(north(), [], 0, null)).toMatchObject({ spot: [50, 20], correct: true });
 });
 
 test("a step you were too slow for is incorrect wherever you stand, with no reason", () => {
   const r = scoreClick(north({ whyNot: () => "Too far." }), [], 0, [50, 20], true);
-  expect(r).toMatchObject({ p: [50, 20], correct: false });
+  expect(r).toMatchObject({ spot: [50, 20], correct: false });
   expect(r).not.toHaveProperty("why");
 });
 
@@ -53,8 +53,8 @@ test("the zone turns with the arena and can depend on earlier answers; a step wi
   expect(scoreClick(north(), [], 1, [80, 50])?.correct).toBe(true);
   expect(scoreClick(north(), [], 1, [50, 20])?.correct).toBe(false);
   // zoneFrom builds the zone from the answers before it: here, around the last spot.
-  const earlier: StepResult[] = [{ p: [30, 70], correct: true, zone: { c: [30, 70], r: 5 }, drop: null }];
-  const follow: Step = { question: "Again?", answer: ["Same spot."], zoneFrom: (res) => ({ c: res[res.length - 1].p, r: 3 }) };
+  const earlier: StepResult[] = [{ spot: [30, 70], correct: true, zone: { c: [30, 70], r: 5 }, drop: null }];
+  const follow: Step = { question: "Again?", answer: ["Same spot."], zoneFrom: (res) => ({ c: res[res.length - 1].spot, r: 3 }) };
   expect(askedZone(follow, earlier, 0)).toEqual({ c: [30, 70], r: 3 });
   // A rule zone is drawn as it is: turning it is the rule's own job.
   const rule = { fn: (p: Point) => p[0] < 50, label: [25, 50] as Point, show: [] };
@@ -84,7 +84,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     const first = north(),
       second = north({ question: "Then?" }),
       scene: Scene = { setup: [], rule: [], steps: [first, second], overlays: [] },
-      earlier: StepResult[] = [{ p: [50, 20], correct: true, zone: { c: [50, 20], r: 10 }, drop: null }];
+      earlier: StepResult[] = [{ spot: [50, 20], correct: true, zone: { c: [50, 20], r: 10 }, drop: null }];
     // Each call keeps its arguments as they were when it was called, and its result.
     const calls: unknown[][] = [];
     vi.mocked(scoreClick).mockImplementation((step, results, ...rest) => {

@@ -121,7 +121,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       const s = newFightState("run", fight());
       const seg = s.fight.segs[1];
       s.t = s.fight.segs[0].due[s.fight.segs[0].due.length - 1] + 3.5;
-      s.results[0] = s.fight.segs[0].due.map(() => ({ p: [0, 0], correct: true, zone: { c: [0, 0], r: 1 }, drop: null }));
+      s.results[0] = s.fight.segs[0].due.map(() => ({ spot: [0, 0], correct: true, zone: { c: [0, 0], r: 1 }, drop: null }));
       tickFight(s, 0.016, 1);
       expect(s.t).toBeGreaterThanOrEqual(seg.from - LEAD - 0.001);
       expect(s.t).toBeLessThan(seg.from);
