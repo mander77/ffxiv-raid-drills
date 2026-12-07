@@ -46,7 +46,7 @@ describe("Arena", () => {
       asked.unmount();
       const z = stepZone(scene.steps[0], []);
       if (!z) throw new Error("no zone");
-      const results: StepResult[] = [{ p: scene.steps[0].stand ?? zoneCenter(z), correct: true, z, drop: null }];
+      const results: StepResult[] = [{ p: scene.steps[0].stand ?? zoneCenter(z), correct: true, zone: z, drop: null }];
       const thrown = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={results} showLast hint={false} />);
       assert.equal(transformOf(thrown.container), WHOLE, "your tower and where you land");
     });
@@ -96,7 +96,7 @@ describe("Arena", () => {
       for (const step of scene.steps.slice(0, -1)) {
         const z = stepZone(step, results);
         if (!z) throw new Error("no zone");
-        results.push({ p: step.stand ?? zoneCenter(z), correct: true, z, drop: step.drop ? zoneCenter(z) : null });
+        results.push({ p: step.stand ?? zoneCenter(z), correct: true, zone: z, drop: step.drop ? zoneCenter(z) : null });
       }
       const before = render(
         <LiveArena scene={scene} quarterTurns={quarterTurns} results={results.slice(0, -1)} showLast={false} hint={false} />,

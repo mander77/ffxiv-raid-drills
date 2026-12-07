@@ -180,7 +180,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
     // The drill's first step without a tether: in close, at the middle of the platform's inner edge.
     const side = homeSide(s),
       sc = fbScene(s),
-      z = sc.steps[0].z;
+      z = sc.steps[0].zone;
     if (!z) throw new Error("the first Fire Breath step has no fixed zone");
     // Your mark stands in that area, a little north (light party 1) or south (light party 2), so it clears waymark D or B.
     const inner = byLp<Point>(s, [29, 42], [71, 58]);

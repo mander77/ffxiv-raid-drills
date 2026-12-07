@@ -67,9 +67,9 @@ test("an incorrect spot waits for Next step, and its puddle drops in the correct
     boss: { x: 50, y: 50, f: 0 },
     overlays: [],
     steps: [
-      { question: "Click your start.", z: { c: [50, 20], r: 10 }, answer: ["North."] },
-      { question: "Where do you drop the puddle?", z: { c: [50, 80], r: 10 }, answer: ["South."], drop: { r: 5, life: 3 } },
-      { question: "Click your end.", z: { c: [20, 50], r: 10 }, answer: ["West."] },
+      { question: "Click your start.", zone: { c: [50, 20], r: 10 }, answer: ["North."] },
+      { question: "Where do you drop the puddle?", zone: { c: [50, 80], r: 10 }, answer: ["South."], drop: { r: 5, life: 3 } },
+      { question: "Click your end.", zone: { c: [20, 50], r: 10 }, answer: ["West."] },
     ],
   };
   const first = answerStep(scene, 0, [], [50, 20]);
@@ -79,7 +79,7 @@ test("an incorrect spot waits for Next step, and its puddle drops in the correct
   const incorrect = answerStep(scene, 0, [first], [-50, -50]);
   if (!incorrect?.drop) throw new Error("no puddle");
   assert.isFalse(incorrect.correct);
-  assert.isTrue(inZone(incorrect.drop, incorrect.z), "the puddle goes where it should have gone");
+  assert.isTrue(inZone(incorrect.drop, incorrect.zone), "the puddle goes where it should have gone");
   assert.equal(statusAfter(scene, [first, incorrect]), "incorrect");
 });
 

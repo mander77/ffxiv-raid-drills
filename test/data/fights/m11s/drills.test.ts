@@ -82,7 +82,7 @@ test("every map drill builds for each slot that plays it and every variant", () 
         const sc = m.build(s, v);
         assert.isAbove(sc.steps.length, 0, m.id);
         for (const st of sc.steps) {
-          assert.ok(st.z || st.zf, `${m.id}: step without a zone`);
+          assert.ok(st.zone || st.zf, `${m.id}: step without a zone`);
           assertLines(st.answer, `${m.id} answer`);
         }
         assertLines(sc.setup, `${m.id} setup`);
@@ -191,7 +191,7 @@ test("jump sets: H1 stands at the scythe butt, H2 at the blade end", () => {
           if (!g) throw new Error(`${name}: no scythe drawn`);
           const butt: Point = [g.x - g.ux * 10, g.y - g.uy * 10],
             blade: Point = [g.x + g.ux * 8, g.y + g.uy * 8];
-          const z = zoneOf(R.steps[k].z);
+          const z = zoneOf(R.steps[k].zone);
           assert.equal(inZone(butt, z), s === "H1", name);
           assert.equal(inZone(blade, z), s === "H2", name);
         });
@@ -206,7 +206,7 @@ test("weapon runs: the sword pocket is behind the boss, never on him", () => {
         const R = build(s);
         R.W.forEach((w, k) => {
           if (w.type !== "sword") return;
-          const z = zoneOf(R.steps[k].z),
+          const z = zoneOf(R.steps[k].zone),
             boss = R.states[k + 1];
           if (!("fn" in z)) throw new Error(`${name}: the sword zone is a rule zone`);
           assert.ok(inZone(z.label, z), `${name}: the shown spot is inside the zone`);
@@ -237,7 +237,7 @@ test("weapon runs: the sword's best spot is 2 yalms clear of both arms of the cr
           const st = R.steps[k],
             boss = R.states[k + 1];
           if (!st.stand) throw new Error(`${name}: a sword step has no best spot`);
-          assert.ok(inZone(st.stand, zoneOf(st.z)), `${name}: the best spot is in the pocket`);
+          assert.ok(inZone(st.stand, zoneOf(st.zone)), `${name}: the best spot is in the pocket`);
           // Each arm reaches 12.5 units (5 yalms) from its center line, and the spot is 5 units (2 yalms)
           // past both: 17.5 units along each, so about 24.7 units from him on the diagonal.
           const d = Math.hypot(st.stand[0] - boss.x, st.stand[1] - boss.y);
@@ -251,14 +251,14 @@ test("weapon runs: the sword's best spot is 2 yalms clear of both arms of the cr
             const far: Point = [st.stand[0] + diag[0] * k, st.stand[1] + diag[1] * k];
             const inTornado = floor.some((t) => Math.hypot(far[0] - t[0], far[1] - t[1]) < TORNADO_R);
             if (far[0] >= 0 && far[0] <= 100 && far[1] >= 0 && far[1] <= 100 && !inTornado)
-              assert.ok(inZone(far, zoneOf(st.z)), `${name}: ${k} units farther out is still in the pocket`);
+              assert.ok(inZone(far, zoneOf(st.zone)), `${name}: ${k} units farther out is still in the pocket`);
           }
           // Not on the corner: a circle of 4.5 units around the spot is all inside the pocket, so it is
           // clear of both arms of the cross.
           for (let a = 0; a < 360; a += 22.5) {
             const r = (a * Math.PI) / 180,
               p: Point = [st.stand[0] + 4.5 * Math.cos(r), st.stand[1] + 4.5 * Math.sin(r)];
-            assert.ok(inZone(p, zoneOf(st.z)), `${name}: the spot is too close to an arm of the cross`);
+            assert.ok(inZone(p, zoneOf(st.zone)), `${name}: the spot is too close to an arm of the cross`);
           }
         });
       }
@@ -304,7 +304,7 @@ test("Ultimate Trophy Weapons: no correct spot is in a tornado already on the fl
       const U = buildUltimate(s);
       const floor: Point[] = [];
       U.steps.forEach((st, k) => {
-        const z = zoneOf(st.z);
+        const z = zoneOf(st.zone);
         for (const t of floor)
           for (let r = 0; r < TORNADO_R; r += 1)
             for (let a = 0; a < 360; a += 15) {
@@ -323,7 +323,7 @@ test("Ultimate Trophy Weapons: a sword pocket with a tornado in it draws the tor
     const U = buildUltimate("H2", true);
     if (U.W[4].type !== "sword") return;
     swords++;
-    const shown = zoneOf(U.steps[4].z);
+    const shown = zoneOf(U.steps[4].zone);
     const show = "show" in shown ? (shown.show[0] as PolyShape) : undefined;
     const hole = show?.hole;
     if (!hole) throw new Error("the pocket has no hole");
@@ -338,7 +338,7 @@ test("Ultimate Trophy Weapons: a sword pocket with a tornado in it draws the tor
 });
 
 test("Void Stardust: the next puddle goes just outside the last one, clockwise", () => {
-  const z = nextPuddle([{ p: [50, 33], correct: true, z: { c: [50, 33], r: 9 }, drop: [50, 33] }]);
+  const z = nextPuddle([{ p: [50, 33], correct: true, zone: { c: [50, 33], r: 9 }, drop: [50, 33] }]);
   if (!("fn" in z)) throw new Error("the puddle zone is a rule zone");
   // A puddle is 6 yalms (15 units) across its radius, so "just outside" is a step of 15 to 21 units.
   assert.ok(inZone([64, 40], z), "small step clockwise");
@@ -351,9 +351,9 @@ test("Void Stardust: the next puddle goes just outside the last one, clockwise",
 
 /* Results for the Void Stardust drill when every answer is correct: the weapon pick (no
    puddle), then the three puddles at their usual spots, each placed by nextPuddle. */
-const asDrops = (ps: Point[]): StepResult[] => ps.map((d) => ({ p: d, correct: true, z: { c: d, r: 5 }, drop: d }));
+const asDrops = (ps: Point[]): StepResult[] => ps.map((d) => ({ p: d, correct: true, zone: { c: d, r: 5 }, drop: d }));
 const PUDDLES: Point[] = [1, 2].reduce((ps: Point[]) => [...ps, zoneCenter(nextPuddle(asDrops(ps)))], [[50, 33]]);
-const VOID_RESULTS: StepResult[] = [{ p: [0, 0], correct: true, z: { c: [0, 0], r: 1 }, drop: null }, ...asDrops(PUDDLES)];
+const VOID_RESULTS: StepResult[] = [{ p: [0, 0], correct: true, zone: { c: [0, 0], r: 1 }, drop: null }, ...asDrops(PUDDLES)];
 /** True if p is within d of an edge of the polygon. */
 const nearEdge = (p: Point, poly: Point[], d: number): boolean =>
   poly.some((a, i) => {
@@ -428,7 +428,7 @@ test("Void Stardust into the second weapons: every correct spot is inside its zo
           sc.steps.slice(6).map((st) => st.question),
           ["Second weapon: click where you go.", "Third weapon: click where you go."],
         );
-        const pick = sc.steps[0].z,
+        const pick = sc.steps[0].zone,
           z = stepZone(sc.steps[4], VOID_RESULTS);
         if (!pick || !z) throw new Error("missing zone");
         if (!("fn" in z)) throw new Error("the stack or spread zone is a rule zone");
@@ -455,9 +455,9 @@ test("Orbital Omen: Hector's dodge is safe for every pattern", () => {
     assert.sameMembers(H, [0, 1, 2, 3], "each row fires once");
     const path = [spot(V[1], H[1]), spot(3 - V[1], 3 - H[1]), spot(V[1], H[1]), spot(V[1], H[1])];
     O.steps.forEach((st, k) => {
-      assert.ok(inZone(path[k], zoneOf(st.z)), `step ${k + 1}`);
+      assert.ok(inZone(path[k], zoneOf(st.zone)), `step ${k + 1}`);
     });
-    assert.notOk(inZone(path[0], zoneOf(O.steps[1].z)), "staying put gets hit by the #2 lines");
+    assert.notOk(inZone(path[0], zoneOf(O.steps[1].zone)), "staying put gets hit by the #2 lines");
   });
 });
 
@@ -472,7 +472,7 @@ test("Orbital Omen: the sets other than #2 come in any order, as in Hector's vid
 test("Meteorain: both healers go under the boss for the markers first", () => {
   const drill = drillById("m-meteor-2");
   for (const s of ["H1", "H2"] as const) {
-    const z = zoneOf(drill.build(s, null).steps[0].z);
+    const z = zoneOf(drill.build(s, null).steps[0].zone);
     assert.ok(inZone([50, 50], z), `${s}: under the boss`);
     assert.notOk(inZone(METEOR_ROCKS.nw, z), `${s}: max melee is too far out`);
   }
@@ -514,8 +514,8 @@ test("Meteorain: the melee and the ranged carry their meteor markers until their
 
 test("Meteorain: H1 drops NW in max melee, H2 farther out on the SW line", () => {
   const drill = drillById("m-meteor-2");
-  const h1 = zoneOf(drill.build("H1", null).steps[1].z),
-    h2 = zoneOf(drill.build("H2", null).steps[1].z);
+  const h1 = zoneOf(drill.build("H1", null).steps[1].zone),
+    h2 = zoneOf(drill.build("H2", null).steps[1].zone);
   assert.ok(inZone(METEOR_ROCKS.nw, h1));
   assert.notOk(inZone([44, 44], h1), "under the boss");
   assert.notOk(inZone([30, 30], h1), "past max melee");
@@ -526,7 +526,7 @@ test("Meteorain: H1 drops NW in max melee, H2 farther out on the SW line", () =>
 test("Meteorain: no healer's drop spot is too close to a rock already down", () => {
   const drill = drillById("m-meteor-2");
   for (const s of ["H1", "H2"] as const) {
-    const z = zoneOf(drill.build(s, null).steps[1].z);
+    const z = zoneOf(drill.build(s, null).steps[1].zone);
     // Every accepted spot on a fine grid over the arena.
     for (let x = 0; x <= 100; x += 0.5)
       for (let y = 0; y <= 100; y += 0.5) {
@@ -539,7 +539,7 @@ test("Meteorain: no healer's drop spot is too close to a rock already down", () 
 
 test("Meteorain: the first Line Stack spot is outside the boss's hitbox, inside the line", () => {
   const drill = drillById("m-meteor-1");
-  const z = zoneOf(drill.build("H1", null).steps[0].z);
+  const z = zoneOf(drill.build("H1", null).steps[0].zone);
   if (!("c" in z)) throw new Error("expected a circle");
   assert.ok(Math.hypot(z.c[0] - 50, z.c[1] - 50) - z.r > HITBOX, "past the tanks at his hitbox");
   assert.ok(z.r <= LINE_STACK_HALF, "inside the line");
@@ -556,7 +556,7 @@ test("Meteorain: the rocks near the boss are in max melee, and each stack spot i
     ["m-meteor-4", METEOR_ROCKS.ne2],
   ] as const) {
     const drill = drillById(id);
-    const z = zoneOf(drill.build("H1", null).steps[0].z);
+    const z = zoneOf(drill.build("H1", null).steps[0].zone);
     if (!("c" in z)) throw new Error("expected a circle");
     assert.ok(Math.hypot(z.c[0] - 50, z.c[1] - 50) - z.r > Math.hypot(rock[0] - 50, rock[1] - 50), `${id}: behind the rock`);
   }
@@ -662,7 +662,7 @@ test("Void Stardust: every puddle and the stack are in max melee", () => {
       const sc = drill.build(s, v);
       const results: StepResult[] = [VOID_RESULTS[0]];
       for (const st of sc.steps.slice(1, v === "stack" ? 5 : 4)) {
-        const z = st.z ?? st.zf?.(results);
+        const z = st.zone ?? st.zf?.(results);
         if (!z) throw new Error("missing zone");
         const p = zoneCenter(z);
         assert.ok(inZone(p, z), `${st.question}: the shown spot`);
@@ -674,10 +674,10 @@ test("Void Stardust: every puddle and the stack are in max melee", () => {
           [5, 50],
         ] as Point[])
           assert.notOk(inZone(far, z), `${st.question}: not at the edge`);
-        results.push({ p, correct: true, z, drop: p });
+        results.push({ p, correct: true, zone: z, drop: p });
       }
     }
-  drawnMatchesRule(zoneOf(drill.build("H1", "stack").steps[1].z));
+  drawnMatchesRule(zoneOf(drill.build("H1", "stack").steps[1].zone));
 });
 
 test("Second Void Stardust: the puddles and the stack go around the boss on the third weapon, in max melee", () => {
@@ -686,14 +686,14 @@ test("Second Void Stardust: the puddles and the stack go around the boss on the 
   const sc = voidAgain("H1", false, boss);
   const results: StepResult[] = [];
   for (const st of sc.steps) {
-    const z = st.z ?? st.zf?.(results);
+    const z = st.zone ?? st.zf?.(results);
     if (!z) throw new Error("missing zone");
     const p = zoneCenter(z);
     assert.ok(inZone(p, z), `${st.question}: the shown spot`);
     assert.isAtMost(dist(p, [boss.x, boss.y]), 21.25, `${st.question}: in max melee range`);
-    results.push({ p, correct: true, z, drop: st.drop ? p : null });
+    results.push({ p, correct: true, zone: z, drop: st.drop ? p : null });
   }
-  drawnMatchesRule(zoneOf(sc.steps[0].z));
+  drawnMatchesRule(zoneOf(sc.steps[0].zone));
 });
 
 test("Dance of Domination: every pair spot is clear of the 10-yalm Hurricane Explosion lines", () => {
@@ -711,7 +711,7 @@ test("Dance of Domination: every pair spot is clear of the 10-yalm Hurricane Exp
   const drill = drillById("m-dance");
   const SUPPORT_OF: Partial<Record<SlotName, SlotName>> = { M1: "MT", M2: "OT", R1: "H1", R2: "H2" };
   for (const s of READY_SLOTS) {
-    const z = zoneOf(drill.build(s, null).steps[0].z);
+    const z = zoneOf(drill.build(s, null).steps[0].zone);
     if (!("c" in z)) throw new Error("a pair spot is a circle");
     assert.deepEqual(z.c, DANCE_PAIRS[SUPPORT_OF[s] ?? s], s);
     if (partyOf(s).role === "Healer" || partyOf(s).role === "Ranged") assert.equal(z.r, 5, s);
@@ -761,10 +761,10 @@ test("Arena Split: a round puts you in close, then at your end, out of the porta
               // Answer each step at its shown spot, as the moving marker does.
               const results: StepResult[] = [];
               for (const st of sc.steps) {
-                const z = zoneOf(st.zf ? st.zf(results) : st.z),
+                const z = zoneOf(st.zf ? st.zf(results) : st.zone),
                   p = zoneCenter(z);
                 assert.ok(inZone(p, z), `${what}: ${st.question}`);
-                results.push({ p, correct: true, z, drop: st.drop ? p : null });
+                results.push({ p, correct: true, zone: z, drop: st.drop ? p : null });
               }
               // With a tether, you first wait a step back until the Fire Breath markers are out:
               // further from the boss than anywhere in the bait spot, as they go on the four closest.
@@ -972,7 +972,7 @@ test("Arcadion Avalanche: the towers send you to the platform he does not face",
 test("Arcadion Avalanche: the far end of the platform he does not face, away from his turn", () => {
   for (const face of SIDES)
     for (const swing of ENDS) {
-      const p = zoneCenter(zoneOf(avalancheScene("H2", "west", "north", face, swing).steps[1].z));
+      const p = zoneCenter(zoneOf(avalancheScene("H2", "west", "north", face, swing).steps[1].zone));
       assert.ok(onSide(p, face === "west" ? "east" : "west"), "behind him");
       assert.ok(atEnd(p, swing === "north" ? "south" : "north") && Math.abs(p[1] - 50) > 30, "the far end");
     }
@@ -1004,7 +1004,7 @@ test("Powerful Gust: each tornado cones its two baits, support on its left and D
   for (const s of READY_SLOTS) {
     const step = tornado?.build(s, null).steps[0];
     assert.deepEqual(step?.reveal, GUST_CONES, `${s} sees all eight cones after answering`);
-    const me = zoneCenter(zoneOf(step?.z));
+    const me = zoneCenter(zoneOf(step?.zone));
     // A support (tank or healer) baits on a tornado's support side, a DPS on its DPS side.
     const spot = (b: (typeof TORNADO_BAITS)[number]): Point =>
       partyOf(s).role === "Healer" || partyOf(s).role === "Tank" ? b.support : b.dps;
@@ -1014,7 +1014,7 @@ test("Powerful Gust: each tornado cones its two baits, support on its left and D
     );
     const into = TORNADO_BAITS.find((b) => spot(b) === me)?.tornado ?? [50, 50];
     const toward = (k: number): Point => [me[0] + (into[0] - me[0]) * k, me[1] + (into[1] - me[1]) * k];
-    const z = zoneOf(step?.z);
+    const z = zoneOf(step?.zone);
     assert.isTrue(inZone(me, z), `${s}'s bait spot counts`);
     assert.isFalse(inZone(toward(0.3), z), `${s}: a click inside the tornado does not count`);
     assert.isAtLeast(dist(toward(0.1), into), TORNADO_R, `${s}: just short of the tornado's edge…`);
@@ -1173,7 +1173,7 @@ test("Ecliptic with no puddles: the tether goes opposite the portal, then clockw
       const tether = sc.steps[3];
       assert.include(tether.question, `the ${PORTAL[corner]} portal`, `${s} ${corner}: the portal`);
       assert.equal(tether.answer[0], `The ${corner.toUpperCase()} corner.`);
-      assert.ok(tether.stand && inZone(tether.stand, tether.z ?? { c: [0, 0], r: 0 }), `${corner}: the corner spot is correct`);
+      assert.ok(tether.stand && inZone(tether.stand, tether.zone ?? { c: [0, 0], r: 0 }), `${corner}: the corner spot is correct`);
       const east = corner === "ne" || corner === "se";
       assert.ok(
         eclTwoWayScene(corner, "nw-se", eclPlanFor(s, corner, "nw-se")).steps[0].answer[0].startsWith(
@@ -1270,7 +1270,7 @@ test("Two-way Fireball: only the melee stand on the hitbox; a marked player is j
     ["north", false],
     ["south", true],
   ] as const) {
-    const z = zoneOf(eclTwoWayScene(place, "nw-se", eclPlanFor("H1", place, "nw-se")).steps[0].z);
+    const z = zoneOf(eclTwoWayScene(place, "nw-se", eclPlanFor("H1", place, "nw-se")).steps[0].zone);
     assert.notOk(inZone(out(11.5, east), z), `${place}: on the hitbox is the melee's spot`);
     assert.ok(inZone(out(16, east), z), `${place}: just outside the hitbox`);
     assert.notOk(inZone(out(26, east), z), `${place}: too far, behind the tethered players`);
@@ -1279,7 +1279,7 @@ test("Two-way Fireball: only the melee stand on the hitbox; a marked player is j
     ["nw", false],
     ["se", true],
   ] as const) {
-    const z = zoneOf(eclTwoWayScene(corner, "nw-se", eclPlanFor("H1", corner, "nw-se")).steps[0].z);
+    const z = zoneOf(eclTwoWayScene(corner, "nw-se", eclPlanFor("H1", corner, "nw-se")).steps[0].zone);
     assert.notOk(inZone(out(16, east), z), `${corner}: the marked player's spot is in front of you`);
     assert.ok(inZone(out(20, east), z), `${corner}: behind the players by the boss`);
   }
@@ -1287,7 +1287,7 @@ test("Two-way Fireball: only the melee stand on the hitbox; a marked player is j
 
 test("Heartbreak Kick with the tanks: out of the tower is one ring with the tower as its hole", () => {
   const drill = drillById("m-hb");
-  const z = zoneOf(drill.build("H1", "tanks").steps[0].z);
+  const z = zoneOf(drill.build("H1", "tanks").steps[0].zone);
   if (!("fn" in z)) throw new Error("a rule zone");
   assert.equal(z.show.length, 1, "one shape");
   const ring = z.show[0];
@@ -1309,7 +1309,7 @@ test("Arena Split lineup: an incorrect click says what is wrong there", () => {
     results: StepResult[] = [];
   for (const st of sc.steps.slice(0, -1)) {
     const p = zoneCenter(zoneOf(stepZone(st, results)));
-    results.push({ p, correct: true, z: zoneOf(stepZone(st, results)), drop: st.drop ? p : null });
+    results.push({ p, correct: true, zone: zoneOf(stepZone(st, results)), drop: st.drop ? p : null });
   }
   const lineup = sc.steps.at(-1);
   if (!lineup?.whyNot) throw new Error("the lineup step names what hits you");
@@ -1378,7 +1378,7 @@ test("Arcadion Avalanche: the slam covers your platform but its far outer corner
     // He grabs the east platform, so you are on the west one; the far end is away from his turn.
     const st = avalancheScene("H1", "west", "north", "east", swing).steps[1];
     const slam = st.hits?.[0],
-      safe = st.z;
+      safe = st.zone;
     if (!slam || !safe) throw new Error("no slam or safe area");
     const [x0, x1] = PLATFORM_X.west,
       far = swing === "north" ? 99 : 1;
@@ -1418,7 +1418,7 @@ test("Arena Split round 1: a tower pair with no tethers ends at both ends, and e
 
 test("Meteorain: every correct melee drop is 6 yalms from every correct healer drop, so no two rocks explode", () => {
   // The drop is the second step of each set's drill: the melee's in the first, the healers' in the second.
-  const dropZone = (id: string, s: SlotName): Zone => zoneOf(drillById(id).build(s, null).steps[1].z);
+  const dropZone = (id: string, s: SlotName): Zone => zoneOf(drillById(id).build(s, null).steps[1].zone);
   const points = (z: Zone): Point[] => {
     const out: Point[] = [];
     for (let x = 0; x <= 100; x += 0.5) for (let y = 0; y <= 100; y += 0.5) if (inZone([x, y], z)) out.push([x, y]);

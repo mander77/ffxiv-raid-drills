@@ -159,7 +159,7 @@ export function drillPicture(
 ): Picture & { zone: Zone; hits: Overlay[] } {
   const sc = drill.build(s, v),
     st = sc.steps[k];
-  if (!st.z) throw new Error(`${drill.id} step ${k} has no fixed zone`);
+  if (!st.zone) throw new Error(`${drill.id} step ${k} has no fixed zone`);
   // `hits` is what the step hits, without you, for previews that draw their own players.
   const hits = st.reveal ?? [];
   // A legacy drill's pictures keep the players it drew before the whole party came in: the
@@ -187,9 +187,9 @@ export function drillPicture(
     overlays: [...sc.overlays, ...start],
     boss: sc.boss ?? sc.bossAt?.(k),
     split: sc.platforms !== undefined,
-    after: [...hits, ...placed, you(s, st.stand ?? zoneCenter(st.z))],
-    answer: [st.z],
-    zone: st.z,
+    after: [...hits, ...placed, you(s, st.stand ?? zoneCenter(st.zone))],
+    answer: [st.zone],
+    zone: st.zone,
     hits,
     party,
     ...(take ? { tethers: { take } } : {}),
@@ -204,7 +204,7 @@ export function sceneParty(sc: Scene, k: number, sizes: PartySizes, youStand?: P
     const z = stepZone(st, results);
     if (!z) return;
     const p = j === k && youStand ? youStand : (st.stand ?? zoneCenter(z));
-    results.push({ p, correct: true, z, drop: st.drop ? p : null });
+    results.push({ p, correct: true, zone: z, drop: st.drop ? p : null });
   });
   return Object.fromEntries(partyNow(sc, 0, results, sizes.reach, sizes.rockR));
 }

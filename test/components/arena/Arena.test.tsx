@@ -154,7 +154,7 @@ describe("the Arena Split", () => {
     asked.unmount();
     const z = stepZone(scene.steps[0], []);
     if (!z) throw new Error("no zone");
-    const results: StepResult[] = [{ p: [98, 50], correct: false, z, drop: null }];
+    const results: StepResult[] = [{ p: [98, 50], correct: false, zone: z, drop: null }];
     const across = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={results} showLast hint={false} />);
     assert.equal(transformOf(across.container), WHOLE, "your click and the correct area");
   });

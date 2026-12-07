@@ -30,7 +30,7 @@ test("Arena Split: one round with a tether, and you stack for Massive Meteor whe
         "a tether in one round only",
       );
       const massive = f.segs.find((seg) => seg.title === "Massive Meteor");
-      const p = zoneCenter(massive?.scene.steps[0].z ?? { c: [50, 50], r: 0 }),
+      const p = zoneCenter(massive?.scene.steps[0].zone ?? { c: [50, 50], r: 0 }),
         side2 = platformOf(rounds[1]);
       assert.ok(side2 === "west" ? p[0] <= PLATFORM_X.west[1] : p[0] >= PLATFORM_X.east[0], `${s} stacks on the ${side2} platform`);
     });
@@ -151,7 +151,7 @@ function assertCrossed(sc: Scene, s: SlotName, what: string): void {
     const z = stepZone(st, results);
     if (!z) throw new Error(`${what}: ${st.question} has no zone`);
     const p = zoneCenter(z);
-    results.push({ p, correct: true, z, drop: st.drop ? p : null });
+    results.push({ p, correct: true, zone: z, drop: st.drop ? p : null });
   }
   const step = sc.steps[k];
   if (sc.tethers?.you) {

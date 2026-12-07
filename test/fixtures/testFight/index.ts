@@ -63,12 +63,12 @@ const SPREAD: Record<SlotName, Point> = {
     with more than one step. */
 const spreadScene = (s: SlotName, twice = false): Scene => {
   const steps: Step[] = [
-    { question: "Click your test spot.", z: { c: [50, 80], r: 10 }, answer: ["South."], party: partyBy(s, (who) => SPREAD[who]) },
+    { question: "Click your test spot.", zone: { c: [50, 80], r: 10 }, answer: ["South."], party: partyBy(s, (who) => SPREAD[who]) },
   ];
   if (twice)
     steps.push({
       question: "Click where the party stacks.",
-      z: { c: [80, 80], r: 10 },
+      zone: { c: [80, 80], r: 10 },
       answer: ["Southeast."],
       party: partyBy(s, () => "you"),
     });
@@ -102,15 +102,20 @@ const lookScene = (s: SlotName): Scene => ({
     },
   },
   steps: [
-    { question: "Look Ahead: click the side the boss marks.", z: { c: [85, 50], r: 10 }, answer: ["Look Ahead: east."], lookAhead: true },
+    {
+      question: "Look Ahead: click the side the boss marks.",
+      zone: { c: [85, 50], r: 10 },
+      answer: ["Look Ahead: east."],
+      lookAhead: true,
+    },
     {
       question: "Where do you bait?",
-      z: { c: [50, 85], r: 10 },
+      zone: { c: [50, 85], r: 10 },
       answer: ["South."],
       bait: 8,
       party: partyBy(s, (who) => (who === takerOf(s) ? TAKE_SPOT : SPREAD[who])),
     },
-    { question: "Click where the party stacks.", z: { c: [22, 50], r: 10 }, answer: ["West."], party: partyBy(s, () => "you") },
+    { question: "Click where the party stacks.", zone: { c: [22, 50], r: 10 }, answer: ["West."], party: partyBy(s, () => "you") },
   ],
 });
 
@@ -160,7 +165,7 @@ const splitScene = (s: SlotName): Scene => ({
   steps: [
     {
       question: "Click your platform spot.",
-      z: { c: PLATFORM_SPOT[s], r: 5 },
+      zone: { c: PLATFORM_SPOT[s], r: 5 },
       answer: ["Your platform spot."],
       party: partyBy(s, (who) => PLATFORM_SPOT[who]),
     },
@@ -182,7 +187,7 @@ const splitStackScene = (s: SlotName): Scene => {
     steps: [
       {
         question: "Click where your light party stacks.",
-        z: { c: middle, r: 8 },
+        zone: { c: middle, r: 8 },
         answer: ["The middle of your platform."],
         party: partyBy(s, (who) => {
           if (partyOf(who).lp === lp) return "you";
@@ -193,7 +198,7 @@ const splitStackScene = (s: SlotName): Scene => {
       },
       {
         question: "Click your start spot.",
-        z: { c: SPLIT_START[s], r: 5 },
+        zone: { c: SPLIT_START[s], r: 5 },
         answer: ["Your start spot."],
         party: partyBy(s, (who) => SPLIT_START[who]),
       },
@@ -224,7 +229,7 @@ const busterScene = (s: SlotName): Scene => ({
   steps: [
     {
       question: "Where do you take the buster?",
-      z: { c: BUSTER[s], r: 6 },
+      zone: { c: BUSTER[s], r: 6 },
       answer: ["Your buster spot."],
       party: partyBy(s, (who) => BUSTER[who]),
     },

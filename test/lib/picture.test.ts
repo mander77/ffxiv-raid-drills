@@ -116,7 +116,7 @@ test("drillPicture shows a drill step: its answer zone, you on it, and the other
   const step = drill.build("H1", null).steps[0];
   const pic = drillPicture(drill, "H1", null, 0, SIZES);
   assert.deepEqual(pic.answer, [pic.zone]);
-  assert.deepEqual(pic.zone, step.z);
+  assert.deepEqual(pic.zone, step.zone);
   assert.deepEqual(pic.hits, []);
   assert.deepEqual(pic.after, [you("H1", [50, 80])]);
   assert.isFalse(pic.split);
@@ -133,7 +133,7 @@ test("drillPicture draws a legacy drill's own players: the start ones, and with 
     boss: { x: 50, y: 50, f: 0 },
     overlays: [],
     party: { slot: "H1", start: { MT: [50, 30] } },
-    steps: [{ question: "Where?", z: { c: [50, 80], r: 10 }, answer: ["South."], party: { MT: [50, 30], OT: [60, 30] } }],
+    steps: [{ question: "Where?", zone: { c: [50, 80], r: 10 }, answer: ["South."], party: { MT: [50, 30], OT: [60, 30] } }],
   };
   const drill: Drill = { id: "t-legacy", order: 1, phase: "Test", time: "0:10", title: "Legacy", kind: "spread", build: () => sc };
   const plain = drillPicture(drill, "H1", null, 0, SIZES),
@@ -151,7 +151,7 @@ test("drillPicture fails on a step whose zone depends on earlier answers", () =>
     id: "t-no-zone",
     build: (s, v) => {
       const sc = TEST_FIGHT.drills[0].build(s, v);
-      return { ...sc, steps: [{ ...sc.steps[0], z: undefined, zf: () => ({ c: [50, 80], r: 10 }) }] };
+      return { ...sc, steps: [{ ...sc.steps[0], zone: undefined, zf: () => ({ c: [50, 80], r: 10 }) }] };
     },
   };
   assert.throws(() => drillPicture(drill, "H1", null, 0, SIZES), "t-no-zone step 0 has no fixed zone");

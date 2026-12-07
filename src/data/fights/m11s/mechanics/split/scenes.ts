@@ -395,7 +395,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
         ? [
             {
               question: "Where do you wait for the Fire Breath markers?",
-              z: SPLIT_BACK[side],
+              zone: SPLIT_BACK[side],
               party: party.wait,
               answer: [
                 "A step back from the middle of the platform's inner edge.",
@@ -404,7 +404,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
             },
             {
               question: "Where do you bait the first puddle?",
-              z: SPLIT_INNER[side],
+              zone: SPLIT_INNER[side],
               drop: MAJESTIC_PUDDLE,
               cue: [yourEnd],
               party: party.first,
@@ -414,7 +414,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
         : [
             {
               question: "No tether. Where do you go?",
-              z: SPLIT_INNER[side],
+              zone: SPLIT_INNER[side],
               drop: MAJESTIC_PUDDLE,
               cue: [yourEnd],
               party: party.first,
@@ -632,7 +632,7 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
     steps: [
       {
         question: "Where do you stack?",
-        z: SPLIT_INNER[side],
+        zone: SPLIT_INNER[side],
         party,
         answer: [
           "In close, at the middle of the platform's inner edge.",
@@ -733,7 +733,7 @@ export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face
       },
       {
         question: "He turns over the " + swing + " side. Where do you go?",
-        z: corner,
+        zone: corner,
         cue: turn,
         answer: [
           "The " +
@@ -773,7 +773,7 @@ export const lineupDrill: Drill["build"] = (s) => {
       // Light party 1 goes west and light party 2 east; your melee goes with you (Hector's video, 12:05).
       {
         question: "Flatliner is coming. Where do you stand?",
-        z: flatlinerSpot(home, end),
+        zone: flatlinerSpot(home, end),
         knock: { from: CENTER, dist: FLATLINER_KNOCKBACK },
         revealAt: flatlinerThrow,
         party: partyBy(s, (x) => (x === pair ? "you" : flatlinerSpotOf(x))),
@@ -790,7 +790,7 @@ export const lineupDrill: Drill["build"] = (s) => {
       },
       {
         question: "Click your lineup spot.",
-        z: lineupZone(home, end),
+        zone: lineupZone(home, end),
         party: partyBy(s, (x) => (x === pair ? "you" : lineupSpot(x))),
         answer: bySlot(s, {
           H1: LINEUP_WEST,

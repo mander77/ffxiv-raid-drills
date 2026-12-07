@@ -175,7 +175,7 @@ test("Watch the Correct Moves stands on your side before Flatliner, and it throw
       const si = f.segs.findIndex((seg) => seg.drills[0] === "m-split-line"),
         seg = f.segs[si],
         route = routeOf(f),
-        [flatliner, lineup] = [0, 1].map((j) => seg.scene.steps[j].z),
+        [flatliner, lineup] = [0, 1].map((j) => seg.scene.steps[j].zone),
         west = partyOf(s).lp === 1;
       if (!flatliner || !lineup) throw new Error("the lineup steps have no zone");
       const before = runnerAt(route, seg.due[0] - 0.01, restOf(f, f.slot)).at,

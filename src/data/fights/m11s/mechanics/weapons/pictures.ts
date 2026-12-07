@@ -44,8 +44,8 @@ function gustsFrom(t: Point): Overlay[] {
 /** The other players for one weapon, from the jump set's own step. */
 function jumpParty(s: SlotName, type: JumpWeaponType, a: number): Partial<Record<SlotName, Point>> {
   const st = buildJumpSet(s, [{ a, p: atAngle(a), type }]).steps[0],
-    me = st.stand ?? (st.z ? zoneCenter(st.z) : CENTER);
-  const stack = withYourSpot(st, { p: me, z: st.z });
+    me = st.stand ?? (st.zone ? zoneCenter(st.zone) : CENTER);
+  const stack = withYourSpot(st, { p: me, z: st.zone });
   return Object.fromEntries(Object.entries(st.party ?? {}).map(([x, p]) => [x, p === "you" ? (stack.get(x as SlotName) ?? me) : p]));
 }
 
@@ -59,15 +59,24 @@ function jump(s: SlotName, type: JumpWeaponType, a: number) {
     st = R.steps[0],
     b = R.states[1],
     st2 = buildJumpSet(otherLightParty(s), W).steps[0];
-  if (!st.z || !st2.z) throw new Error("a weapon step has no zone");
+  if (!st.zone || !st2.zone) throw new Error("a weapon step has no zone");
   // The answer shows you on your spot, on top of the boss's ring: a close spot is under it.
   const fig: Picture = {
     overlays: [guide(CENTER, [b.x, b.y]), ...R.overlays.filter((o) => o.t !== "tag")],
     boss: b,
-    after: [...(st.reveal ?? []), you(s, st.stand ?? zoneCenter(st.z))],
-    answer: [st.z],
+    after: [...(st.reveal ?? []), you(s, st.stand ?? zoneCenter(st.zone))],
+    answer: [st.zone],
   };
-  return { fig, b, at: [b.x, b.y] as Point, zone: st.z, zoneOther: st2.z, hits: st.reveal ?? [], stand: st.stand, standOther: st2.stand };
+  return {
+    fig,
+    b,
+    at: [b.x, b.y] as Point,
+    zone: st.zone,
+    zoneOther: st2.zone,
+    hits: st.reveal ?? [],
+    stand: st.stand,
+    standOther: st2.stand,
+  };
 }
 
 /** An order number on the edge of weapon w's icon: its place in the order, or "?". */

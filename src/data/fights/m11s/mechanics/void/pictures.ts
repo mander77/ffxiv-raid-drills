@@ -37,7 +37,7 @@ import { cometSpread, nextPuddle } from "./zones";
 const puddle = voidPuddle;
 /* The three puddles at their usual spots, north of the boss and clockwise. The drill's own rule
    (nextPuddle) places the second and third, so the sizes always agree. */
-const asDrops = (ps: Point[]): StepResult[] => ps.map((p) => ({ p, correct: true, z: { c: p, r: 5 }, drop: p }));
+const asDrops = (ps: Point[]): StepResult[] => ps.map((p) => ({ p, correct: true, zone: { c: p, r: 5 }, drop: p }));
 const PUDDLES: Point[] = [1, 2].reduce((ps: Point[]) => [...ps, zoneCenter(nextPuddle(asDrops(ps)))], [FIRST_PUDDLE]);
 const PUDDLE_PIECES = PUDDLES.map((p) => puddle(p));
 const VOID_RESULTS = asDrops(PUDDLES);
@@ -216,7 +216,7 @@ export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = 
   },
   "k-void-2-start": (s) => {
     const sc = voidAgain(s, true, VOID_2_BOSS),
-      first = sc.steps[0].z,
+      first = sc.steps[0].zone,
       ps = puddlesOf(sc);
     if (!first) throw new Error("the first puddle step has no zone");
     return {
@@ -314,7 +314,7 @@ export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = 
   },
   "k-orbital-move": (s) => {
     const O = withSeed("HECT", buildOrbital),
-      [a, b] = O.steps.map((st) => st.z);
+      [a, b] = O.steps.map((st) => st.zone);
     if (!a || !b || !("fn" in a) || !("fn" in b)) throw new Error("the Orbital Omen zones are rule zones");
     // The spots are under the boss, so each tag goes just outside its spot, away from his dot.
     const beside = (p: Point): Point => addVec(p, unit([p[0] - CENTER[0], p[1] - CENTER[1]]), TAG_OUT);
@@ -347,7 +347,7 @@ export const VOID_PARTY: Partial<Record<string, (s: SlotName) => Partial<Record<
   "k-void-2-start": (s) => sceneParty(voidAgain(s, true, VOID_2_BOSS), 0, PARTY_SIZES),
   "k-orbital": (s) => around(s, orbitalSide(s)),
   "k-orbital-move": (s) => {
-    const z = withSeed("HECT", buildOrbital).steps[0].z;
+    const z = withSeed("HECT", buildOrbital).steps[0].zone;
     return z ? around(s, zoneCenter(z)) : {};
   },
 };

@@ -22,7 +22,7 @@ export const danceDrill: Drill["build"] = (s) => ({
   steps: [
     {
       question: "Click your pair spot.",
-      z: dancePairZone(DANCE_PAIRS[danceSupport(s)]),
+      zone: dancePairZone(DANCE_PAIRS[danceSupport(s)]),
       party: danceParty(s),
       answer: [asLine(dancePairOf(s))],
       // The lines explode as the pairs land (Hurricane Explosion, 10 yalms wide), and the pair

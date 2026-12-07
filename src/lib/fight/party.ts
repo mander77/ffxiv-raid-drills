@@ -50,7 +50,7 @@ function buildPartyRoutes(s: FightState): Map<SlotName, Stop[]> {
     s.fight,
     (si, j) => {
       const r = answered(si, j);
-      return r ? { p: partyWent(r), z: r.z } : correctAt(si, j);
+      return r ? { p: partyWent(r), z: r.zone } : correctAt(si, j);
     },
     (si, j) => {
       if (!answered(si, j)) return undefined;

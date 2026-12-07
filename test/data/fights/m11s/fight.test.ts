@@ -163,12 +163,12 @@ test("Watch the Correct Moves: the spot it clicks is correct for every step", { 
       for (const seg of f.segs) {
         const results: StepResult[] = [];
         seg.scene.steps.forEach((st, j) => {
-          const base = st.zf ? st.zf(results) : st.z;
+          const base = st.zf ? st.zf(results) : st.zone;
           if (!base) throw new Error(`${seg.title}: step ${j + 1} has no zone`);
           const zone = rotZone(base, seg.quarterTurns),
             p = zoneCenter(zone);
           assert.ok(inZone(p, zone), `${seg.title}: step ${j + 1}`);
-          results.push({ p, correct: true, z: zone, drop: st.drop ? p : null });
+          results.push({ p, correct: true, zone: zone, drop: st.drop ? p : null });
         });
       }
     });

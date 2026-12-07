@@ -36,8 +36,8 @@ describe("no correct answer stands in an attack", () => {
         for (const code of CODES) {
           const { scene } = buildPattern(drill, s, code);
           scene.steps.forEach((step, i) => {
-            if (!step.answer[0].startsWith("Scythe") || !step.z) return;
-            const zone = step.z;
+            if (!step.answer[0].startsWith("Scythe") || !step.zone) return;
+            const zone = step.zone;
             for (let x = 0; x <= 100; x += 0.5)
               for (let y = 0; y <= 100; y += 0.5) {
                 const p: Point = [x, y];
@@ -64,7 +64,7 @@ describe("no correct answer stands in an attack", () => {
         for (let x = 0; x <= 100; x += 0.5)
           for (let y = 0; y <= 100; y += 0.5) {
             const p: Point = [x, y];
-            if (!step.z || !inZone(p, step.z)) continue;
+            if (!step.zone || !inZone(p, step.zone)) continue;
             checked++;
             const hit = attacks.find((o) => hits(o, p));
             expect(hit && nameOf(hit), `${s}, code ${code}: (${x}, ${y}) counts as correct`).toBeUndefined();
@@ -95,7 +95,7 @@ describe("no correct answer stands in an attack", () => {
               expect(near && nameOf(near), `${variant} wall: a puddle at (${x}, ${y}) counts as correct`).toBeUndefined();
             }
         const p = step.stand ?? zoneCenter(zone);
-        results.push({ p, correct: true, z: zone, drop: step.drop ? p : null });
+        results.push({ p, correct: true, zone: zone, drop: step.drop ? p : null });
       }
     }
     expect(checked).toBeGreaterThan(100);

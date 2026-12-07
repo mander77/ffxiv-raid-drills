@@ -149,7 +149,7 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
         ),
         zones: (
           <>
-            {last && lastLook && <ZoneArea zone={last.result.z} look={lastLook} />}
+            {last && lastLook && <ZoneArea zone={last.result.zone} look={lastLook} />}
             {shown && hintLook && <ZoneArea zone={shown.zone} look={hintLook} />}
             {clock?.target && <ZoneArea zone={clock.target} look="pick" />}
           </>
@@ -169,14 +169,14 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
         labels: (
           <>
             {/* The areas' outlines again, over the players and the waymarks that stand in them. */}
-            {last && lastLook && <ZoneArea zone={last.result.z} look={lastLook} edge />}
+            {last && lastLook && <ZoneArea zone={last.result.zone} look={lastLook} edge />}
             {shown && hintLook && <ZoneArea zone={shown.zone} look={hintLook} edge />}
             {clock?.target && <ZoneArea zone={clock.target} look="pick" edge />}
             <Pieces pieces={a.base.labels} />
             <Pieces pieces={a.reveal.labels} />
             <Pieces pieces={a.cues.labels} />
             {last && (last.step.lookAhead || correctLabel) && (
-              <ZoneLabel zone={last.result.z} kind={last.step.lookAhead ? "later" : "correct"} boss={bossAt} avoid={a.tags} />
+              <ZoneLabel zone={last.result.zone} kind={last.step.lookAhead ? "later" : "correct"} boss={bossAt} avoid={a.tags} />
             )}
             {shown && <ZoneLabel zone={shown.zone} kind={shown.step.lookAhead ? "later" : "go"} boss={bossAt} avoid={a.tags} />}
           </>

@@ -64,7 +64,7 @@ function sweep(s: SlotName, where: string, scene: Scene, worst: Worst): void {
       else if (bad && prev) prev.slots.add(s);
     }
     const p = step.stand ?? zoneCenter(zone);
-    results.push({ p, correct: true, z: zone, drop: step.drop ? p : null });
+    results.push({ p, correct: true, zone: zone, drop: step.drop ? p : null });
   });
 }
 
