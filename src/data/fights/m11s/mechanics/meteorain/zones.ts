@@ -1,7 +1,7 @@
 // Meteorain and Great Wall of Fire: the correct areas: each meteor drop, the baits, the hiding
 // spot from Triple Tyrannhilation, the tanks' spots and the tether lines.
 
-import { crossCircle, cutOut, rayArea, type Stretch } from "../../../../../lib/areas";
+import { crossCircle, cutOut, fullCircle, MIN_STRETCH, rayArea, type Stretch } from "../../../../../lib/areas";
 import { addVec, angOf, attackHits, CENTER, DEG, dist, inArena, polar, unit } from "../../../../../lib/geometry";
 import type { Overlay, Point, Zone } from "../../../../../types";
 import { behindRock, HITBOX, MELEE_R, ROCK_BLAST, ROCK_GAP, rockShadow, WALL_SECOND_FACING } from "../../attacks";
@@ -31,7 +31,7 @@ export const TRIPLE_HIDE: Zone = {
 export const H1_METEOR: Zone = {
   fn: (p) => {
     const r = dist(p, CENTER),
-      a = angOf([p[0] - 50, p[1] - 50]);
+      a = angOf([p[0] - CENTER[0], p[1] - CENTER[1]]);
     return r >= HITBOX && r <= MELEE_R && a >= 290 && a <= 345 && clearOfSwRock(p) && clearOfNeRock(p);
   },
   label: METEOR_ROCKS.nw,
@@ -67,13 +67,13 @@ export const H2_METEOR: Zone = {
     max melee. Its picture is that circle, cut to max melee. */
 function meleeMeteor(rock: Point, rad: number): Zone {
   const inMelee = (p: Point): boolean => dist(p, CENTER) >= HITBOX && dist(p, CENTER) <= MELEE_R;
-  const deg = angOf([rock[0] - 50, rock[1] - 50]),
+  const deg = angOf([rock[0] - CENTER[0], rock[1] - CENTER[1]]),
     half = Math.ceil(Math.asin(rad / dist(rock, CENTER)) / DEG);
   const part = (d: number): Stretch | null => {
     const x = crossCircle(CENTER, d, rock, rad);
     if (!x) return null;
     const f: Stretch = [Math.max(x[0], HITBOX), Math.min(x[1], MELEE_R)];
-    return f[1] - f[0] > 0.3 ? f : null;
+    return f[1] - f[0] > MIN_STRETCH ? f : null;
   };
   return {
     fn: (p) => dist(p, rock) <= rad && inMelee(p),
@@ -100,11 +100,7 @@ export const THIRD_BAIT: Zone = {
   fn: (p) => dist(p, CENTER) <= HITBOX && dist(p, METEOR_ROCKS.ne) > ROCK_BLAST,
   // The shown spot is the app's choice: south of his middle, clear of a tank on a tether from the south portal.
   label: polar(180, 8),
-  show: rayArea(
-    CENTER,
-    Array.from({ length: 361 }, (_x, d) => d + 45),
-    (deg) => cutOut([[0, HITBOX]], CENTER, deg, [{ q: METEOR_ROCKS.ne, r: ROCK_BLAST }])[0] ?? null,
-  ),
+  show: rayArea(CENTER, fullCircle(45), (deg) => cutOut([[0, HITBOX]], CENTER, deg, [{ q: METEOR_ROCKS.ne, r: ROCK_BLAST }])[0] ?? null),
 };
 /** After the second Great Wall of Fire: anywhere in max melee out of its line, which runs from
     the boss toward NE and leaves a fire trail (half its width each side of the line). */
@@ -118,20 +114,11 @@ export const WALL_STEP_OFF: Zone = (() => {
   };
   const fn = (p: Point): boolean => {
     const r = dist(p, CENTER),
-      f = part(angOf([p[0] - 50, p[1] - 50]));
+      f = part(angOf([p[0] - CENTER[0], p[1] - CENTER[1]]));
     return f !== null && r >= f[0] && r <= f[1];
   };
-  const degs = Array.from({ length: 361 }, (_x, d) => d),
-    from = degs.find((d) => !part(d)) ?? 0;
-  return {
-    fn,
-    label: polar(315, 17),
-    show: rayArea(
-      CENTER,
-      degs.map((d) => d + from),
-      part,
-    ),
-  };
+  const from = fullCircle().find((d) => !part(d)) ?? 0;
+  return { fn, label: polar(315, 17), show: rayArea(CENTER, fullCircle(from), part) };
 })();
 /** Where a tank takes the first Line Stack: under the boss, in front of the NW line, farther out
     than the melee who bait the meteors (wtfdig: "Stand in front of NW line stack"; decisions). How
@@ -146,7 +133,7 @@ export const FIRST_STACK_FRONT: Zone = (() => {
   const at = (k: number, off: number): Point => addVec(addVec(CENTER, u, k), n, off);
   return {
     fn: (p: Point) => {
-      const v: Point = [p[0] - 50, p[1] - 50],
+      const v: Point = [p[0] - CENTER[0], p[1] - CENTER[1]],
         k = v[0] * u[0] + v[1] * u[1],
         off = v[0] * n[0] + v[1] * n[1];
       return k >= lo && k <= hi && Math.abs(off) <= W;

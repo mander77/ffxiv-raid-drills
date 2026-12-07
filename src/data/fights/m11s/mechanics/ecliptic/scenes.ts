@@ -1,6 +1,6 @@
 // Ecliptic Stampede and Heartbreak Kick: the scenes, with their text and what they draw.
 
-import { rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
+import { fullCircle, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
 import { CENTER, dist, inArena } from "../../../../../lib/geometry";
 import { isTank, markRole, partyBy, partyOf } from "../../../../../lib/party";
 import { random } from "../../../../../lib/random";
@@ -95,20 +95,12 @@ function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
   const out: Zone = {
     fn: (p) => inArena(p) && dist(p, CENTER) > TOWER_R,
     label: [50, 72],
-    show: rayArea(
-      CENTER,
-      Array.from({ length: 361 }, (_x, d) => d),
-      outside,
-    ),
+    show: rayArea(CENTER, fullCircle(), outside),
   };
   const inMelee: Zone = {
     fn: (p) => dist(p, CENTER) > TOWER_R && dist(p, CENTER) <= MELEE_R,
     label: [50, 50 + MELEE_R - 2],
-    show: rayArea(
-      CENTER,
-      Array.from({ length: 361 }, (_x, d) => d),
-      () => [TOWER_R, MELEE_R],
-    ),
+    show: rayArea(CENTER, fullCircle(), () => [TOWER_R, MELEE_R]),
   };
   /* With invulns, one tank soaks each set and the other waits out of the tower in max melee (the
      owner, 2026-11-29). The tanks decide their own order; the drill's example is MT, then OT, then MT. */
@@ -459,8 +451,8 @@ export function eclTwoWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan):
           ? [`The ${side} Line Stack, behind the players by the boss.`, "The melee bait it under the boss, so stay farther out."]
           : [`The ${side} Line Stack, in max melee.`, "The melee bait it under the boss, in front of you."],
         // You join one Line Stack; the other must miss you.
-        reveal: [twoWayFireball([50, 50], [0, 50]), twoWayFireball([50, 50], [100, 50])],
-        hits: [twoWayFireball([50, 50], east ? [0, 50] : [100, 50])],
+        reveal: [twoWayFireball(CENTER, [0, 50]), twoWayFireball(CENTER, [100, 50])],
+        hits: [twoWayFireball(CENTER, east ? [0, 50] : [100, 50])],
       },
     ],
     rule: TWO_WAY_RULE,
@@ -491,9 +483,9 @@ export function eclFourWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan)
             ? ["NE, under the boss."]
             : ["NW, under the boss."],
         // Four line stacks from the boss through the four closest pairs: NW, NE, SW and SE.
-        reveal: [315, 45, 225, 135].map((a) => fourWayFireball([50, 50], POINT_AT(a, 10))),
+        reveal: [315, 45, 225, 135].map((a) => fourWayFireball(CENTER, POINT_AT(a, 10))),
         // You take yours; the other three must miss you.
-        hits: [315, 45, 225, 135].filter((a) => a !== deg).map((a) => fourWayFireball([50, 50], POINT_AT(a, 10))),
+        hits: [315, 45, 225, 135].filter((a) => a !== deg).map((a) => fourWayFireball(CENTER, POINT_AT(a, 10))),
       },
     ],
     rule: FOUR_WAY_RULE,
@@ -594,8 +586,8 @@ export function meleeTwoWayScene(s: SlotName, [meteors, plan]: [EclMeteors, EclP
         party: fireballParty(plan, false),
         z: twoWaySpot(!west, TWO_WAY_MELEE),
         a: [`The ${spotOf(TWO_WAY_MELEE_SIDE, s)} Line Stack, under the boss.`, "You bait it: the others stand behind you."],
-        reveal: [twoWayFireball([50, 50], [0, 50]), twoWayFireball([50, 50], [100, 50])],
-        hits: [twoWayFireball([50, 50], west ? [100, 50] : [0, 50])],
+        reveal: [twoWayFireball(CENTER, [0, 50]), twoWayFireball(CENTER, [100, 50])],
+        hits: [twoWayFireball(CENTER, west ? [100, 50] : [0, 50])],
       },
     ],
     rule: TWO_WAY_RULE,
@@ -616,8 +608,8 @@ export function meleeFourWayScene(s: SlotName, [meteors, plan]: [EclMeteors, Ecl
         party: fireballParty(plan, true),
         z: fourWayNear(deg, { c: POINT_AT(deg, dist(FOUR_WAY_NEAR.north.c, CENTER)), r: FOUR_WAY_NEAR.north.r }),
         a: [`${spotOf(ECL_MELEE_WAIT, s)}, under the boss.`],
-        reveal: [315, 45, 225, 135].map((a) => fourWayFireball([50, 50], POINT_AT(a, 10))),
-        hits: [315, 45, 225, 135].filter((a) => a !== deg).map((a) => fourWayFireball([50, 50], POINT_AT(a, 10))),
+        reveal: [315, 45, 225, 135].map((a) => fourWayFireball(CENTER, POINT_AT(a, 10))),
+        hits: [315, 45, 225, 135].filter((a) => a !== deg).map((a) => fourWayFireball(CENTER, POINT_AT(a, 10))),
       },
     ],
     rule: FOUR_WAY_RULE,

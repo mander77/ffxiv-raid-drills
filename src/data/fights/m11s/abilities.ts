@@ -7,6 +7,7 @@
 // with two abilities, for example), it takes the colours of the abilities it names.
 // The notes are written for this app.
 
+import { CENTER } from "../../../lib/geometry";
 import type { Ability, Category, HitRule } from "../../../types";
 import { TOWER_R } from "./attacks";
 import { cactbot } from "./sources";
@@ -92,7 +93,7 @@ const DANCE: HitRule = { times: DANCE_HITS.map((name) => ({ t: cactbot(name), na
 const TRIPLE: HitRule = { lines: "Shockwave" };
 /** Heartbreak Kick: each hit on the tower is its own cactbot line. Only the tower flashes: in the
     middle (BossMod), its size from BossMod. */
-const KICK: HitRule = { shared: true, lines: "Heartbreak Kick", area: { c: [50, 50], r: TOWER_R } };
+const KICK: HitRule = { shared: true, lines: "Heartbreak Kick", area: { c: CENTER, r: TOWER_R } };
 
 /** The ability list, one entry per phase. The phases use this app's names. */
 export const PHASES: readonly { name: Phase; rows: Ability[] }[] = [

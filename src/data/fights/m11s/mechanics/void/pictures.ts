@@ -293,18 +293,10 @@ export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = 
   "k-orbital": (s) => {
     const sides = [
       {
-        poly: [
-          [50, 50],
-          [0, 0],
-          [0, 100],
-        ] as Point[],
+        poly: [CENTER, [0, 0], [0, 100]] as Point[],
       },
       {
-        poly: [
-          [50, 50],
-          [100, 0],
-          [100, 100],
-        ] as Point[],
+        poly: [CENTER, [100, 0], [100, 100]] as Point[],
       },
     ];
     return {

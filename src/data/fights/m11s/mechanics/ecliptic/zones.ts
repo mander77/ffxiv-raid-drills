@@ -1,7 +1,7 @@
 // Ecliptic Stampede: the correct areas: the inner puddles, the fireball spots, and a melee's and a
 // tank's spot in their tower.
 
-import { crossCircle, cutOut, nearestTo, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
+import { crossCircle, cutOut, fullCircle, MIN_STRETCH, rayArea, type Stretch, shownSpot, toEdge } from "../../../../../lib/areas";
 import { CENTER, DEG, dist, inArena, inZone } from "../../../../../lib/geometry";
 import type { CircleZone, Point, RectZone, StepResult, Zone } from "../../../../../types";
 import { ATOMIC_PUDDLE, FOUR_WAY_HALF, SPLIT_HALF_W, TANK_TOWER_R, TOWER_R } from "../../attacks";
@@ -37,7 +37,7 @@ export function innerPuddle(wall: EclWall, best: Point): (results: StepResult[])
     };
     const mid = north ? 0 : 180;
     const degs = Array.from({ length: 101 }, (_x, i) => mid - 50 + i);
-    const label = fn(best) ? best : (nearestTo(best, fn, SPLIT_HALF_W) ?? best);
+    const label = shownSpot(best, fn, SPLIT_HALF_W);
     return { fn, label, show: rayArea(CENTER, degs, part) };
   };
 }
@@ -53,12 +53,12 @@ export function twoWaySpot(east: boolean, [lo, hi, best]: readonly [number, numb
     beside yours. Those two run square to your own line, through the boss, so a spot is out of them
     when it is at least half a line's width out along your own line. */
 export function fourWayNear(deg: number, { c, r }: CircleZone): Zone {
-  const out = (p: Point): number => (p[0] - 50) * Math.sin(deg * DEG) - (p[1] - 50) * Math.cos(deg * DEG);
+  const out = (p: Point): number => (p[0] - CENTER[0]) * Math.sin(deg * DEG) - (p[1] - CENTER[1]) * Math.cos(deg * DEG);
   const part = (d: number): Stretch | null => {
     const x = crossCircle(CENTER, d, c, r);
     if (!x) return null;
     const lo = Math.max(x[0], FOUR_WAY_HALF / Math.cos((d - deg) * DEG));
-    return x[1] - lo > 0.3 ? [lo, x[1]] : null;
+    return x[1] - lo > MIN_STRETCH ? [lo, x[1]] : null;
   };
   return {
     fn: (p) => dist(p, c) <= r && out(p) >= FOUR_WAY_HALF,
@@ -103,11 +103,7 @@ export function meleeTowerZone(tower: Point, edge: Point): Zone {
   return {
     fn: (p) => dist(p, edge) <= ECL_SOAK_R && dist(p, tower) > ECL_SOAK_R && dist(p, tower) <= TOWER_R,
     label: edge,
-    show: rayArea(
-      edge,
-      Array.from({ length: 361 }, (_x, d) => d),
-      part,
-    ),
+    show: rayArea(edge, fullCircle(), part),
   };
 }
 /** A tank's spot in its tank tower: anywhere in it (the owner, 2026-11-29), but out of the fire
@@ -119,10 +115,6 @@ export function tankTowerZone(tower: Point, meteors: EclMeteors): Zone {
   return {
     fn: (p) => dist(p, tower) <= R && holes.every((h) => dist(p, h.q) > h.r),
     label: tower,
-    show: rayArea(
-      tower,
-      Array.from({ length: 361 }, (_x, d) => d),
-      part,
-    ),
+    show: rayArea(tower, fullCircle(), part),
   };
 }

@@ -1,7 +1,7 @@
 // The boss's weapons: the weapon spots and their order, the clock spots, the Raw Steel Trophy spots,
 // the tornadoes and their baits, where everyone goes, and the random rolls.
 
-import { dist, polar, unit } from "../../../../../lib/geometry";
+import { CENTER, dist, polar, unit } from "../../../../../lib/geometry";
 import { isTank, partyOf, SLOT_NAMES } from "../../../../../lib/party";
 import { packAround } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
@@ -93,7 +93,7 @@ export function assaultWeapons(order?: JumpWeaponType[]): JumpWeapon[] {
     jump, with its flat side toward him. The first faces the middle, and each other one faces the
     weapon before it. He always lands on the flat side, so the scythe's butt is on his left. */
 export function faceApproach(W: JumpWeapon[]): JumpWeapon[] {
-  let prev: Point = [50, 50];
+  let prev: Point = CENTER;
   return W.map((w): JumpWeapon => {
     const t = unit([w.p[0] - prev[0], w.p[1] - prev[1]]);
     prev = w.p;

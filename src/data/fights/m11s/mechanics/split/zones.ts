@@ -1,7 +1,7 @@
 // Arena Split: the correct areas: the puddles, the tether and marker spots at the lineup, the
 // towers that knock you across or along, and the spots before Flatliner.
 
-import { crossCircle, nearestTo, ray, rayArea, type Stretch } from "../../../../../lib/areas";
+import { crossCircle, fullCircle, MIN_STRETCH, ray, rayArea, type Stretch, shownSpot } from "../../../../../lib/areas";
 import { addVec, CENTER, dist, inZone, polar, thrownTo, unit, zoneCenter } from "../../../../../lib/geometry";
 import { isSupport } from "../../../../../lib/party";
 import { packAround, stackedAt } from "../../../../../lib/partyRoute";
@@ -53,7 +53,7 @@ export function splitPuddleAfter(side: SplitSide, end: SplitEnd): (results: Step
       return p[1] >= 0 && p[1] <= 100 && p[0] >= xa && p[0] <= xb && (p[1] - q[1]) * dir > 0 && d >= R && d <= R + 6;
     };
     const ideal: Point = [(xa + xb) / 2, q[1] + dir * (R + 1)];
-    const label = fn(ideal) ? ideal : (nearestTo(ideal, fn, SPLIT_HALF_W) ?? ideal);
+    const label = shownSpot(ideal, fn, SPLIT_HALF_W);
     return { fn, label, show: [{ c: label, r: 4.5 }] };
   };
 }
@@ -127,7 +127,7 @@ function clearStretch(c: Point, deg: number, to: number, holes: readonly Hole[])
               [lo, Math.min(hi, x[0])],
               [Math.max(lo, x[1]), hi],
             ])
-            .filter(([lo, hi]) => hi - lo > 0.3)
+            .filter(([lo, hi]) => hi - lo > MIN_STRETCH)
         : ps;
     },
     [[0, to]],
@@ -151,19 +151,9 @@ function outOfLastPuddle(
     const holes: Hole[] = [...(last ? [{ q: last, r: MAJESTIC_PUDDLE.r }] : []), ...away];
     const fn = (p: Point): boolean => inZone(p, base) && holes.every((h) => clearOf(p, h));
     const part = (deg: number): Stretch | null => clearStretch(c, deg, rayLength(deg), holes);
-    const degs = Array.from({ length: 361 }, (_x, d) => d);
     // Start from a ray that misses, so the area is drawn as one piece.
-    const from = degs.find((d) => !part(d)) ?? 0;
-    const label = fn(best) ? best : (nearestTo(best, fn, SPLIT_HALF_W) ?? best);
-    return {
-      fn,
-      label,
-      show: rayArea(
-        c,
-        degs.map((d) => d + from),
-        part,
-      ),
-    };
+    const from = fullCircle().find((d) => !part(d)) ?? 0;
+    return { fn, label: shownSpot(best, fn, SPLIT_HALF_W), show: rayArea(c, fullCircle(from), part) };
   };
 }
 /** How far a ray from the middle of a rectangle runs before it leaves it. */
@@ -234,7 +224,7 @@ export function markerBest(side: SplitSide, end: SplitEnd, covered: SplitHalf, l
     corner = markerCorner(side, end, covered),
     holes = lines.map(bandHole);
   const fn = (p: Point): boolean => inZone(p, { rect }) && holes.every((h) => clearOf(p, h));
-  return fn(corner) ? corner : (nearestTo(corner, fn, SPLIT_HALF_W) ?? corner);
+  return shownSpot(corner, fn, SPLIT_HALF_W);
 }
 /** The corner of the number waymark at one end of a platform where a Fire Breath marker stands:
     toward the wall, on the side of the waymark the portal lines leave safe. It sits just off the
@@ -286,7 +276,7 @@ function buildTowerHalf(side: SplitSide, end: SplitEnd, knock: Knock): Zone {
   let show: RuleZone["show"] | undefined;
   return {
     fn,
-    label: fn(best) ? best : (nearestTo(best, fn, SPLIT_HALF_W) ?? best),
+    label: shownSpot(best, fn, SPLIT_HALF_W),
     get show() {
       if (!show) {
         const degs = Array.from({ length: 360 }, (_x, i) => i),
@@ -352,10 +342,10 @@ export function flatlinerSpot(side: SplitSide, end: SplitEnd = "south"): Zone {
   const degs = Array.from({ length: 360 }, (_x, i) => i),
     from = degs.find((g) => !part(g)) ?? 0;
   const mid = zoneCenter(lineupZone(side, end)),
-    best = addVec(CENTER, unit([mid[0] - 50, mid[1] - 50]), dist(mid, CENTER) - FLATLINER_KNOCKBACK);
+    best = addVec(CENTER, unit([mid[0] - CENTER[0], mid[1] - CENTER[1]]), dist(mid, CENTER) - FLATLINER_KNOCKBACK);
   const zone: Zone = {
     fn,
-    label: fn(best) ? best : (nearestTo(best, fn, SPLIT_HALF_W) ?? best),
+    label: shownSpot(best, fn, SPLIT_HALF_W),
     show: rayArea(
       CENTER,
       degs.map((g) => g + from),

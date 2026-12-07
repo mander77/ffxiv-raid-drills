@@ -226,12 +226,17 @@ function beforeMechanic(r: Runner, stop: Stop, rest: RestAt, lastHit: number, t:
     - It runs straight to each spot at MOVEMENT_SPEED, and waits there until the spot's hit.
     - A knockback throws it at the hit to where it lands; it moves on from there.
     - Look-ahead stops are skipped: the player does not move for them. */
+/** The marker's next stop at time t: the first one on the route that has shown and not hit yet,
+    skipping look-ahead stops, or null. */
+export const nextStop = (route: readonly Stop[], t: number): Stop | null =>
+  movesOf(route).find((stop) => stop.hitAt > t && stop.showAt <= t) ?? null;
+
 // TS note: `Point | RestAt` is a union: either a point or a function. Array.isArray tells them
 // apart at run time, and TypeScript narrows the type inside each branch.
 export function runnerAt(route: Stop[], t: number, rest: Point | RestAt): { at: Point; target: Stop | null } {
   const restAt: RestAt = Array.isArray(rest) ? () => ({ p: rest, since: -Infinity }) : rest;
   const moves = movesOf(route);
-  const target = moves.find((stop) => stop.hitAt > t && stop.showAt <= t) ?? null;
+  const target = nextStop(route, t);
   let runner: Runner = { at: restAt(0).p, free: -Infinity },
     lastHit = -Infinity,
     segIndex = -1;

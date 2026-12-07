@@ -1,7 +1,7 @@
 // The boss's weapons: the jump sets with their steps, the Assault Evolved and Ultimate Trophy
 // Weapons scenes, the held weapon, the cleaves and gusts, and Raw Steel Trophy for a tank.
 
-import { addVec, angOf, dist, inArena, leftOf, polar, unit } from "../../../../../lib/geometry";
+import { addVec, angOf, CENTER, dist, inArena, leftOf, polar, unit } from "../../../../../lib/geometry";
 import { isTank, otherTank, partyBy } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
@@ -73,9 +73,9 @@ function weaponTagAt(p: Point, u: Point): Point {
 /* A jump set: the boss starts in the middle and jumps to each weapon in order.
    He faces the way he jumped, so relative north at each weapon = his travel direction. */
 export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
-  const states: Boss[] = [{ x: 50, y: 50, f: W[0].a }];
+  const states: Boss[] = [{ x: CENTER[0], y: CENTER[1], f: W[0].a }];
   const dirs: Point[] = []; // dirs[i] = the direction of the jump into weapon i
-  let prev: Point = [50, 50];
+  let prev: Point = CENTER;
   W.forEach((w) => {
     const d = unit([w.p[0] - prev[0], w.p[1] - prev[1]]);
     dirs.push(d);
@@ -90,7 +90,7 @@ export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
   W.forEach((w, i) => {
     // The line the weapon rests along. Without a turn, a sword or an axe lies across the line to
     // the arena center (as Weapon draws it).
-    const out = unit([w.p[0] - 50, w.p[1] - 50]);
+    const out = unit([w.p[0] - CENTER[0], w.p[1] - CENTER[1]]);
     const u: Point = w.type === "scythe" ? scytheAxis(w, i) : (w.axis ?? [-out[1], out[0]]);
     const at = weaponTagAt(w.p, u);
     const tag: Overlay = { t: "tag", spawn: i, x: at[0], y: at[1], text: w.type.toUpperCase() };
@@ -362,7 +362,7 @@ function axeHits(s: SlotName): { reveal: Overlay[]; hits: Overlay[] } {
 /* Raw Steel Trophy, scythe: three cleaves. A 90-degree cone on each tank (MT at 317 degrees, OT
    at 43), and a 45-degree cone behind him that the rest of the party shares. The party's spot is
    inside that shared cone, outside his hitbox. */
-export const SCYTHE_CLEAVES: Overlay[] = [tankCone([50, 50], 317), tankCone([50, 50], 43), sharedCone([50, 50], 180)];
+export const SCYTHE_CLEAVES: Overlay[] = [tankCone(CENTER, 317), tankCone(CENTER, 43), sharedCone(CENTER, 180)];
 /** Powerful Gust: each tornado cones its two baits. */
 export const GUST_CONES: Overlay[] = TORNADO_BAITS.flatMap(({ tornado, support, dps }) => [
   ...gust(tornado, support),

@@ -302,7 +302,7 @@ function tankEclCenterPic(s: SlotName): Picture {
     answer: [circle(c, TANK_TOWER_R)],
     options: [
       hit(youAt(s, c, TANK_TOWER_R), [tether(c)]),
-      youAt(s, at(angOf([c[0] - 50, c[1] - 50]), TOWER_R * 1.45, c), 3.5),
+      youAt(s, at(angOf([c[0] - CENTER[0], c[1] - CENTER[1]]), TOWER_R * 1.45, c), 3.5),
       youAt(s, [24, 76], 3.5),
       youAt(s, [50, 59], 6),
     ],

@@ -2,7 +2,7 @@
 // the nearest correct point. Every fight's zones use them.
 
 import type { Point, PolyShape } from "../types";
-import { DEG, dist, polar } from "./geometry";
+import { CENTER, DEG, dist, polar } from "./geometry";
 
 /** The point nearest to t (on a half-unit grid) for which fn is true, or null if there is none.
     The grid runs `halfWidth` units west and east of the middle: a fight whose arena splits wider
@@ -10,7 +10,7 @@ import { DEG, dist, polar } from "./geometry";
 export function nearestTo(t: Point, fn: (p: Point) => boolean, halfWidth: number): Point | null {
   let best: Point | null = null,
     bd = Infinity;
-  for (let x = 50 - halfWidth; x <= 50 + halfWidth; x += 0.5)
+  for (let x = CENTER[0] - halfWidth; x <= CENTER[0] + halfWidth; x += 0.5)
     for (let y = 0; y <= 100; y += 0.5) {
       const p: Point = [x, y],
         d = dist(p, t);
@@ -22,9 +22,19 @@ export function nearestTo(t: Point, fn: (p: Point) => boolean, halfWidth: number
   return best;
 }
 
+/** The spot a zone shows: `ideal` when fn is true there, or else the nearest point where it is
+    (next to a wall the ideal spot can be off the arena), or `ideal` if there is none. */
+export const shownSpot = (ideal: Point, fn: (p: Point) => boolean, halfWidth: number): Point =>
+  fn(ideal) ? ideal : (nearestTo(ideal, fn, halfWidth) ?? ideal);
+
 /* Areas drawn one ray at a time from a point c, so their outline follows the round edges of the
    boss's reach, a puddle or a spread. A stretch is [lo, hi]: from lo to hi units out along a ray. */
 export type Stretch = [number, number];
+/** The shortest stretch an area keeps: a shorter one is left out. The app's choice. */
+export const MIN_STRETCH = 0.3;
+/** Every whole degree once round the circle, from `from` to `from + 360`: 361 rays, so the
+    outline closes. Start from a ray that misses to draw the area as one piece. */
+export const fullCircle = (from = 0): number[] => Array.from({ length: 361 }, (_x, d) => d + from);
 /** One unit along the ray `deg` degrees clockwise from north. */
 export const ray = (deg: number): Point => [Math.sin(deg * DEG), -Math.cos(deg * DEG)];
 /** Where the ray from c at `deg` is inside the circle around q with radius rad (from solving
@@ -44,7 +54,7 @@ export function toEdge(c: Point, deg: number): number {
 }
 /** The stretches of one ray that are left once the circles are cut out of it, longest first. */
 export function cutOut(parts: Stretch[], c: Point, deg: number, holes: Array<{ q: Point; r: number }>): Stretch[] {
-  const longest = (ps: Stretch[]): Stretch[] => ps.filter(([lo, hi]) => hi - lo > 0.3).sort((x, y) => y[1] - y[0] - (x[1] - x[0]));
+  const longest = (ps: Stretch[]): Stretch[] => ps.filter(([lo, hi]) => hi - lo > MIN_STRETCH).sort((x, y) => y[1] - y[0] - (x[1] - x[0]));
   return holes.reduce((ps: Stretch[], h) => {
     const x = crossCircle(c, deg, h.q, h.r);
     return x
