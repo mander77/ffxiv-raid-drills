@@ -36,18 +36,20 @@ test("a wide screen: the head over the panel on the left, the bar over the list 
   assert.isTrue(before("The bar.", "list down"));
 });
 
-test("a narrow screen: the head and the panel over the arena, the bar and the list sideways under it", () => {
+test("a narrow screen: the head over the arena; the bar, the list sideways and the panel under it", () => {
   screenIs(false);
   drawLayout(true, "The mechanic.");
-  assert.isTrue(before("The prompt.", "The mechanic."));
-  assert.isTrue(before("The mechanic.", "The bar."));
+  assert.isTrue(before("The prompt.", "The bar."));
   assert.isTrue(before("The bar.", "list sideways"));
+  // The panel's text changes with each step: under the arena, it never moves it.
+  assert.isTrue(before("list sideways", "The mechanic."));
 });
 
-test("a narrow screen: a head that does not stick sits over the arena with the panel", () => {
+test("a narrow screen: a head that does not stick sits over the arena alone", () => {
   screenIs(false);
   drawLayout(false, "The mechanic.");
-  assert.isTrue(before("The prompt.", "The mechanic."));
+  assert.isTrue(before("The prompt.", "The bar."));
+  assert.isTrue(before("The bar.", "The mechanic."));
 });
 
 test("with no panel, the head alone sits in the left column", () => {

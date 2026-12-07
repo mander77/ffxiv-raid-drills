@@ -16,6 +16,10 @@ export interface PromptBarProps {
   children: ReactNode;
   /** The buttons on the right: Lock in, Show me, Next, Reset. */
   actions?: ReactNode;
+  /** Below lg the buttons go on a row of their own under the text, and the text keeps room for
+      three lines, the longest a Practice prompt runs on a 375 px phone: the bar's height never
+      changes, so the arena under it stays still. */
+  steady?: boolean;
   className?: string;
 }
 
@@ -23,11 +27,12 @@ export interface PromptBarProps {
     round, Practice): the question, its count and the buttons that go on, in one place. After the
     answer it turns green or red and says how it went, where the eye already is, and glows once.
     On a narrow screen put it in a StickyBar, so it stays in view while the page scrolls. */
-export function PromptBar({ tone = "ask", count, children, actions, className }: PromptBarProps) {
+export function PromptBar({ tone = "ask", count, children, actions, steady = false, className }: PromptBarProps) {
   return (
     <div
       className={cn(
         "flex items-center gap-3 rounded-lg border px-3 py-2",
+        steady && "max-lg:flex-wrap",
         tone === "ask" && "bg-card",
         tone === "correct" && "border-success-foreground bg-success",
         tone === "incorrect" && "border-danger-foreground bg-danger",
@@ -46,10 +51,13 @@ export function PromptBar({ tone = "ask", count, children, actions, className }:
           </Badge>
         )
       )}
-      <div className="min-w-0 flex-1 text-sm" aria-live="polite">
+      <div
+        className={cn("min-w-0 flex-1 text-sm", steady && "max-lg:flex max-lg:min-h-15 max-lg:flex-col max-lg:justify-center")}
+        aria-live="polite"
+      >
         {children}
       </div>
-      {actions}
+      {steady ? <div className="flex items-center gap-3 max-lg:w-full max-lg:justify-end">{actions}</div> : actions}
     </div>
   );
 }

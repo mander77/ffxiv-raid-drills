@@ -26,9 +26,10 @@ export interface PlayLayoutProps {
     (owner's choice). A wide screen: three columns in the middle of the page, which read as one:
     on the left the head over the panel, then the arena, as large as fits (mx-0: no margins to
     centre it), then the bar over the list. On a tall screen the side columns run on to the bottom
-    of the screen. Below lg, one column, never half of each (owner's choice): the head and the
-    panel over the arena, the bar and the list, sideways, under it; the arena keeps its full size,
-    and the page scrolls. */
+    of the screen. Below lg, one column, never half of each (owner's choice): the head over the
+    arena, then the bar, the list, sideways, and the panel under it; the arena keeps its full size,
+    and the page scrolls. Nothing over the arena changes height, so it stays still on a phone while
+    the panel's text changes. */
 export function PlayLayout({ head, stickyHead = false, panel, bar, list, children }: PlayLayoutProps) {
   const wide = useIsWide();
   if (wide)
@@ -54,22 +55,15 @@ export function PlayLayout({ head, stickyHead = false, panel, bar, list, childre
         </ArenaFrame>
       </div>
     );
-  const over = !stickyHead || panel !== undefined;
   return (
     <ArenaFrame
       bar={stickyHead ? head : undefined}
-      over={
-        over ? (
-          <div className="space-y-3 pb-2">
-            {!stickyHead && head}
-            {panel}
-          </div>
-        ) : undefined
-      }
+      over={stickyHead ? undefined : <div className="pb-2">{head}</div>}
       under={
         <div className="space-y-2">
           {bar}
           {list({ axis: "x" })}
+          {panel !== undefined && <div className="pt-2">{panel}</div>}
         </div>
       }
       fill

@@ -604,8 +604,8 @@ make sure that each one still matches the code before you start it.
   - The player has two layouts, never a mix (owner's choice: the columns sit either both beside the
     arena or above and below it). Wide (lg, 1024 px and up): the mechanic against the floor on the
     left, the play bar over the casts coming up on the right. Narrower: one column, the cast bar
-    and the mechanic over the arena, then the play bar and the casts coming up, sideways
-    (`CastStrip`), under it. The sideways line is CastList lying down: the casts slide left to a
+    over the arena, then the play bar, the casts coming up, sideways (`CastStrip`), and the
+    mechanic under it (issue 375: see "Everywhere"). The sideways line is CastList lying down: the casts slide left to a
     now mark, their names wrapped under their squares, so a phone keeps the casts coming up.
     Close casts on the strip (owner's choice, issue 184): a cast that went off keeps its room
     and gives it up as it fades, so the next one slides in and never jumps onto it, and it hides
@@ -843,7 +843,8 @@ Do not propose these again unless the owner brings them up.
   same. A wide screen: the prompt over the mechanic on the left of the arena, and a bar (which
   mechanic, New Pattern) over the list of mechanics on its right. Both sides are 20rem wide, so
   the prompt and its buttons fit, on Practice and Pressure alike (owner's choice). A narrow screen: the same in one
-  column, the prompt and the mechanic over the arena, the bar and the list, sideways, under it. It
+  column, the prompt over the arena, then the bar, the list, sideways, and the mechanic under it
+  (issue 375: see "Everywhere"). It
   has no timer (owner's choice, after a timer for each mechanic was discussed): Practice is where
   you learn a mechanic with no time pressure, and Pressure is the timed tab.
 - Show Me draws the correct spot in blue with the tag "Go here", shows the answer text in the bar and
@@ -962,6 +963,18 @@ Do not propose these again unless the owner brings them up.
 
 ### Everywhere
 
+- On a phone the arena stays still from one step and mechanic to the next (owner's choice, issue
+  375, December 6). Measured at 375 x 812 before the change, the arena moved about 100 times in a
+  Watch of the whole fight, by up to 630 px, and on every answer and step in Practice, by up to
+  200 px; the run did not move. The text over the arena changed height: the mechanic's text, and
+  Practice's prompt bar (1 to 7 lines). Below lg, only what keeps one height sits over the arena
+  (the cast bar, the run's two-line prompt, Practice's prompt bar), and the mechanic's text goes
+  under the play bar and the list (`PlayLayout`). Practice's prompt bar puts its buttons on a row
+  under the text there, so the longest prompt takes 3 lines, and keeps room for 3
+  (`PromptBar`'s `steady`). The owner chose this over three others: a page that scrolls itself
+  to hold the arena still (it fought the browser's own scroll anchoring and rounding), a prompt
+  clamped to 3 lines (it cut the end off 24 prompts), and room for 7 lines with the buttons beside
+  the text (a tall, mostly empty bar). `e2e/steady.spec.ts` checks it.
 - Each ability category has its own icon (`CategoryIcons`, rule 14 in `icons.tsx`), so no place
   tells the categories apart by colour alone: Raid Damage two chevrons over three players, Tank
   Damage the tank buster's shield, Positioning a map pin, Avoidable AoE a ring with an arrow out,
