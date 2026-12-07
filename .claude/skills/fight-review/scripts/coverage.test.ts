@@ -86,7 +86,7 @@ const drawsSomething = (step: Step, i: number, scene: Scene): boolean =>
 
 function quietSteps(where: string, scene: Scene, out: Set<string>): void {
   scene.steps.forEach((step, i) => {
-    if (!step.lookAhead && !drawsSomething(step, i, scene)) out.add(`${where}, step ${i + 1} ("${step.q}")`);
+    if (!step.lookAhead && !drawsSomething(step, i, scene)) out.add(`${where}, step ${i + 1} ("${step.question}")`);
   });
 }
 

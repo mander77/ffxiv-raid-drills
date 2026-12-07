@@ -21,7 +21,7 @@ export const danceDrill: Drill["build"] = (s) => ({
   party: { slot: s },
   steps: [
     {
-      q: "Click your pair spot.",
+      question: "Click your pair spot.",
       z: dancePairZone(DANCE_PAIRS[danceSupport(s)]),
       party: danceParty(s),
       a: [asLine(dancePairOf(s))],

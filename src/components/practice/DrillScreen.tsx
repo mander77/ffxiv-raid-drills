@@ -235,7 +235,7 @@ export function DrillScreen({
             state: "ask",
             tone: "ask",
             count: `${n + 1}/${sc.steps.length}`,
-            text: <p className="font-medium">{shown ? sc.steps[n].a[0] : sc.steps[n].q}</p>,
+            text: <p className="font-medium">{shown ? sc.steps[n].a[0] : sc.steps[n].question}</p>,
             actions: (
               <>
                 <Button size="sm" variant="outline" aria-pressed={shown} onClick={handleShowMe}>

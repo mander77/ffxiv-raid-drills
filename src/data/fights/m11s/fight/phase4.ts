@@ -136,7 +136,7 @@ export function heartbreakKick(s: SlotName, c: M11sChoices) {
   const kickDrill = drill("m-hb", s, kick);
   const kickScene: Scene = {
     ...kickDrill,
-    steps: kickDrill.steps.flatMap((st) => [st, { ...st, q: "Heartbreak Kick: the last hit of this set. Where do you stand?" }]),
+    steps: kickDrill.steps.flatMap((st) => [st, { ...st, question: "Heartbreak Kick: the last hit of this set. Where do you stand?" }]),
   };
   const seg: FightSeg = {
     title: "Heartbreak Kick",

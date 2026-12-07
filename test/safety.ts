@@ -69,7 +69,7 @@ export function othersOnAnswer(fight: FightData, drill: Drill, slot: SlotName, c
     // The rest formation is the same before every mechanic, so only a start of the scene can tell.
     if (other === slot || !p || !scene.party?.start?.[other]) continue;
     const zone = stepZone(theirs, []);
-    if (theirs.q === mine.q && zone && inZone(p, zone))
+    if (theirs.question === mine.question && zone && inZone(p, zone))
       found.push(`${drill.id}, ${slot}, code ${code}: ${other} stands in their answer before you click`);
   }
   return found;

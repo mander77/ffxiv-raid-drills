@@ -67,9 +67,9 @@ test("an incorrect spot waits for Next step, and its puddle drops in the correct
     boss: { x: 50, y: 50, f: 0 },
     overlays: [],
     steps: [
-      { q: "Click your start.", z: { c: [50, 20], r: 10 }, a: ["North."] },
-      { q: "Where do you drop the puddle?", z: { c: [50, 80], r: 10 }, a: ["South."], drop: { r: 5, life: 3 } },
-      { q: "Click your end.", z: { c: [20, 50], r: 10 }, a: ["West."] },
+      { question: "Click your start.", z: { c: [50, 20], r: 10 }, a: ["North."] },
+      { question: "Where do you drop the puddle?", z: { c: [50, 80], r: 10 }, a: ["South."], drop: { r: 5, life: 3 } },
+      { question: "Click your end.", z: { c: [20, 50], r: 10 }, a: ["West."] },
     ],
   };
   const first = answerStep(scene, 0, [], [50, 20]);

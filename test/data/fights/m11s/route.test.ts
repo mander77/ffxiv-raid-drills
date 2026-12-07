@@ -28,7 +28,7 @@ test("the spread after the puddles goes to the middle of the nearest open gap", 
       const route = routeOf(f);
       f.segs.forEach((seg, si) => {
         const steps = seg.scene.steps,
-          j = steps.findIndex((st) => st.q.startsWith("Puddles done. Comet"));
+          j = steps.findIndex((st) => st.question.startsWith("Puddles done. Comet"));
         if (j < 0) return;
         const spread = route.find((st) => st.si === si && st.j === j),
           last = route.find((st) => st.si === si && st.j === j - 1);

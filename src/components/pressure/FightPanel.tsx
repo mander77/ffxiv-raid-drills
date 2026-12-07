@@ -75,7 +75,7 @@ function Mechanic({ view: v, fight, seg, onGoTo, onGoToStep, onSpawns }: Mechani
               </>
             )}
           </p>
-          <p className="font-medium">{watchQuestion(seg.scene.steps[j].q)}</p>
+          <p className="font-medium">{watchQuestion(seg.scene.steps[j].question)}</p>
           {/* The player shows the correct move with its question; your marker walks there. */}
           <p className="mt-1.5 font-semibold text-success-foreground">Correct move:</p>
           <LineList lines={seg.scene.steps[j].a} />

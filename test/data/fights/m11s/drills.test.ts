@@ -425,7 +425,7 @@ test("Void Stardust into the second weapons: every correct spot is inside its zo
         const sc = drill.build(s, v);
         assert.equal(sc.steps.length, 8, "pick, three puddles, stack or spread, then all three weapons");
         assert.deepEqual(
-          sc.steps.slice(6).map((st) => st.q),
+          sc.steps.slice(6).map((st) => st.question),
           ["Second weapon: click where you go.", "Third weapon: click where you go."],
         );
         const pick = sc.steps[0].z,
@@ -665,15 +665,15 @@ test("Void Stardust: every puddle and the stack are in max melee", () => {
         const z = st.z ?? st.zf?.(results);
         if (!z) throw new Error("missing zone");
         const p = zoneCenter(z);
-        assert.ok(inZone(p, z), `${st.q}: the shown spot`);
-        assert.isAtMost(dist(p, [50, 50]), 21.25, `${st.q}: in max melee range`);
+        assert.ok(inZone(p, z), `${st.question}: the shown spot`);
+        assert.isAtMost(dist(p, [50, 50]), 21.25, `${st.question}: in max melee range`);
         for (const far of [
           [50, 5],
           [95, 50],
           [50, 95],
           [5, 50],
         ] as Point[])
-          assert.notOk(inZone(far, z), `${st.q}: not at the edge`);
+          assert.notOk(inZone(far, z), `${st.question}: not at the edge`);
         results.push({ p, correct: true, z, drop: p });
       }
     }
@@ -689,8 +689,8 @@ test("Second Void Stardust: the puddles and the stack go around the boss on the 
     const z = st.z ?? st.zf?.(results);
     if (!z) throw new Error("missing zone");
     const p = zoneCenter(z);
-    assert.ok(inZone(p, z), `${st.q}: the shown spot`);
-    assert.isAtMost(dist(p, [boss.x, boss.y]), 21.25, `${st.q}: in max melee range`);
+    assert.ok(inZone(p, z), `${st.question}: the shown spot`);
+    assert.isAtMost(dist(p, [boss.x, boss.y]), 21.25, `${st.question}: in max melee range`);
     results.push({ p, correct: true, z, drop: st.drop ? p : null });
   }
   drawnMatchesRule(zoneOf(sc.steps[0].z));
@@ -763,7 +763,7 @@ test("Arena Split: a round puts you in close, then at your end, out of the porta
               for (const st of sc.steps) {
                 const z = zoneOf(st.zf ? st.zf(results) : st.z),
                   p = zoneCenter(z);
-                assert.ok(inZone(p, z), `${what}: ${st.q}`);
+                assert.ok(inZone(p, z), `${what}: ${st.question}`);
                 results.push({ p, correct: true, z, drop: st.drop ? p : null });
               }
               // With a tether, you first wait a step back until the Fire Breath markers are out:
@@ -1171,7 +1171,7 @@ test("Ecliptic with no puddles: the tether goes opposite the portal, then clockw
     for (const s of ["H1", "H2"] as const) {
       const sc = withSeed("ECL1", () => eclipticFreeScene(s, corner, "nw-se"));
       const tether = sc.steps[3];
-      assert.include(tether.q, `the ${PORTAL[corner]} portal`, `${s} ${corner}: the portal`);
+      assert.include(tether.question, `the ${PORTAL[corner]} portal`, `${s} ${corner}: the portal`);
       assert.equal(tether.a[0], `The ${corner.toUpperCase()} corner.`);
       assert.ok(tether.stand && inZone(tether.stand, tether.z ?? { c: [0, 0], r: 0 }), `${corner}: the corner spot is correct`);
       const east = corner === "ne" || corner === "se";
@@ -1213,7 +1213,7 @@ test("Ecliptic: the puddles start at the safe corner's end of the wall and walk 
     const sc = eclipticScene(s, { meteors, partner });
     const first = sc.steps[1];
     assert.equal(first.a[0], line, `${s} with ${partner}, ${meteors}`);
-    assert.include(first.q, meteors === "nw-se" ? "NW and SE" : "NE and SW");
+    assert.include(first.question, meteors === "nw-se" ? "NW and SE" : "NE and SW");
     const xs = sc.steps.slice(1, 5).map((st) => st.stand?.[0] ?? Number.NaN);
     for (let i = 1; i < xs.length; i++) assert.ok(west ? xs[i] < xs[i - 1] : xs[i] > xs[i - 1], `${line}: walks ${west ? "west" : "east"}`);
     // The proximity AoEs land in the two named corners as the markers come, one in each.
@@ -1259,8 +1259,8 @@ test("Ecliptic with no puddles: H1 always goes clockwise, H2 only when H1 is mar
     const h1 = withSeed(`E${i}`, () => eclipticFreeScene("H1", "ne", "nw-se"));
     assert.equal(h1.steps[2].a[1], "H1 always takes the first two-player tower clockwise from A.");
     const h2 = withSeed(`E${i}`, () => eclipticFreeScene("H2", "ne", "nw-se"));
-    const h1Marked = h2.steps[1].q.includes("H1");
-    assert.equal(h2.steps[2].a[1].includes("you go clockwise"), h1Marked, h2.steps[1].q);
+    const h1Marked = h2.steps[1].question.includes("H1");
+    assert.equal(h2.steps[2].a[1].includes("you go clockwise"), h1Marked, h2.steps[1].question);
   }
 });
 

@@ -25,7 +25,7 @@ test("Arena Split: one round with a tether, and you stack for Massive Meteor whe
       const rounds = f.segs.filter((seg) => seg.drills[0] === "m-split-fire");
       assert.equal(rounds.length, 2);
       assert.deepEqual(
-        rounds.map((seg) => /tether/.test(seg.scene.steps[seg.scene.steps.length - 1].q)).sort(),
+        rounds.map((seg) => /tether/.test(seg.scene.steps[seg.scene.steps.length - 1].question)).sort(),
         [false, true],
         "a tether in one round only",
       );
@@ -149,7 +149,7 @@ function assertCrossed(sc: Scene, s: SlotName, what: string): void {
   const results: StepResult[] = [];
   for (const st of sc.steps.slice(0, k)) {
     const z = stepZone(st, results);
-    if (!z) throw new Error(`${what}: ${st.q} has no zone`);
+    if (!z) throw new Error(`${what}: ${st.question} has no zone`);
     const p = zoneCenter(z);
     results.push({ p, correct: true, z, drop: st.drop ? p : null });
   }

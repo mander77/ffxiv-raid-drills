@@ -394,13 +394,13 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
       ...(tether
         ? [
             {
-              q: "Where do you wait for the Fire Breath markers?",
+              question: "Where do you wait for the Fire Breath markers?",
               z: SPLIT_BACK[side],
               party: party.wait,
               a: ["A step back from the middle of the platform's inner edge.", "Fire Breath marks the four players closest to the boss."],
             },
             {
-              q: "Where do you bait the first puddle?",
+              question: "Where do you bait the first puddle?",
               z: SPLIT_INNER[side],
               drop: MAJESTIC_PUDDLE,
               cue: [yourEnd],
@@ -410,7 +410,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
           ]
         : [
             {
-              q: "No tether. Where do you go?",
+              question: "No tether. Where do you go?",
               z: SPLIT_INNER[side],
               drop: MAJESTIC_PUDDLE,
               cue: [yourEnd],
@@ -419,14 +419,14 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
             },
           ]),
       {
-        q: "Second puddle?",
+        question: "Second puddle?",
         zf: next,
         drop: MAJESTIC_PUDDLE,
         party: party.puddle(1),
         a: ["Just outside the first puddle, toward the " + end + " end.", whyEnd, "Stay tight against the inner edge."],
       },
       {
-        q: "Third puddle?",
+        question: "Third puddle?",
         zf: next,
         drop: MAJESTIC_PUDDLE,
         party: party.puddle(2),
@@ -434,7 +434,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
       },
       tether
         ? {
-            q: "The portal lines cover half of each platform. Where do you stretch your tether?",
+            question: "The portal lines cover half of each platform. Where do you stretch your tether?",
             zf: tetherSpot(
               side,
               end,
@@ -462,7 +462,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
             ],
           }
         : {
-            q: "The portal lines cover half of each platform. You have a marker. Where do you stand?",
+            question: "The portal lines cover half of each platform. You have a marker. Where do you stand?",
             zf: markerSpot(side, end, covered, [...otherWraths(r), ...otherBreaths(r)]),
             // Your own Fire Breath goes through you, as it should; the others' lines must miss you.
             whyNot: lineupWhyNot(r, null),
@@ -530,7 +530,7 @@ export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, 
     party: { slot: s, start: { ...Object.fromEntries(SLOT_NAMES.filter((x) => x !== s).map((x) => [x, lineupSpot(x)])), [s]: at } },
     steps: [
       {
-        q: "Where in your tower do you stand?",
+        question: "Where in your tower do you stand?",
         zf: () => towerHalf(home, end, knock),
         knock: { from: at, dist: TOWER_KNOCKBACK },
         ...towerReveal(home, end, knock),
@@ -583,7 +583,7 @@ export function splitTowers(
     party: { slot: s, start: { ...cornersAfter(s, r1), [s]: [mark.x, mark.y] } },
     steps: [
       {
-        q: "Which tower, and which side of it?",
+        question: "Which tower, and which side of it?",
         zf: () => towerHalf(side, end, knock),
         knock: { from: SPLIT_TOWER[side][end], dist: TOWER_KNOCKBACK },
         ...towerReveal(side, end, knock),
@@ -628,7 +628,7 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
     party: { slot: s, start: { ...cornersAfter(s, plan), [s]: you ? [on.x, on.y] : quadCorner(plan[s], plan[s].tether) } },
     steps: [
       {
-        q: "Where do you stack?",
+        question: "Where do you stack?",
         z: SPLIT_INNER[side],
         party,
         a: [
@@ -714,7 +714,7 @@ export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face
     party: { slot: s, start: { ...cornersAfter(s, r2), [s]: [mine.x, mine.y] } },
     steps: [
       {
-        q: "Which tower, and which side of it?",
+        question: "Which tower, and which side of it?",
         party: towers.party,
         partyKnock: towers.from,
         zf: () => towerHalf(side, end, side === back ? "along" : "across"),
@@ -729,7 +729,7 @@ export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face
         ],
       },
       {
-        q: "He turns over the " + swing + " side. Where do you go?",
+        question: "He turns over the " + swing + " side. Where do you go?",
         z: corner,
         cue: turn,
         a: [
@@ -769,7 +769,7 @@ export const lineupDrill: Drill["build"] = (s) => {
     steps: [
       // Light party 1 goes west and light party 2 east; your melee goes with you (Hector's video, 12:05).
       {
-        q: "Flatliner is coming. Where do you stand?",
+        question: "Flatliner is coming. Where do you stand?",
         z: flatlinerSpot(home, end),
         knock: { from: CENTER, dist: FLATLINER_KNOCKBACK },
         revealAt: flatlinerThrow,
@@ -786,7 +786,7 @@ export const lineupDrill: Drill["build"] = (s) => {
         }),
       },
       {
-        q: "Click your lineup spot.",
+        question: "Click your lineup spot.",
         z: lineupZone(home, end),
         party: partyBy(s, (x) => (x === pair ? "you" : lineupSpot(x))),
         a: bySlot(s, {

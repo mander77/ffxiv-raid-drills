@@ -31,7 +31,7 @@ function wallOfFireScene(s: SlotName): Scene {
     steps: [
       // The radius is the app's choice: well inside the line, clear of the boss's hitbox.
       {
-        q: "The first Shared Tank Buster. Where do you stand?",
+        question: "The first Shared Tank Buster. Where do you stand?",
         z: { c: spot(0, s), r: 4 },
         a: byTank(s, {
           MT: ["North of the boss, in front on the line.", "OT stands behind you: you share the hit."],
@@ -42,7 +42,7 @@ function wallOfFireScene(s: SlotName): Scene {
         party: partyBy(s, (x) => spot(0, x)),
       },
       {
-        q: "The second one turns 45 degrees clockwise. Where now?",
+        question: "The second one turns 45 degrees clockwise. Where now?",
         z: { c: spot(1, s), r: 4 },
         a: byTank(s, {
           OT: ["NE of the boss, in front on the line.", "MT stands behind you.", "Stay out of the first fire trail."],
@@ -54,7 +54,7 @@ function wallOfFireScene(s: SlotName): Scene {
         party: partyBy(s, (x) => spot(1, x)),
       },
       {
-        q: "The second fire trail goes off on your line. Where do you go?",
+        question: "The second fire trail goes off on your line. Where do you go?",
         z: WALL_STEP_OFF,
         stand: spot(2, s),
         a: ["Step out of the line, back to his front.", "Its fire trail goes off a few seconds after the hit."],
@@ -94,7 +94,7 @@ function invulnMtScene(): Scene {
     steps: [
       // The radius is the app's choice, as in the shared version.
       {
-        q: "The first Tank Buster. Where do you stand?",
+        question: "The first Tank Buster. Where do you stand?",
         z: { c: invulnSpot(0, s), r: 4 },
         a: ["North of the boss, in front on the line.", "Invuln: you take both hits alone."],
         reveal: [wallOfFire(CENTER, 0)],
@@ -102,7 +102,7 @@ function invulnMtScene(): Scene {
         party: partyBy(s, (x) => invulnSpot(0, x)),
       },
       {
-        q: "The second one turns 45 degrees clockwise. Where now?",
+        question: "The second one turns 45 degrees clockwise. Where now?",
         z: { c: invulnSpot(1, s), r: 4 },
         a: ["NE of the boss, in front on the line.", "Your invuln still covers this hit.", "Stay out of the first fire trail."],
         reveal: [wallOfFire(CENTER, WALL_SECOND_FACING), wallTrail(CENTER, 0)],
@@ -110,7 +110,7 @@ function invulnMtScene(): Scene {
         party: partyBy(s, (x) => invulnSpot(1, x)),
       },
       {
-        q: "The second fire trail goes off on your line. Where do you go?",
+        question: "The second fire trail goes off on your line. Where do you go?",
         z: WALL_STEP_OFF,
         stand: invulnSpot(2, s),
         a: ["Step out of the line, back to his front.", "Its fire trail goes off a few seconds after the hit."],
@@ -136,7 +136,7 @@ function invulnOtScene(): Scene {
       // One step, due as the last fire trail goes off: the OT waits there for the whole mechanic.
       // The MT is shown where it ends, stepped off the second line, as the full fight has it then.
       {
-        q: "MT invulns both hits. Where do you wait?",
+        question: "MT invulns both hits. Where do you wait?",
         z: { c: invulnSpot(0, s), r: 4 },
         a: ["NW of the boss, in max melee, off both lines.", "Stay out of both fire trails too."],
         reveal: all,

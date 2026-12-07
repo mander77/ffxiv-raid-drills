@@ -64,7 +64,7 @@ function playerText(fight: FightData): [string, string][] {
             const sc = m.build(s, v);
             add(`${m.id} setup`, ...sc.setup);
             add(`${m.id} rule`, ...sc.rule);
-            for (const st of sc.steps) add(`${m.id} step`, st.q, ...st.a);
+            for (const st of sc.steps) add(`${m.id} step`, st.question, ...st.a);
           }
         }
         for (const c of [...fight.learnCards, ...fight.timelineCards].filter((x) => slotsOf(fight, x.id).includes(s))) {

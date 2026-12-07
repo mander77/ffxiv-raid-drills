@@ -125,7 +125,7 @@ describe("no correct answer stands in an attack", () => {
           if (!inZone(q, zone)) continue;
           checked++;
           const line = lines.find((o) => hits(o, q));
-          expect(line && nameOf(line), `${step.q}: (${x}, ${y}) counts as correct`).toBeUndefined();
+          expect(line && nameOf(line), `${step.question}: (${x}, ${y}) counts as correct`).toBeUndefined();
         }
     }
     expect(checked).toBeGreaterThan(100);
