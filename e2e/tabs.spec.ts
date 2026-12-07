@@ -158,6 +158,32 @@ test("on the Cheat Sheet, the corner buttons go to the next section, the one bef
   await expect(go).toHaveCount(0);
 });
 
+test("on a phone, a Cheat Sheet section button lands on its heading, and the heading stays there", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/sheet");
+  await page.getByRole("navigation", { name: "Sections on this page" }).getByRole("link", { name: "Phase 3" }).click();
+  const heading = page.getByRole("heading", { name: /^Phase 3:/ });
+  await expect(heading).toBeInViewport();
+  // The pictures near the heading draw only now that they are near the screen: nothing above it
+  // may change height when they do. So on every frame for half a second, the heading stays its
+  // scroll margin from the top of the screen.
+  const offsets = await heading.evaluate(
+    (h) =>
+      new Promise<number[]>((done) => {
+        const margin = Number.parseFloat(getComputedStyle(h).scrollMarginTop);
+        const seen: number[] = [];
+        const end = performance.now() + 500;
+        const frame = (now: number): void => {
+          seen.push(Math.round(h.getBoundingClientRect().top - margin));
+          if (now < end) requestAnimationFrame(frame);
+          else done(seen);
+        };
+        requestAnimationFrame(frame);
+      }),
+  );
+  expect(new Set(offsets)).toEqual(new Set([0]));
+});
+
 test("the Light Party switch changes the slot on the Cheat Sheet", async ({ page }) => {
   await page.goto("/sheet");
   await expect(page.getByText("Your Timeline as H1")).toBeVisible();
