@@ -1,9 +1,50 @@
-// A second, made-up fight for the tests: the smallest FightData that fills every tab, in its own
+// A second, made-up fight for the tests: the smallest FightData that fills every tab and gives the
+// engine every optional part it reads (a pre-position, a boss turn, a Look Ahead step, a bait, a
+// head marker, a rock on the clock, tethers, a split arena and a crowd mechanic), in its own
 // folder, with no change to the shared code. Its names and numbers are the tests' own choice, not a
 // real fight.
-import type { Drill, Fight, FightData, Point, QuizItem, Scene, SlotName, Step } from "../../../src/types";
+import { finishFight, timelineCategories } from "../../../src/lib/fightBuild";
+import { isTank, markRole, partyBy, partyOf } from "../../../src/lib/party";
+import type {
+  Ability,
+  Drill,
+  Fight,
+  FightData,
+  FightSeg,
+  Overlay,
+  Point,
+  QuizItem,
+  RockChange,
+  Scene,
+  SlotName,
+  Step,
+  TimelineRow,
+} from "../../../src/types";
 
 const PHASE = "Phase 1: Test Phase";
+
+const BOSS = { x: 50, y: 50, f: 0 };
+const REACH = { hitbox: 10, melee: 18 };
+/** A rock's radius. */
+const ROCK_R = 4;
+/** The rock of the Look Ahead mechanic, and the portal of the tether a player takes to it. */
+const ROCK: Point = [80, 20];
+const TAKE_PORTAL: Point = [95, 5];
+/** On the take tether's line, between its portal and the rock. */
+const TAKE_SPOT: Point = [87.5, 12.5];
+/** When the arena is split, in seconds: from the first split mechanic until after the second. */
+const SPLIT: [number, number] = [62, 85];
+/** Each platform's west and east edge, while the arena is split. */
+const PLATFORM_X = { west: [10, 40], east: [60, 90] } as const;
+
+/** A player's mark at p. */
+const markAt = (s: SlotName, [x, y]: Point): Extract<Overlay, { t: "mark" }> => ({
+  t: "mark",
+  x,
+  y,
+  label: s,
+  role: markRole(partyOf(s).role),
+});
 
 /** Where each player goes in the test spread when it is not you: you go south. */
 const SPREAD: Record<SlotName, Point> = {
@@ -17,28 +58,183 @@ const SPREAD: Record<SlotName, Point> = {
   R2: [50, 65],
 };
 
-/** The others of the party, each at `spot`. */
-const others = (s: SlotName, spot: (who: SlotName) => Point | "you"): Step["party"] =>
-  Object.fromEntries((Object.keys(SPREAD) as SlotName[]).filter((who) => who !== s).map((who) => [who, spot(who)]));
-
 /** The test spread for slot s, with the party: you go south, the others to their own spots. With
     `twice`, a second step stacks everyone with you southeast, for the engine tests of a mechanic
     with more than one step. */
-const scene = (s: SlotName, twice = false): Scene => {
-  const steps: Step[] = [{ q: "Click your test spot.", z: { c: [50, 80], r: 10 }, a: ["South."], party: others(s, (who) => SPREAD[who]) }];
+const spreadScene = (s: SlotName, twice = false): Scene => {
+  const steps: Step[] = [{ q: "Click your test spot.", z: { c: [50, 80], r: 10 }, a: ["South."], party: partyBy(s, (who) => SPREAD[who]) }];
   if (twice)
-    steps.push({ q: "Click where the party stacks.", z: { c: [80, 80], r: 10 }, a: ["Southeast."], party: others(s, () => "you") });
+    steps.push({ q: "Click where the party stacks.", z: { c: [80, 80], r: 10 }, a: ["Southeast."], party: partyBy(s, () => "you") });
   return {
     setup: ["The boss casts a test spread."],
     rule: ["Spread out."],
-    boss: { x: 50, y: 50, f: 0 },
+    boss: BOSS,
     overlays: [],
     party: { slot: s },
     steps,
   };
 };
 
-const DRILL: Drill = { id: "t-spread", order: 1, phase: PHASE, time: "0:10", title: "Test Spread", kind: "spread", build: (s) => scene(s) };
+/** The player who takes the tether to the rock: never you, so your spots stay the same. */
+const takerOf = (s: SlotName): SlotName => (s === "OT" ? "MT" : "OT");
+
+/** A Look Ahead step, a bait with a spread marker on you, and a stack that shows only once the
+    boss turns. A rock sits on the floor, and another player takes a tether to it. You have a
+    tether of your own. */
+const lookScene = (s: SlotName): Scene => ({
+  setup: ["The boss marks a side, then baits, then turns and stacks."],
+  rule: ["Look Ahead: note the side.", "Bait south.", "Stack west."],
+  boss: BOSS,
+  overlays: [{ t: "rock", x: ROCK[0], y: ROCK[1] }],
+  party: { slot: s },
+  headMark: { on: markAt(s, [50, 70]), you: true, marker: "spread", at: 1 },
+  tethers: {
+    you: { portal: [50, 98], you: markAt(s, [50, 70]), fixed: true },
+    take: {
+      lines: [{ portal: { t: "portal", x: TAKE_PORTAL[0], y: TAKE_PORTAL[1], vert: false }, rock: ROCK, by: takerOf(s), onLineWithin: 3 }],
+    },
+  },
+  steps: [
+    { q: "Look Ahead: click the side the boss marks.", z: { c: [85, 50], r: 10 }, a: ["Look Ahead: east."], lookAhead: true },
+    {
+      q: "Where do you bait?",
+      z: { c: [50, 85], r: 10 },
+      a: ["South."],
+      bait: 8,
+      party: partyBy(s, (who) => (who === takerOf(s) ? TAKE_SPOT : SPREAD[who])),
+    },
+    { q: "Click where the party stacks.", z: { c: [22, 50], r: 10 }, a: ["West."], party: partyBy(s, () => "you") },
+  ],
+});
+
+/** Where each player starts on the split arena: light party 1 on the west platform, 2 on the east. */
+const SPLIT_START: Record<SlotName, Point> = {
+  MT: [25, 20],
+  M1: [25, 40],
+  H1: [25, 60],
+  R1: [25, 80],
+  OT: [75, 20],
+  M2: [75, 40],
+  H2: [75, 60],
+  R2: [75, 80],
+};
+/** Each player's spot on their platform, in the first split mechanic. */
+const PLATFORM_SPOT: Record<SlotName, Point> = {
+  MT: [18, 30],
+  M1: [32, 30],
+  H1: [18, 70],
+  R1: [32, 70],
+  OT: [68, 30],
+  M2: [82, 30],
+  H2: [68, 70],
+  R2: [82, 70],
+};
+/** Where a player stands around their platform's middle when their light party stacks there. */
+const AROUND: Record<string, Point> = { Tank: [0, -6], Melee: [6, 0], Healer: [0, 6], Ranged: [-6, 0] };
+/** The middle of a slot's platform. */
+const platformMiddle = (s: SlotName): Point => (partyOf(s).lp === 1 ? [25, 50] : [75, 50]);
+/** A slot's tether portal, outside its platform's outer wall. */
+const portalOf = (s: SlotName): Point => [partyOf(s).lp === 1 ? 5 : 95, SPLIT_START[s][1]];
+
+/** The first mechanic on the split arena: everyone starts on their platform, tethered to a portal
+    past its outer wall, and goes to their own spot. */
+const splitScene = (s: SlotName): Scene => ({
+  setup: ["The arena splits. Each light party has a platform."],
+  rule: ["Go to your platform spot."],
+  boss: BOSS,
+  platforms: {},
+  overlays: [],
+  party: { slot: s, start: SPLIT_START },
+  tethers: {
+    you: { portal: portalOf(s), you: markAt(s, SPLIT_START[s]) },
+    party: Object.fromEntries(Object.keys(SPLIT_START).flatMap((who) => (who === s ? [] : [[who, portalOf(who as SlotName)]]))),
+    resolve: 0,
+  },
+  steps: [
+    {
+      q: "Click your platform spot.",
+      z: { c: PLATFORM_SPOT[s], r: 5 },
+      a: ["Your platform spot."],
+      party: partyBy(s, (who) => PLATFORM_SPOT[who]),
+    },
+  ],
+});
+
+/** The second mechanic on the split arena, right after the first: each light party stacks on its
+    platform, then everyone goes back to their start. */
+const splitStackScene = (s: SlotName): Scene => {
+  const lp = partyOf(s).lp;
+  const middle = platformMiddle(s);
+  return {
+    setup: ["Each light party stacks on its platform."],
+    rule: ["Stack in the middle of your platform."],
+    boss: BOSS,
+    platforms: {},
+    overlays: [],
+    party: { slot: s },
+    steps: [
+      {
+        q: "Click where your light party stacks.",
+        z: { c: middle, r: 8 },
+        a: ["The middle of your platform."],
+        party: partyBy(s, (who) => {
+          if (partyOf(who).lp === lp) return "you";
+          const [cx, cy] = platformMiddle(who),
+            [dx, dy] = AROUND[partyOf(who).role];
+          return [cx + dx, cy + dy];
+        }),
+      },
+      {
+        q: "Click your start spot.",
+        z: { c: SPLIT_START[s], r: 5 },
+        a: ["Your start spot."],
+        party: partyBy(s, (who) => SPLIT_START[who]),
+      },
+    ],
+  };
+};
+
+/** Where each player stands for the test tank buster: the tanks apart in front, the others behind. */
+const BUSTER: Record<SlotName, Point> = {
+  MT: [35, 25],
+  OT: [65, 25],
+  M1: [30, 60],
+  M2: [70, 60],
+  H1: [40, 70],
+  H2: [60, 70],
+  R1: [30, 80],
+  R2: [70, 80],
+};
+
+/** A tank buster only the tanks play. For the others it is a crowd mechanic: only its party spots
+    are read. */
+const busterScene = (s: SlotName): Scene => ({
+  setup: ["The boss hits both tanks."],
+  rule: ["Tanks: take the buster apart."],
+  boss: BOSS,
+  overlays: [],
+  party: { slot: s },
+  steps: [
+    { q: "Where do you take the buster?", z: { c: BUSTER[s], r: 6 }, a: ["Your buster spot."], party: partyBy(s, (who) => BUSTER[who]) },
+  ],
+});
+
+const drill = (id: string, order: number, time: string, title: string, kind: Drill["kind"], build: (s: SlotName) => Scene): Drill => ({
+  id,
+  order,
+  phase: PHASE,
+  time,
+  title,
+  kind,
+  build: (s) => build(s),
+});
+
+const SPREAD_DRILL = drill("t-spread", 1, "0:10", "Test Spread", "spread", (s) => spreadScene(s));
+const LOOK_DRILL = drill("t-look", 2, "0:46", "Test Look Ahead", ["later", "bait", "stack"], lookScene);
+const SPLIT_DRILL = drill("t-split", 3, "1:08", "Test Split", "chains", splitScene);
+const SPLIT_STACK_DRILL = drill("t-split-stack", 4, "1:15", "Test Split Stack", "lightPartyStack", splitStackScene);
+const BUSTER_DRILL: Drill = { ...drill("t-buster", 5, "1:35", "Test Buster", "tankBuster", busterScene), roles: ["Tank"] };
+const DRILLS = [SPREAD_DRILL, LOOK_DRILL, SPLIT_DRILL, SPLIT_STACK_DRILL, BUSTER_DRILL];
 
 const LEARN: QuizItem = {
   id: "t-learn",
@@ -60,35 +256,86 @@ const TIMELINE_CARD: QuizItem = {
   time: "0:10",
   build: () => ({
     prompt: "Test Spread just happened. What comes next?",
-    options: [{ t: "Test Enrage", correct: true }, { t: "Test Spread" }],
-    why: ["The enrage ends the test."],
-    rule: ["Test Enrage comes last."],
+    options: [{ t: "Test Stack", correct: true }, { t: "Test Enrage" }],
+    why: ["The stack comes after the spread."],
+    rule: ["Test Stack comes second."],
   }),
 };
 
+/** The ability list, with a hit of each kind buildHits makes: a shared stack, a raidwide, a
+    targeted attack, a hit for each numbered timeline line, a tank buster and the enrage. */
+const ABILITIES: Ability[] = [
+  { t: 10, name: "Test Spread", cats: ["spot"], note: "Spread." },
+  { t: 25, name: "Test Stack", cats: ["spot"], note: "Stack.", hit: { shared: true } },
+  { t: 46, name: "Test Raidwide", cats: ["raid"], note: "Raidwide." },
+  { t: 52, name: "Test Bait", cats: ["target"], note: "Bait." },
+  { t: 68, name: "Test Split", cats: ["mech"], note: "The arena splits.", hit: { lines: "Test Split" } },
+  { t: 95, name: "Test Buster", cats: ["tank"], note: "Tank buster." },
+  { t: 105, name: "Test Enrage", cats: ["enrage"], note: "The end." },
+];
+
+const TIMELINE: TimelineRow[] = [
+  { t: "0:10", n: "Test Spread", job: () => ["Go south."] },
+  { t: "0:46", n: "Test Raidwide", job: () => ["Mitigate."] },
+  { t: "1:08", n: "Test Split", job: () => ["Go to your platform."] },
+  { t: "1:35", n: "Test Buster", job: () => ["Tanks: take it apart."] },
+  { t: "1:45", n: "Test Enrage", job: () => ["Use everything."] },
+];
+
+/** The rock lands before the Look Ahead mechanic, and goes once it ends. */
+const ROCKS: RockChange[] = [
+  { at: 38, rock: ROCK, state: "whole" },
+  { at: 60, rock: ROCK, state: "gone" },
+];
+
 function build(s: SlotName, code: string): Fight {
-  return {
-    // Two stretches, so the engine tests can skip from one mechanic to the next, the second with
-    // two steps.
-    segs: [
-      { title: "Test Spread", drills: [DRILL.id], scene: scene(s), quarterTurns: 0, from: 5, due: [10] },
-      { title: "Test Spread", drills: [DRILL.id], scene: scene(s, true), quarterTurns: 0, from: 20, due: [25, 30] },
-    ],
-    lines: [
-      { t: 10, name: "Test Spread", cats: ["spot"] },
-      { t: 25, name: "Test Spread", cats: ["spot"] },
-      { t: 30, name: "Test Spread 2", cats: ["spot"] },
-      { t: 35, name: "Test Enrage", cats: ["enrage"] },
-    ],
-    hits: [{ t: 35, name: "Test Enrage", kind: "enrage", cat: "enrage" }],
-    end: 37,
-    summary: "The test fight has one pattern.",
-    code,
-    choices: {},
-    slot: s,
-    reach: { hitbox: 10, melee: 18 },
-    turnAfter: 1,
-  };
+  const buster: FightSeg = { title: "Test Buster", drills: [BUSTER_DRILL.id], scene: busterScene(s), quarterTurns: 0, from: 90, due: [95] };
+  return finishFight(
+    {
+      // The first two stretches let the engine tests skip from one mechanic to the next, the
+      // second with two steps. The others carry the optional parts.
+      segs: [
+        { title: "Test Spread", drills: [SPREAD_DRILL.id], scene: spreadScene(s), quarterTurns: 0, from: 5, due: [10] },
+        { title: "Test Spread", drills: [SPREAD_DRILL.id], scene: spreadScene(s, true), quarterTurns: 0, from: 20, due: [25, 30] },
+        {
+          title: "Test Look Ahead",
+          drills: [LOOK_DRILL.id],
+          scene: lookScene(s),
+          quarterTurns: 0,
+          from: 40,
+          due: [46, 52, 58],
+          pre: [50, 70],
+          turn: { at: 50, f: 90, hidden: 1 },
+          tethers: { from: 41, until: 58 },
+        },
+        { title: "Test Split", drills: [SPLIT_DRILL.id], scene: splitScene(s), quarterTurns: 0, from: 63, due: [68], pre: SPLIT_START[s] },
+        { title: "Test Split Stack", drills: [SPLIT_STACK_DRILL.id], scene: splitStackScene(s), quarterTurns: 0, from: 71, due: [75, 79] },
+        ...(isTank(s) ? [buster] : []),
+      ],
+      crowd: isTank(s) ? [] : [buster],
+      lines: [
+        { t: 10, name: "Test Spread" },
+        { t: 25, name: "Test Stack" },
+        { t: 30, name: "Test Spread 2" },
+        { t: 46, name: "Test Raidwide" },
+        { t: 52, name: "Test Bait" },
+        { t: 58, name: "Test Stack 2" },
+        { t: 68, name: "Test Split 1" },
+        { t: 75, name: "Test Split 2" },
+        { t: 79, name: "Test Split 3" },
+        { t: 95, name: "Test Buster" },
+        { t: 105, name: "Test Enrage" },
+      ],
+      end: 107,
+      platforms: { split: SPLIT },
+      rocks: ROCKS,
+      summary: "The test fight has one pattern.",
+      code,
+      choices: {},
+    },
+    s,
+    { abilities: ABILITIES, reach: REACH, rockR: ROCK_R, turnAfter: 1 },
+  );
 }
 
 export const TEST_FIGHT: FightData = {
@@ -96,34 +343,25 @@ export const TEST_FIGHT: FightData = {
   info: { short: "TEST", full: "The Test Boss (Savage)", strats: ["Test Strat"] },
   links: { guide: "https://example.com/guide", cactbot: "https://example.com/cactbot", bossmod: "https://example.com/bossmod" },
   sources: [{ href: "https://example.com/guide", label: "Test guide" }],
-  arena: { hitbox: 10, melee: 18, tower: 8 },
-  drills: [DRILL],
+  arena: {
+    ...REACH,
+    tower: 8,
+    rock: ROCK_R,
+    split: { platformX: PLATFORM_X, halfWidth: 40, portalOut: 5, tetherStretch: 20 },
+  },
+  drills: DRILLS,
   learnCards: [LEARN],
   learnGroups: [{ name: "Test", ids: [LEARN.id] }],
   hero: { card: LEARN.id, label: "Test Spread on the arena" },
-  pictures: { [LEARN.id]: () => ({ overlays: [], boss: { x: 50, y: 50, f: 0 }, answer: [{ c: [50, 80], r: 10 }] }) },
+  pictures: { [LEARN.id]: () => ({ overlays: [], boss: BOSS, answer: [{ c: [50, 80], r: 10 }] }) },
   timelineCards: [TIMELINE_CARD],
-  timeline: [
-    { t: "0:10", n: "Test Spread", job: () => ["Go south."] },
-    { t: "0:35", n: "Test Enrage", job: () => ["Use everything."] },
-  ],
+  timeline: TIMELINE,
   timelineNote: "Test times.",
-  reference: [{ name: "Test Spread", picture: LEARN.id, cards: [LEARN.id], drills: [DRILL.id], timeline: TIMELINE_CARD.id }],
-  phases: [
-    {
-      name: PHASE,
-      rows: [
-        { t: 10, name: "Test Spread", cats: ["spot"], note: "Spread." },
-        { t: 35, name: "Test Enrage", cats: ["enrage"], note: "The end." },
-      ],
-    },
-  ],
-  abilities: [
-    { t: 10, name: "Test Spread", cats: ["spot"], note: "Spread.", phase: PHASE },
-    { t: 35, name: "Test Enrage", cats: ["enrage"], note: "The end.", phase: PHASE },
-  ],
-  timelineCategories: (row) => (row === 0 ? ["spot"] : ["enrage"]),
-  enrage: 35,
+  reference: [{ name: "Test Spread", picture: LEARN.id, cards: [LEARN.id], drills: DRILLS.map((d) => d.id), timeline: TIMELINE_CARD.id }],
+  phases: [{ name: PHASE, rows: ABILITIES }],
+  abilities: ABILITIES.map((a) => ({ ...a, phase: PHASE })),
+  timelineCategories: (row) => timelineCategories(ABILITIES, TIMELINE, row),
+  enrage: 105,
   fullFight: {
     random: {},
     rows: [],

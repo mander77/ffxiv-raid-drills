@@ -23,6 +23,8 @@ import {
   seek,
   stepGoAt,
   TELL_HOLD,
+  takeTethersShown,
+  tethersResolved,
   tickFight,
   viewOf,
   watchAt,
@@ -75,6 +77,27 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           expect(askAt(f, seg, j)).toBeLessThan(d);
           expect(askAt(f, seg, j)).toBeGreaterThanOrEqual(seg.from);
         });
+    });
+
+    test("a mechanic's tethers resolve at their hit, and the tethers a player takes show only until then", () => {
+      for (const slot of ["H1", "MT"] as const) {
+        const s = newFightState("watch", data.fullFight.build(slot, "K7Q2", data.fullFight.random), { paused: true });
+        for (const seg of s.fight.segs) {
+          const j = seg.scene.tethers?.resolve;
+          const until = seg.tethers?.until ?? (j != null ? seg.due[j] : undefined);
+          if (until == null) continue;
+          const where = `${slot} ${seg.title}`;
+          if (seg.tethers) {
+            seek(s, seg.tethers.from + 0.1);
+            expect(takeTethersShown(s), `${where}: shown once they come`).toBe(!!seg.scene.tethers?.take);
+          }
+          seek(s, until - 0.1);
+          expect(tethersResolved(s), `${where}: not yet resolved`).toBe(false);
+          seek(s, until + 0.1);
+          expect(tethersResolved(s), `${where}: resolved`).toBe(true);
+          expect(takeTethersShown(s), `${where}: gone once resolved`).toBe(false);
+        }
+      }
     });
 
     test("a step hidden until the boss turns (a weapon) is asked once he has turned", () => {
