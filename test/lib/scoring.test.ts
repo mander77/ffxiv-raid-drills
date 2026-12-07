@@ -17,7 +17,7 @@ vi.mock(import("../../src/lib/scoring"), async (importOriginal) => {
 });
 
 /** A step whose correct spot is a circle of radius 10 north of the middle. */
-const north = (extra: Partial<Step> = {}): Step => ({ q: "Where?", a: ["North."], z: { c: [50, 20], r: 10 }, ...extra });
+const north = (extra: Partial<Step> = {}): Step => ({ question: "Where?", a: ["North."], z: { c: [50, 20], r: 10 }, ...extra });
 
 test("a click in the zone is correct, keeps the spot and gives no reason", () => {
   expect(scoreClick(north(), [], 0, [52, 22])).toEqual({ p: [52, 22], correct: true, z: { c: [50, 20], r: 10 }, drop: null });
@@ -54,12 +54,12 @@ test("the zone turns with the arena and can depend on earlier answers; a step wi
   expect(scoreClick(north(), [], 1, [50, 20])?.correct).toBe(false);
   // zf builds the zone from the answers before it: here, around the last spot.
   const earlier: StepResult[] = [{ p: [30, 70], correct: true, z: { c: [30, 70], r: 5 }, drop: null }];
-  const follow: Step = { q: "Again?", a: ["Same spot."], zf: (res) => ({ c: res[res.length - 1].p, r: 3 }) };
+  const follow: Step = { question: "Again?", a: ["Same spot."], zf: (res) => ({ c: res[res.length - 1].p, r: 3 }) };
   expect(askedZone(follow, earlier, 0)).toEqual({ c: [30, 70], r: 3 });
   // A rule zone is drawn as it is: turning it is the rule's own job.
   const rule = { fn: (p: Point) => p[0] < 50, label: [25, 50] as Point, show: [] };
-  expect(askedZone({ q: "West?", a: ["West."], z: rule }, [], 1)).toBe(rule);
-  const none: Step = { q: "Nothing?", a: ["Nothing."] };
+  expect(askedZone({ question: "West?", a: ["West."], z: rule }, [], 1)).toBe(rule);
+  const none: Step = { question: "Nothing?", a: ["Nothing."] };
   expect(askedZone(none, [], 0)).toBeUndefined();
   expect(scoreClick(none, [], 0, [50, 50])).toBeNull();
 });
@@ -82,7 +82,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   test("Practice and Pressure score a click by passing it to scoreClick as it is", async () => {
     const { scoreClick: real } = await vi.importActual<typeof import("../../src/lib/scoring")>("../../src/lib/scoring");
     const first = north(),
-      second = north({ q: "Then?" }),
+      second = north({ question: "Then?" }),
       scene: Scene = { setup: [], rule: [], steps: [first, second], overlays: [] },
       earlier: StepResult[] = [{ p: [50, 20], correct: true, z: { c: [50, 20], r: 10 }, drop: null }];
     // Each call keeps its arguments as they were when it was called, and its result.

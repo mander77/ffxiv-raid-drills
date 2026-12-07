@@ -38,7 +38,7 @@ export interface Puddle {
 /** One question of a drill: the question, the correct move and its zone, and what the arena
     shows once it is answered. */
 export interface Step {
-  q: string;
+  question: string;
   /** The correct move, one short line each. The first line is the move itself: a prompt bar or
       the HUD shows only that line. The other lines add details. */
   a: Lines;

@@ -27,7 +27,7 @@ const orderIn = (steps: Array<{ a: readonly string[] }>): string => steps.map((s
 /* What the arena shows for each pick, read from the built scenes, not only from f.picks. */
 const SHOWS: { [K in keyof Picks]: (f: M11sBuild, v: string) => boolean } = {
   raw: (f, v) => f.segs[0].title.toLowerCase() === `raw steel trophy: ${v}`,
-  void: (f, v) => /Comet/.test(segTitled(f, "Void Stardust into").scene.steps[4].q) === (v === "spread"),
+  void: (f, v) => /Comet/.test(segTitled(f, "Void Stardust into").scene.steps[4].question) === (v === "spread"),
   set1: (f, v) => orderIn(segTitled(f, "Assault Evolved").scene.steps) === v,
   // The Void Stardust stretch asks for the first weapon, then the puddles, then all three weapons.
   set2: (f, v) =>
@@ -42,7 +42,7 @@ const SHOWS: { [K in keyof Picks]: (f: M11sBuild, v: string) => boolean } = {
   tether: (f, v) =>
     f.segs
       .filter((seg) => seg.drills[0] === "m-split-fire")
-      .map((seg) => /tether/.test(seg.scene.steps[seg.scene.steps.length - 1].q))
+      .map((seg) => /tether/.test(seg.scene.steps[seg.scene.steps.length - 1].question))
       .join() === (v === "first" ? "true,false" : "false,true"),
   fireball: (f, v) => {
     const seg = f.segs.find((x) => x.drills[0] === "m-ecl-two" || x.drills[0] === "m-ecl-four");

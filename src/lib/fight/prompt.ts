@@ -62,7 +62,7 @@ export function promptOf(s: FightState): Prompt {
       tone: urgent ? "urgent" : "ask",
       count: s.paused ? `${j + 1}/${seg.due.length}` : left.toFixed(1),
       // The HUD has room for the move itself: the first line of the answer.
-      text: watch ? seg.scene.steps[j].a[0] : seg.scene.steps[j].q,
+      text: watch ? seg.scene.steps[j].a[0] : seg.scene.steps[j].question,
       ring: s.paused ? null : { empty: 1 - Math.min(1, left / Math.max(0.1, seg.due[j] - start)), urgent: left <= URGENT && !watch },
     };
   }

@@ -259,7 +259,7 @@ export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
       );
     };
     const party = weaponParty(s, w.type, P, pointAt - 90, pocketSpot(P, d, [-sv[0], -sv[1]]), otherPocket);
-    return { q: ORDINALS[i] + " weapon: click where you go.", z, a, reveal, leave, stand, party, hits };
+    return { question: ORDINALS[i] + " weapon: click where you go.", z, a, reveal, leave, stand, party, hits };
   });
   return { W, states, steps, overlays, slot: s };
 }
@@ -423,7 +423,7 @@ function tankRawAxe(s: SlotName): Scene {
     party: { slot: s },
     steps: [
       {
-        q: "Click where you stand.",
+        question: "Click where you stand.",
         z: { c: AXE_TANKS, r: 5 },
         stand: byTank(s, AXE_TANK_SPOTS),
         a: ["In front of the boss, stacked with " + other + ".", "You share the tank buster. The other six spread."],
@@ -456,7 +456,7 @@ function tankRawScythe(s: SlotName): Scene {
     // tank's cone and the party's.
     steps: [
       {
-        q: "Click where you stand.",
+        question: "Click where you stand.",
         z: { c: spot, r: 8 },
         a: [
           byTank(s, { MT: "NW, in front of the boss, for your own tank cone.", OT: "NE, in front of the boss, for your own tank cone." }),
@@ -489,7 +489,7 @@ export const rawAxeDrill: Drill["build"] = (s) =>
         party: { slot: s, start: AXE_TANK_SPOTS },
         steps: [
           {
-            q: "Click your spread spot.",
+            question: "Click your spread spot.",
             z: axeSpread(s),
             // A tank plays tankRawAxe; its line is the same.
             a: [isTank(s) ? `In front of the boss, stacked with ${otherTank(s)}.` : asLine(axeSpreadOf(s))],
@@ -517,7 +517,7 @@ export const rawScytheDrill: Drill["build"] = (s) =>
         // The party takes the shared cone (the third), so only the two tank cones must miss it.
         steps: [
           {
-            q: "Click where the party stacks.",
+            question: "Click where the party stacks.",
             z: SCYTHE_STACK,
             a: ["South, directly behind the boss, inside the shared cone."],
             reveal: SCYTHE_CLEAVES,
@@ -539,7 +539,7 @@ export const tornadoDrill: Drill["build"] = (s) => ({
   party: { slot: s },
   steps: [
     {
-      q: "Click your tornado bait spot.",
+      question: "Click your tornado bait spot.",
       party: partyBy(s, (x) => TORNADO_BAIT_OF[x]),
       z: tornadoBait(TORNADO_BAIT_OF[s], tornadoOf(s)),
       a: bySlot(s, {

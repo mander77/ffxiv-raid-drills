@@ -139,8 +139,8 @@ test("the second Raw Steel Trophy and the second Void Stardust go the other way"
   eachFight(fights("H1"), (f) => {
     const raw = f.segs.filter((seg) => seg.title.startsWith("Raw Steel Trophy")).map((seg) => seg.title.split(": ")[1]);
     assert.sameMembers(raw, ["Axe", "Scythe"]);
-    const first = f.segs.find((seg) => seg.title.startsWith("Void Stardust into"))?.scene.steps[4].q ?? "";
-    const again = f.segs.find((seg) => seg.title === "Void Stardust (Second Time)")?.scene.steps[3].q ?? "";
+    const first = f.segs.find((seg) => seg.title.startsWith("Void Stardust into"))?.scene.steps[4].question ?? "";
+    const again = f.segs.find((seg) => seg.title === "Void Stardust (Second Time)")?.scene.steps[3].question ?? "";
     assert.notEqual(/Comet/.test(first), /Comet/.test(again), "one spread and one stack");
   });
 });

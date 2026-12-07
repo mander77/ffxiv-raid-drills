@@ -37,7 +37,7 @@ test("withoutClockRocks takes the pieces the clock draws out of a scene, but kee
       ],
       steps: [
         {
-          q: "Where?",
+          question: "Where?",
           a: ["Here."],
           z: { c: [70, 70], r: 5 },
           cue: [{ ...blast, until: 0 }],
@@ -90,8 +90,8 @@ test("sceneRocksAt gives the rocks on the floor after a step, turned, less those
     rule: [],
     overlays: [{ t: "rock", x: 20, y: 30 }],
     steps: [
-      { q: "1?", a: ["1."], z: { c: [50, 50], r: 5 }, reveal: [{ t: "rock", x: 80, y: 30 }] },
-      { q: "2?", a: ["2."], z: { c: [50, 50], r: 5 }, reveal: [{ t: "rock", x: 20, y: 30, state: "gone" }] },
+      { question: "1?", a: ["1."], z: { c: [50, 50], r: 5 }, reveal: [{ t: "rock", x: 80, y: 30 }] },
+      { question: "2?", a: ["2."], z: { c: [50, 50], r: 5 }, reveal: [{ t: "rock", x: 20, y: 30, state: "gone" }] },
     ],
   };
   assert.deepEqual(sceneRocksAt(sc, 0, 0), [
