@@ -6,7 +6,8 @@ new player honestly.
 
 Before you act on the report, check each claim on the live site. Screenshots taken seconds apart
 make the timed run harder for an agent than for a person. So a "Too slow" result can come from the
-agent. Compare the report with the ideas in `docs/decisions.md` that the owner already rejected.
+agent. Compare the report with the ideas that the owner already rejected, in `docs/decisions.md` and in
+the fight's `src/data/fights/<id>/decisions.md`.
 
 If the agent uses the Claude desktop app's browser pane, add these lines to the prompt:
 

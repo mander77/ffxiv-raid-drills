@@ -6,7 +6,8 @@ code. "Owner to give" means no source gave it; the owner's answers (2026-11-29) 
 
 Sources: wtfdig = `notes/m11s/strat.json` (wtfdig, Hector (Toxic/No Buddies), Fixed (3CJ));
 Hector = Hector's M11S guide video (https://youtu.be/w1uuwzhyf5A); mini-guide = Hector's "Fixed
-Stampede - M11S Mini-Guide"; decisions = `docs/decisions.md`.
+Stampede - M11S Mini-Guide"; decisions = `src/data/fights/m11s/decisions.md`
+(and `docs/decisions.md` for the rules of the whole app).
 
 ## Phase 1
 

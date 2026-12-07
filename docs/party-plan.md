@@ -9,7 +9,8 @@ Sources, short:
 - **W**: wtfdig's strat notes for the static's strat (`notes/m11s/strat.json`).
 - **V**: Hector's guide video (`notes/m11s/videos/w1uuwzhyf5A.json`, captions and frames). A
   spot read from a video is **owner to check** (CLAUDE.md).
-- **D**: already in the drill code. **O**: an owner decision (`docs/decisions.md`, or below).
+- **D**: already in the drill code. **O**: an owner decision (`src/data/fights/m11s/decisions.md`,
+  `docs/decisions.md`, or below).
 - **App**: the app's choice: where in a spot each player stands, so every mark shows.
 - **you**: stands with you, on a small ring around your spot (`stackedAt`).
 

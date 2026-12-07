@@ -43,7 +43,8 @@ THE REPOSITORY
   1. CLAUDE.md, all of it: the code map, "Rules for the code", "Words in the code", "Rules for
      the content", "How to work with the owner".
   2. docs/decisions.md: "More than one fight", "Standard attacks", "Ideas the owner rejected or
-     declined", and the notes on the imports (search for "import:").
+     declined", and the notes on the imports (search for "import:"). Skim
+     src/data/fights/m11s/decisions.md for the kind of fact a fight's own file holds.
   3. docs/how-it-works.md and docs/vocabulary.md.
   4. src/types/fightData.ts (FightData: what a fight gives the site) and
      test/fixtures/testFight/ (the smallest fight that opens every tab).
@@ -68,7 +69,8 @@ answer each line. Use the AskUserQuestion tool only for a question with a few cl
  8. Anything to leave out of the first draft.
 Then say what you got, what is missing, and what a missing item will cost in accuracy.
 Rules for the resources:
-- Do not read naurffxiv.com: the owner decided this (docs/decisions.md). Before you read any
+- Do not read naurffxiv.com: the owner decided this (docs/decisions.md, "Sources, guide
+  videos and strat notes"). Before you read any
   other guide site, read its robots.txt and follow it. If it blocks AI, ask the owner to paste
   the text.
 - Send few requests to wtfdig and YouTube. The import scripts cache every download.
@@ -190,8 +192,15 @@ Do not hand over a draft you have not checked. In order:
  6. Check the change against the official docs of what it touches (CLAUDE.md, "How to work
     with the owner", step 4), and say what you checked.
  7. Update the docs: the code map and "Words in the code" in CLAUDE.md, docs/decisions.md (the
-    library's design, each owner answer, each fight fact), docs/how-it-works.md and
-    docs/vocabulary.md.
+    library's design, and each owner answer that holds for every fight), docs/how-it-works.md
+    and docs/vocabulary.md. Give the new fight its own two files, in the shape of M11S's:
+    - src/data/fights/<id>/decisions.md: each owner answer and each fight fact for this fight
+      only.
+    - .claude/rules/fight-<id>.md: a short rule (under about 100 lines) with `paths:` for
+      "src/data/fights/<id>/**", "test/data/fights/<id>/**" and "notes/<id>/**". It holds the
+      fight's strat link, its sources (the cactbot timeline and the BossMod module) and the map
+      of its folder, and one line that says to read the fight's decisions.md before a change to
+      a mechanic, a position or a strat. It names that file; it does not @-import it.
 
 STEP 7: HAND OVER
 Commit on the branch (the commit rules are in CLAUDE.md). Then report, in plain English and

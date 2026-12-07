@@ -1,8 +1,10 @@
 # FFXIV Raid Drills: notes for Claude
 
 This file tells a new Claude session how to continue the work on this repository. Read it before
-you change anything. Read `docs/decisions.md` before you change a mechanic, a position, a strat or
-the layout of a screen.
+you change anything. Read `docs/decisions.md` before you change the app: the engine, a shared
+rule or the layout of a screen. Read the fight's own `decisions.md`
+(`src/data/fights/<id>/decisions.md`) before you change a mechanic, a position or a strat of
+that fight.
 
 This repository is public. Everything you commit is public too, so never commit personal data,
 tokens or account details.
@@ -307,66 +309,10 @@ src/lib/rest.ts      the rest formation between mechanics, for every player (res
 src/lib/splitFraming.ts  how an arena picture is framed (SplitFraming: moved and scaled), what a split
                      arena frames (splitViewOf, splitFramingOf), and SplitEase, which eases the
                      Arena Split to a new framing over the fight clock
-src/data/fights/m11s/  M11S, one folder per fight:
-  index.ts           M11S's FightData: joins the files below for the site. The shared code reads
-                     only this.
-  fightInfo.ts       the fight's names and the strats (FIGHT_INFO), for the header and Home
-  drills.ts          the Practice drills (DRILLS) only: each one's id, title, kind and roles, and
-                     its build: one function from its mechanic's scenes.ts (danceDrill...); and
-                     drillById, which the fight's own code and tests use. A test of shared code
-                     finds a drill with practiceDrill(fight, id) (src/lib/reference.ts)
-  mechanics/         what the drills, the pictures and the full fight build from, one folder per
-                     area of the fight, each with plan.ts, zones.ts, scenes.ts, pictures.ts and
-                     index.ts (see "A mechanic folder" below), and one file they all share:
-    shared.ts        the boss (BOSS), the spot just outside his hitbox (OUTSIDE), POINT_AT
-    weapons/         jump sets (JumpWeapon, buildJumpSet, with one step builder per weapon:
-                     axeStep, scytheStep, swordStep): Assault Evolved, Ultimate Trophy
-                     Weapons and its tornadoes, the held weapon and Raw Steel Trophy
-    void/            Void Stardust (puddles, Comet, Crushing Comet) and Orbital Omen
-    dance/           Dance of Domination: the floor cuts and the pair spots
-    ecliptic/        Ecliptic Stampede for every role, and Heartbreak Kick
-    split/           Arena Split (plans, towers, portal lines), Massive Meteor, Arcadion Avalanche
-    meteorain/       Meteorain (rocks, Fatality tethers, line stacks; TETHER_SETS: what
-                     happens in each set with tank tethers)
-    wall/            Great Wall of Fire: the tank drills, the first time with the MT's invuln,
-                     and the crowd scene for the players who do not play it
-  rules.ts           rule lines that a drill, a Learn card or the timeline share, written once
-                     (the Great Wall of Fire tank rules, the Void Stardust ending and the far
-                     weapon line, the Ecliptic towers...). A line two places show goes here.
-  spots.ts           each slot's spot in words, for the mechanics whose spots a drill, a Learn card
-                     and the timeline all name (the Raw Steel axe spread, the Dance pairs, Comet,
-                     the meteor drops, Ecliptic Stampede). A card's incorrect answer reads another
-                     slot's spot (otherLightParty) rather than typing it again
-  pictures/          Learn card pictures: index.ts (LEARN_PICTURES, from every mechanic
-                     folder's pictures.ts), helpers.ts (what several mechanics share: the attacks
-                     an answer assumes at M11S's sizes, FAKE, and fromDrill) and
-                     others.ts (the pictures of a mechanic with no folder: Charybdistopia)
-  cards/             the quiz cards: learn/ (the Learn cards, one file per mechanic folder, and
-                     others.ts; each exports its mechanics, a LearnGroup each: a chip's name and
-                     cards. learn/index.ts lists them in chip order and builds LEARN_CARDS and
-                     LEARN_GROUPS), timeline.ts (TIMELINE_CARDS), index.ts
-  fight/             the full fight: index.ts (buildFight), picks.ts (Picks, CHOICE_ROWS),
-                     shared.ts, phase1.ts to phase4.ts (each phase's segments, due and jump times),
-                     lines.ts (the timeline lines). fightFor calls the phases in the order they
-                     roll their random parts: keep that order, or fight codes change
-  timeline.ts        the fight timeline and "what you do" per row
-  reference.ts       the Cheat Sheet's mechanics in fight order (REFERENCE): a Learn picture
-                     and the Learn cards whose rules each one lists, its drills and Timeline card
-  abilities.ts       the ability list and phases
-  attacks.ts         M11S's attacks (spreadHit, towerHit, lineStack, gust...), each a standard attack
-                     (src/lib/attacks.ts) at its BossMod size, and the sizes zones also use.
-                     Put new attacks and sizes here.
-  sources.json       the fight's sources: the cactbot and BossMod commits, the timeline, the
-                     triggers, the module folder and its mechanic files, and "checked" (a person
-                     checked it). The import reads it.
-  source.gen.ts      generated by npm run import:sources: the cactbot lines and the BossMod
-                     abilities at the pinned commits. Never edit it by hand.
-  sources.extra.gen.json  generated too: cactbot's triggers, BossMod's mechanic files and
-                     BossMod's state list (<module>States.cs: the boss's states in fight order,
-                     grouped by phase block, with delays, casts and the components each turns on
-                     and off), in short, for the draft of a new fight. The site does not read it.
-  sources.ts         the links to the sources, and the lookups into source.gen.ts: cactbot(name, n)
-                     (the nth time of a line), bossmod(ability) (its cast and shape), castStart
+src/data/fights/<id>/  one folder per fight: its FightData (index.ts), names (fightInfo.ts), data,
+                     sources and decisions.md (the owner's decisions and facts for that fight
+                     only). M11S's map of its folder is in .claude/rules/fight-m11s.md, which
+                     loads when you open a file of the fight
 src/data/fights/m10s/  M10S: only its sources.json and generated files, for the draft. It is not
                      one of the site's fights (FIGHTS).
 src/data/vocabulary.ts  the conversion table and the Checklist searches of docs/vocabulary.md
@@ -597,7 +543,7 @@ rebase, run CI or approve a preview again when `main` moves.
   or `hits`) is already on the arena while the step is asked: in the scene's `overlays` or in a
   `cue` of that step or an earlier one. Draw it in `reveal`, never as a cue.
 - The player marks are always the top layer of an arena picture.
-- New attack sizes go in `src/data/fights/m11s/attacks.ts`, not in a drill or a picture.
+- New attack sizes go in the fight's `attacks.ts`, not in a drill or a picture.
 - A mechanic folder: each area of a fight in its `mechanics/` is a folder, whatever its size,
   with the same files (`mechanics/dance/` is the smallest, `mechanics/split/` the largest):
   - `plan.ts`: the types, the fixed spots, who goes where, and the random rolls.
@@ -759,19 +705,20 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 
 ## Rules for the content
 
-- Positions follow the owner's static, which uses the wtfdig guide:
-  https://wtfdig.info/74/m11s#hector:hector:fixed (Hector/Toxic, Hector No Buddies split,
-  Fixed (3CJ) Ecliptic).
+- Positions follow the owner's static. Each fight's rule, `.claude/rules/fight-<id>.md`, names
+  its strat and links the guide.
 - Every fight time and attack size must come from a source that anyone can check: fight times
-  from the cactbot timeline (`r11s.txt`), attack sizes and shapes from the BossMod module
-  (`RM11STheTyrant`). `npm run import:sources` brings both in at pinned commits, and
-  `src/data/fights/m11s/sources.ts` reads them. Never guess, round or invent one, and never take one from a
+  from the fight's cactbot timeline, attack sizes and shapes from its BossMod module (the fight's
+  rule names both). `npm run import:sources` brings both in at pinned commits, and the fight's
+  `sources.ts` reads them. Never guess, round or invent one, and never take one from a
   video, a guide's picture or memory. When a source is missing or unclear, ask the owner.
 - To move a pin (a new cactbot or BossMod commit), change the commit in the fight's
   `sources.json`, run `npm run import:sources -- <id>` and `npm test`, and commit the new
   generated files on their own. A changed time or size goes to the owner before it ships.
 - To add a fight: give it a folder in `src/data/fights/` (the M11S folder shows the shape) with
-  an `index.ts` that exports its `FightData` and a `fightInfo.ts` with its names, and add an
+  an `index.ts` that exports its `FightData`, a `fightInfo.ts` with its names and a
+  `decisions.md` for its own decisions, give it a rule, `.claude/rules/fight-<id>.md` (M11S's
+  shows the shape), and add an
   entry to `FIGHTS` in `src/data/fights/index.ts`: its id, its names and `load` (an `import()`
   of its folder, so its data loads only when its pages open). The shared code needs no change. Run
   `npm run find:sources -- <id>`: it writes the fight's `sources.json` with `"checked": false`.
@@ -824,8 +771,14 @@ The plans are GitHub issues. Run `gh issue list --repo mander77/ffxiv-raid-drill
   (`zone-sweep`, `coverage`) run every drill variant and every pick; the type check and lint check them, though no test runs them. It only reads and reports. Run it in a fresh session, after a
   change to a mechanic and before a new fight ships.
 - `docs/vocabulary.md`: the words the site shows, with a conversion table for outside sources.
-- `docs/decisions.md`: decisions, ideas the owner rejected (do not propose them again), fight
-  facts and corrections, planned work, and hosting details.
+- `docs/decisions.md`: the decisions for the whole app, ideas the owner rejected (do not propose
+  them again), the engine rules, planned work, and hosting details.
+- `src/data/fights/<id>/decisions.md`: one fight's own decisions, fight facts and strat
+  corrections, and the ideas the owner rejected for that fight.
+- `.claude/rules/`: path-specific rules for Claude Code. `fight-<id>.md` holds one fight's strat,
+  sources and folder map. It loads only when Claude opens a file of that fight (its `paths:`:
+  `src/data/fights/<id>/`, `test/data/fights/<id>/`, `notes/<id>/`). It names the fight's
+  `decisions.md` and does not import it, so the long file loads only when Claude reads it.
 - `docs/new-player-review.md`: the role-play prompt for a usability test.
 - `docs/ux-review.md`: the prompt for a UX review of the live site.
 - `docs/code-review.md`: the prompt for a whole-codebase review: standards, DRY, sprawl, readability for a new developer, more fights, and speed on phones and desktops.

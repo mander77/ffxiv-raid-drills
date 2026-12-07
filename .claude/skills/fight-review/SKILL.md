@@ -75,9 +75,10 @@ at the top of the report. When you are done, remove the worktree
 ## Read first
 
 1. `CLAUDE.md`: "Rules for the content", "Words in the code" and the code map.
-2. `docs/decisions.md`: "Fight facts and strat corrections" and "Ideas the owner rejected or
-   declined" (the file is long: find them with a search for `^## `). The owner already decided
-   these. A fact there wins over a guide; do not report a decided fact as a finding unless a
+2. The fight's own `src/data/fights/<id>/decisions.md` (all of it: its fight facts, strat
+   corrections and the ideas the owner rejected for it), then `docs/decisions.md`: "Ideas the
+   owner rejected or declined" and "Engine rules first found in M11S" (the file is long: find
+   them with a search for `^## `). The owner already decided these. A fact there wins over a guide; do not report a decided fact as a finding unless a
    pinned source now contradicts it, and then as a Question. A decision to leave something out
    (for example "no puddles under the spread") is not a gap.
 3. `docs/vocabulary.md`: the words the site may show.
@@ -112,7 +113,7 @@ anyone, and stops a guess from looking like a fact.
    (`r11s.ts`: head markers, tethers, map effects, what each trigger calls out), and BossMod's
    module: its states file (`*States.cs`, in `sources.extra.gen.json` under `states`), its
    enums (every ability, status and icon) and every mechanic file in the module folder.
-4. **Strats and positions**: the owner's static (`docs/decisions.md`), then the wtfdig strat
+4. **Strats and positions**: the owner's static (the fight's `decisions.md`), then the wtfdig strat
    the fight names (`notes/<id>/strat.json`), then the raidplans and videos it links.
 5. **Guide videos** (`notes/<id>/videos/`): only to understand a mechanic, and to spot a thing
    the boss does that the site does not show. Never a time, a size or a final position. A
@@ -186,7 +187,7 @@ Write it as one table, one row per event. Each time a mechanic comes back is its
 Then give each row these columns, from the site: its ability row (Timeline tab), its Timeline
 card, its Learn cards and picture, its Practice drill and step, its Pressure stretch and step,
 and its Cheat Sheet entry. An empty cell is a lead. It is a finding unless a decision in
-`docs/decisions.md`, or the nature of the event (a marker line, an auto attack), explains it;
+the fight's `decisions.md` or `docs/decisions.md`, or the nature of the event (a marker line, an auto attack), explains it;
 write that reason in the report.
 
 ## What to check, for each mechanic
@@ -206,7 +207,7 @@ Run every check below for each row of the inventory, on every tab that has it.
   and triggers, and in BossMod's mechanic files (the casts and states that pick the pattern).
   Where neither shows which patterns exist, report a Question, not a finding.
 - Every role the attack picks (a stack on a healer, a tank buster on the tanks) has a source:
-  a BossMod target filter, a cactbot trigger, or a decision in `docs/decisions.md`.
+  a BossMod target filter, a cactbot trigger, or a decision in the fight's `decisions.md`.
 
 ### Nothing is missing
 
@@ -216,7 +217,7 @@ Run every check below for each row of the inventory, on every tab that has it.
 - Every time the mechanic comes back is taught: on Learn, Practice, Timeline, Pressure and the
   Cheat Sheet, not only the first time. A later time that differs (another start spot, the
   opposite ending, the boss elsewhere) needs its own card, picture and drill, or a reason in
-  `docs/decisions.md`.
+  the fight's `decisions.md`.
 - Every thing the player must read before they move (a weapon's facing, a marker over a head,
   a tether, a tower, the boss's turn, a portal) is drawn before the step that needs it, and is
   named in the question or the setup.
