@@ -3,18 +3,10 @@
 import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeAll, test, vi } from "vitest";
-import type { FightEntry } from "../../src/data/fights";
 import { renderAppAt, stubScreenMatrix, where } from "../render";
 
-// The catalogue lists both fights; loading one still goes through the real loadFight.
-vi.mock("../../src/data/fights", async (importOriginal) => {
-  // TS note: typeof import("...") is the type of a whole module, so importOriginal knows its exports.
-  const real = await importOriginal<typeof import("../../src/data/fights")>();
-  const { M11S } = await import("../../src/data/fights/m11s");
-  const { TEST_FIGHT } = await import("../fixtures/testFight");
-  const FIGHTS: readonly FightEntry[] = [M11S, TEST_FIGHT].map((f) => ({ id: f.id, info: f.info, load: async () => f }));
-  return { ...real, FIGHTS, fightById: (id: string | undefined) => FIGHTS.find((f) => f.id === id) };
-});
+// The catalogue lists both fights (test/twoFights.ts).
+vi.mock("../../src/data/fights", async (importOriginal) => (await import("../twoFights")).twoFights(importOriginal));
 
 beforeAll(stubScreenMatrix);
 

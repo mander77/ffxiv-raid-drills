@@ -34,13 +34,7 @@ for (const [axis, along] of [
     );
     for (const d of IN_ORDER) assert.ok(within(nav).getByText(d.title));
     // Each mechanic's square names what you do in it, for a pointer that rests on it.
-    assert.equal(
-      within(nav)
-        .getByRole("link", { name: /Raw Steel Trophy: Axe$/ })
-        .querySelector("[title]")
-        ?.getAttribute("title"),
-      "Spread",
-    );
+    assert.ok(within(within(nav).getByRole("link", { name: /Raw Steel Trophy: Axe$/ })).getByTitle("Spread"));
     assert.deepEqual(
       links.filter((a) => a.getAttribute("aria-current") === "step").map((a) => a.getAttribute("href")),
       [`/practice/${IN_ORDER[3].id}`],

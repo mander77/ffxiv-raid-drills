@@ -1,7 +1,7 @@
 // The Learn and Timeline tabs: one card at a time, with previews on the picture, Lock in, the
 // keyboard keys, Back and Next, the chips, and the end of a round.
 
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeEach, test } from "vitest";
 import { LEARN_CARDS, TIMELINE_CARDS } from "../../src/data/fights/m11s/cards";
@@ -88,7 +88,7 @@ test("a chip goes to the first card of its mechanic", async () => {
   open(`/learn/${LEARN[0].id}`);
   const user = userEvent.setup();
   const chips = screen.getByRole("group", { name: "Go to a Mechanic" });
-  assert.equal(chips.querySelector('[aria-current="true"]')?.textContent, "Raw Steel");
+  assert.equal(within(chips).getByRole("button", { current: true }).textContent, "Raw Steel");
   await user.click(screen.getByRole("button", { name: "Weapons" }));
   assert.equal(where(), "/learn/k-first-weapon");
 });

@@ -115,7 +115,7 @@ export const thrownTo = (from: Point, d: number, p: Point): Point => {
   return r < 1e-6 ? p : addVec(p, [(p[0] - from[0]) / r, (p[1] - from[1]) / r], d);
 };
 /** Where a tether a player takes ends: at its player when they stand on its line (within its
-    `reach`, between its portal and its rock), else at its rock. `at` is where its player stands,
+    `onLineWithin`, between its portal and its rock), else at its rock. `at` is where its player stands,
     or undefined when they are not on the arena. */
 export function takeTetherEnd(t: TakeTether, at: Point | undefined): Point {
   if (!at) return t.rock;
