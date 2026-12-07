@@ -206,7 +206,7 @@ export function eclipticScene(s: EclBaiter, { meteors, partner }: EclStart): Sce
         i === 0
           ? `You and ${partner} are marked. Proximity AoEs ${cornerPair(meteors)}. Where do you drop your first puddle?`
           : `Puddle ${i + 1}?`,
-      ...(i < 4 ? { zone: wallDrop(p) } : { zf: innerPuddle(wall, p) }),
+      ...(i < 4 ? { zone: wallDrop(p) } : { zoneFrom: innerPuddle(wall, p) }),
       stand: p,
       drop: ATOMIC_PUDDLE,
       answer: answer(i),

@@ -52,9 +52,9 @@ test("the zone turns with the arena and can depend on earlier answers; a step wi
   expect(askedZone(north(), [], 1)).toEqual({ c: [80, 50], r: 10 });
   expect(scoreClick(north(), [], 1, [80, 50])?.correct).toBe(true);
   expect(scoreClick(north(), [], 1, [50, 20])?.correct).toBe(false);
-  // zf builds the zone from the answers before it: here, around the last spot.
+  // zoneFrom builds the zone from the answers before it: here, around the last spot.
   const earlier: StepResult[] = [{ p: [30, 70], correct: true, zone: { c: [30, 70], r: 5 }, drop: null }];
-  const follow: Step = { question: "Again?", answer: ["Same spot."], zf: (res) => ({ c: res[res.length - 1].p, r: 3 }) };
+  const follow: Step = { question: "Again?", answer: ["Same spot."], zoneFrom: (res) => ({ c: res[res.length - 1].p, r: 3 }) };
   expect(askedZone(follow, earlier, 0)).toEqual({ c: [30, 70], r: 3 });
   // A rule zone is drawn as it is: turning it is the rule's own job.
   const rule = { fn: (p: Point) => p[0] < 50, label: [25, 50] as Point, show: [] };

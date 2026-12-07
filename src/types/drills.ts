@@ -42,9 +42,9 @@ export interface Step {
   /** The correct move, one short line each. The first line is the move itself: a prompt bar or
       the HUD shows only that line. The other lines add details. */
   answer: Lines;
-  /** A fixed zone, or zf to build the zone from earlier answers. */
+  /** A fixed zone, or zoneFrom to build the zone from earlier answers. */
   zone?: Zone;
-  zf?: (results: StepResult[]) => Zone;
+  zoneFrom?: (results: StepResult[]) => Zone;
   /** A puddle drops where you click: its size and how long it stays. */
   drop?: Puddle;
   /** A circle of this radius on you while this step is asked: the attack you bait drops where you

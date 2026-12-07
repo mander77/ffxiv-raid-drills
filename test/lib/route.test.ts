@@ -68,7 +68,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
             .sort((a, b) => a.j - b.j)
             .forEach((st) => {
               const step = seg.scene.steps[st.j],
-                base = step.zf ? step.zf(res) : step.zone;
+                base = step.zoneFrom ? step.zoneFrom(res) : step.zone;
               if (!base) throw new Error(`${seg.title} step ${st.j + 1} has no zone`);
               const z = rotZone(base, seg.quarterTurns);
               assert.isTrue(inZone(st.p, z), `${seg.title} step ${st.j + 1}: ${st.p}`);

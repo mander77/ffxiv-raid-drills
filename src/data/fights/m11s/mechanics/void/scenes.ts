@@ -136,14 +136,14 @@ function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORT
     },
     {
       question: "Second puddle?",
-      zf: next,
+      zoneFrom: next,
       answer: ["Just outside your first puddle, one small step clockwise.", "Stay in max melee."],
       drop: VOID_PUDDLE,
       party: withYou,
     },
     {
       question: "Third puddle?",
-      zf: next,
+      zoneFrom: next,
       answer: ["Just outside the second puddle, clockwise again.", "Stay in max melee."],
       drop: VOID_PUDDLE,
       party: withYou,
@@ -153,7 +153,7 @@ function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORT
       : spread
         ? {
             question: "Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?",
-            zf: cometSpread(s, c, f),
+            zoneFrom: cometSpread(s, c, f),
             puddlesOff: true,
             // The tanks and melee go to their fixed spots as soon as Comet is asked: those spots
             // give nothing away. The others spread once you have.
@@ -170,7 +170,7 @@ function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORT
           }
         : {
             question: "Puddles done. Where does the party stack?",
-            zf: next,
+            zoneFrom: next,
             revealAt: (p) => [crushingComet(p)],
             party: withYou,
             answer: [VOID_STACK_RULE, "Stay in max melee."],

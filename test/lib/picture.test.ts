@@ -151,7 +151,7 @@ test("drillPicture fails on a step whose zone depends on earlier answers", () =>
     id: "t-no-zone",
     build: (s, v) => {
       const sc = TEST_FIGHT.drills[0].build(s, v);
-      return { ...sc, steps: [{ ...sc.steps[0], zone: undefined, zf: () => ({ c: [50, 80], r: 10 }) }] };
+      return { ...sc, steps: [{ ...sc.steps[0], zone: undefined, zoneFrom: () => ({ c: [50, 80], r: 10 }) }] };
     },
   };
   assert.throws(() => drillPicture(drill, "H1", null, 0, SIZES), "t-no-zone step 0 has no fixed zone");
