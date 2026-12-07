@@ -55,7 +55,7 @@ export function correctResults(sc: Scene): StepResult[] {
     const z = stepZone(st, results);
     if (!z) throw new Error("a step has no zone");
     const p = zoneCenter(z);
-    results.push({ p, correct: true, z, drop: st.drop ? p : null });
+    results.push({ p, correct: true, zone: z, drop: st.drop ? p : null });
   }
   return results;
 }

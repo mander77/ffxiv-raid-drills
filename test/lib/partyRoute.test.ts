@@ -55,7 +55,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         /** Where step i's data puts each player it names: a spot of its own, or with you. Worked out
             once for each step, as placedBefore reads the steps before it many times. */
         const placedAt = sc.steps.map((st, i) => {
-          const withYou = withYourSpot(st, { p: partyWent(results[i]), z: results[i].z }, sceneRocksAt(sc, i, k), rock);
+          const withYou = withYourSpot(st, { p: partyWent(results[i]), z: results[i].zone }, sceneRocksAt(sc, i, k), rock);
           return new Map(
             Object.entries(st.party ?? {}).map(([who, spot]) => [
               who as SlotName,
@@ -173,8 +173,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           const marker = sc.headMark && (sc.headMark.marker ?? "stack") === "stack" && (sc.headMark.at ?? 0) === j;
           if (st.drop || marker) return;
           const r = results[j],
-            stack = withYourSpot(st, { p: partyWent(r), z: r.z }, sceneRocksAt(sc, j, k), rock);
-          for (const [who, p] of stack) assert.isTrue(inZone(p, r.z), `${d.id} ${code} step ${j}: ${who} in the area`);
+            stack = withYourSpot(st, { p: partyWent(r), z: r.zone }, sceneRocksAt(sc, j, k), rock);
+          for (const [who, p] of stack) assert.isTrue(inZone(p, r.zone), `${d.id} ${code} step ${j}: ${who} in the area`);
         });
         void k;
       }
@@ -188,7 +188,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         sc.steps.forEach((st, j) => {
           const r = results[j],
             rocks = sceneRocksAt(sc, j, k);
-          const near = [...withYourSpot(st, { p: partyWent(r), z: r.z }, rocks, rock)].filter(
+          const near = [...withYourSpot(st, { p: partyWent(r), z: r.zone }, rocks, rock)].filter(
             ([, [x, y]]) => x < 2 || x > 98 || y < 2 || y > 98 || rocks.some((c) => dist([x, y], c) < rock + 2),
           );
           if (near.length) bad.add(`${d.id} step ${j}`);

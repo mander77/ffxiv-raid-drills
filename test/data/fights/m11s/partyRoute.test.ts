@@ -123,7 +123,10 @@ test("each Meteorain set starts you where the set before left you, not at the re
         }
         const last = buildPattern(before, s, code),
           results = correctResults(last.scene);
-        assert.isTrue(inZone(you, rotZone(results[results.length - 1].z, last.quarterTurns)), `${where}, not where ${before.id} left you`);
+        assert.isTrue(
+          inZone(you, rotZone(results[results.length - 1].zone, last.quarterTurns)),
+          `${where}, not where ${before.id} left you`,
+        );
       }
   }
 });

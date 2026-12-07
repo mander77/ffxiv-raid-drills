@@ -156,7 +156,7 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
   const keep: Point[] = [
     ...(here ? [here] : []),
     ...(lastResult && !lastResult.missed ? [lastResult.p] : []),
-    ...(lastResult && !lastResult.correct ? zoneCorners(lastResult.z) : []),
+    ...(lastResult && !lastResult.correct ? zoneCorners(lastResult.zone) : []),
     ...(hintZone ? zoneCorners(hintZone) : []),
   ];
   const plat = sc.platforms;
@@ -228,7 +228,7 @@ function spawnGroups(
 function revealOf(st: Step, r: StepResult, quarterTurns: number): Overlay[] {
   return [
     ...(st.reveal?.map((o) => rotOverlay(o, quarterTurns)) ?? []),
-    ...(st.revealAt ? st.revealAt(r.correct ? r.p : zoneCenter(r.z)) : []),
+    ...(st.revealAt ? st.revealAt(r.correct ? r.p : zoneCenter(r.zone)) : []),
   ];
 }
 

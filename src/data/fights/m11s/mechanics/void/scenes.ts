@@ -81,7 +81,7 @@ export function buildOrbital(): { overlays: Overlay[]; steps: Step[] } {
     steps: [
       {
         question: "Before the #1 lines and Fire and Fury: where do you stand?",
-        z: { fn: (p) => mid(p) && side(p) && misses(p, [0]), label: spot(c2, r2), show: safeSquares([0]) },
+        zone: { fn: (p) => mid(p) && side(p) && misses(p, [0]), label: spot(c2, r2), show: safeSquares([0]) },
         answer: [
           "At his side, under the boss.",
           "Pick a middle square the #1 lines miss.",
@@ -91,19 +91,19 @@ export function buildOrbital(): { overlays: Overlay[]; steps: Step[] } {
       },
       {
         question: "The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?",
-        z: { fn: (p) => mid(p) && misses(p, [1]), label: spot(3 - c2, 3 - r2), show: safeSquares([1]) },
+        zone: { fn: (p) => mid(p) && misses(p, [1]), label: spot(3 - c2, 3 - r2), show: safeSquares([1]) },
         answer: ["Cross under the boss to the opposite middle square.", "The #2 lines miss it."],
         reveal: lanes([1]),
       },
       {
         question: "The #2 lines went off. Where do you go now?",
-        z: last,
+        zone: last,
         answer: ["Cross back to where the #2 lines crossed.", "The #3 and #4 lines miss it, so stay there."],
         reveal: lanes([2]),
       },
       {
         question: "The #3 lines went off. The #4 lines are next. Where now?",
-        z: last,
+        zone: last,
         answer: ["Stay there.", "The #4 lines miss it too."],
         reveal: lanes([3]),
       },
@@ -128,7 +128,7 @@ function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORT
     // Until the first puddle drops, a puddle-sized circle is on every player (BossMod VoidStardustBait).
     {
       question: "Where do you drop the first puddle?",
-      z: firstPuddle(start.p, c),
+      zone: firstPuddle(start.p, c),
       answer: start.a,
       drop: VOID_PUDDLE,
       bait: VOID_PUDDLE.r,
@@ -193,7 +193,7 @@ function fixedCometStep(s: SlotName, mine: { p: Point; dir: string }, c: Point, 
   };
   return {
     question: "Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?",
-    z: {
+    zone: {
       fn,
       label: mine.p,
       show: rayArea(mine.p, fullCircle(), part),
@@ -242,7 +242,7 @@ export function voidIntoWeapons(s: SlotName, spread: boolean, A: JumpSet, stackO
     // done, but you go to A for the first puddle, not to the weapon.
     {
       question: "Look Ahead: which weapon goes first after Void Stardust? Click it.",
-      z: { c: first.p, r: 9 },
+      zone: { c: first.p, r: 9 },
       lookAhead: true,
       answer: ["The " + first.type + ", " + where + ": its flat side is square to the boss.", FAR_WEAPON_RULE],
     },

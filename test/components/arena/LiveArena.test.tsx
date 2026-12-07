@@ -28,7 +28,7 @@ function answered(scene: Scene, n: number): StepResult[] {
       z = stepZone(st, results);
     if (!z) throw new Error(`step ${results.length + 1}: no zone`);
     const p = st.stand ?? zoneCenter(z);
-    results.push({ p, correct: true, z, drop: st.drop ? p : null });
+    results.push({ p, correct: true, zone: z, drop: st.drop ? p : null });
   }
   return results;
 }

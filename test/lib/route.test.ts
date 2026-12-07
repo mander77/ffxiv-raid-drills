@@ -68,11 +68,11 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
             .sort((a, b) => a.j - b.j)
             .forEach((st) => {
               const step = seg.scene.steps[st.j],
-                base = step.zf ? step.zf(res) : step.z;
+                base = step.zf ? step.zf(res) : step.zone;
               if (!base) throw new Error(`${seg.title} step ${st.j + 1} has no zone`);
               const z = rotZone(base, seg.quarterTurns);
               assert.isTrue(inZone(st.p, z), `${seg.title} step ${st.j + 1}: ${st.p}`);
-              res.push({ p: st.p, correct: true, z, drop: step.drop ? st.p : null });
+              res.push({ p: st.p, correct: true, zone: z, drop: step.drop ? st.p : null });
             });
         });
       });

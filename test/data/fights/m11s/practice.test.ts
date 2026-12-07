@@ -27,7 +27,7 @@ test("an incorrect spot waits for Next step, and its puddle drops in the correct
   const incorrect = answerStep(pattern.scene, pattern.quarterTurns, results, [-50, -50]);
   if (!incorrect?.drop) throw new Error("no puddle");
   assert.isFalse(incorrect.correct);
-  assert.isTrue(inZone(incorrect.drop, incorrect.z), "the puddle goes where it should have gone");
+  assert.isTrue(inZone(incorrect.drop, incorrect.zone), "the puddle goes where it should have gone");
   assert.equal(statusAfter(pattern.scene, [...results, incorrect]), results.length + 1 < pattern.scene.steps.length ? "incorrect" : "ask");
 });
 

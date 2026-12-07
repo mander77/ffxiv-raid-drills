@@ -32,7 +32,7 @@ function wallOfFireScene(s: SlotName): Scene {
       // The radius is the app's choice: well inside the line, clear of the boss's hitbox.
       {
         question: "The first Shared Tank Buster. Where do you stand?",
-        z: { c: spot(0, s), r: 4 },
+        zone: { c: spot(0, s), r: 4 },
         answer: byTank(s, {
           MT: ["North of the boss, in front on the line.", "OT stands behind you: you share the hit."],
           OT: ["North of the boss, behind MT on the line.", "You share the hit with MT."],
@@ -43,7 +43,7 @@ function wallOfFireScene(s: SlotName): Scene {
       },
       {
         question: "The second one turns 45 degrees clockwise. Where now?",
-        z: { c: spot(1, s), r: 4 },
+        zone: { c: spot(1, s), r: 4 },
         answer: byTank(s, {
           OT: ["NE of the boss, in front on the line.", "MT stands behind you.", "Stay out of the first fire trail."],
           MT: ["NE of the boss, behind OT on the line.", "Stay out of the first fire trail."],
@@ -55,7 +55,7 @@ function wallOfFireScene(s: SlotName): Scene {
       },
       {
         question: "The second fire trail goes off on your line. Where do you go?",
-        z: WALL_STEP_OFF,
+        zone: WALL_STEP_OFF,
         stand: spot(2, s),
         answer: ["Step out of the line, back to his front.", "Its fire trail goes off a few seconds after the hit."],
         reveal: [wallTrail(CENTER, WALL_SECOND_FACING)],
@@ -95,7 +95,7 @@ function invulnMtScene(): Scene {
       // The radius is the app's choice, as in the shared version.
       {
         question: "The first Tank Buster. Where do you stand?",
-        z: { c: invulnSpot(0, s), r: 4 },
+        zone: { c: invulnSpot(0, s), r: 4 },
         answer: ["North of the boss, in front on the line.", "Invuln: you take both hits alone."],
         reveal: [wallOfFire(CENTER, 0)],
         hits: [],
@@ -103,7 +103,7 @@ function invulnMtScene(): Scene {
       },
       {
         question: "The second one turns 45 degrees clockwise. Where now?",
-        z: { c: invulnSpot(1, s), r: 4 },
+        zone: { c: invulnSpot(1, s), r: 4 },
         answer: ["NE of the boss, in front on the line.", "Your invuln still covers this hit.", "Stay out of the first fire trail."],
         reveal: [wallOfFire(CENTER, WALL_SECOND_FACING), wallTrail(CENTER, 0)],
         hits: [wallTrail(CENTER, 0)],
@@ -111,7 +111,7 @@ function invulnMtScene(): Scene {
       },
       {
         question: "The second fire trail goes off on your line. Where do you go?",
-        z: WALL_STEP_OFF,
+        zone: WALL_STEP_OFF,
         stand: invulnSpot(2, s),
         answer: ["Step out of the line, back to his front.", "Its fire trail goes off a few seconds after the hit."],
         reveal: [wallTrail(CENTER, WALL_SECOND_FACING)],
@@ -137,7 +137,7 @@ function invulnOtScene(): Scene {
       // The MT is shown where it ends, stepped off the second line, as the full fight has it then.
       {
         question: "MT invulns both hits. Where do you wait?",
-        z: { c: invulnSpot(0, s), r: 4 },
+        zone: { c: invulnSpot(0, s), r: 4 },
         answer: ["NW of the boss, in max melee, off both lines.", "Stay out of both fire trails too."],
         reveal: all,
         hits: all,

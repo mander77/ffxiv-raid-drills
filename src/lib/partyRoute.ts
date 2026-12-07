@@ -78,7 +78,7 @@ export interface YourSpot {
 }
 
 /** Where the party went for an answer: your click when it was correct, else the correct spot. */
-export const partyWent = (r: StepResult): Point => (r.correct ? r.p : zoneCenter(r.z));
+export const partyWent = (r: StepResult): Point => (r.correct ? r.p : zoneCenter(r.zone));
 
 /** The players drawn with you: every slot but yours. */
 const othersOf = (sc: Scene): SlotName[] => (sc.party ? SLOT_NAMES.filter((x) => x !== sc.party?.slot) : []);
@@ -138,7 +138,7 @@ export function partyNow(
     const st = sc.steps[j],
       party = st?.party ?? {};
     const r = results[j],
-      stack = st && r ? withYourSpot(st, { p: partyWent(r), z: r.z }, sceneRocksAt(sc, j, quarterTurns), rockR) : null;
+      stack = st && r ? withYourSpot(st, { p: partyWent(r), z: r.zone }, sceneRocksAt(sc, j, quarterTurns), rockR) : null;
     for (const who of at.keys()) {
       const spot = party[who];
       if (spot == null || (only && !only.includes(who))) continue;

@@ -21,7 +21,7 @@ export type Phase = string;
 export interface StepResult {
   p: Point;
   correct: boolean;
-  z: Zone;
+  zone: Zone;
   drop: Point | null;
   missed?: boolean;
   /** Why an incorrect click is not correct, when its step can say: what hits you there. */
@@ -43,7 +43,7 @@ export interface Step {
       the HUD shows only that line. The other lines add details. */
   answer: Lines;
   /** A fixed zone, or zf to build the zone from earlier answers. */
-  z?: Zone;
+  zone?: Zone;
   zf?: (results: StepResult[]) => Zone;
   /** A puddle drops where you click: its size and how long it stays. */
   drop?: Puddle;

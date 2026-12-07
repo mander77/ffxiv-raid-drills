@@ -29,5 +29,5 @@ export function scoreClick(
   const at = p ?? zoneCenter(z);
   const correct = !missed && inZone(at, z);
   const why = correct || missed ? undefined : whyNotAt(step, [...results], at, quarterTurns);
-  return { p: at, correct, z, drop: step.drop ? (correct ? at : zoneCenter(z)) : null, ...(why ? { why } : {}) };
+  return { p: at, correct, zone: z, drop: step.drop ? (correct ? at : zoneCenter(z)) : null, ...(why ? { why } : {}) };
 }
