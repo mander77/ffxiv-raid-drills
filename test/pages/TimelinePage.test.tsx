@@ -1,16 +1,15 @@
-// The Timeline tab: which mechanic comes next, one card at a time.
+// The Timeline tab: which mechanic comes next, one card at a time, on the made-up test fight.
+// M11S's own cards are in test/data/fights/m11s/pages.test.tsx.
 
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeEach, test } from "vitest";
-import { TIMELINE_CARDS } from "../../src/data/fights/m11s/cards";
-import { inFightOrder } from "../../src/lib/practice";
 import { TimelinePage } from "../../src/pages/TimelinePage";
 import { useProgressStore } from "../../src/stores/progress";
-import { correctAnswer } from "../m11s";
+import { TEST_FIGHT } from "../fixtures/testFight";
 import { openRoute, resetStores } from "../render";
 
-const TIMELINE = [...TIMELINE_CARDS].sort(inFightOrder);
+const [CARD] = TEST_FIGHT.timelineCards;
 
 beforeEach(() => {
   resetStores();
@@ -21,24 +20,22 @@ const open = (path: string) =>
   });
 /** The answer buttons, in the order shown. */
 const answers = (): HTMLElement[] => screen.getAllByRole("button").filter((b) => /^\d/.test(b.textContent ?? ""));
-/** The correct answer's text for a card, for slot H1. */
 
 test("a Timeline card answers with one click and shows the coming rows", async () => {
-  open(`/timeline/${TIMELINE[0].id}`);
+  open(`/timeline/${CARD.id}`);
   const user = userEvent.setup();
   assert.ok(screen.getByRole("list", { name: "Fight timeline" }));
   assert.ok(screen.getAllByText("? ? ?").length > 0, "the names hide until the answer");
-  const correct = answers().find((b) => b.textContent?.includes(correctAnswer(TIMELINE[0].id)));
+  const correct = answers().find((b) => b.textContent?.includes("Test Stack"));
   if (!correct) throw new Error("no correct answer");
   await user.click(correct);
   assert.equal(screen.queryAllByText("? ? ?").length, 0, "the names show after the answer");
-  assert.equal(useProgressStore.getState().rounds.m11s?.timeline.correct, 1);
+  assert.equal(useProgressStore.getState().rounds.test?.timeline.correct, 1);
 });
 
-test("a card just after a raidwide hit counts down from the hit, not from its row", () => {
-  // Mammoth Meteor x2 (9:01) is in the Ecliptic Stampede row (8:54); Crown of Arcadia is at 9:39.
-  open("/timeline/h-25");
-  assert.ok(screen.getByText(/just after the Mammoth Meteor x2 \(9:01\)/));
-  assert.ok(screen.getByText(/^9:01 of /));
-  assert.ok(screen.getByText("in 38 s"));
+test("the coming rows count down from the card's moment", () => {
+  // The card is at 0:10; Test Raidwide is at 0:46, and the fight ends at 1:45.
+  open(`/timeline/${CARD.id}`);
+  assert.ok(screen.getByText(/^0:10 of 1:45/));
+  assert.ok(screen.getByText("in 36 s"));
 });

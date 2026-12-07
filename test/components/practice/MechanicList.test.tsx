@@ -1,21 +1,22 @@
-// Practice's list of mechanics (MechanicList): down the box beside the arena, and sideways under it.
+// Practice's list of mechanics (MechanicList): down the box beside the arena, and sideways under it,
+// on the made-up test fight. M11S's own list is in test/data/fights/m11s/components.test.tsx.
 import { fireEvent, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { assert, test, vi } from "vitest";
 import { MechanicList } from "../../../src/components/practice/MechanicList";
-import { DRILLS } from "../../../src/data/fights/m11s/drills";
 import { drillsFor } from "../../../src/lib/practice";
+import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render } from "../../render";
 
 /** The mechanics in Practice order. */
 // The list shows the drills of your slot, H1 here: a healer plays no tank drill.
-const IN_ORDER = drillsFor(DRILLS, "H1");
+const IN_ORDER = drillsFor(TEST_FIGHT.drills, "H1");
 
-/** Draw the list along `axis`, with the fourth mechanic on screen. */
+/** Draw the list along `axis`, with the last mechanic on screen. */
 function showList(axis: "x" | "y", onPick = vi.fn()): HTMLElement {
   render(
     <MemoryRouter>
-      <MechanicList axis={axis} current={IN_ORDER[3].id} onPick={onPick} />
+      <MechanicList axis={axis} current={IN_ORDER[IN_ORDER.length - 1].id} onPick={onPick} />
     </MemoryRouter>,
   );
   return screen.getByRole("navigation", { name: "Mechanics" });
@@ -32,22 +33,27 @@ for (const [axis, along] of [
       links.map((a) => a.getAttribute("href")),
       IN_ORDER.map((d) => `/practice/${d.id}`),
     );
+    assert.notInclude(
+      links.map((a) => a.getAttribute("href")),
+      "/practice/t-buster",
+      "a healer has no tank drill",
+    );
     for (const d of IN_ORDER) assert.ok(within(nav).getByText(d.title));
     // Each mechanic's square names what you do in it, for a pointer that rests on it.
-    assert.ok(within(within(nav).getByRole("link", { name: /Raw Steel Trophy: Axe$/ })).getByTitle("Spread"));
+    assert.ok(within(within(nav).getByRole("link", { name: /Test Spread$/ })).getByTitle("Spread"));
     assert.deepEqual(
       links.filter((a) => a.getAttribute("aria-current") === "step").map((a) => a.getAttribute("href")),
-      [`/practice/${IN_ORDER[3].id}`],
+      [`/practice/${IN_ORDER[IN_ORDER.length - 1].id}`],
     );
     // One heading per phase.
-    assert.equal(within(nav).getAllByRole("heading").length, 4);
+    assert.equal(within(nav).getAllByRole("heading").length, new Set(IN_ORDER.map((d) => d.phase)).size);
   });
 
   test(`the list (${axis}): a click on a mechanic opens it`, () => {
     const onPick = vi.fn();
     const nav = showList(axis, onPick);
-    fireEvent.click(within(nav).getByRole("link", { name: new RegExp(`${IN_ORDER[5].title}$`) }));
-    assert.deepEqual(onPick.mock.calls, [[IN_ORDER[5].id]]);
+    fireEvent.click(within(nav).getByRole("link", { name: new RegExp(`${IN_ORDER[1].title}$`) }));
+    assert.deepEqual(onPick.mock.calls, [[IN_ORDER[1].id]]);
   });
 
   test(`the list (${axis}): a mouse drag scrolls it and opens nothing; a finger is left to the browser`, () => {

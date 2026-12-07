@@ -3,7 +3,8 @@
 import { act, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeAll, test, vi } from "vitest";
-import { renderAppAt, stubScreenMatrix, where } from "../render";
+import { stubScreenMatrix, where } from "../render";
+import { renderAppAt } from "../renderApp";
 
 // The catalogue lists both fights (test/twoFights.ts).
 vi.mock("../../src/data/fights", async (importOriginal) => (await import("../twoFights")).twoFights(importOriginal));

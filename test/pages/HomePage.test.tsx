@@ -1,9 +1,12 @@
+// The Home page, on the made-up test fight. M11S's own Home is in
+// test/data/fights/m11s/pages.test.tsx.
 import { screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { assert, test } from "vitest";
 import { CheatSheetTabIcon, LearnTabIcon, PracticeTabIcon, PressureTabIcon, TimelineTabIcon } from "../../src/components/icons";
 import { HomePage } from "../../src/pages/HomePage";
 import { useSlotStore } from "../../src/stores/slot";
+import { TEST_FIGHT } from "../fixtures/testFight";
 import { drawsIcon, render } from "../render";
 
 test("Home links to the tabs that exist, in order, and shows your slot", () => {
@@ -16,14 +19,16 @@ test("Home links to the tabs that exist, in order, and shows your slot", () => {
   const cards = screen.getAllByRole("listitem").map((li) => within(li).getByRole("link").getAttribute("href"));
   assert.deepEqual(cards, ["/learn", "/practice", "/timeline", "/pressure", "/sheet"]);
   assert.match(screen.getByText(/You are set as/).textContent ?? "", /You are set as H2./);
-  assert.ok(screen.getByRole("img", { name: /your spot is the green area/ }));
+  assert.ok(screen.getByRole("img", { name: TEST_FIGHT.hero.label }), "the fight's hero picture");
   assert.ok(screen.getByRole("img", { name: /My character/ }));
   assert.ok(screen.getByText("Practice fights you already studied, without being in the game."));
   assert.ok(screen.getByText(/does not teach a fight from scratch/));
   // Every role has drills, so no "only for now" follows.
   assert.match(screen.getByText(/named at the top/).textContent ?? "", /named at the top\.\s*$/);
-  assert.equal(screen.getByRole("link", { name: "wtfdig strat" }).getAttribute("target"), "_blank");
-  assert.ok(screen.getByText("Today: M11S tanks, healers, melee and ranged. Coming later: more fights."));
+  const strat = screen.getByRole("link", { name: "wtfdig strat" });
+  assert.equal(strat.getAttribute("target"), "_blank");
+  assert.equal(strat.getAttribute("href"), TEST_FIGHT.links.guide, "the fight's own guide");
+  assert.ok(screen.getByText("Today: TEST tanks, healers, melee and ranged. Coming later: more fights."));
 });
 
 test("each Start Here card shows its own tab's icon, hidden from screen readers", () => {

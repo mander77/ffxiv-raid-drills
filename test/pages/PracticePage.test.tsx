@@ -1,11 +1,9 @@
 // Practice: a mechanic opens with a pattern code in the address, a click answers, Show me helps
-// without counting, and an incorrect spot waits for Next step.
+// without counting, and an incorrect spot waits for Next step. They run on the made-up test fight.
 
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeAll, beforeEach, test } from "vitest";
-import { M11S } from "../../src/data/fights/m11s";
-import { DRILLS } from "../../src/data/fights/m11s/drills";
 import { rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { buildPattern, inFightOrder } from "../../src/lib/practice";
 import { practiceDrill } from "../../src/lib/reference";
@@ -15,7 +13,7 @@ import type { Point } from "../../src/types";
 import { TEST_FIGHT } from "../fixtures/testFight";
 import { openRoute, resetStores, stubScreenMatrix, where } from "../render";
 
-const FIRST = [...DRILLS].sort(inFightOrder)[0];
+const FIRST = [...TEST_FIGHT.drills].sort(inFightOrder)[0];
 const CODE = "K7Q2";
 
 beforeAll(stubScreenMatrix);
@@ -47,7 +45,7 @@ test("Practice with no mechanic opens the first one with a new pattern code", ()
 });
 
 test("a fight with no mechanics for your role says so, and does not break", () => {
-  // The test fight's one mechanic, played by the tanks only: a healer has none.
+  // Every mechanic of the test fight, played by the tanks only: a healer has none.
   const tanksOnly = { ...TEST_FIGHT, drills: TEST_FIGHT.drills.map((d) => ({ ...d, roles: ["Tank" as const] })) };
   openRoute("/practice", { "/practice/:drill?/:code?": <PracticePage /> }, tanksOnly);
   assert.ok(screen.getByText("Not yet available for your role."));
@@ -64,7 +62,7 @@ test("a correct click answers the step and counts in your score", () => {
   open(`/practice/${FIRST.id}/${CODE}`);
   clickAt(firstRightSpot());
   assert.ok(screen.getAllByRole("status").some((s) => s.textContent === "Correct"));
-  assert.deepEqual(useProgressStore.getState().scores.m11s?.H1?.[FIRST.id], { seen: 1, correct: 1 });
+  assert.deepEqual(useProgressStore.getState().scores.test?.H1?.[FIRST.id], { seen: 1, correct: 1 });
   assert.ok(arena().querySelector(".zlabel"), "the correct spot is tagged");
 });
 
@@ -76,7 +74,7 @@ test("Show me draws the spot, and a try with it does not count", async () => {
   assert.equal(screen.getByRole("button", { name: "Hide" }).getAttribute("aria-pressed"), "true");
   clickAt(firstRightSpot());
   assert.ok(screen.getAllByRole("status").some((s) => s.textContent === "Correct"));
-  assert.isUndefined(useProgressStore.getState().scores.m11s?.H1?.[FIRST.id]);
+  assert.isUndefined(useProgressStore.getState().scores.test?.H1?.[FIRST.id]);
 });
 
 test("an incorrect spot says so and counts, and Reset starts over", async () => {
@@ -85,7 +83,7 @@ test("an incorrect spot says so and counts, and Reset starts over", async () => 
   clickAt([-40, -40]);
   assert.ok(screen.getAllByText("Not there").length > 0);
   assert.ok(arena().querySelector(".pick.incorrect"), "your click shows in red");
-  assert.deepEqual(useProgressStore.getState().scores.m11s?.H1?.[FIRST.id], { seen: 1, correct: 0 });
+  assert.deepEqual(useProgressStore.getState().scores.test?.H1?.[FIRST.id], { seen: 1, correct: 0 });
   await user.click(screen.getByRole("button", { name: "Reset" }));
   assert.isNull(arena().querySelector(".pick"), "a fresh try");
   assert.equal(where(), `/practice/${FIRST.id}/${CODE}`, "the same pattern");
@@ -94,7 +92,7 @@ test("an incorrect spot says so and counts, and Reset starts over", async () => 
 test("the mechanic's panel names what you do in it, and the list opens another mechanic with a new code", async () => {
   open(`/practice/${FIRST.id}/${CODE}`);
   assert.ok(within(screen.getByRole("region", { name: "The mechanic" })).getByText("Spread"));
-  const second = [...DRILLS].sort(inFightOrder)[1];
+  const second = [...TEST_FIGHT.drills].sort(inFightOrder)[1];
   await userEvent.setup().click(screen.getAllByRole("link", { name: new RegExp(`${second.title}$`) })[0]);
   assert.match(where() ?? "", new RegExp(`^/practice/${second.id}/[2-9A-HJ-NP-Z]{4}$`));
 });
@@ -108,12 +106,12 @@ async function answerOff(steps: number): Promise<void> {
     if (next) await user.click(next);
   }
 }
-const VOID = practiceDrill(M11S, "m-void");
-const SHORTER = practiceDrill(M11S, "m-void-2");
+/** A mechanic with three steps, and the one after it, with one. */
+const LONG = practiceDrill(TEST_FIGHT, "t-look");
+const SHORTER = practiceDrill(TEST_FIGHT, "t-split");
 
-test("Void Stardust has more steps than its second time after it, which the next tests rely on", () => {
-  if (!VOID || !SHORTER) throw new Error("no m-void or m-void-2");
-  assert.isAbove(buildPattern(VOID, "H1", CODE).scene.steps.length, buildPattern(SHORTER, "H1", CODE).scene.steps.length);
+test("Test Look Ahead has more steps than Test Split after it, which the next tests rely on", () => {
+  assert.isAbove(buildPattern(LONG, "H1", CODE).scene.steps.length, buildPattern(SHORTER, "H1", CODE).scene.steps.length);
 });
 
 for (const [how, go] of [
@@ -121,9 +119,8 @@ for (const [how, go] of [
   ["Enter", () => userEvent.setup().keyboard("{Enter}")],
 ] as const) {
   test(`${how} after a mechanic with many steps opens a shorter one at its first step`, async () => {
-    if (!VOID || !SHORTER) throw new Error("no m-void or m-void-2");
-    open(`/practice/${VOID.id}/${CODE}`);
-    await answerOff(buildPattern(VOID, "H1", CODE).scene.steps.length);
+    open(`/practice/${LONG.id}/${CODE}`);
+    await answerOff(buildPattern(LONG, "H1", CODE).scene.steps.length);
     assert.ok(screen.getByRole("button", { name: "Next Mechanic" }), "the mechanic is done");
     await go();
     assert.match(where() ?? "", new RegExp(`^/practice/${SHORTER.id}/`));
@@ -133,9 +130,8 @@ for (const [how, go] of [
 }
 
 test("a click in the list on a mechanic with fewer steps than you answered opens it at its first step", async () => {
-  if (!VOID || !SHORTER) throw new Error("no m-void or m-void-2");
-  open(`/practice/${VOID.id}/${CODE}`);
-  await answerOff(3);
+  open(`/practice/${LONG.id}/${CODE}`);
+  await answerOff(2);
   await userEvent.setup().click(screen.getAllByRole("link", { name: (name) => name.endsWith(SHORTER.title) })[0]);
   assert.match(where() ?? "", new RegExp(`^/practice/${SHORTER.id}/`));
   assert.ok(screen.getByRole("heading", { name: SHORTER.title }));
@@ -146,9 +142,8 @@ test("a click in the list on a mechanic with fewer steps than you answered opens
 const stepButtons = (): HTMLElement[] => within(screen.getByRole("list", { name: "Steps" })).queryAllByRole("button", { name: /^Step \d/ });
 
 test("during a try the step chips only show progress; after it, a chip shows that step", async () => {
-  if (!VOID) throw new Error("no m-void");
-  const steps = buildPattern(VOID, "H1", CODE).scene.steps;
-  open(`/practice/${VOID.id}/${CODE}`);
+  const steps = buildPattern(LONG, "H1", CODE).scene.steps;
+  open(`/practice/${LONG.id}/${CODE}`);
   await answerOff(2);
   assert.lengthOf(stepButtons(), 0, "no chip is a button during the try");
   await answerOff(steps.length - 2);
@@ -171,11 +166,10 @@ test("during a try the step chips only show progress; after it, a chip shows tha
 });
 
 test("Try from here keeps the answers before the step and asks it again, without a score", async () => {
-  if (!VOID) throw new Error("no m-void");
-  const steps = buildPattern(VOID, "H1", CODE).scene.steps;
-  open(`/practice/${VOID.id}/${CODE}`);
+  const steps = buildPattern(LONG, "H1", CODE).scene.steps;
+  open(`/practice/${LONG.id}/${CODE}`);
   await answerOff(steps.length);
-  const scored = useProgressStore.getState().scores.m11s?.H1?.[VOID.id];
+  const scored = useProgressStore.getState().scores.test?.H1?.[LONG.id];
   const user = userEvent.setup();
   await user.click(stepButtons()[2]);
   await user.click(screen.getByRole("button", { name: "Try From Here" }));
@@ -185,13 +179,12 @@ test("Try from here keeps the answers before the step and asks it again, without
   assert.lengthOf(stepButtons(), 0, "the chips are badges again");
   await answerOff(steps.length - 2);
   assert.lengthOf(stepButtons(), steps.length, "the try is done again");
-  assert.deepEqual(useProgressStore.getState().scores.m11s?.H1?.[VOID.id], scored, "the part try did not count");
+  assert.deepEqual(useProgressStore.getState().scores.test?.H1?.[LONG.id], scored, "the part try did not count");
 });
 
 test("Reset after a review starts the whole mechanic again", async () => {
-  if (!VOID) throw new Error("no m-void");
-  open(`/practice/${VOID.id}/${CODE}`);
-  await answerOff(buildPattern(VOID, "H1", CODE).scene.steps.length);
+  open(`/practice/${LONG.id}/${CODE}`);
+  await answerOff(buildPattern(LONG, "H1", CODE).scene.steps.length);
   const user = userEvent.setup();
   await user.click(stepButtons()[1]);
   await user.click(screen.getByRole("button", { name: "Reset" }));

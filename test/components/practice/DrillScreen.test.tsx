@@ -4,16 +4,16 @@ import userEvent from "@testing-library/user-event";
 import { assert, beforeAll, test, vi } from "vitest";
 import { DrillScreen, type DrillScreenProps } from "../../../src/components/practice/DrillScreen";
 import { TooltipProvider } from "../../../src/components/ui/tooltip";
-import { DRILLS } from "../../../src/data/fights/m11s/drills";
 import { buildPattern, drillsFor } from "../../../src/lib/practice";
+import { TEST_FIGHT } from "../../fixtures/testFight";
 import { renderAt, stubScreenMatrix } from "../../render";
 
 beforeAll(stubScreenMatrix);
 
-const ITEM = drillsFor(DRILLS, "H1")[0];
+const ITEM = drillsFor(TEST_FIGHT.drills, "H1")[0];
 
 /** A mechanic of many steps. */
-const VOID = DRILLS.find((d) => d.id === "m-void");
+const MANY = TEST_FIGHT.drills.find((d) => d.id === "t-look");
 
 /** The screen of a mechanic for H1 (the first one unless named), with every handler noted. */
 function drawScreen(item = ITEM): Pick<DrillScreenProps, "onReset" | "onNextMechanic"> {
@@ -26,7 +26,7 @@ function drawScreen(item = ITEM): Pick<DrillScreenProps, "onReset" | "onNextMech
       pattern={buildPattern(item, "H1", "K7Q2")}
       tryKey="first"
       index={0}
-      count={DRILLS.length}
+      count={TEST_FIGHT.drills.length}
       canChange
       onScore={() => {}}
       onNewPattern={() => {}}
@@ -52,15 +52,15 @@ test("Reset starts the try again", async () => {
 });
 
 test("one live region stays on screen through every state of the bar, so a screen reader reads each result once", async () => {
-  if (!VOID) throw new Error("no m-void");
-  drawScreen(VOID);
+  if (!MANY) throw new Error("no t-look");
+  drawScreen(MANY);
   const user = userEvent.setup();
   /** The screen's live regions. The test's own address, an <output>, is not one. */
   const regions = (): Element[] => [...document.querySelectorAll("[role=status], [aria-live], [role=alert]")];
   const live = regions()[0];
   assert.deepEqual(regions(), [live], "the question");
 
-  const steps = buildPattern(VOID, "H1", "K7Q2").scene.steps.length;
+  const steps = buildPattern(MANY, "H1", "K7Q2").scene.steps.length;
   for (let s = 0; s < steps; s++) {
     // The arena's corner is off every spot.
     fireEvent.click(screen.getByRole("img", { name: /Arena map/ }), { clientX: -40, clientY: -40 });
@@ -79,8 +79,8 @@ test("one live region stays on screen through every state of the bar, so a scree
 });
 
 test("a new state of the bar draws its buttons new, so the tooltip of the one you clicked does not stay open", async () => {
-  if (!VOID) throw new Error("no m-void");
-  drawScreen(VOID);
+  if (!MANY) throw new Error("no t-look");
+  drawScreen(MANY);
   const reset = screen.getByRole("button", { name: "Reset" });
   fireEvent.click(screen.getByRole("img", { name: /Arena map/ }), { clientX: -40, clientY: -40 });
   assert.notEqual(screen.getByRole("button", { name: "Reset" }), reset);

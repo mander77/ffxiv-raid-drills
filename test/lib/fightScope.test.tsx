@@ -5,7 +5,7 @@ import { assert, test } from "vitest";
 import { FIGHTS } from "../../src/data/fights";
 import { inFight, scopeOf, withoutFight } from "../../src/lib/fightScope";
 import { tabOf } from "../../src/lib/tabs";
-import { renderAppAt } from "../render";
+import { renderAppAt } from "../renderApp";
 
 test("an address names its fight, or the one fight when it names none", () => {
   assert.deepEqual(scopeOf("/m11s/learn/k-sword"), { fight: FIGHTS[0], base: "/m11s" });

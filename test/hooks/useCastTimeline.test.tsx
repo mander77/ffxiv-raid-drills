@@ -3,7 +3,7 @@ import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { useCastTimeline } from "../../src/hooks/useCastTimeline";
 import { CASTS_PAST, castsAhead, newFightState } from "../../src/lib/fight";
-import { buildFight } from "../m11s";
+import { TEST_FIGHT } from "../fixtures/testFight";
 import { renderOnClock } from "../render";
 
 /** The names of the casts in view, one item each. */
@@ -24,7 +24,7 @@ function Casts() {
 
 test("a frame of the fight clock puts the casts coming up in view", () => {
   const frame = renderOnClock(<Casts />);
-  const s = newFightState("watch", buildFight("H1", "K7Q2"));
+  const s = newFightState("watch", TEST_FIGHT.fullFight.build("H1", "K7Q2", {}));
   s.t = 30;
   frame(s);
   const names = screen.getAllByRole("listitem").map((li) => li.textContent);

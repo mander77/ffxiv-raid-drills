@@ -1,13 +1,12 @@
-// The standard attacks: each one draws to scale from yalms, and every BossMod ability of every
-// fight turns into one.
+// The standard attacks: each one draws to scale from yalms, and every shape of BossMod ability
+// turns into one. Every ability of the fights' own sources is in test/data/fights/attacks.test.ts.
 import { assert, test } from "vitest";
-import * as M10S from "../../src/data/fights/m10s/source.gen";
-import * as M11S from "../../src/data/fights/m11s/source.gen";
-import { standardAttacks } from "../../src/lib/attacks";
+import { type BossmodShape, standardAttacks } from "../../src/lib/attacks";
 import { dist, polar } from "../../src/lib/geometry";
 import type { Overlay, Point } from "../../src/types";
 
-const A = standardAttacks(M11S.BOSSMOD_ARENA_HALF);
+/** An arena 40 yalms across, 20 each way from its center: the tests' own choice. */
+const A = standardAttacks(20);
 const MID: Point = [50, 50];
 
 /** An overlay of one kind, or a failed test. */
@@ -85,26 +84,32 @@ test("a puddle keeps its life, and a tower its soak count", () => {
   assert.deepEqual([t.r, t.soak], [10, 2]);
 });
 
+/** A BossMod ability of each shape, as a fight's source.gen.ts gives it. */
+const ABILITIES = {
+  circle: { shape: "circle", range: 6 },
+  donut: { shape: "donut", inner: 5, range: 60 },
+  cone: { shape: "cone", range: 60, angle: 30 },
+  rect: { shape: "rect", range: 60, width: 6 },
+  cross: { shape: "cross", range: 40, width: 10 },
+  single: { shape: "single-target" },
+  unknown: { shape: "unknown", text: "???" },
+} as const satisfies Record<string, BossmodShape>;
+
 test("each BossMod ability turns into its standard attack", () => {
-  assert.equal(A.fromBossmod(M11S.BOSSMOD_ABILITIES.Cometite, MID)[0]?.t, "aoe");
-  assert.equal(A.fromBossmod(M11S.BOSSMOD_ABILITIES.AssaultEvolvedScytheAOE, MID)[0]?.t, "donut");
-  assert.equal(A.fromBossmod(M11S.BOSSMOD_ABILITIES.SweepingVictory, MID, 45)[0]?.t, "poly");
-  assert.equal(A.fromBossmod(M11S.BOSSMOD_ABILITIES.FearsomeFireballCharge, MID)[0]?.t, "band");
-  assert.equal(A.fromBossmod(M11S.BOSSMOD_ABILITIES.AssaultEvolvedSwordAOE, MID).length, 2);
-  assert.deepEqual(A.fromBossmod(M11S.BOSSMOD_ABILITIES.AutoAttack, MID), [], "a single-target hit draws nothing");
-  assert.deepEqual(A.fromBossmod(M10S.BOSSMOD_ABILITIES.DeepVarialBoss, MID), [{ t: "unknown", x: 50, y: 50 }]);
+  assert.deepEqual(A.fromBossmod(ABILITIES.circle, MID), [A.circle(MID, 6)]);
+  assert.deepEqual(A.fromBossmod(ABILITIES.donut, MID), [A.donut(MID, 5, 60)]);
+  assert.deepEqual(A.fromBossmod(ABILITIES.cone, MID, 45), [A.cone(MID, 45, 30, 60)]);
+  assert.deepEqual(A.fromBossmod(ABILITIES.rect, MID), [A.line(MID, 0, 60, 6)]);
+  assert.deepEqual(A.fromBossmod(ABILITIES.cross, MID), A.cross(MID, 0, 40, 10));
+  assert.equal(A.fromBossmod(ABILITIES.cross, MID).length, 2);
+  assert.deepEqual(A.fromBossmod(ABILITIES.single, MID), [], "a single-target hit draws nothing");
+  assert.deepEqual(A.fromBossmod(ABILITIES.unknown, MID), [{ t: "unknown", x: 50, y: 50 }]);
 });
 
-test("every ability of every fight draws, with no new code", () => {
-  for (const [fight, gen] of [
-    ["m10s", M10S],
-    ["m11s", M11S],
-  ] as const) {
-    const kit = standardAttacks(gen.BOSSMOD_ARENA_HALF);
-    for (const [name, ability] of Object.entries(gen.BOSSMOD_ABILITIES)) {
-      const os = kit.fromBossmod(ability, MID);
-      if (ability.shape !== "single-target") assert.isAbove(os.length, 0, `${fight} ${name}`);
-    }
+test("every ability with a shape draws something", () => {
+  for (const [name, ability] of Object.entries(ABILITIES)) {
+    const os = A.fromBossmod(ability, MID);
+    if (ability.shape !== "single-target") assert.isAbove(os.length, 0, name);
   }
 });
 

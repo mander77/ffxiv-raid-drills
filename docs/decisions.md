@@ -89,6 +89,18 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   a test, and a screen reader, finds it by role. The shared test set-up is in `test/render.tsx`
   (`resetStores`, `openRoute`, `stubMatchMedia`). The mechanic barrels hold only what other files
   import, and knip reports no unused export outside shadcn/ui's own files.
+- December 7 (issue #384): the engine tests name no fight. A test in `test/lib`,
+  `test/components`, `test/hooks`, `test/pages` or `test/stores` runs on the made-up test fight,
+  on `ENGINE_FIGHTS` or on a small scene of its own, so it can fail for a second fight. Each M11S
+  case moved, with the same checks, to `test/data/fights/m11s/`; none was deleted. The test fight
+  is the default fight of `test/render.tsx`, and `renderAppAt` is in `test/renderApp.tsx`, so a
+  test that draws only a component loads neither M11S nor `App`. M11S's small component and
+  page cases share three files (`arenaPictures`, `components`, `pages`): each new file adds its
+  own start-up time, and with one file per engine test the run was about 1 second slower. A
+  rule that needs a part the test fight does not have is still tested on M11S only: weapons and
+  their spawns, puddles that fade, a stack or meteor marker, a step cue, a later tether, a
+  platform that goes, a quick round of 12 cards, a second Learn card, a raidwide Timeline card,
+  an answer that is one slot's alone, and a pick in the player's address.
 - December 6 (issue #350): one name per idea in the engine, with no change in behaviour. A line of
   the cactbot timeline on the clock is a `TimelineLine` (`Fight.lines`, in `fight/lines.ts`); a row
   of the Timeline tab is a `TimelineRow`. "Reach" is only the boss's: a taken tether's distance is
@@ -171,9 +183,10 @@ December 2: a fight's data is no longer in the first file a visit loads.
   slowdown, median of 7 loads of `/`: before, 685 kB of script (220 kB gzip) and 231 ms of
   script time; after, 453 kB (152 kB gzip) and 187 ms. M11S alone is 224 kB (65 kB gzip). With
   M11S as the only fight, `/` loads 684 kB (221 kB gzip) before and after.
-- Tests: `test/render.tsx`'s `render` and `staticMarkup` draw a component inside a fight (M11S
-  unless a test names another), and `renderAppAt` draws the whole app in an awaited `act`, as
-  React asks when a draw waits for data. `test/fights.ts` loads every fight (`FIGHT_DATA`).
+- Tests: `test/render.tsx`'s `render` and `staticMarkup` draw a component inside a fight (the
+  test fight unless a test names another, since issue #384), and `renderAppAt`
+  (`test/renderApp.tsx`) draws the whole app in an awaited `act`, as React asks when a draw waits
+  for data. `test/fights.ts` loads every fight (`FIGHT_DATA`).
 
 ## Standard attacks (issue #110)
 

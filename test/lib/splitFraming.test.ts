@@ -1,18 +1,21 @@
 // The Arena Split's framing moves on the fight clock: it eases over SPLIT_EASE seconds, holds while
-// paused, and lands at once on a seek, on its first frame and with less motion.
+// paused, and lands at once on a seek, on its first frame and with less motion. What a split
+// arena frames runs on the made-up test fight; M11S's own split is in
+// test/data/fights/m11s/splitFraming.test.ts.
 import { assert, describe, test } from "vitest";
-import { M11S } from "../../src/data/fights/m11s";
 import {
   framingBetween,
   framingTransform,
   SEEK_GAP,
   SPLIT_EASE,
   SplitEase,
+  type SplitSizes,
   SQUARE_FRAMING,
   sameFraming,
   splitFramingOf,
   splitViewOf,
 } from "../../src/lib/splitFraming";
+import { TEST_FIGHT } from "../fixtures/testFight";
 
 /** Your framed west platform. */
 const WEST = { x: 30.5, y: 0, s: 1 };
@@ -125,27 +128,18 @@ describe("SplitEase", () => {
   });
 });
 
-const SPLIT = M11S.arena.split;
+const SPLIT = TEST_FIGHT.arena.split;
 
-test("spots on one platform frame it; spots on both, or none, show the whole split", () => {
-  // The west platform runs from x -15 to 35, the east one from 65 to 115.
-  assert.equal(splitViewOf([[10, 20]], SPLIT), "west");
+test("spots on one platform frame it; spots no framed platform holds, or none, show the whole split", () => {
+  // The test fight's west platform runs from x 10 to 40, the east one from 60 to 90, its portals
+  // 5 units past them.
+  assert.equal(splitViewOf([[20, 50]], SPLIT), "west");
+  assert.equal(splitViewOf([[80, 50]], SPLIT), "east");
   assert.equal(
     splitViewOf(
       [
-        [-14, 95],
-        [33, 5],
-      ],
-      SPLIT,
-    ),
-    "west",
-  );
-  assert.equal(splitViewOf([[90, 50]], SPLIT), "east");
-  assert.equal(
-    splitViewOf(
-      [
-        [10, 20],
-        [90, 20],
+        [5, 50],
+        [95, 50],
       ],
       SPLIT,
     ),
@@ -153,16 +147,30 @@ test("spots on one platform frame it; spots on both, or none, show the whole spl
   );
   assert.equal(splitViewOf([], SPLIT), "whole");
   // Near the boss both framings hold the spot: the side it leans to wins.
+  assert.equal(splitViewOf([[48, 50]], SPLIT), "west");
   assert.equal(splitViewOf([[52, 50]], SPLIT), "east");
   // A fight with no split.
-  assert.equal(splitViewOf([[10, 20]], undefined), "whole");
+  assert.equal(splitViewOf([[20, 50]], undefined), "whole");
 });
 
-test("a framed platform keeps the square arena's size and slides; the whole split is drawn smaller", () => {
+/** A made-up split wider than the square arena: its platforms reach past 0 and 100. */
+const WIDE: SplitSizes = { platformX: { west: [-15, 35], east: [65, 115] }, halfWidth: 65, portalOut: 5, tetherStretch: 20 };
+
+test("a framed platform keeps the square arena's size and slides; a wide split is drawn smaller", () => {
+  const west = splitFramingOf(WIDE, "west", 0);
+  assert.deepEqual([west.y, west.s], [0, 1]);
+  assert.isAbove(west.x, 0, "the west platform slides east");
+  assert.deepEqual(splitFramingOf(WIDE, "east", 0), { x: -west.x, y: 0, s: 1 }, "the east platform slides the other way");
+  const whole = splitFramingOf(WIDE, "whole", 0);
+  assert.isBelow(whole.s, 1);
+  assert.equal(whole.x, whole.y, "drawn smaller about the arena's center");
+  // Portals past a wall zoom the framed platform out, about the arena's middle row.
+  const out = splitFramingOf(WIDE, "west", 12.5);
+  assert.isBelow(out.s, 1);
+  assert.isAbove(out.y, 0);
+  assert.isBelow(out.x, west.x);
+  // The test fight's platforms slide toward each other, mirrored.
   if (!SPLIT) throw new Error("no split");
-  assert.deepEqual(splitFramingOf(SPLIT, "west", 0), { x: 30.5, y: 0, s: 1 });
-  assert.deepEqual(splitFramingOf(SPLIT, "east", 0), { x: -30.5, y: 0, s: 1 });
-  assert.deepEqual(splitFramingOf(SPLIT, "whole", 0), { x: 19, y: 19, s: 0.62 });
-  // Portals 12.5 units past a wall zoom the framed platform out.
-  assert.deepEqual(splitFramingOf(SPLIT, "west", 12.5), { x: 23.18, y: 12, s: 0.76 });
+  const testWest = splitFramingOf(SPLIT, "west", 0);
+  assert.deepEqual(splitFramingOf(SPLIT, "east", 0), { x: -testWest.x, y: 0, s: 1 });
 });

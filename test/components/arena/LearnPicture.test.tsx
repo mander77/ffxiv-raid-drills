@@ -1,19 +1,17 @@
-// LearnPicture: a still arena picture for a Learn card.
+// LearnPicture: a still arena picture for a Learn card, on the made-up test fight. M11S's own
+// pictures with tethers are in test/data/fights/m11s/arenaPictures.test.tsx.
 import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
-import { LEARN_PICTURES } from "../../../src/data/fights/m11s/pictures";
-import { SLOT_NAMES } from "../../../src/lib/party";
-import type { Overlay } from "../../../src/types";
+import type { Overlay, Picture } from "../../../src/types";
+import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render, staticMarkup } from "../../render";
 
-/** The first picture with a correct area to show after the answer. */
-const FIG = Object.values(LEARN_PICTURES)
-  .map((build) => build?.("H1"))
-  .find((f) => f?.answer?.length);
+/** The test fight's Learn picture, which has a correct area to show after the answer. */
+const FIG = TEST_FIGHT.pictures["t-learn"]?.("H1");
 
 test("the correct area shows in green only after the answer", () => {
-  if (!FIG) throw new Error("no picture with an answer");
+  if (!FIG?.answer?.length) throw new Error("no picture with an answer");
   const { container, rerender } = render(<LearnPicture fig={FIG} answered={false} label="The card" />);
   assert.ok(screen.getByRole("img", { name: "The card" }));
   assert.isNull(container.querySelector(".zone.correct"));
@@ -21,40 +19,39 @@ test("the correct area shows in green only after the answer", () => {
   assert.ok(container.querySelector(".zone.correct"));
 });
 
-test.each(["k-split-kb", "k-split-fb", "k-split-corner", "k-split-towers23"])(
-  "%s: after the answer, each other tethered player has a lighter tether from their portal to their mark",
-  (id) => {
-    for (const s of SLOT_NAMES) {
-      const f = LEARN_PICTURES[id]?.(s);
-      if (!f) throw new Error(`no picture ${id}`);
-      const tethered = Object.entries(f.tethers?.party ?? {});
-      assert.isAtLeast(tethered.length, 3, `${s}: the others' tethers`);
-      const { container, unmount } = render(<LearnPicture fig={f} answered label={id} />);
-      const marks = new Map(
-        [...container.querySelectorAll(".mk text")].map((t) => [
-          t.textContent ?? "",
-          [Number(t.getAttribute("x")), Number(t.getAttribute("y"))],
-        ]),
-      );
-      const cords = [...container.querySelectorAll("g.tether.other line.cord")].map((l) =>
-        ["x1", "y1", "x2", "y2"].map((a) => Number(l.getAttribute(a))),
-      );
-      for (const [who, portal] of tethered) {
-        const at = marks.get(who);
-        assert.ok(at, `${s}: ${who} is drawn`);
-        assert.ok(
-          cords.some((c) => Math.abs(c[0] - portal[0]) < 0.01 && Math.abs(c[1] - portal[1]) < 0.01 && c[2] === at[0] && c[3] === at[1]),
-          `${s}: ${who}'s tether runs from their portal to their mark`,
-        );
-      }
-      unmount();
-      // Before the answer the other players are not drawn, so neither are their tethers.
-      const before = render(<LearnPicture fig={f} answered={false} label={id} />);
-      assert.isNull(before.container.querySelector("g.tether.other"), `${s}: none before the answer`);
-      before.unmount();
-    }
-  },
-);
+test("after the answer, each other tethered player has a lighter tether from their portal to their mark", () => {
+  // H1 with a mark of its own; three others stand at their spots, two of them tethered.
+  const fig: Picture = {
+    overlays: [{ t: "mark", x: 25, y: 60, label: "H1", role: "H" }],
+    answer: [{ c: [25, 60], r: 5 }],
+    party: { MT: [25, 20], M1: [30, 40], R1: [25, 80] },
+    tethers: { party: { MT: [5, 20], R1: [5, 80] } },
+  };
+  const tethered = Object.entries(fig.tethers?.party ?? {});
+  const { container, unmount } = render(<LearnPicture fig={fig} answered label="x" />);
+  const marks = new Map(
+    [...container.querySelectorAll(".mk text")].map((t) => [
+      t.textContent ?? "",
+      [Number(t.getAttribute("x")), Number(t.getAttribute("y"))],
+    ]),
+  );
+  const cords = [...container.querySelectorAll("g.tether.other line.cord")].map((l) =>
+    ["x1", "y1", "x2", "y2"].map((a) => Number(l.getAttribute(a))),
+  );
+  assert.lengthOf(cords, tethered.length, "one for each tethered player");
+  for (const [who, portal] of tethered) {
+    const at = marks.get(who);
+    assert.ok(at, `${who} is drawn`);
+    assert.ok(
+      cords.some((c) => Math.abs(c[0] - portal[0]) < 0.01 && Math.abs(c[1] - portal[1]) < 0.01 && c[2] === at[0] && c[3] === at[1]),
+      `${who}'s tether runs from their portal to their mark`,
+    );
+  }
+  unmount();
+  // Before the answer the other players are not drawn, so neither are their tethers.
+  const before = render(<LearnPicture fig={fig} answered={false} label="x" />);
+  assert.isNull(before.container.querySelector("g.tether.other"), "none before the answer");
+});
 
 test("a rock shown broken or gone replaces the whole rock at its spot, and no other", () => {
   const rocks: Overlay[] = [

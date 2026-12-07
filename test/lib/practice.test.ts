@@ -1,12 +1,14 @@
+// Practice's rules: your drills, a pattern from its code, and the answers step by step. They run on
+// every fight and on the made-up test fight; M11S's own cases are in
+// test/data/fights/m11s/practice.test.ts.
 import { assert, describe, test } from "vitest";
-import { M11S } from "../../src/data/fights/m11s";
-import { DRILLS } from "../../src/data/fights/m11s/drills";
 import { inZone, rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { READY_SLOTS } from "../../src/lib/party";
 import { answerStep, buildPattern, drillFor, drillsFor, inFightOrder, kindsOf, statusAfter } from "../../src/lib/practice";
 import { practiceDrill } from "../../src/lib/reference";
-import type { Point, StepResult } from "../../src/types";
+import type { Point, Scene, StepResult } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
+import { TEST_FIGHT } from "../fixtures/testFight";
 import { slotsOf } from "../slots";
 
 /** The middle of the correct area of the next step, which is always inside it. */
@@ -59,24 +61,29 @@ describe.each(ENGINE_FIGHTS)("$id", (fight) => {
 });
 
 test("an incorrect spot waits for Next step, and its puddle drops in the correct area", () => {
-  const m = DRILLS.find((x) => x.build("H1", x.variants?.[0] ?? null).steps.some((s) => s.drop));
-  if (!m) throw new Error("no mechanic drops a puddle");
-  const pattern = buildPattern(m, "H1", "K7Q2");
-  const results: StepResult[] = [];
-  // Answer correct until the first step that drops a puddle, then miss it.
-  while (!pattern.scene.steps[results.length].drop) {
-    const r = answerStep(pattern.scene, pattern.quarterTurns, results, correctSpot(pattern, results));
-    if (r) results.push(r);
-  }
-  const incorrect = answerStep(pattern.scene, pattern.quarterTurns, results, [-50, -50]);
+  const scene: Scene = {
+    setup: ["The boss drops puddles."],
+    rule: ["Drop the puddle south."],
+    boss: { x: 50, y: 50, f: 0 },
+    overlays: [],
+    steps: [
+      { q: "Click your start.", z: { c: [50, 20], r: 10 }, a: ["North."] },
+      { q: "Where do you drop the puddle?", z: { c: [50, 80], r: 10 }, a: ["South."], drop: { r: 5, life: 3 } },
+      { q: "Click your end.", z: { c: [20, 50], r: 10 }, a: ["West."] },
+    ],
+  };
+  const first = answerStep(scene, 0, [], [50, 20]);
+  if (!first) throw new Error("no answer");
+  assert.isTrue(first.correct);
+  assert.isNull(first.drop, "a step with no puddle drops none");
+  const incorrect = answerStep(scene, 0, [first], [-50, -50]);
   if (!incorrect?.drop) throw new Error("no puddle");
   assert.isFalse(incorrect.correct);
   assert.isTrue(inZone(incorrect.drop, incorrect.z), "the puddle goes where it should have gone");
-  assert.equal(statusAfter(pattern.scene, [...results, incorrect]), results.length + 1 < pattern.scene.steps.length ? "incorrect" : "ask");
+  assert.equal(statusAfter(scene, [first, incorrect]), "incorrect");
 });
 
-test("a weapon mechanic is a party stack, proteans or a light party stack; most mechanics are one kind", () => {
-  assert.deepEqual(kindsOf(practiceDrill(M11S, "m-assault")), ["stack", "protean", "lightPartyStack"]);
-  assert.deepEqual(kindsOf(practiceDrill(M11S, "m-ultimate")), ["stack", "protean", "lightPartyStack"]);
-  assert.deepEqual(kindsOf(practiceDrill(M11S, "m-orbital")), ["sequence"]);
+test("a drill with one kind has that kind; one that can end in more ways has each", () => {
+  assert.deepEqual(kindsOf(practiceDrill(TEST_FIGHT, "t-spread")), ["spread"]);
+  assert.deepEqual(kindsOf(practiceDrill(TEST_FIGHT, "t-look")), ["later", "bait", "stack"]);
 });

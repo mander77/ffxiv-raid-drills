@@ -2,7 +2,8 @@
 // fight's pages open from its own address, and an unknown fight opens Home.
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import { assert, beforeAll, test, vi } from "vitest";
-import { renderAppAt, stubScreenMatrix, where } from "../render";
+import { stubScreenMatrix, where } from "../render";
+import { renderAppAt } from "../renderApp";
 
 // The catalogue lists both fights (test/twoFights.ts).
 vi.mock("../../src/data/fights", async (importOriginal) => (await import("../twoFights")).twoFights(importOriginal));

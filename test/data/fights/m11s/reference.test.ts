@@ -58,3 +58,20 @@ test("a mechanic's Timeline card answers with the timeline row the mechanic is i
     assert.isAbove(secs(TIMELINE[i + 2].t), start, e.name);
   }
 });
+
+test("the mechanics come in four phases, in order", () => {
+  assert.deepEqual(
+    ref.referenceByPhase(M11S).map((p) => p.phase.split(":")[0]),
+    ["Phase 1", "Phase 2", "Phase 3", "Phase 4"],
+  );
+});
+
+test("an id that is not a Learn card throws", () => {
+  assert.throws(() => learnCard("k-nothing"));
+});
+
+test("only the answers that differ between H1 and H2 are your own", () => {
+  assert.match(ref.slotAnswer(M11S, "k-sword", "H1") ?? "", /on his left/);
+  assert.match(ref.slotAnswer(M11S, "k-sword", "H2") ?? "", /on his right/);
+  assert.equal(ref.slotAnswer(M11S, "k-axe", "H1"), undefined);
+});

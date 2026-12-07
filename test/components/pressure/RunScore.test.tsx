@@ -4,10 +4,10 @@ import { MemoryRouter } from "react-router";
 import { assert, test } from "vitest";
 import { RunScore } from "../../../src/components/pressure/RunScore";
 import type { StepResult } from "../../../src/types";
-import { buildFight } from "../../m11s";
+import { TEST_FIGHT } from "../../fixtures/testFight";
 
 test("after the run: the score, and a Practice link for each mechanic with a miss", () => {
-  const fight = buildFight("H1", "K7Q2");
+  const fight = TEST_FIGHT.fullFight.build("H1", "K7Q2", {});
   const miss: StepResult = { p: [0, 0], correct: false, z: { c: [50, 50], r: 1 }, drop: null };
   const results = fight.segs.map((_seg, i) => (i === 0 ? [miss] : []));
   render(
