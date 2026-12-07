@@ -78,3 +78,18 @@ test("saved scores of version 2 come back, and scores of an older version are dr
   await useProgressStore.persist.rehydrate();
   assert.deepEqual(st().scores, {}, "version 1 had no fights");
 });
+
+test("saved scores that are not an object fall back to none, and the store still reads them", async () => {
+  for (const scores of [null, "broken", 3]) {
+    localStorage.setItem("raid-drills-progress", JSON.stringify({ state: { scores }, version: 2 }));
+    await useProgressStore.persist.rehydrate();
+    assert.deepEqual(st().scores, {}, `scores: ${JSON.stringify(scores)}`);
+    assert.deepEqual(scoresOf(st(), F, "H1"), {});
+    st().score({ fightId: F, slot: "H1", id: "k-sword", correct: true });
+    assert.deepEqual(scoresOf(st(), F, "H1")["k-sword"], { seen: 1, correct: 1 });
+  }
+
+  localStorage.setItem("raid-drills-progress", JSON.stringify({ state: {}, version: 2 }));
+  await useProgressStore.persist.rehydrate();
+  assert.deepEqual(st().scores, {}, "no scores saved");
+});
