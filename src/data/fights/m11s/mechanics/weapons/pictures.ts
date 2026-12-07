@@ -45,7 +45,7 @@ function gustsFrom(t: Point): Overlay[] {
 function jumpParty(s: SlotName, type: JumpWeaponType, a: number): Partial<Record<SlotName, Point>> {
   const st = buildJumpSet(s, [{ a, p: atAngle(a), type }]).steps[0],
     me = st.stand ?? (st.zone ? zoneCenter(st.zone) : CENTER);
-  const stack = withYourSpot(st, { p: me, z: st.zone });
+  const stack = withYourSpot(st, { spot: me, zone: st.zone });
   return Object.fromEntries(Object.entries(st.party ?? {}).map(([x, p]) => [x, p === "you" ? (stack.get(x as SlotName) ?? me) : p]));
 }
 

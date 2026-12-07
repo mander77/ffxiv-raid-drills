@@ -356,7 +356,7 @@ test("Crushing Comet: the stack marker shows on the other healer, who stands wit
   const at = markerAfter(3);
   const third = results[2].spot;
   assert.notDeepEqual(third, last);
-  const h2 = withYourSpot(scene.steps[2], { p: third, z: results[2].zone }).get("H2") ?? [0, 0];
+  const h2 = withYourSpot(scene.steps[2], { spot: third, zone: results[2].zone }).get("H2") ?? [0, 0];
   assert.equal(at, `translate(${round2(h2[0])} ${round2(h2[1])})`, "on H2, beside your last spot");
   assert.isUndefined(markerAfter(4), "gone once the party stacks");
 });

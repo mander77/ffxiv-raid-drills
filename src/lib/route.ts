@@ -28,7 +28,7 @@ export const THROW_TIME = 0.6;
     choice: closer than this, the runner does not move. */
 const NEAR = 0.5;
 
-/** One stop on the route: the spot `p`, the hit at `hitAt` (seconds into the fight) that the spot
+/** One stop on the route: its `spot`, the hit at `hitAt` (seconds into the fight) that the spot
     is for, and `showAt`, when that mechanic appears on the arena. `si` and `j` say which segment and
     step of the fight it answers. `pre` is the segment's own pre-position, when it has one: a
     first move known in advance. A `lookAhead` stop is a look-ahead step: it has an answer (the
@@ -39,9 +39,9 @@ const NEAR = 0.5;
     before that), and the first move of a mechanic on the split arena after another one there
     (the rest formation stands in the gap between the platforms).
     `knock` is a knockback at the hit: it throws the runner `dist` units straight away from `from`.
-    `z` is the step's correct area, on the correct route: the players who stack with you stay in it. */
+    `zone` is the step's correct area, on the correct route: the players who stack with you stay in it. */
 export interface Stop {
-  p: Point;
+  spot: Point;
   hitAt: number;
   showAt: number;
   si: number;
@@ -51,7 +51,7 @@ export interface Stop {
   clickAt?: number;
   straight?: boolean;
   knock?: { from: Point; dist: number };
-  z?: Zone;
+  zone?: Zone;
 }
 
 /** A step's knockback, turned with the arena, for its stop. */
@@ -98,12 +98,12 @@ export function correctRoute(f: Fight): Stop[] {
         if (!st.lookAhead) from = p; // a look-ahead does not move the player
         return [
           {
-            p,
+            spot: p,
             hitAt: seg.due[j],
             showAt: showOf(seg, j),
             si,
             j,
-            z,
+            zone: z,
             ...(pre ? { pre } : {}),
             ...(st.lookAhead ? { lookAhead: true } : {}),
             ...knockOf(st.knock, seg.quarterTurns),
@@ -125,7 +125,7 @@ export function clickRoute(f: Fight, clicks: Array<{ si: number; j: number; p: P
       return seg && hit != null
         ? [
             {
-              p: c.p,
+              spot: c.p,
               hitAt: hit,
               showAt: showOf(seg, c.j),
               si: c.si,
@@ -247,7 +247,7 @@ export function runnerAt(route: Stop[], t: number, rest: Point | RestAt): { at: 
       if ("moving" in before) return { at: before.moving, target };
       runner = before.done;
     }
-    const toSpot = moveTo(runner, stop.p, Math.max(lastHit + REACT, stop.clickAt ?? stop.showAt + SHOW_DELAY), t);
+    const toSpot = moveTo(runner, stop.spot, Math.max(lastHit + REACT, stop.clickAt ?? stop.showAt + SHOW_DELAY), t);
     if ("moving" in toSpot) return { at: toSpot.moving, target };
     runner = toSpot.done;
     if (stop.knock) {

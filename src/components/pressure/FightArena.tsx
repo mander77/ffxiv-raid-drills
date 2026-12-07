@@ -72,7 +72,7 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
   const [ease] = useState(() => new SplitEase());
   useFightFrame((s) => {
     const { at, target } = youAt(s);
-    const next = splitViewOf(target ? [at, target.p] : [at], split);
+    const next = splitViewOf(target ? [at, target.spot] : [at], split);
     // A state setter draws again only when the value changes: when the marker crosses the gap.
     setSplitView(next);
   });
@@ -348,7 +348,7 @@ function Runner({ slot, portal, fixed = false, head, bait }: RunnerProps) {
   const stretch = useArenaSizes().split?.tetherStretch ?? Number.POSITIVE_INFINITY;
   useFightFrame((s) => {
     const { at, target } = youAt(s);
-    const to = target?.p;
+    const to = target?.spot;
     const x = at[0].toFixed(2),
       y = at[1].toFixed(2);
     if (me.current) setAttr(me.current, "transform", `translate(${x} ${y})`);

@@ -55,7 +55,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         /** Where step i's data puts each player it names: a spot of its own, or with you. Worked out
             once for each step, as placedBefore reads the steps before it many times. */
         const placedAt = sc.steps.map((st, i) => {
-          const withYou = withYourSpot(st, { p: partyWent(results[i]), z: results[i].zone }, sceneRocksAt(sc, i, k), rock);
+          const withYou = withYourSpot(st, { spot: partyWent(results[i]), zone: results[i].zone }, sceneRocksAt(sc, i, k), rock);
           return new Map(
             Object.entries(st.party ?? {}).map(([who, spot]) => [
               who as SlotName,
@@ -96,13 +96,13 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     assert.isEmpty(watch.get("H1") ?? [], "you run your own route");
     // A stop of the main tank's that moves them: on the player they are there at its hit.
     const mt = watch.get("MT") ?? [];
-    const first = mt.find((x, i) => i > 0 && dist(x.p, mt[i - 1].p) > 5 && !x.pre);
+    const first = mt.find((x, i) => i > 0 && dist(x.spot, mt[i - 1].spot) > 5 && !x.pre);
     if (!first) throw new Error("the main tank never moves");
-    assert.isTrue(near(runnerAt(mt, first.hitAt, restOf(f, "MT")).at, first.p), "on the player, there at the hit");
+    assert.isTrue(near(runnerAt(mt, first.hitAt, restOf(f, "MT")).at, first.spot), "on the player, there at the hit");
     // In the run with no answers yet, they never leave for it.
     const run = partyRoutes(f, youAt, () => undefined).get("MT") ?? [];
     const waiting = runnerAt(run, first.hitAt + 5, restOf(f, "MT")).at;
-    assert.isFalse(near(waiting, first.p), "in the run, they wait for your answer");
+    assert.isFalse(near(waiting, first.spot), "in the run, they wait for your answer");
   });
 
   test("no two players stand on one spot, so every mark shows", () => {
@@ -133,7 +133,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           const route = routes.get(who) ?? [];
           // A player who is there already from the mechanic before gives nothing away.
           const before = route.filter((x) => x.hitAt <= seg.from).at(-1);
-          if (before && near(before.p, p)) continue;
+          if (before && near(before.spot, p)) continue;
           const at = runnerAt(route, seg.from - 0.01, restOf(f, who)).at;
           assert.isFalse(near(at, p), `${code} ${seg.title}: ${who} waits for the mechanic`);
         }
@@ -173,7 +173,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           const marker = sc.headMark && (sc.headMark.marker ?? "stack") === "stack" && (sc.headMark.stepIndex ?? 0) === j;
           if (st.drop || marker) return;
           const r = results[j],
-            stack = withYourSpot(st, { p: partyWent(r), z: r.zone }, sceneRocksAt(sc, j, k), rock);
+            stack = withYourSpot(st, { spot: partyWent(r), zone: r.zone }, sceneRocksAt(sc, j, k), rock);
           for (const [who, p] of stack) assert.isTrue(inZone(p, r.zone), `${d.id} ${code} step ${j}: ${who} in the area`);
         });
         void k;
@@ -188,7 +188,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         sc.steps.forEach((st, j) => {
           const r = results[j],
             rocks = sceneRocksAt(sc, j, k);
-          const near = [...withYourSpot(st, { p: partyWent(r), z: r.zone }, rocks, rock)].filter(
+          const near = [...withYourSpot(st, { spot: partyWent(r), zone: r.zone }, rocks, rock)].filter(
             ([, [x, y]]) => x < 2 || x > 98 || y < 2 || y > 98 || rocks.some((c) => dist([x, y], c) < rock + 2),
           );
           if (near.length) bad.add(`${d.id} step ${j}`);
