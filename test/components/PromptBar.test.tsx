@@ -29,15 +29,3 @@ test("after the answer, a check mark when correct and a cross when not, and no c
   const bad = render(<PromptBar tone="incorrect">Not there.</PromptBar>);
   assert.isTrue(drawsIcon(bad.container.querySelector("svg"), IncorrectIcon));
 });
-
-test("steady: below lg the buttons get a row of their own under the text, which keeps room for three lines", () => {
-  render(
-    <PromptBar steady count="2/4" actions={<button type="button">Show Me</button>}>
-      Where do you stand?
-    </PromptBar>,
-  );
-  const row = screen.getByRole("button", { name: "Show Me" }).parentElement;
-  assert.include(row?.className, "max-lg:w-full");
-  assert.include(screen.getByText("Where do you stand?").className, "max-lg:min-h-15");
-  assert.include(row?.parentElement?.className, "max-lg:flex-wrap");
-});

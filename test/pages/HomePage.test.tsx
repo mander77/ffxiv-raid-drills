@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { assert, test } from "vitest";
 import { CheatSheetTabIcon, LearnTabIcon, PracticeTabIcon, PressureTabIcon, TimelineTabIcon } from "../../src/components/icons";
@@ -13,7 +13,7 @@ test("Home links to the tabs that exist, in order, and shows your slot", () => {
       <HomePage />
     </MemoryRouter>,
   );
-  const cards = screen.getAllByRole("listitem").map((li) => li.querySelector("a")?.getAttribute("href"));
+  const cards = screen.getAllByRole("listitem").map((li) => within(li).getByRole("link").getAttribute("href"));
   assert.deepEqual(cards, ["/learn", "/practice", "/timeline", "/pressure", "/sheet"]);
   assert.match(screen.getByText(/You are set as/).textContent ?? "", /You are set as H2./);
   assert.ok(screen.getByRole("img", { name: /your spot is the green area/ }));

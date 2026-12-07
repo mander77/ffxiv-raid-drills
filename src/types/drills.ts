@@ -178,16 +178,16 @@ export interface Scene {
   party?: { slot: SlotName; start?: Partial<Record<SlotName, Point>> };
 }
 
+/** A marker on a player's head: a stack marker, a spread marker (a target circle) or a meteor
+    marker (`HeadMarker` draws it). */
+export type Marker = "stack" | "spread" | "meteor";
+
 /** What you do in a Practice mechanic: spread out, stack (the whole party, in pairs, in light
     parties, with the four on your platform, or by role), stack in a line from the boss, bait an attack (bring it to where it should
     go), drop puddles in order, take your clock spot for proteans, dodge a set order of attacks, soak a tower (one that knocks
     you back, or one for a tank), line up behind a blocker for a wild charge, act on what the boss showed earlier
     (look ahead), get knocked back to your spot, stretch a tether, stay close to the player
     you are tethered to, or take a tank buster alone or shared. Practice's list of mechanics shows it as an icon. */
-/** A marker on a player's head: a stack marker, a spread marker (a target circle) or a meteor
-    marker (`HeadMarker` draws it). */
-export type Marker = "stack" | "spread" | "meteor";
-
 export type DrillKind =
   | "spread"
   | "stack"

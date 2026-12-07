@@ -382,7 +382,9 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      M11S fight the way the engine reads it, and gives a card's correct answer
                      (correctAnswer); test/fixtures/testFight is a made-up
                      second fight, small, with what the engine tests need (two mechanics, one of
-                     two steps, and the party). test/fights.ts loads
+                     two steps, and the party). test/twoFights.ts mocks the
+                     catalogue with M11S and the test fight (twoFights), for the tests of what
+                     shows only with two fights. test/fights.ts loads
                      every fight (FIGHT_DATA, which the safety tests loop over) and gives
                      ENGINE_FIGHTS (FIGHT_DATA and the test fight): the engine tests run on each,
                      and MANY_FIGHTS_TIMEOUT, the time limit of a test that builds many fights.
