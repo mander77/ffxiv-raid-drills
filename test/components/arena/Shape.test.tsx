@@ -1,12 +1,29 @@
+// How Shape draws a piece, on the made-up test fight: a rock at the fight's rock radius, and the
+// shadow a rock casts. M11S's own rocks are in test/data/fights/m11s/arenaPictures.test.tsx.
 import { assert, test } from "vitest";
 import { Shape } from "../../../src/components/arena/Shape";
-import { behindRock, COMET_R, shockwave } from "../../../src/data/fights/m11s/attacks";
+import { standardAttacks } from "../../../src/lib/attacks";
 import { dist } from "../../../src/lib/geometry";
 import type { Overlay, Point } from "../../../src/types";
+import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render } from "../../render";
 
 const ROCK: Point = [10, 90];
 const BOSS: Point = [50, 50];
+/** The test fight's rock radius, in arena units. */
+const ROCK_R = TEST_FIGHT.arena.rock ?? Number.NaN;
+/** The standard attacks on an arena 50 yalms across each way: one yalm is one arena unit. */
+const ATTACK = standardAttacks(50);
+/** A raidwide from the boss that the rock blocks. */
+const shockwave = (from: Point, rock: Point): Overlay => ATTACK.lineOfSight(from, rock, ROCK_R);
+/** True when the rock hides p from an attack sent out from `from`: the straight line from `from`
+    to p passes through the rock. */
+function behindRock(from: Point, rock: Point, p: Point): boolean {
+  const v: Point = [p[0] - from[0], p[1] - from[1]],
+    len2 = v[0] * v[0] + v[1] * v[1];
+  const k = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((rock[0] - from[0]) * v[0] + (rock[1] - from[1]) * v[1]) / len2));
+  return dist([from[0] + v[0] * k, from[1] + v[1] * k], rock) < ROCK_R;
+}
 
 /** One piece, drawn on its own. */
 const drawn = (o: Overlay): HTMLElement =>
@@ -40,17 +57,17 @@ const edgesOf = (poly: readonly Point[]): [Point, Point][] => poly.map((p, i) =>
 test("a rock is drawn at the size it blocks: never smaller, and not much bigger", () => {
   const [rock] = polygonsOf({ t: "rock", x: ROCK[0], y: ROCK[1] });
   // Rounded to 2 decimals in the drawing: a hair of slack.
-  for (const [a, b] of edgesOf(rock)) assert.isAtLeast(edgeDist(a, b, ROCK), COMET_R - 0.01, "every edge outside the circle it blocks");
-  for (const p of rock) assert.isAtMost(dist(p, ROCK), COMET_R * 1.15, "every corner close to that circle");
+  for (const [a, b] of edgesOf(rock)) assert.isAtLeast(edgeDist(a, b, ROCK), ROCK_R - 0.01, "every edge outside the circle it blocks");
+  for (const p of rock) assert.isAtMost(dist(p, ROCK), ROCK_R * 1.15, "every corner close to that circle");
 });
 
 test("a cracked rock still reaches out to the size it blocks", () => {
   const pieces = polygonsOf({ t: "rock", x: ROCK[0], y: ROCK[1], state: "broken" });
   assert.lengthOf(pieces, 4);
   // The outer edges: both ends on the rock's outline, not on a crack inside it.
-  const outer = pieces.flatMap(edgesOf).filter(([a, b]) => dist(a, ROCK) >= COMET_R && dist(b, ROCK) >= COMET_R);
+  const outer = pieces.flatMap(edgesOf).filter(([a, b]) => dist(a, ROCK) >= ROCK_R && dist(b, ROCK) >= ROCK_R);
   assert.isAtLeast(outer.length, 6);
-  for (const [a, b] of outer) assert.isAtLeast(edgeDist(a, b, ROCK), COMET_R - 0.01);
+  for (const [a, b] of outer) assert.isAtLeast(edgeDist(a, b, ROCK), ROCK_R - 0.01);
 });
 
 test("a player the rock hides looks hidden: the drawn rock and its shadow hold every hidden spot", () => {

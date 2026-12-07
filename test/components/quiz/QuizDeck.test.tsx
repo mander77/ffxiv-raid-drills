@@ -4,11 +4,19 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeEach, test } from "vitest";
 import { QuizDeck } from "../../../src/components/quiz/QuizDeck";
-import { LEARN_CARDS } from "../../../src/data/fights/m11s/cards";
 import { inFightOrder } from "../../../src/lib/practice";
+import type { FightData, QuizItem } from "../../../src/types";
+import { TEST_FIGHT } from "../../fixtures/testFight";
 import { openRoute, resetStores, where } from "../../render";
 
-const CARDS = [...LEARN_CARDS].sort(inFightOrder).slice(0, 3);
+/** The test fight's Learn card, and two more like it, each with its picture. */
+const LEARN = TEST_FIGHT.learnCards[0];
+const CARDS: QuizItem[] = [LEARN, { ...LEARN, id: "t-learn-2", order: 2 }, { ...LEARN, id: "t-learn-3", order: 3 }].sort(inFightOrder);
+const FIGHT: FightData = {
+  ...TEST_FIGHT,
+  learnCards: CARDS,
+  pictures: Object.fromEntries(CARDS.map((c) => [c.id, TEST_FIGHT.pictures[LEARN.id]])),
+};
 const CHIPS = [
   { name: "First", ids: [CARDS[0].id] },
   { name: "Last", ids: [CARDS[1].id, CARDS[2].id] },
@@ -19,9 +27,13 @@ beforeEach(() => {
 });
 
 const open = (path: string) =>
-  openRoute(path, {
-    "/learn/:card?": <QuizDeck tab="learn" items={CARDS} chips={CHIPS} chipLabel="Go to a Mechanic" />,
-  });
+  openRoute(
+    path,
+    {
+      "/learn/:card?": <QuizDeck tab="learn" items={CARDS} chips={CHIPS} chipLabel="Go to a Mechanic" />,
+    },
+    FIGHT,
+  );
 
 test("with no card in the address it opens the first card", () => {
   open("/learn");

@@ -5,7 +5,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, assert, beforeAll, beforeEach, test, vi } from "vitest";
 import { PageErrorBoundary } from "../../src/components/PageErrorBoundary";
 import type { FightEntry } from "../../src/data/fights";
-import { renderAppAt, stubScreenMatrix } from "../render";
+import { stubScreenMatrix } from "../render";
+import { renderAppAt } from "../renderApp";
 
 // The Learn page's file is missing, as after a deploy removed it.
 vi.mock("../../src/pages/LearnPage", () => {

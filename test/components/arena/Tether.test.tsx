@@ -1,8 +1,13 @@
+// A tether from its portal to a player, on the made-up test fight: red until it is stretched.
+// M11S's stretch distance is in test/data/fights/m11s/arenaPictures.test.tsx.
 import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { Tether } from "../../../src/components/arena/Tether";
-import { TETHER_STRETCH } from "../../../src/data/fights/m11s/attacks";
+import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render } from "../../render";
+
+/** The test fight's stretch distance. */
+const TETHER_STRETCH = TEST_FIGHT.arena.split?.tetherStretch ?? Number.NaN;
 
 const draw = (to: [number, number], opts: { stretched?: boolean; fixed?: boolean } = {}) =>
   render(

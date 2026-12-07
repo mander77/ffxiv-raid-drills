@@ -4,10 +4,10 @@ import userEvent from "@testing-library/user-event";
 import { assert, test, vi } from "vitest";
 import { FightPanel } from "../../../src/components/pressure/FightPanel";
 import { newFightState, viewOf } from "../../../src/lib/fight";
-import { buildFight } from "../../m11s";
+import { TEST_FIGHT } from "../../fixtures/testFight";
 import { renderOnClock } from "../../render";
 
-const FIGHT = buildFight("H1", "K7Q2");
+const FIGHT = TEST_FIGHT.fullFight.build("H1", "K7Q2", {});
 
 /** The panel at fight time t, after one frame of the fight clock. */
 function panelAt(t: number) {

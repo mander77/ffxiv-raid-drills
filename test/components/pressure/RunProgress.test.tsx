@@ -3,12 +3,12 @@ import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { RunProgress } from "../../../src/components/pressure/RunProgress";
 import { newFightState } from "../../../src/lib/fight";
-import { buildFight } from "../../m11s";
+import { TEST_FIGHT } from "../../fixtures/testFight";
 import { renderOnClock } from "../../render";
 
 test("the run's progress counts mechanics", () => {
   const frame = renderOnClock(<RunProgress />);
-  const s = newFightState("run", buildFight("H1", "K7Q2"));
+  const s = newFightState("run", TEST_FIGHT.fullFight.build("H1", "K7Q2", {}));
   const n = s.fight.segs.length;
   frame(s);
   assert.ok(screen.getByText(`Mechanic 1 of ${n}`));

@@ -1,14 +1,18 @@
 // A zone's label sits beside its area, never on it, so even a small correct area stays in sight.
+// The rules run on the made-up test fight; M11S's own labels are in
+// test/data/fights/m11s/arenaPictures.test.tsx.
 
 import { assert, test } from "vitest";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
 import { Shape } from "../../../src/components/arena/Shape";
 import { ZoneLabel } from "../../../src/components/arena/ZoneLabel";
-import { M11S } from "../../../src/data/fights/m11s";
 import { stepZone, zoneCorners } from "../../../src/lib/geometry";
+import { READY_SLOTS } from "../../../src/lib/party";
 import { buildPattern } from "../../../src/lib/practice";
 import { practiceDrill } from "../../../src/lib/reference";
 import type { Zone } from "../../../src/types";
+import { CODES } from "../../codes";
+import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render, staticMarkup } from "../../render";
 
 /** The label's box, as [x0, y0, x1, y1]. */
@@ -31,14 +35,17 @@ function zoneBox(z: Zone): number[] {
   ];
 }
 
-test("the label of a small area decided by a rule (a tower half) sits beside it, not on it", () => {
-  const drill = practiceDrill(M11S, "m-split-tower");
-  for (const code of ["2222", "2345", "3K7Q"]) {
-    const z = stepZone(buildPattern(drill, "H1", code).scene.steps[0], []);
-    if (!z) throw new Error("no zone");
-    const html = staticMarkup(<ZoneLabel zone={z} kind="go" boss={[50, 50]} />);
-    assert.isFalse(overlap(labelBox(html), zoneBox(z)), `code ${code}`);
-  }
+test("the label of every step's area sits beside it, not on it", () => {
+  for (const drill of TEST_FIGHT.drills)
+    for (const s of READY_SLOTS) {
+      const { scene } = buildPattern(drill, s, CODES[0]);
+      for (const [i, st] of scene.steps.entries()) {
+        const z = stepZone(st, []);
+        if (!z) throw new Error("no zone");
+        const html = staticMarkup(<ZoneLabel zone={z} kind="go" boss={[scene.boss?.x ?? 50, scene.boss?.y ?? 50]} />);
+        assert.isFalse(overlap(labelBox(html), zoneBox(z)), `${drill.id} ${s} step ${i + 1}`);
+      }
+    }
 });
 
 test("a label keeps clear of the name tags on the arena", () => {
@@ -52,8 +59,8 @@ test("a label keeps clear of the name tags on the arena", () => {
 });
 
 test("Show Me draws the area's outline again over the players' marks, under your own", () => {
-  const drill = practiceDrill(M11S, "m-split-tower");
-  const { scene, quarterTurns } = buildPattern(drill, "H1", "2222");
+  const drill = practiceDrill(TEST_FIGHT, "t-spread");
+  const { scene, quarterTurns } = buildPattern(drill, "H1", CODES[0]);
   const { container } = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint />);
   const layerOf = (el: Element | null) => el?.closest("[data-layer]")?.getAttribute("data-layer");
   assert.equal(layerOf(container.querySelector(".zone.pick:not(.edge)")), "zones", "the filled area under the marks");
@@ -83,6 +90,7 @@ test("a zone label on the boss moves straight out of his ring", () => {
   // A small zone on the boss's south side: above it would be on him, so the label goes south.
   const svg = staticMarkup(<ZoneLabel zone={{ c: [50, 55], r: 3 }} kind="correct" boss={[50, 50]} />);
   const y = Number(svg.match(/<rect x="[\d.-]+" y="([\d.-]+)"/)?.[1]);
-  assert.isAtLeast(y, 50 + 14.5, "the box's top is past his ring and its ticks");
+  // His hitbox ring, and its flank ticks 2 units past it.
+  assert.isAtLeast(y, 50 + TEST_FIGHT.arena.hitbox + 2, "the box's top is past his ring and its ticks");
   assert.include(svg, 'x="41.5"', "straight below him");
 });

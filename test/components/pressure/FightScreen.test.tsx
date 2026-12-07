@@ -4,12 +4,12 @@ import userEvent from "@testing-library/user-event";
 import { assert, beforeAll, test, vi } from "vitest";
 import { FightScreen } from "../../../src/components/pressure/FightScreen";
 import { TooltipProvider } from "../../../src/components/ui/tooltip";
-import { buildFight } from "../../m11s";
+import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render, stubScreenMatrix } from "../../render";
 
 beforeAll(stubScreenMatrix);
 
-const FIGHT = buildFight("H1", "K7Q2");
+const FIGHT = TEST_FIGHT.fullFight.build("H1", "K7Q2", {});
 
 test("the player opens paused at its moment, on the mechanic there", () => {
   const seg = FIGHT.segs[0];

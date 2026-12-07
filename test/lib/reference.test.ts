@@ -1,25 +1,56 @@
-// The Cheat Sheet's lookups into a fight's cards, drills and reference.
+// The Cheat Sheet's lookups into a fight's cards, drills and reference, on the made-up test fight.
+// M11S's own reference is in test/data/fights/m11s/reference.test.ts.
 import { assert, test } from "vitest";
-import { M11S } from "../../src/data/fights/m11s";
+import { partyOf } from "../../src/lib/party";
 import * as ref from "../../src/lib/reference";
+import type { FightData, QuizItem } from "../../src/types";
+import { TEST_FIGHT } from "../fixtures/testFight";
 
-const learnCard = (id: string) => ref.learnCard(M11S, id);
-const slotAnswer = (id: string, slot: "H1" | "H2") => ref.slotAnswer(M11S, id, slot);
-const referenceByPhase = () => ref.referenceByPhase(M11S);
+/** A Learn card in a phase, whose answer is the same for every slot, or names your light party. */
+const card = (id: string, phase: string, byLightParty = false): QuizItem => ({
+  id,
+  order: 1,
+  phase,
+  time: "0:10",
+  build: (s) => ({
+    prompt: "Where do you go?",
+    options: [{ t: byLightParty ? `Light party ${partyOf(s).lp}'s side.` : "South.", correct: true }, { t: "North." }],
+    why: ["The test says so."],
+    rule: ["Test rule."],
+  }),
+});
 
-test("the mechanics come in four phases, in order", () => {
+/** The test fight with three Learn cards in two phases, each a mechanic of the reference. */
+const TWO_PHASES: FightData = {
+  ...TEST_FIGHT,
+  learnCards: [card("a", "Phase 1: A"), card("b", "Phase 1: A", true), card("c", "Phase 2: B")],
+  reference: ["a", "b", "c"].map((id) => ({ name: id, picture: id, cards: [id], drills: [] })),
+};
+
+test("the mechanics come in their phases, in order", () => {
   assert.deepEqual(
-    referenceByPhase().map((p) => p.phase.split(":")[0]),
-    ["Phase 1", "Phase 2", "Phase 3", "Phase 4"],
+    ref.referenceByPhase(TWO_PHASES).map((p) => [p.phase, p.entries.map((e) => e.name)]),
+    [
+      ["Phase 1: A", ["a", "b"]],
+      ["Phase 2: B", ["c"]],
+    ],
+  );
+  assert.deepEqual(
+    ref.referenceByPhase(TEST_FIGHT).map((p) => p.phase),
+    [ref.learnCard(TEST_FIGHT, "t-learn").phase],
   );
 });
 
-test("an id that is not a Learn card throws", () => {
-  assert.throws(() => learnCard("k-nothing"));
+test("an id that is not a card or a drill throws", () => {
+  assert.equal(ref.learnCard(TEST_FIGHT, "t-learn").id, "t-learn");
+  assert.throws(() => ref.learnCard(TEST_FIGHT, "k-nothing"));
+  assert.throws(() => ref.practiceDrill(TEST_FIGHT, "k-nothing"));
+  assert.throws(() => ref.timelineCard(TEST_FIGHT, "k-nothing"));
 });
 
 test("only the answers that differ between H1 and H2 are your own", () => {
-  assert.match(slotAnswer("k-sword", "H1") ?? "", /on his left/);
-  assert.match(slotAnswer("k-sword", "H2") ?? "", /on his right/);
-  assert.equal(slotAnswer("k-axe", "H1"), undefined);
+  assert.equal(ref.slotAnswer(TWO_PHASES, "b", "H1"), "Light party 1's side.");
+  assert.equal(ref.slotAnswer(TWO_PHASES, "b", "H2"), "Light party 2's side.");
+  assert.isUndefined(ref.slotAnswer(TWO_PHASES, "a", "H1"));
+  assert.isUndefined(ref.slotAnswer(TEST_FIGHT, "t-learn", "H1"));
 });

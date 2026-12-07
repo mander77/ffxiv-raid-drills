@@ -372,9 +372,16 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      change. Their checks are in test/safety.ts. The engine tests in test/lib/
                      (fight, route, partyRoute, rest, scene, scoring, fightBuild, practice,
                      pressure) loop over ENGINE_FIGHTS the same way: a rule of the shared code is
-                     tested on every fight, and never names a fight. A fight's own cases (the
-                     scythe, Ecliptic, Arena Split, its knockbacks and its moments on the clock)
-                     are in test/data/fights/<id>/, with its sources; the
+                     tested on every fight. No test in test/lib, test/components, test/hooks,
+                     test/pages or test/stores imports a fight's folder, test/m11s.ts or
+                     test/m11sCodes.ts: each runs on the test fight, on ENGINE_FIGHTS or on a
+                     small scene of its own. A fight's own cases (the scythe, Ecliptic, Arena
+                     Split, its knockbacks, its moments on the clock, and its cards, mechanics,
+                     picks and pictures on the screens) are in test/data/fights/<id>/, with its
+                     sources: M11S's cases of the components and pages are in liveArena,
+                     arenaPictures, fightArena, components and pages there, each engine test's
+                     first lines name the file. The BossMod abilities of every fight's sources
+                     are in test/data/fights/attacks.test.ts. The
                      tests of scripts/ in test/scripts/, the check of docs/how-it-works.md in test/docs/. The helpers stay in test/ itself.
                      test/slots.ts gives
                      the slots each drill of a fight is tested for (slotsOf(fight, id): a role plays
@@ -406,13 +413,16 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      FEW_FIGHT_CASES, M11S's engineCasesOf) and fightTest, whose `fights`
                      fixture builds FIGHT_CASES once per test file. Tests that read the same fights share one file, so the fixture
                      builds them once. A test loops over these lists, never over random repeats. test/render.tsx draws
-                     inside a fight (render and staticMarkup, M11S unless a test names another),
+                     inside a fight (render, renderAt, openRoute, staticMarkup and renderOnClock:
+                     the test fight unless a test names another; a test that needs M11S passes it),
                      the router set-up for page tests (renderAt; openRoute, pages at their routes),
                      the stores as a new player finds them (resetStores), a media query stub
                      (stubMatchMedia), an arena piece in an svg (drawInSvg), a kind's square
                      (kindSquare), whether an svg draws an icon (drawsIcon: an icon has no role,
-                     so a test compares its shapes), the whole app in an awaited act
-                     (renderAppAt), and renderOnClock, a fight clock for a component. A test
+                     so a test compares its shapes), and renderOnClock, a fight clock for a
+                     component. test/renderApp.tsx draws the whole app in an awaited act
+                     (renderAppAt), with the real catalogue; it is apart, so a test that draws
+                     only a component does not load App. A test
                      finds elements by role and text, never by a lucide or Tailwind class; only the
                      arena's own SVG pieces, which have no role, are checked by their shapes.
                      test/sequencer.ts orders the test files, the longest first from both

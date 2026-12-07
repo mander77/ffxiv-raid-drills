@@ -1,18 +1,19 @@
-// The casts coming up (CastList) on Pressure: beside the arena, and sideways under it.
+// The casts coming up (CastList) on Pressure: beside the arena, and sideways under it, on the
+// made-up test fight. M11S's own casts are in test/data/fights/m11s/components.test.tsx.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, test, vi } from "vitest";
 import { CastList } from "../../../src/components/pressure/CastList";
 import type { CastControls } from "../../../src/hooks/useCastTimeline";
 import { FightFrameContext, FightFrames } from "../../../src/hooks/useFightFrame";
 import { newFightState } from "../../../src/lib/fight";
-import { buildFight } from "../../m11s";
+import { TEST_FIGHT } from "../../fixtures/testFight";
 
 /** Draw a timeline, then run the fight clock at `t` seconds: the first frame puts the casts in
     the list, the second moves them and writes their seconds. */
 function showAt(timeline: React.ReactNode, t: number): HTMLElement {
   const frames = new FightFrames();
   render(<FightFrameContext value={frames}>{timeline}</FightFrameContext>);
-  const s = newFightState("watch", buildFight("H1", "K7Q2"));
+  const s = newFightState("watch", TEST_FIGHT.fullFight.build("H1", "K7Q2", {}));
   s.t = t;
   for (let frame = 0; frame < 2; frame++) {
     act(() => {
@@ -33,13 +34,14 @@ for (const [name, lineAxis, axis] of [
 ] as const) {
   const timeline = <CastList axis={lineAxis} />;
   test(`${name} lists the casts of the next 30 seconds, with their seconds to go`, () => {
-    const list = within(showAt(timeline, 46)).getByRole("list");
+    const list = within(showAt(timeline, 40)).getByRole("list");
     const names = within(list)
       .getAllByRole("listitem")
       .map((li) => li.textContent);
-    // Assault Evolved goes off at 50.4: 5 seconds to go.
-    assert.include(names, "5Assault Evolved 1");
-    for (const n of names) assert.notInclude(n, "Void Stardust into");
+    // Test Raidwide goes off at 46: 6 seconds to go.
+    assert.include(names, "6Test Raidwide");
+    // Test Split 2 goes off at 75, 35 seconds away.
+    for (const n of names) assert.notInclude(n, "Test Split 2");
   });
 
   test(`${name} has a key to its squares: a cast and a hit`, () => {
@@ -55,10 +57,10 @@ for (const [name, lineAxis, axis] of [
 
   test(`${name} in the player: a click on a cast goes to it`, () => {
     const controls = spyControls();
-    const box = showAt(<CastList axis={lineAxis} controls={controls} />, 46);
-    fireEvent.click(within(box).getByRole("button", { name: "Go to Assault Evolved 1" }));
-    // Assault Evolved 1 goes off at 50.4.
-    assert.closeTo(controls.goTo.mock.calls[0][0], 50.4, 0.05);
+    const box = showAt(<CastList axis={lineAxis} controls={controls} />, 40);
+    fireEvent.click(within(box).getByRole("button", { name: "Go to Test Raidwide" }));
+    // Test Raidwide goes off at 46.
+    assert.closeTo(controls.goTo.mock.calls[0][0], 46, 0.05);
   });
 
   test(`${name} in the player: a drag holds the clock, moves it on, and lets go`, () => {

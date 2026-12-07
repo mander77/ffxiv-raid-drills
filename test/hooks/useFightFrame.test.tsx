@@ -4,9 +4,9 @@ import { useState } from "react";
 import { assert, test } from "vitest";
 import { FightFrameContext, FightFrames, useFightFrame } from "../../src/hooks/useFightFrame";
 import { type FightState, newFightState } from "../../src/lib/fight";
-import { buildFight } from "../m11s";
+import { TEST_FIGHT } from "../fixtures/testFight";
 
-const state = (): FightState => newFightState("watch", buildFight("H1", "K7Q2"), { paused: true });
+const state = (): FightState => newFightState("watch", TEST_FIGHT.fullFight.build("H1", "K7Q2", {}), { paused: true });
 
 test("a frame runs every part, and leaves nothing more to draw", () => {
   const frames = new FightFrames();
