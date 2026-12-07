@@ -36,7 +36,7 @@ describe("no correct answer stands in an attack", () => {
         for (const code of CODES) {
           const { scene } = buildPattern(drill, s, code);
           scene.steps.forEach((step, i) => {
-            if (!step.a[0].startsWith("Scythe") || !step.z) return;
+            if (!step.answer[0].startsWith("Scythe") || !step.z) return;
             const zone = step.z;
             for (let x = 0; x <= 100; x += 0.5)
               for (let y = 0; y <= 100; y += 0.5) {

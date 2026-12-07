@@ -42,12 +42,12 @@ test("polar finds the point at an angle clockwise from north, and dist measures 
 });
 
 test("stepZone gives a step's fixed zone, or builds it from the answers so far", () => {
-  const fixed: Step = { question: "", a: [], z: { c: [50, 50], r: 5 } };
+  const fixed: Step = { question: "", answer: [], z: { c: [50, 50], r: 5 } };
   assert.deepEqual(stepZone(fixed, []), { c: [50, 50], r: 5 });
-  const built: Step = { question: "", a: [], zf: (res: StepResult[]) => ({ c: res[0].p, r: 3 }) };
+  const built: Step = { question: "", answer: [], zf: (res: StepResult[]) => ({ c: res[0].p, r: 3 }) };
   const res: StepResult[] = [{ p: [10, 20], correct: true, z: { c: [10, 20], r: 3 }, drop: null }];
   assert.deepEqual(stepZone(built, res), { c: [10, 20], r: 3 });
-  assert.isUndefined(stepZone({ question: "", a: [] }, []));
+  assert.isUndefined(stepZone({ question: "", answer: [] }, []));
 });
 
 test("takeTetherEnd: a taken tether ends at its player on its line, else at its rock", () => {

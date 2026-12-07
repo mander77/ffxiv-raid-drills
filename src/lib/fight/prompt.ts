@@ -44,7 +44,7 @@ export function promptOf(s: FightState): Prompt {
   }
   if (seg && held >= 0) {
     // Look ahead: the first line of the look-ahead answer, up to its first colon or full stop.
-    const a = seg.scene.steps[held].a[0];
+    const a = seg.scene.steps[held].answer[0];
     const cut = a.search(/[:.]/);
     const what = cut > 0 ? a.slice(0, cut) : a;
     return { tone: "later", count: "✓", text: `Look ahead: ${what.charAt(0).toLowerCase()}${what.slice(1)}.`, ring: null };
@@ -62,7 +62,7 @@ export function promptOf(s: FightState): Prompt {
       tone: urgent ? "urgent" : "ask",
       count: s.paused ? `${j + 1}/${seg.due.length}` : left.toFixed(1),
       // The HUD has room for the move itself: the first line of the answer.
-      text: watch ? seg.scene.steps[j].a[0] : seg.scene.steps[j].question,
+      text: watch ? seg.scene.steps[j].answer[0] : seg.scene.steps[j].question,
       ring: s.paused ? null : { empty: 1 - Math.min(1, left / Math.max(0.1, seg.due[j] - start)), urgent: left <= URGENT && !watch },
     };
   }

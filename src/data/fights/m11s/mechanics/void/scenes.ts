@@ -82,25 +82,29 @@ export function buildOrbital(): { overlays: Overlay[]; steps: Step[] } {
       {
         question: "Before the #1 lines and Fire and Fury: where do you stand?",
         z: { fn: (p) => mid(p) && side(p) && misses(p, [0]), label: spot(c2, r2), show: safeSquares([0]) },
-        a: ["At his side, under the boss.", "Pick a middle square the #1 lines miss.", "Best start: the square where the #2 lines cross."],
+        answer: [
+          "At his side, under the boss.",
+          "Pick a middle square the #1 lines miss.",
+          "Best start: the square where the #2 lines cross.",
+        ],
         reveal: [...FIRE_AND_FURY, ...lanes([0])],
       },
       {
         question: "The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?",
         z: { fn: (p) => mid(p) && misses(p, [1]), label: spot(3 - c2, 3 - r2), show: safeSquares([1]) },
-        a: ["Cross under the boss to the opposite middle square.", "The #2 lines miss it."],
+        answer: ["Cross under the boss to the opposite middle square.", "The #2 lines miss it."],
         reveal: lanes([1]),
       },
       {
         question: "The #2 lines went off. Where do you go now?",
         z: last,
-        a: ["Cross back to where the #2 lines crossed.", "The #3 and #4 lines miss it, so stay there."],
+        answer: ["Cross back to where the #2 lines crossed.", "The #3 and #4 lines miss it, so stay there."],
         reveal: lanes([2]),
       },
       {
         question: "The #3 lines went off. The #4 lines are next. Where now?",
         z: last,
-        a: ["Stay there.", "The #4 lines miss it too."],
+        answer: ["Stay there.", "The #4 lines miss it too."],
         reveal: lanes([3]),
       },
     ],
@@ -125,7 +129,7 @@ function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORT
     {
       question: "Where do you drop the first puddle?",
       z: firstPuddle(start.p, c),
-      a: start.a,
+      answer: start.a,
       drop: VOID_PUDDLE,
       bait: VOID_PUDDLE.r,
       party: withYou,
@@ -133,14 +137,14 @@ function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORT
     {
       question: "Second puddle?",
       zf: next,
-      a: ["Just outside your first puddle, one small step clockwise.", "Stay in max melee."],
+      answer: ["Just outside your first puddle, one small step clockwise.", "Stay in max melee."],
       drop: VOID_PUDDLE,
       party: withYou,
     },
     {
       question: "Third puddle?",
       zf: next,
-      a: ["Just outside the second puddle, clockwise again.", "Stay in max melee."],
+      answer: ["Just outside the second puddle, clockwise again.", "Stay in max melee."],
       drop: VOID_PUDDLE,
       party: withYou,
     },
@@ -158,14 +162,18 @@ function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORT
             // Comet's spread circles: yours, and the tanks' and melee's on their fixed spots, which must miss you.
             revealAt: (p) => [spreadHit(p), ...tankMeleeSpreads],
             hits: tankMeleeSpreads,
-            a: ["Any open spot. Healers and ranged have no fixed spread spot.", "Keep away from the tank and melee spots.", ...spreadMore],
+            answer: [
+              "Any open spot. Healers and ranged have no fixed spread spot.",
+              "Keep away from the tank and melee spots.",
+              ...spreadMore,
+            ],
           }
         : {
             question: "Puddles done. Where does the party stack?",
             zf: next,
             revealAt: (p) => [crushingComet(p)],
             party: withYou,
-            a: [VOID_STACK_RULE, "Stay in max melee."],
+            answer: [VOID_STACK_RULE, "Stay in max melee."],
           },
   ];
 }
@@ -195,7 +203,11 @@ function fixedCometStep(s: SlotName, mine: { p: Point; dir: string }, c: Point, 
     early: (["MT", "OT", "M1", "M2"] as const).filter((x) => x !== s),
     revealAt: (p) => [spreadHit(p), ...others],
     hits: others,
-    a: [`Your fixed spot: ${f ? "relative " : ""}${mine.dir}, in max melee.`, "Tanks and melee have fixed spread spots.", ...spreadMore],
+    answer: [
+      `Your fixed spot: ${f ? "relative " : ""}${mine.dir}, in max melee.`,
+      "Tanks and melee have fixed spread spots.",
+      ...spreadMore,
+    ],
   };
 }
 
@@ -232,7 +244,7 @@ export function voidIntoWeapons(s: SlotName, spread: boolean, A: JumpSet, stackO
       question: "Look Ahead: which weapon goes first after Void Stardust? Click it.",
       z: { c: first.p, r: 9 },
       lookAhead: true,
-      a: ["The " + first.type + ", " + where + ": its flat side is square to the boss.", FAR_WEAPON_RULE],
+      answer: ["The " + first.type + ", " + where + ": its flat side is square to the boss.", FAR_WEAPON_RULE],
     },
     ...voidSteps(s, spread),
     // The weapons start here, and the puddles are gone.
@@ -240,7 +252,7 @@ export function voidIntoWeapons(s: SlotName, spread: boolean, A: JumpSet, stackO
       ...A.steps[0],
       clearDrops: true,
       question: "The " + (spread ? "spread" : "stack") + " went off. The boss goes to the first weapon. Click where you go.",
-      a: [...A.steps[0].a, FAR_WEAPON_RULE],
+      answer: [...A.steps[0].answer, FAR_WEAPON_RULE],
     },
   ];
   steps.push(...A.steps.slice(1));
@@ -324,7 +336,7 @@ export const orbitalDrill: Drill["build"] = (s) => {
     steps: O.steps.map((st, i) => ({
       ...st,
       party: partyBy(s, () => "you"),
-      ...(i === 0 && s === "MT" ? { a: [...st.a, "Keep the boss facing north while you dodge."] } : {}),
+      ...(i === 0 && s === "MT" ? { answer: [...st.answer, "Keep the boss facing north while you dodge."] } : {}),
     })),
     party: { slot: s },
     rule: ORBITAL_RULE,
