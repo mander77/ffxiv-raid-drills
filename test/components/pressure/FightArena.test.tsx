@@ -63,11 +63,11 @@ test("on the player, a click pauses, so the arena's name does not ask for one", 
 test("your head marker rides on your marker while its step is asked", () => {
   const s = clockOf("watch");
   const seg = segWith(s, (x) => x.scene.headMark?.you);
-  const at = seg.scene.headMark?.at ?? 0;
+  const stepIndex = seg.scene.headMark?.stepIndex ?? 0;
   const onYou = (t: number): number => arenaAt(s, t).querySelectorAll(".runner .target").length;
-  if (at > 0) assert.equal(onYou(seg.from + 0.1), 0, "none before its step");
-  assert.equal(onYou(seg.due[at] - 0.1), 1, "on your marker while its step is asked");
-  assert.equal(onYou(seg.due[at] + 0.1), 0, "gone once its step hits");
+  if (stepIndex > 0) assert.equal(onYou(seg.from + 0.1), 0, "none before its step");
+  assert.equal(onYou(seg.due[stepIndex] - 0.1), 1, "on your marker while its step is asked");
+  assert.equal(onYou(seg.due[stepIndex] + 0.1), 0, "gone once its step hits");
 });
 
 test("a hit with an area flashes only its area; one without flashes the whole floor", () => {

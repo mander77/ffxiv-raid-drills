@@ -158,7 +158,14 @@ function meleeFirstMeteor(s: SlotName): Scene {
     overlays: [],
     party: { slot: s },
     // Both melee carry a meteor marker from the markers until the drop (cactbot's "--Meteor Markers 1--").
-    headMark: { on: { t: "mark", x: 50, y: 50, label: s, role: "D" }, also: [other], you: true, at: 1, follow: true, marker: "meteor" },
+    headMark: {
+      on: { t: "mark", x: 50, y: 50, label: s, role: "D" },
+      also: [other],
+      you: true,
+      stepIndex: 1,
+      follow: true,
+      marker: "meteor",
+    },
     steps: [
       {
         question: "The melee bait the first meteors. Where do you go?",
@@ -260,7 +267,14 @@ function rangedThirdMeteor(s: SlotName): Scene {
     // where the second set left them.
     party: { slot: s, start: { ...secondSetEnds(s), ...tethers.tanks } },
     // Both ranged carry a meteor marker from the markers until the drop (cactbot's "--Meteor Markers 3--").
-    headMark: { on: { t: "mark", x: 50, y: 50, label: s, role: "D" }, also: [other], you: true, at: 1, follow: true, marker: "meteor" },
+    headMark: {
+      on: { t: "mark", x: 50, y: 50, label: s, role: "D" },
+      also: [other],
+      you: true,
+      stepIndex: 1,
+      follow: true,
+      marker: "meteor",
+    },
     steps: [
       {
         question: "The ranged bait the third meteors. Where do you go?",
@@ -442,7 +456,7 @@ function healerSecondMeteor(s: SlotName): Scene {
       on: { t: "mark", x: 50, y: 50, label: s, role: "H" },
       also: [otherHealer(s)],
       you: true,
-      at: 1,
+      stepIndex: 1,
       follow: true,
       marker: "meteor",
     },

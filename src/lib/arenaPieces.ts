@@ -292,7 +292,7 @@ function tetherPieces(
   const mine = lastClick(results);
   const lastSpot = mine >= 0 ? results[mine].spot : undefined;
   // Your tether, from its portal to where you stand: your last click, or your mark before the
-  // first. It shows once its step (`from`) is asked.
+  // first. It shows once its step (`fromStep`) is asked.
   const yours = sc.tethers?.you;
   const tetherMark = yours && n === 0 && !yours.fromStep ? yours.you : undefined;
   // The tethers a player takes: each to its player once they stand on its line, else to its
@@ -336,7 +336,7 @@ function headMarkPieces(
   onClock: boolean,
 ): { head?: HeadMark; marked: [SlotName, Point][] } {
   const marker = sc.headMark;
-  if (marker === undefined || n !== (marker.at ?? 0)) return { marked: [] };
+  if (marker === undefined || n !== (marker.stepIndex ?? 0)) return { marked: [] };
   const onParty = Boolean(sc.party && !marker.you);
   const marked = [...others].filter(([who]) => marker.all || (onParty && who === marker.on.label) || marker.also?.includes(who));
   if (onParty || (marker.you && onClock)) return { marked };

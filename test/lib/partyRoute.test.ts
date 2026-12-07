@@ -170,7 +170,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         sc.steps.forEach((st, j) => {
           // A puddle drop, or a stack on a marked player, is one spot the whole party shares: its
           // area holds no ring of players.
-          const marker = sc.headMark && (sc.headMark.marker ?? "stack") === "stack" && (sc.headMark.at ?? 0) === j;
+          const marker = sc.headMark && (sc.headMark.marker ?? "stack") === "stack" && (sc.headMark.stepIndex ?? 0) === j;
           if (st.drop || marker) return;
           const r = results[j],
             stack = withYourSpot(st, { p: partyWent(r), z: r.zone }, sceneRocksAt(sc, j, k), rock);

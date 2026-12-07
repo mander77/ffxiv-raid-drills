@@ -482,7 +482,7 @@ test("Meteorain: your meteor marker comes once you are under the boss, and the o
   const drill = drillById("m-meteor-2");
   for (const s of ["H1", "H2"] as const) {
     const sc = drill.build(s, null);
-    assert.deepInclude(sc.headMark, { you: true, at: 1, follow: true, marker: "meteor" });
+    assert.deepInclude(sc.headMark, { you: true, stepIndex: 1, follow: true, marker: "meteor" });
     assert.equal(sc.headMark?.on.label, s);
     assert.deepEqual(sc.headMark?.also, [s === "H1" ? "H2" : "H1"], `${s}: the other healer has one too`);
   }
@@ -507,7 +507,7 @@ test("Meteorain: the melee and the ranged carry their meteor markers until their
     const drill = drillById(id);
     const head = drill.build("H1", null).headMark;
     assert.deepInclude(head, { you: false, marker: "meteor" }, `${id}: until the first step is answered`);
-    assert.isUndefined(head?.at, `${id}: from the start`);
+    assert.isUndefined(head?.stepIndex, `${id}: from the start`);
     assert.sameMembers([head?.on.label, ...(head?.also ?? [])], [...who], `${id}: on ${who.join(" and ")}`);
   }
 });
@@ -1355,13 +1355,13 @@ test("Void Stardust, Comet: you see a spread circle on you and on each tank and 
 test("Void Stardust ending in a stack: a healer has the marker from the stack step", () => {
   const A = buildAssault2("H1");
   const first = voidIntoWeapons("H1", false, A, "H2").headMark;
-  assert.deepInclude(first, { you: false, at: 4, follow: true });
+  assert.deepInclude(first, { you: false, stepIndex: 4, follow: true });
   assert.equal(first?.on.label, "H2");
   const second = voidAgain("H1", false, A.states[3], "H1").headMark;
-  assert.deepInclude(second, { you: true, at: 3 });
+  assert.deepInclude(second, { you: true, stepIndex: 3 });
   assert.deepInclude(
     voidIntoWeapons("H1", true, A, "H2").headMark,
-    { you: true, at: 4, marker: "spread", all: true },
+    { you: true, stepIndex: 4, marker: "spread", all: true },
     "a spread puts a spread marker on every player",
   );
 });

@@ -153,7 +153,7 @@ export interface Scene {
     take?: { fromStep?: number; lines: readonly TakeTether[] };
     resolve?: number;
   };
-  /** A marker on one player's head, from when step `at` (0 when left out) is asked until it is
+  /** A marker on one player's head, from when step `stepIndex` (0 when left out) is asked until it is
       answered: then a stack is where the party went, and a meteor is dropped. `on` is the player
       who has it, where they stand. With `follow`, they stand with the party instead: on your last
       spot, just north of you when it is not yours. `you` says it is yours: the full fight puts it
@@ -164,7 +164,7 @@ export interface Scene {
     on: Extract<Overlay, { t: "mark" }>;
     you: boolean;
     n?: number;
-    at?: number;
+    stepIndex?: number;
     follow?: boolean;
     marker?: Marker;
     also?: readonly SlotName[];
