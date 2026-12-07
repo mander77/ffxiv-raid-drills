@@ -1308,7 +1308,7 @@ static wins.
     `CometSpread`) on you and on the four tank and melee spots.
   - Crushing Comet: a stack marker shows on a healer when the stack step is asked, and goes
     when the party stacks (cactbot `stackMarkerOn`). The healer is random, you or the other one,
-    and stands with the party: on your last spot, or just north of you (`headMark` with `at` and
+    and stands with the party: on your last spot, or just north of you (`headMark` with `stepIndex` and
     `follow`). The full fight draws that healer after its other random parts.
   - Comet: when the spread step is asked, a spread marker (the target circle) shows on every
     player (cactbot head marker 008B): on the four tank and melee spots (a cue, so it stays), and

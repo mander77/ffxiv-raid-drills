@@ -49,8 +49,8 @@ FIGHTS (catalogue) ──loadFight──► FightData ──► drills[]  ──
   `bySlot` and `byRole` ([src/lib/slots.ts](../src/lib/slots.ts)) pick each slot's answer.
 - **A scene** is what the arena shows: the setup lines, the rule, the pieces (`overlays`), the
   boss and the `steps`.
-- **A step** is one question: `q` (the question), `a` (the answer lines) and the correct zone,
-  `z`, or `zf` when the zone depends on earlier answers. A `Zone` is a circle, a rectangle or a
+- **A step** is one question: `question`, `answer` (the answer lines) and the correct zone,
+  `zone`, or `zoneFrom` when the zone depends on earlier answers. A `Zone` is a circle, a rectangle or a
   rule (`fn`). `reveal` is what the arena draws after the answer. A zone with a round edge is drawn
   one ray at a time with `rayArea` ([src/lib/areas.ts](../src/lib/areas.ts)).
 - **A Learn picture** is drawn with the pieces in [src/lib/picture.ts](../src/lib/picture.ts).
@@ -67,12 +67,12 @@ One rule scores every click: `scoreClick` in [src/lib/scoring.ts](../src/lib/sco
 Practice, the run and Watch the Correct Moves all call it, so a spot is correct on every tab or
 on none.
 
-1. `askedZone` gets the step's zone: `stepZone` (the fixed `z`, or `zf` of the answers so far),
+1. `askedZone` gets the step's zone: `stepZone` (the fixed `zone`, or `zoneFrom` of the answers so far),
    then `rotZone` turns it with the arena.
 2. `inZone` tests the click against it ([src/lib/geometry.ts](../src/lib/geometry.ts)).
 3. An incorrect click gets a reason from `whyNotAt`, when the step has `whyNot`.
-4. The result is a `StepResult` ([src/types/drills.ts](../src/types/drills.ts)): the spot `p`,
-   `correct`, the zone `z`, `drop` (where a puddle lands), and `why`, the reason of an incorrect
+4. The result is a `StepResult` ([src/types/drills.ts](../src/types/drills.ts)): the `spot`,
+   `correct`, the `zone`, `drop` (where a puddle lands), and `why`, the reason of an incorrect
    click. `missed` marks a step of the run that you were too slow for: `scoreClick` gets
    `missed` true, and the step is incorrect wherever the spot is.
 

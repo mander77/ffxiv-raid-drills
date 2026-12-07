@@ -72,8 +72,8 @@ Each kind of text has a place in the code and a job.
 |------|------|-----|------|
 | Setup | `Scene.setup` (each mechanic's `scenes.ts` in `src/data/fights/m11s/mechanics/`) | What happens in the mechanic. | `Lines`. Numbered when `Scene.ordered` is true. |
 | Rule | `Scene.rule`, `Question.rule`, shared lines in `src/data/fights/m11s/rules.ts` | Why the correct spot is correct. | `Lines`. A rule that a drill and a card both show is written once in `rules.ts`. |
-| Step question | `Step.q` | The question for one click. | One sentence. Ends with "?" or "Click it." |
-| Step answer | `Step.a` | The correct move. | `Lines`. The first line is the move itself. The prompt bar and the HUD show only the first line. |
+| Step question | `Step.question` | The question for one click. | One sentence. Ends with "?" or "Click it." |
+| Step answer | `Step.answer` | The correct move. | `Lines`. The first line is the move itself. The prompt bar and the HUD show only the first line. |
 | Card prompt | `Question.prompt` | The question on a Learn or Timeline card. | One or two sentences. |
 | Card answers | `Question.options[].t` | The answers to pick from. | Short. Incorrect answers use the same words as the correct one. |
 | Card explanation | `Question.why` | Why the correct answer is correct. | `Lines`. |
