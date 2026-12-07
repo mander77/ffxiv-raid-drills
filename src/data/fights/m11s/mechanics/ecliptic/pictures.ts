@@ -1,5 +1,5 @@
 // The Learn pictures of Ecliptic Stampede and Heartbreak Kick.
-import { addVec, angOf, CENTER, polar, unit, zoneCenter } from "../../../../../lib/geometry";
+import { angOf, CENTER, polar, zoneCenter } from "../../../../../lib/geometry";
 import { isTank, markRole, otherLightParty, partyOf, SLOT_NAMES, slotName } from "../../../../../lib/party";
 import {
   at,
@@ -37,7 +37,7 @@ import { drillById } from "../../drills";
 import { FAKE, fakeCircle, fromDrill, PARTY_SIZES, RAIDWIDE, stackHit } from "../../pictures/helpers";
 import { BOSS } from "../shared";
 import { otherHealer } from "../void";
-import { CORNER_STAND, ECL_PORTAL, ECL_START, ECL_TOWER_AT, wallSpots } from "./plan";
+import { CORNER_STAND, ECL_PORTAL, ECL_START, ECL_TOWER_AT, towerEdge, wallSpots } from "./plan";
 import { eclPortals } from "./scenes";
 
 /** An Ecliptic Stampede tether: no source gives its stretch distance, so it never shows as stretched. */
@@ -87,14 +87,10 @@ function eclStartPic(s: SlotName): Picture {
 }
 
 function eclPrioPic(s: SlotName): Picture {
-  const NE: Point = [72, 28],
-    SE: Point = [72, 72],
-    SW: Point = [28, 72],
-    NW: Point = [28, 28];
+  const { ne: NE, se: SE, sw: SW, nw: NW } = ECL_TOWER_AT;
   const ring = (c: Point): Zone => ({ c, r: TOWER_R }),
     cw = ring(SW),
-    ccw = ring(NW),
-    edge = (c: Point): Point => at(angOf([CENTER[0] - c[0], CENTER[1] - c[1]]), TOWER_R * 0.65, c);
+    ccw = ring(NW);
   // The example: the other two baiters have puddles, so light party 1 goes clockwise (SW), light party 2 counterclockwise (NW).
   const lp1 = partyOf(s).lp === 1,
     mine = lp1 ? SW : NW,
@@ -105,8 +101,8 @@ function eclPrioPic(s: SlotName): Picture {
   const everyone = [
     mark(...NE, "MT", "T"),
     mark(...SE, "OT", "T"),
-    mark(...edge(SW), "M1", "D"),
-    mark(...edge(NW), "M2", "D"),
+    mark(...towerEdge(SW), "M1", "D"),
+    mark(...towerEdge(NW), "M2", "D"),
     mark(...partner, ...other),
     you(s, mine),
   ];
@@ -122,7 +118,7 @@ function eclPrioPic(s: SlotName): Picture {
 
 function eclCenterPic(s: SlotName): Picture {
   const lp1 = partyOf(s).lp === 1,
-    c: Point = lp1 ? [28, 70] : [28, 30],
+    c = lp1 ? ECL_TOWER_AT.sw : ECL_TOWER_AT.nw,
     turn = (d: number): number => (lp1 ? 180 - d : d);
   const edgeWho = lp1 ? "M1" : "M2",
     m1 = at(turn(135), TOWER_R, c),
@@ -238,14 +234,10 @@ function meleeEclStartPic(s: SlotName): Picture {
 
 /** The example's towers for a melee: M1 on the edge of the SW tower (clockwise from A), M2 of the NW one. */
 function meleeEclPrioPic(s: SlotName): Picture {
-  const NE: Point = [72, 28],
-    SE: Point = [72, 72],
-    SW: Point = [28, 72],
-    NW: Point = [28, 28];
-  const edge = (c: Point): Point => at(angOf([CENTER[0] - c[0], CENTER[1] - c[1]]), TOWER_R * 0.65, c),
-    lp1 = partyOf(s).lp === 1;
-  const mine = edge(lp1 ? SW : NW),
-    other: Point = edge(lp1 ? NW : SW);
+  const { ne: NE, se: SE, sw: SW, nw: NW } = ECL_TOWER_AT;
+  const lp1 = partyOf(s).lp === 1;
+  const mine = towerEdge(lp1 ? SW : NW),
+    other = towerEdge(lp1 ? NW : SW);
   const everyone = [
     mark(...NE, "MT", "T"),
     mark(...SE, "OT", "T"),
@@ -261,8 +253,8 @@ function meleeEclPrioPic(s: SlotName): Picture {
     answer: [circle(mine, 3.5)],
     note: "Example: R1 and R2 have puddles. T towers are tank towers; dots are two-player towers.",
     options: [
-      youAt(s, edge(SW), 3.5),
-      youAt(s, edge(NW), 3.5),
+      youAt(s, towerEdge(SW), 3.5),
+      youAt(s, towerEdge(NW), 3.5),
       youAt(s, NE, TOWER_R),
       show([you(s, [50, 59]), say("YOU STAY UNDER THE BOSS", 8)]),
     ],
@@ -272,19 +264,15 @@ function meleeEclPrioPic(s: SlotName): Picture {
 /** The example's towers for a tank: tank towers NE and SE. MT takes NE (the first clockwise from A),
     OT takes SE (the first counterclockwise). */
 function tankEclPrioPic(s: SlotName): Picture {
-  const NE: Point = [72, 28],
-    SE: Point = [72, 72],
-    SW: Point = [28, 72],
-    NW: Point = [28, 28];
-  const edge = (c: Point): Point => at(angOf([CENTER[0] - c[0], CENTER[1] - c[1]]), TOWER_R * 0.65, c),
-    mt = s === "MT";
+  const { ne: NE, se: SE, sw: SW, nw: NW } = ECL_TOWER_AT;
+  const mt = s === "MT";
   const mine = mt ? NE : SE,
     other = mt ? SE : NE;
   const everyone = [
     mark(...SW, "H1", "H"),
     mark(...NW, "H2", "H"),
-    mark(...edge(SW), "M1", "D"),
-    mark(...edge(NW), "M2", "D"),
+    mark(...towerEdge(SW), "M1", "D"),
+    mark(...towerEdge(NW), "M2", "D"),
     mark(...other, mt ? "OT" : "MT", "T"),
     you(s, mine),
   ];
@@ -297,7 +285,7 @@ function tankEclPrioPic(s: SlotName): Picture {
     options: [
       youAt(s, NE, TANK_TOWER_R),
       youAt(s, SE, TANK_TOWER_R),
-      youAt(s, edge(SW), 3.5),
+      youAt(s, towerEdge(SW), 3.5),
       show([you(s, [50, 59]), say("YOU STAY UNDER THE BOSS", 8)]),
     ],
   };
@@ -305,10 +293,10 @@ function tankEclPrioPic(s: SlotName): Picture {
 
 /** Where in a tank tower a tank stands: dead center, alone. */
 function tankEclCenterPic(s: SlotName): Picture {
-  const c: Point = s === "MT" ? [72, 28] : [72, 72],
+  const c = s === "MT" ? ECL_TOWER_AT.ne : ECL_TOWER_AT.se,
     tether = (q: Point): Overlay => eclTether(ECL_PORTAL.north, q);
   return {
-    overlays: [...eclPortals(), soloTower(c), pairTower([28, 72]), mark(...at(angOf([22, -22]), 6, [28, 72]), "M1", "D")],
+    overlays: [...eclPortals(), soloTower(c), pairTower(ECL_TOWER_AT.sw), mark(...towerEdge(ECL_TOWER_AT.sw), "M1", "D")],
     boss: BOSS,
     after: [tether(c), you(s, c)],
     answer: [circle(c, TANK_TOWER_R)],
@@ -324,10 +312,10 @@ function tankEclCenterPic(s: SlotName): Picture {
 /** Where in the tower a melee stands: on its edge by the boss, while its healer takes the tether dead center. */
 function meleeEclCenterPic(s: SlotName): Picture {
   const lp1 = partyOf(s).lp === 1,
-    c: Point = lp1 ? [28, 70] : [28, 30],
+    c = lp1 ? ECL_TOWER_AT.sw : ECL_TOWER_AT.nw,
     turn = (d: number): number => (lp1 ? 180 - d : d);
-  // On the edge by the boss, 6 units in from the middle, as the drill has it (towerEdge).
-  const edge = addVec(c, unit([CENTER[0] - c[0], CENTER[1] - c[1]]), 6),
+  // On the edge by the boss, where the drill has it.
+  const edge = towerEdge(c),
     tether = (q: Point): Overlay => eclTether(ECL_PORTAL.north, q),
     healer = slotName({ lp: partyOf(s).lp, role: "Healer" });
   return {
@@ -372,14 +360,13 @@ function fireballParty(seed: string, id: string, s: SlotName, v: string): Partia
    others' portals are the example's), the others in a square inside the hitbox (Hector's video). */
 function eclExample(s: SlotName, when: "towers" | "tethers"): Partial<Record<SlotName, Point>> {
   if (partyOf(s).role === "Ranged") return rangedEclExample(s, when);
-  const edge = (t: Point): Point => at(angOf([CENTER[0] - t[0], CENTER[1] - t[1]]), 6, t);
   const towers: Record<SlotName, Point> = {
     MT: ECL_TOWER_AT.ne,
     OT: ECL_TOWER_AT.se,
     H1: ECL_TOWER_AT.sw,
-    M1: edge(ECL_TOWER_AT.sw),
+    M1: towerEdge(ECL_TOWER_AT.sw),
     H2: ECL_TOWER_AT.nw,
-    M2: edge(ECL_TOWER_AT.nw),
+    M2: towerEdge(ECL_TOWER_AT.nw),
     R2: wallSpots("north", "nw-se")[5],
     R1: wallSpots("south", "nw-se")[5],
   };
@@ -412,14 +399,13 @@ function eclExample(s: SlotName, when: "towers" | "tethers"): Partial<Record<Slo
    M1 (R1 first of the two in the middle, so clockwise from A), R2 the NW one with M2. At the
    tethers: you SW, from the north portal, and the other ranged NW. */
 function rangedEclExample(s: SlotName, when: "towers" | "tethers"): Partial<Record<SlotName, Point>> {
-  const edge = (t: Point): Point => at(angOf([CENTER[0] - t[0], CENTER[1] - t[1]]), 6, t);
   const towers: Record<SlotName, Point> = {
     MT: ECL_TOWER_AT.ne,
     OT: ECL_TOWER_AT.se,
     R1: ECL_TOWER_AT.sw,
-    M1: edge(ECL_TOWER_AT.sw),
+    M1: towerEdge(ECL_TOWER_AT.sw),
     R2: ECL_TOWER_AT.nw,
-    M2: edge(ECL_TOWER_AT.nw),
+    M2: towerEdge(ECL_TOWER_AT.nw),
     H2: wallSpots("north", "nw-se")[5],
     H1: wallSpots("south", "nw-se")[5],
   };

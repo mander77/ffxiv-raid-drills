@@ -88,7 +88,7 @@ path as the fight already builds it (V 12:04 to 16:58, W):
 - **Ecliptic Stampede**: the tanks and melee under the boss, the healers and ranged out on their
   intercards (W, V). The marked players drop along their walls (D); everyone else waits under the
   boss. Towers (O, from the mini-guide and wtfdig): MT the first tank tower clockwise from A, OT
-  the first counterclockwise, M1 and M2 on the edge of the two-player towers (the edge 6 units in
+  the first counterclockwise, M1 and M2 on the edge of the two-player towers (the edge 6.5 units in
   is App), the two healers or ranged in the middle dead center by H1 > H2 > R1 > R2. Then the four
   tethered players stretch to the corners (which one is random, from their portals), and the other
   four wait in a square inside the hitbox: the north wall's player NW, the south wall's NE, M1 SW,

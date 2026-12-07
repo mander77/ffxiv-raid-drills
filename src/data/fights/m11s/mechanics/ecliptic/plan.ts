@@ -55,14 +55,6 @@ export const ECL_WAIT: Record<EclWall, CircleZone> = { north: { c: POINT_AT(315,
 /** Where a marked player baits Four-way Fireball, by the boss: NW from the north wall, NE from the
     south wall, further out than the wait spot. The app's choice. */
 export const FOUR_WAY_NEAR: Record<EclWall, CircleZone> = { north: { c: [43, 43], r: 5.5 }, south: { c: [57, 43], r: 5.5 } };
-/** The Ecliptic towers in the Learn card's example: tank towers NE and SE, two-player towers NW
-    and SW. The spots change from pull to pull; these are the app's example. */
-export const ECL_TOWERS: Point[] = [
-  [72, 28],
-  [72, 72],
-  [28, 28],
-  [28, 72],
-];
 /** The middle of an Ecliptic tower: where a two-player tower's healer or ranged stands, dead
     center, so its tether goes to them. No fire puddle may reach into it. A whole tower cannot
     stay clear: a puddle and a tower are 22.5 units across together, and the six puddles leave no
@@ -76,8 +68,11 @@ export type EclCorner = "ne" | "se" | "sw" | "nw";
 export const ECL_CORNERS: readonly EclCorner[] = ["ne", "se", "sw", "nw"];
 /** A corner's direction from the boss, in degrees clockwise from north. */
 export const CORNER_DEG: Record<EclCorner, number> = { ne: 45, se: 135, sw: 225, nw: 315 };
-/** The Ecliptic tower on each intercard (the same spots as ECL_TOWERS, by name). */
+/** The Ecliptic tower on each intercard. */
 export const ECL_TOWER_AT: Record<EclCorner, Point> = { ne: [72, 28], se: [72, 72], sw: [28, 72], nw: [28, 28] };
+/** The Ecliptic towers in the Learn card's example: tank towers NE and SE, two-player towers NW
+    and SW. The spots change from pull to pull; these are the app's example. */
+export const ECL_TOWERS: Point[] = [ECL_TOWER_AT.ne, ECL_TOWER_AT.se, ECL_TOWER_AT.nw, ECL_TOWER_AT.sw];
 export type Wall = "north" | "east" | "south" | "west";
 /** The Ecliptic tether portals: one just inside the middle of each wall (Hector's Fixed Stampede
     mini-guide, 1:46). Drawn inside the edge, as Orbital Omen's portals are; the app's choice. */
@@ -233,9 +228,12 @@ const eclMiddle = (plan: EclPlan): EclBaiter[] => BAITERS.filter((w) => w !== pl
 const cornerOf = (plan: EclPlan, x: SlotName): EclCorner | undefined => ECL_CORNERS.find((c) => plan.corners[c] === x);
 /** Under the boss, with the others there. */
 export const underBoss = (x: SlotName): Point => stackedAt(x, CENTER);
-/** Where a melee soaks a two-player tower: on its edge toward the boss, 6 units in from its middle
-    (wtfdig: "stand on edge of tower"; the distance is the app's choice). */
-export const towerEdge = (t: Point): Point => addVec(t, unit([50 - t[0], 50 - t[1]]), 6);
+/** How far a melee's tower edge spot is from the tower's middle, in units. The app's choice: far
+    enough that the melee's mark does not touch the mark of the player dead center (owner). */
+const EDGE_IN = 6.5;
+/** Where a melee soaks a two-player tower: on its edge toward the boss, EDGE_IN from its middle
+    (wtfdig: "stand on edge of tower"). */
+export const towerEdge = (t: Point): Point => addVec(t, unit([50 - t[0], 50 - t[1]]), EDGE_IN);
 /* Who soaks which Ecliptic tower (decisions, from the mini-guide and wtfdig): MT the first tank
    tower clockwise from A, OT the first counterclockwise; M1 the first two-player tower clockwise,
    M2 the first counterclockwise, each on its edge; the two in the middle dead center, the first in
