@@ -130,6 +130,22 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   always labels the correct spot, and its arena takes clicks exactly when it has
   `onPointClick`.
 
+## The prompt that drafts a new fight (issues #99 and #97)
+
+December 7: `docs/new-fight.md` holds the prompt for the job that drafts a new fight.
+
+- It asks the owner for the resources first (owner's request): the wtfdig address, guide videos,
+  raidplans, the static's own notes, and where the static differs from the guide.
+- The mechanics that fights share become one common library (owner's request), so a spread, a
+  stack or a tower looks, reads and behaves the same in every fight. Only the times, the spots
+  and the sizes differ. M11S moves onto the library too. This replaces the rule of issue #97
+  that the job never changes M11S: the move is allowed only when every M11S pattern, picture,
+  card and full fight builds the same as before, proved by a test.
+- The owner's aim is a draft that is 90% correct for every role. Issue #99 expected 60 to 70%.
+  The prompt reports its own accuracy for each mechanic and role, so the number is measured.
+- The job stops for the owner three times: after the plan, after the library's design, and
+  before it pushes. It never merges.
+
 ## Each fight loads on its own (issue #263)
 
 December 2: a fight's data is no longer in the first file a visit loads.
