@@ -1,9 +1,8 @@
-// The Learn cards of Great Wall of Fire and Meteorain.
+// The Learn cards of Meteorain.
 
 import { isTank, otherLightParty, partyOf } from "../../../../../lib/party";
 import { byRole } from "../../../../../lib/slots";
 import type { Question } from "../../../../../types";
-import { TRAIL_DELAY } from "../../attacks";
 import { LAST_TETHER_RULE, MELEE_METEOR_RULE, METEOR_ORDER_RULE, RANGED_METEOR_RULE, TRIPLE_RULE } from "../../rules";
 import { METEOR_DROP, meteorDropOf, spotOf } from "../../spots";
 import { P2 } from "../../timeline";
@@ -11,45 +10,6 @@ import { type LearnGroup, mq } from "./shared";
 
 /** A meteor drop answer: "Drop it NE, in max melee." */
 const dropIt = (spot: string): string => "Drop it " + spot + ".";
-
-export const WALL_OF_FIRE: LearnGroup = {
-  name: "Wall of Fire",
-  cards: [
-    mq("k-gwof", 14, P2, "4:13", (s) => ({
-      prompt: "Great Wall of Fire: what is it, and what is your job?",
-      options: [
-        {
-          t: byRole(s, {
-            Healer: "Two Tank Busters. The first time, MT invulns both. Heal the tanks and stay out of the fire trails.",
-            Melee: "Two Tank Busters on the tanks. Stay out of the fire trail it leaves.",
-            Ranged: "Two Tank Busters on the tanks. Stay out of the fire trail it leaves.",
-            Tank: "Two Tank Busters. The first time, MT invulns both. The second time, the tanks share each.",
-          }),
-          correct: true,
-        },
-        { t: "A raidwide. Mitigate it." },
-        { t: "A Party Stack on a healer." },
-        { t: "Proteans on every player." },
-      ],
-      why: [
-        "First time: MT invulns both hits. OT waits off the lines.",
-        "Second time: the tanks share each hit, with no invuln.",
-        "The invuln must be back for Heartbreak Kick.",
-        `Each fire trail goes off about ${TRAIL_DELAY} seconds later.`,
-        "Stay out of it.",
-      ],
-      rule: [
-        "Great Wall of Fire = two Tank Busters on the tanks.",
-        byRole(s, {
-          Healer: "First time, heal the MT. Second time, heal both tanks.",
-          Melee: "Stay out of the fire trail.",
-          Ranged: "Stay out of the fire trail.",
-          Tank: "First time: MT invulns both. Second time: share them, no invuln.",
-        }),
-      ],
-    })),
-  ],
-};
 
 export const METEORAIN: LearnGroup = {
   name: "Meteorain",

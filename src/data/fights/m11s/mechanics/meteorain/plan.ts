@@ -1,12 +1,12 @@
-// Meteorain and Great Wall of Fire: where the rocks land, the Fatality tethers, where the party
-// stacks and the tanks stand, and the random rolls.
+// Meteorain: where the rocks land, the Fatality tethers, where the party stacks and the tanks
+// stand, and the random rolls.
 
 import { dist, polar } from "../../../../../lib/geometry";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { shuffle } from "../../../../../lib/random";
 import { assertEveryKey, byHealer } from "../../../../../lib/slots";
 import type { Point, SlotName, TakeTether } from "../../../../../types";
-import { MELEE_R, ROCK_GAP, WALL_SECOND_FACING, WALL_SPOTS } from "../../attacks";
+import { MELEE_R, ROCK_GAP } from "../../attacks";
 import { ECL_PORTAL, type Wall } from "../ecliptic";
 
 /* Meteorain: where each meteor lands, as a rock. The spots are the app's choice, on the intercard
@@ -151,26 +151,3 @@ export const thirdSetEnds = (s: SlotName): Record<Exclude<SlotName, "MT" | "OT">
   const stack = inStack(s, stackBehind(315));
   return { H1: stack("H1"), H2: stack("H2"), M1: stack("M1"), M2: stack("M2"), R1: METEOR_ROCKS.sw3, R2: METEOR_ROCKS.ne2 };
 };
-
-/* Great Wall of Fire: two line busters the tanks share, one in front and one behind on the line
-   (BossMod Firewall, a wild charge). The first goes north with the MT in front, the second 45
-   degrees clockwise with the OT in front (the owner, 2026-11-29). Each line leaves a fire trail
-   that goes off a few seconds later (WallExplosion). */
-/** Where each tank stands at each step of Great Wall of Fire: in front and behind on the first line
-    (north, MT in front), then on the second (45 degrees clockwise, OT in front), then off the line,
-    back to his front (the owner, 2026-11-29). */
-export const WALL_TANKS: ReadonlyArray<Record<"MT" | "OT", Point>> = [
-  { MT: polar(0, WALL_SPOTS.front), OT: polar(0, WALL_SPOTS.back) },
-  { MT: polar(WALL_SECOND_FACING, WALL_SPOTS.back), OT: polar(WALL_SECOND_FACING, WALL_SPOTS.front) },
-  { MT: polar(330, 17), OT: polar(300, 17) },
-];
-/** The first Great Wall of Fire: the MT takes both hits alone with an invuln, which lasts long
-    enough for both. The MT stands in front on each line (north, then 45 degrees clockwise), then
-    steps off. The OT waits in front of the boss, off both lines and their fire trails, at the spot
-    the shared version steps off to (the owner, 2026-12-04). The second Great Wall of Fire is never
-    invulned (WALL_TANKS): the invuln must be back for Heartbreak Kick. */
-export const WALL_INVULN_TANKS: ReadonlyArray<Record<"MT" | "OT", Point>> = [
-  { MT: polar(0, WALL_SPOTS.front), OT: WALL_TANKS[2].OT },
-  { MT: polar(WALL_SECOND_FACING, WALL_SPOTS.front), OT: WALL_TANKS[2].OT },
-  WALL_TANKS[2],
-];

@@ -70,6 +70,128 @@ function weaponTagAt(p: Point, u: Point): Point {
   return addVec(p, n, side * TAG_OUT);
 }
 
+/** What one weapon's step asks: its zone, its answer, what it shows on the click, the attacks
+    that must miss you, and the spot to stand on when the zone has one. */
+interface WeaponStep {
+  z: Zone;
+  a: Lines;
+  reveal: Overlay[];
+  hits: Overlay[];
+  stand?: Point;
+}
+
+/** The axe at P: the party stacks in the middle, out of the axe's AoE. */
+function axeStep(P: Point, where: string): WeaponStep {
+  const middle = addVec(P, unit([50 - P[0], 50 - P[1]]), 28);
+  return {
+    z: { c: middle, r: 7 },
+    a: ["Axe, " + where + ": Party Stack in the middle.", "Stay outside the axe AoE."],
+    // The axe's hit around him, and the Party Stack the party takes in the middle.
+    reveal: [axeHit(P), axeStack(middle)],
+    hits: [axeHit(P)],
+  };
+}
+
+/** The scythe at P, its point at `pointAt` degrees: each player takes a clock spot close in. */
+function scytheStep(s: SlotName, P: Point, pointAt: number, where: string): WeaponStep {
+  // Proteans: a cone on every player, so each player takes a clock spot close around him.
+  // The point and the butt (H2 and H1) are two of the eight spots, opposite each other.
+  // And a donut: only close to him is out of it, so the clock spots are close in. Its inner
+  // edge shows as a green ring. Each player still takes their own protean cone there.
+  const cones = scytheProteans(P, pointAt);
+  // Your own cone is the one on your clock spot: cone 0 is at the point (H2's spot, 90 on the
+  // clock), and they go clockwise, so the butt (H1) is cone 4.
+  const mine = ((CLOCK[s] - 90 + 360) % 360) / 45;
+  return {
+    // Your clock spot around him, close in: H1 at the butt end, H2 at the point end, as the
+    // scythe is drawn; M1 behind him on the butt side, M2 on the point side; R1 in front of him on the
+    // butt side, R2 on the point side (wtfdig).
+    z: scytheSpot(P, polar(pointAt - 90 + CLOCK[s], SCYTHE_CLOCK_R, P)),
+    a: [
+      "Scythe, " +
+        where +
+        ": close in " +
+        bySlot(s, {
+          H1: "at the butt (the handle end).",
+          H2: "at the point (the blade end).",
+          M1: "relative SW: between the butt and directly behind the boss.",
+          M2: "relative SE: between the point and directly behind the boss.",
+          R1: "relative NW, between the butt and his front.",
+          R2: "relative NE, between the point and his front.",
+          MT: "directly in front of the boss (relative north).",
+          OT: "directly behind the boss (relative south).",
+        }),
+    ],
+    reveal: [scytheDonut(P), safeRing(P, SCYTHE_SAFE), ...cones],
+    hits: [scytheDonut(P), ...cones.filter((_c, k) => k !== mine)],
+  };
+}
+
+/** How far a sword pocket's stand spot is clear of each arm of the cross: 2 yalms (5 units), so
+    in the moment you can see that you are safe. The app's choice. */
+const SWORD_CLEAR = 5;
+/** A sword pocket's stand spot, behind the boss at P (jumping along d) on the side sv. */
+const pocketSpot = (P: Point, d: Point, sv: Point): Point =>
+  addVec(addVec(P, d, -(SWORD_HALF + SWORD_CLEAR)), sv, SWORD_HALF + SWORD_CLEAR);
+
+/** The sword at P, jumped to along d: your light party takes the pocket behind him on your side
+    (sv, `own`), out of the tornadoes already on the floor. */
+function swordStep(s: SlotName, P: Point, d: Point, sv: Point, own: string, where: string, floor: readonly Point[]): WeaponStep {
+  const HW = SWORD_HALF;
+  // Safe pocket: behind him (f < -HW) and on your side (sd > HW), outside both arms of the
+  // cross. Anywhere in it inside the arena is correct, except in a tornado already on the
+  // floor, and the drawn pocket is the same area.
+  const inPocket = (p: Point): boolean => {
+    const v: Point = [p[0] - P[0], p[1] - P[1]],
+      f = v[0] * d[0] + v[1] * d[1],
+      sd = v[0] * sv[0] + v[1] * sv[1];
+    return inArena(p) && f < -HW && sd > HW;
+  };
+  const fn = (p: Point): boolean => inPocket(p) && floor.every((t) => dist(p, t) >= TORNADO_R);
+  // A tornado in the pocket sits well inside it, far from both arms and the wall, so the
+  // drawing cuts it out as a hole. A pocket holds one at most.
+  const inside = floor.filter(inPocket);
+  if (inside.length > 1) throw new Error("a sword pocket holds more than one tornado");
+  const hole = inside.map((t) => Array.from({ length: 48 }, (_x, k) => polar(k * 7.5, TORNADO_R, t)))[0];
+  const poly = swordPocket(P, d, sv);
+  // Where to stand: on the pocket's diagonal, SWORD_CLEAR from each arm. That is about 25 units
+  // (9.9 yalms) from him. The sword's stack is a line from him through you, so the melee can
+  // stand closer in that line.
+  const stand = pocketSpot(P, d, sv);
+  // The Light Party line stack from him through the other healer, in the pocket on his other side.
+  const other = pocketSpot(P, d, [-sv[0], -sv[1]]);
+  return {
+    z: {
+      fn,
+      show: [hole ? { poly, hole } : { poly }],
+      label: addVec(P, unit(addVec([-d[0], -d[1]], sv)), (HW + SWORD_CLEAR) * Math.SQRT2 + 4),
+    },
+    a: [
+      "Sword, " + where + ": the pocket behind him, on his " + own + ".",
+      "It is on the side he jumped from.",
+      "Stand a few steps in from its inner corner.",
+      bySlot(s, {
+        H1: "Light party 1 stacks on you.",
+        H2: "Light party 2 stacks on you.",
+        M1: "Stack with H1: light party 1 stacks on H1.",
+        M2: "Stack with H2: light party 2 stacks on H2.",
+        R1: "Stack with H1: light party 1 stacks on H1.",
+        R2: "Stack with H2: light party 2 stacks on H2.",
+        MT: "Stack with H1: light party 1 stacks on H1.",
+        OT: "Stack with H2: light party 2 stacks on H2.",
+      }),
+      // The Light Party Stack is a line from him through the healer, so a melee can stand closer
+      // on it, in max melee, and keep hitting him.
+      ...byRole(s, { Healer: [], Melee: ["You can stand closer to him on that line, in max melee."], Ranged: [], Tank: [] }),
+    ],
+    // The cross, and a Light Party line stack from him through each healer: yours, and the
+    // other healer's.
+    reveal: [...swordCross(P, d), swordLine(P, stand), swordLine(P, other)],
+    hits: [...swordCross(P, d), swordLine(P, other)],
+    stand,
+  };
+}
+
 /* A jump set: the boss starts in the middle and jumps to each weapon in order.
    He faces the way he jumped, so relative north at each weapon = his travel direction. */
 export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
@@ -106,9 +228,12 @@ export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
   const HW = SWORD_HALF,
     side = byLp(s, 1, -1),
     own = side === 1 ? "left" : "right";
-  // The tornadoes the weapons before this one left on the floor. Walking into one sends you
+  // The tornado each weapon leaves, if any. It shows where the Tornadoes drill has it (the owner's
+  // choice), so it does not move when the fight reaches the baits. Walking into one sends you
   // flying, so no later correct area takes in its voidzone (BossMod's Maelstrom).
-  const tornadoes: Point[] = [];
+  const tornadoAt = W.map((w) => (w.tornado ? tornadoNear(w.p) : null));
+  /** The tornadoes on the floor once the first n weapons hit. */
+  const tornadoesAfter = (n: number): Point[] => tornadoAt.slice(0, n).filter((t) => t !== null);
   const steps = W.map((w, i): Step => {
     const st = states[i + 1],
       P: Point = [st.x, st.y],
@@ -116,114 +241,25 @@ export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
       L = leftOf(d),
       sv: Point = [L[0] * side, L[1] * side];
     const where = w.where || WHERE[Math.round(w.a / 45) % 8];
-    let z: Zone, a: Lines, reveal: Overlay[], stand: Point | undefined, hits: Overlay[] | undefined;
-    if (w.type === "axe") {
-      const middle = addVec(P, unit([50 - P[0], 50 - P[1]]), 28);
-      z = { c: middle, r: 7 };
-      a = ["Axe, " + where + ": Party Stack in the middle.", "Stay outside the axe AoE."];
-      // The axe's hit around him, and the Party Stack the party takes in the middle.
-      reveal = [axeHit(P), axeStack(middle)];
-      hits = [axeHit(P)];
-    } else if (w.type === "scythe") {
-      // Your clock spot around him, close in: H1 at the butt end, H2 at the point end, as the
-      // scythe is drawn; M1 behind him on the butt side, M2 on the point side; R1 in front of him on the
-      // butt side, R2 on the point side (wtfdig).
-      z = scytheSpot(P, polar(angOf(scytheAxis(w, i)) - 90 + CLOCK[s], SCYTHE_CLOCK_R, P));
-      a = [
-        "Scythe, " +
-          where +
-          ": close in " +
-          bySlot(s, {
-            H1: "at the butt (the handle end).",
-            H2: "at the point (the blade end).",
-            M1: "relative SW: between the butt and directly behind the boss.",
-            M2: "relative SE: between the point and directly behind the boss.",
-            R1: "relative NW, between the butt and his front.",
-            R2: "relative NE, between the point and his front.",
-            MT: "directly in front of the boss (relative north).",
-            OT: "directly behind the boss (relative south).",
-          }),
-      ];
-      // Proteans: a cone on every player, so each player takes a clock spot close around him.
-      // The point and the butt (H2 and H1) are two of the eight spots, opposite each other.
-      const pointAt = angOf(scytheAxis(w, i));
-      // And a donut: only close to him is out of it, so the clock spots are close in. Its inner
-      // edge shows as a green ring. Each player still takes their own protean cone there.
-      const cones = scytheProteans(P, pointAt);
-      reveal = [scytheDonut(P), safeRing(P, SCYTHE_SAFE), ...cones];
-      // Your own cone is the one on your clock spot: cone 0 is at the point (H2's spot, 90 on the
-      // clock), and they go clockwise, so the butt (H1) is cone 4.
-      const mine = ((CLOCK[s] - 90 + 360) % 360) / 45;
-      hits = [scytheDonut(P), ...cones.filter((_c, k) => k !== mine)];
-    } else {
-      // Safe pocket: behind him (f < -HW) and on your side (sd > HW), outside both arms of the
-      // cross. Anywhere in it inside the arena is correct, except in a tornado already on the
-      // floor, and the drawn pocket is the same area.
-      const inPocket = (p: Point): boolean => {
-        const v: Point = [p[0] - P[0], p[1] - P[1]],
-          f = v[0] * d[0] + v[1] * d[1],
-          sd = v[0] * sv[0] + v[1] * sv[1];
-        return inArena(p) && f < -HW && sd > HW;
-      };
-      const floor = [...tornadoes]; // a copy: the list grows after this weapon
-      const fn = (p: Point): boolean => inPocket(p) && floor.every((t) => dist(p, t) >= TORNADO_R);
-      // A tornado in the pocket sits well inside it, far from both arms and the wall, so the
-      // drawing cuts it out as a hole. A pocket holds one at most.
-      const inside = floor.filter(inPocket);
-      if (inside.length > 1) throw new Error("a sword pocket holds more than one tornado");
-      const hole = inside.map((t) => Array.from({ length: 48 }, (_x, k) => polar(k * 7.5, TORNADO_R, t)))[0];
-      const poly = swordPocket(P, d, sv);
-      // Where to stand: on the pocket's diagonal, 2 yalms (5 units) clear of each arm, so in the
-      // moment you can see that you are safe. That is about 25 units (9.9 yalms) from him. The
-      // sword's stack is a line from him through you, so the melee can stand closer in that line.
-      const CLEAR = 5;
-      stand = addVec(addVec(P, d, -(HW + CLEAR)), sv, HW + CLEAR);
-      z = {
-        fn,
-        show: [hole ? { poly, hole } : { poly }],
-        label: addVec(P, unit(addVec([-d[0], -d[1]], sv)), (HW + CLEAR) * Math.SQRT2 + 4),
-      };
-      a = [
-        "Sword, " + where + ": the pocket behind him, on his " + own + ".",
-        "It is on the side he jumped from.",
-        "Stand a few steps in from its inner corner.",
-        bySlot(s, {
-          H1: "Light party 1 stacks on you.",
-          H2: "Light party 2 stacks on you.",
-          M1: "Stack with H1: light party 1 stacks on H1.",
-          M2: "Stack with H2: light party 2 stacks on H2.",
-          R1: "Stack with H1: light party 1 stacks on H1.",
-          R2: "Stack with H2: light party 2 stacks on H2.",
-          MT: "Stack with H1: light party 1 stacks on H1.",
-          OT: "Stack with H2: light party 2 stacks on H2.",
-        }),
-        // The Light Party Stack is a line from him through the healer, so a melee can stand closer
-        // on it, in max melee, and keep hitting him.
-        ...byRole(s, { Healer: [], Melee: ["You can stand closer to him on that line, in max melee."], Ranged: [], Tank: [] }),
-      ];
-      // The cross, and a Light Party line stack from him through each healer: yours, and the
-      // other healer's in the pocket on his other side.
-      const other = addVec(addVec(P, d, -(HW + CLEAR)), sv, -(HW + CLEAR));
-      reveal = [...swordCross(P, d), swordLine(P, stand), swordLine(P, other)];
-      hits = [...swordCross(P, d), swordLine(P, other)];
-    }
-    // The tornado shows where the Tornadoes drill has it (the owner's choice), so it does not
-    // move when the fight reaches the baits.
-    const tornado = w.tornado ? tornadoNear(P) : null;
+    const pointAt = angOf(scytheAxis(w, i));
+    const { z, a, reveal, hits, stand } =
+      w.type === "axe"
+        ? axeStep(P, where)
+        : w.type === "scythe"
+          ? scytheStep(s, P, pointAt, where)
+          : swordStep(s, P, d, sv, own, where, tornadoesAfter(i));
+    const tornado = tornadoAt[i];
     const leave: Overlay | null = tornado ? { t: "tornado", x: tornado[0], y: tornado[1] } : null;
-    if (tornado) tornadoes.push(tornado);
     // The other light party's sword pocket, on his other side, out of the cross and the tornadoes.
+    const floor = tornadoesAfter(i + 1);
     const otherPocket = (p: Point): boolean => {
       const v: Point = [p[0] - P[0], p[1] - P[1]];
       return (
-        inArena(p) &&
-        v[0] * d[0] + v[1] * d[1] < -HW &&
-        -(v[0] * sv[0] + v[1] * sv[1]) > HW &&
-        tornadoes.every((t) => dist(p, t) >= TORNADO_R)
+        inArena(p) && v[0] * d[0] + v[1] * d[1] < -HW && -(v[0] * sv[0] + v[1] * sv[1]) > HW && floor.every((t) => dist(p, t) >= TORNADO_R)
       );
     };
-    const party = weaponParty(s, w.type, P, angOf(scytheAxis(w, i)) - 90, addVec(addVec(P, d, -(HW + 5)), sv, -(HW + 5)), otherPocket);
-    return { q: ORDINALS[i] + " weapon: click where you go.", z, a, reveal, leave, stand, party, ...(hits ? { hits } : {}) };
+    const party = weaponParty(s, w.type, P, pointAt - 90, pocketSpot(P, d, [-sv[0], -sv[1]]), otherPocket);
+    return { q: ORDINALS[i] + " weapon: click where you go.", z, a, reveal, leave, stand, party, hits };
   });
   return { W, states, steps, overlays, slot: s };
 }

@@ -1,11 +1,10 @@
-// Meteorain and Great Wall of Fire: the correct areas: each meteor drop, the baits, the hiding
-// spot from Triple Tyrannhilation, the tanks' spots and the tether lines.
+// Meteorain: the correct areas: each meteor drop, the baits, the hiding spot from Triple
+// Tyrannhilation, the tanks' spots and the tether lines.
 
 import { crossCircle, cutOut, fullCircle, MIN_STRETCH, rayArea, type Stretch } from "../../../../../lib/areas";
 import { addVec, angOf, attackHits, CENTER, DEG, dist, inArena, polar, unit } from "../../../../../lib/geometry";
 import type { Overlay, Point, Zone } from "../../../../../types";
-import { behindRock, HITBOX, MELEE_R, ROCK_BLAST, ROCK_GAP, rockShadow, WALL_SECOND_FACING } from "../../attacks";
-import { bossmod } from "../../sources";
+import { behindRock, HITBOX, MELEE_R, ROCK_BLAST, ROCK_GAP, rockShadow } from "../../attacks";
 import {
   clearOfNeRock,
   clearOfRowEnd,
@@ -102,24 +101,6 @@ export const THIRD_BAIT: Zone = {
   label: polar(180, 8),
   show: rayArea(CENTER, fullCircle(45), (deg) => cutOut([[0, HITBOX]], CENTER, deg, [{ q: METEOR_ROCKS.ne, r: ROCK_BLAST }])[0] ?? null),
 };
-/** After the second Great Wall of Fire: anywhere in max melee out of its line, which runs from
-    the boss toward NE and leaves a fire trail (half its width each side of the line). */
-export const WALL_STEP_OFF: Zone = (() => {
-  const half = (bossmod("WallExplosion").width * 2.5) / 2,
-    off = (deg: number): number => ((deg - WALL_SECOND_FACING + 540) % 360) - 180;
-  const part = (deg: number): Stretch | null => {
-    const a = off(deg) * DEG,
-      lo = Math.abs(off(deg)) >= 90 ? HITBOX : Math.max(HITBOX, half / Math.abs(Math.sin(a)) + 0.01);
-    return lo < MELEE_R ? [lo, MELEE_R] : null;
-  };
-  const fn = (p: Point): boolean => {
-    const r = dist(p, CENTER),
-      f = part(angOf([p[0] - CENTER[0], p[1] - CENTER[1]]));
-    return f !== null && r >= f[0] && r <= f[1];
-  };
-  const from = fullCircle().find((d) => !part(d)) ?? 0;
-  return { fn, label: polar(315, 17), show: rayArea(CENTER, fullCircle(from), part) };
-})();
 /** Where a tank takes the first Line Stack: under the boss, in front of the NW line, farther out
     than the melee who bait the meteors (wtfdig: "Stand in front of NW line stack"; decisions). How
     far out and how wide it is, is the app's choice: from just past the melee's bait area to just
