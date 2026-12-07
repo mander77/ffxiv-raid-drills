@@ -63,7 +63,7 @@ function Mechanic({ view: v, fight, seg, onGoTo, onGoToStep, onSpawns }: Mechani
       <h2 className="font-display text-xl tracking-wide">{seg.title}</h2>
       {seg.scene.setup.length > 0 && <SetupText lines={seg.scene.setup} ordered={seg.scene.ordered} />}
       {/* The player tests nothing, so its chips always go to a step. */}
-      {n > 1 && <StepChips count={n} results={res} at={done ? undefined : j} onPick={(i) => onGoToStep(seg, i)} />}
+      {n > 1 && <StepChips count={n} results={res} stepIndex={done ? undefined : j} onPick={(i) => onGoToStep(seg, i)} />}
       {!done && (
         <div className="rounded-lg border p-3 text-sm">
           <p className="text-muted-foreground">

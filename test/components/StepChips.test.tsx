@@ -12,7 +12,7 @@ test("StepChips marks each answered step and the step you are on", () => {
 
 test("StepChips in review are buttons: a click or an arrow key goes to a step, and the one shown is marked", async () => {
   const picked: number[] = [];
-  render(<StepChips count={3} results={[{ correct: true }, { correct: false }]} at={1} onPick={(i) => picked.push(i)} />);
+  render(<StepChips count={3} results={[{ correct: true }, { correct: false }]} stepIndex={1} onPick={(i) => picked.push(i)} />);
   const chips = screen.getAllByRole("button");
   assert.deepEqual(
     chips.map((b) => b.getAttribute("aria-label")),

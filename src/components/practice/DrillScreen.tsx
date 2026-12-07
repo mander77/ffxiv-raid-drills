@@ -53,7 +53,7 @@ interface TryState {
   /** Show me was used, so this try does not count in your score: it was learning, not a test. */
   helped: boolean;
   /** After the try: the step you review with the step chips, or null for the result. */
-  at: number | null;
+  stepIndex: number | null;
 }
 
 /** One state of the prompt bar: the question, a step's result, the try's result, or a step under
@@ -75,7 +75,7 @@ const freshTry = (tryKey: string): TryState => ({
   status: "ask",
   shown: false,
   helped: false,
-  at: null,
+  stepIndex: null,
 });
 
 /** The screen of one Practice mechanic (a drill): click where you stand on the arena, one step at
@@ -103,9 +103,9 @@ export function DrillScreen({
   // first draw, so the screen never draws a new mechanic with the last one's answers. The screen
   // is not given a key for a new try, so the list of mechanics stays where it is, under your pointer.
   const [saved, setSaved] = useState(() => freshTry(tryKey));
-  const { results, status, shown, helped, at } = saved.tryKey === tryKey ? saved : freshTry(tryKey);
+  const { results, status, shown, helped, stepIndex } = saved.tryKey === tryKey ? saved : freshTry(tryKey);
   /** Changes this try's state; a change names only the fields it sets. */
-  const update = (change: Partial<TryState>): void => setSaved({ tryKey, results, status, shown, helped, at, ...change });
+  const update = (change: Partial<TryState>): void => setSaved({ tryKey, results, status, shown, helped, stepIndex, ...change });
 
   const n = results.length;
   const done = n >= sc.steps.length;
@@ -127,12 +127,12 @@ export function DrillScreen({
   }
   const nextStep = (): void => update({ status: "ask" });
   /** After the try, the step chips show a step: the arena and the prompt bar as they were then. */
-  const goToStep = (step: number): void => update({ at: step });
+  const goToStep = (step: number): void => update({ stepIndex: step });
   /** Try from here: answer the step on screen and the ones after it again. The answers before it
       stay. A part of a try does not count in your score, as with Show me. */
   function handleTryFromHere(): void {
-    if (at === null) return;
-    update({ results: results.slice(0, at), status: "ask", shown: false, helped: true, at: null });
+    if (stepIndex === null) return;
+    update({ results: results.slice(0, stepIndex), status: "ask", shown: false, helped: true, stepIndex: null });
   }
 
   // Enter: Next step after an answer, or Next mechanic at the end. Enter on a button is its click.
@@ -143,7 +143,7 @@ export function DrillScreen({
       e.preventDefault();
       const back = e.key === "ArrowLeft";
       const end = sc.steps.length - 1;
-      goToStep(at === null ? (back ? end : 0) : Math.max(0, Math.min(end, at + (back ? -1 : 1))));
+      goToStep(stepIndex === null ? (back ? end : 0) : Math.max(0, Math.min(end, stepIndex + (back ? -1 : 1))));
       return;
     }
     if (e.key !== "Enter") return;
@@ -170,7 +170,7 @@ export function DrillScreen({
     </IconButton>
   );
   /** After the try, the step the chips show (its place and your answer), or null for the result. */
-  const seen = done && at !== null ? { at, r: results[at] } : null;
+  const seen = done && stepIndex !== null ? { stepIndex, r: results[stepIndex] } : null;
   /** What the prompt bar shows in each state: `state` names it, then its tone, text and buttons. */
   const prompt: PromptState = seen
     ? {
@@ -180,7 +180,7 @@ export function DrillScreen({
         text: (
           <p>
             <span className="block">
-              Step {seen.at + 1}/{sc.steps.length}
+              Step {seen.stepIndex + 1}/{sc.steps.length}
             </span>{" "}
             <span className="font-semibold">{seen.r.correct ? "Correct" : "Not there"}</span>
           </p>
@@ -279,10 +279,12 @@ export function DrillScreen({
       </div>
       <SetupText lines={sc.setup} ordered={sc.ordered} />
       {/* During the try the chips only show how far you got; after it, they go to a step. */}
-      {multi && <StepChips count={sc.steps.length} results={results} at={at ?? undefined} onPick={done ? goToStep : undefined} />}
+      {multi && (
+        <StepChips count={sc.steps.length} results={results} stepIndex={stepIndex ?? undefined} onPick={done ? goToStep : undefined} />
+      )}
       {/* Your answer goes under the chips: the last one, or the step the chips show. */}
       {seen ? (
-        <LastAnswer correct={seen.r.correct} answer={sc.steps[seen.at].answer} why={seen.r.why} />
+        <LastAnswer correct={seen.r.correct} answer={sc.steps[seen.stepIndex].answer} why={seen.r.why} />
       ) : (
         last && <LastAnswer correct={last.correct} answer={sc.steps[n - 1].answer} why={last.why} />
       )}
@@ -323,7 +325,7 @@ export function DrillScreen({
         scene={sc}
         quarterTurns={quarterTurns}
         // A step under review: the arena as it was when you answered it, and no clicks.
-        results={seen ? results.slice(0, seen.at + 1) : results}
+        results={seen ? results.slice(0, seen.stepIndex + 1) : results}
         showLast={status !== "ask" || done}
         hint={shown && status !== "incorrect"}
         onPointClick={seen ? undefined : handleArenaClick}

@@ -82,7 +82,14 @@ function allBuilds(s: SlotName): Fight[] {
 /** True when a step draws something on the arena once it is asked or answered. A head marker
     that the scene shows from the next step on (a meteor marker after its bait) is this step's. */
 const drawsSomething = (step: Step, i: number, scene: Scene): boolean =>
-  !!(step.reveal?.length || step.revealAt || step.cue?.length || step.drop || step.hits?.length || (scene.headMark?.at ?? 0) === i + 1);
+  !!(
+    step.reveal?.length ||
+    step.revealAt ||
+    step.cue?.length ||
+    step.drop ||
+    step.hits?.length ||
+    (scene.headMark?.stepIndex ?? 0) === i + 1
+  );
 
 function quietSteps(where: string, scene: Scene, out: Set<string>): void {
   scene.steps.forEach((step, i) => {

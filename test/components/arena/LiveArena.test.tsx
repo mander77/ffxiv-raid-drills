@@ -251,16 +251,16 @@ test("a spread marker on you shows while its step is asked, on your mark, and go
   const { scene, quarterTurns } = patternOf("t-look");
   const head = scene.headMark;
   if (!head) throw new Error("no head marker");
-  const at = head.at ?? 0;
+  const stepIndex = head.stepIndex ?? 0;
   const markersAfter = (n: number) => {
     const view = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={answered(scene, n)} showLast={n > 0} hint={false} />);
     const spots = [...view.container.querySelectorAll("circle.target")].map((c) => [c.getAttribute("cx"), c.getAttribute("cy")]);
     view.unmount();
     return spots;
   };
-  for (let n = 0; n < at; n++) assert.lengthOf(markersAfter(n), 0, `none before its step, after ${n} answers`);
-  assert.deepEqual(markersAfter(at), [[String(round2(head.on.x)), String(round2(head.on.y))]], "yours, on you");
-  assert.lengthOf(markersAfter(at + 1), 0, "gone once you answer");
+  for (let n = 0; n < stepIndex; n++) assert.lengthOf(markersAfter(n), 0, `none before its step, after ${n} answers`);
+  assert.deepEqual(markersAfter(stepIndex), [[String(round2(head.on.x)), String(round2(head.on.y))]], "yours, on you");
+  assert.lengthOf(markersAfter(stepIndex + 1), 0, "gone once you answer");
 });
 
 type Rocks = Map<string, "whole" | "broken">;

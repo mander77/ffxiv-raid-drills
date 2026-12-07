@@ -94,7 +94,7 @@ const lookScene = (s: SlotName): Scene => ({
   boss: BOSS,
   overlays: [{ t: "rock", x: ROCK[0], y: ROCK[1] }],
   party: { slot: s },
-  headMark: { on: markAt(s, [50, 70]), you: true, marker: "spread", at: 1 },
+  headMark: { on: markAt(s, [50, 70]), you: true, marker: "spread", stepIndex: 1 },
   tethers: {
     you: { portal: [50, 98], you: markAt(s, [50, 70]), fixed: true },
     take: {

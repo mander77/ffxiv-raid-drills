@@ -51,12 +51,12 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
   const taken = view.scene.tethers?.take?.lines.map((t) => rotTakeTether(t, view.quarterTurns));
   // Your head marker (stack, spread or meteor) rides on your moving marker while its step is asked.
   const head = view.scene.headMark;
-  const myMarker = head?.you && view.results.length === (head.at ?? 0) ? head : undefined;
+  const myMarker = head?.you && view.results.length === (head.stepIndex ?? 0) ? head : undefined;
   // A bait circle rides on your moving marker while its step is asked.
   const bait = view.scene.steps[view.results.length]?.bait;
   // The other players' markers while their step is asked: on the one who has it and those it
   // `also` names, or on everyone.
-  const headAsked = head && view.results.length === (head.at ?? 0) ? head : undefined;
+  const headAsked = head && view.results.length === (head.stepIndex ?? 0) ? head : undefined;
   const marked = headAsked
     ? {
         on: headAsked.all ? null : [...(headAsked.you ? [] : [headAsked.on.label]), ...(headAsked.also ?? [])],

@@ -211,19 +211,19 @@ function fixedCometStep(s: SlotName, mine: { p: Point; dir: string }, c: Point, 
   };
 }
 
-/** Crushing Comet's stack marker on the healer `on`, from the stack step (`at`) until the party
+/** Crushing Comet's stack marker on the healer `on`, from the stack step (`stepIndex`) until the party
     stacks. The party drops its puddles together, so the healer stands with you. */
-function cometMark(s: SlotName, on: SlotName, at: number): Scene["headMark"] {
-  return { on: { t: "mark", x: 50, y: 50, label: on, role: "H" }, you: on === s, n: 1, at, follow: true };
+function cometMark(s: SlotName, on: SlotName, stepIndex: number): Scene["headMark"] {
+  return { on: { t: "mark", x: 50, y: 50, label: on, role: "H" }, you: on === s, n: 1, stepIndex, follow: true };
 }
 
-/** Comet's spread marker on you, from the spread step (`at`) until you spread. It shows on your
+/** Comet's spread marker on you, from the spread step (`stepIndex`) until you spread. It shows on your
     last spot (cactbot's head marker 008B: a spread marker on every player). */
-function spreadMarker(s: SlotName, at: number): Scene["headMark"] {
+function spreadMarker(s: SlotName, stepIndex: number): Scene["headMark"] {
   return {
     on: { t: "mark", x: 50, y: 50, label: s, role: markRole(partyOf(s).role) },
     you: true,
-    at,
+    stepIndex,
     follow: true,
     marker: "spread",
     all: true,
