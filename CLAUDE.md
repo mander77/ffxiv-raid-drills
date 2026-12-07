@@ -730,10 +730,11 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   turns (`askFrom`, `TELL_HOLD`).
 - **Quarter turns**: how far the arena is turned, in quarter turns clockwise (`quarterTurns`, on a
   `Pattern` and a `FightSeg`; `rot` turns a point by it).
-- **Stop**: one spot on the moving marker's route (`Stop`, `lib/route.ts`). Its times end in
+- **Stop**: one spot on the moving marker's route (`Stop`, `lib/route.ts`): its `spot`, and on
+  the correct route its step's `zone`. Its times end in
   `At`: `hitAt`, `showAt`, `clickAt`. The **runner** is a marker moving along a route (`runnerAt`).
   **Your spot** is where you went for a step, the spot the players who stand with you go to
-  (`YourSpot`). A stop is only a spot on a route: whether the run pauses at each new mechanic is
+  (`YourSpot`: its `spot` and `zone`). A stop is only a spot on a route: whether the run pauses at each new mechanic is
   **pause at mechanics** (`pauseAtMechanics`, a Pressure setting and `FightState.pauseAtMechanics`),
   and the last segment it paused at is `pausedAtSeg`.
 - **Open to click**: the segment a click in the run can answer now (`segOpenToClick`), or -1.
