@@ -77,13 +77,13 @@ export function fatality(
       [a, north, "MT"],
       [b, south, "OT"],
     ] as const
-  ).map(([w, rockAt, l]): TakeTether => {
+  ).map(([w, rock, l]): TakeTether => {
     const p = ECL_PORTAL[w];
-    tanks[l] = spotOn(p, rockAt);
-    lines[l] = { portal: p, rock: rockAt };
+    tanks[l] = spotOn(p, rock);
+    lines[l] = { portal: p, rock };
     return {
       portal: { t: "portal", x: p[0], y: p[1], vert: w === "north" || w === "south" },
-      rock: rockAt,
+      rock,
       by: l,
       onLineWithin: TETHER_HALF,
     };

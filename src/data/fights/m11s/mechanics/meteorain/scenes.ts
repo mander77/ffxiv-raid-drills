@@ -135,7 +135,7 @@ const tankKeepsClearOf = (set: TetherSet): Overlay[] => {
 /** A set's Foregone Fatality tethers, on random cardinals: each tank in the middle of the clear
     stretch of its own tether (tetherSpot). */
 export const setTethers = (set: TetherSet): ReturnType<typeof fatality> =>
-  fatality(...TETHER_SETS[set].rocks, (portal, rockAt) => tetherSpot(portal, rockAt, tankKeepsClearOf(set)));
+  fatality(...TETHER_SETS[set].rocks, (portal, rock) => tetherSpot(portal, rock, tankKeepsClearOf(set)));
 
 /* Meteorain's first set, for a melee: you bait a meteor under the boss, then drop it NE (M1) or
    SW (M2) in max melee, as the first Line Stack goes off NW through the rest of the party (wtfdig:
