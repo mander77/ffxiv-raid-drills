@@ -4,7 +4,7 @@
 import { crossCircle, cutOut, nearestTo, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
 import { CENTER, DEG, dist, inArena, inZone } from "../../../../../lib/geometry";
 import type { CircleZone, Point, RectZone, StepResult, Zone } from "../../../../../types";
-import { ATOMIC_PUDDLE, FOUR_WAY_HALF, SPLIT_HALF_W, TANK_TOWER_R } from "../../attacks";
+import { ATOMIC_PUDDLE, FOUR_WAY_HALF, SPLIT_HALF_W, TANK_TOWER_R, TOWER_R } from "../../attacks";
 import { ECL_SOAK_R, ECL_TOWERS, type EclMeteors, type EclWall, wallSpots } from "./plan";
 
 /** How far your two inner puddles may go from your wall, and from the north-south line through
@@ -90,13 +90,18 @@ export function fourWayOut(deg: number, { c, r }: CircleZone, meteors: EclMeteor
   };
 }
 
-/** A melee's spot in a two-player tower: near its edge spot, but out of the dead-center spot of
-    the healer or ranged (ECL_SOAK_R from the middle), so the tether goes to them. */
+/** A melee's spot in a two-player tower: near its edge spot and inside the tower, but out of the
+    dead-center spot of the healer or ranged (ECL_SOAK_R from the middle), so the tether goes to them. */
 export function meleeTowerZone(tower: Point, edge: Point): Zone {
   const hole = [{ q: tower, r: ECL_SOAK_R }];
-  const part = (deg: number): Stretch | null => cutOut([[0, ECL_SOAK_R]], edge, deg, hole).find((f) => f[0] < 0.01) ?? null;
+  const part = (deg: number): Stretch | null => {
+    // The edge spot is inside the tower, so the ray always leaves the tower's ring at inTower[1].
+    const inTower = crossCircle(edge, deg, tower, TOWER_R),
+      reach = Math.min(ECL_SOAK_R, inTower ? inTower[1] : ECL_SOAK_R);
+    return cutOut([[0, reach]], edge, deg, hole).find((f) => f[0] < 0.01) ?? null;
+  };
   return {
-    fn: (p) => dist(p, edge) <= ECL_SOAK_R && dist(p, tower) > ECL_SOAK_R,
+    fn: (p) => dist(p, edge) <= ECL_SOAK_R && dist(p, tower) > ECL_SOAK_R && dist(p, tower) <= TOWER_R,
     label: edge,
     show: rayArea(
       edge,

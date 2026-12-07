@@ -1143,6 +1143,11 @@ static wins.
   two-player tower (M1 the first clockwise from A, M2 the first counterclockwise), then wait by
   the boss, M1 SW and M2 SE. The fireballs: M1 baits west (Two-way) or SW (Four-way), M2 east or
   SE, under the boss (wtfdig).
+- Ecliptic melee edge spot (owner, 2026-12-07, issue #378): 6.5 units in from the middle of a
+  two-player tower (`towerEdge`), in the drill, the full fight and the Learn pictures. At 6 units
+  the melee's mark touched the mark of the player dead center. The melee's correct area stays
+  inside the tower. The `k-ecl-center` card draws its tower at the real tower spot
+  (`ECL_TOWER_AT`), not 2 units off.
 - Ecliptic tethers (owner, 2026-12-02): the tanks and the two unmarked healers or ranged take the
   four tethers, as wtfdig ("Take tether opposite + CW") and Hector's mini-guide (1:01: a tether
   locks on to the player nearest the middle of its tower) say. Do not propose moving the tanks
