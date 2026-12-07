@@ -163,6 +163,7 @@ export function DrillScreen({
   const seen = done && at !== null ? { at, r: results[at] } : null;
   const hud = seen ? (
     <PromptBar
+      steady
       key="review"
       tone={seen.r.correct ? "correct" : "incorrect"}
       actions={
@@ -185,6 +186,7 @@ export function DrillScreen({
     </PromptBar>
   ) : done ? (
     <PromptBar
+      steady
       key="done"
       tone={allCorrect ? "correct" : "incorrect"}
       actions={
@@ -200,6 +202,7 @@ export function DrillScreen({
     </PromptBar>
   ) : status === "incorrect" && last ? (
     <PromptBar
+      steady
       key="step"
       tone="incorrect"
       actions={
@@ -219,6 +222,7 @@ export function DrillScreen({
     // Show me: the correct spot for this step, and its answer in place of the question. Your next
     // click still answers.
     <PromptBar
+      steady
       key="ask"
       count={`${n + 1}/${sc.steps.length}`}
       actions={
