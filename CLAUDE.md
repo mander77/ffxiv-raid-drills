@@ -794,6 +794,9 @@ The plans are GitHub issues. Run `gh issue list --repo mander77/ffxiv-raid-drill
 - `docs/new-player-review.md`: the role-play prompt for a usability test.
 - `docs/ux-review.md`: the prompt for a UX review of the live site.
 - `docs/code-review.md`: the prompt for a whole-codebase review: standards, DRY, sprawl, readability for a new developer, more fights, and speed on phones and desktops.
+- `docs/new-fight.md`: the prompt that drafts a new fight: it asks the owner for the resources,
+  imports them, plans the mechanics, builds the mechanics that fights share as a common library,
+  drafts the fight for every role and checks it. It stops for the owner three times.
 - `docs/typescript-for-csharp.md`: TypeScript features mapped to C#.
 - `README.md`: set-up for a person.
 - `.claude/skills/shadcn/`: the official shadcn/ui skill for Claude Code (from
