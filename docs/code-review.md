@@ -4,8 +4,8 @@ A prompt for a fresh agent that reviews the whole codebase: industry standards, 
 easy for a new developer to learn, ready for more fights, and fast on phones and desktops. Run it
 after large changes, and before a new fight starts. Change the repository path in it to your
 clone. The review only reads: it must not edit, commit or push. Check each finding in the code
-before you act on it, and check it against `docs/decisions.md`: some ideas were already decided
-or rejected there.
+before you act on it, and check it against `docs/decisions.md` and each fight's `src/data/fights/<id>/decisions.md`: some
+ideas were already decided or rejected there.
 
 ## The prompt
 
@@ -24,7 +24,8 @@ THE APP
   React Router, Zustand, Vitest, Playwright, Biome), hosted on Cloudflare as static files. It
   teaches raid fights from Final Fantasy XIV. Today: one fight (M11S) and every role.
 - Read first: CLAUDE.md (the code map, "Rules for the code", "Words in the code"), then
-  docs/decisions.md ("Ideas the owner rejected": do not propose them again).
+  docs/decisions.md and src/data/fights/m11s/decisions.md ("Ideas the owner rejected": do not
+  propose them again).
 - Baseline: run npm run typecheck, npm test, npm run lint and npm run build. Note the results,
   the bundle sizes (each chunk, raw and gzip) and the 10 largest source files by line count.
 

@@ -3,7 +3,8 @@
 The owner asked a fresh agent for a UX review of the live site with the prompt below. Run it in an
 agent or session that has a browser and does not know the code. Check each finding on the live
 site before you act on it, and compare it with `docs/decisions.md`: the ideas the owner rejected,
-and what the reviews say must not change.
+and what the reviews say must not change. A fight's own rejected ideas are in its
+`src/data/fights/<id>/decisions.md`.
 
 If the agent uses the Claude desktop app's browser pane, add these lines to the prompt:
 
