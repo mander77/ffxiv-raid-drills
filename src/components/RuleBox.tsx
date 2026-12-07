@@ -13,10 +13,11 @@ export interface RuleBoxProps {
 
 /** The rule of a mechanic, shown after the answer and with Show me. It glows once when it appears,
     so the eye goes to it (not when the system asks for less motion). scroll-mt keeps it clear of
-    the sticky prompt bar when it is scrolled into view. */
+    the sticky prompt bar when it is scrolled into view. A note, not shadcn's alert: an alert is a
+    live region, and the prompt bar is the screen's one live region. */
 export function RuleBox({ rule, ref }: RuleBoxProps) {
   return (
-    <Alert ref={ref} className="scroll-mt-24 motion-safe:animate-attention">
+    <Alert ref={ref} role="note" className="scroll-mt-24 motion-safe:animate-attention">
       <RuleIcon aria-hidden="true" />
       <AlertTitle>Rule</AlertTitle>
       <AlertDescription>

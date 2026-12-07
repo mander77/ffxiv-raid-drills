@@ -1,5 +1,5 @@
 // DrillScreen: one try at a Practice mechanic.
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeAll, test, vi } from "vitest";
 import { DrillScreen, type DrillScreenProps } from "../../../src/components/practice/DrillScreen";
@@ -12,15 +12,18 @@ beforeAll(stubScreenMatrix);
 
 const ITEM = drillsFor(DRILLS, "H1")[0];
 
-/** The screen of the first mechanic for H1, with every handler noted. */
-function drawScreen(): Pick<DrillScreenProps, "onReset" | "onNextMechanic"> {
-  if (!ITEM) throw new Error("no drill for H1");
+/** A mechanic of many steps. */
+const VOID = DRILLS.find((d) => d.id === "m-void");
+
+/** The screen of a mechanic for H1 (the first one unless named), with every handler noted. */
+function drawScreen(item = ITEM): Pick<DrillScreenProps, "onReset" | "onNextMechanic"> {
+  if (!item) throw new Error("no drill for H1");
   const on = { onReset: vi.fn(), onNextMechanic: vi.fn() };
   renderAt(
     "/practice",
     <DrillScreen
-      item={ITEM}
-      pattern={buildPattern(ITEM, "H1", "K7Q2")}
+      item={item}
+      pattern={buildPattern(item, "H1", "K7Q2")}
       tryKey="first"
       index={0}
       count={DRILLS.length}
@@ -46,4 +49,39 @@ test("Reset starts the try again", async () => {
   const on = drawScreen();
   await userEvent.setup().click(screen.getByRole("button", { name: "Reset" }));
   assert.equal(vi.mocked(on.onReset).mock.calls.length, 1);
+});
+
+test("one live region stays on screen through every state of the bar, so a screen reader reads each result once", async () => {
+  if (!VOID) throw new Error("no m-void");
+  drawScreen(VOID);
+  const user = userEvent.setup();
+  /** The screen's live regions. The test's own address, an <output>, is not one. */
+  const regions = (): Element[] => [...document.querySelectorAll("[role=status], [aria-live], [role=alert]")];
+  const live = regions()[0];
+  assert.deepEqual(regions(), [live], "the question");
+
+  const steps = buildPattern(VOID, "H1", "K7Q2").scene.steps.length;
+  for (let s = 0; s < steps; s++) {
+    // The arena's corner is off every spot.
+    fireEvent.click(screen.getByRole("img", { name: /Arena map/ }), { clientX: -40, clientY: -40 });
+    if (s < steps - 1) {
+      assert.match(live.textContent ?? "", /^Not there\./);
+      assert.deepEqual(regions(), [live], "a step's result");
+      await user.click(screen.getByRole("button", { name: "Next Step" }));
+    }
+  }
+  assert.equal(live.textContent, `0 of ${steps} correct`);
+  assert.deepEqual(regions(), [live], "the try's result");
+
+  await user.click(within(screen.getByRole("list", { name: "Steps" })).getAllByRole("button", { name: /^Step \d/ })[1]);
+  assert.equal(live.textContent, `Step 2/${steps} Not there`);
+  assert.deepEqual(regions(), [live], "a step under review");
+});
+
+test("a new state of the bar draws its buttons new, so the tooltip of the one you clicked does not stay open", async () => {
+  if (!VOID) throw new Error("no m-void");
+  drawScreen(VOID);
+  const reset = screen.getByRole("button", { name: "Reset" });
+  fireEvent.click(screen.getByRole("img", { name: /Arena map/ }), { clientX: -40, clientY: -40 });
+  assert.notEqual(screen.getByRole("button", { name: "Reset" }), reset);
 });

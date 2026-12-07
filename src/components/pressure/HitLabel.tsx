@@ -9,7 +9,7 @@ export interface HitLabelProps {
 export function HitLabel({ hit }: HitLabelProps) {
   return (
     <div
-      role="status"
+      aria-hidden="true"
       className="pointer-events-none absolute top-[8%] left-1/2 flex max-w-[94%] -translate-x-1/2 animate-flash-label items-center gap-1.5 rounded-md bg-foreground px-2.5 py-1 text-sm font-semibold whitespace-nowrap text-background"
     >
       <CategoryIcons cats={[hit.hit.cat]} plain />

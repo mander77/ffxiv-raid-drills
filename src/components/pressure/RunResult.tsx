@@ -19,7 +19,7 @@ export interface RunResultProps {
 export function RunResult({ kind }: RunResultProps) {
   return (
     <div
-      role="status"
+      aria-hidden="true"
       className={cn(
         "pointer-events-none absolute bottom-[6%] left-1/2 -translate-x-1/2 animate-flash-label rounded-full px-3.5 py-1 font-semibold whitespace-nowrap shadow-sm",
         RESULT_LOOK[kind],

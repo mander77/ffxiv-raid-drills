@@ -13,10 +13,11 @@ export interface LastAnswerProps {
 }
 
 /** The answer to the step before: correct or not, and the correct move as a short list. The
-    question is not repeated: the prompt bar has just asked it. */
+    question is not repeated: the prompt bar has just asked it. A note, not shadcn's alert: an alert
+    is a live region, and the prompt bar already says how the answer went. */
 export function LastAnswer({ correct, answer, why }: LastAnswerProps) {
   return (
-    <Alert variant={correct ? "correct" : "incorrect"}>
+    <Alert role="note" variant={correct ? "correct" : "incorrect"}>
       {correct ? <CorrectAnswerIcon aria-hidden="true" /> : <IncorrectAnswerIcon aria-hidden="true" />}
       <AlertTitle>{correct ? "Correct" : "Not there"}</AlertTitle>
       <AlertDescription>

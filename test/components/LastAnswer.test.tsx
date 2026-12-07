@@ -6,6 +6,7 @@ import { LastAnswer } from "../../src/components/LastAnswer";
 test("LastAnswer says Correct or Not there, with the correct move as a list", () => {
   render(<LastAnswer correct={true} answer={["North.", "Stack on H1."]} />);
   assert.ok(screen.getByText("Correct"));
+  assert.ok(screen.getByRole("note"), "a note: the prompt bar says how the answer went, as a live region");
   assert.deepEqual(
     screen.getAllByRole("listitem").map((li) => li.textContent),
     ["North.", "Stack on H1."],

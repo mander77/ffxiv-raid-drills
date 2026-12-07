@@ -1,6 +1,6 @@
 // QuizDeck: a tab of question cards, one at a time, with Back, Next and the chips.
 
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeEach, test } from "vitest";
 import { QuizDeck } from "../../../src/components/quiz/QuizDeck";
@@ -44,4 +44,45 @@ test("a tab with no cards says so, and does not break", () => {
   openRoute("/learn", { "/learn/:card?": <QuizDeck tab="learn" items={[]} chips={[]} chipLabel="Go to a Mechanic" /> });
   assert.ok(screen.getByText("Not yet available for this fight."));
   assert.equal(where(), "/learn");
+});
+
+/** The live regions on the page. The test's own address, an <output>, is not one. */
+const regions = (): HTMLElement[] => [...document.querySelectorAll<HTMLElement>("[role=status], [aria-live], [role=alert]")];
+/** The card's question: the heading in the prompt bar. */
+const question = (): HTMLElement => within(regions()[0]).getByRole("heading", { level: 2 });
+
+test("the first card the page opens on leaves the focus where it is", () => {
+  open(`/learn/${CARDS[0].id}`);
+  assert.notEqual(document.activeElement, question());
+});
+
+test("after an answer, Next puts the focus on the new card's question, not on the page", async () => {
+  open(`/learn/${CARDS[0].id}`);
+  const user = userEvent.setup();
+  await user.click(within(screen.getByRole("group", { name: "Answers" })).getAllByRole("button")[0]);
+  assert.equal(document.activeElement, screen.getByRole("button", { name: "Next" }), "Next takes the focus after the answer");
+  await user.keyboard("{Enter}");
+  assert.equal(where(), `/learn/${CARDS[1].id}`);
+  assert.equal(document.activeElement, question());
+});
+
+test("Back, Next Card and a chip put the focus on the new card's question", async () => {
+  open(`/learn/${CARDS[0].id}`);
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Next Card" }));
+  assert.equal(document.activeElement, question());
+  await user.click(screen.getByRole("button", { name: "Back a Card" }));
+  assert.equal(where(), `/learn/${CARDS[0].id}`);
+  assert.equal(document.activeElement, question());
+  await user.click(screen.getByRole("button", { name: "Last" }));
+  assert.equal(document.activeElement, question());
+});
+
+test("the card has one live region, the prompt bar's, before and after the answer", async () => {
+  open(`/learn/${CARDS[0].id}`);
+  const live = regions()[0];
+  assert.deepEqual(regions(), [live]);
+  await userEvent.setup().click(within(screen.getByRole("group", { name: "Answers" })).getAllByRole("button")[0]);
+  assert.deepEqual(regions(), [live], "the result goes in the same region, and the rule is no alert");
+  assert.match(live.textContent ?? "", /^(Correct\.|Not this one\.)/);
 });
