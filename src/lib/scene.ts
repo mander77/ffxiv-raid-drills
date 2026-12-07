@@ -5,15 +5,15 @@ import { CENTER, rotOverlay } from "./geometry";
 
 /** True when the boss jumps once `n` steps of the scene are done: his next place is elsewhere. */
 export function jumpsNext(sc: Scene, n: number): boolean {
-  const now = sc.bossAt?.(n),
-    next = sc.bossAt?.(n + 1);
+  const now = sc.bossByStep?.(n),
+    next = sc.bossByStep?.(n + 1);
   return Boolean(now && next && (next.x !== now.x || next.y !== now.y));
 }
 
 /** The boss before a jump: he turns to face the place he jumps to next. `n` steps of the scene
     are done. He stays as he is when no jump comes next. */
 export function facingNext(sc: Scene, n: number, boss: Boss): Boss {
-  const next = sc.bossAt?.(n + 1);
+  const next = sc.bossByStep?.(n + 1);
   return next && next.f != null && (next.x !== boss.x || next.y !== boss.y) ? { ...boss, f: next.f } : boss;
 }
 
@@ -35,7 +35,7 @@ export function bossAfter(f: Fight, t: number): { si: number; boss: Boss; since:
   const middle = f.lines.find((e) => e.name === "--middle--" && e.t > end && e.t <= t);
   if (middle) return { si, boss: MIDDLE, since: middle.t };
   const sc = seg.scene;
-  const boss = sc.bossAt ? sc.bossAt(seg.due.length) : sc.boss ? rotOverlay(sc.boss, seg.quarterTurns) : MIDDLE;
+  const boss = sc.bossByStep ? sc.bossByStep(seg.due.length) : sc.boss ? rotOverlay(sc.boss, seg.quarterTurns) : MIDDLE;
   // In the middle the arena draws him facing no way, as before the first mechanic.
   return { si, boss: boss.x === CENTER[0] && boss.y === CENTER[1] ? MIDDLE : boss, since: end };
 }

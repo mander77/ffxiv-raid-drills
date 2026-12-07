@@ -130,8 +130,8 @@ function bossOnClock(
   const facing = answered > 0 && s.t >= lastHit + s.fight.turnAfter;
   const landAt = seg ? jumpAt(seg, answered) : undefined;
   const jumped = Boolean(seg && landAt !== undefined && s.t >= landAt && jumpsNext(seg.scene, answered));
-  let boss: Boss | null = sc.bossAt
-    ? sc.bossAt(answered + (jumped ? 1 : 0))
+  let boss: Boss | null = sc.bossByStep
+    ? sc.bossByStep(answered + (jumped ? 1 : 0))
     : sc.boss
       ? rotOverlay(sc.boss, seg ? seg.quarterTurns : 0)
       : null;

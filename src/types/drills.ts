@@ -129,7 +129,7 @@ export interface Scene {
   steps: Step[];
   overlays: Overlay[];
   boss?: Boss;
-  bossAt?: (n: number) => Boss;
+  bossByStep?: (n: number) => Boss;
   /** The arena is two platforms in this scene, in a fight whose arena splits (ArenaSizes.split).
       Left out, it is one square. */
   platforms?: ScenePlatforms;

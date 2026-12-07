@@ -268,7 +268,7 @@ export function voidIntoWeapons(s: SlotName, spread: boolean, A: JumpSet, stackO
     overlays: A.overlays.map((o) => ({ ...o, spawn: undefined })), // no fading: these steps are not one per weapon
     // The boss stays in the middle for the pick, the puddles and the stack or spread (5 steps).
     // Then his cast starts and he faces the first weapon, as the fight shows from 1:26.7.
-    bossAt: (n) => (n === 5 ? { ...A.states[0], f: first.a } : A.states[Math.max(0, Math.min(n - 5, A.states.length - 1))]),
+    bossByStep: (n) => (n === 5 ? { ...A.states[0], f: first.a } : A.states[Math.max(0, Math.min(n - 5, A.states.length - 1))]),
     headMark: spread ? spreadMarker(s, 4) : cometMark(s, stackOn, 4),
     steps,
     party: { slot: s },

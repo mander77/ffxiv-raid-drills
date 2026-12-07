@@ -63,6 +63,6 @@ export const statusAfter = (scene: Scene, results: readonly StepResult[]): StepS
 /** The boss for the picture: where the scene puts him after n answers. While the next step is
     asked, he has already turned to face its weapon. */
 export function bossFor(scene: Scene, quarterTurns: number, n: number, showLast: boolean): Boss | null {
-  const boss = scene.bossAt ? scene.bossAt(n) : scene.boss ? rotOverlay(scene.boss, quarterTurns) : null;
+  const boss = scene.bossByStep ? scene.bossByStep(n) : scene.boss ? rotOverlay(scene.boss, quarterTurns) : null;
   return boss && n > 0 && !showLast ? facingNext(scene, n, boss) : boss;
 }

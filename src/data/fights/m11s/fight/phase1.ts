@@ -48,7 +48,7 @@ export function phase1(s: SlotName, c: M11sChoices) {
   /* Assault Evolved (ability B417) has a 6.0-second cast, so the boss turns to the first weapon
      6.0 seconds before cactbot's line: at 0:42.2 for the first set (line 0:48.2) and 1:26.7 for
      the second (line 1:32.7). That leaves about 8 seconds before the first hit. */
-  const face1 = assault1.bossAt?.(0).f;
+  const face1 = assault1.bossByStep?.(0).f;
   // The boss after the third weapon of the second set. He stays there for the second Void Stardust.
   const lastBoss = A2.states[A2.states.length - 1];
   /* Each click is due when the hit that checks it lands, in seconds into the fight. A scene
