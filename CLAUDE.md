@@ -592,7 +592,7 @@ rebase, run CI or approve a preview again when `main` moves.
   in a dropped puddle still on the floor. When `reveal` shows an attack the player takes (a
   stack, a bait, their own cone), set `Step.hits` to the attacks that must miss them. Never
   move a spot to make it pass: ask the owner, and list the case in its `KNOWN` until they answer.
-- `test/data/fights/reveal.test.ts` fails, for every fight, when anything a step shows on the click (its `reveal`, `revealAt`
+- `test/data/fights/reveal.test.ts` fails, for every fight, when anything a step shows on the click (its `reveal`, `revealOnSpot`
   or `hits`) is already on the arena while the step is asked: in the scene's `overlays` or in a
   `cue` of that step or an earlier one. Draw it in `reveal`, never as a cue.
 - The player marks are always the top layer of an arena picture.

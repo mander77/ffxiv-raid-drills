@@ -28,7 +28,7 @@ export const danceDrill: Drill["build"] = (s) => ({
       // The lines explode as the pairs land (Hurricane Explosion, 10 yalms wide), and the pair
       // shares its stack where it stands.
       reveal: DANCE_LINES.map((l) => hurricaneLine([l.x, l.y], [l.x2, l.y2])),
-      revealAt: (p) => [eyeOfTheHurricane(p)],
+      revealOnSpot: (p) => [eyeOfTheHurricane(p)],
     },
   ],
   rule: [

@@ -641,7 +641,7 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
         ],
         // You take the stack on purpose, so it is not an attack you must miss. The player with the
         // marker came to the stack with the others, and it goes off on them.
-        revealAt: (p) => {
+        revealOnSpot: (p) => {
           const [x, y] = you ? p : stackedAt(w.who, p);
           return [massiveMeteor([x, y]), { t: "stackMark", x, y, n: MASSIVE_HITS }];
         },
@@ -775,7 +775,7 @@ export const lineupDrill: Drill["build"] = (s) => {
         question: "Flatliner is coming. Where do you stand?",
         zone: flatlinerSpot(home, end),
         knock: { from: CENTER, dist: FLATLINER_KNOCKBACK },
-        revealAt: flatlinerThrow,
+        revealOnSpot: flatlinerThrow,
         party: partyBy(s, (x) => (x === pair ? "you" : flatlinerSpotOf(x))),
         answer: bySlot(s, {
           H1: FLATLINER_WEST,

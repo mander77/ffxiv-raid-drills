@@ -223,12 +223,12 @@ function spawnGroups(
 }
 
 /** What answer `r` of step `st` revealed: its attack, and the rocks it broke. An attack that
-    follows the party (revealAt) goes where the party went: your click when it was correct, else
+    follows the party (revealOnSpot) goes where the party went: your click when it was correct, else
     the correct spot. A result is already turned, so it is not turned again. */
 function revealOf(st: Step, r: StepResult, quarterTurns: number): Overlay[] {
   return [
     ...(st.reveal?.map((o) => rotOverlay(o, quarterTurns)) ?? []),
-    ...(st.revealAt ? st.revealAt(r.correct ? r.spot : zoneCenter(r.zone)) : []),
+    ...(st.revealOnSpot ? st.revealOnSpot(r.correct ? r.spot : zoneCenter(r.zone)) : []),
   ];
 }
 
