@@ -8,10 +8,20 @@ import type { FightView } from "../../lib/fight";
 import { partyRoutesOf, playerAt, promptOf, takeTethersShown, tethersResolved, youAt } from "../../lib/fight";
 import { CENTER, dist, rotTakeTether, takeTetherEnd } from "../../lib/geometry";
 import { markRole, partyOf, SLOT_NAMES } from "../../lib/party";
-import { SplitEase, type SplitView, splitViewOf } from "../../lib/splitFraming";
+import {
+  portalEdgeOf,
+  portalHalf,
+  SplitEase,
+  type SplitView,
+  SQUARE_FRAMING,
+  sameFraming,
+  shownX,
+  splitViewOf,
+} from "../../lib/splitFraming";
 import type { Hit, Marker, Overlay, Point, Scene, SlotName, TakeTether, TankSpots } from "../../types";
 import { HeadMarker } from "../arena/HeadMarker";
 import { LiveArena } from "../arena/LiveArena";
+import { PortalEdge } from "../arena/PortalEdge";
 import { Shape } from "../arena/Shape";
 import { TakenTether } from "../arena/TakenTether";
 import { Tether } from "../arena/Tether";
@@ -110,6 +120,7 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
             fixed={tether?.fixed}
             head={myMarker}
             bait={bait}
+            ease={ease}
           />
         ),
         // A mechanic that does not draw the party yet leaves them off the arena.
@@ -334,16 +345,20 @@ interface RunnerProps {
   head?: Pick<NonNullable<Scene["headMark"]>, "marker" | "n">;
   /** The radius of the attack you bait, drawn as a circle around you. */
   bait?: number;
+  /** The arena's frame on the clock: with your portal off the picture, a mark shows where your
+      tether leaves it. */
+  ease: SplitEase;
 }
 
 /** Your marker: it runs the correct spots on the player, and to your clicks in the run. It waits on
     each spot until the hit lands, then runs to the next one. While it has to get there, a dotted
     line goes to the spot, and a ring marks it. With a tether, the tether follows it. */
-function Runner({ slot, portal, fixed = false, head, bait }: RunnerProps) {
+function Runner({ slot, portal, fixed = false, head, bait, ease }: RunnerProps) {
   const me = useRef<SVGGElement>(null);
   const path = useRef<SVGLineElement>(null);
   const next = useRef<SVGCircleElement>(null);
   const tetherEl = useRef<SVGGElement>(null);
+  const edgeEl = useRef<SVGGElement>(null);
   /** How long a tether is before it counts as stretched. */
   const stretch = useArenaSizes().split?.tetherStretch ?? Number.POSITIVE_INFINITY;
   useFightFrame((s) => {
@@ -353,6 +368,14 @@ function Runner({ slot, portal, fixed = false, head, bait }: RunnerProps) {
       y = at[1].toFixed(2);
     if (me.current) setAttr(me.current, "transform", `translate(${x} ${y})`);
     if (portal && tetherEl.current) moveTether(tetherEl.current, portal, at, stretch, fixed, tethersResolved(s));
+    if (portal && edgeEl.current) {
+      // The frame the arena shows now, as it eases: a moved picture shows only part of the split.
+      const frame = ease.shown;
+      const moved = frame && !sameFraming(frame, SQUARE_FRAMING);
+      const edge = moved && !tethersResolved(s) ? portalEdgeOf(portal, at, shownX(frame)) : null;
+      setShown(edgeEl.current, edge !== null);
+      if (edge) setAttr(edgeEl.current, "transform", `translate(${edge.at[0]} ${edge.at[1]})`);
+    }
     const away = to != null && Math.hypot(to[0] - at[0], to[1] - at[1]) > 0.5;
     if (path.current) {
       setShown(path.current, away);
@@ -374,6 +397,7 @@ function Runner({ slot, portal, fixed = false, head, bait }: RunnerProps) {
   return (
     <g className="runner">
       {portal && <ClockTether ref={tetherEl} portal={portal} fixed={fixed} />}
+      {portal && <PortalEdge ref={edgeEl} at={null} half={portalHalf(portal)} />}
       <line ref={path} className="runpath" style={{ display: "none" }} />
       <circle ref={next} className="runnext" r="2.6" style={{ display: "none" }} />
       <g ref={me}>

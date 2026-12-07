@@ -6,12 +6,15 @@ import { assert, describe, test } from "vitest";
 import {
   framingBetween,
   framingTransform,
+  portalEdgeOf,
+  portalHalf,
   SEEK_GAP,
   SPLIT_EASE,
   SplitEase,
   type SplitSizes,
   SQUARE_FRAMING,
   sameFraming,
+  shownX,
   splitFramingOf,
   splitViewOf,
 } from "../../src/lib/splitFraming";
@@ -173,4 +176,34 @@ test("a framed platform keeps the square arena's size and slides; a wide split i
   if (!SPLIT) throw new Error("no split");
   const testWest = splitFramingOf(SPLIT, "west", 0);
   assert.deepEqual(splitFramingOf(SPLIT, "east", 0), { x: -testWest.x, y: 0, s: 1 });
+});
+
+describe("portalEdgeOf", () => {
+  // The framed west platform shows the arena from x -30.5 to 69.5.
+  const shown = shownX(WEST);
+
+  test("a framing shows the floor's width, 0 to 100 of the picture, in arena units", () => {
+    assert.deepEqual(shown, [-30.5, 69.5]);
+    assert.deepEqual(shownX(SQUARE_FRAMING), [0, 100]);
+  });
+
+  test("a portal off the picture gets a mark just inside the edge, on the tether's line", () => {
+    const edge = portalEdgeOf([130, 80], [20, 40], shown);
+    assert.isNotNull(edge);
+    assert.equal(edge?.half, "south");
+    const [x, y] = edge?.at ?? [];
+    assert.isTrue(x < 69.5 && x > 60, "just inside the east edge");
+    assert.approximately(y, 40 + (40 * (x - 20)) / 110, 0.01, "on the line from the player to the portal");
+    assert.equal(portalEdgeOf([-40, 20], [60, 60], shownX({ x: -30.5, y: 0, s: 1 }))?.half, "north");
+  });
+
+  test("no mark while the portal is on the picture, or while the player is off it too", () => {
+    assert.isNull(portalEdgeOf([-20, 30], [20, 40], shown), "the portal shows itself");
+    assert.isNull(portalEdgeOf([130, 30], [69, 40], shown), "the player is past the mark");
+  });
+
+  test("the half is north above the arena's middle row, south below it", () => {
+    assert.equal(portalHalf([0, 37.5]), "north");
+    assert.equal(portalHalf([0, 62.5]), "south");
+  });
 });

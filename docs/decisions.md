@@ -1567,6 +1567,16 @@ static wins.
     address. Elsewhere it is a 0.5 s CSS transition. A click is read through the transform, so it lands where it is
     drawn. The cost, accepted by the owner: the far platform and its portals are off the
     picture (a tether to them runs off the edge).
+  - Your portal off the picture (the owner, 2026-12-07, issue 408): with a tether whose portal
+    is across (every step of your tether round, and a tower when the portal is already across),
+    you must see which half your portal is in to know your end. So a portal mark stands just
+    inside the picture's edge, where your tether leaves it, with N or S for the portal's half
+    (`PortalEdge`, `portalEdgeOf`). Your platform stays framed at its size, so no correct area
+    gets smaller. No portal or spot moved; the other players' tethers still run off the edge.
+    In Pressure the mark follows your marker and the frame as it eases, and goes with the
+    tethers. Not chosen: the whole split while your portal is across (0.62 of the size: the
+    smallest correct area at 375 px went from about 19 to 12 px), and framing your platform
+    plus the far wall (the far portal is the farthest piece, so that frame is the whole split).
   - Nothing of the split draws past the floor's square (issues 270 and 274): the split picture
     is clipped to the floor's width (0 to 100), the room that the panel and the list beside the
     arena cover, and a framed platform's outer portals sit just inside that edge. While the side

@@ -3,12 +3,13 @@ import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { arenaPieces, type ClockFacts } from "../../lib/arenaPieces";
 import { round2 } from "../../lib/geometry";
 import { markRole, partyOf } from "../../lib/party";
-import type { SplitEase, SplitView } from "../../lib/splitFraming";
+import { portalEdgeOf, type SplitEase, type SplitView, shownX, splitFramingOf } from "../../lib/splitFraming";
 import { cn } from "../../lib/utils";
 import type { Point, Scene, StepResult, Zone } from "../../types";
 import { Arena } from "./Arena";
 import { HeadMarker } from "./HeadMarker";
 import { Pieces } from "./Pieces";
+import { PortalEdge } from "./PortalEdge";
 import { Shape } from "./Shape";
 import { TakenTether } from "./TakenTether";
 import { Tether } from "./Tether";
@@ -70,12 +71,18 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
   const hintLook = shown && (shown.step.lookAhead ? "later" : "pick");
   const pickSpot = onPointClick !== undefined && (clock?.pickSpot ?? true);
   const correctLabel = clock?.correctLabel ?? true;
+  const view = clock?.splitView ?? a.splitView;
+  // Your tether's portal off the picture (on the other platform's side): a mark where your tether
+  // leaves the picture. On the clock your moving marker draws it.
+  const mine = a.yourTether;
+  const edge =
+    mine && a.split && sizes.split ? portalEdgeOf(mine.portal, mine.to, shownX(splitFramingOf(sizes.split, view, a.pastEnds))) : null;
 
   return (
     <Arena
       label={arenaLabel(a.done, pickSpot)}
       split={a.split}
-      view={clock?.splitView ?? a.splitView}
+      view={view}
       ease={clock?.ease}
       pastEnds={a.pastEnds}
       gone={a.gone}
@@ -142,6 +149,7 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
               <Tether key={who} portal={portal} to={at} other />
             ))}
             {a.yourTether && <Tether portal={a.yourTether.portal} to={a.yourTether.to} fixed={a.yourTether.fixed} />}
+            {edge && <PortalEdge at={edge.at} half={edge.half} />}
             {a.taken.map(({ line, to }) => (
               <TakenTether key={line.by} tether={line} to={to} other={line.by !== sc.party?.slot} />
             ))}

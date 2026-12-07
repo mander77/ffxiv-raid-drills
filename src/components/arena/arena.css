@@ -393,6 +393,14 @@
     text-anchor: middle;
     dominant-baseline: central;
   }
+  /* Your portal off the picture, drawn at its edge: a darker rim and a bold N or S. */
+  .arena .portal-edge ellipse {
+    stroke: var(--arena-text);
+    stroke-width: 0.6;
+  }
+  .arena .portal-edge text {
+    font-weight: 700;
+  }
 
   /* The weapons: a line at the angle each one rests at, and its icon on a clear round badge. */
   .arena .wpn .rest {

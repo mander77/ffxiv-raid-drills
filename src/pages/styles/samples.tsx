@@ -3,6 +3,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { PortalEdge } from "../../components/arena/PortalEdge";
 import { Shape } from "../../components/arena/Shape";
 import { Tether } from "../../components/arena/Tether";
 import type { Weapon } from "../../components/arena/Weapon";
@@ -177,6 +178,17 @@ export const ARENA_LINES: readonly ArenaLine[] = [
     meaning:
       "Where a tether or a portal line starts, outside the wall. A portal line runs from its portal along the whole platform. Orbital Omen's portals carry a number.",
     piece: <Shape overlay={{ t: "portal", x: 30, y: 10, vert: false }} />,
+  },
+  {
+    name: "Your Portal, Off the Picture",
+    meaning:
+      "Your tether's portal is past the edge of the picture: a portal at the edge, where your tether leaves it. N or S is the half the portal is in.",
+    piece: (
+      <>
+        <Tether portal={[-20, 10]} to={[56, 10]} stretched />
+        <PortalEdge at={[6, 10]} half="south" />
+      </>
+    ),
   },
   {
     name: "Stack Marker",
