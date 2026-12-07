@@ -73,8 +73,8 @@ export function packAround(
 
 /** Where you went for a step, and its correct area, for the players who stand with you. */
 export interface YourSpot {
-  p: Point;
-  z?: Zone;
+  spot: Point;
+  zone?: Zone;
 }
 
 /** Where the party went for an answer: your click when it was correct, else the correct spot. */
@@ -95,9 +95,9 @@ const offWall = ([x, y]: Point): boolean => x >= OFF_WALL && x <= 100 - OFF_WALL
     each `rockR` from its middle to its edge) while the area has room for it. */
 export const withYourSpot = (st: Step, you: YourSpot, rocks: readonly Point[] = [], rockR = 0): Map<SlotName, Point> => {
   const who = SLOT_NAMES.filter((x) => st.party?.[x] === "you");
-  const z = you.z;
+  const z = you.zone;
   const clear = (p: Point): boolean => offWall(p) && rocks.every((c) => dist(p, c) >= rockR + OFF_WALL);
-  return packAround(who, you.p, z ? (p) => inArena(p) && inZone(p, z) : inArena, clear);
+  return packAround(who, you.spot, z ? (p) => inArena(p) && inZone(p, z) : inArena, clear);
 };
 
 /** A party spot on the arena, turned `quarterTurns` quarter turns; "you" from the stack around you. */
@@ -138,7 +138,7 @@ export function partyNow(
     const st = sc.steps[j],
       party = st?.party ?? {};
     const r = results[j],
-      stack = st && r ? withYourSpot(st, { p: partyWent(r), z: r.zone }, sceneRocksAt(sc, j, quarterTurns), rockR) : null;
+      stack = st && r ? withYourSpot(st, { spot: partyWent(r), zone: r.zone }, sceneRocksAt(sc, j, quarterTurns), rockR) : null;
     for (const who of at.keys()) {
       const spot = party[who];
       if (spot == null || (only && !only.includes(who))) continue;
@@ -218,7 +218,7 @@ function segStops(seg: FightSeg, si: number, who: SlotName, { stackAt, answeredA
   const out: Stop[] = start
     ? [
         {
-          p: rot(start, seg.quarterTurns),
+          spot: rot(start, seg.quarterTurns),
           hitAt: seg.from,
           showAt: notBefore(seg.from),
           si,
@@ -241,7 +241,7 @@ function segStops(seg: FightSeg, si: number, who: SlotName, { stackAt, answeredA
     // A knockback throws them too, from the step's source or from their own (each tower its soakers).
     const knock = st.knock ? { knock: { from: rot(st.partyKnock?.[who] ?? st.knock.from, seg.quarterTurns), dist: st.knock.dist } } : {};
     out.push({
-      p,
+      spot: p,
       hitAt: seg.due[j],
       showAt: notBefore(showOf(seg, j)),
       si,

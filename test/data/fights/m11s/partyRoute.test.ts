@@ -206,7 +206,7 @@ test("Pressure: M2 walks from Massive Meteor's stack to their Arcadion Avalanche
       MOVEMENT_SPEED * frame + 1e-6,
       `at ${t.toFixed(2)} s`,
     );
-  assert.isTrue(near(runnerAt(m2, tower.hitAt, rest).at, tower.p), "on the tower at its hit");
+  assert.isTrue(near(runnerAt(m2, tower.hitAt, rest).at, tower.spot), "on the tower at its hit");
 });
 
 test("after each weapon, nobody stands in the sword's cross, the axe's hit or the scythe's donut", () => {

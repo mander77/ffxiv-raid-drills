@@ -270,7 +270,7 @@ export function tickFight(s: FightState, dt: number, speed: number): Tick {
     if (j >= seg.due.length || s.t < seg.from) return;
     const at = s.mode === "watch" ? watchAt(seg, j) : seg.due[j];
     if (s.mode === "watch" && s.t >= at) {
-      const a = answerFightStep(s, si, s.route.find((x) => x.si === si && x.j === j)?.p ?? null);
+      const a = answerFightStep(s, si, s.route.find((x) => x.si === si && x.j === j)?.spot ?? null);
       if (a) out.answers.push(a);
       return;
     }

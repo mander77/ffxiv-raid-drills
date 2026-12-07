@@ -34,7 +34,7 @@ test("the spread after the puddles goes to the middle of the nearest open gap", 
           last = route.find((st) => st.si === si && st.j === j - 1);
         if (!spread || !last) throw new Error("missing stops");
         // The spread spot is at most as far from the last puddle as the farthest gap (no long detour).
-        assert.isBelow(dist(spread.p, last.p), 50, `${seg.title}: the spread spot is far from the last puddle`);
+        assert.isBelow(dist(spread.spot, last.spot), 50, `${seg.title}: the spread spot is far from the last puddle`);
       });
     });
 });
@@ -47,7 +47,7 @@ test("on a sword the route goes to the pocket's best spot, next to the boss", { 
         const stand = f.segs[st.si].scene.steps[st.j].stand;
         if (!stand) continue;
         swords++;
-        assert.isTrue(near(st.p, stand), `${f.segs[st.si].title} step ${st.j + 1}`);
+        assert.isTrue(near(st.spot, stand), `${f.segs[st.si].title} step ${st.j + 1}`);
       }
     });
   assert.isAbove(swords, 0, "the fights have swords");
@@ -68,7 +68,7 @@ test("the fight has quiet stretches, and only Void Stardust, Massive Meteor and 
       for (const st of moves) {
         const title = f.segs[st.si].title,
           first = moves.find((m) => m.si === st.si);
-        if (title.startsWith("Void Stardust") || title === "Massive Meteor") assert.deepEqual(st.pre, first?.p, title);
+        if (title.startsWith("Void Stardust") || title === "Massive Meteor") assert.deepEqual(st.pre, first?.spot, title);
         else if (title === "Meteorain: Last Line Stack" && isTank(s)) assert.deepEqual(st.pre, LAST_TETHER_WAIT[s], title);
         else assert.isUndefined(st.pre, title);
       }
@@ -88,10 +88,10 @@ test("a look-ahead step has an answer, but the runner does not go there", { time
       // the weapon, and its target is the first puddle spot (north, by A), never the weapon.
       for (let t = pick.showAt; t < puddle.hitAt; t += 0.25) {
         const r = runnerAt(route, t, restOf(f, f.slot));
-        assert.isAbove(dist(r.at, pick.p), 8, `at ${t.toFixed(2)} s the runner is on the weapon`);
+        assert.isAbove(dist(r.at, pick.spot), 8, `at ${t.toFixed(2)} s the runner is on the weapon`);
         assert.equal(r.target, puddle, `at ${t.toFixed(2)} s the target is not the first puddle`);
       }
-      assert.isTrue(near(runnerAt(route, puddle.hitAt, restOf(f, f.slot)).at, puddle.p), "on the first puddle spot when it drops");
+      assert.isTrue(near(runnerAt(route, puddle.hitAt, restOf(f, f.slot)).at, puddle.spot), "on the first puddle spot when it drops");
     });
 });
 
@@ -121,7 +121,7 @@ test("Arena Split: every other player's knockback lands on a platform, at Flatli
     eachFight(fights(M11S, s), (f) => {
       for (const [who, route] of partyRoutesOf(newFightState("watch", f)))
         for (const st of route.filter((x) => x.knock)) {
-          const land = st.knock ? thrownTo(st.knock.from, st.knock.dist, st.p) : st.p;
+          const land = st.knock ? thrownTo(st.knock.from, st.knock.dist, st.spot) : st.spot;
           assert.ok(onPlatform(land), `${s}: ${f.segs[st.si].title} throws ${who} to (${land.map((v) => v.toFixed(1))})`);
         }
     });
@@ -148,7 +148,7 @@ test("after each tower's throw, the next round's puddles go toward your end: whe
         // With no tether for you and your tower mate, one of you walks back to the other end.
         const walked = /so you walk to the/.test(setup),
           landedNorth = at[1] < 50,
-          puddlesNorth = second.p[1] < first.p[1];
+          puddlesNorth = second.spot[1] < first.spot[1];
         assert.equal(puddlesNorth, walked ? !landedNorth : landedNorth, `${s} round ${r + 1}: the puddles go toward your end`);
       });
     });

@@ -313,7 +313,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       const skips = new Set<string>();
       for (const slot of READY_SLOTS) {
         const s = newFightState("run", data.fullFight.build(slot, "K7Q2", data.fullFight.random));
-        const correct = new Map(correctRoute(s.fight).map((x) => [`${x.si}/${x.j}`, x.p]));
+        const correct = new Map(correctRoute(s.fight).map((x) => [`${x.si}/${x.j}`, x.spot]));
         for (const x of skipsOf(s, (st) => {
           tickFight(st, FRAME, 1);
           // You click each step's correct spot as soon as it is asked.
