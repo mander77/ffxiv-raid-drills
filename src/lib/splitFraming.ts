@@ -150,3 +150,35 @@ export function splitFramingOf(split: SplitSizes, view: SplitView, pastEnds: num
   const y = round2(50 * (1 - s));
   return { x, y, s };
 }
+
+/** The arena's x range that a framing shows, in arena units: the picture is clipped to the
+    floor's width, 0 to 100. */
+export const shownX = ({ x, s }: SplitFraming): readonly [number, number] => [round2((0 - x) / s), round2((100 - x) / s)];
+
+/** How far in from the picture's edge a portal's edge mark stands: half a portal's width (2.2
+    units), with a little room. The app's choice. */
+const EDGE_IN = 3;
+
+/** Where your tether leaves the picture, when its portal is off it, and which half of the arena
+    the portal is in. */
+export interface PortalEdge {
+  at: Point;
+  half: "north" | "south";
+}
+
+/** The half of the arena a portal is in. */
+export const portalHalf = ([, y]: Point): PortalEdge["half"] => (y < 50 ? "north" : "south");
+
+/** The edge mark of a tether from `portal` to `to`, when the picture shows only `shown` of the
+    arena's width: just inside the edge, on the tether's line. Null when the portal is in view, or
+    when the tether does not cross the edge (its player is off the picture too). */
+export function portalEdgeOf(portal: Point, to: Point, shown: readonly [number, number]): PortalEdge | null {
+  const [x0, x1] = shown;
+  const [px, py] = portal;
+  if (px >= x0 && px <= x1) return null;
+  const edge = px < x0 ? x0 + EDGE_IN : x1 - EDGE_IN;
+  // The player must be inside the mark, so the tether crosses it on its way to the portal.
+  if ((px < x0 && to[0] <= edge) || (px > x1 && to[0] >= edge)) return null;
+  const k = (edge - to[0]) / (px - to[0]);
+  return { at: [round2(edge), round2(to[1] + (py - to[1]) * k)], half: portalHalf(portal) };
+}

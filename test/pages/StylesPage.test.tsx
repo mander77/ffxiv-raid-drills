@@ -73,6 +73,7 @@ test("the styles page shows the tether beside the guide, short, stretched and an
     "Stretched Tether",
     "Another Player's Tether",
     "Portal",
+    "Your Portal, Off the Picture",
     "Stack Marker",
     "Spread Marker",
     "Meteor Marker",
@@ -91,6 +92,7 @@ test("the styles page shows the tether beside the guide, short, stretched and an
   assert.ok(lines.querySelector(".tether:not(.stretched)"), "a red tether");
   assert.ok(lines.querySelector(".tether.stretched"), "a blue tether");
   assert.ok(lines.querySelector(".guide"), "a guide");
+  assert.ok(screen.getByLabelText("Your portal, south half"), "your portal's mark at the picture's edge");
   assert.ok(lines.querySelector(".aoeband.faint"), "a faint line");
 });
 

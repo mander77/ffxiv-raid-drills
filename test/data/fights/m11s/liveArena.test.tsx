@@ -9,7 +9,7 @@ import { crushingComet } from "../../../../src/data/fights/m11s/attacks";
 import { DRILLS } from "../../../../src/data/fights/m11s/drills";
 import { CHOICE_ROWS, RANDOM } from "../../../../src/data/fights/m11s/fight/picks";
 import { METEOR_ROCKS } from "../../../../src/data/fights/m11s/mechanics/meteorain";
-import { avalancheScene, lineupPlan, splitRound } from "../../../../src/data/fights/m11s/mechanics/split";
+import { avalancheScene, firstTowersScene, lineupPlan, portalAt, splitRound } from "../../../../src/data/fights/m11s/mechanics/split";
 import { spreadMarks, voidAgain, voidIntoWeapons } from "../../../../src/data/fights/m11s/mechanics/void";
 import { buildAssault2 } from "../../../../src/data/fights/m11s/mechanics/weapons";
 import { cactbot } from "../../../../src/data/fights/m11s/sources";
@@ -220,6 +220,45 @@ test("Arena Split: your tether follows you, red until it is stretched, and the o
   assert.equal(screen.getAllByLabelText("Tether, stretched").length, 4);
   assert.isNull(screen.queryByLabelText("Tether, not stretched"));
   assert.ok(screen.getByText("M2"), "on the other tethered players");
+});
+
+test("Arena Split: with your portal across, a portal at the picture's edge says its half, on your tether's line", () => {
+  // H1 on the east platform: the portal is on the west side, toward the north.
+  const scene = splitRound("H1", {
+      tether: true,
+      side: "east",
+      end: "south",
+      covered: "inner",
+      endsSide: "east",
+      plan: lineupPlan("H1", true, { side: "east", end: "south" }),
+    }),
+    results: StepResult[] = [];
+  const portal = scene.tethers?.you?.portal;
+  if (!portal) throw new Error("no tether");
+  const { rerender } = render(<LiveArena scene={scene} quarterTurns={0} results={results} showLast={false} hint={false} />);
+  for (;;) {
+    // Every step of the round, as the portal is always across.
+    const edge = screen.getByLabelText("Your portal, north half");
+    const [x, y] = (edge.getAttribute("transform") ?? "").match(/-?[\d.]+/g)?.map(Number) ?? [];
+    // Just inside the framed east platform's picture, on the line from you to the portal.
+    assert.isAbove(x, portal[0], `step ${results.length + 1}: the mark is in from the portal`);
+    const to = results.at(-1)?.spot ?? [scene.tethers?.you?.you.x ?? 0, scene.tethers?.you?.you.y ?? 0];
+    const onLine = to[1] + ((portal[1] - to[1]) * (x - to[0])) / (portal[0] - to[0]);
+    assert.approximately(y, onLine, 0.05, `step ${results.length + 1}: the mark is on your tether`);
+    const st = scene.steps[results.length];
+    if (!st) break;
+    const z = stepZone(st, results);
+    if (!z) throw new Error("no zone");
+    results.push({ spot: zoneCenter(z), correct: true, zone: z, drop: st.drop ? zoneCenter(z) : null });
+    rerender(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
+  }
+});
+
+test("Arena Split: with your portal on your own platform's side, no edge mark: the portal itself shows", () => {
+  // H1's first tower is on the west platform, the portal on the west side too.
+  const scene = firstTowersScene("H1", { portal: portalAt("west", "north", "west") }, "west");
+  render(<LiveArena scene={scene} quarterTurns={0} results={[]} showLast={false} hint={false} />);
+  assert.isNull(screen.queryByLabelText(/^Your portal/));
 });
 
 /** The tethers on the arena: each one's name, its portal end and its player end. */

@@ -170,7 +170,8 @@ src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, click
                      (a Learn picture), LiveArena (the live arena, in Practice
                      and, with its `clock` prop, in the full fight), ArenaFrame (the one size rule for
                      every arena you play on), TurningBoss, Tether (a tether from its portal to a
-                     player), TakenTether (a tether a player takes, with its portal), svg.ts (pt, the
+                     player), PortalEdge (your tether's portal off the picture, drawn at its edge),
+                     TakenTether (a tether a player takes, with its portal), svg.ts (pt, the
                      "x,y" text of a path), arena.css
 src/components/arena/marks/  the small pieces Shape draws with, one file each: StackMark,
                      MeteorMark, OrderMark (an order number), SoakMark (a tower's soak dots), Push (a knockback's arrow),

@@ -1,6 +1,7 @@
 // The Arena Split on a phone and a wide screen: the arena frames your platform, large enough to
-// see the correct area, with nothing drawn past its edge and every portal of yours in view, and a
-// click where the correct area is drawn counts as correct.
+// see the correct area, with nothing drawn past its edge and every portal of yours in view (or, for
+// a portal across, its mark at the edge), and a click where the correct area is drawn counts as
+// correct.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /** The arena you play on: a picture named "Arena map...". */
@@ -57,7 +58,8 @@ function splitPieces(page: Page): Promise<{ frame: Box; view: string; mine: { wh
       const cx = el.classList.contains("portal")
         ? Number(el.getAttribute("transform")?.match(/translate\((-?[\d.]+)/)?.[1])
         : Number(el.querySelector("line")?.getAttribute("x1"));
-      if (!ours(cx)) continue;
+      // Your portal's edge mark stands at the picture's edge, on your platform or not.
+      if (!ours(cx) && !el.classList.contains("portal-edge")) continue;
       const r = el.getBoundingClientRect();
       // A piece not drawn (hidden) has no box.
       if (r.width === 0 && r.height === 0) continue;

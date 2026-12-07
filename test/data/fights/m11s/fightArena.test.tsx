@@ -198,6 +198,38 @@ test("Arena Split: every tethered player's tether follows their marker, and all 
   }
 });
 
+test("Arena Split: in your tether round, a portal at the picture's edge says your portal's half, until the tethers resolve", () => {
+  // Watch the Correct Moves: your marker stands on your platform, as in the run once you answer.
+  // The run draws the same marker (Runner).
+  const s = newFightState("watch", buildFight("H1", "K7Q2"), { paused: true });
+  // Your round with a tether: your portal is on the other platform's side, off the picture.
+  const seg = s.fight.segs.find((x) => x.scene.tethers?.you && x.scene.steps.length > 1);
+  const portal = seg?.scene.tethers?.you?.portal;
+  const resolve = seg?.scene.tethers?.resolve;
+  if (!seg || !portal || resolve == null) throw new Error("no tether round");
+  const half = portal[1] < 50 ? "north" : "south";
+  const edgeAt = (t: number) => {
+    seek(s, t);
+    tickFight(s, 0, 1);
+    const frame = renderOnClock(
+      <FightArena view={viewOf(s)} slot="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+    );
+    // The first frame picks the platform to frame, the next lands the arena on it, and the
+    // next draws the mark at that frame's edge.
+    for (let i = 0; i < 3; i++) frame(s);
+    const edge = screen.getByLabelText(`Your portal, ${half} half`, { selector: "g" });
+    const out = { shown: edge.style.display !== "none", at: edge.getAttribute("transform") };
+    cleanup();
+    return out;
+  };
+  for (const t of [seg.from + 0.5, seg.due[0] - 0.1, seg.due[resolve] - 0.1]) {
+    const { shown, at } = edgeAt(t);
+    assert.isTrue(shown, `at ${t}: the edge mark shows`);
+    assert.match(at ?? "", /^translate\(/, `at ${t}: it stands on the arena`);
+  }
+  assert.isFalse(edgeAt(seg.due[resolve] + 0.5).shown, `it goes with the tethers`);
+});
+
 /** Whether a player at p stands on a tether they take: within onLineWithin of its line, between its
     portal and its rock. */
 function onLine(l: TakeTether, p: readonly number[]): boolean {
