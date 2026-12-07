@@ -106,7 +106,7 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
         runner: (
           <Runner
             slot={slot}
-            portal={tether && view.results.length >= (tether.from ?? 0) ? tether.portal : undefined}
+            portal={tether && view.results.length >= (tether.fromStep ?? 0) ? tether.portal : undefined}
             fixed={tether?.fixed}
             head={myMarker}
             bait={bait}

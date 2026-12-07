@@ -373,7 +373,7 @@ export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclM
     // Your tether shows from the tether step (index 3) and follows you. No stretch distance is
     // known for it (BossMod only baits the line), so it never shows as stretched.
     tethers: {
-      you: { portal, you: { t: "mark", x: tower[0], y: tower[1], label: s, role: markRole(partyOf(s).role) }, from: 3, fixed: true },
+      you: { portal, you: { t: "mark", x: tower[0], y: tower[1], label: s, role: markRole(partyOf(s).role) }, fromStep: 3, fixed: true },
     },
     steps: [
       {
@@ -642,7 +642,7 @@ export function tankEclScene(s: SlotName, corner: EclCorner, meteors: EclMeteors
     party: { slot: s, start: Object.fromEntries(BAITERS.map((w) => [w, ECL_START[w]])) },
     ecl: plan,
     // Your tether shows from the tether step (index 3) and follows you, as for a healer or ranged.
-    tethers: { you: { portal, you: { t: "mark", x: tower[0], y: tower[1], label: s, role: "T" }, from: 3, fixed: true } },
+    tethers: { you: { portal, you: { t: "mark", x: tower[0], y: tower[1], label: s, role: "T" }, fromStep: 3, fixed: true } },
     steps: [
       {
         question: "Ecliptic Stampede starts. Where do you stand?",

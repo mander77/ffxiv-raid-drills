@@ -169,5 +169,5 @@ export function takeTethersShown(s: FightState): boolean {
   const seg = si >= 0 ? s.fight.segs[si] : null;
   const takes = seg?.scene.tethers?.take;
   if (!seg || !takes || tethersResolved(s)) return false;
-  return seg.tethers ? s.t >= seg.tethers.from : s.results[si].length >= (takes.from ?? 0);
+  return seg.tethers ? s.t >= seg.tethers.from : s.results[si].length >= (takes.fromStep ?? 0);
 }

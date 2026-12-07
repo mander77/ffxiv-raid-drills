@@ -139,18 +139,18 @@ export interface Scene {
       (FightSeg.spawns). */
   spawning?: { play?: boolean; ahead?: number };
   /** For a scene with tethers. `you`: your tether, from its portal to where you stand, from step
-      `from` (the first step when left out); before your first answer you stand at your mark
+      `fromStep` (the first step when left out); before your first answer you stand at your mark
       `you`, and a `fixed` tether is never shown as stretched (no source gives its stretch
       distance). `party`: the other players' tethers (the Arena Split), each player's portal;
       each runs to where that player stands, red until it is stretched, as yours does. `take`:
-      tethers a player takes (Meteorain's Foregone Fatality), shown from when step `from` is asked
+      tethers a player takes (Meteorain's Foregone Fatality), shown from when step `fromStep` is asked
       (the first step when left out). `resolve`: the step whose hit resolves them all: the fight
       clock takes them off at that hit. Practice keeps them on the answer, to show where each one
       stretched to or who took it; one a player takes goes once the next question is asked. */
   tethers?: {
-    you?: { portal: Point; you: Extract<Overlay, { t: "mark" }>; from?: number; fixed?: boolean };
+    you?: { portal: Point; you: Extract<Overlay, { t: "mark" }>; fromStep?: number; fixed?: boolean };
     party?: Partial<Record<SlotName, Point>>;
-    take?: { from?: number; lines: readonly TakeTether[] };
+    take?: { fromStep?: number; lines: readonly TakeTether[] };
     resolve?: number;
   };
   /** A marker on one player's head, from when step `at` (0 when left out) is asked until it is

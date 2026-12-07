@@ -433,7 +433,7 @@ function healerSecondMeteor(s: SlotName): Scene {
     boss: BOSS,
     overlays: [rock(METEOR_ROCKS.ne), rock(METEOR_ROCKS.sw)],
     // The tank tethers come just after the markers, with the second step.
-    tethers: { take: { from: 1, lines: tethers.takes } },
+    tethers: { take: { fromStep: 1, lines: tethers.takes } },
     // Everyone, you too, is where the first set left them (firstSetEnds).
     party: { slot: s, start: firstSetEnds(s) },
     // Both healers carry a meteor marker from the markers until the drop: you, and the other

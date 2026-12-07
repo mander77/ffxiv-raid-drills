@@ -294,7 +294,7 @@ function tetherPieces(
   // Your tether, from its portal to where you stand: your last click, or your mark before the
   // first. It shows once its step (`from`) is asked.
   const yours = sc.tethers?.you;
-  const tetherMark = yours && n === 0 && !yours.from ? yours.you : undefined;
+  const tetherMark = yours && n === 0 && !yours.fromStep ? yours.you : undefined;
   // The tethers a player takes: each to its player once they stand on its line, else to its
   // rock. They show from their step until the step whose hit resolves them is answered, and on
   // that answer while no next question is asked (at the end, or after an incorrect answer), to
@@ -302,10 +302,10 @@ function tetherPieces(
   const takes = sc.tethers?.take;
   const resolve = sc.tethers?.resolve;
   const onResolveAnswer = showLast && n === (resolve ?? -1) + 1 && (asked < n || n >= sc.steps.length);
-  const takesShown = Boolean(takes && asked >= (takes.from ?? 0) && (resolve == null || n <= resolve || onResolveAnswer));
+  const takesShown = Boolean(takes && asked >= (takes.fromStep ?? 0) && (resolve == null || n <= resolve || onResolveAnswer));
   const youNow = lastSpot ?? youStart(sc, quarterTurns, sizes) ?? undefined;
   return {
-    ...(yours && asked >= (yours.from ?? 0)
+    ...(yours && asked >= (yours.fromStep ?? 0)
       ? { yourTether: { portal: yours.portal, to: lastSpot ?? [yours.you.x, yours.you.y], fixed: yours.fixed } }
       : {}),
     ...(tetherMark ? { tetherMark } : {}),
