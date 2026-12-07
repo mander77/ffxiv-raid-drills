@@ -54,7 +54,7 @@ const near = (a: Point | undefined, b: Point): boolean => a != null && dist(a, b
 /** Your own mark as the scene draws it before your first click, when it draws one: your tether's
     end, your head marker, or a mark of yours among its pieces. */
 function drawnYou(sc: Scene): Point | undefined {
-  if (sc.tethers?.you && !sc.tethers?.you.from) return [sc.tethers?.you.you.x, sc.tethers?.you.you.y];
+  if (sc.tethers?.you && !sc.tethers?.you.fromStep) return [sc.tethers?.you.you.x, sc.tethers?.you.you.y];
   if (sc.headMark?.you && !sc.headMark.at) return [sc.headMark.on.x, sc.headMark.on.y];
   const mark = sc.overlays.find((o) => o.t === "mark" && o.label === sc.party?.slot);
   return mark?.t === "mark" ? [mark.x, mark.y] : undefined;

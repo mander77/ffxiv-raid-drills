@@ -182,7 +182,7 @@ export function drillPicture(
   // build as the other players, so each one's player stands on its line.
   const takes = seeded.tethers?.take,
     resolve = seeded.tethers?.resolve;
-  const take = takes && k >= (takes.from ?? 0) && (resolve === undefined || k <= resolve) ? takes.lines : undefined;
+  const take = takes && k >= (takes.fromStep ?? 0) && (resolve === undefined || k <= resolve) ? takes.lines : undefined;
   return {
     overlays: [...sc.overlays, ...start],
     boss: sc.boss ?? sc.bossAt?.(k),
