@@ -36,13 +36,16 @@ test("Share sends the page's title with the link", async ({ page }) => {
 test.describe("in forced colours", () => {
   test.use({ forcedColors: "active" });
 
-  test("a focused control keeps an outline", async ({ page }) => {
-    // On a phone the tabs are one button, which draws its focus as a ring. Tab reaches a button in
-    // every browser (WebKit skips links).
+  test("a focused control keeps an outline", async ({ page, browserName }) => {
+    // On a phone the tabs are one button, which draws its focus as a ring. The keyboard moves
+    // focus to it, so :focus-visible applies. WebKit follows the computer's keyboard setting: on
+    // macOS, Tab skips buttons and links unless the user turned that on, but Alt+Tab (Option+Tab)
+    // reaches every control on every OS.
+    const next = browserName === "webkit" ? "Alt+Tab" : "Tab";
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto("/learn");
     const tabs = page.getByRole("button", { name: "Tabs. You are on Learn" });
-    for (let n = 0; n < 10 && !(await tabs.evaluate((el) => el === document.activeElement)); n++) await page.keyboard.press("Tab");
+    for (let n = 0; n < 10 && !(await tabs.evaluate((el) => el === document.activeElement)); n++) await page.keyboard.press(next);
     await expect(tabs).toBeFocused();
     const outline = await tabs.evaluate((el) => {
       const s = getComputedStyle(el);
