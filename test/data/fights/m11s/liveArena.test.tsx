@@ -35,7 +35,7 @@ function afterFirstJump() {
   const { scene, quarterTurns } = buildPattern(drill, "H1", "K7Q2");
   const z = stepZone(scene.steps[0], []);
   if (!z) throw new Error("no zone");
-  const results: StepResult[] = [{ p: zoneCenter(z), correct: true, zone: z, drop: null }];
+  const results: StepResult[] = [{ spot: zoneCenter(z), correct: true, zone: z, drop: null }];
   return { scene, quarterTurns, results };
 }
 
@@ -103,10 +103,10 @@ test("the next step's cue shows after a correct answer, and waits after an incor
   for (const st of scene.steps.slice(0, 3)) {
     const z = stepZone(st, puddles);
     if (!z) throw new Error("no zone");
-    puddles.push({ p: zoneCenter(z), correct: true, zone: z, drop: zoneCenter(z) });
+    puddles.push({ spot: zoneCenter(z), correct: true, zone: z, drop: zoneCenter(z) });
   }
   const last = puddles[2];
-  const answer = (correct: boolean): StepResult[] => [...puddles.slice(0, 2), { ...last, correct, p: correct ? last.p : [50, 90] }];
+  const answer = (correct: boolean): StepResult[] => [...puddles.slice(0, 2), { ...last, correct, spot: correct ? last.spot : [50, 90] }];
   const { rerender } = render(<LiveArena scene={scene} quarterTurns={0} results={answer(true)} showLast hint={false} />);
   assert.equal(portals(), 6, "shown with the next question");
   rerender(<LiveArena scene={scene} quarterTurns={0} results={answer(false)} showLast hint={false} />);
@@ -125,7 +125,7 @@ test("Void Stardust: every puddle fades when Comet is asked, but stays for the s
     for (const st of scene.steps.slice(0, lastDrop + 1)) {
       const z = stepZone(st, results);
       if (!z) throw new Error("no zone");
-      results.push({ p: zoneCenter(z), correct: true, zone: z, drop: st.drop ? zoneCenter(z) : null });
+      results.push({ spot: zoneCenter(z), correct: true, zone: z, drop: st.drop ? zoneCenter(z) : null });
     }
     return { scene, results };
   };
@@ -160,15 +160,15 @@ test("both Void Stardusts: the stack step shows Crushing Comet where the party s
     for (const st of scene.steps.slice(0, stack + 1)) {
       const z = stepZone(st, results);
       if (!z) throw new Error("no zone");
-      results.push({ p: zoneCenter(z), correct: true, zone: z, drop: st.drop ? zoneCenter(z) : null });
+      results.push({ spot: zoneCenter(z), correct: true, zone: z, drop: st.drop ? zoneCenter(z) : null });
     }
-    const spot = results[stack].p;
+    const spot = results[stack].spot;
     // Correct: on your click. Incorrect: on the correct spot, not on your click.
     for (const [correct, p] of [
       [true, spot],
       [false, [5, 5]],
     ] as const) {
-      results[stack] = { ...results[stack], correct, p: [...p] };
+      results[stack] = { ...results[stack], correct, spot: [...p] };
       const { container, unmount } = render(<LiveArena scene={scene} quarterTurns={0} results={results} showLast hint={false} />);
       const at = [...container.querySelectorAll("circle.aoe")].map((c) => [
         c.getAttribute("cx"),
@@ -202,7 +202,7 @@ test("Arena Split: your tether follows you, red until it is stretched, and the o
     const st = scene.steps[results.length],
       z = st && stepZone(st, results);
     if (!z) throw new Error("no zone");
-    results.push({ p: zoneCenter(z), correct: true, zone: z, drop: st.drop ? zoneCenter(z) : null });
+    results.push({ spot: zoneCenter(z), correct: true, zone: z, drop: st.drop ? zoneCenter(z) : null });
     rerender(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
   };
   const portal = scene.tethers?.you?.portal;
@@ -276,7 +276,7 @@ test.each(["m-split-tower", "m-split-fire", "m-split-towers2"])(
           if (!st) break;
           const z = stepZone(st, results);
           if (!z) throw new Error("no zone");
-          results.push({ p: zoneCenter(z), correct: true, zone: z, drop: st.drop ? zoneCenter(z) : null });
+          results.push({ spot: zoneCenter(z), correct: true, zone: z, drop: st.drop ? zoneCenter(z) : null });
         }
         unmount();
       });
@@ -300,7 +300,7 @@ test("Meteorain: the tank tethers stay on the arena after you drop your meteor",
   for (const st of scene.steps) {
     const z = stepZone(st, results);
     if (!z) throw new Error("no zone");
-    results.push({ p: zoneCenter(z), correct: true, zone: z, drop: null });
+    results.push({ spot: zoneCenter(z), correct: true, zone: z, drop: null });
   }
   render(<LiveArena scene={scene} quarterTurns={0} results={results} showLast hint={false} />);
   assert.equal(screen.getAllByLabelText("Tether").length, 2);
@@ -323,7 +323,7 @@ test("Massive Meteor: the stack marker shows on its player, then the stack goes 
   if (!z) throw new Error("no zone");
   const p = zoneCenter(z);
   const after = render(
-    <LiveArena scene={scene} quarterTurns={0} results={[{ p, correct: true, zone: z, drop: null }]} showLast hint={false} />,
+    <LiveArena scene={scene} quarterTurns={0} results={[{ spot: p, correct: true, zone: z, drop: null }]} showLast hint={false} />,
   );
   // The player with the marker stands with you, or it is you.
   const at = after.container
@@ -344,7 +344,7 @@ test("Crushing Comet: the stack marker shows on the other healer, who stands wit
       const z = stepZone(scene.steps[results.length], results);
       if (!z) throw new Error("no zone");
       const p = zoneCenter(z);
-      results.push({ p, correct: true, zone: z, drop: p });
+      results.push({ spot: p, correct: true, zone: z, drop: p });
     }
     const view = render(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
     const at = view.container.querySelector(".stackmk")?.getAttribute("transform");
@@ -352,9 +352,9 @@ test("Crushing Comet: the stack marker shows on the other healer, who stands wit
     return at;
   };
   assert.isUndefined(markerAfter(2), "no marker during the puddles");
-  const last = results[1].p;
+  const last = results[1].spot;
   const at = markerAfter(3);
-  const third = results[2].p;
+  const third = results[2].spot;
   assert.notDeepEqual(third, last);
   const h2 = withYourSpot(scene.steps[2], { p: third, z: results[2].zone }).get("H2") ?? [0, 0];
   assert.equal(at, `translate(${round2(h2[0])} ${round2(h2[1])})`, "on H2, beside your last spot");
@@ -396,7 +396,7 @@ test("Ecliptic Stampede: your tether shows from the tether step, follows you to 
     const z = stepZone(st, results);
     if (!z) throw new Error("no zone");
     const p = st.stand ?? zoneCenter(z);
-    results.push({ p, correct: true, zone: z, drop: null });
+    results.push({ spot: p, correct: true, zone: z, drop: null });
     return p;
   };
   const { container, rerender } = render(<LiveArena scene={scene} quarterTurns={0} results={results} showLast={false} hint={false} />);
@@ -433,7 +433,7 @@ test("Arena Split: Lineup: the arena splits only once you answer where you stand
     <LiveArena
       scene={scene}
       quarterTurns={quarterTurns}
-      results={[{ p: zoneCenter(z), correct: true, zone: z, drop: null }]}
+      results={[{ spot: zoneCenter(z), correct: true, zone: z, drop: null }]}
       showLast
       hint={false}
     />,
@@ -448,7 +448,7 @@ test("Arcadion Avalanche: the towers go once they go off, and the platform he th
     while (results.length < n) {
       const z = stepZone(scene.steps[results.length], results);
       if (!z) throw new Error("no zone");
-      results.push({ p: zoneCenter(z), correct: true, zone: z, drop: null });
+      results.push({ spot: zoneCenter(z), correct: true, zone: z, drop: null });
     }
     const { container, unmount } = render(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
     const seen = { towers: container.querySelectorAll(".tower").length, floors: container.querySelectorAll("rect.floor").length };
@@ -485,7 +485,7 @@ test("Comet: a spread marker shows on every player once the puddles are done, an
       const z = stepZone(scene.steps[results.length], results);
       if (!z) throw new Error("no zone");
       const p = zoneCenter(z);
-      results.push({ p, correct: true, zone: z, drop: p });
+      results.push({ spot: p, correct: true, zone: z, drop: p });
     }
     const view = render(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
     const spots = [...view.container.querySelectorAll("circle.target")].map((c) => [c.getAttribute("cx"), c.getAttribute("cy")]);
@@ -494,7 +494,7 @@ test("Comet: a spread marker shows on every player once the puddles are done, an
   };
   assert.lengthOf(markersAfter(2), 0, "no markers during the puddles");
   const spots = markersAfter(3);
-  const third = results[2].p;
+  const third = results[2].spot;
   assert.lengthOf(spots, 8, "on every player");
   assert.deepInclude(spots, [String(round2(third[0])), String(round2(third[1]))], "yours on your last spot");
   assert.lengthOf(markersAfter(4), 0, "they go once you spread");
@@ -518,7 +518,7 @@ test("Void Stardust into the weapons: after Comet, no tank or melee mark stays o
       const z = stepZone(scene.steps[results.length], results);
       if (!z) throw new Error("no zone");
       const p = zoneCenter(z);
-      results.push({ p, correct: true, zone: z, drop: scene.steps[results.length].drop ? p : null });
+      results.push({ spot: p, correct: true, zone: z, drop: scene.steps[results.length].drop ? p : null });
     }
     const view = render(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
     const marks = marksOn(view.container);
@@ -547,7 +547,7 @@ test("Meteorain: Second Set: both healers carry a meteor marker from the markers
     while (results.length < n) {
       const z = stepZone(scene.steps[results.length], results);
       if (!z) throw new Error("no zone");
-      results.push({ p: zoneCenter(z), correct: true, zone: z, drop: null });
+      results.push({ spot: zoneCenter(z), correct: true, zone: z, drop: null });
     }
     const view = render(<LiveArena scene={scene} quarterTurns={0} results={[...results]} showLast hint={false} />);
     const at = screen.queryAllByLabelText("Meteor marker").map((m) => m.getAttribute("transform"));
@@ -556,7 +556,7 @@ test("Meteorain: Second Set: both healers carry a meteor marker from the markers
   };
   assert.deepEqual(markersAfter(0), [], "no marker before the healers go under the boss");
   const held = markersAfter(1);
-  const you = results[0].p;
+  const you = results[0].spot;
   assert.equal(held.length, 2, "yours and the other healer's");
   assert.include(held, `translate(${round2(you[0])} ${round2(you[1])})`, "yours is on you");
   assert.deepEqual(markersAfter(2), [], "gone once the meteors drop");
@@ -576,7 +576,7 @@ test("Practice: before your first click your own mark stands at your rest spot, 
     <LiveArena
       scene={scene}
       quarterTurns={quarterTurns}
-      results={[{ p: zoneCenter(z), correct: true, zone: z, drop: null }]}
+      results={[{ spot: zoneCenter(z), correct: true, zone: z, drop: null }]}
       showLast
       hint={false}
     />,
@@ -623,7 +623,7 @@ test("Meteorain: Last Line Stack: the tethers and their portals are gone once th
         }
         const z = stepZone(st, results);
         if (!z) throw new Error(`${name}: no zone`);
-        results.push({ p: st.stand ?? zoneCenter(z), correct: true, zone: z, drop: null });
+        results.push({ spot: st.stand ?? zoneCenter(z), correct: true, zone: z, drop: null });
       });
     });
 });
@@ -749,7 +749,7 @@ test("Practice: Meteorain: Last Line Stack: a rock a Shockwave broke never shows
       }
       const z = stepZone(st, results);
       if (!z) throw new Error(`${slot} step ${i + 1}: no zone`);
-      results.push({ p: st.stand ?? zoneCenter(z), correct: true, zone: z, drop: null });
+      results.push({ spot: st.stand ?? zoneCenter(z), correct: true, zone: z, drop: null });
     });
     for (const showLast of [true, false]) {
       check(drawnRocks({ scene, quarterTurns, results, showLast, hint: false }), `done${showLast ? ", answer shown" : ""}`);
@@ -764,7 +764,7 @@ test("Practice: Meteorain: Last Line Stack: the Line Stack cracks the NE rock, w
     const st = scene.steps[0];
     const z = stepZone(st, []);
     if (!z) throw new Error(`${slot}: no zone`);
-    const results: StepResult[] = [{ p: st.stand ?? zoneCenter(z), correct: true, zone: z, drop: null }];
+    const results: StepResult[] = [{ spot: st.stand ?? zoneCenter(z), correct: true, zone: z, drop: null }];
     // The answer: cracked. The next step asked: its explosion, with the rock's pieces in it.
     assert.equal(drawnRocks({ scene, quarterTurns, results, showLast: true, hint: false }).get("ne2"), "broken", slot);
     const { container, unmount } = render(
@@ -821,7 +821,7 @@ test("Meteorain: in Practice, a tank's tether runs to its rock until the tank ta
           z = stepZone(st, []);
         if (!z) throw new Error(`${id}: no zone`);
         const p = st.stand ?? zoneCenter(z);
-        const answered = endsOf({ ...props, results: [{ p, correct: true, zone: z, drop: null }], showLast: true });
+        const answered = endsOf({ ...props, results: [{ spot: p, correct: true, zone: z, drop: null }], showLast: true });
         for (const l of lines) {
           const spot = l.by === slot ? p : st.party?.[l.by];
           if (!Array.isArray(spot)) throw new Error(`${id} ${slot}: ${l.by} has no spot of their own`);

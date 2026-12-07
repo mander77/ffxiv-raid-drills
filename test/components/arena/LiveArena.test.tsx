@@ -28,7 +28,7 @@ function answered(scene: Scene, n: number): StepResult[] {
       z = stepZone(st, results);
     if (!z) throw new Error(`step ${results.length + 1}: no zone`);
     const p = st.stand ?? zoneCenter(z);
-    results.push({ p, correct: true, zone: z, drop: st.drop ? p : null });
+    results.push({ spot: p, correct: true, zone: z, drop: st.drop ? p : null });
   }
   return results;
 }
@@ -152,7 +152,7 @@ test("a tether of yours follows you, red until it is stretched, and the others' 
   const results = answered(scene, 1);
   rerender(<LiveArena scene={scene} quarterTurns={quarterTurns} results={results} showLast hint={false} />);
   assert.equal(mine()?.name, "Tether, not stretched", "on your platform spot");
-  assert.ok(samePoint(mine()?.to ?? [], results[0].p), "it runs to you");
+  assert.ok(samePoint(mine()?.to ?? [], results[0].spot), "it runs to you");
   assert.lengthOf(
     tethersOn(container).filter((c) => c.other),
     7,
@@ -205,7 +205,7 @@ test("a fixed tether follows you and never reads as stretched, nor does a tether
     const last = results.at(-1);
     if (last) {
       const mine = tethersOn(container).find((c) => samePoint(c.from, portal));
-      assert.ok(samePoint(mine?.to ?? [], last.p), `after ${n} answers: it follows you`);
+      assert.ok(samePoint(mine?.to ?? [], last.spot), `after ${n} answers: it follows you`);
     }
   }
 });

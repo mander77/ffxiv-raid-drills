@@ -133,7 +133,7 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
   const { scenePieces, revealed, cuePieces } = piecesShown(sc, quarterTurns, results, showLast, asked);
   const allPieces = [...scenePieces, ...revealed, ...cuePieces];
   const mine = lastClick(results);
-  const lastSpot = mine >= 0 ? results[mine].p : undefined;
+  const lastSpot = mine >= 0 ? results[mine].spot : undefined;
 
   // On the fight clock the fight screen draws the party, the tethers and your start: they move
   // with the clock. Practice draws them here, from your answers.
@@ -155,7 +155,7 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
   const here = standingAt(sc, quarterTurns, results, drawn ?? myStart);
   const keep: Point[] = [
     ...(here ? [here] : []),
-    ...(lastResult && !lastResult.missed ? [lastResult.p] : []),
+    ...(lastResult && !lastResult.missed ? [lastResult.spot] : []),
     ...(lastResult && !lastResult.correct ? zoneCorners(lastResult.zone) : []),
     ...(hintZone ? zoneCorners(hintZone) : []),
   ];
@@ -228,7 +228,7 @@ function spawnGroups(
 function revealOf(st: Step, r: StepResult, quarterTurns: number): Overlay[] {
   return [
     ...(st.reveal?.map((o) => rotOverlay(o, quarterTurns)) ?? []),
-    ...(st.revealAt ? st.revealAt(r.correct ? r.p : zoneCenter(r.zone)) : []),
+    ...(st.revealAt ? st.revealAt(r.correct ? r.spot : zoneCenter(r.zone)) : []),
   ];
 }
 
@@ -290,7 +290,7 @@ function tetherPieces(
 ): Pick<ArenaPieces, "yourTether" | "tetherMark" | "otherTethers" | "taken"> {
   const n = results.length;
   const mine = lastClick(results);
-  const lastSpot = mine >= 0 ? results[mine].p : undefined;
+  const lastSpot = mine >= 0 ? results[mine].spot : undefined;
   // Your tether, from its portal to where you stand: your last click, or your mark before the
   // first. It shows once its step (`from`) is asked.
   const yours = sc.tethers?.you;
@@ -361,7 +361,7 @@ function drawnMark(sc: Scene, quarterTurns: number, tetherMark: Mark | undefined
 function standingAt(sc: Scene, quarterTurns: number, results: readonly StepResult[], before: Point | null): Point | null {
   const i = lastClick(results);
   if (i < 0) return before;
-  const clicked = results[i].p;
+  const clicked = results[i].spot;
   const knock = sc.steps[i].knock;
   return knock ? thrownTo(rot(knock.from, quarterTurns), knock.dist, clicked) : clicked;
 }

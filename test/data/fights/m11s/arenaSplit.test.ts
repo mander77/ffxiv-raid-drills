@@ -151,7 +151,7 @@ function assertCrossed(sc: Scene, s: SlotName, what: string): void {
     const z = stepZone(st, results);
     if (!z) throw new Error(`${what}: ${st.question} has no zone`);
     const p = zoneCenter(z);
-    results.push({ p, correct: true, zone: z, drop: st.drop ? p : null });
+    results.push({ spot: p, correct: true, zone: z, drop: st.drop ? p : null });
   }
   const step = sc.steps[k];
   if (sc.tethers?.you) {

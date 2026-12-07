@@ -95,7 +95,7 @@ describe("no correct answer stands in an attack", () => {
               expect(near && nameOf(near), `${variant} wall: a puddle at (${x}, ${y}) counts as correct`).toBeUndefined();
             }
         const p = step.stand ?? zoneCenter(zone);
-        results.push({ p, correct: true, zone: zone, drop: step.drop ? p : null });
+        results.push({ spot: p, correct: true, zone, drop: step.drop ? p : null });
       }
     }
     expect(checked).toBeGreaterThan(100);

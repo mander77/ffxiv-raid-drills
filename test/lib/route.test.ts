@@ -72,7 +72,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
               if (!base) throw new Error(`${seg.title} step ${st.j + 1} has no zone`);
               const z = rotZone(base, seg.quarterTurns);
               assert.isTrue(inZone(st.p, z), `${seg.title} step ${st.j + 1}: ${st.p}`);
-              res.push({ p: st.p, correct: true, zone: z, drop: step.drop ? st.p : null });
+              res.push({ spot: st.p, correct: true, zone: z, drop: step.drop ? st.p : null });
             });
         });
       });

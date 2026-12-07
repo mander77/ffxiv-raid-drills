@@ -207,7 +207,7 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
             {last && !last.result.missed && (
               <g
                 className={cn("pick", last.result.correct ? "correct" : "incorrect")}
-                transform={`translate(${round2(last.result.p[0])} ${round2(last.result.p[1])})`}
+                transform={`translate(${round2(last.result.spot[0])} ${round2(last.result.spot[1])})`}
               >
                 <circle className="halo" r="2.6" />
                 <circle className="dot" r="1.1" />
