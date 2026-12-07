@@ -259,8 +259,10 @@ src/lib/slots.ts     answers by slot, role or light party (bySlot, byRole, byHea
 src/lib/random.ts    seeded random (random, withSeed), pattern codes (newCode, isCode), shuffle
 src/lib/geometry.ts  arena geometry: the arena's CENTER, zones, rotation, inZone, thrownTo (where a
                      knockback lands)
-src/lib/areas.ts     correct areas drawn one ray at a time (rayArea, cutOut, crossCircle, toEdge),
-                     and nearestTo (the nearest correct point), for every fight's zones
+src/lib/areas.ts     correct areas drawn one ray at a time (rayArea, cutOut, crossCircle, toEdge,
+                     fullCircle: the 361 rays once round, MIN_STRETCH: the shortest stretch kept),
+                     nearestTo (the nearest correct point) and shownSpot (a zone's shown spot:
+                     its ideal spot, or the nearest correct one), for every fight's zones
 src/lib/picture.ts   the pieces every fight's Learn pictures draw (tag, mark, target, orderMark,
                      the party as lists of marks: ALL, G1, PAIRED...), the answer previews (show,
                      hit, youAt, youIn), drillPicture (a picture from a drill step) and sceneParty
@@ -296,7 +298,7 @@ src/data/fights/index.ts  the catalogue of fights (FIGHTS: each one's id, names 
                      loadEveryFight). Add a new fight here.
 src/data/categories.ts    the ability categories' names (CATEGORIES), shared by every fight
 src/data/sourceLookups.ts the lookups a fight binds to its source.gen.ts (cactbot, bossmod...)
-src/lib/route.ts     the moving marker's route (correctRoute, clickRoute, runnerAt, showOf), shared
+src/lib/route.ts     the moving marker's route (correctRoute, clickRoute, runnerAt, nextStop, showOf), shared
 src/lib/partyRoute.ts  the other players: where each stands at each step (partyNow), and each
                      one's route in the full fight (partyRoutes)
 src/lib/rest.ts      the rest formation between mechanics, for every player (restSpot), and where

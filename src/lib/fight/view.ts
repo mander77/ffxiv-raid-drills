@@ -1,8 +1,9 @@
 // What the arena shows at the fight clock's time.
 
 import type { Boss, Fight, Scene, StepResult, Zone } from "../../types";
-import { rotOverlay } from "../geometry";
+import { CENTER, rotOverlay } from "../geometry";
 import { clockRocksAt } from "../rocks";
+import { nextStop } from "../route";
 import { bossAfter, facingNext, jumpsNext } from "../scene";
 import { askedZone } from "../scoring";
 import { activeSeg, type FightState, jumpAt, lookHold } from "./clock";
@@ -98,7 +99,7 @@ export function viewOf(s: FightState): FightView {
         ? rotOverlay(sc.boss, quarterTurns)
         : null;
   // In the middle, before his cast, he faces no weapon. When the cast starts he turns to the first one.
-  if (boss && seg?.turn && boss.x === 50 && boss.y === 50) boss = { ...boss, f: turned ? seg.turn.f : null };
+  if (boss && seg?.turn && boss.x === CENTER[0] && boss.y === CENTER[1]) boss = { ...boss, f: turned ? seg.turn.f : null };
   // Once he has landed, he faces the way he jumped.
   if (boss && facing && !jumped) boss = facingNext(sc, res.length, boss);
   // The marker's next spot, in blue on the player, once the answers before it are in.
@@ -140,8 +141,7 @@ export function viewOf(s: FightState): FightView {
 
 /** The correct area of the marker's next spot, when the answers before it are in. */
 function targetZone(s: FightState): Zone | null {
-  const moves = s.route.filter((x) => !x.lookAhead);
-  const target = moves.find((x) => x.hitAt > s.t && x.showAt <= s.t);
+  const target = nextStop(s.route, s.t);
   if (!target || lookHold(s, target.si) >= 0) return null;
   const seg = s.fight.segs[target.si];
   const res = s.results[target.si];

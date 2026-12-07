@@ -6,7 +6,7 @@
 // ability's shape in yalms. Each size is read from source.gen.ts (`npm run import:sources`), by
 // the BossMod ability it belongs to. The arena is 40 yalms across and 100 units in this app.
 import { type Band, standardAttacks } from "../../../lib/attacks";
-import { addVec, angOf, attackHits, dist, unit } from "../../../lib/geometry";
+import { addVec, angOf, attackHits, CENTER, dist, unit } from "../../../lib/geometry";
 import type { Overlay, Point, Puddle, Reach, TankSpots } from "../../../types";
 import { BOSSMOD_ACTORS, BOSSMOD_ARENA_HALF, BOSSMOD_LOS, BOSSMOD_SPLIT, BOSSMOD_VOIDZONES } from "./source.gen";
 import { bossmod, cactbot, castStart } from "./sources";
@@ -100,7 +100,7 @@ export const towerThrow = (tower: Point, p: Point): Overlay[] => ATTACK.knockbac
     knockback). It splits the arena as it lands: a landing in the gap falls. */
 export const FLATLINER_KNOCKBACK = yalms(SPLIT.flatlinerKnockback);
 /** Flatliner's knockback, for a player standing at p: one arrow out from the center. */
-export const flatlinerThrow = (p: Point): Overlay[] => ATTACK.knockback([50, 50], SPLIT.flatlinerKnockback, p);
+export const flatlinerThrow = (p: Point): Overlay[] => ATTACK.knockback(CENTER, SPLIT.flatlinerKnockback, p);
 /** True when a tether from its portal to p is stretched. */
 export const isStretched = (portal: Point, p: Point): boolean => dist(portal, p) >= TETHER_STRETCH;
 /** How far the tether portals stand from the arena's middle, west and east, in yalms: cactbot's

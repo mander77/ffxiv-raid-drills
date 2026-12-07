@@ -1,8 +1,8 @@
 // The boss's weapons: the correct areas: the scythe spot, the axe spread, the tornado baits and
 // the scythe's party stack.
 
-import { crossCircle, cutOut, far, rayArea, type Stretch } from "../../../../../lib/areas";
-import { addVec, angOf, dist, polar, unit } from "../../../../../lib/geometry";
+import { crossCircle, cutOut, far, fullCircle, MIN_STRETCH, rayArea, type Stretch } from "../../../../../lib/areas";
+import { addVec, angOf, CENTER, dist, polar, unit } from "../../../../../lib/geometry";
 import type { Point, SlotName, Zone } from "../../../../../types";
 import { RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, SPREAD_R, TORNADO_R } from "../../attacks";
 import { POINT_AT } from "../shared";
@@ -25,7 +25,7 @@ export function scytheSpot(P: Point, spot: Point): Zone {
     const x = crossCircle(P, deg, spot, SCYTHE_REACH);
     if (!x) return null;
     const f: Stretch = [Math.max(0, x[0]), Math.min(x[1], SCYTHE_SAFE)];
-    return f[1] - f[0] > 0.3 ? f : null;
+    return f[1] - f[0] > MIN_STRETCH ? f : null;
   };
   const edge = Math.ceil(SCYTHE_CLEAR_DEG) - 1;
   const degs = Array.from({ length: 2 * edge + 1 }, (_x, k) => mine - edge + k);
@@ -46,11 +46,7 @@ export function axeSpread(s: SlotName): Zone {
   return {
     fn,
     label: c,
-    show: rayArea(
-      c,
-      Array.from({ length: 361 }, (_x, d) => d),
-      part,
-    ),
+    show: rayArea(c, fullCircle(), part),
   };
 }
 /** How far from its middle a click on a tornado bait spot still counts. The app's choice. */
@@ -66,7 +62,7 @@ export function tornadoBait(bait: Point, tornado: Point): Zone {
 const STACK_EDGE = [-1, -0.5, 0, 0.5, 1].map((k) => 180 + k * RAW_STACK_HALF);
 export const SCYTHE_STACK: Zone = {
   fn: (p) => {
-    const v: Point = [p[0] - 50, p[1] - 50],
+    const v: Point = [p[0] - CENTER[0], p[1] - CENTER[1]],
       r = Math.hypot(v[0], v[1]);
     return r >= 11 && r <= 40 && Math.abs(angOf(v) - 180) <= RAW_STACK_HALF;
   },

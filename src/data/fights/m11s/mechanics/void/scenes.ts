@@ -1,6 +1,6 @@
 // Void Stardust and Orbital Omen: the scenes, with their text and what they draw.
 
-import { cutOut, far, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
+import { cutOut, far, fullCircle, MIN_STRETCH, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
 import { CENTER, dist, inArena } from "../../../../../lib/geometry";
 import { markRole, partyBy, partyOf, SLOT_NAMES } from "../../../../../lib/party";
 import { shuffle } from "../../../../../lib/random";
@@ -18,7 +18,7 @@ export const spreadMarks = (c: Point = CENTER, f = 0): Overlay[] =>
   fixedAround(c, f).map((m): Overlay => ({ t: "mark", x: m.p[0], y: m.p[1], label: m.l, role: m.r }));
 export const FIXED_SPREAD_MARKS = spreadMarks();
 /** Fire and Fury: the boss, facing north, cleaves his front and back. */
-export const FIRE_AND_FURY: Overlay[] = fireAndFury([50, 50], 0);
+export const FIRE_AND_FURY: Overlay[] = fireAndFury(CENTER, 0);
 
 /* Orbital Omen, simplified to 4 lanes each way. Each set fires one north lane and one east lane,
    and each lane fires once. The #2 lines always cross in one of the four middle squares, at a
@@ -181,18 +181,14 @@ function fixedCometStep(s: SlotName, mine: { p: Point; dir: string }, c: Point, 
   const fn = (p: Point): boolean => dist(p, mine.p) <= COMET_SPOT_R && inArena(p) && holes.every((h) => far(p, h.q, h.r));
   const part = (deg: number): Stretch | null => {
     const len = Math.min(COMET_SPOT_R, toEdge(mine.p, deg));
-    return len > 0.3 ? (cutOut([[0, len]], mine.p, deg, holes)[0] ?? null) : null;
+    return len > MIN_STRETCH ? (cutOut([[0, len]], mine.p, deg, holes)[0] ?? null) : null;
   };
   return {
     q: "Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?",
     z: {
       fn,
       label: mine.p,
-      show: rayArea(
-        mine.p,
-        Array.from({ length: 361 }, (_x, d) => d),
-        part,
-      ),
+      show: rayArea(mine.p, fullCircle(), part),
     },
     puddlesOff: true,
     party,

@@ -1,7 +1,7 @@
 // How the boss moves between the steps of a scene, for every fight: Practice and the full fight
 // both use these.
 import type { Boss, Fight, Scene } from "../types";
-import { rotOverlay } from "./geometry";
+import { CENTER, rotOverlay } from "./geometry";
 
 /** True when the boss jumps once `n` steps of the scene are done: his next place is elsewhere. */
 export function jumpsNext(sc: Scene, n: number): boolean {
@@ -37,5 +37,5 @@ export function bossAfter(f: Fight, t: number): { si: number; boss: Boss; since:
   const sc = seg.scene;
   const boss = sc.bossAt ? sc.bossAt(seg.due.length) : sc.boss ? rotOverlay(sc.boss, seg.quarterTurns) : MIDDLE;
   // In the middle the arena draws him facing no way, as before the first mechanic.
-  return { si, boss: boss.x === 50 && boss.y === 50 ? MIDDLE : boss, since: end };
+  return { si, boss: boss.x === CENTER[0] && boss.y === CENTER[1] ? MIDDLE : boss, since: end };
 }

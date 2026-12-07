@@ -1,7 +1,7 @@
 // Void Stardust: the correct areas: each puddle after the last, the first puddle, and the open
 // ground for Comet's spread.
 
-import { crossCircle, cutOut, nearestTo, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
+import { crossCircle, cutOut, fullCircle, MIN_STRETCH, rayArea, type Stretch, shownSpot, toEdge } from "../../../../../lib/areas";
 import { angOf, CENTER, DEG, dist, inArena } from "../../../../../lib/geometry";
 import type { Point, RuleZone, SlotName, StepResult, Zone } from "../../../../../types";
 import { HITBOX, MELEE_R, PUDDLE_R, SPLIT_HALF_W, SPREAD_R } from "../../attacks";
@@ -22,8 +22,7 @@ export function puddleAfter(c: Point = CENTER): (results: StepResult[]) => Zone 
         cw = (angOf(rel(p)) - angOf(rel(q)) + 360) % 360;
       return inArena(p) && dq >= PUDDLE_R && dq <= PUDDLE_R + 6 && r >= 6 && r <= MELEE_R && cw > 3 && cw < 110;
     };
-    // Next to a wall the ideal spot can be off the arena. Then the shown spot is the nearest correct one.
-    const label = fn(ideal) ? ideal : (nearestTo(ideal, fn, SPLIT_HALF_W) ?? ideal);
+    const label = shownSpot(ideal, fn, SPLIT_HALF_W);
     return { fn, label, show: [{ c: label, r: 4.5 }] };
   };
 }
@@ -37,20 +36,11 @@ export function firstPuddle(start: Point, c: Point): Zone {
     const x = crossCircle(c, deg, start, 9);
     if (!x) return null;
     const f: Stretch = [Math.max(0, x[0]), Math.min(x[1], MELEE_R, toEdge(c, deg))];
-    return f[1] - f[0] > 0.3 ? f : null;
+    return f[1] - f[0] > MIN_STRETCH ? f : null;
   };
-  const degs = Array.from({ length: 361 }, (_x, d) => d);
   // Start from a ray that misses, so the area is drawn as one piece.
-  const from = degs.find((d) => !part(d)) ?? 0;
-  return {
-    fn,
-    label: start,
-    show: rayArea(
-      c,
-      degs.map((d) => d + from),
-      part,
-    ),
-  };
+  const from = fullCircle().find((d) => !part(d)) ?? 0;
+  return { fn, label: start, show: rayArea(c, fullCircle(from), part) };
 }
 
 /** How far from a fixed Comet spot a click still counts: the app's choice. */

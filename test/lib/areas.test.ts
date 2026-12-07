@@ -1,5 +1,17 @@
 import { assert, test } from "vitest";
-import { crossCircle, cutOut, far, nearestTo, ray, rayArea, type Stretch, toEdge } from "../../src/lib/areas";
+import {
+  crossCircle,
+  cutOut,
+  far,
+  fullCircle,
+  MIN_STRETCH,
+  nearestTo,
+  ray,
+  rayArea,
+  type Stretch,
+  shownSpot,
+  toEdge,
+} from "../../src/lib/areas";
 import { CENTER, dist, inPoly } from "../../src/lib/geometry";
 import type { Point } from "../../src/types";
 
@@ -76,4 +88,37 @@ test("far is true at a distance of d or more", () => {
   assert.isTrue(far([0, 0], [3, 4], 5));
   assert.isFalse(far([0, 0], [3, 4], 5.1));
   assert.equal(dist([0, 0], [3, 4]), 5);
+});
+
+test("shownSpot keeps the ideal spot when it passes, or moves to the nearest one that does", () => {
+  const ideal: Point = [50, 50];
+  assert.strictEqual(
+    shownSpot(ideal, () => true, 50),
+    ideal,
+  );
+  assert.deepEqual(
+    shownSpot(ideal, (q) => q[0] >= 60.2, 50),
+    [60.5, 50],
+  );
+  // With no point that passes, it keeps the ideal spot.
+  assert.strictEqual(
+    shownSpot(ideal, () => false, 50),
+    ideal,
+  );
+});
+
+test("fullCircle gives 361 whole degrees once round, from its start, so a ring closes", () => {
+  const degs = fullCircle();
+  assert.lengthOf(degs, 361);
+  assert.deepEqual([degs[0], degs[1], degs[360]], [0, 1, 360]);
+  assert.deepEqual([fullCircle(45)[0], fullCircle(45)[360]], [45, 405]);
+  // A ring all the way round is one shape with a hole.
+  const ring = rayArea(CENTER, fullCircle(), () => [5, 10]);
+  assert.lengthOf(ring, 1);
+  assert.isDefined(ring[0].hole);
+});
+
+test("cutOut drops a stretch no longer than MIN_STRETCH", () => {
+  assert.deepEqual(cutOut([[0, MIN_STRETCH]], CENTER, 0, []), []);
+  assert.deepEqual(cutOut([[0, MIN_STRETCH + 0.01]], CENTER, 0, []), [[0, MIN_STRETCH + 0.01]]);
 });

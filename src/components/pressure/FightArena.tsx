@@ -6,7 +6,7 @@ import { useFightFrame } from "../../hooks/useFightFrame";
 import { setAttr, setShown } from "../../lib/dom";
 import type { FightView } from "../../lib/fight";
 import { partyRoutesOf, playerAt, promptOf, takeTethersShown, tethersResolved, youAt } from "../../lib/fight";
-import { dist, rotTakeTether, takeTetherEnd } from "../../lib/geometry";
+import { CENTER, dist, rotTakeTether, takeTetherEnd } from "../../lib/geometry";
 import { markRole, partyOf, SLOT_NAMES } from "../../lib/party";
 import { SplitEase, type SplitView, splitViewOf } from "../../lib/splitFraming";
 import type { Hit, Marker, Overlay, Point, Scene, SlotName, TakeTether, TankSpots } from "../../types";
@@ -45,7 +45,7 @@ export interface FightArenaProps {
     countdown ring around the boss and your moving marker. */
 export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, onPointClick, className }: FightArenaProps) {
   const segIndex = view.si;
-  const bossAt: Point = view.boss ? [view.boss.x, view.boss.y] : [50, 50];
+  const bossAt: Point = view.boss ? [view.boss.x, view.boss.y] : CENTER;
   const tether = view.scene.tethers?.you;
   // The tethers a player takes: each frame shows them only while they are up (takeTethersShown).
   const taken = view.scene.tethers?.take?.lines.map((t) => rotTakeTether(t, view.quarterTurns));

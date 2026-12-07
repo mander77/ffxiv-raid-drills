@@ -9,6 +9,7 @@ import {
   clickRoute,
   correctRoute,
   MOVEMENT_SPEED,
+  nextStop,
   REACT,
   REST_GAP,
   runnerAt,
@@ -210,6 +211,22 @@ test("the runner waits on a spot until its hit, then runs straight to the next s
   assert.isTrue(near(moving.at, [50 + MOVEMENT_SPEED, 34]), `one second after leaving: ${moving.at}`);
   // At the end it stays on the last spot, with no target.
   assert.deepEqual(runnerAt(route, 99, START), { at: [80, 34], target: null });
+});
+
+test("nextStop is the first stop that has shown and not hit yet, skipping look-ahead stops", () => {
+  const route: Stop[] = [
+    { p: [50, 34], hitAt: 10, showAt: 5, si: 0, j: 0, lookAhead: true },
+    { p: [60, 34], hitAt: 12, showAt: 5, si: 0, j: 1 },
+    { p: [80, 34], hitAt: 20, showAt: 15, si: 0, j: 2 },
+  ];
+  assert.isNull(nextStop(route, 1));
+  assert.equal(nextStop(route, 6), route[1]);
+  // Between the second hit and the third stop showing, there is none.
+  assert.isNull(nextStop(route, 13));
+  assert.equal(nextStop(route, 16), route[2]);
+  assert.isNull(nextStop(route, 20));
+  // runnerAt's target is the same stop.
+  assert.equal(runnerAt(route, 6, START).target, nextStop(route, 6));
 });
 
 test("a runner that gets to a spot late walks on from there and never skips ahead", () => {

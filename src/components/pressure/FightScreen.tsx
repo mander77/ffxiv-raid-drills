@@ -22,6 +22,7 @@ import {
   tickFight,
   viewOf,
 } from "../../lib/fight";
+import { CENTER } from "../../lib/geometry";
 import type { Speed } from "../../stores/pressure";
 import { useProgressStore } from "../../stores/progress";
 import type { Fight, FightSeg, Point, SlotName } from "../../types";
@@ -131,7 +132,7 @@ export function FightScreen({
     const last = tick.hits.at(-1);
     if (last) {
       const v = viewOf(s);
-      const at: Point = v.boss ? [v.boss.x, v.boss.y] : [50, 50];
+      const at: Point = v.boss ? [v.boss.x, v.boss.y] : CENTER;
       // The clock moves on before React runs the updater, so the tanks are read now.
       const tanks = tanksAt(s);
       setHit((was) => ({ n: (was?.n ?? 0) + 1, hit: last, at, tanks }));

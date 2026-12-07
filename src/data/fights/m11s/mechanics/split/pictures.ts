@@ -123,7 +123,10 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
       ES = platformPart(PLATFORM_X.east, 52, 92);
     const knocked = (z: RectZone): Preview => {
       const to = zoneCenter(z);
-      return hit(youIn(s, z), flatlinerThrow(polar(angOf([to[0] - 50, to[1] - 50]), dist(to, CENTER) - FLATLINER_KNOCKBACK, CENTER)));
+      return hit(
+        youIn(s, z),
+        flatlinerThrow(polar(angOf([to[0] - CENTER[0], to[1] - CENTER[1]]), dist(to, CENTER) - FLATLINER_KNOCKBACK, CENTER)),
+      );
     };
     // Your platform at your end, then the other end, then the other platform: healers and melee
     // go south, tanks and ranged north.
