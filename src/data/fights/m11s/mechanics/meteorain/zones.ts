@@ -129,8 +129,8 @@ const TETHER_ROCK_GAP = 5;
     is in the arena and clear of `away` for TETHER_HALF each side, and keeps TETHER_ROCK_GAP from
     the rock. Each is [lo, hi], in units along the line, checked on half-unit steps; one a single
     step long is left out. `at(k, off)` is the point k units along the line and `off` to its side. */
-function clearStretches(portal: Point, rockAt: Point, away: readonly Overlay[]) {
-  const d: Point = [rockAt[0] - portal[0], rockAt[1] - portal[1]],
+function clearStretches(portal: Point, rock: Point, away: readonly Overlay[]) {
+  const d: Point = [rock[0] - portal[0], rock[1] - portal[1]],
     len = Math.hypot(d[0], d[1]),
     u = unit(d),
     n: Point = [-u[1], u[0]];
@@ -162,8 +162,8 @@ function clearStretches(portal: Point, rockAt: Point, away: readonly Overlay[]) 
     (clearStretches), as far as it can be from everything in `away`. The app's choice (the owner,
     2026-12-04: in the middle, clear of the party and the rocks). On a half-unit step, where the
     stretches were checked. */
-export function tetherSpot(portal: Point, rockAt: Point, away: readonly Overlay[]): Point {
-  const { stretches, at } = clearStretches(portal, rockAt, away);
+export function tetherSpot(portal: Point, rock: Point, away: readonly Overlay[]): Point {
+  const { stretches, at } = clearStretches(portal, rock, away);
   const [lo, hi] = stretches.reduce((best, s) => (s[1] - s[0] > best[1] - best[0] ? s : best));
   return at(Math.round(lo + hi) / 2, 0);
 }
@@ -171,8 +171,8 @@ export function tetherSpot(portal: Point, rockAt: Point, away: readonly Overlay[
     owner, 2026-11-29), TETHER_HALF each side, clear of the rock and of what it keeps clear of
     (`away`): every clear stretch of the line counts. `best` is the spot to show, moved onto the
     nearest clear stretch when it is not on one. */
-export function tetherLine(portal: Point, rockAt: Point, best: Point, away: readonly Overlay[]): Zone {
-  const { stretches, u, n, at, nearest, clearAt } = clearStretches(portal, rockAt, away);
+export function tetherLine(portal: Point, rock: Point, best: Point, away: readonly Overlay[]): Zone {
+  const { stretches, u, n, at, nearest, clearAt } = clearStretches(portal, rock, away);
   const fn = (p: Point): boolean => {
     const v: Point = [p[0] - portal[0], p[1] - portal[1]],
       k = v[0] * u[0] + v[1] * u[1],

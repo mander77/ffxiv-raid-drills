@@ -92,13 +92,13 @@ function axeStep(P: Point, where: string): WeaponStep {
   };
 }
 
-/** The scythe at P, its point at `pointAt` degrees: each player takes a clock spot close in. */
-function scytheStep(s: SlotName, P: Point, pointAt: number, where: string): WeaponStep {
+/** The scythe at P, its point facing `pointFacing` degrees: each player takes a clock spot close in. */
+function scytheStep(s: SlotName, P: Point, pointFacing: number, where: string): WeaponStep {
   // Proteans: a cone on every player, so each player takes a clock spot close around him.
   // The point and the butt (H2 and H1) are two of the eight spots, opposite each other.
   // And a donut: only close to him is out of it, so the clock spots are close in. Its inner
   // edge shows as a green ring. Each player still takes their own protean cone there.
-  const cones = scytheProteans(P, pointAt);
+  const cones = scytheProteans(P, pointFacing);
   // Your own cone is the one on your clock spot: cone 0 is at the point (H2's spot, 90 on the
   // clock), and they go clockwise, so the butt (H1) is cone 4.
   const mine = ((CLOCK[s] - 90 + 360) % 360) / 45;
@@ -106,7 +106,7 @@ function scytheStep(s: SlotName, P: Point, pointAt: number, where: string): Weap
     // Your clock spot around him, close in: H1 at the butt end, H2 at the point end, as the
     // scythe is drawn; M1 behind him on the butt side, M2 on the point side; R1 in front of him on the
     // butt side, R2 on the point side (wtfdig).
-    zone: scytheSpot(P, polar(pointAt - 90 + CLOCK[s], SCYTHE_CLOCK_R, P)),
+    zone: scytheSpot(P, polar(pointFacing - 90 + CLOCK[s], SCYTHE_CLOCK_R, P)),
     answer: [
       "Scythe, " +
         where +
@@ -241,7 +241,7 @@ export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
       L = leftOf(d),
       sv: Point = [L[0] * side, L[1] * side];
     const where = w.where || WHERE[Math.round(w.a / 45) % 8];
-    const pointAt = angOf(scytheAxis(w, i));
+    const pointFacing = angOf(scytheAxis(w, i));
     const {
       zone: z,
       answer,
@@ -251,7 +251,7 @@ export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
     } = w.type === "axe"
       ? axeStep(P, where)
       : w.type === "scythe"
-        ? scytheStep(s, P, pointAt, where)
+        ? scytheStep(s, P, pointFacing, where)
         : swordStep(s, P, d, sv, own, where, tornadoesAfter(i));
     const tornado = tornadoAt[i];
     const leave: Overlay | null = tornado ? { t: "tornado", x: tornado[0], y: tornado[1] } : null;
@@ -263,7 +263,7 @@ export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
         inArena(p) && v[0] * d[0] + v[1] * d[1] < -HW && -(v[0] * sv[0] + v[1] * sv[1]) > HW && floor.every((t) => dist(p, t) >= TORNADO_R)
       );
     };
-    const party = weaponParty(s, w.type, P, pointAt - 90, pocketSpot(P, d, [-sv[0], -sv[1]]), otherPocket);
+    const party = weaponParty(s, w.type, P, pointFacing - 90, pocketSpot(P, d, [-sv[0], -sv[1]]), otherPocket);
     return { question: ORDINALS[i] + " weapon: click where you go.", zone: z, answer, reveal, leave, stand, party, hits };
   });
   return { W, states, steps, overlays, slot: s };
