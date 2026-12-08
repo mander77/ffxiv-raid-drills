@@ -241,7 +241,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       for (let t = 0; t < s.fight.end; t++) times.add(t);
       for (const who of SLOT_NAMES)
         for (const st of (who === s.fight.slot ? s.route : routes.get(who)) ?? [])
-          for (const t of [st.showAt, st.showAt + SHOW_DELAY, st.clickAt ?? st.showAt, st.hitAt, st.hitAt + REACT, st.hitAt + THROW_TIME])
+          for (const t of [st.showTime, st.showTime + SHOW_DELAY, st.clickTime ?? st.showTime, st.hitTime, st.hitTime + REACT, st.hitTime + THROW_TIME])
             times.add(t);
       // A rest spot moves when the boss does: `since`, and REACT later the runner leaves for it.
       for (const who of SLOT_NAMES) {
@@ -278,7 +278,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         for (const who of SLOT_NAMES) {
           const at = playerAt(s, who, routes),
             from = was.get(who);
-          const thrown = throws.get(who)?.some((x) => x.hitAt < s.t && then < x.hitAt + THROW_TIME);
+          const thrown = throws.get(who)?.some((x) => x.hitTime < s.t && then < x.hitTime + THROW_TIME);
           if (from && !thrown && dist(from, at) > walk * Math.max(1, (s.t - then) / FRAME))
             out.push(`${who} skips ${dist(from, at).toFixed(1)} at ${s.t.toFixed(1)} s (${s.fight.segs[activeSeg(s.fight, s.t)]?.title})`);
           was.set(who, at);

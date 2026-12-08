@@ -684,14 +684,14 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Segment**: one stretch of the full fight with a mechanic on the arena (`FightSeg`). In the
   code a segment is `seg` and its place in `Fight.segs` is `si` (or `segIndex`).
 - **Hit time**: when a step's attack goes off. A segment holds them in `due` (`due[j]`, step j),
-  a route's stop in `hitAt`. In comments and text, a step "hits", not "resolves" (tethers resolve).
+  a route's stop in `hitTime`. In comments and text, a step "hits", not "resolves" (tethers resolve).
   The **tell** is when the run lets you answer a step: when it shows, or a moment after the boss
   turns (`askFrom`, `TELL_HOLD`).
 - **Quarter turns**: how far the arena is turned, in quarter turns clockwise (`quarterTurns`, on a
   `Pattern` and a `FightSeg`; `rot` turns a point by it).
 - **Stop**: one spot on the moving marker's route (`Stop`, `lib/route.ts`): its `spot`, and on
   the correct route its step's `zone`. Its times end in
-  `At`: `hitAt`, `showAt`, `clickAt`. The **runner** is a marker moving along a route (`runnerAt`).
+  `Time`: `hitTime`, `showTime`, `clickTime`. The **runner** is a marker moving along a route (`runnerAt`).
   **Your spot** is where you went for a step, the spot the players who stand with you go to
   (`YourSpot`: its `spot` and `zone`). A stop is only a spot on a route: whether the run pauses at each new mechanic is
   **pause at mechanics** (`pauseAtMechanics`, a Pressure setting and `FightState.pauseAtMechanics`),

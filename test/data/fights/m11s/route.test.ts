@@ -59,7 +59,7 @@ test("the fight has quiet stretches, and only Void Stardust, Massive Meteor and 
   for (const s of READY_SLOTS)
     eachFight(fights(M11S, s), (f) => {
       const moves = routeOf(f).filter((st) => !st.lookAhead);
-      const quiet = moves.filter((st, k) => !k || st.showAt - moves[k - 1].hitAt >= REST_GAP).length;
+      const quiet = moves.filter((st, k) => !k || st.showTime - moves[k - 1].hitTime >= REST_GAP).length;
       assert.isAbove(quiet, 2, "the fight has quiet stretches");
       // The first Void Stardust starts with the first puddle north of the boss, and the second at
       // his butt; Massive Meteor stacks where the party waits, in close. So the player
@@ -86,12 +86,12 @@ test("a look-ahead step has an answer, but the runner does not go there", { time
       assert.isTrue(pick.lookAhead, "the weapon pick is a look-ahead");
       // From the moment the mechanic shows until the first puddle drops, the runner never goes to
       // the weapon, and its target is the first puddle spot (north, by A), never the weapon.
-      for (let t = pick.showAt; t < puddle.hitAt; t += 0.25) {
+      for (let t = pick.showTime; t < puddle.hitTime; t += 0.25) {
         const r = runnerAt(route, t, restOf(f, f.slot));
         assert.isAbove(dist(r.at, pick.spot), 8, `at ${t.toFixed(2)} s the runner is on the weapon`);
         assert.equal(r.target, puddle, `at ${t.toFixed(2)} s the target is not the first puddle`);
       }
-      assert.isTrue(near(runnerAt(route, puddle.hitAt, restOf(f, f.slot)).at, puddle.spot), "on the first puddle spot when it drops");
+      assert.isTrue(near(runnerAt(route, puddle.hitTime, restOf(f, f.slot)).at, puddle.spot), "on the first puddle spot when it drops");
     });
 });
 
@@ -103,7 +103,7 @@ test("in the full fight, Flatliner and every Arena Split tower throw the runner 
       const knocks = routeOf(f).filter((st) => st.knock);
       assert.equal(knocks.length, 4, `${s}: Flatliner, the first towers, the second towers and Arcadion Avalanche`);
       for (const st of knocks) {
-        const at = runnerAt(routeOf(f), st.hitAt + THROW_TIME + 0.01, restOf(f, f.slot)).at,
+        const at = runnerAt(routeOf(f), st.hitTime + THROW_TIME + 0.01, restOf(f, f.slot)).at,
           onPlatform = at[1] >= 0 && at[1] <= 100 && (at[0] <= 35 ? at[0] >= -15 : at[0] >= 65 && at[0] <= 115);
         assert.ok(onPlatform, `${s}: lands on a platform at (${at.map((v) => v.toFixed(1))})`);
       }
@@ -136,7 +136,7 @@ test("after each tower's throw, the next round's puddles go toward your end: whe
         rounds = f.segs.filter((seg) => seg.drills[0] === "m-split-fire"),
         throws = route.filter((st) => st.knock && f.segs[st.si].drills[0] !== "m-split-line").slice(0, 2);
       throws.forEach((st, r) => {
-        const at = runnerAt(route, st.hitAt + THROW_TIME + 0.01, restOf(f, f.slot)).at,
+        const at = runnerAt(route, st.hitTime + THROW_TIME + 0.01, restOf(f, f.slot)).at,
           setup = rounds[r].scene.setup.join(" "),
           side = setup.match(/on the (west|east) platform/)?.[1],
           // The round's puddles run toward its end: the second puddle's spot shows which way.
@@ -161,7 +161,7 @@ test("the watched run shows no Ultimate Trophy Weapons spot before its weapon sp
       const si = f.segs.findIndex((seg) => seg.title === "Ultimate Trophy Weapons");
       const spawns = f.segs[si].spawns ?? [];
       assert.lengthOf(spawns, 6);
-      for (const st of route.filter((x) => x.si === si)) assert.isAtLeast(st.showAt, spawns[st.j], `weapon ${st.j + 1}`);
+      for (const st of route.filter((x) => x.si === si)) assert.isAtLeast(st.showTime, spawns[st.j], `weapon ${st.j + 1}`);
       const before = runnerAt(route, spawns[0] - 0.05, restOf(f, f.slot)).target;
       assert.isFalse(before?.si === si, "the first weapon's spot shows before it spawns");
     });

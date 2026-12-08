@@ -50,7 +50,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           f.segs.reduce((n, seg) => n + seg.due.length, 0),
         );
         route.forEach((st, k) => {
-          if (k) assert.isAtLeast(st.hitAt, route[k - 1].hitAt);
+          if (k) assert.isAtLeast(st.hitTime, route[k - 1].hitTime);
         });
       });
   });
@@ -91,7 +91,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           const seg = f.segs[st.si];
           // How far short the runner is at the hit, in seconds of running. A dropped puddle
           // counts when it drops, before it goes off, so the runner leaves it then.
-          const short = dist(runnerAt(route, st.hitAt, restOf(f, f.slot)).at, st.spot) / MOVEMENT_SPEED;
+          const short = dist(runnerAt(route, st.hitTime, restOf(f, f.slot)).at, st.spot) / MOVEMENT_SPEED;
           if (short > 0.5 && !known.some((k) => k.slot === s && seg.title === k.title && short <= k.max))
             late.push(`${s} ${seg.title} step ${st.j + 1}: ${short.toFixed(2)} s`);
         }
@@ -117,11 +117,11 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         const route = routeOf(f),
           moves = route.filter((st) => !st.lookAhead);
         moves.forEach((st, k) => {
-          if (k && st.showAt - moves[k - 1].hitAt < REST_GAP) return;
+          if (k && st.showTime - moves[k - 1].hitTime < REST_GAP) return;
           // When the mechanic shows, the runner already stands on its pre-position. The runner does
           // not take a step of half a unit or less, so it can stand that close instead.
-          const at = runnerAt(route, st.showAt, restOf(f, f.slot)).at;
-          const pre = st.pre ?? restOf(f, f.slot)(st.showAt).p;
+          const at = runnerAt(route, st.showTime, restOf(f, f.slot)).at;
+          const pre = st.pre ?? restOf(f, f.slot)(st.showTime).p;
           assert.isAtMost(dist(at, pre), 0.5, `${f.segs[st.si].title}: at ${at}, not ${pre}`);
         });
       });
@@ -134,7 +134,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         f.segs.forEach((seg, si) => {
           if (!seg.turn) return;
           const first = seg.scene.steps.length - seg.turn.hidden;
-          for (const st of route.filter((x) => x.si === si && x.j >= first)) assert.isAtLeast(st.showAt, seg.turn.at, seg.title);
+          for (const st of route.filter((x) => x.si === si && x.j >= first)) assert.isAtLeast(st.showTime, seg.turn.at, seg.title);
           // Just before he turns, the target (and its blue area) is not a weapon spot yet.
           const before = runnerAt(route, seg.turn.at - 0.05, restOf(f, f.slot)).target;
           assert.isFalse(before?.si === si && before.j >= first, `${seg.title}: a weapon spot shows before he turns`);
@@ -151,7 +151,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       { si: 99, j: 0, p: [0, 0] },
     ]);
     assert.deepEqual(
-      route.map((st) => st.hitAt),
+      route.map((st) => st.hitTime),
       [seg.due[0], seg.due[1]],
       "in time order, and an unknown mechanic is left out",
     );
@@ -164,7 +164,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     const tClick = seg.due[0] - 4,
       p: Point = [30, 30];
     const route = clickRoute(f, [{ si: 1, j: 0, p, t: tClick }]);
-    assert.equal(route[0].clickAt, tClick);
+    assert.equal(route[0].clickTime, tClick);
     assert.isUndefined(route[0].pre, "your own route takes no pre-position");
     assert.isTrue(near(runnerAt(route, tClick - 0.1, restOf(f, f.slot)).at, restOf(f, f.slot)(0).p), "before the click it stands still");
     // Half a second after the click it is half a second of running on its way.
@@ -189,8 +189,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
 // The runner on routes made up here.
 test("the runner waits on a spot until its hit, then runs straight to the next spot", () => {
   const route: Stop[] = [
-    { spot: [50, 34], hitAt: 10, showAt: 5, si: 0, j: 0 },
-    { spot: [80, 34], hitAt: 20, showAt: 5, si: 0, j: 1 },
+    { spot: [50, 34], hitTime: 10, showTime: 5, si: 0, j: 0 },
+    { spot: [80, 34], hitTime: 20, showTime: 5, si: 0, j: 1 },
   ];
   // Before the mechanic shows: at the start, with no target yet.
   assert.deepEqual(runnerAt(route, 1, START), { at: START, target: null });
@@ -215,9 +215,9 @@ test("the runner waits on a spot until its hit, then runs straight to the next s
 
 test("nextStop is the first stop that has shown and not hit yet, skipping look-ahead stops", () => {
   const route: Stop[] = [
-    { spot: [50, 34], hitAt: 10, showAt: 5, si: 0, j: 0, lookAhead: true },
-    { spot: [60, 34], hitAt: 12, showAt: 5, si: 0, j: 1 },
-    { spot: [80, 34], hitAt: 20, showAt: 15, si: 0, j: 2 },
+    { spot: [50, 34], hitTime: 10, showTime: 5, si: 0, j: 0, lookAhead: true },
+    { spot: [60, 34], hitTime: 12, showTime: 5, si: 0, j: 1 },
+    { spot: [80, 34], hitTime: 20, showTime: 15, si: 0, j: 2 },
   ];
   assert.isNull(nextStop(route, 1));
   assert.equal(nextStop(route, 6), route[1]);
@@ -233,8 +233,8 @@ test("a runner that gets to a spot late walks on from there and never skips ahea
   // After a hit at 0, the pre-position is 45 units off: 3 seconds of running from 0.2, so it gets
   // there at 3.2, after the spot's mechanic shows (1) and the runner would have left for the spot (1.5).
   const route: Stop[] = [
-    { spot: [50, 34], hitAt: 0, showAt: 0, si: 0, j: 0 },
-    { spot: [80, 79], hitAt: 10, showAt: 1, si: 1, j: 0, pre: [50, 79] },
+    { spot: [50, 34], hitTime: 0, showTime: 0, si: 0, j: 0 },
+    { spot: [80, 79], hitTime: 10, showTime: 1, si: 1, j: 0, pre: [50, 79] },
   ];
   const home: Point = [50, 34],
     arrive = REACT + 45 / MOVEMENT_SPEED;
@@ -250,7 +250,7 @@ test("a runner that gets to a spot late walks on from there and never skips ahea
 test("a late runner is thrown once it gets to the tower, never ahead", () => {
   // The runner leaves at 0.5 for a tower 30 units off: it gets there at 2.5, half a second after the hit.
   const tower: Point = [50, 20],
-    route: Stop[] = [{ spot: [50, 4], hitAt: 2, showAt: 0, si: 0, j: 0, knock: { from: tower, dist: 20 } }];
+    route: Stop[] = [{ spot: [50, 4], hitTime: 2, showTime: 0, si: 0, j: 0, knock: { from: tower, dist: 20 } }];
   const home: Point = [50, 34];
   assert.ok(near(runnerAt(route, 2.5, home).at, [50, 4]), "on the tower when it gets there");
   assert.ok(near(runnerAt(route, 2.5 + THROW_TIME / 2, home).at, [50, -6]), "halfway through the throw");
@@ -260,8 +260,8 @@ test("a late runner is thrown once it gets to the tower, never ahead", () => {
 test("a straight stop goes straight from the last spot, never by the rest spot", () => {
   const rest: Point = [50, 60];
   const route = (straight: boolean): Stop[] => [
-    { spot: [20, 20], hitAt: 10, showAt: 0, si: 0, j: 0 },
-    { spot: [30, 20], hitAt: 40, showAt: 30, si: 1, j: 0, ...(straight ? { straight } : {}) },
+    { spot: [20, 20], hitTime: 10, showTime: 0, si: 0, j: 0 },
+    { spot: [30, 20], hitTime: 40, showTime: 30, si: 1, j: 0, ...(straight ? { straight } : {}) },
   ];
   // After a quiet stretch a runner rests between the two mechanics, but not before a straight stop.
   assert.ok(near(runnerAt(route(false), 25, rest).at, rest), "rests in the quiet stretch");
@@ -272,8 +272,8 @@ test("a straight stop goes straight from the last spot, never by the rest spot",
 test("a tower's knockback throws the runner straight away from the tower, to where it lands", () => {
   const tower: Point = [11, 77],
     route: Stop[] = [
-      { spot: [16, 77], hitAt: 10, showAt: 0, si: 0, j: 0, knock: { from: tower, dist: 57.5 } },
-      { spot: [80, 50], hitAt: 20, showAt: 10, si: 1, j: 0 },
+      { spot: [16, 77], hitTime: 10, showTime: 0, si: 0, j: 0, knock: { from: tower, dist: 57.5 } },
+      { spot: [80, 50], hitTime: 20, showTime: 10, si: 1, j: 0 },
     ],
     land: Point = [16 + 57.5, 77];
   assert.ok(near(runnerAt(route, 9.9, START).at, [16, 77]), "on the spot until the hit");

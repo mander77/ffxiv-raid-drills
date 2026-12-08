@@ -98,10 +98,10 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     const mt = watch.get("MT") ?? [];
     const first = mt.find((x, i) => i > 0 && dist(x.spot, mt[i - 1].spot) > 5 && !x.pre);
     if (!first) throw new Error("the main tank never moves");
-    assert.isTrue(near(runnerAt(mt, first.hitAt, restOf(f, "MT")).at, first.spot), "on the player, there at the hit");
+    assert.isTrue(near(runnerAt(mt, first.hitTime, restOf(f, "MT")).at, first.spot), "on the player, there at the hit");
     // In the run with no answers yet, they never leave for it.
     const run = partyRoutes(f, youAt, () => undefined).get("MT") ?? [];
-    const waiting = runnerAt(run, first.hitAt + 5, restOf(f, "MT")).at;
+    const waiting = runnerAt(run, first.hitTime + 5, restOf(f, "MT")).at;
     assert.isFalse(near(waiting, first.spot), "in the run, they wait for your answer");
   });
 
@@ -132,7 +132,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           if (seg.scene.platforms) continue;
           const route = routes.get(who) ?? [];
           // A player who is there already from the mechanic before gives nothing away.
-          const before = route.filter((x) => x.hitAt <= seg.from).at(-1);
+          const before = route.filter((x) => x.hitTime <= seg.from).at(-1);
           if (before && near(before.spot, p)) continue;
           const at = runnerAt(route, seg.from - 0.01, restOf(f, who)).at;
           assert.isFalse(near(at, p), `${code} ${seg.title}: ${who} waits for the mechanic`);
