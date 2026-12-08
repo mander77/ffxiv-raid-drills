@@ -8,7 +8,7 @@ import {
   type Answered,
   activeSeg,
   answerFightStep,
-  askAt,
+  askTime,
   CAST_GO_LEAD,
   type FightMode,
   type FightState,
@@ -17,7 +17,7 @@ import {
   nextSeg,
   seek,
   segOpenToClick,
-  stepGoAt,
+  stepGoTime,
   tanksAt,
   tickFight,
   viewOf,
@@ -173,14 +173,14 @@ export function FightScreen({
   }
   /** The player: go to a mechanic. Paused, it opens where its first step is asked. */
   function goToSeg(seg: FightSeg): void {
-    seekTo(clockRef.current.paused ? askAt(clockRef.current.fight, seg, 0) : seg.from);
+    seekTo(clockRef.current.paused ? askTime(clockRef.current.fight, seg, 0) : seg.from);
   }
   /** The player: a click on a step chip goes to that step, paused. */
   function goToStep(seg: FightSeg, j: number): void {
     const s = clockRef.current;
     s.paused = true;
     s.waitingForGo = false;
-    seekTo(stepGoAt(s.fight, seg, j));
+    seekTo(stepGoTime(s.fight, seg, j));
   }
   /** The player: what the casts coming up let you do. A click on a cast pauses a few seconds
       before it, so you see it come; a drag moves the clock, which waits while you hold the timer

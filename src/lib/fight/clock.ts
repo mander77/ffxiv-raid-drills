@@ -106,14 +106,14 @@ function firstHitAfter(hits: readonly Hit[], t: number): number {
     mechanic is on the floor (for the weapons, once the boss has turned to the first one), a later
     step once the hit before it landed and the boss turned to the next weapon. Always before the
     step's hit. Used to go to a mechanic while paused. */
-export function askAt(f: Fight, seg: FightSeg, j: number): number {
+export function askTime(f: Fight, seg: FightSeg, j: number): number {
   const ready = j === 0 ? (seg.turn ? seg.turn.at + TURN_SHOW : seg.from) : seg.due[j - 1] + f.turnAfter + TURN_SHOW;
   return Math.max(seg.from, Math.min(seg.due[j] - ASK_BEFORE_HIT, ready));
 }
 
 /** When the boss lands on the weapon of step j, or undefined when step j is not a weapon he
     jumps to. The fight's jump times are for its last steps. */
-export function jumpAt(seg: FightSeg, j: number): number | undefined {
+export function jumpTime(seg: FightSeg, j: number): number | undefined {
   if (!seg.jumps) return undefined;
   const index = j - (seg.due.length - seg.jumps.length);
   return index >= 0 ? seg.jumps[index] : undefined;
@@ -122,7 +122,7 @@ export function jumpAt(seg: FightSeg, j: number): number | undefined {
 /** The player: when it gives the correct move of step j. At its hit, or a look-ahead step
     LOOK_SHOW seconds before it, or the last step of an attack that hits several times at its
     first hit (FightSeg.firstHit). */
-export function watchAt(seg: FightSeg, j: number): number {
+export function watchTime(seg: FightSeg, j: number): number {
   if (seg.scene.steps[j].lookAhead) return Math.max(seg.from, seg.due[j] - LOOK_SHOW);
   if (seg.firstHit != null && j === seg.due.length - 1) return seg.firstHit;
   return seg.due[j];
@@ -131,9 +131,9 @@ export function watchAt(seg: FightSeg, j: number): number {
 /** The player: where a click on step chip j goes. CAST_GO_LEAD seconds before its correct move,
     as for a cast coming up, but not before the step is asked, and never past its move, so you
     land on step j itself. */
-export function stepGoAt(f: Fight, seg: FightSeg, j: number): number {
-  const asked = Math.max(askAt(f, seg, j), j > 0 ? watchAt(seg, j - 1) : seg.from);
-  const move = watchAt(seg, j);
+export function stepGoTime(f: Fight, seg: FightSeg, j: number): number {
+  const asked = Math.max(askTime(f, seg, j), j > 0 ? watchTime(seg, j - 1) : seg.from);
+  const move = watchTime(seg, j);
   return Math.min(move - JUST_BEFORE, Math.max(asked, move - CAST_GO_LEAD));
 }
 
@@ -186,7 +186,7 @@ export function seek(s: FightState, to: number): void {
     s.fight.segs.forEach((seg, si) => {
       const res = s.results[si];
       // An answer goes when the time is before it: its hit, or on the player, when it gave it.
-      const at = (j: number): number => (s.mode === "watch" ? watchAt(seg, j) : seg.due[j]);
+      const at = (j: number): number => (s.mode === "watch" ? watchTime(seg, j) : seg.due[j]);
       while (res.length && at(res.length - 1) > t) res.pop();
     });
   setClock(s, t);
@@ -268,7 +268,7 @@ export function tickFight(s: FightState, dt: number, speed: number): Tick {
   f.segs.forEach((seg, si) => {
     const j = s.results[si].length;
     if (j >= seg.due.length || s.t < seg.from) return;
-    const at = s.mode === "watch" ? watchAt(seg, j) : seg.due[j];
+    const at = s.mode === "watch" ? watchTime(seg, j) : seg.due[j];
     if (s.mode === "watch" && s.t >= at) {
       const a = answerFightStep(s, si, s.route.find((x) => x.si === si && x.j === j)?.spot ?? null);
       if (a) out.answers.push(a);

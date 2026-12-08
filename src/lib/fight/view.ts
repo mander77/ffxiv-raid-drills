@@ -6,7 +6,7 @@ import { clockRocksAt } from "../rocks";
 import { nextStop } from "../route";
 import { bossAfter, facingNext, jumpsNext } from "../scene";
 import { askedZone } from "../scoring";
-import { activeSeg, type FightState, jumpAt, lookHold } from "./clock";
+import { activeSeg, type FightState, jumpTime, lookHold } from "./clock";
 import { GREEN_FOR, RESULT_SHOW } from "./times";
 
 /** Between mechanics the arena is empty. While the fight splits it (`Fight.platforms`), it is
@@ -128,7 +128,7 @@ function bossOnClock(
   const turned = Boolean(seg?.turn && s.t >= seg.turn.at);
   // After a weapon hits, he turns to face the next one, then lands on it at its jump time.
   const facing = answered > 0 && s.t >= lastHit + s.fight.turnAfter;
-  const landAt = seg ? jumpAt(seg, answered) : undefined;
+  const landAt = seg ? jumpTime(seg, answered) : undefined;
   const jumped = Boolean(seg && landAt !== undefined && s.t >= landAt && jumpsNext(seg.scene, answered));
   let boss: Boss | null = sc.bossByStep
     ? sc.bossByStep(answered + (jumped ? 1 : 0))

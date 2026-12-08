@@ -278,7 +278,7 @@ In the run:
 2. `FightScreen`: an effect starts the `requestAnimationFrame` loop. Each frame calls `onFrame`,
    with the seconds since the last frame.
 3. [src/lib/fight/clock.ts](../src/lib/fight/clock.ts): `tickFight` moves `t` on (times the
-   speed). At each step's time (`watchAt`) it calls `answerFightStep` with that step's spot on
+   speed). At each step's time (`watchTime`) it calls `answerFightStep` with that step's spot on
    the route.
 4. `FightScreen`: `refresh` calls `viewOf` ([src/lib/fight/view.ts](../src/lib/fight/view.ts))
    and `setView` when the key changed, then `FightFrames.run`
