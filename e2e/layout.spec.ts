@@ -137,12 +137,22 @@ for (const screen of SCREENS) {
     await expect(rows.nth(1)).toBeVisible();
     await expect(table.getByRole("columnheader", { name: "What you do" })).toBeVisible({ visible: screen.width >= 640 });
 
-    const count = await rows.count();
-    for (let i = 1; i < count; i++) {
-      const lists = rows.nth(i).getByRole("list").filter({ visible: true });
-      await expect(lists).toHaveCount(1);
-      const box = await lists.boundingBox();
-      expect(box && box.x >= 0 && box.x + box.width <= screen.width).toBe(true);
+    // Every row at once, in the page: one call, not a few per row, so a slow browser on CI does
+    // not run out of time on the long page. A list counts when the browser draws it.
+    const rowLists = await table.evaluate((el) =>
+      [...el.querySelectorAll("tbody tr")].map((row) =>
+        [...row.querySelectorAll("ul, ol")]
+          .filter((list) => list.getClientRects().length > 0 && getComputedStyle(list).visibility !== "hidden")
+          .map((list) => {
+            const r = list.getBoundingClientRect();
+            return { left: r.left, right: r.right };
+          }),
+      ),
+    );
+    expect(rowLists.length).toBe((await rows.count()) - 1);
+    for (const [i, lists] of rowLists.entries()) {
+      expect(lists, `row ${i + 1}: one list in view`).toHaveLength(1);
+      expect(lists[0].left >= 0 && lists[0].right <= screen.width, `row ${i + 1}: in full width view`).toBe(true);
     }
 
     const box = await table.evaluate((el) => {
