@@ -48,9 +48,10 @@ mechanics, learn the role positions, and answer the same questions under time pr
 must work with very little reading. Keep each intro to one short line. Before you add text or a
 control, ask what a new, impatient player does with it.
 
-The owner tests the site with role-played new players. The prompt is in
-`docs/new-player-review.md`. Run it in a fresh agent that does not know the code, then check each
-claim on the live site before you act on it.
+The owner tests the site with role-played new players, one for each role (tank, healer, melee
+and ranged). The prompt is in `docs/new-player-review.md`. Run it in four fresh agents that do
+not know the code, one per role, then merge their reports and check each claim on the live site
+before you act on it.
 
 ## Tabs and routes
 
@@ -796,7 +797,7 @@ The plans are GitHub issues. Run `gh issue list --repo mander77/ffxiv-raid-drill
   sources and folder map. It loads only when Claude opens a file of that fight (its `paths:`:
   `src/data/fights/<id>/`, `test/data/fights/<id>/`, `notes/<id>/`). It names the fight's
   `decisions.md` and does not import it, so the long file loads only when Claude reads it.
-- `docs/new-player-review.md`: the role-play prompt for a usability test.
+- `docs/new-player-review.md`: the role-play prompt for a usability test, one player per role.
 - `docs/ux-review.md`: the prompt for a UX review of the live site.
 - `docs/code-review.md`: the prompt for a whole-codebase review: standards, DRY, sprawl, readability for a new developer, more fights, and speed on phones and desktops.
 - `docs/new-fight.md`: the prompt that drafts a new fight: it asks the owner for the resources,
