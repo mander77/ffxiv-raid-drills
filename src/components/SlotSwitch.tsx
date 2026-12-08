@@ -14,10 +14,11 @@ export interface SlotSwitchProps {
   className?: string;
 }
 
-/** The slot switch: the role, then the light party, which wtfdig calls the group (1 or 2). Only the
-    healer drills exist so far. The other roles show greyed out, and a tip says so when you point at
-    one, move to it with Tab, or tap it. On a narrow screen the roles show as letters, so Role and
-    Group fit on one row. */
+/** The slot switch: the job type (Tank, Healer, Melee or Ranged), then the light party (1 or 2),
+    which wtfdig calls the group. Together they make your role, such as H1, as raid guides use the
+    word. A job type with no drills yet shows greyed out, and a tip says so when you point at it,
+    move to it with Tab, or tap it. On a narrow screen the job types show as letters, so both
+    switches fit on one row. */
 export function SlotSwitch({ className }: SlotSwitchProps) {
   // TS note: useSlotStore(s => s.slot) reads one value from the store. The component draws again
   // only when that value changes.
@@ -51,7 +52,7 @@ export function SlotSwitch({ className }: SlotSwitchProps) {
     <div className={cn("flex flex-wrap items-end justify-end gap-x-2 gap-y-2", className)}>
       {/* Each switch sits in a box with its name set into the top border (owner's choice), so it
           takes no width and the row stays about as tall as the tabs. */}
-      <BandGroup labelId={roleLabel} label="Role">
+      <BandGroup labelId={roleLabel} label="Job Type">
         {/* A small gap between the buttons, so each one keeps its own rounded corners. */}
         <ToggleGroup
           type="single"

@@ -33,7 +33,10 @@ describe("HomePage", () => {
     );
     const cards = screen.getAllByRole("listitem").map((li) => within(li).getByRole("link").getAttribute("href"));
     assert.deepEqual(cards, ["/watch", "/learn", "/practice", "/challenge", "/sheet"]);
-    assert.match(screen.getByText(/You are set as/).textContent ?? "", /You are set as H2./);
+    assert.match(
+      screen.getByText(/Your role is/).textContent ?? "",
+      /Your role is H2\. Change it with the Job Type and Light Party switches at the top\./,
+    );
     assert.ok(screen.getByRole("img", { name: /your spot is the green area/ }));
     assert.ok(screen.getByRole("img", { name: /My character/ }));
     assert.ok(screen.getByText("Practice fights you already studied, without being in the game."));

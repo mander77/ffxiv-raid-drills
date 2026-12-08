@@ -584,7 +584,7 @@ make sure that each one still matches the code before you start it.
 
 Do not propose these again unless the owner brings them up.
 
-- A one-line explainer of H1 and H2 next to the role switch, and moving the strat names out of the
+- A one-line explainer of H1 and H2 next to the job type switch, and moving the strat names out of the
   header. Declined twice after usability tests.
 - A big red facing arrow on the boss. It looks too different from the game. Keep the small arrow on
   his ring, and let the HUD point at it.
@@ -614,6 +614,14 @@ Do not propose these again unless the owner brings them up.
   1/2" over G1/G2 and "static", "soaked" for towers, "Supports (tanks and healers)" explained on
   first use, "light party stack" for the sword and "pair stack" for Four-way Fireball. The header
   switch is now "Light Party", not "Group".
+- Your role is your one of the eight, such as H1 (owner, December 8, issue #444). It is made of
+  two parts with their own switches in the header: the job type (Tank, Healer, Melee, Ranged) and
+  the light party (1, 2). The first switch was labelled "Role", and Home said "Change it with the
+  Light Party switch", so new players looked for their role in the wrong switch. Raid guides use
+  "role" for the eight (Materia Raiding's "Raid Roles", wtfdig's "Role (H2)"). The owner chose
+  "Job Type" for the first switch, over Type, Job, Class, "I play" and Party Role, and kept two
+  switches over one switch of eight buttons. The code still calls the eight "slots" and the job
+  type "role"; renaming them is its own step (issue #447).
 - The Correct and Not there card after a step shows the correct move as a list. It does not repeat
   the step's question: the prompt bar has just asked it.
 
@@ -847,7 +855,7 @@ These were the Timeline tab until December 8 (issue #442).
   already studied in guides and videos, without being in the game. It does not introduce a fight,
   and the purpose names no fight, since the site covers more than one. Under the heading: the
   purpose, "read the guide and watch a video first", and that spots follow the wtfdig strat named
-  at the top, with the roles that have drills ("Healers only for now", from the role switch). The
+  at the top, with the roles that have drills ("Healers only for now", from the job type switch). The
   footer on every page repeats the purpose, since a shared link often opens a tab, and says "A fan
   site. Not affiliated with Square Enix."
 - Cheat Sheet: first every mechanic in fight order, by phase, as cards: its time, a Learn answer
