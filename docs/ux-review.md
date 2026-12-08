@@ -24,7 +24,7 @@ CONTEXT
   bar), Learn (quiz cards with arena pictures, and which mechanic comes next), Practice (click
   where you stand, one mechanic at a time), Challenge (a quick round of timed questions, or the
   full fight on the clock with a score), Cheat Sheet (every mechanic on one page).
-- The header has a role switch (Tank, Healer, Melee and Ranged), a Light Party switch (1 or 2), a light and dark mode switch, and
+- The header has a Role switch (your role, such as H1, made of a job type: Tank, Healer, Melee or Ranged, and a light party: 1 or 2), a light and dark mode switch, and
   a Share button that copies a link to the page as it is now.
 - Target user: a new or mid-level player who skims, has little patience, and does not know
   raid jargon. The owner's rule: "If a user has to read a lot to use it, it is too much, at

@@ -135,10 +135,7 @@ export function HomePage() {
               Spots follow the <OutLink href={fight.links.guide}>wtfdig strat</OutLink> named at the top.
               {LATER.length > 0 && ` ${rolesToday()} only for now.`}
             </p>
-            <p>
-              Your role is <span className="font-semibold">{slot}</span>. Change it with the Role switch at the top. Your progress stays in
-              this browser.
-            </p>
+            <p>Your progress stays in this browser.</p>
           </div>
         </section>
 

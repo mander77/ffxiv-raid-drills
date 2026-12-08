@@ -623,7 +623,8 @@ Do not propose these again unless the owner brings them up.
   two parts over one switch of eight buttons. Both parts sit in one box named "Role" (owner's
   choice, over "Role Selector"), with a thin line between them. The role they make, such as H1,
   is a badge on the box's border beside "Role" (owner's choice, over "= H1" and a badge at the end
-  of the row). Home says "Change it with the Role switch at the top." The code still calls the eight "slots" and the job
+  of the row). Home no longer names your role or how to change it (owner's choice): the Role box
+  shows both. The code still calls the eight "slots" and the job
   type "role"; renaming them is its own step (issue #447).
 - The Correct and Not there card after a step shows the correct move as a list. It does not repeat
   the step's question: the prompt bar has just asked it.
