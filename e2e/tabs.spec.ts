@@ -1,5 +1,5 @@
 // The site in every browser: each tab opens, the header scrolls away on a phone, a Learn card and a timeline card can be answered,
-// the Light Party switch changes the slot, a click on Practice's list of mechanics opens one, Pressure runs a quick round, and
+// the Light Party switch changes the slot, a click on Practice's list of mechanics opens one, Challenge runs a quick round, and
 // Watch opens a shared link to the player.
 import { expect, type Locator, test } from "@playwright/test";
 import { TABS } from "../src/lib/tabs";
@@ -281,8 +281,8 @@ for (const [screen, width] of [
   });
 }
 
-test("Pressure: a quick round asks timed cards", async ({ page }) => {
-  await page.goto("/pressure");
+test("Challenge: a quick round asks timed cards", async ({ page }) => {
+  await page.goto("/challenge");
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByText("Card 1 of 12")).toBeVisible();
   await expect(page.getByText("Read", { exact: true })).toBeVisible();

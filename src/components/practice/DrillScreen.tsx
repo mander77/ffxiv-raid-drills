@@ -81,7 +81,7 @@ const freshTry = (tryKey: string): TryState => ({
 });
 
 /** The screen of one Practice mechanic (a drill): click where you stand on the arena, one step at
-    a time. It has the layout of Pressure's player (PlayLayout). On a wide screen: on the left, the question with
+    a time. It has the layout of Watch's player (PlayLayout). On a wide screen: on the left, the question with
     Show me (or why a spot was incorrect, or the result) over the mechanic, its steps, the last
     answer and, at the end, the rule; on the right, a bar over the list of mechanics, where you pick
     another mechanic. On a narrow screen, the same in one column: the left side over the arena, the

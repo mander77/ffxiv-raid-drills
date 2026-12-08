@@ -54,11 +54,11 @@ npm run build
 index.html               page shell
 src/main.tsx             start-up: draws the React app
 src/App.tsx              the header and the routes
-src/pages/               React pages, one per route (Home, Watch, Learn, Practice, Pressure, Cheat Sheet, Styles)
+src/pages/               React pages, one per route (Home, Watch, Learn, Practice, Challenge, Cheat Sheet, Styles)
 src/components/          React components (header, page container, slot switch, tabs, shared pieces)
 src/components/arena/    the arena pictures, drawn as SVG by React components
 src/components/ui/       shadcn/ui components
-src/lib/                 the rules as plain functions (Practice, the fight clock, Pressure, attacks,
+src/lib/                 the rules as plain functions (Practice, the fight clock, Challenge, attacks,
                          the moving marker's route, the party's spots, the rest formation, random
                          numbers and pattern codes, answers by slot, arena geometry, the party slots,
                          the tabs, the fight in the address, sharing, fight times as text)

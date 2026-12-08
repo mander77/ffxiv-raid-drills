@@ -21,7 +21,7 @@ export const TABS: readonly TabInfo[] = [
     lede: "What each mechanic does, what you do in it, and what comes next. Pick an answer, then Lock In.",
   },
   { path: "/practice", label: "Practice", lede: "Click where you stand. One mechanic at a time, no timer." },
-  { path: "/pressure", label: "Pressure", lede: "The same questions, fast: timed questions, or the whole fight on the clock." },
+  { path: "/challenge", label: "Challenge", lede: "The same questions, fast: timed questions, or the whole fight on the clock." },
   { path: "/sheet", label: "Cheat Sheet", lede: "Every mechanic with its picture, and your timeline, on one page." },
 ];
 

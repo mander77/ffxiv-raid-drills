@@ -1,4 +1,4 @@
-// The one rule that scores a click: Practice (answerStep), Pressure (answerFightStep) and the
+// The one rule that scores a click: Practice (answerStep), the run (answerFightStep) and the
 // correct route of Watch the Correct Moves (correctRoute) all call it, so a spot that is correct
 // on one tab is correct on every tab.
 import type { Point, Step, StepResult, Zone } from "../types";

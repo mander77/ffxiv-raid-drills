@@ -22,7 +22,7 @@ import { HomePage } from "./pages/HomePage";
 const WatchPage = lazy(() => import("./pages/WatchPage").then((m) => ({ default: m.WatchPage })));
 const LearnPage = lazy(() => import("./pages/LearnPage").then((m) => ({ default: m.LearnPage })));
 const PracticePage = lazy(() => import("./pages/PracticePage").then((m) => ({ default: m.PracticePage })));
-const PressurePage = lazy(() => import("./pages/PressurePage").then((m) => ({ default: m.PressurePage })));
+const ChallengePage = lazy(() => import("./pages/ChallengePage").then((m) => ({ default: m.ChallengePage })));
 const CheatSheetPage = lazy(() => import("./pages/CheatSheetPage").then((m) => ({ default: m.CheatSheetPage })));
 const StylesPage = lazy(() => import("./pages/StylesPage").then((m) => ({ default: m.StylesPage })));
 
@@ -58,7 +58,7 @@ export function App() {
                       <Route path="watch/:code?/:picks?" element={<WatchPage />} />
                       <Route path="learn/:card?" element={<LearnPage />} />
                       <Route path="practice/:drill?/:code?" element={<PracticePage />} />
-                      <Route path="pressure" element={<PressurePage />} />
+                      <Route path="challenge" element={<ChallengePage />} />
                       <Route path="sheet" element={<CheatSheetPage />} />
                     </Route>
                     <Route path="*" element={<Navigate to="/" replace />} />

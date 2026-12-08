@@ -71,10 +71,10 @@ function Player({ code, picks }: PlayerProps) {
     setChoices(data.id, next);
     navigate({ pathname: player(code, next), search: params.toString() }, { replace: true });
   }
-  /** Run this same fight on Pressure. */
+  /** Run this same fight on Challenge. */
   function handleRun(): void {
     const run: RunRequest = { code, choices: linkChoices };
-    navigate(link("/pressure"), { state: { run } });
+    navigate(link("/challenge"), { state: { run } });
   }
 
   if (done)

@@ -1,4 +1,4 @@
-// The Pressure page (/pressure): the same questions, fast. A quick round of timed questions, or
+// The Challenge page (/challenge): the same questions, fast. A quick round of timed questions, or
 // the run: the full fight on the clock, where you click your spots. Watch the Correct Moves, the
 // player, is the Watch tab (WatchPage).
 import { type ReactNode, useMemo, useState } from "react";
@@ -18,7 +18,7 @@ import { choicesOf, usePressureStore } from "../stores/pressure";
 import { useSlotStore } from "../stores/slot";
 import type { Choices, Fight, RunRequest, StepResult } from "../types";
 
-/** What the page shows at /pressure. */
+/** What the page shows at /challenge. */
 // TS note: a union of object types with a `kind` field is a discriminated union. After a check
 // such as `screen.kind === "run"`, TypeScript knows that `screen.code` exists.
 type Screen =
@@ -41,7 +41,7 @@ function runRequestOf(state: unknown): RunRequest | undefined {
   return run && typeof run.code === "string" && typeof run.choices === "object" ? run : undefined;
 }
 
-export function PressurePage() {
+export function ChallengePage() {
   const navigate = useNavigate();
   const location = useLocation();
   const slot = useSlotStore((s) => s.slot);
@@ -50,7 +50,7 @@ export function PressurePage() {
   const saved = usePressureStore((s) => s.choices[fight.id]);
   const choices = useMemo(() => choicesOf(saved, fight), [saved, fight]);
   const pauseAtMechanics = usePressureStore((s) => s.pauseAtMechanics);
-  // Pressure opens on its start, or on the run Watch sent.
+  // Challenge opens on its start, or on the run Watch sent.
   const [screen, setScreen] = useState<Screen>(() => {
     const run = runRequestOf(location.state);
     return run ? { kind: "run", code: run.code, choices: run.choices, n: 0 } : { kind: "start" };
@@ -59,7 +59,7 @@ export function PressurePage() {
   function startRun(c: string, ch: Choices): void {
     setScreen((was) => ({ kind: "run", code: c, choices: ch, n: was.kind === "run" ? was.n + 1 : 0 }));
     // The address carries no run, so a reload does not start Watch's run again.
-    navigate(link("/pressure"), { replace: true });
+    navigate(link("/challenge"), { replace: true });
   }
 
   let body: ReactNode;
@@ -83,7 +83,7 @@ export function PressurePage() {
     <main>
       <PageTitle detail={SCREEN_TITLE[screen.kind]} />
       <PageContainer className="space-y-6 py-6">
-        <p className="text-muted-foreground">{tabOf("/pressure")?.lede}</p>
+        <p className="text-muted-foreground">{tabOf("/challenge")?.lede}</p>
         {body}
       </PageContainer>
     </main>

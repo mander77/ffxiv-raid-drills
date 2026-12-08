@@ -300,7 +300,7 @@ These words name parts of the site. `CLAUDE.md`, "Words in the code", has the na
 | step chips | One chip per step of a mechanic: badges during a try, buttons in review. | |
 | Try From Here | After a try: answer the step shown and the ones after it again. | Retry, Redo |
 | phase | Phase 1 to 4 of the fight. Nothing else. | |
-| tab | Home, Watch, Learn, Practice, Pressure, Cheat Sheet. | Timeline (a tab no more: its cards are in Learn) |
+| tab | Home, Watch, Learn, Practice, Challenge, Cheat Sheet. | Timeline (its cards are in Learn), Pressure (the old name of Challenge) |
 
 ## Names from the game
 

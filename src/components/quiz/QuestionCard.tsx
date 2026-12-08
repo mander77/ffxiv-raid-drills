@@ -37,7 +37,7 @@ export interface QuestionCardProps {
   onAnswer: (correct: boolean) => void;
   /** Called when you go on to the next card. */
   onNext: () => void;
-  /** A timed card (the quick round on Pressure): the seconds to decide, after the time to read. */
+  /** A timed card (the quick round on Challenge): the seconds to decide, after the time to read. */
   decideSecs?: number;
   /** Called once, when the time runs out before an answer. */
   onTimeout?: () => void;

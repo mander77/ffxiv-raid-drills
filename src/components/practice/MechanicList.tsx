@@ -65,7 +65,7 @@ export interface MechanicListProps {
 }
 
 /** The Practice mechanics in fight order, under their phases, each with a square that shows what
-    you do in it, on a line like the casts coming up in Pressure. A click opens a mechanic; the one
+    you do in it, on a line like the casts coming up on Watch. A click opens a mechanic; the one
     on screen is marked and kept in view. You scroll the list, or drag it with the mouse. */
 export function MechanicList({ axis, current, onPick, className }: MechanicListProps) {
   const look = LOOK[axis];
@@ -111,7 +111,7 @@ export function MechanicList({ axis, current, onPick, className }: MechanicListP
     return () => sized.disconnect();
   }, []);
 
-  // With a mouse, drag the list to scroll it, as you drag the casts coming up in Pressure's
+  // With a mouse, drag the list to scroll it, as you drag the casts coming up in Watch's
   // player. A finger scrolls it the browser's own way.
   const scroll = (): number => (axis === "y" ? (box.current?.scrollTop ?? 0) : (box.current?.scrollLeft ?? 0));
   const drag = useLineDrag(

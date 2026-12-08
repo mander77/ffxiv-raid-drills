@@ -22,7 +22,7 @@ CONTEXT
 - The site is a free practice tool for one FFXIV raid fight: M11S (The Tyrant, Savage), for
   every role. It has these tabs: Home, Watch (the whole fight played correctly, with a play
   bar), Learn (quiz cards with arena pictures, and which mechanic comes next), Practice (click
-  where you stand, one mechanic at a time), Pressure (a quick round of timed questions, or the
+  where you stand, one mechanic at a time), Challenge (a quick round of timed questions, or the
   full fight on the clock with a score), Cheat Sheet (every mechanic on one page).
 - The header has a role switch (Tank, Healer, Melee and Ranged), a Light Party switch (1 or 2), a light and dark mode switch, and
   a Share button that copies a link to the page as it is now.

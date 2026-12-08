@@ -26,7 +26,7 @@ export interface PromptBarProps {
   className?: string;
 }
 
-/** The prompt bar, the same on every tab that asks something (Learn, Timeline, Pressure's quick
+/** The prompt bar, the same on every tab that asks something (Learn, Challenge's quick
     round, Practice): the question, its count and the buttons that go on, in one place. After the
     answer it turns green or red and says how it went, where the eye already is, and glows once.
     On a narrow screen put it in a StickyBar, so it stays in view while the page scrolls.
