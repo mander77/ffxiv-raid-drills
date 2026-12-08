@@ -136,8 +136,8 @@ export function HomePage() {
               {LATER.length > 0 && ` ${rolesToday()} only for now.`}
             </p>
             <p>
-              Your role is <span className="font-semibold">{slot}</span>. Change it with the Job Type and Light Party switches at the top.
-              Your progress stays in this browser.
+              Your role is <span className="font-semibold">{slot}</span>. Change it with the Role switch at the top. Your progress stays in
+              this browser.
             </p>
           </div>
         </section>

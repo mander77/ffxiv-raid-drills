@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeEach, test } from "vitest";
 import { SlotSwitch } from "../../src/components/SlotSwitch";
@@ -13,6 +13,13 @@ function draw(): void {
     </TooltipProvider>,
   );
 }
+
+test("one Role box shows your role, and holds the job type and the light party that make it", () => {
+  draw();
+  const box = screen.getByRole("group", { name: "Role H1" });
+  assert.ok(within(box).getByRole("radiogroup", { name: "Job Type" }));
+  assert.ok(within(box).getByRole("radiogroup", { name: "Light Party" }));
+});
 
 test("shows every job type, with Healer picked and the others available", () => {
   draw();
@@ -34,6 +41,7 @@ test("Melee switches your role to the melee of your light party", async () => {
   assert.equal(useSlotStore.getState().slot, "OT");
   await user.click(screen.getByRole("radio", { name: "Healer" }));
   assert.equal(useSlotStore.getState().slot, "H2");
+  assert.ok(screen.getByRole("group", { name: "Role H2" }), "the box shows the new role");
 });
 
 test("Light party 2 switches your role to H2", async () => {
@@ -45,4 +53,5 @@ test("Light party 2 switches your role to H2", async () => {
   // A second click on the picked group keeps it.
   await user.click(screen.getByRole("radio", { name: "2" }));
   assert.equal(useSlotStore.getState().slot, "H2");
+  assert.ok(screen.getByRole("group", { name: "Role H2" }), "the box shows the new role");
 });
