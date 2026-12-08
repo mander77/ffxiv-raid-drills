@@ -9,7 +9,7 @@
 // file where it is kept. A hit is decided by isAttack and attackHits (src/lib/geometry.ts), as
 // in the answers test.
 //
-// What it covers: every Practice drill, and every scene of the full fight (Pressure) for every
+// What it covers: every Practice drill, and every scene of the full fight for every
 // value of every pick, so a mechanic that only the full fight plays is checked too. What it
 // leaves out: puddles dropped at earlier steps (test/data/fights/answers.test.ts times those), and
 // look-ahead steps (you do not stand there).
@@ -74,7 +74,8 @@ test(`every point of each correct area in ${fight.id} is out of its step's attac
     for (const code of CODES) {
       for (const drill of fight.drills.filter((d) => drillFor(d, s)))
         sweep(s, `Practice ${drill.id}`, buildPattern(drill, s, code).scene, worst);
-      for (const seg of fight.fullFight.build(s, code, fight.fullFight.random).segs) sweep(s, `Pressure "${seg.title}"`, seg.scene, worst);
+      for (const seg of fight.fullFight.build(s, code, fight.fullFight.random).segs)
+        sweep(s, `Full fight "${seg.title}"`, seg.scene, worst);
     }
   // Every value of every pick, so a pattern that random codes rarely build is checked too.
   for (const s of SLOTS)
@@ -82,7 +83,7 @@ test(`every point of each correct area in ${fight.id} is out of its step's attac
       for (const [value] of row.options)
         for (const code of CODES.slice(0, 3))
           for (const seg of fight.fullFight.build(s, code, { ...fight.fullFight.random, [row.key]: value }).segs)
-            sweep(s, `Pressure "${seg.title}"`, seg.scene, worst);
+            sweep(s, `Full fight "${seg.title}"`, seg.scene, worst);
   const found = [...worst]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(

@@ -281,7 +281,7 @@ function drawnRocks(props: LiveArenaProps): Rocks {
   return out;
 }
 
-test("Pressure: every rock shows from when it lands until it leaves, and a broken one never shows whole again", () => {
+test("the full fight: every rock shows from when it lands until it leaves, and a broken one never shows whole again", () => {
   for (const slot of READY_SLOTS) {
     const fight = TEST_FIGHT.fullFight.build(slot, CODES[0], {});
     const rocks = fight.rocks ?? [];

@@ -1,7 +1,7 @@
 // FightPrompt: the run's prompt, moving with the fight clock.
 import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
-import { FightPrompt } from "../../../src/components/pressure/FightPrompt";
+import { FightPrompt } from "../../../src/components/fight/FightPrompt";
 import { newFightState, promptOf } from "../../../src/lib/fight";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { renderOnClock } from "../../render";

@@ -1,7 +1,7 @@
 // The run's result over the fight's arena.
 import { render, screen } from "@testing-library/react";
 import { assert, test } from "vitest";
-import { RunResult } from "../../../src/components/pressure/RunResult";
+import { RunResult } from "../../../src/components/fight/RunResult";
 
 test("the run's result says correct, not there or too slow", () => {
   const { container, rerender } = render(<RunResult kind="correct" />);

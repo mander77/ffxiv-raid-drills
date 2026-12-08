@@ -4,13 +4,13 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeAll, beforeEach, test } from "vitest";
 import { WatchPage } from "../../src/pages/WatchPage";
-import { usePressureStore } from "../../src/stores/pressure";
+import { useSettingsStore } from "../../src/stores/settings";
 import { openRoute, resetStores, stubScreenMatrix, where } from "../render";
 
 beforeAll(stubScreenMatrix);
 beforeEach(() => {
   resetStores();
-  usePressureStore.setState({ choices: {}, speed: 1 });
+  useSettingsStore.setState({ choices: {}, speed: 1 });
 });
 const open = (path: string) =>
   openRoute(path, {

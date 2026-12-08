@@ -1,7 +1,7 @@
 // A hit's name over the fight's arena.
 import { render, screen } from "@testing-library/react";
 import { assert, test } from "vitest";
-import { HitLabel } from "../../../src/components/pressure/HitLabel";
+import { HitLabel } from "../../../src/components/fight/HitLabel";
 
 test("a hit's label names the hit, out of a screen reader's way: hits can come 0.6 s apart", () => {
   const { container } = render(

@@ -85,7 +85,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       }
   });
 
-  test("Pressure: on the player each other player runs to their spots; in the run they wait for your answer", () => {
+  test("the full fight: on the player each other player runs to their spots; in the run they wait for your answer", () => {
     const f = fightOf(data, "H1", "K7Q2");
     const correct = correctRoute(f);
     const youAt = (si: number, j: number) => correct.find((x) => x.si === si && x.j === j) ?? null;
@@ -120,7 +120,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       }
   });
 
-  test("Pressure: nobody takes a mechanic's start spot before the mechanic appears", () => {
+  test("the full fight: nobody takes a mechanic's start spot before the mechanic appears", () => {
     for (const code of CODES) {
       const f = fightOf(data, "H1", code);
       const correct = correctRoute(f);
@@ -141,7 +141,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     }
   });
 
-  test("Pressure: on the split arena the others go on from where the last mechanic left them, not by its start", () => {
+  test("the full fight: on the split arena the others go on from where the last mechanic left them, not by its start", () => {
     for (const code of CODES) {
       const f = fightOf(data, "H1", code);
       const correct = correctRoute(f);

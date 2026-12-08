@@ -4,7 +4,7 @@
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, test, vi } from "vitest";
-import { FightSettings } from "../../../src/components/pressure/FightSettings";
+import { FightSettings } from "../../../src/components/fight/FightSettings";
 import { TooltipProvider } from "../../../src/components/ui/tooltip";
 import { cleanChoices } from "../../../src/lib/fightBuild";
 import { useSlotStore } from "../../../src/stores/slot";

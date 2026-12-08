@@ -1,10 +1,10 @@
-// QuickRound: Pressure's quick round of timed cards.
+// QuickRound: Challenge's quick round of timed cards.
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeEach, test, vi } from "vitest";
-import { QuickRound } from "../../../src/components/pressure/QuickRound";
-import { QUICK_SIZE } from "../../../src/lib/pressure";
-import { usePressureStore } from "../../../src/stores/pressure";
+import { QuickRound } from "../../../src/components/fight/QuickRound";
+import { QUICK_SIZE } from "../../../src/lib/quickRound";
+import { useSettingsStore } from "../../../src/stores/settings";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render, resetStores } from "../../render";
 
@@ -13,7 +13,7 @@ const SIZE = Math.min(QUICK_SIZE, TEST_FIGHT.learnCards.length + TEST_FIGHT.time
 
 beforeEach(() => {
   resetStores();
-  usePressureStore.setState({ secs: 6 });
+  useSettingsStore.setState({ secs: 6 });
 });
 
 test("it asks one card at a time, and Next goes on to the next", async () => {

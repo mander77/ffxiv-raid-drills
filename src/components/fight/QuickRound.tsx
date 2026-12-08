@@ -2,9 +2,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useFight } from "../../hooks/useFight";
-import { quickRound } from "../../lib/pressure";
-import { usePressureStore } from "../../stores/pressure";
+import { quickRound } from "../../lib/quickRound";
 import { scoresOf, useProgressStore } from "../../stores/progress";
+import { useSettingsStore } from "../../stores/settings";
 import { useSlotStore } from "../../stores/slot";
 import { QuestionCard } from "../quiz/QuestionCard";
 import { Tally } from "../Tally";
@@ -28,7 +28,7 @@ const NO_COUNTS: Counts = { correct: 0, incorrect: 0, froze: 0 };
 export function QuickRound({ onBack }: QuickRoundProps) {
   const slot = useSlotStore((s) => s.slot);
   const fight = useFight();
-  const secs = usePressureStore((s) => s.secs);
+  const secs = useSettingsStore((s) => s.secs);
   const score = useProgressStore((s) => s.score);
   // The cards are picked once per round, when it starts.
   const [cards, setCards] = useState(() => quickRound(fight, scoresOf(useProgressStore.getState(), fight.id, slot)));

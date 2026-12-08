@@ -4,20 +4,20 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { QUICK_SIZE } from "../../lib/pressure";
-import { DECIDE_SECONDS, usePressureStore } from "../../stores/pressure";
+import { QUICK_SIZE } from "../../lib/quickRound";
+import { DECIDE_SECONDS, useSettingsStore } from "../../stores/settings";
 
-export interface PressureStartProps {
+export interface ChallengeStartProps {
   onQuick: () => void;
   onRun: () => void;
 }
 
-/** The start of the Challenge tab ("pressure" in the code, its old name): a quick round of timed questions, or the run, the full fight on the clock. */
-export function PressureStart({ onQuick, onRun }: PressureStartProps) {
-  const secs = usePressureStore((s) => s.secs);
-  const setSecs = usePressureStore((s) => s.setSecs);
-  const pauseAtMechanics = usePressureStore((s) => s.pauseAtMechanics);
-  const setPauseAtMechanics = usePressureStore((s) => s.setPauseAtMechanics);
+/** The start of the Challenge tab: a quick round of timed questions, or the run, the full fight on the clock. */
+export function ChallengeStart({ onQuick, onRun }: ChallengeStartProps) {
+  const secs = useSettingsStore((s) => s.secs);
+  const setSecs = useSettingsStore((s) => s.setSecs);
+  const pauseAtMechanics = useSettingsStore((s) => s.pauseAtMechanics);
+  const setPauseAtMechanics = useSettingsStore((s) => s.setPauseAtMechanics);
   const secsLabel = useId();
   const pauseAtMechanicsId = useId();
   return (
@@ -62,7 +62,7 @@ export function PressureStart({ onQuick, onRun }: PressureStartProps) {
           <CardTitle className="font-display text-xl tracking-wide">The Whole Fight on the Clock</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm">The run: click your spot before each hit lands. About 5 minutes, with your score at the end.</p>
+          <p className="text-sm">The run: click your spot before each hit lands. Your score shows at the end.</p>
           {/* A first run can stop at each new mechanic, so you can look before the clock runs. */}
           <div className="flex items-center gap-2">
             <Checkbox id={pauseAtMechanicsId} checked={pauseAtMechanics} onCheckedChange={(v) => setPauseAtMechanics(v === true)} />

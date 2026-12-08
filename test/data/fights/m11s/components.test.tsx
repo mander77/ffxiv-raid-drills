@@ -1,14 +1,14 @@
 // M11S's own casts, picks, mechanics and Timeline card in the components that show them: the casts
-// coming up, the Settings sheet, the list of mechanics, the timeline picture and the Pressure store.
+// coming up, the Settings sheet, the list of mechanics, the timeline picture and the settings store.
 // Each component's rules for any fight are in its own test under test/components/ and test/stores/.
 
 import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { assert, describe, test, vi } from "vitest";
+import { CastList } from "../../../../src/components/fight/CastList";
+import { FightSettings } from "../../../../src/components/fight/FightSettings";
 import { MechanicList } from "../../../../src/components/practice/MechanicList";
-import { CastList } from "../../../../src/components/pressure/CastList";
-import { FightSettings } from "../../../../src/components/pressure/FightSettings";
 import { TimelinePicture } from "../../../../src/components/quiz/TimelinePicture";
 import { TooltipProvider } from "../../../../src/components/ui/tooltip";
 import { M11S } from "../../../../src/data/fights/m11s";
@@ -20,7 +20,7 @@ import { FightFrameContext, FightFrames } from "../../../../src/hooks/useFightFr
 import { newFightState } from "../../../../src/lib/fight";
 import { drillsFor, inFightOrder } from "../../../../src/lib/practice";
 import { timelineRowOf } from "../../../../src/lib/timelineCard";
-import { choicesOf, usePressureStore } from "../../../../src/stores/pressure";
+import { choicesOf, useSettingsStore } from "../../../../src/stores/settings";
 import { useSlotStore } from "../../../../src/stores/slot";
 import type { Choices } from "../../../../src/types";
 import { buildFight } from "../../../m11s";
@@ -176,14 +176,14 @@ describe("TimelinePicture", () => {
   });
 });
 
-describe("Pressure store", () => {
-  test("saved Pressure settings that the app does not know fall back to the defaults", async () => {
+describe("settings store", () => {
+  test("saved settings that the app does not know fall back to the defaults", async () => {
     localStorage.setItem(
-      "raid-drills-pressure",
+      "raid-drills-settings",
       JSON.stringify({ state: { secs: 7, pauseAtMechanics: "yes", choices: { m11s: { raw: "sword", ult: "cw" } }, speed: 3 }, version: 2 }),
     );
-    await usePressureStore.persist.rehydrate();
-    const s = usePressureStore.getState();
+    await useSettingsStore.persist.rehydrate();
+    const s = useSettingsStore.getState();
     assert.equal(s.secs, 6);
     assert.equal(s.pauseAtMechanics, false);
     assert.equal(choicesOf(s.choices[M11S.id], M11S).raw, "random");
@@ -192,15 +192,15 @@ describe("Pressure store", () => {
   });
 
   test("each fight keeps its own picks", () => {
-    usePressureStore.getState().setChoices(M11S.id, { ...M11S.fullFight.random, ult: "ccw" });
-    usePressureStore.getState().setChoices("other", { ult: "cw" });
-    assert.equal(choicesOf(usePressureStore.getState().choices[M11S.id], M11S).ult, "ccw");
+    useSettingsStore.getState().setChoices(M11S.id, { ...M11S.fullFight.random, ult: "ccw" });
+    useSettingsStore.getState().setChoices("other", { ult: "cw" });
+    assert.equal(choicesOf(useSettingsStore.getState().choices[M11S.id], M11S).ult, "ccw");
   });
 
   test("the store keeps the saved picks of a fight it has not loaded, for that fight to clean", async () => {
-    localStorage.setItem("raid-drills-pressure", JSON.stringify({ state: { choices: { later: { pick: "x" } } }, version: 2 }));
-    await usePressureStore.persist.rehydrate();
-    assert.deepEqual(usePressureStore.getState().choices.later, { pick: "x" });
+    localStorage.setItem("raid-drills-settings", JSON.stringify({ state: { choices: { later: { pick: "x" } } }, version: 2 }));
+    await useSettingsStore.persist.rehydrate();
+    assert.deepEqual(useSettingsStore.getState().choices.later, { pick: "x" });
     assert.deepEqual(choicesOf(undefined, M11S), M11S.fullFight.random);
   });
 });

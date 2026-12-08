@@ -1,5 +1,5 @@
 // The one rule that scores a click (scoreClick), the zone it reads (askedZone) and the reason it
-// gives (whyNotAt), on steps made up here. Practice (answerStep) and Pressure (answerFightStep)
+// gives (whyNotAt), on steps made up here. Practice (answerStep) and the run (answerFightStep)
 // only call scoreClick, so the last test checks, on every fight, that each one passes its click through.
 import { describe, expect, test, vi } from "vitest";
 import { answerFightStep, newFightState } from "../../src/lib/fight";
@@ -79,7 +79,7 @@ test("whyNotAt turns the click back to the unturned arena before it asks the ste
 });
 
 describe.each(ENGINE_FIGHTS)("$id", (data) => {
-  test("Practice and Pressure score a click by passing it to scoreClick as it is", async () => {
+  test("Practice and the run score a click by passing it to scoreClick as it is", async () => {
     const { scoreClick: real } = await vi.importActual<typeof import("../../src/lib/scoring")>("../../src/lib/scoring");
     const first = north(),
       second = north({ question: "Then?" }),
@@ -95,7 +95,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     // Practice answers the step after the earlier answers, on the arena turned as given.
     const practice = answerStep(scene, 3, earlier, [10, 50]);
     expect(calls).toEqual([[second, earlier, 3, [10, 50], practice]]);
-    // Pressure does the same on the fight's mechanic, and passes on a step you were too slow for.
+    // The run does the same on the fight's mechanic, and passes on a step you were too slow for.
     const fight = data.fullFight.build("H1", CODES[0], data.fullFight.random);
     const s = newFightState("watch", { ...fight, segs: [{ ...fight.segs[0], scene, quarterTurns: 3 }] });
     s.results[0] = [...earlier];

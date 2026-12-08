@@ -1,5 +1,4 @@
-// Your Challenge and Watch settings ("pressure" in the code, the Challenge tab's old name),
-// kept in this browser: the seconds to decide in the quick round, whether
+// Your settings for Challenge and Watch, kept in this browser: the seconds to decide in the quick round, whether
 // the run stops at each new mechanic, the pattern picks of each fight, and the speed of
 // Watch the correct moves.
 import { create } from "zustand";
@@ -14,7 +13,7 @@ export type DecideSeconds = (typeof DECIDE_SECONDS)[number];
 export const SPEEDS = [0.5, 1, 1.5, 2] as const;
 export type Speed = (typeof SPEEDS)[number];
 
-interface PressureState {
+interface SettingsState {
   secs: DecideSeconds;
   /** The run pauses at each new mechanic, so you can look before the clock runs. */
   pauseAtMechanics: boolean;
@@ -30,7 +29,7 @@ interface PressureState {
 
 const pick = <T>(list: readonly T[], v: unknown, d: T): T => (list.includes(v as T) ? (v as T) : d);
 
-export const usePressureStore = create<PressureState>()(
+export const useSettingsStore = create<SettingsState>()(
   persist(
     (set) => ({
       secs: 6,
@@ -43,7 +42,7 @@ export const usePressureStore = create<PressureState>()(
       setSpeed: (speed) => set({ speed }),
     }),
     {
-      name: "raid-drills-pressure",
+      name: "raid-drills-settings",
       storage: createJSONStorage(() => localStorage),
       partialize: (s) => ({ secs: s.secs, pauseAtMechanics: s.pauseAtMechanics, choices: s.choices, speed: s.speed }),
       // The shape of the saved data. merge checks each value, so saved data of another version
@@ -54,7 +53,7 @@ export const usePressureStore = create<PressureState>()(
       merge: (saved, current) => {
         // Settings saved before the rename call pauseAtMechanics `stops`: read that too, so a
         // player keeps their setting.
-        const s = (saved ?? {}) as Partial<PressureState> & { stops?: unknown };
+        const s = (saved ?? {}) as Partial<SettingsState> & { stops?: unknown };
         return {
           ...current,
           secs: pick(DECIDE_SECONDS, s.secs, current.secs),

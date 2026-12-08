@@ -23,8 +23,8 @@ import {
   viewOf,
 } from "../../lib/fight";
 import { CENTER } from "../../lib/geometry";
-import type { Speed } from "../../stores/pressure";
 import { useProgressStore } from "../../stores/progress";
+import type { Speed } from "../../stores/settings";
 import type { Fight, FightSeg, Point, SlotName } from "../../types";
 import { BarBox } from "../BarBox";
 import { PlayLayout } from "../PlayLayout";

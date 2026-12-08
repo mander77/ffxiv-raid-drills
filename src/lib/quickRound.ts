@@ -1,4 +1,4 @@
-// The rules of the Challenge tab ("pressure" in the code, its old name), as plain functions: which cards the quick round asks, its timer (time to
+// The rules of Challenge's quick round, as plain functions: which cards the quick round asks, its timer (time to
 // read, then time to decide).
 import type { FightData, QuizItem, Score } from "../types";
 

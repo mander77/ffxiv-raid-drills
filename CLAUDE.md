@@ -44,7 +44,7 @@ tokens or account details.
 ## The aim of the tool
 
 A raid lead said the tool was too complicated. Since then, the aim is narrow: learn the fight
-mechanics, learn the role positions, and answer the same questions under time pressure. A screen
+mechanics, learn the role positions, and answer the same questions against the clock. A screen
 must work with very little reading. Keep each intro to one short line. Before you add text or a
 control, ask what a new, impatient player does with it.
 
@@ -61,7 +61,7 @@ before you act on it.
 | Watch | `/watch`, `/watch/<code>[/<picks>][?t=<s>]` | Watch the Correct Moves, the player: the whole fight played correctly for your slot. `/watch` opens a new fight with your saved picks, playing. The address names its fight, its picks and, paused, its moment. The place to start. |
 | Learn | `/learn/<card>` | Quiz cards: the mechanic cards with arena pictures, and between them by time the timeline cards (which mechanic comes next, with a cactbot-style list). Pick an answer, then Lock In. Back, Next and one chip per mechanic. |
 | Practice | `/practice/<mechanic>/<code>` | Click where you stand, one mechanic at a time. Show Me, Reset, New Pattern, and Watch in the Fight (the mechanic on Watch, paused, in a fight that has it). The code names the pattern. |
-| Challenge | `/challenge` | A quick round of 12 timed cards, or the run: the full fight on the clock, where you click. Its code keeps the old name, "pressure" (`usePressureStore`, `lib/pressure.ts`, `components/pressure/`, `PressureStart`). |
+| Challenge | `/challenge` | A quick round of 12 timed cards, or the run: the full fight on the clock, where you click. |
 | Cheat Sheet | `/sheet` | Every mechanic in fight order with its picture, rules, your own answer and links to train it, the timeline for your role, sources and your progress. |
 
 The footer, at the bottom of every page, links to the pages that are not tabs. The styles page,
@@ -148,7 +148,7 @@ src/lib/tabs.ts      the tabs: path, label and one-line intro; tabOf
 src/lib/share.ts     sharing the address of the page
 src/stores/slot.ts   your slot (one you can pick: a ReadySlot), a Zustand store kept in the browser
 src/stores/progress.ts  your scores (kept in the browser) and the round of Learn and Practice
-src/stores/pressure.ts  your Challenge and Watch settings: seconds to decide, pauseAtMechanics, pattern picks
+src/stores/settings.ts  your Challenge and Watch settings (useSettingsStore): seconds to decide, pauseAtMechanics, pattern picks
                      (saved as they are; choicesOf cleans a fight's own), speed
 src/stores/toast.ts  the toasts (toastSuccess): sonner loads with the first toast, not with the page
 src/components/      React components: Header, Footer (links to the pages that are not tabs),
@@ -203,7 +203,8 @@ src/lib/practice.ts  Practice rules as plain functions: buildPattern, answerStep
                      drills or cards in fight order)
 src/lib/scoring.ts   the one rule that scores a click (scoreClick) and a step's correct zone
                      (askedZone): Practice, the run and the correct route all call it
-src/components/pressure/  Challenge, and the fight clock that Watch shares: PressureStart, QuickRound,
+src/components/fight/  the full fight on the clock (the run and Watch), and Challenge's start:
+                     ChallengeStart, QuickRound,
                      FightScreen (the run and the player:
                      frame loop, clicks, keys), FightArena, CastBar, FightPrompt, FightHud (the
                      two together, in the run), CastList (the casts coming up, WoW-style squares
@@ -226,7 +227,7 @@ src/lib/fightBuild.ts  the shared steps from a fight's data to what the site use
                      categoriesAt, tlAbilities and timelineCategories (the ability list's
                      categories), finishFight (a fight's build into the Fight the engine uses) and
                      cleanChoices (pattern picks from saved settings or a link)
-src/lib/pressure.ts  the quick round's rules (weighted cards, the timer, readingMs)
+src/lib/quickRound.ts  the quick round's rules (weighted cards, the timer, readingMs)
 src/lib/watch.ts     the Watch tab's address: playerLink, the picks in a link (choicesText,
                      parseChoices), and mechanicLink (a Practice mechanic, paused where it starts,
                      in a fight that has it)
@@ -338,14 +339,14 @@ src/data/fights/m10s/  M10S: only its sources.json and generated files, for the 
                      one of the site's fights (FIGHTS).
 src/data/vocabulary.ts  the conversion table and the Checklist searches of docs/vocabulary.md
 test/                Vitest tests, in folders that mirror src/: the test of src/lib/route.ts is
-                     test/lib/route.test.ts, of src/components/pressure/CastBar.tsx is
-                     test/components/pressure/CastBar.test.tsx. The safety tests every fight must
+                     test/lib/route.test.ts, of src/components/fight/CastBar.tsx is
+                     test/components/fight/CastBar.test.tsx. The safety tests every fight must
                      pass are in test/data/fights/ itself (reveal, answers, cards, pictures, codes)
                      and in test/data/vocabulary.test.ts: each loops over FIGHT_DATA with
                      describe.each, so a fight added to FIGHTS runs through them with no test
                      change. Their checks are in test/safety.ts. The engine tests in test/lib/
                      (fight, route, partyRoute, rest, scene, scoring, fightBuild, practice,
-                     pressure) loop over ENGINE_FIGHTS the same way: a rule of the shared code is
+                     quickRound) loop over ENGINE_FIGHTS the same way: a rule of the shared code is
                      tested on every fight. No test in test/lib, test/components, test/hooks,
                      test/pages or test/stores imports a fight's folder, test/m11s.ts or
                      test/m11sCodes.ts: each runs on the test fight, on ENGINE_FIGHTS or on a

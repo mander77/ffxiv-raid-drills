@@ -64,7 +64,7 @@ WHAT TO DO
    - Learn what happens in the fight and where you stand.
    - Practice one mechanic you got wrong.
    - <ROLE GOAL>
-   - Do the "whole fight" thing under time pressure.
+   - Do the "whole fight" thing against the clock.
    - See the whole fight played correctly, and skip to one mechanic you want to see again.
    - After a mistake in Practice, see that mechanic played correctly in the real fight.
    - Find something you could keep open on a second screen during the raid.

@@ -2,7 +2,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, test, vi } from "vitest";
-import { FightPlayBar, type FightPlayBarProps } from "../../../src/components/pressure/FightPlayBar";
+import { FightPlayBar, type FightPlayBarProps } from "../../../src/components/fight/FightPlayBar";
 import { TooltipProvider } from "../../../src/components/ui/tooltip";
 import { askTime, newFightState } from "../../../src/lib/fight";
 import { TEST_FIGHT } from "../../fixtures/testFight";

@@ -719,7 +719,7 @@ const ON_FLOOR: readonly (readonly [keyof typeof METEOR_ROCKS, number, number])[
 ];
 
 test(
-  "Pressure: every Meteorain rock shows from when it lands until it leaves, and a broken one never shows whole again, for every pick and slot",
+  "the full fight: every Meteorain rock shows from when it lands until it leaves, and a broken one never shows whole again, for every pick and slot",
   () => {
     // The player's frames through Meteorain and Triple Tyrannhilation, drawn each time the view
     // changes. Most picks leave Meteorain as it is, so a frame drawn before is not drawn again,

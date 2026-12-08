@@ -103,7 +103,7 @@ test(`coverage of ${fight.id}: every cast, ability and state is on the site and 
   const builds = SLOTS.flatMap(allBuilds);
   const report: string[] = [];
 
-  /** True when a Pressure stretch plays the time, or a hit on the clock falls near it. */
+  /** True when a full-fight stretch plays the time, or a hit on the clock falls near it. */
   const covered = (t: number): boolean =>
     builds.some(
       (f) =>
@@ -119,9 +119,9 @@ test(`coverage of ${fight.id}: every cast, ability and state is on the site and 
   report.push(`## cactbot lines with no ability row and no hit within ${NEAR} s (${noRow.length})`);
   for (const l of noRow) report.push(`- ${l.t} s ${l.name} [${l.ids.join(", ")}]`);
 
-  // 2. cactbot lines that no Pressure stretch and no hit covers, in any build.
+  // 2. cactbot lines that no full-fight stretch and no hit covers, in any build.
   const unplayed = lines.filter((l) => !covered(l.t));
-  report.push(`## cactbot lines that Pressure never plays or shows as a hit (${unplayed.length})`);
+  report.push(`## cactbot lines that the full fight never plays or shows as a hit (${unplayed.length})`);
   for (const l of unplayed) report.push(`- ${l.t} s ${l.name}`);
 
   // 3. BossMod abilities with an area (not single-target, not an auto attack) whose size the
@@ -149,28 +149,28 @@ test(`coverage of ${fight.id}: every cast, ability and state is on the site and 
   report.push(`## Named BossMod states with no cactbot line within 3 s (${lonely.length} of ${states.length})`);
   for (const st of lonely) report.push(`- ${st.at} s "${st.name}" (${st.aid ?? st.aids?.join("/") ?? st.component ?? st.call})`);
   const unshown = states.filter((st) => !covered(st.at ?? 0));
-  report.push(`## Named BossMod states that Pressure never plays (${unshown.length})`);
+  report.push(`## Named BossMod states that the full fight never plays (${unshown.length})`);
   for (const st of unshown) report.push(`- ${st.at} s "${st.name}"`);
 
   // 5. Steps that resolve something but draw nothing on the arena, in Practice (every variant)
-  //    and in Pressure (every pick).
+  //    and in the full fight (every pick).
   const quiet = new Set<string>();
   for (const s of SLOTS)
     for (const drill of fight.drills.filter((d) => drillFor(d, s)))
       for (const v of drill.variants ?? [null]) quietSteps(`Practice ${drill.id}${v ? ` (${v})` : ""}`, drill.build(s, v), quiet);
-  for (const f of builds) for (const seg of f.segs) quietSteps(`Pressure "${seg.title}"`, seg.scene, quiet);
+  for (const f of builds) for (const seg of f.segs) quietSteps(`Full fight "${seg.title}"`, seg.scene, quiet);
   report.push(`## Steps that draw nothing on the arena (${quiet.size})`);
   report.push(...[...quiet].sort().map((q) => `- ${q}`));
 
-  // 6. Gaps between the tabs: a Pressure stretch with no Practice drill, a drill the Cheat Sheet
+  // 6. Gaps between the tabs: a full-fight stretch with no Practice drill, a drill the Cheat Sheet
   //    never lists, and a Cheat Sheet mechanic with no Learn card or no drill. A mechanic that
   //    only the run plays is taught nowhere else.
   const gaps = new Set<string>();
   const drillIds = new Set(fight.drills.map((d) => d.id));
   for (const f of builds)
     for (const seg of f.segs) {
-      if (!seg.drills.length) gaps.add(`- Pressure "${seg.title}": no Practice drill`);
-      for (const id of seg.drills) if (!drillIds.has(id)) gaps.add(`- Pressure "${seg.title}": drill ${id} does not exist`);
+      if (!seg.drills.length) gaps.add(`- Full fight "${seg.title}": no Practice drill`);
+      for (const id of seg.drills) if (!drillIds.has(id)) gaps.add(`- Full fight "${seg.title}": drill ${id} does not exist`);
     }
   const listed = new Set(fight.reference.flatMap((r) => r.drills));
   for (const d of fight.drills) if (!listed.has(d.id)) gaps.add(`- Practice ${d.id}: no Cheat Sheet mechanic lists it`);

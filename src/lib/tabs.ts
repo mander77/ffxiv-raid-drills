@@ -1,5 +1,5 @@
 // The tabs of the site, in the order a player learns the fight: see it played correctly, learn it,
-// practice it, then test it under pressure. Each tab has its page in src/pages/ and its route in
+// practice it, then test it against the clock. Each tab has its page in src/pages/ and its route in
 // App.tsx.
 
 import { withoutFight } from "./fightScope";

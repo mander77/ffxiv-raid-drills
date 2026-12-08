@@ -125,7 +125,7 @@ fullFight.build ──► Fight ──newFightState──► FightState (clockRe
 - **The state.** `newFightState` ([src/lib/fight/clock.ts](../src/lib/fight/clock.ts)) makes a
   `FightState`: the time `t`, the answers of each segment (`results`), your clicks, and the
   `route` your marker runs. It is a plain object that changes on every frame, so
-  [src/components/pressure/FightScreen.tsx](../src/components/pressure/FightScreen.tsx) keeps it
+  [src/components/fight/FightScreen.tsx](../src/components/fight/FightScreen.tsx) keeps it
   in a ref, `clockRef`, outside React state.
 - **Each frame.** The frame loop (`requestAnimationFrame`) calls `tickFight`. It moves the clock,
   skips quiet stretches in the run, and answers steps: in watch mode at the step's time, in the
@@ -177,8 +177,8 @@ Zustand keeps the state that more than one page needs, saved in the browser
   `SlotSwitch` sets it. Every build takes it.
 - `useProgressStore` ([src/stores/progress.ts](../src/stores/progress.ts)): your scores for each
   fight and slot (`record`, `score`), and the round on each tab.
-- `usePressureStore` ([src/stores/pressure.ts](../src/stores/pressure.ts)): the settings of
-  Challenge and Watch ("pressure" is the Challenge tab's old name): seconds to decide, whether the run pauses at each new mechanic
+- `useSettingsStore` ([src/stores/settings.ts](../src/stores/settings.ts)): the settings of
+  Challenge and Watch: seconds to decide, whether the run pauses at each new mechanic
   (`pauseAtMechanics`), the player's speed, and each fight's pattern picks (`choicesOf` cleans them).
 
 ## 8. Pages and addresses
@@ -203,7 +203,7 @@ These parts of the clock came after the first five. Each one runs on the fight c
 stops it and 2x speeds it up.
 
 - **The run's arena.** `FightArena`
-  ([src/components/pressure/FightArena.tsx](../src/components/pressure/FightArena.tsx)) draws a
+  ([src/components/fight/FightArena.tsx](../src/components/fight/FightArena.tsx)) draws a
   `LiveArena` with its `clock` prop: the boss where the clock puts him, your moving marker
   (`Runner`), the other players (`PartyRunners`) and the effects below.
 - **Paused frames do nothing.** The frame loop in `FightScreen` still runs while paused, but a
@@ -268,11 +268,11 @@ In Practice:
 In the run:
 
 1. [src/components/arena/Arena.tsx](../src/components/arena/Arena.tsx): `toArena`, as above.
-2. [src/components/pressure/FightArena.tsx](../src/components/pressure/FightArena.tsx): the
+2. [src/components/fight/FightArena.tsx](../src/components/fight/FightArena.tsx): the
    run's arena is `FightArena`, which draws a `LiveArena` with its `clock` prop.
    `LiveArena` passes the point on as `onPointClick`, as in Practice, and `FightArena` gives it
    to the fight screen.
-3. [src/components/pressure/FightScreen.tsx](../src/components/pressure/FightScreen.tsx):
+3. [src/components/fight/FightScreen.tsx](../src/components/fight/FightScreen.tsx):
    `FightArena` is drawn by the fight screen, which owns the clock.
 4. `FightScreen`: `handlePointClick` asks `segOpenToClick` which segment can take a click now.
 5. [src/lib/fight/clock.ts](../src/lib/fight/clock.ts): `answerFightStep` calls `scoreClick`,
@@ -283,7 +283,7 @@ In the run:
 
 ## Traced: the clock moves the players in Watch the Correct Moves
 
-1. [src/components/pressure/FightScreen.tsx](../src/components/pressure/FightScreen.tsx): the
+1. [src/components/fight/FightScreen.tsx](../src/components/fight/FightScreen.tsx): the
    first draw calls `newFightState` with mode `"watch"`. It builds the route with
    `correctRoute` ([src/lib/route.ts](../src/lib/route.ts)).
 2. `FightScreen`: an effect starts the `requestAnimationFrame` loop. Each frame calls `onFrame`,
@@ -294,7 +294,7 @@ In the run:
 4. `FightScreen`: `refresh` calls `viewOf` ([src/lib/fight/view.ts](../src/lib/fight/view.ts))
    and `setView` when the key changed, then `FightFrames.run`
    ([src/hooks/useFightFrame.ts](../src/hooks/useFightFrame.ts)).
-5. [src/components/pressure/FightArena.tsx](../src/components/pressure/FightArena.tsx): the
+5. [src/components/fight/FightArena.tsx](../src/components/fight/FightArena.tsx): the
    `Runner`'s frame function calls `youAt` ([src/lib/fight/party.ts](../src/lib/fight/party.ts)),
    which calls `runnerAt` with `restOf`, and moves your marker through its ref.
 6. `PartyRunners`, in the same file: its frame function calls `partyRoutesOf` (built again only

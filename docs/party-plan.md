@@ -1,6 +1,6 @@
 # The whole party on the arena (issue #217)
 
-Every player now shows where they belong at every step of the fight, in Practice and in Pressure
+Every player now shows where they belong at every step of the fight, in Practice and in the full fight
 (the run and Watch the Correct Moves). This file lists where each spot comes from, and what the
 owner should check in the preview.
 
@@ -20,7 +20,7 @@ Sources, short:
   step's spot once you answer it (`Step.party`), so a mark never gives the answer away. A step's
   `early` players go as soon as it is asked (Comet's tanks and melee).
 - A mechanic's start spots (`Scene.party.start`) are taken once it appears, not before.
-- Before a mechanic with no start, and in Pressure's quiet stretches, everyone stands in one rest
+- Before a mechanic with no start, and in the full fight's quiet stretches, everyone stands in one rest
   formation (App, owner to check): the tanks just in front of the boss's hitbox, the melee in max
   melee behind him, the healers and ranged about 12 yalms out behind him, light party 1 on his left.
 - The party draws in its own layer, under the labels; your own mark stays on top.

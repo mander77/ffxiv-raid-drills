@@ -160,9 +160,9 @@ raidplan or a video cannot be opened, say so under "Not checked" rather than gue
      in the code to see why, and report it under its mechanic. It leaves out puddles dropped at
      earlier steps, so check those yourself where puddles drop.
    - **The coverage check** (`coverage`) prints leads, in sections: cactbot lines with no
-     ability row and no hit; cactbot lines Pressure never plays; BossMod abilities with an area
-     that no file reads with `bossmod()`; BossMod states with no cactbot line, or that Pressure
-     never plays; steps that draw nothing on the arena; gaps between the tabs. A lead is not yet
+     ability row and no hit; cactbot lines the full fight never plays; BossMod abilities with an area
+     that no file reads with `bossmod()`; BossMod states with no cactbot line, or that the full
+     fight never plays; steps that draw nothing on the arena; gaps between the tabs. A lead is not yet
      a finding: decide each one, and list each in the report, as a finding or under "Correct as
      checked" with the reason it is fine (for example: "a raidwide, drawn as the whole floor by
      `raidwide()`, which needs no BossMod size").
@@ -184,8 +184,9 @@ Write it as one table, one row per event. Each time a mechanic comes back is its
    screen: a marker over a head, a tether, a weapon or tower appearing, the boss turning.
 5. The wtfdig strat notes for the fight (`notes/<id>/strat.json`), for each mechanic's steps.
 
-Then give each row these columns, from the site: its ability row (Timeline tab), its Timeline
-card, its Learn cards and picture, its Practice drill and step, its Pressure stretch and step,
+Then give each row these columns, from the site: its ability row (the Cheat Sheet's timeline), its
+timeline card (in Learn), its Learn cards and picture, its Practice drill and step, its full-fight
+stretch and step,
 and its Cheat Sheet entry. An empty cell is a lead. It is a finding unless a decision in
 the fight's `decisions.md` or `docs/decisions.md`, or the nature of the event (a marker line, an auto attack), explains it;
 write that reason in the report.
@@ -214,8 +215,8 @@ Run every check below for each row of the inventory, on every tab that has it.
 - Every cast, hit and component of the mechanic, in the sources, has its step or its line on
   the site. Count them: three puddle sets in the source means three on the site; seven hits
   means seven.
-- Every time the mechanic comes back is taught: on Learn, Practice, Timeline, Pressure and the
-  Cheat Sheet, not only the first time. A later time that differs (another start spot, the
+- Every time the mechanic comes back is taught: on Learn (its mechanic and timeline cards),
+  Practice, Watch, Challenge and the Cheat Sheet, not only the first time. A later time that differs (another start spot, the
   opposite ending, the boss elsewhere) needs its own card, picture and drill, or a reason in
   the fight's `decisions.md`.
 - Every thing the player must read before they move (a weapon's facing, a marker over a head,
@@ -228,7 +229,7 @@ Run every check below for each row of the inventory, on every tab that has it.
 
 The data can hold the right attack and the screen can still leave it out (`reveal` empty,
 `hits` set but nothing drawn, an attack only in the text). For each step of each drill and
-each Pressure stretch, write down what is true in the game at that moment, then check that the
+each full-fight stretch, write down what is true in the game at that moment, then check that the
 arena shows each item:
 
 - **Before the answer** (`cue`, the scene's `overlays`, earlier reveals that stay): the tell
@@ -260,7 +261,7 @@ left bare.
 
 ### One answer everywhere
 
-- Learn, Practice, Timeline, Pressure (the run and Watch the Correct Moves) and the Cheat Sheet
+- Learn, Practice, Watch (Watch the Correct Moves), Challenge (the run) and the Cheat Sheet
   give the same answer for the same step. A rule written in `rules.ts` is shared; a copy of a
   rule in two places that has drifted is a finding.
 - The picture shows what the text says: the same spot, the same attack, the same side, the
@@ -285,9 +286,9 @@ use the app's browser pane, Playwright, or Chrome. For each mechanic:
 - **Practice**: play every step, once with correct answers and once with Show Me. Take a
   screenshot before and after each answer, and compare it with the step's list from "What the
   arena shows".
-- **Pressure**: open Watch the Correct Moves at each stretch, paused before and after each
-  step's due time (`/pressure/<code>/<picks>?t=<seconds>`, for example
-  `/pressure/ABCD/void=stack?t=109`), for every value of the stretch's pick. Check that every
+- **Watch**: open Watch the Correct Moves at each stretch, paused before and after each
+  step's due time (`/watch/<code>/<picks>?t=<seconds>`, for example
+  `/watch/ABCD/void=stack?t=109`), for every value of the stretch's pick. Check that every
   hit on the cast list has something on the arena when it goes off.
 - **Learn** and **Cheat Sheet**: each card's picture, and each link.
 
@@ -305,8 +306,8 @@ If you cannot run a browser, say so at the top of the report: the review is then
 
 When every mechanic is done, take one more pass for what the checklist could miss:
 
-1. Walk the cactbot timeline from the first line to the enrage, beside the site's Timeline tab
-   and Pressure's cast list. Every line is either on the site or explained in the report.
+1. Walk the cactbot timeline from the first line to the enrage, beside the Cheat Sheet's timeline
+   and Watch's cast list. Every line is either on the site or explained in the report.
 2. For each mechanic, ask: what does a player see in the game that the site does not show? A
    head marker, a tether, an add, a tower, a floor change, a debuff with a timer, a knockback,
    an arena edge that kills. Read the video frames for this.
@@ -334,8 +335,8 @@ Browser: <which browser, which tabs and widths, or "not run" and why>
 <counts per severity, and the three findings that most risk a wipe>
 
 ## Inventory
-| Time | Event (source) | Ability row | Timeline card | Learn | Practice | Pressure | Cheat Sheet |
-|------|----------------|-------------|---------------|-------|----------|----------|-------------|
+| Time | Event (source) | Ability row | Timeline card | Learn | Practice | Full fight | Cheat Sheet |
+|------|----------------|-------------|---------------|-------|----------|------------|-------------|
 | 1:49 | Crushing Comet, second time (cactbot `r11s.txt` L.., BossMod ...) | yes | <card id> | <card id> | <drill id> step 4 | "<stretch>" step 4 | <entry> |
 
 ## <Mechanic name>

@@ -1,8 +1,8 @@
-// The casts coming up (CastList) on Pressure: beside the arena, and sideways under it, on the
+// The casts coming up (CastList) on the full fight: beside the arena, and sideways under it, on the
 // made-up test fight. M11S's own casts are in test/data/fights/m11s/components.test.tsx.
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { assert, test, vi } from "vitest";
-import { CastList } from "../../../src/components/pressure/CastList";
+import { CastList } from "../../../src/components/fight/CastList";
 import type { CastControls } from "../../../src/hooks/useCastTimeline";
 import { FightFrameContext, FightFrames } from "../../../src/hooks/useFightFrame";
 import { newFightState } from "../../../src/lib/fight";

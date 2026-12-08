@@ -1,7 +1,7 @@
 // The run's 3-2-1 before each mechanic.
 import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
-import { Countdown } from "../../../src/components/pressure/Countdown";
+import { Countdown } from "../../../src/components/fight/Countdown";
 import { LEAD, newFightState } from "../../../src/lib/fight";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { renderOnClock } from "../../render";

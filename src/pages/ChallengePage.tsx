@@ -3,18 +3,18 @@
 // player, is the Watch tab (WatchPage).
 import { type ReactNode, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router";
+import { ChallengeStart } from "../components/fight/ChallengeStart";
+import { FightScreen } from "../components/fight/FightScreen";
+import { QuickRound } from "../components/fight/QuickRound";
+import { RunScore } from "../components/fight/RunScore";
 import { PageContainer } from "../components/PageContainer";
 import { PageTitle } from "../components/PageTitle";
-import { FightScreen } from "../components/pressure/FightScreen";
-import { PressureStart } from "../components/pressure/PressureStart";
-import { QuickRound } from "../components/pressure/QuickRound";
-import { RunScore } from "../components/pressure/RunScore";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
 import { newCode } from "../lib/random";
 import { tabOf } from "../lib/tabs";
 import { playerLink } from "../lib/watch";
-import { choicesOf, usePressureStore } from "../stores/pressure";
+import { choicesOf, useSettingsStore } from "../stores/settings";
 import { useSlotStore } from "../stores/slot";
 import type { Choices, Fight, RunRequest, StepResult } from "../types";
 
@@ -47,9 +47,9 @@ export function ChallengePage() {
   const slot = useSlotStore((s) => s.slot);
   const fight = useFight();
   const link = useFightLink();
-  const saved = usePressureStore((s) => s.choices[fight.id]);
+  const saved = useSettingsStore((s) => s.choices[fight.id]);
   const choices = useMemo(() => choicesOf(saved, fight), [saved, fight]);
-  const pauseAtMechanics = usePressureStore((s) => s.pauseAtMechanics);
+  const pauseAtMechanics = useSettingsStore((s) => s.pauseAtMechanics);
   // Challenge opens on its start, or on the run Watch sent.
   const [screen, setScreen] = useState<Screen>(() => {
     const run = runRequestOf(location.state);
@@ -77,7 +77,7 @@ export function ChallengePage() {
         onWatch={() => navigate(link(playerLink(fight, screen.fight.code, screen.fight.choices)))}
       />
     );
-  else body = <PressureStart onQuick={() => setScreen({ kind: "quick" })} onRun={() => startRun(newCode(), choices)} />;
+  else body = <ChallengeStart onQuick={() => setScreen({ kind: "quick" })} onRun={() => startRun(newCode(), choices)} />;
 
   return (
     <main>

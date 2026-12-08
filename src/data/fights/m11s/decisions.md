@@ -56,7 +56,7 @@ the same commit.
 - Heartbreak Kick: BossMod lets up to 8 soak its tower, and cactbot says "Get Tower" to
   everyone. Statics do it either way: the tanks soak it with invulns, or the party soaks it
   (owner). The tower shows 8 dots, and `k-hb` and the timeline name both ways (owner's choice).
-- Ecliptic Stampede in Practice and Pressure (November 24, owner's choices): the drill
+- Ecliptic Stampede in Practice and the full fight (November 24, owner's choices): the drill
   `m-ecl-start` ("Ecliptic Stampede: Puddles") now plays the marked path. You pick your start
   spot, drop six puddles (one click each), then wait close to the boss while the others soak
   the towers and take the tethers. The fireball segment that follows is unchanged.
@@ -102,7 +102,7 @@ the same commit.
     They go off with the first puddle (Mammoth Meteor x2 and Atomic Impact 1 come together), so
     they leave the arena once that step is answered (the owner, December 2). In the drills with
     no puddles they leave once the step under the boss is answered.
-  - Pressure: a new pick, "Ecliptic proximity AoEs". Every start (where the AoEs land, and who is
+  - The full fight: a new pick, "Ecliptic proximity AoEs". Every start (where the AoEs land, and who is
     marked with you) is as likely, so you have puddles half the time and the north wall one time
     in twelve. A north wall pick wins over a proximity AoE pick that cannot give it.
 - Ecliptic Stampede with no puddles (November 24, the owner asked for it to follow Hector's Fixed
@@ -148,13 +148,13 @@ the same commit.
   - The Learn cards draw the tether from a portal: "the wall opposite your portal", not your tower.
 - Arcadion Avalanche: the boss's turn is a bright blue arrow on a dark outline (`turn` overlay),
   not white dashes, so it shows on the dark floor between the platforms and on the sand (owner).
-- Heartbreak Kick in Practice and Pressure: the drill `m-hb` has two variants, from a new
+- Heartbreak Kick in Practice and the full fight: the drill `m-hb` has two variants, from a new
   Settings pick, "Heartbreak Kick": "Party soaks" (stand in the tower) or "Tanks invuln" (stand
   anywhere out of it). In Practice each of the three sets is one step, due at its first hit. In
-  Pressure each set asks twice, at its first hit and at its last (owner's choice, November 26),
+  the full fight each set asks twice, at its first hit and at its last (owner's choice, November 26),
   so you hold your spot for the whole set and the tower stays until hit 7. Each hit flashes only
   the tower, not the whole floor.
-- Tank busters in Pressure (owner, 2026-11-29): a buster's hit draws no player marks, since the
+- Tank busters in the full fight (owner, 2026-11-29): a buster's hit draws no player marks, since the
   arena shows every player. Great Wall of Fire draws its line and a target circle on each tank in it;
   Foregone Fatality a target circle on each tank. Both sit on the tanks' marks at the hit's time.
   Raw Steel draws nothing extra: its drill draws its buster and cleaves.
@@ -206,7 +206,7 @@ From "Each Practice mechanic has a kind" in `docs/decisions.md`:
   towers: you soak them, and they knock you back. Tower stays for a plain tower, a common
   mechanic in other fights.
 
-### Pressure, the run: M11S
+### The run: M11S
 
 - A weapon question waits for the tell, the boss's turn, plus 1 second. Until then the HUD says
   "Watch the boss: the arrow on his ring turns to the first weapon." A click before then does not
@@ -237,7 +237,7 @@ static wins.
   to each other", and the Toxic Friends Arena Split raidplan (slide 3) says "use body language".
   So each try rolls who walks, the setup says it, and both slots learn both ways (`firstRound`).
 - Arena Split, the other players' tethers (issue 308): every tethered player shows their tether,
-  in the towers and the rounds, in Pressure and Practice (`Scene.tethers.party`). They are drawn
+  in the towers and the rounds, in the full fight and Practice (`Scene.tethers.party`). They are drawn
   thinner and lighter than yours, so yours reads first (the owner). Who is tethered
   and their portal come from the round's plan: a tether ends on the platform across from its
   portal, at the end away from it (`partyPortals`). The towers now draw all four portals, as the
@@ -371,7 +371,7 @@ static wins.
   Heartbreak Kick: the tanks share it as above. Practice has two drills: "Great Wall of Fire:
   Invuln" (`m-gwof-invuln`, Phase 2) and "Great Wall of Fire: Shared" (`m-gwof`, Phase 4; the old
   id keeps a player's progress). The OT's invuln drill has one step, due as the last fire trail
-  goes off; the first time, Pressure draws a target circle only on the MT.
+  goes off; the first time, the full fight draws a target circle only on the MT.
 - Raw Steel scythe, tank areas: 8 units around each tank spot (the app's choice), so wtfdig's
   spots count; the circle stays clear of the other tank's cone and the party's.
 - Meteorain, a tank's last tether (owner, 2026-11-29): cactbot has no line for it. For a tank it
@@ -446,7 +446,7 @@ static wins.
 ### Void Stardust
 
 - The ending on the arena (issue #154, the owner's answers, November 27):
-  - Comet: after the answer, Practice and Pressure draw a 6-yalm spread circle (BossMod
+  - Comet: after the answer, Practice and the full fight draw a 6-yalm spread circle (BossMod
     `CometSpread`) on you and on the four tank and melee spots.
   - Crushing Comet: a stack marker shows on a healer when the stack step is asked, and goes
     when the party stacks (cactbot `stackMarkerOn`). The healer is random, you or the other one,
@@ -457,11 +457,11 @@ static wins.
     on you, on your last spot, until you spread (`headMark` with `marker: "spread"`). In the full fight
     yours rides on your moving marker. The Learn pictures show the spread after it went off, so
     they draw no markers.
-  - Before the first puddle drops, Pressure draws a puddle-sized bait circle (6 yalms) on your
+  - Before the first puddle drops, the full fight draws a puddle-sized bait circle (6 yalms) on your
     moving marker (BossMod `VoidStardustBait`, which draws it until the first `Cometite` cast).
     It is `Step.bait` on the first puddle step. Practice has no spot for you before your first
     click, so it draws none.
-  - Practice `m-void`: at the first weapon step the boss faces the first weapon, as Pressure
+  - Practice `m-void`: at the first weapon step the boss faces the first weapon, as the full fight
     shows him from 1:26.7.
   - Learn has both second endings: `k-void-2` (the first was a stack) and `k-void-2-stack` (the
     first was a spread).
@@ -476,7 +476,7 @@ static wins.
   puddles. The stack step and its pictures still show the puddles, as a guide to the stack spot.
 - Crushing Comet stack: one more step clockwise, just past the third puddle, where a fourth
   puddle would go. The same for both Void Stardusts. It is clear of the third puddle by its place.
-- After the stack step is answered, Practice and Pressure draw Crushing Comet (BossMod's
+- After the stack step is answered, Practice and the full fight draw Crushing Comet (BossMod's
   CrushingCometStack, "range 6 circle") where the party stacked: your click when it was correct,
   else the correct spot (`Step.revealOnSpot`). The spot follows your own puddles, so a fixed `reveal`
   cannot draw it.
@@ -492,7 +492,7 @@ static wins.
   owner, 2026-12-06: the site no longer names Expedient, since not every party has a scholar).
 - The second Void Stardust: the boss stays on the third weapon. The group starts at his butt,
   directly behind him, and goes clockwise around him.
-- Between mechanics, Pressure keeps the boss where the last mechanic left him until cactbot's
+- Between mechanics, the full fight keeps the boss where the last mechanic left him until cactbot's
   next "--middle--" line (issue #153). Before, he went to the middle 3 seconds after the last
   hit. This changes two gaps: after the first Assault Evolved (on the third weapon until 1:07.7)
   and after the second Void Stardust (until 2:10.4). Every other mechanic ends in the middle.
@@ -500,9 +500,9 @@ static wins.
   his front is relative north, so MT is front left, OT front right, M1 back left, M2 back
   right. In the first one he counts as facing north. A turned spot that reaches past the wall
   (a fraction of a unit) stays on the edge.
-- Every tab teaches the second Void Stardust's start spot (issue #125): the Timeline row, the
+- Every tab teaches the second Void Stardust's start spot (issue #125): the timeline card, the
   Learn card `k-void-2-start`, the Practice drill `m-void-2` (owner's choice over a link to
-  Pressure) and the Cheat Sheet. The drill builds a random second weapon set and starts where
+  the full fight) and the Cheat Sheet. The drill builds a random second weapon set and starts where
   it leaves the boss. The Learn pictures put him on the NE weapon, facing east (he jumped from
   NW), where the puddles' numbers stay clear of the waymarks.
 
@@ -536,7 +536,7 @@ static wins.
   later sword pocket leaves out the 4-yalm voidzone of each tornado already on the floor: a click
   there counts as incorrect, as in the Tornadoes drill.
 - Ultimate Trophy Weapons, the spawns (issue #158, the owner's choice, November 26): the weapons
-  spawn one at a time, so a player reads the direction from the first two. Pressure shows each
+  spawn one at a time, so a player reads the direction from the first two. The full fight shows each
   weapon from its spawn time (`FightSeg.spawns`, `ultimateSpawns()`): the weapon's cactbot hit
   ("Weapon 1" to "Weapon 6") minus the delay and duration of its call in cactbot's trigger
   "R11S Ultimate Trophy Weapons" (`ultimateTrophyWeaponsMap`, imported as the extra
@@ -546,7 +546,7 @@ static wins.
 - Ultimate Trophy Weapons, the tornadoes (issue #79, the owner's answer, November 24): every
   tornado has two baits. Facing in from the tornado, the support stands on its left and the DPS
   on its right, at its edge, 45 degrees off the line to the middle (`TORNADO_BAITS`). After the
-  answer, Practice, Pressure and Learn show all eight Powerful Gust cones. A 90-degree cone that
+  answer, Practice, the full fight and Learn show all eight Powerful Gust cones. A 90-degree cone that
   points 45 degrees off a cardinal runs along the grid, so the arena clips it to a box. An arrow
   from each tornado toward its bait (`aim`, the app's choice) shows which way each cone goes.
   Each tornado is drawn at its BossMod voidzone, 4 yalms (`Maelstrom`, `TORNADO_R`; issue
@@ -661,7 +661,7 @@ static wins.
 - Arena Split after the first towers (owner's answers, checked against wtfdig and Hector's video,
   November 2026):
   - You have a tether in one of the two rounds, not both: the tethers swap in the second round.
-    Pressure's Settings pick says which round ("Your Arena Split tether").
+    the full fight's Settings pick says which round ("Your Arena Split tether").
   - Each tower knocks the players in it 23 yalms straight away from its middle (BossMod's
     `ExplosionKnockback`, `TOWER_KNOCKBACK`), so where you stand in it decides where you land
     (owner's answers, November 2026, from Hector's video at 13:08). The correct area is the part
@@ -686,15 +686,15 @@ static wins.
     spot.
   - Follow your platform (the owner, issue 240): drawn whole, the split is 62% of the square
     arena, and the smallest correct areas (a Fire Breath marker spot, a tower half) were 13 to 18
-    px on a phone. So on every screen (Learn, Practice, Pressure, the Cheat Sheet) the split
+    px on a phone. So on every screen (Learn, Practice, the full fight, the Cheat Sheet) the split
     arena frames the platform you stand on, at the square arena's size (1.6 times larger), from
     its outer portals across the gap and the boss to the near edge of the other platform
     (`splitViewOf`, `SplitView`). The spots that must stay in view decide it: where you stand,
     your last click and the correct spot when it was not, Show Me's spot, where a knockback
-    throws you, and in Pressure where your marker runs to. When they are on both platforms, the
+    throws you, and in the full fight where your marker runs to. When they are on both platforms, the
     whole split shows, drawn smaller as before. The picture slides between views, unless the
     player asks for less motion. Into the split and back out it slides too (the owner, issue
-    302: jumping there in one frame lost track of where you were). In Pressure it eases over the
+    302: jumping there in one frame lost track of where you were). In the full fight it eases over the
     fight clock (`SplitEase`, `SPLIT_EASE` = 0.75 s of fight time, the app's choice), so it
     pauses with the clock, runs faster at 2x, and lands at once on a seek or a paused `?t=`
     address. Elsewhere it is a 0.5 s CSS transition. A click is read through the transform, so it lands where it is
@@ -706,7 +706,7 @@ static wins.
     inside the picture's edge, where your tether leaves it, with N or S for the portal's half
     (`PortalEdge`, `portalEdgeOf`). Your platform stays framed at its size, so no correct area
     gets smaller. No portal or spot moved; the other players' tethers still run off the edge.
-    In Pressure the mark follows your marker and the frame as it eases, and goes with the
+    In the full fight the mark follows your marker and the frame as it eases, and goes with the
     tethers. Not chosen: the whole split while your portal is across (0.62 of the size: the
     smallest correct area at 375 px went from about 19 to 12 px), and framing your platform
     plus the far wall (the far portal is the farthest piece, so that frame is the whole split).
@@ -724,7 +724,7 @@ static wins.
     close to the boss (up to max melee) on your side, a little south: from there its knockback,
     15 yalms straight out from the center (BossMod), lands you in your lineup spot. The arena
     stays whole until that step goes off (`Scene.splitAfter`). Then you click your lineup spot.
-    In Pressure the step comes with the Flatliner cast (`castStart`), and the moving marker
+    In the full fight the step comes with the Flatliner cast (`castStart`), and the moving marker
     stands there, then is thrown out. Before, it waited under the boss and walked across the gap.
   - The side portal lines (Majestic Meteorain, BossMod lines at x -21, -11, 11 and 21, 10 yalms
     wide) cover one half of each platform's width, its whole length: the inner half of one
@@ -734,7 +734,7 @@ static wins.
   - Each round: everyone goes in close, to the middle of the platform's inner edge, to bait the
     puddles; without a tether you bait Fire Breath there first. With a tether you first wait a
     step back (`SPLIT_BACK`, the app's size) until the Fire Breath markers are out, because they
-    go on the four players closest to the boss (the owner, issue #167). Pressure judges that wait
+    go on the four players closest to the boss (the owner, issue #167). The full fight judges that wait
     at cactbot's "--Fire Breath Markers--". Then each player goes to their end of the platform
     (owner's answers, November 2026):
     - Your end is where the tower threw you, and you bait the puddles toward it (the owner,
@@ -764,7 +764,7 @@ static wins.
       (BossMod's `StretchDistance`, `TETHER_STRETCH`), which BossMod calls an estimate. The correct
       tether spot must be stretched too, so the part of the wall next to the gap can be incorrect.
     - Every tether shows: yours follows you from the first step (your last click in Practice, the
-      moving marker in Pressure). The other three or four show, stretched, when the lineup step
+      moving marker in the full fight). The other three or four show, stretched, when the lineup step
       is answered, on random players at the wall (the owner chose the lineup over the start).
     - At the towers your tether runs from its portal to you, from the start of the towers
       (cactbot's "--tethers--" in the full fight), so you see before the knockback which way to
@@ -816,19 +816,19 @@ static wins.
     rest shows after the answer. The number waymark is inside the slam, so the answer says "the NE
     corner of the east platform, past waymark 2, at the outer wall" (the owner's choice).
   - After the slam (the owner, November 27): the towers are gone once they go off, and the
-    platform he throws is gone once he slams it down (`Scene.gone`, drawn as void). Pressure keeps
+    platform he throws is gone once he slams it down (`Scene.gone`, drawn as void). The full fight keeps
     it gone until Crown of Arcadia joins the arena again (`Fight.gone`). The GRABBED lane and tag
     no longer show on it; only the Learn card k-slab still shows which platform he grabs.
-  - The tell (issue #169): in Pressure he faces the platform he grabs from his cast start (7:33.1,
+  - The tell (issue #169): in the full fight he faces the platform he grabs from his cast start (7:33.1,
     `turn`), not as soon as the mechanic shows. The casts coming up list his cast ("Arcadion
     Avalanche") and the slam ("Arcadion Avalanche slam").
   - Crown of Arcadia joins the arena (issue #169 and #174, the owner, November 27): the outer
     6-yalm strip of each platform, past the square, is hit (BossMod `CrownOfArcadiaArena`).
-    Pressure draws both strips from the Crown cast start (7:54.4) until it goes off (`Fight.join`),
+    The full fight draws both strips from the Crown cast start (7:54.4) until it goes off (`Fight.join`),
     the Avalanche answer ends "Then step inside the square before Crown of Arcadia.", and the
     Timeline row says "Stand inside the square: the outer strips are hit."
   - The lineup step draws, after you answer, every marker at its spot with its Fire Breath line
-    (yours too without a tether), and every tether's line (issue #167). Pressure's casts coming
+    (yours too without a tether), and every tether's line (issue #167). the full fight's casts coming
     up show "Tethers" and "Fire Breath markers" (cactbot's "--tethers--" and "--Fire Breath
     Markers--").
   - The portal lines (the owner, issue #150): the lineup question shows only their portals. Each
@@ -847,7 +847,7 @@ static wins.
     what is wrong there, in one line (`Step.whyNot`): not your platform, not your end, the third
     puddle, the portal lines, another marker's Fire Breath or tether line, a tether not stretched
     or not at the wall, your own tether line hitting another player, or a marker off the
-    waymark's corner. Practice shows it in the prompt bar and the answer card; Pressure's run in
+    waymark's corner. Practice shows it in the prompt bar and the answer card; the run in
     the answer card. The correct area is so small in some patterns that a click a yalm off is
     incorrect, so the reason matters more than the picture there.
   - The towers (the owner, issue #166): after the answer, the four towers go off (Explosion) and

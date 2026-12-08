@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { type Timer, timerAt } from "../../lib/pressure";
+import { type Timer, timerAt } from "../../lib/quickRound";
 
 export interface TimerBarProps {
   timer: Timer;
