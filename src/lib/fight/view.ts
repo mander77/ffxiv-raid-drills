@@ -93,11 +93,11 @@ function sceneOnClock(s: FightState, seg: FightSeg | null): { scene: Scene; key:
   // A scene that splits the arena at one of its hits (splitAfter) is whole until that hit, on
   // the clock, whether or not you have answered that step yet.
   const splitAfter = seg?.scene.platforms?.splitAfter;
-  const splitAt = seg && splitAfter !== undefined ? seg.due[splitAfter] : undefined;
+  const splitTime = seg && splitAfter !== undefined ? seg.due[splitAfter] : undefined;
   let sc: Scene = seg
-    ? splitAt === undefined
+    ? splitTime === undefined
       ? seg.scene
-      : { ...seg.scene, platforms: s.t >= splitAt ? { ...seg.scene.platforms, splitAfter: undefined } : undefined }
+      : { ...seg.scene, platforms: s.t >= splitTime ? { ...seg.scene.platforms, splitAfter: undefined } : undefined }
     : inSplit
       ? { ...IDLE, platforms: {} }
       : IDLE;
@@ -128,8 +128,8 @@ function bossOnClock(
   const turned = Boolean(seg?.turn && s.t >= seg.turn.at);
   // After a weapon hits, he turns to face the next one, then lands on it at its jump time.
   const facing = answered > 0 && s.t >= lastHit + s.fight.turnAfter;
-  const landAt = seg ? jumpTime(seg, answered) : undefined;
-  const jumped = Boolean(seg && landAt !== undefined && s.t >= landAt && jumpsNext(seg.scene, answered));
+  const landTime = seg ? jumpTime(seg, answered) : undefined;
+  const jumped = Boolean(seg && landTime !== undefined && s.t >= landTime && jumpsNext(seg.scene, answered));
   let boss: Boss | null = sc.bossByStep
     ? sc.bossByStep(answered + (jumped ? 1 : 0))
     : sc.boss
