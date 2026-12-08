@@ -52,7 +52,7 @@ export function viewOf(s: FightState): FightView {
   const lastHit = seg && res.length ? seg.due[res.length - 1] : Number.NEGATIVE_INFINITY;
   const showLast =
     res.length > 0 &&
-    (s.mode === "watch" ? s.t - lastHit < GREEN_FOR : res.length >= (seg?.due.length ?? 0) || s.t < s.answeredAt + RESULT_SHOW);
+    (s.mode === "watch" ? s.t - lastHit < GREEN_FOR : res.length >= (seg?.due.length ?? 0) || s.t < s.answeredTime + RESULT_SHOW);
   // A puddle goes off its life in seconds after it drops.
   const wentOff = res.map((r, i) => {
     const puddle = seg?.scene.steps[i].drop;

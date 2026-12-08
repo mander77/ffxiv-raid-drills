@@ -156,12 +156,12 @@ export function partyNow(
 
 /** Each other player's route through the full fight, from the party spots of every mechanic that
     draws the party. `yourSpot` is where the party went for step j of mechanic si: the correct spot
-    on the player, or your answer in the run. `answeredAt` is when you answered it in the run
+    on the player, or your answer in the run. `answeredTime` is when you answered it in the run
     (undefined while it is not answered yet, so the players wait); the player leaves it out. */
 export function partyRoutes(
   f: Fight,
   yourSpot: (si: number, j: number) => YourSpot | null,
-  answeredAt?: (si: number, j: number) => number | undefined,
+  answeredTime?: (si: number, j: number) => number | undefined,
 ): Map<SlotName, Stop[]> {
   const routes = new Map<SlotName, Stop[]>(SLOT_NAMES.map((who) => [who, []]));
   // Where the players who stand with you go at step j of mechanic si. Packing them takes a while,
@@ -180,7 +180,7 @@ export function partyRoutes(
     // A mechanic on the split arena right after another one there: everyone is on a platform already.
     const onSplit = !!seg.scene.platforms && !!f.segs[si - 1]?.scene.platforms;
     for (const who of othersOf(seg.scene))
-      routes.get(who)?.push(...segStops(seg, si, who, { stackAt: (j) => stackAt(seg, si, j), answeredAt, onSplit }));
+      routes.get(who)?.push(...segStops(seg, si, who, { stackAt: (j) => stackAt(seg, si, j), answeredTime, onSplit }));
   });
   // A mechanic you do not play: nothing waits for your answer. Its index follows the segments, so
   // each mechanic keeps its own.
@@ -196,7 +196,7 @@ interface SegStopsOptions {
   /** Where the players who stand with you go at step j (withYourSpot), or null. */
   stackAt: (j: number) => Map<SlotName, Point> | null;
   /** The run: when you answered step j of mechanic si (partyRoutes). */
-  answeredAt?: (si: number, j: number) => number | undefined;
+  answeredTime?: (si: number, j: number) => number | undefined;
   /** A mechanic on the split arena right after another one there (see below). */
   onSplit?: boolean;
 }
@@ -207,7 +207,7 @@ interface SegStopsOptions {
     their last hit instead, as you go to `pre`. `onSplit` is a mechanic on the split arena right after another
     one there: they go on from where the last one left them (or its knockback threw them), so its
     start spot, Practice's guess at that place, is no stop. */
-function segStops(seg: FightSeg, si: number, who: SlotName, { stackAt, answeredAt, onSplit = false }: SegStopsOptions): Stop[] {
+function segStops(seg: FightSeg, si: number, who: SlotName, { stackAt, answeredTime, onSplit = false }: SegStopsOptions): Stop[] {
   const start = onSplit ? undefined : seg.scene.party?.start?.[who];
   // A player who takes a tether (Scene.tethers.take) goes to it only once it shows: before then,
   // nobody can know where it runs. The segment gives that time (FightSeg.tethers).
@@ -234,7 +234,7 @@ function segStops(seg: FightSeg, si: number, who: SlotName, { stackAt, answeredA
     if (!p) return;
     const early = st.early?.includes(who) ?? false;
     // In the run a player goes only once you answered the step; until then they wait.
-    const answered = answeredAt && !early ? (answeredAt(si, j) ?? Number.POSITIVE_INFINITY) : undefined;
+    const answered = answeredTime && !early ? (answeredTime(si, j) ?? Number.POSITIVE_INFINITY) : undefined;
     const click = answered != null ? notBefore(answered) : undefined;
     // The pre-position of the whole party, known in advance, when they go with you first.
     const pre = out.length === 0 && spot === "you" ? seg.pre : undefined;
