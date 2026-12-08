@@ -7,7 +7,7 @@ import { LiveArena } from "../../../src/components/arena/LiveArena";
 import { Shape } from "../../../src/components/arena/Shape";
 import { ZoneLabel } from "../../../src/components/arena/ZoneLabel";
 import { stepZone, zoneCorners } from "../../../src/lib/geometry";
-import { READY_SLOTS } from "../../../src/lib/party";
+import { READY_ROLES } from "../../../src/lib/party";
 import { buildPattern } from "../../../src/lib/practice";
 import { practiceDrill } from "../../../src/lib/reference";
 import type { Zone } from "../../../src/types";
@@ -37,7 +37,7 @@ function zoneBox(z: Zone): number[] {
 
 test("the label of every step's area sits beside it, not on it", () => {
   for (const drill of TEST_FIGHT.drills)
-    for (const s of READY_SLOTS) {
+    for (const s of READY_ROLES) {
       const { scene } = buildPattern(drill, s, CODES[0]);
       for (const [i, st] of scene.steps.entries()) {
         const z = stepZone(st, []);

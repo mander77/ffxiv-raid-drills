@@ -18,7 +18,7 @@ import { CATEGORY_ICON, CATEGORY_TEXT } from "../lib/categoryStyle";
 import { FightDataContext } from "../lib/fightScope";
 import { KINDS } from "../lib/kinds";
 import { hitsFirst } from "../lib/layers";
-import { READY_SLOTS } from "../lib/party";
+import { READY_ROLES } from "../lib/party";
 import { drillFor, kindsOf } from "../lib/practice";
 import { withSeed } from "../lib/random";
 import { pageTitle } from "../lib/tabs";
@@ -41,7 +41,7 @@ import {
 const rowsWith = (fights: readonly FightData[], cat: Category): number =>
   fights.flatMap((f) => f.abilities).filter((a) => a.cats.includes(cat)).length;
 
-const SLOTS = READY_SLOTS;
+const ROLES = READY_ROLES;
 const CODES = ["STYL", "2345", "ZZZZ", "K7QM"];
 
 /** The piece a marker on a player draws, as the arena draws a head marker. */
@@ -73,10 +73,10 @@ function piecesOf(scene: Scene): Overlay[] {
   ];
 }
 
-/** True when a drill draws a piece that `test` picks, in any variant, slot or tried pattern. */
+/** True when a drill draws a piece that `test` picks, in any variant, role or tried pattern. */
 function drillDraws(d: Drill, test: (o: Overlay) => boolean): boolean {
   return (d.variants ?? [null]).some((v) =>
-    SLOTS.filter((s) => drillFor(d, s)).some((s) => CODES.some((code) => withSeed(code, () => piecesOf(d.build(s, v)).some(test)))),
+    ROLES.filter((s) => drillFor(d, s)).some((s) => CODES.some((code) => withSeed(code, () => piecesOf(d.build(s, v)).some(test)))),
   );
 }
 

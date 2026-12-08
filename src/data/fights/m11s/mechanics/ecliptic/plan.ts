@@ -2,11 +2,11 @@
 // and who is tethered, where everyone stands, and the random rolls.
 
 import { addVec, CENTER, dist, unit } from "../../../../../lib/geometry";
-import { partyBy, SLOT_NAMES } from "../../../../../lib/party";
+import { partyBy, ROLE_NAMES } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
-import { assertEveryKey } from "../../../../../lib/slots";
-import type { CircleZone, PartySpot, PartySpots, Point, RectZone, SlotName } from "../../../../../types";
+import { assertEveryKey } from "../../../../../lib/roles";
+import type { CircleZone, PartySpot, PartySpots, Point, RectZone, Role } from "../../../../../types";
 import { HITBOX } from "../../attacks";
 import { POINT_AT } from "../shared";
 
@@ -97,7 +97,7 @@ export type EclPlace = EclWall | EclCorner;
 export const isEclCorner = (p: EclPlace): p is EclCorner => ECL_CORNERS.some((c) => c === p);
 /** Where every player, you too, stands as the tether lines go off: the start of the fireballs.
     You start where the towers and tethers left you, not back at the rest formation. */
-export const eclEnds = (plan: EclPlan): Partial<Record<SlotName, Point>> => Object.fromEntries(SLOT_NAMES.map((x) => [x, eclEnd(plan, x)]));
+export const eclEnds = (plan: EclPlan): Partial<Record<Role, Point>> => Object.fromEntries(ROLE_NAMES.map((x) => [x, eclEnd(plan, x)]));
 /** A fireball drill's try: your place ("none" rolls a corner), the proximity AoEs that left your
     puddles where they are, and who did what. */
 export function eclFireTry(s: EclBaiter, v: string | null): [EclPlace, EclMeteors, EclPlan] {
@@ -118,7 +118,7 @@ export function eclFireTry(s: EclBaiter, v: string | null): [EclPlace, EclMeteor
    farther out on their corner's side. Where in a Line Stack each one stands, so every mark shows,
    is the app's choice. */
 export function fireballParty(plan: EclPlan, four: boolean): PartySpots {
-  return partyBy(plan.slot, (x) => {
+  return partyBy(plan.role, (x) => {
     const c = cornerOf(plan, x);
     if (four) {
       if (c) return POINT_AT(CORNER_DEG[c], 24);
@@ -139,9 +139,9 @@ export const ECL_START: Record<EclBaiter, Point> = { H1: [25, 74], H2: [75, 74],
 /** The healers and ranged: they stay out to bait the markers, and two of them get one. */
 export type EclBaiter = "H1" | "H2" | "R1" | "R2";
 export const BAITERS: readonly EclBaiter[] = ["H1", "H2", "R1", "R2"];
-/** Your slot as a baiter. The Ecliptic drills below are a baiter's; a tank or a melee has its own
-    (meleeEclScene), so any other slot here is a bug. */
-export function eclBaiter(s: SlotName): EclBaiter {
+/** Your role as a baiter. The Ecliptic drills below are a baiter's; a tank or a melee has its own
+    (meleeEclScene), so any other role here is a bug. */
+export function eclBaiter(s: Role): EclBaiter {
   const b = BAITERS.find((w) => w === s);
   if (!b) throw new Error(`${s} does not bait the Ecliptic markers`);
   return b;
@@ -193,26 +193,26 @@ const variantWall = (v: string | null): EclWall | "none" => (v === "north" || v 
 
 /** Who does what in Ecliptic Stampede: the marked players on the north and south walls, and the
     player who stretches a tether to each corner (the tanks and the two healers or ranged in the
-    middle). `slot` is the player the plan is drawn for. */
+    middle). `role` is the player the plan is drawn for. */
 export interface EclPlan {
-  slot: SlotName;
+  role: Role;
   north: EclBaiter;
   south: EclBaiter;
-  corners: Record<EclCorner, SlotName>;
+  corners: Record<EclCorner, Role>;
 }
 /** The plan for a start with these two marked. You stretch to `yours` when you are tethered; the
     other tethers go to the other corners at random (each portal is random). */
-export function eclPlan(s: SlotName, marked: readonly [EclBaiter, EclBaiter], meteors: EclMeteors, yours?: EclCorner): EclPlan {
+export function eclPlan(s: Role, marked: readonly [EclBaiter, EclBaiter], meteors: EclMeteors, yours?: EclCorner): EclPlan {
   const north = northOf(marked[0], marked[1], meteors),
     south = marked[0] === north ? marked[1] : marked[0];
-  const tethered = shuffle(([["MT", "OT"], BAITERS.filter((w) => !marked.includes(w))] as SlotName[][]).flat().filter((x) => x !== s));
-  const corners: Partial<Record<EclCorner, SlotName>> = {};
+  const tethered = shuffle(([["MT", "OT"], BAITERS.filter((w) => !marked.includes(w))] as Role[][]).flat().filter((x) => x !== s));
+  const corners: Partial<Record<EclCorner, Role>> = {};
   if (yours) corners[yours] = s;
   ECL_CORNERS.filter((c) => c !== yours).forEach((c, i) => {
     corners[c] = tethered[i];
   });
   assertEveryKey(ECL_CORNERS, corners);
-  return { slot: s, north, south, corners };
+  return { role: s, north, south, corners };
 }
 /** A plan for a fireball drill that only knows your place: the first partner who gives you your
     wall, or for a corner, the other two healers or ranged after the first one marked. */
@@ -225,9 +225,9 @@ export function eclPlanFor(s: EclBaiter, place: EclPlace, meteors: EclMeteors): 
 /** The two healers or ranged in the middle: not marked. */
 const eclMiddle = (plan: EclPlan): EclBaiter[] => BAITERS.filter((w) => w !== plan.north && w !== plan.south);
 /** The corner a player stretches their tether to, if they have one. */
-const cornerOf = (plan: EclPlan, x: SlotName): EclCorner | undefined => ECL_CORNERS.find((c) => plan.corners[c] === x);
+const cornerOf = (plan: EclPlan, x: Role): EclCorner | undefined => ECL_CORNERS.find((c) => plan.corners[c] === x);
 /** Under the boss, with the others there. */
-export const underBoss = (x: SlotName): Point => stackedAt(x, CENTER);
+export const underBoss = (x: Role): Point => stackedAt(x, CENTER);
 /** How far a melee's tower edge spot is from the tower's middle, in units. The app's choice: far
     enough that the melee's mark does not touch the mark of the player dead center (owner). */
 const EDGE_IN = 6.5;
@@ -238,7 +238,7 @@ export const towerEdge = (t: Point): Point => addVec(t, unit([50 - t[0], 50 - t[
    tower clockwise from A, OT the first counterclockwise; M1 the first two-player tower clockwise,
    M2 the first counterclockwise, each on its edge; the two in the middle dead center, the first in
    H1 > H2 > R1 > R2 clockwise. `tanks` are the tank towers, as indexes of ECL_CORNERS. */
-export function eclSoakers(plan: EclPlan, tanks: readonly number[]): Partial<Record<SlotName, Point>> {
+export function eclSoakers(plan: EclPlan, tanks: readonly number[]): Partial<Record<Role, Point>> {
   const at = (i: number): Point => ECL_TOWER_AT[ECL_CORNERS[i]];
   const cw = [0, 1, 2, 3],
     ccw = [3, 2, 1, 0],
@@ -256,7 +256,7 @@ export function eclSoakers(plan: EclPlan, tanks: readonly number[]): Partial<Rec
 /* Where each player is when the tether lines go off: the tethered in their corners; the others in a
    square inside the hitbox, one on each intercard (Hector's video, 20:40): the north wall's player
    NW, the south wall's NE, M1 SW and M2 SE. */
-export function eclEnd(plan: EclPlan, x: SlotName): Point {
+export function eclEnd(plan: EclPlan, x: Role): Point {
   const c = cornerOf(plan, x);
   if (c) return CORNER_STAND[c];
   return x === plan.north ? ECL_WAIT.north.c : x === plan.south ? ECL_WAIT.south.c : POINT_AT(x === "M1" ? 225 : 135, 5);
@@ -276,10 +276,10 @@ const TANK_PAIRS = [
 export const randomTankTowers = (): readonly number[] => TANK_PAIRS[Math.floor(random() * TANK_PAIRS.length)];
 /** Two of the healers and ranged at random: the ones the puddle markers go on. */
 export const randomMarked = (): [EclBaiter, EclBaiter] => shuffle([...BAITERS]).slice(0, 2) as [EclBaiter, EclBaiter];
-const isEclBaiter = (x: SlotName): x is EclBaiter => BAITERS.some((b) => b === x);
+const isEclBaiter = (x: Role): x is EclBaiter => BAITERS.some((b) => b === x);
 /** Where everyone stands as Ecliptic Stampede starts: the healers and ranged on their start
     spots, the tanks and melee at `inner`, under the boss. */
-export const eclStartParty = (s: SlotName, inner: (x: SlotName) => PartySpot): PartySpots =>
+export const eclStartParty = (s: Role, inner: (x: Role) => PartySpot): PartySpots =>
   partyBy(s, (x) => (isEclBaiter(x) ? ECL_START[x] : inner(x)));
 /** How far out from the boss you stand in a Two-way Fireball Line Stack, in units: [nearest,
     farthest, best]. The melee bait each Line Stack on his hitbox (12.5). Behind them, a marked
@@ -289,7 +289,7 @@ export const eclStartParty = (s: SlotName, inner: (x: SlotName) => PartySpot): P
 export const TWO_WAY_MARKED = [13.5, 20, 16] as const,
   TWO_WAY_TETHERED = [18, 34, 20] as const;
 /** The fireballs for a melee: the start is random, as a melee has no wall or corner of its own. */
-export function meleeFireTry(s: SlotName): [EclMeteors, EclPlan] {
+export function meleeFireTry(s: Role): [EclMeteors, EclPlan] {
   const meteors = ECL_METEORS[Math.floor(random() * ECL_METEORS.length)];
   return [meteors, eclPlan(s, randomMarked(), meteors)];
 }
@@ -297,7 +297,7 @@ export function meleeFireTry(s: SlotName): [EclMeteors, EclPlan] {
     in front of the marked player (13.5 and out). The inner end is the app's choice. */
 export const TWO_WAY_MELEE = [8, 13.5, HITBOX] as const;
 /** The fireballs for a tank: your tether's corner and the rest of the start at random. */
-export function tankFireTry(s: SlotName): [EclPlace, EclMeteors, EclPlan] {
+export function tankFireTry(s: Role): [EclPlace, EclMeteors, EclPlan] {
   const corner = randomCorner(),
     meteors = ECL_METEORS[Math.floor(random() * ECL_METEORS.length)];
   return [corner, meteors, eclPlan(s, randomMarked(), meteors, corner)];

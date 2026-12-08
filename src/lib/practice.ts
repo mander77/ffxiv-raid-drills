@@ -1,6 +1,6 @@
 // The rules of a Practice mechanic, as plain functions: build its pattern from a code, and answer
 // a step with a click. The Practice page and its tests both use them.
-import type { Boss, Drill, DrillKind, Point, Scene, SlotName, StepResult } from "../types";
+import type { Boss, Drill, DrillKind, Point, Role, Scene, StepResult } from "../types";
 import { rotOverlay } from "./geometry";
 import { partyOf } from "./party";
 import { random, withSeed } from "./random";
@@ -22,22 +22,22 @@ export function kindsOf(drill: Drill): readonly DrillKind[] {
   return typeof drill.kind === "string" ? [drill.kind] : drill.kind;
 }
 
-/** True when your slot's role plays this drill (Drill.roles). */
-export const drillFor = (d: Drill, s: SlotName): boolean => !d.jobTypes || d.jobTypes.includes(partyOf(s).jobType);
+/** True when your role's job type plays this drill (Drill.jobTypes). */
+export const drillFor = (d: Drill, s: Role): boolean => !d.jobTypes || d.jobTypes.includes(partyOf(s).jobType);
 
 /** Sorts drills or cards (anything with an order) in fight order: `list.sort(inFightOrder)`. */
 export const inFightOrder = (a: Pick<Drill, "order">, b: Pick<Drill, "order">): number => a.order - b.order;
 
-/** The drills your slot's role plays, in fight order. */
-export const drillsFor = (drills: readonly Drill[], s: SlotName): Drill[] => drills.filter((d) => drillFor(d, s)).sort(inFightOrder);
+/** The drills your role's job type plays, in fight order. */
+export const drillsFor = (drills: readonly Drill[], s: Role): Drill[] => drills.filter((d) => drillFor(d, s)).sort(inFightOrder);
 
 /** Build a mechanic's pattern from its code. The code seeds every random choice, so the same code
     builds the same pattern: a link with a code opens the pattern it names. */
-export function buildPattern(item: Drill, slot: SlotName, code: string): Pattern {
+export function buildPattern(item: Drill, role: Role, code: string): Pattern {
   return withSeed(code, () => {
     const v = item.variants ? item.variants[Math.floor(random() * item.variants.length)] : null;
     const quarterTurns = item.rotate ? Math.floor(random() * 4) : 0;
-    return { scene: item.build(slot, v), quarterTurns };
+    return { scene: item.build(role, v), quarterTurns };
   });
 }
 

@@ -1,5 +1,5 @@
 import { assert, describe, test } from "vitest";
-import { READY_SLOTS } from "../../src/lib/party";
+import { READY_ROLES } from "../../src/lib/party";
 import { drillFor } from "../../src/lib/practice";
 import { choicesText, mechanicLink, parseChoices, playerLink } from "../../src/lib/watch";
 import { CODES } from "../codes";
@@ -21,7 +21,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   });
 
   // The link from a Practice mechanic must open a fight that has that mechanic, paused where it
-  // starts, for every slot that plays it, whatever your saved picks: a Ranged tester's random
+  // starts, for every role that plays it, whatever your saved picks: a Ranged tester's random
   // fight once left out the mechanic they had just practiced.
   test(
     "every Practice mechanic opens in a fight that has it, where it starts",
@@ -37,17 +37,17 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           Object.fromEntries(rows.map((r) => [r.key, r.options[Math.min(k, r.options.length - 1)][0]])),
         ),
       ];
-      for (const slot of READY_SLOTS)
-        for (const drill of data.drills.filter((d) => drillFor(d, slot)))
+      for (const role of READY_ROLES)
+        for (const drill of data.drills.filter((d) => drillFor(d, role)))
           for (const [k, mine] of saved.entries()) {
             const code = CODES[k % CODES.length];
-            const where = `${drill.id} as ${slot}, code ${code}, saved ${choicesText(rows, mine) || "random"}`;
-            const link = mechanicLink(data, slot, drill.id, code, mine);
+            const where = `${drill.id} as ${role}, code ${code}, saved ${choicesText(rows, mine) || "random"}`;
+            const link = mechanicLink(data, role, drill.id, code, mine);
             assert.isDefined(link, where);
             const m = link?.match(/^\/watch\/(\w+)(?:\/([^?]+))?\?t=([\d.]+)$/);
             assert.isNotNull(m, `${where}: ${link}`);
             if (!m) continue;
-            const fight = data.fullFight.build(slot, m[1], m[2] ? parseChoices(data, m[2]) : random);
+            const fight = data.fullFight.build(role, m[1], m[2] ? parseChoices(data, m[2]) : random);
             const seg = fight.segs.find((s) => s.drills.includes(drill.id));
             assert.isDefined(seg, `${where}: ${link}`);
             assert.closeTo(Number(m[3]), seg?.from ?? -1, 0.05, `${where}: ${link}`);

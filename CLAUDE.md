@@ -12,7 +12,7 @@ tokens or account details.
 ## What the site is
 
 - A personal hobby site to practice M11S (The Tyrant, Savage) away from the raid.
-  Today it has one fight and every role: tank, healer, melee and ranged. More fights can come
+  Today it has one fight and every job type: tank, healer, melee and ranged. More fights can come
   later.
 - The owner is the GitHub account `mander77`. The owner plays a healer in a static and shares the
   live link with the static.
@@ -48,9 +48,9 @@ mechanics, learn the role positions, and answer the same questions against the c
 must work with very little reading. Keep each intro to one short line. Before you add text or a
 control, ask what a new, impatient player does with it.
 
-The owner tests the site with role-played new players, one for each role (tank, healer, melee
+The owner tests the site with role-played new players, one for each job type (tank, healer, melee
 and ranged). The prompt is in `docs/new-player-review.md`. Run it in four fresh agents that do
-not know the code, one per role, then merge their reports and check each claim on the live site
+not know the code, one per job type, then merge their reports and check each claim on the live site
 before you act on it.
 
 ## Tabs and routes
@@ -58,7 +58,7 @@ before you act on it.
 | Tab | Route | What it does |
 |-----|-------|--------------|
 | Home | `/` | An arena picture from a Learn card, "Start Here" cards (each with its tab's icon; Watch first), and About Me. |
-| Watch | `/watch`, `/watch/<code>[/<picks>][?t=<s>]` | Watch the Correct Moves, the player: the whole fight played correctly for your slot. `/watch` opens a new fight with your saved picks, playing. The address names its fight, its picks and, paused, its moment. The place to start. |
+| Watch | `/watch`, `/watch/<code>[/<picks>][?t=<s>]` | Watch the Correct Moves, the player: the whole fight played correctly for your role. `/watch` opens a new fight with your saved picks, playing. The address names its fight, its picks and, paused, its moment. The place to start. |
 | Learn | `/learn/<card>` | Quiz cards: the mechanic cards with arena pictures, and between them by time the timeline cards (which mechanic comes next, with a cactbot-style list). Pick an answer, then Lock In. Back, Next and one chip per mechanic. |
 | Practice | `/practice/<mechanic>/<code>` | Click where you stand, one mechanic at a time. Show Me, Reset, New Pattern, and Watch in the Fight (the mechanic on Watch, paused, in a fight that has it). The code names the pattern. |
 | Challenge | `/challenge` | A quick round of 12 timed cards, or the run: the full fight on the clock, where you click. |
@@ -77,7 +77,7 @@ With one fight (today), the addresses above have no id and the header has no fig
 two or more, an address with no id asks you to pick a fight (`FightChooser`), and the header
 gets a fight picker (`FightPicker`). An unknown id opens Home.
 
-The slot switch is in the header: one box named Role. It sets your role (H1, M2...) from its two
+The role switch (`RoleSwitch`) is in the header: one box named Role. It sets your role (H1, M2...) from its two
 parts, the job type (Tank, Healer, Melee, Ranged; every job type works today, and one with no
 drills would show "not yet available") and the light party (1 or 2; wtfdig calls it the group),
 with "Role" on its top border. Each drill and question builds its answer for the
@@ -148,7 +148,7 @@ src/app.css          Tailwind and the shadcn/ui theme colours, light and dark (i
                      the fonts, the ability category colours
 src/lib/tabs.ts      the tabs: path, label and one-line intro; tabOf
 src/lib/share.ts     sharing the address of the page
-src/stores/slot.ts   your slot (one you can pick: a ReadySlot), a Zustand store kept in the browser
+src/stores/role.ts   your role (one you can pick: a ReadyRole), a Zustand store kept in the browser
 src/stores/progress.ts  your scores (kept in the browser) and the round of Learn and Practice
 src/stores/settings.ts  your Challenge and Watch settings (useSettingsStore): seconds to decide, pauseAtMechanics, pattern picks
                      (saved as they are; choicesOf cleans a fight's own), speed
@@ -161,7 +161,7 @@ src/components/      React components: Header, Footer (links to the pages that a
                      PageContainer, PageErrorBoundary (around the routes: a page that
                      did not load shows Reload, not a blank page), PageTitle (a tab page's
                      <title>: its card or mechanic, the tab, the fight, the site; Share sends
-                     it), SlotSwitch, ShareButton (a toast
+                     it), RoleSwitch, ShareButton (a toast
                      says the link was copied), Toasts (the Toaster, drawn from the first toast on), TabNav, TabMenu (the tabs as one button below lg), ThemeProvider and ModeToggle (light and
                      dark mode),
                      CategoryIcons and CategoryKey (the ability category icons, in their colours), icons (every icon
@@ -201,7 +201,7 @@ src/components/practice/  Practice: DrillScreen (one drill's screen, in PlayLayo
                      player: clicks, Show Me, the prompt, the panel, the bar and the list),
                      MechanicList (the mechanics under their phases: a click opens one)
 src/lib/practice.ts  Practice rules as plain functions: buildPattern, answerStep, statusAfter, bossFor,
-                     drillsFor (the drills your role plays, in fight order) and inFightOrder (sorts
+                     drillsFor (the drills your job type plays, in fight order) and inFightOrder (sorts
                      drills or cards in fight order)
 src/lib/scoring.ts   the one rule that scores a click (scoreClick) and a step's correct zone
                      (askedZone): Practice, the run and the correct route all call it
@@ -259,7 +259,7 @@ scripts/             setup.mjs (npm run setup), publish.mjs (npm run publish), w
                      test-changed.mjs (npm run test:changed), ci-changes.mjs (what CI runs for a
                      pull request): plain Node.js, so they run the same on every OS
 notes/<fight>/strat.json  wtfdig's strat notes for the static's strats, written by
-                     npm run import:strat: each mechanic's text for each role and light party, its
+                     npm run import:strat: each mechanic's text for each job type and light party, its
                      image and its source. Input for the draft of a new fight; the site does not
                      read it. Never edit it by hand.
 notes/<fight>/videos/<video id>.json  a guide video's chapters, written by npm run import:video:
@@ -268,18 +268,18 @@ notes/<fight>/videos/<video id>.json  a guide video's chapters, written by npm r
                      time or an attack size from it, and every position read from it is "owner to
                      check". Never edit it by hand.
 src/types/          the shared types, one file per area; index.ts re-exports them all: party
-                     (slots, roles), zones (Point, Zone), overlays (Overlay, Boss), drills (Step,
+                     (roles, job types), zones (Point, Zone), overlays (Overlay, Boss), drills (Step,
                      Scene, Drill), quiz (QuizItem, Picture), abilities (TimelineRow, Ability),
                      fight (Fight, FightSeg, Hit, Choices; a split arena in Fight.platforms and
                      Scene.platforms), reference (ReferenceEntry) and fightData (FightData: what
                      a fight gives the site, its data, arena sizes and full fight, `fullFight`;
                      the contract between the shared code and each fight)
-src/lib/party.ts     party slots: roles, light parties, slot names (SLOT_NAMES), isTank (a type
+src/lib/party.ts     roles: job types (JOB_TYPES), light parties, role names (ROLE_NAMES), isTank (a type
                      guard), otherTank, isSupport (a tank or a healer), partyBy (every other player
                      at a spot).
-                     READY_ROLES are the roles you can pick; add a role there and the type check lists
-                     each bySlot that lacks its slots
-src/lib/slots.ts     answers by slot, role or light party (bySlot, byRole, byHealer, byTank, byLp), and
+                     READY_JOB_TYPES are the job types you can pick; add one there and the type check
+                     lists each byRole that lacks its roles
+src/lib/roles.ts     answers by role, job type or light party (byRole, byJobType, byHealer, byTank, byLp), and
                      assertEveryKey (a record built step by step has a value for every key)
 src/lib/random.ts    seeded random (random, withSeed), pattern codes (newCode, isCode), shuffle
 src/lib/geometry.ts  arena geometry: the arena's CENTER, zones, rotation, inZone, thrownTo (where a
@@ -317,7 +317,7 @@ src/hooks/useFight.ts  useFight (the data of the fight you are on, once FightGat
                      useArenaSizes.ts and useFightScope.ts sit beside it
 src/lib/scene.ts     the boss's moves in a scene (jumpsNext, facingNext), and where he stands between
                      mechanics (bossAfter), for every fight
-src/lib/reference.ts the Cheat Sheet lookups (learnCard, practiceDrill, slotAnswer, referenceByPhase)
+src/lib/reference.ts the Cheat Sheet lookups (learnCard, practiceDrill, roleAnswer, referenceByPhase)
 src/data/fights/index.ts  the catalogue of fights (FIGHTS: each one's id, names and load, an
                      import() of its folder), fightById, and loadFight (its data, loaded once;
                      loadEveryFight). Add a new fight here.
@@ -360,9 +360,9 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      first lines name the file. The BossMod abilities of every fight's sources
                      are in test/data/fights/attacks.test.ts. The
                      tests of scripts/ in test/scripts/, the check of docs/how-it-works.md in test/docs/. The helpers stay in test/ itself.
-                     test/slots.ts gives
-                     the slots each drill of a fight is tested for (slotsOf(fight, id): a role plays
-                     only its drills, Drill.roles). test/m11s.ts builds an
+                     test/roles.ts gives
+                     the roles each drill of a fight is tested for (rolesOf(fight, id): a job type plays
+                     only its drills, Drill.jobTypes). test/m11s.ts builds an
                      M11S fight the way the engine reads it, and gives a card's correct answer
                      (correctAnswer); test/fixtures/testFight is a made-up
                      second fight, small, with every optional part the engine reads (a
@@ -377,7 +377,7 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      and MANY_FIGHTS_TIMEOUT, the time limit of a test that builds many fights.
                      It also gives engineCasesOf (the full fights an engine test builds of a
                      fight: each code of CODES with Random picks, and each value of every pick),
-                     engineFightTest, whose `fights(data, slot)` fixture builds them once per test
+                     engineFightTest, whose `fights(data, role)` fixture builds them once per test
                      file, and eachFight (a loop over built fights that names the code and the
                      picks when a test fails). test/party.ts builds a fight's Practice scenes and
                      full fights once per file for the tests of the other players. test/codes.ts holds the
@@ -509,7 +509,7 @@ rebase, run CI or approve a preview again when `main` moves.
   - Tests (Testing Library, Playwright): find elements by role and text, as a user would.
 - The site is built with React, Tailwind CSS and shadcn/ui, in the usual React shape:
   - A component used by more than one page gets its own file in `src/components/`, named after
-    it (`SlotSwitch.tsx` exports `SlotSwitch`). Inside `src/components/`, every file exports one
+    it (`RoleSwitch.tsx` exports `RoleSwitch`). Inside `src/components/`, every file exports one
     component (not `icons.tsx`, the icon set, or the shadcn/ui files in `ui/`), and only
     components: Biome's `useComponentExportOnlyModules` stops any other export, so Vite's Fast
     Refresh keeps working. A component's plain functions and constants go in `src/lib/`; a few
@@ -544,8 +544,8 @@ rebase, run CI or approve a preview again when `main` moves.
     `files.includes` in `biome.json`), so a new file needs no entry. Biome formats every fight's data
     files like every other file. In them (every folder in `src/data/fights/<id>/`, but its
     top-level `index.ts`, `fightInfo.ts` and `reference.ts`) it skips the lint rules
-    `useTemplate` and `noComponentHookFactories` (a `byRole` key such as `Melee` is a role,
-    not a React component). Every fight's
+    `useTemplate` and `noComponentHookFactories` (a `byJobType` key such as `Melee` is a job
+    type, not a React component). Every fight's
     `sources.json` and generated files stay out: the scripts write them.
   - Imports go one way, and Biome's `noRestrictedImports` stops the rest: the engine
     (`src/lib`, `src/components`, `src/hooks`, `src/pages`, `src/stores`) never imports a
@@ -598,10 +598,12 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Tab**: Home, Watch, Learn, Practice, Challenge, Cheat Sheet. The address and the round name
   are the tab's name in lower case: `/watch`, `/learn`, `/practice`. Only Learn and Practice
   count a round (`RoundTab`).
-- **Role**: on screen, your one of the eight (MT, OT, H1, H2, M1, M2, R1, R2), made of your
-  **job type** (Tank, Healer, Melee, Ranged) and your **light party** (1, 2). The code still says
-  **slot** for the eight (`SlotName`, `useSlotStore`) and `Role` for the job type (`byRole`,
-  `Drill.roles`) until issue #447 renames them.
+- **Role**: your one of the eight (MT, OT, H1, H2, M1, M2, R1, R2): `Role`, `READY_ROLES`,
+  `ROLE_NAMES`, `useRoleStore`, `RoleSwitch`, `byRole`, and `role` for a variable. It is made of
+  your **job type** (Tank, Healer, Melee, Ranged: `JobType`, `JOB_TYPES`, `byJobType`,
+  `Drill.jobTypes`) and your **light party** (1, 2), its two parts (`RoleParts`, `partyOf`). A
+  component's prop for your own role is `you` (in JSX, `role=` is the ARIA attribute). Not
+  "slot": the code called the eight slots until issue #447.
 - **Card**: one Learn question (`QuizItem`): a **mechanic card** (`LEARN_CARDS`,
   `FightData.learnCards`) or a **timeline card**, which asks what comes next (`TIMELINE_CARDS`,
   `FightData.timelineCards`). Learn's deck (`learnDeck`) holds both.
@@ -633,7 +635,7 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Overlay**: a piece drawn on the arena (an attack, a weapon, a tag, a player mark); `Shape`
   draws one.
 - **Mark**: a player's mark on the arena, or the boss (`BossMark`). A player mark
-  (`{t:"mark"}`) has its `label` (the slot name it shows) and its `role`.
+  (`{t:"mark"}`) has its `label` (the role name it shows) and its `jobType` (its colour).
 - **Party**: the other seven players on the arena, each at their spot (`Step.party`,
   `Scene.party`). They go to a step's spot once you answer it; `early` players go when it is asked.
   The **rest formation** is where everyone, you too, stands between mechanics (`restSpot`): the
@@ -683,7 +685,7 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Category**: an ability category of the timeline (raid damage, tank damage...).
   `CategoryIcons` draws its icon, in its colour (rule 14 in `icons.tsx`).
 - **Picture**: an arena picture with its data (`Picture`, `LEARN_PICTURES`, `LearnPicture`).
-- **Round**: the answers so far on one tab, for one slot. The **quick round** is Challenge's 12
+- **Round**: the answers so far on one tab, for one role. The **quick round** is Challenge's 12
   timed cards (`QuickRound`).
 - **Fight data**: one raid fight the site holds (`FightData`), with its id in the address
   (`/m11s/...`). Its **entry** in the catalogue (`FightEntry`, `FIGHTS`) has only its id, its
@@ -815,12 +817,12 @@ The plans are GitHub issues. Run `gh issue list --repo mander77/ffxiv-raid-drill
   sources and folder map. It loads only when Claude opens a file of that fight (its `paths:`:
   `src/data/fights/<id>/`, `test/data/fights/<id>/`, `notes/<id>/`). It names the fight's
   `decisions.md` and does not import it, so the long file loads only when Claude reads it.
-- `docs/new-player-review.md`: the role-play prompt for a usability test, one player per role.
+- `docs/new-player-review.md`: the role-play prompt for a usability test, one player per job type.
 - `docs/ux-review.md`: the prompt for a UX review of the live site.
 - `docs/code-review.md`: the prompt for a whole-codebase review: standards, DRY, sprawl, readability for a new developer, more fights, and speed on phones and desktops.
 - `docs/new-fight.md`: the prompt that drafts a new fight: it asks the owner for the resources,
   imports them, plans the mechanics, builds the mechanics that fights share as a common library,
-  drafts the fight for every role and checks it. It stops for the owner three times.
+  drafts the fight for every job type and checks it. It stops for the owner three times.
 - `docs/typescript-for-csharp.md`: TypeScript features mapped to C#.
 - `README.md`: set-up for a person.
 - `.claude/skills/shadcn/`: the official shadcn/ui skill for Claude Code (from

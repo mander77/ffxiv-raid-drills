@@ -2,9 +2,9 @@ import { assert, describe, test } from "vitest";
 import { arenaPieces } from "../../src/lib/arenaPieces";
 import { rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { answerStep, bossFor, buildPattern } from "../../src/lib/practice";
-import type { Boss, Scene, SlotName, StepResult } from "../../src/types";
+import type { Boss, Role, Scene, StepResult } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
-import { slotsOf } from "../slots";
+import { rolesOf } from "../roles";
 
 /** Every answer of a mechanic, each correct, in order. */
 function correctAnswers(pattern: ReturnType<typeof buildPattern>): StepResult[] {
@@ -22,12 +22,12 @@ function correctAnswers(pattern: ReturnType<typeof buildPattern>): StepResult[] 
 const CLOCK_BOSS: Boss = { x: 50, y: 40, f: 0 };
 
 /** A scene whose first step asks which way the boss faces (north), with the party at rest. */
-const facingScene = (slot: SlotName, facing = true): Scene => ({
+const facingScene = (role: Role, facing = true): Scene => ({
   setup: ["The boss faces a way."],
   rule: ["Go where he faces."],
   boss: { x: 50, y: 50, f: 0 },
   overlays: [],
-  party: { slot },
+  party: { role },
   steps: [
     { question: "Where does he face?", answer: ["North."], zone: { c: [50, 15], r: 8 }, facing },
     { question: "Then where?", answer: ["South."], zone: { c: [50, 85], r: 8 } },
@@ -37,8 +37,8 @@ const facingScene = (slot: SlotName, facing = true): Scene => ({
 describe.each(ENGINE_FIGHTS)("$id", (fight) => {
   test("Practice draws the party, your start and the boss from your answers", () => {
     for (const m of fight.drills) {
-      const slot = slotsOf(fight, m.id)[0];
-      const pattern = buildPattern(m, slot, "K7Q2");
+      const role = rolesOf(fight, m.id)[0];
+      const pattern = buildPattern(m, role, "K7Q2");
       const { scene, quarterTurns } = pattern;
       const before = arenaPieces({ scene, quarterTurns, results: [], showLast: false, hint: false, sizes: fight.arena });
       assert.deepEqual(before.boss, bossFor(scene, quarterTurns, 0, false), m.id);
@@ -54,7 +54,7 @@ describe.each(ENGINE_FIGHTS)("$id", (fight) => {
 
   test("on the fight clock, the clock places the boss and the fight screen draws the party", () => {
     for (const m of fight.drills) {
-      const { scene, quarterTurns } = buildPattern(m, slotsOf(fight, m.id)[0], "K7Q2");
+      const { scene, quarterTurns } = buildPattern(m, rolesOf(fight, m.id)[0], "K7Q2");
       for (const boss of [CLOCK_BOSS, null]) {
         const a = arenaPieces({ scene, quarterTurns, results: [], showLast: false, hint: false, sizes: fight.arena, clock: { boss } });
         assert.deepEqual(a.boss, boss, m.id);
@@ -69,7 +69,7 @@ describe.each(ENGINE_FIGHTS)("$id", (fight) => {
 
   test("Show me gives the step asked's correct area, turned with the pattern", () => {
     for (const m of fight.drills) {
-      const { scene, quarterTurns } = buildPattern(m, slotsOf(fight, m.id)[0], "K7Q2");
+      const { scene, quarterTurns } = buildPattern(m, rolesOf(fight, m.id)[0], "K7Q2");
       const base = stepZone(scene.steps[0], []);
       const a = arenaPieces({ scene, quarterTurns, results: [], showLast: false, hint: true, sizes: fight.arena });
       if (!base) continue;
@@ -79,8 +79,8 @@ describe.each(ENGINE_FIGHTS)("$id", (fight) => {
   });
 
   test("while a step asks about the boss's facing, the tanks resting in front of him fade, and only then", () => {
-    const facedFor = (slot: SlotName, results: StepResult[] = [], facing = true): SlotName[] => [
-      ...arenaPieces({ scene: facingScene(slot, facing), quarterTurns: 0, results, showLast: false, hint: false, sizes: fight.arena })
+    const facedFor = (role: Role, results: StepResult[] = [], facing = true): Role[] => [
+      ...arenaPieces({ scene: facingScene(role, facing), quarterTurns: 0, results, showLast: false, hint: false, sizes: fight.arena })
         .faded,
     ];
     assert.sameMembers(facedFor("H1"), ["MT", "OT"], "the tanks rest over his arrow");
@@ -92,7 +92,7 @@ describe.each(ENGINE_FIGHTS)("$id", (fight) => {
 
   test("on the fight clock, a puddle fades once the clock says it went off", () => {
     for (const m of fight.drills) {
-      const pattern = buildPattern(m, slotsOf(fight, m.id)[0], "K7Q2");
+      const pattern = buildPattern(m, rolesOf(fight, m.id)[0], "K7Q2");
       const { scene, quarterTurns } = pattern;
       const results = correctAnswers(pattern);
       const input = { scene, quarterTurns, results, showLast: true, hint: false, sizes: fight.arena };

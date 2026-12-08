@@ -7,7 +7,7 @@ import type { Ability, Category, TimelineRow } from "./abilities";
 import type { Drill, Phase } from "./drills";
 import type { Choices, Fight, TankSpots } from "./fight";
 import type { Overlay } from "./overlays";
-import type { JobType, SlotName } from "./party";
+import type { JobType, Role } from "./party";
 import type { Picture, QuizItem } from "./quiz";
 import type { ReferenceEntry } from "./reference";
 import type { Point } from "./zones";
@@ -61,7 +61,7 @@ export interface ChoiceRow {
   key: string;
   label: string;
   options: readonly (readonly [string, string])[];
-  /** The roles the pick matters to; every role when left out. Settings shows it only to them. */
+  /** The job types the pick matters to; every job type when left out. Settings shows it only to them. */
   jobTypes?: readonly JobType[];
   order?: readonly (readonly [string, string])[];
 }
@@ -77,7 +77,7 @@ export interface FullFightData {
   /** Choices from saved settings or a link. Anything unknown becomes "random". */
   clean: (x: unknown) => Choices;
   /** One fight. The same code and choices always build the same fight. */
-  build: (s: SlotName, code: string, choices: Choices) => Fight;
+  build: (s: Role, code: string, choices: Choices) => Fight;
   /** The hit on the tanks for a tank buster's name, with the boss at `boss` and the tanks where
       they stand. It draws no player marks: the tanks' own marks are on the arena. */
   busterPieces: (name: string, boss: Point, tanks: TankSpots) => Overlay[];
@@ -104,7 +104,7 @@ export interface FightData {
   /** The Learn card whose answer picture Home shows, and the picture's name for a screen reader. */
   hero: { card: string; label: string };
   /** Learn's pictures, by card id. */
-  pictures: Partial<Record<string, (s: SlotName) => Picture>>;
+  pictures: Partial<Record<string, (s: Role) => Picture>>;
   /** Timeline: the cards, and the rows of the cheat-sheet timeline. */
   timelineCards: readonly QuizItem[];
   timeline: readonly TimelineRow[];

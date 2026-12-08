@@ -1,6 +1,6 @@
 // The Learn cards of Great Wall of Fire.
 
-import { byJobType } from "../../../../../lib/slots";
+import { byJobType } from "../../../../../lib/roles";
 import { TRAIL_DELAY } from "../../attacks";
 import { P2 } from "../../timeline";
 import { type LearnGroup, mq } from "./shared";

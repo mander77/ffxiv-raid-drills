@@ -1,7 +1,7 @@
 // The Learn cards of Raw Steel Trophy, Assault Evolved and Ultimate Trophy Weapons.
 
 import { isTank, otherLightParty } from "../../../../../lib/party";
-import { byJobType, bySlot } from "../../../../../lib/slots";
+import { byJobType, byRole } from "../../../../../lib/roles";
 import type { Question } from "../../../../../types";
 import { AXE_JUMP_RULE, FIRST_WEAPON_RULE, RAW_STEEL_RULE, TORNADO_RULE } from "../../rules";
 import { axeDirsOf, axeSpreadOf } from "../../spots";
@@ -115,7 +115,7 @@ export const WEAPONS: LearnGroup = {
       prompt: "The boss jumps to the SWORD. Where do you go?",
       options: [
         {
-          t: bySlot(s, {
+          t: byRole(s, {
             H1: "The pocket behind him on his left, on the side he jumped from. Light party 1 stacks on you.",
             H2: "The pocket behind him on his right, on the side he jumped from. Light party 2 stacks on you.",
             M1: "The pocket behind him on his left, on the side he jumped from. Stack with H1.",
@@ -128,7 +128,7 @@ export const WEAPONS: LearnGroup = {
           correct: true,
         },
         {
-          t: bySlot(s, {
+          t: byRole(s, {
             H1: "The pocket behind him on his right. Your light party stacks on you.",
             H2: "The pocket behind him on his left. Your light party stacks on you.",
             M1: "The pocket behind him on his right. Stack with your healer.",
@@ -183,7 +183,7 @@ export const WEAPONS: LearnGroup = {
       prompt: "The boss jumps to the SCYTHE. Where do you go?",
       options: [
         {
-          t: bySlot(s, {
+          t: byRole(s, {
             H1: "Close in, at the butt (handle end) of the scythe.",
             H2: "Close in, at the point (blade end) of the scythe.",
             M1: "Close in, relative SW: between the butt and directly behind the boss.",
@@ -196,7 +196,7 @@ export const WEAPONS: LearnGroup = {
           correct: true,
         },
         {
-          t: bySlot(s, {
+          t: byRole(s, {
             H1: "Close in, at the point (blade end) of the scythe.",
             H2: "Close in, at the butt (handle end) of the scythe.",
             M1: "Close in, relative SE: between the point and directly behind the boss.",
@@ -273,7 +273,7 @@ export const ULTIMATE: LearnGroup = {
       prompt: "The tornadoes are up after the last weapon. Which one do you bait?",
       options: [
         {
-          t: bySlot(s, {
+          t: byRole(s, {
             H1: "The west tornado (D), on its north side.",
             H2: "The east tornado (B), on its south side.",
             M1: "The west tornado (D), on its south side.",
@@ -286,7 +286,7 @@ export const ULTIMATE: LearnGroup = {
           correct: true,
         },
         {
-          t: bySlot(s, {
+          t: byRole(s, {
             H1: "The east tornado (B), on its south side.",
             H2: "The west tornado (D), on its north side.",
             M1: "The south tornado (C), on its east side.",

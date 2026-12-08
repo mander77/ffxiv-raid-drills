@@ -1,6 +1,6 @@
 // What the live arena draws: the scene's pieces, your answers, the party, the tethers and the
 // frame, as data. LiveArena draws it; Practice and the fight clock both use it.
-import type { ArenaSizes, Boss, Overlay, Point, Scene, SlotName, Step, StepResult, TakeTether, Zone } from "../types";
+import type { ArenaSizes, Boss, Overlay, Point, Role, Scene, Step, StepResult, TakeTether, Zone } from "../types";
 import { HALO_R, tagBox } from "./drawSizes";
 import { coversFacing, facingAsked } from "./facing";
 import { rot, rotOverlay, rotTakeTether, rotZone, stepZone, takeTetherEnd, thrownTo, unit, zoneCenter, zoneCorners } from "./geometry";
@@ -92,20 +92,20 @@ export interface ArenaPieces {
   /** Your mark at your tether's end before your first click. */
   tetherMark?: Extract<Overlay, { t: "mark" }>;
   /** The other players and where they stand (Practice). */
-  others: [SlotName, Point][];
+  others: [Role, Point][];
   /** The other players' tethers (Practice). */
-  otherTethers: { who: SlotName; portal: Point; at: Point }[];
+  otherTethers: { who: Role; portal: Point; at: Point }[];
   /** The tethers players take, each to its player or its rock (Practice). */
   taken: { line: TakeTether; to: Point }[];
   /** The head marker the arena draws on its mark, and the marker. */
   head?: { mark: Extract<Overlay, { t: "mark" }>; marker: NonNullable<Scene["headMark"]> };
   /** The other players with a head marker while its step is asked (Practice). */
-  marked: [SlotName, Point][];
+  marked: [Role, Point][];
   /** Your mark before your first click (Practice), when the scene does not draw it. */
   myStart: Point | null;
   /** The players whose marks fade (Practice): while a step asks about the boss's facing, they
       stand over the arrow on his ring. Your own start counts with its halo. */
-  faded: ReadonlySet<SlotName>;
+  faded: ReadonlySet<Role>;
   /** The name tags on the arena, which a zone's label keeps clear of. */
   tags: ReturnType<typeof tagBox>[];
   /** Show me's zone. */
@@ -141,7 +141,7 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
 
   // On the fight clock the fight screen draws the party, the tethers and your start: they move
   // with the clock. Practice draws them here, from your answers.
-  const others = clock ? new Map<SlotName, Point>() : partyNow(sc, quarterTurns, results, sizes, sizes.rock ?? 0);
+  const others = clock ? new Map<Role, Point>() : partyNow(sc, quarterTurns, results, sizes, sizes.rock ?? 0);
   const tethers = clock ? { otherTethers: [], taken: [] } : tetherPieces(sc, quarterTurns, results, showLast, asked, sizes, others);
   const head = headMarkPieces(sc, quarterTurns, n, lastSpot, others, clock !== undefined);
   // Your own mark before your first click (Practice), where you stand then, like the others: the
@@ -149,10 +149,10 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
   const drawn = drawnMark(sc, quarterTurns, tethers.tetherMark, head.head);
   const myStart = !clock && n === 0 && !drawn ? youStart(sc, quarterTurns, sizes) : null;
   const facing = facingAsked(sc.steps[asked], boss);
-  const faded = new Set<SlotName>();
+  const faded = new Set<Role>();
   if (facing) {
     for (const [who, at] of others) if (coversFacing(at, facing, sizes.hitbox)) faded.add(who);
-    if (myStart && sc.party && coversFacing(myStart, facing, sizes.hitbox, HALO_R)) faded.add(sc.party.slot);
+    if (myStart && sc.party && coversFacing(myStart, facing, sizes.hitbox, HALO_R)) faded.add(sc.party.role);
   }
 
   // Show me: the correct area of the step asked.
@@ -297,7 +297,7 @@ function tetherPieces(
   showLast: boolean,
   asked: number,
   sizes: ArenaSizes,
-  others: ReadonlyMap<SlotName, Point>,
+  others: ReadonlyMap<Role, Point>,
 ): Pick<ArenaPieces, "yourTether" | "tetherMark" | "otherTethers" | "taken"> {
   const n = results.length;
   const mine = lastClick(results);
@@ -327,7 +327,7 @@ function tetherPieces(
     taken: takesShown
       ? (takes?.lines ?? []).map((t) => {
           const line = rotTakeTether(t, quarterTurns);
-          return { line, to: takeTetherEnd(line, t.by === sc.party?.slot ? youNow : others.get(t.by)) };
+          return { line, to: takeTetherEnd(line, t.by === sc.party?.role ? youNow : others.get(t.by)) };
         })
       : [],
   };
@@ -343,9 +343,9 @@ function headMarkPieces(
   quarterTurns: number,
   n: number,
   lastSpot: Point | undefined,
-  others: ReadonlyMap<SlotName, Point>,
+  others: ReadonlyMap<Role, Point>,
   onClock: boolean,
-): { head?: HeadMark; marked: [SlotName, Point][] } {
+): { head?: HeadMark; marked: [Role, Point][] } {
   const marker = sc.headMark;
   if (marker === undefined || n !== (marker.stepIndex ?? 0)) return { marked: [] };
   const onParty = Boolean(sc.party && !marker.you);
@@ -363,7 +363,7 @@ function headMarkPieces(
 function drawnMark(sc: Scene, quarterTurns: number, tetherMark: Mark | undefined, head: HeadMark | undefined): Point | null {
   if (tetherMark) return [tetherMark.x, tetherMark.y];
   if (head?.marker.you) return [head.mark.x, head.mark.y];
-  const own = sc.overlays.find((o) => o.t === "mark" && o.label === sc.party?.slot);
+  const own = sc.overlays.find((o) => o.t === "mark" && o.label === sc.party?.role);
   return own?.t === "mark" ? rot([own.x, own.y], quarterTurns) : null;
 }
 

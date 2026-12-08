@@ -1,6 +1,6 @@
 // The Learn cards of Arena Split, Massive Meteor and Arcadion Avalanche.
 
-import { byJobType } from "../../../../../lib/slots";
+import { byJobType } from "../../../../../lib/roles";
 import { firstTower } from "../../mechanics/split";
 import { AVALANCHE_RULE, FLATLINER_RULE, massiveRule } from "../../rules";
 import { P3 } from "../../timeline";

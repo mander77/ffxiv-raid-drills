@@ -1,10 +1,10 @@
 // Arena Split: the platforms, the towers and the portals, where everyone resolves each round,
 // and the random rolls.
 
-import { isTank, partyOf, SLOT_NAMES } from "../../../../../lib/party";
+import { isTank, partyOf, ROLE_NAMES } from "../../../../../lib/party";
 import { random, shuffle } from "../../../../../lib/random";
-import { assertEveryKey, byLp } from "../../../../../lib/slots";
-import type { Point, RectZone, SlotName } from "../../../../../types";
+import { assertEveryKey, byLp } from "../../../../../lib/roles";
+import type { Point, RectZone, Role } from "../../../../../types";
 import { PLATFORM_X, PORTAL_OUT } from "../../attacks";
 
 /* ---------- Arena Split ----------
@@ -19,7 +19,7 @@ export type SplitEnd = "north" | "south";
 /** A half of a platform's width: the inner half, next to the boss, or the outer half. */
 export type SplitHalf = "inner" | "outer";
 /** Your platform for the first towers: light party 1 west, light party 2 east (Hector No Buddies). */
-export const homeSide = (s: SlotName): SplitSide => byLp(s, "west", "east");
+export const homeSide = (s: Role): SplitSide => byLp(s, "west", "east");
 export const otherSide = (p: SplitSide): SplitSide => (p === "west" ? "east" : "west");
 export const otherEnd = (e: SplitEnd): SplitEnd => (e === "north" ? "south" : "north");
 export const otherHalf = (h: SplitHalf): SplitHalf => (h === "inner" ? "outer" : "inner");
@@ -75,7 +75,7 @@ export const WAYMARK: Record<SplitSide, Record<SplitEnd, { n: number; p: Point }
 };
 /** The end of your first tower. Hector No Buddies puts tanks and ranged north, healers and melee
     south (H1 SW, H2 SE, R1 NW, R2 NE). */
-export const firstTowerEnd = (s: SlotName): SplitEnd => firstTower(s).end;
+export const firstTowerEnd = (s: Role): SplitEnd => firstTower(s).end;
 export const randomEnd = (): SplitEnd => (random() < 0.5 ? "north" : "south");
 export const randomSide = (): SplitSide => (random() < 0.5 ? "west" : "east");
 export const randomHalf = (): SplitHalf => (random() < 0.5 ? "inner" : "outer");
@@ -100,7 +100,7 @@ export interface Quad {
 }
 /** Where each player resolves one round of tethers and markers: their quadrant, and whether they
     have a tether. Every quadrant holds one tethered player and one marker. */
-export type SplitPlan = Record<SlotName, Quad & { tether: boolean }>;
+export type SplitPlan = Record<Role, Quad & { tether: boolean }>;
 /** Both rounds. */
 export interface SplitPlans {
   r1: SplitPlan;
@@ -108,14 +108,14 @@ export interface SplitPlans {
 }
 /** The first towers (Hector No Buddies): light party 1 west, light party 2 east; tanks and ranged
     north, healers and melee south. */
-export const firstTower = (x: SlotName): Quad => ({
+export const firstTower = (x: Role): Quad => ({
   side: homeSide(x),
   end: isTank(x) || partyOf(x).jobType === "Ranged" ? "north" : "south",
 });
 /** Everyone's first tower. */
-export function firstTowers(): Record<SlotName, Quad> {
-  const towers: Partial<Record<SlotName, Quad>> = Object.fromEntries(SLOT_NAMES.map((x) => [x, firstTower(x)]));
-  assertEveryKey(SLOT_NAMES, towers);
+export function firstTowers(): Record<Role, Quad> {
+  const towers: Partial<Record<Role, Quad>> = Object.fromEntries(ROLE_NAMES.map((x) => [x, firstTower(x)]));
+  assertEveryKey(ROLE_NAMES, towers);
   return towers;
 }
 /* One round, for everyone (Hector's video, 13:00 to 15:40). Each player starts at their tower.
@@ -123,13 +123,13 @@ export function firstTowers(): Record<SlotName, Quad> {
    knockback sends them to, and two on one platform take one end each. A tethered player ends on
    the platform across from their portal: as many cross from each platform, so each ends with two
    tethered players, one at each end. `you` is your own quadrant, which the rest fits around. */
-function planRound(towers: Record<SlotName, Quad>, tethered: readonly SlotName[], you: { who: SlotName } & Quad): SplitPlan {
+function planRound(towers: Record<Role, Quad>, tethered: readonly Role[], you: { who: Role } & Quad): SplitPlan {
   const plan: Partial<SplitPlan> = {};
   plan[you.who] = { side: you.side, end: you.end, tether: tethered.includes(you.who) };
   /** Give each player of `xs` on platform `side` an end, one each, the preferred one when it is free. */
-  const ends = (side: SplitSide, xs: readonly SlotName[], tether: boolean, pref: (x: SlotName) => SplitEnd): void => {
+  const ends = (side: SplitSide, xs: readonly Role[], tether: boolean, pref: (x: Role) => SplitEnd): void => {
     const taken = new Set(
-      SLOT_NAMES.flatMap((x) => {
+      ROLE_NAMES.flatMap((x) => {
         const q = plan[x];
         return q && q.side === side && q.tether === tether ? [q.end] : [];
       }),
@@ -141,11 +141,11 @@ function planRound(towers: Record<SlotName, Quad>, tethered: readonly SlotName[]
     }
   };
   for (const side of SIDES) {
-    const markers = SLOT_NAMES.filter((x) => x !== you.who && !tethered.includes(x) && towers[x].side === side);
+    const markers = ROLE_NAMES.filter((x) => x !== you.who && !tethered.includes(x) && towers[x].side === side);
     ends(side, markers, false, (x) => otherEnd(towers[x].end));
   }
   // How many tethered players cross from each platform: the same on both sides. Yours counts.
-  const from = (side: SplitSide): SlotName[] => tethered.filter((x) => towers[x].side === side);
+  const from = (side: SplitSide): Role[] => tethered.filter((x) => towers[x].side === side);
   const youCross = tethered.includes(you.who) ? you.side !== towers[you.who].side : null;
   const counts = [0, 1, 2].filter((k) => youCross == null || (youCross ? k >= 1 : k <= from(towers[you.who].side).length - 1));
   const k = counts[Math.floor(random() * counts.length)];
@@ -158,13 +158,13 @@ function planRound(towers: Record<SlotName, Quad>, tethered: readonly SlotName[]
     const xs = tethered.filter((x) => x !== you.who && (crossers.includes(x) ? otherSide(towers[x].side) : towers[x].side) === side);
     ends(side, xs, true, (x) => (crossers.includes(x) ? towers[x].end : otherEnd(towers[x].end)));
   }
-  assertEveryKey(SLOT_NAMES, plan);
+  assertEveryKey(ROLE_NAMES, plan);
   return plan;
 }
 /** Four tethers for the first round, two in each light party, so each platform keeps two players
     with no tether. You have one when `yours` is true. */
-function firstTethers(s: SlotName, yours: boolean): SlotName[] {
-  const lp = (n: 1 | 2): SlotName[] => SLOT_NAMES.filter((x) => partyOf(x).lp === n);
+function firstTethers(s: Role, yours: boolean): Role[] {
+  const lp = (n: 1 | 2): Role[] => ROLE_NAMES.filter((x) => partyOf(x).lp === n);
   return ([1, 2] as const).flatMap((n) => {
     const mates = lp(n).filter((x) => x !== s),
       need = 2 - (yours && partyOf(s).lp === n ? 1 : 0);
@@ -172,9 +172,9 @@ function firstTethers(s: SlotName, yours: boolean): SlotName[] {
   });
 }
 /** The other player in your first tower, in your light party (Hector No Buddies): healer and melee, or tank and ranged. */
-const towerMate = (s: SlotName): SlotName => {
+const towerMate = (s: Role): Role => {
   const mine = firstTower(s),
-    mate = SLOT_NAMES.find((x) => x !== s && firstTower(x).side === mine.side && firstTower(x).end === mine.end);
+    mate = ROLE_NAMES.find((x) => x !== s && firstTower(x).side === mine.side && firstTower(x).end === mine.end);
   if (!mate) throw new Error("no tower mate for " + s);
   return mate;
 };
@@ -182,8 +182,8 @@ const towerMate = (s: SlotName): SlotName => {
    and your tower mate both get knocked to the platform's other end. When neither of you has a
    tether, one of you walks back: no source gives a rule ("adjust to each other", Hector's video,
    13:41; "use body language", the Toxic Friends Arena Split raidplan, slide 3). So the try rolls
-   who walks, and both slots learn both ways (the owner, 2026-11-28). */
-export function firstRound(s: SlotName, t1: boolean): { tethered1: SlotName[]; walk: boolean } {
+   who walks, and both roles learn both ways (the owner, 2026-11-28). */
+export function firstRound(s: Role, t1: boolean): { tethered1: Role[]; walk: boolean } {
   const tethered1 = firstTethers(s, t1);
   // The roll is always drawn, so the parts after it keep their codes whatever happens here.
   const roll = random();
@@ -191,25 +191,25 @@ export function firstRound(s: SlotName, t1: boolean): { tethered1: SlotName[]; w
 }
 /** Your tower mate in the first round, when neither of you has a tether, and whether you walked
     back to the tower's end (they stay where the knockback put you both). */
-export function roundPair(s: SlotName, plans: SplitPlans): { who: SlotName; walk: boolean } | undefined {
+export function roundPair(s: Role, plans: SplitPlans): { who: Role; walk: boolean } | undefined {
   const who = towerMate(s);
   if (plans.r1[s].tether || plans.r1[who].tether) return undefined;
   return { who, walk: plans.r1[s].end === firstTower(s).end };
 }
 /** Both rounds for everyone, around your own quadrants: `you1` at the end of the first round,
     `you2` at the end of the second. The tethers swap in the second round. */
-export function splitPlans(s: SlotName, t1: boolean, you1: Quad, you2: Quad, tethered1: SlotName[] = firstTethers(s, t1)): SplitPlans {
+export function splitPlans(s: Role, t1: boolean, you1: Quad, you2: Quad, tethered1: Role[] = firstTethers(s, t1)): SplitPlans {
   const r1 = planRound(firstTowers(), tethered1, { who: s, ...you1 });
   const r2 = planRound(
     r1,
-    SLOT_NAMES.filter((x) => !tethered1.includes(x)),
+    ROLE_NAMES.filter((x) => !tethered1.includes(x)),
     { who: s, ...you2 },
   );
   return { r1, r2 };
 }
 /** Your own path through both rounds, at random, the way the full fight builds it: a tether in one
     round, and a tower that knocks you across or along. */
-export function randomPath(s: SlotName, t1 = random() < 0.5, walk = false): { t1: boolean; you1: Quad; you2: Quad } {
+export function randomPath(s: Role, t1 = random() < 0.5, walk = false): { t1: boolean; you1: Quad; you2: Quad } {
   const tower = firstTower(s),
     across1 = t1 && random() < 0.5,
     across2 = !t1 && random() < 0.5;
@@ -221,14 +221,14 @@ export function randomPath(s: SlotName, t1 = random() < 0.5, walk = false): { t1
   return { t1, you1, you2 };
 }
 /** Both rounds at random, for a Practice try. */
-export function randomSplit(s: SlotName, t1 = random() < 0.5): { t1: boolean; you1: Quad; you2: Quad; plans: SplitPlans } {
+export function randomSplit(s: Role, t1 = random() < 0.5): { t1: boolean; you1: Quad; you2: Quad; plans: SplitPlans } {
   const { tethered1, walk } = firstRound(s, t1),
     path = randomPath(s, t1, walk);
   return { ...path, plans: splitPlans(s, t1, path.you1, path.you2, tethered1) };
 }
 /** A round with you at `you` and the others filling the other places in `order`, one tethered
     player and one marker in each quadrant: for a picture or a test that needs any valid round. */
-export function lineupPlan(s: SlotName, tether: boolean, you: Quad, order: readonly SlotName[] = SLOT_NAMES): SplitPlan {
+export function lineupPlan(s: Role, tether: boolean, you: Quad, order: readonly Role[] = ROLE_NAMES): SplitPlan {
   const plan: Partial<SplitPlan> = {},
     free = order.filter((x) => x !== s);
   plan[s] = { ...you, tether };
@@ -238,20 +238,20 @@ export function lineupPlan(s: SlotName, tether: boolean, you: Quad, order: reado
         const who = side === you.side && end === you.end && t === tether ? undefined : free.shift();
         if (who) plan[who] = { side, end, tether: t };
       }
-  assertEveryKey(SLOT_NAMES, plan);
+  assertEveryKey(ROLE_NAMES, plan);
   return plan;
 }
 /** The other players' tethers in a round: each tethered player's portal. A tether ends on the
     platform across from its portal, at the end away from it, so its portal is on the other side,
     in the other half. */
-export function partyPortals(s: SlotName, plan: SplitPlan, endsSide: SplitSide): Partial<Record<SlotName, Point>> {
+export function partyPortals(s: Role, plan: SplitPlan, endsSide: SplitSide): Partial<Record<Role, Point>> {
   return Object.fromEntries(
-    SLOT_NAMES.filter((x) => x !== s && plan[x].tether).map((x) => [x, portalAt(otherSide(plan[x].side), otherEnd(plan[x].end), endsSide)]),
+    ROLE_NAMES.filter((x) => x !== s && plan[x].tether).map((x) => [x, portalAt(otherSide(plan[x].side), otherEnd(plan[x].end), endsSide)]),
   );
 }
 /** Who stands in a quadrant in a round: its tethered player or its marker. */
-export const whoAt = (plan: SplitPlan, q: Quad, tether: boolean): SlotName | undefined =>
-  SLOT_NAMES.find((x) => plan[x].side === q.side && plan[x].end === q.end && plan[x].tether === tether);
+export const whoAt = (plan: SplitPlan, q: Quad, tether: boolean): Role | undefined =>
+  ROLE_NAMES.find((x) => plan[x].side === q.side && plan[x].end === q.end && plan[x].tether === tether);
 /** Where a player waits for the next towers: the outer corner of the quadrant they ended in, the
     tethered player by the wall and the marker a step in. The app's choice. */
 export const quadCorner = (q: Quad, tether: boolean): Point => [
@@ -259,8 +259,8 @@ export const quadCorner = (q: Quad, tether: boolean): Point => [
   q.end === "north" ? (tether ? 5 : 13) : tether ? 95 : 87,
 ];
 /** Everyone's start for the towers after a round: in the corner of the quadrant they ended in. */
-export const cornersAfter = (s: SlotName, plan: SplitPlan): Partial<Record<SlotName, Point>> =>
-  Object.fromEntries(SLOT_NAMES.filter((x) => x !== s).map((x) => [x, quadCorner(plan[x], plan[x].tether)]));
+export const cornersAfter = (s: Role, plan: SplitPlan): Partial<Record<Role, Point>> =>
+  Object.fromEntries(ROLE_NAMES.filter((x) => x !== s).map((x) => [x, quadCorner(plan[x], plan[x].tether)]));
 /** One round of tethers and Fire Breath markers, as you play it. */
 export interface SplitRound {
   /** You have a tether this round. */
@@ -278,7 +278,7 @@ export interface SplitRound {
   plan: SplitPlan;
   /** The first round with no tether for you and your tower mate: who they are, and whether you
       walked back to the tower's end (roundPair). */
-  pair?: { who: SlotName; walk: boolean };
+  pair?: { who: Role; walk: boolean };
   /** The end of the platforms the side portal lines' portals stand at (random each round). North
       when left out: where BossMod starts the lines. */
   lineEnd?: SplitEnd;
@@ -292,13 +292,13 @@ export const knockFor = (side: SplitSide, portal: Point | null): Knock =>
   portal && (portal[0] < 50 ? "west" : "east") === side ? "across" : "along";
 /** Who has Massive Meteor's stack marker on your platform, and at which end they stand. */
 export interface StackWearer {
-  who: SlotName;
+  who: Role;
   end: SplitEnd;
 }
 /** The stack marker goes on one of the four players of each platform: on you one time in four.
     After the swaps any of the others can be on your platform with you. Random. */
-export function randomStackWearer(s: SlotName, plan: SplitPlan): StackWearer {
-  const mates = SLOT_NAMES.filter((x) => plan[x].side === plan[s].side);
+export function randomStackWearer(s: Role, plan: SplitPlan): StackWearer {
+  const mates = ROLE_NAMES.filter((x) => plan[x].side === plan[s].side);
   const who = mates[Math.floor(random() * mates.length)];
   return { who, end: plan[who].end };
 }

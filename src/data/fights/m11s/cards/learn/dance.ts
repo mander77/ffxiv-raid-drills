@@ -1,7 +1,7 @@
 // The Learn cards of Dance of Domination.
 
-import { otherLightParty, partyOf, slotName } from "../../../../../lib/party";
-import { byJobType } from "../../../../../lib/slots";
+import { otherLightParty, partyOf, roleName } from "../../../../../lib/party";
+import { byJobType } from "../../../../../lib/roles";
 import { DANCE_NORTH_RULE } from "../../rules";
 import { asLine, dancePairOf } from "../../spots";
 import { P1 } from "../../timeline";
@@ -46,13 +46,13 @@ export const DANCE: LearnGroup = {
         { t: asLine(dancePairOf(s)), correct: true },
         // The other light party's spot: the mirror image.
         { t: asLine(dancePairOf(otherLightParty(s))) },
-        // Another role's spot in your light party.
+        // Another job type's spot in your light party.
         {
           t: byJobType(s, {
             Healer: "Relative east, in max melee, with a tank.",
-            Melee: asLine(dancePairOf(slotName({ lp: partyOf(s).lp, jobType: "Healer" }))),
-            Ranged: asLine(dancePairOf(slotName({ lp: partyOf(s).lp, jobType: "Melee" }))),
-            Tank: asLine(dancePairOf(slotName({ lp: partyOf(s).lp, jobType: "Ranged" }))),
+            Melee: asLine(dancePairOf(roleName({ lp: partyOf(s).lp, jobType: "Healer" }))),
+            Ranged: asLine(dancePairOf(roleName({ lp: partyOf(s).lp, jobType: "Melee" }))),
+            Tank: asLine(dancePairOf(roleName({ lp: partyOf(s).lp, jobType: "Ranged" }))),
           }),
         },
         { t: "In the middle, with the party." },

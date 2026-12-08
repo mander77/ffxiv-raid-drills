@@ -47,7 +47,7 @@ test("on a phone one button opens the tabs, and a tab goes there", async ({ page
   await expect(page.getByRole("button", { name: "Tabs. You are on Cheat Sheet" })).toBeVisible();
 });
 
-test("on a phone the tab button and the slot switch share one row", async ({ page }) => {
+test("on a phone the tab button and the role switch share one row", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/sheet");
   const button = page.getByRole("button", { name: "Tabs. You are on Cheat Sheet" });
@@ -192,7 +192,7 @@ test("the Light Party switch changes your role on the Cheat Sheet", async ({ pag
   await expect(page.getByText("Your Timeline as H1")).toBeVisible();
   await page.getByRole("radio", { name: "2" }).click();
   await expect(page.getByText("Your Timeline as H2")).toBeVisible();
-  // The slot stays after a reload.
+  // The role stays after a reload.
   await page.reload();
   await expect(page.getByText("Your Timeline as H2")).toBeVisible();
 });

@@ -28,7 +28,7 @@ src/data/fights/m11s/  M11S, one folder per fight:
                      only this.
   fightInfo.ts       the fight's names and the strats (FIGHT_INFO), for the header and Home
   decisions.md       the owner's decisions and fight facts for M11S only
-  drills.ts          the Practice drills (DRILLS) only: each one's id, title, kind and roles, and
+  drills.ts          the Practice drills (DRILLS) only: each one's id, title, kind and job types, and
                      its build: one function from its mechanic's scenes.ts (danceDrill...); and
                      drillById, which the fight's own code and tests use. A test of shared code
                      finds a drill with practiceDrill(fight, id) (src/lib/reference.ts)
@@ -41,7 +41,7 @@ src/data/fights/m11s/  M11S, one folder per fight:
                      Weapons and its tornadoes, the held weapon and Raw Steel Trophy
     void/            Void Stardust (puddles, Comet, Crushing Comet) and Orbital Omen
     dance/           Dance of Domination: the floor cuts and the pair spots
-    ecliptic/        Ecliptic Stampede for every role, and Heartbreak Kick
+    ecliptic/        Ecliptic Stampede for every job type, and Heartbreak Kick
     split/           Arena Split (plans, towers, portal lines), Massive Meteor, Arcadion Avalanche
     meteorain/       Meteorain (rocks, Fatality tethers, line stacks; TETHER_SETS: what
                      happens in each set with tank tethers)
@@ -50,10 +50,10 @@ src/data/fights/m11s/  M11S, one folder per fight:
   rules.ts           rule lines that a drill, a Learn card or the timeline share, written once
                      (the Great Wall of Fire tank rules, the Void Stardust ending and the far
                      weapon line, the Ecliptic towers...). A line two places show goes here.
-  spots.ts           each slot's spot in words, for the mechanics whose spots a drill, a Learn card
+  spots.ts           each role's spot in words, for the mechanics whose spots a drill, a Learn card
                      and the timeline all name (the Raw Steel axe spread, the Dance pairs, Comet,
                      the meteor drops, Ecliptic Stampede). A card's incorrect answer reads another
-                     slot's spot (otherLightParty) rather than typing it again
+                     role's spot (otherLightParty) rather than typing it again
   pictures/          Learn card pictures: index.ts (LEARN_PICTURES, from every mechanic
                      folder's pictures.ts), helpers.ts (what several mechanics share: the attacks
                      an answer assumes at M11S's sizes, FAKE, and fromDrill) and

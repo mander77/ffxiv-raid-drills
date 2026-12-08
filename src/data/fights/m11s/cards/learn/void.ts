@@ -1,7 +1,7 @@
 // The Learn cards of Void Stardust, Comet and Orbital Omen.
 
-import { byJobType } from "../../../../../lib/slots";
-import type { Question, SlotName } from "../../../../../types";
+import { byJobType } from "../../../../../lib/roles";
+import type { Question, Role } from "../../../../../types";
 import { FAR_WEAPON_RULE, ORBITAL_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE, VOID_OPPOSITE, VOID_STACK_RULE } from "../../rules";
 import { COMET_FIXED_LIST, cometFixed } from "../../spots";
 import { P1, P2 } from "../../timeline";
@@ -15,7 +15,7 @@ const OPEN_SPREAD_OPTIONS: Question["options"] = [
   { t: "Under the boss." },
 ];
 /** Comet's spread: your fixed spot for a tank or a melee, any open spot for the others. */
-function cometOptions(s: SlotName): Question["options"] {
+function cometOptions(s: Role): Question["options"] {
   const spot = cometFixed(s);
   return spot
     ? [

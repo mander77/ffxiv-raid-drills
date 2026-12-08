@@ -12,20 +12,20 @@ import type {
   Preview,
   Reach,
   RectZone,
+  Role,
   Scene,
-  SlotName,
   StepResult,
   Zone,
   ZoneShape,
 } from "../types";
 import { TARGET_R } from "./drawSizes";
 import { CENTER, polar, stepZone, zoneCenter } from "./geometry";
-import { markJobType, partyOf, SLOT_NAMES } from "./party";
+import { markJobType, partyOf, ROLE_NAMES } from "./party";
 import { partyNow, stackedAt } from "./partyRoute";
 import { withSeed } from "./random";
 
 /* ---------- pieces ---------- */
-/** A player in a list of marks: the label the mark shows, and its role colour. */
+/** A player in a list of marks: the label the mark shows, and its job type colour. */
 export type Who = [string, MarkJobType];
 export const tag = (x: number, y: number, s: string): Overlay => ({ t: "tag", x, y, text: s });
 export const mark = (x: number, y: number, l: string, r: MarkJobType): Overlay => ({ t: "mark", x, y, label: l, jobType: r });
@@ -87,7 +87,7 @@ export const PAIRED: Who[] = [
   ["H2", "H"],
   ["R2", "D"],
 ];
-/** Role marks packed in rows of `cols` around c: a stack. */
+/** Player marks packed in rows of `cols` around c: a stack. */
 export function cluster(c: Point, who: Who[] = ALL, cols = 4): Overlay[] {
   const rows = Math.ceil(who.length / cols),
     gap = 5.6;
@@ -97,37 +97,37 @@ export function cluster(c: Point, who: Who[] = ALL, cols = 4): Overlay[] {
     return mark(c[0] + ((i % cols) - (n - 1) / 2) * gap, c[1] + (row - (rows - 1) / 2) * gap, l, r);
   });
 }
-// TS note: `mark(...at(a, r, c), l, role)` spreads the Point tuple into the x and y parameters.
+// TS note: `mark(...at(a, r, c), l, jobType)` spreads the Point tuple into the x and y parameters.
 // TypeScript allows it because it knows a Point has exactly two numbers.
-/** Role marks on a ring of radius r around c, from angle a0, `step` degrees apart. */
+/** Player marks on a ring of radius r around c, from angle a0, `step` degrees apart. */
 export const ring = (who: Who[], r: number, a0 = 0, step = 360 / who.length, c: Point = CENTER): Overlay[] =>
   who.map(([l, jobType], i) => mark(...at(a0 + i * step, r, c), l, jobType));
 /** The pairs, two marks side by side at each spot. */
 export const pairsAt = (spots: Point[]): Overlay[][] => spots.map((p, i) => cluster(p, PAIRED.slice(i * 2, i * 2 + 2), 2));
-/** Where the role marks in a list stand. */
+/** Where the player marks in a list stand. */
 export const spotsOf = (os: Overlay[]): Point[] => os.flatMap((o): Point[] => (o.t === "mark" ? [[o.x, o.y]] : []));
 /** A meteor marker on each player in a list of pieces. */
 export const meteorMarks = (os: Overlay[]): Overlay[] => spotsOf(os).map(([x, y]): Overlay => ({ t: "meteorMark", x, y }));
 /** Where your mark stands in a scene: the drill draws it for you. */
-export function yourSpot(os: Overlay[], s: SlotName): Point {
+export function yourSpot(os: Overlay[], s: Role): Point {
   const m = os.find((o) => o.t === "mark" && o.label === s);
   if (m?.t !== "mark") throw new Error(`the scene has no mark for ${s}`);
   return [m.x, m.y];
 }
 /** Everyone else stacked with you at p. */
-export const around = (s: SlotName, p: Point): Partial<Record<SlotName, Point>> =>
-  Object.fromEntries(SLOT_NAMES.filter((x) => x !== s).map((x) => [x, stackedAt(x, p)]));
+export const around = (s: Role, p: Point): Partial<Record<Role, Point>> =>
+  Object.fromEntries(ROLE_NAMES.filter((x) => x !== s).map((x) => [x, stackedAt(x, p)]));
 
 /* ---------- answer previews ---------- */
 export const show = (pieces: Overlay[], zones: ZoneShape[] = []): Preview => ({ pieces, zones });
 /** A preview with the attack it assumes drawn under it. */
 export const hit = (p: Preview, attack: Overlay[]): Preview => ({ pieces: [...attack, ...p.pieces], zones: p.zones });
 /** Your own mark. */
-export const you = (s: SlotName, p: Point): Overlay => mark(p[0], p[1], s, markJobType(partyOf(s).jobType));
+export const you = (s: Role, p: Point): Overlay => mark(p[0], p[1], s, markJobType(partyOf(s).jobType));
 /** You at p, with that spot circled. */
-export const youAt = (s: SlotName, p: Point, r = 5, more: Overlay[] = []): Preview => show([you(s, p), ...more], [circle(p, r)]);
+export const youAt = (s: Role, p: Point, r = 5, more: Overlay[] = []): Preview => show([you(s, p), ...more], [circle(p, r)]);
 /** You in zone z: at `p` when the zone has a best spot (see Step.stand), else at its shown spot. */
-export const youIn = (s: SlotName, z: Zone, p?: Point): Preview => show([you(s, p ?? zoneCenter(z))], [z]);
+export const youIn = (s: Role, z: Zone, p?: Point): Preview => show([you(s, p ?? zoneCenter(z))], [z]);
 
 /* ---------- a picture from a drill ---------- */
 /** The fight's sizes the other players' routes need: the boss's reach, and the radius of a rock
@@ -152,7 +152,7 @@ export interface DrillPictureOptions extends PartySizes {
     answer zone, with you on your spot (on top of the boss's ring, which can cover a close spot). */
 export function drillPicture(
   drill: Drill,
-  s: SlotName,
+  s: Role,
   v: string | null,
   k: number,
   opts: DrillPictureOptions,
@@ -168,11 +168,11 @@ export function drillPicture(
   const legacy = opts.legacy;
   const start = !legacy
     ? []
-    : Object.entries(sc.party?.start ?? {}).map(([l, p]) => mark(p[0], p[1], l, markJobType(partyOf(l as SlotName).jobType)));
+    : Object.entries(sc.party?.start ?? {}).map(([l, p]) => mark(p[0], p[1], l, markJobType(partyOf(l as Role).jobType)));
   const placed = !legacy?.after
     ? []
     : Object.entries(st.party ?? {}).flatMap(([l, p]) =>
-        p === "you" || l in (sc.party?.start ?? {}) ? [] : [mark(p[0], p[1], l, markJobType(partyOf(l as SlotName).jobType))],
+        p === "you" || l in (sc.party?.start ?? {}) ? [] : [mark(p[0], p[1], l, markJobType(partyOf(l as Role).jobType))],
       );
   // The other players after the step, from a build of its own with a fixed seed, so the picture is
   // the same every time. A drill's random parts move only the others.
@@ -198,7 +198,7 @@ export function drillPicture(
 
 /** Where the other players stand once steps 0 to k of a scene are answered at their correct spots
     (`youStand` instead for step k, where a picture puts you somewhere else in the zone). */
-export function sceneParty(sc: Scene, k: number, sizes: PartySizes, youStand?: Point): Partial<Record<SlotName, Point>> {
+export function sceneParty(sc: Scene, k: number, sizes: PartySizes, youStand?: Point): Partial<Record<Role, Point>> {
   const results: StepResult[] = [];
   sc.steps.slice(0, k + 1).forEach((st, j) => {
     const z = stepZone(st, results);

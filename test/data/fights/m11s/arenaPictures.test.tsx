@@ -16,7 +16,7 @@ import { LEARN_PICTURES } from "../../../../src/data/fights/m11s/pictures";
 import { FightFrameContext, FightFrames } from "../../../../src/hooks/useFightFrame";
 import type { FightState } from "../../../../src/lib/fight";
 import { dist, stepZone, zoneCenter, zoneCorners } from "../../../../src/lib/geometry";
-import { SLOT_NAMES } from "../../../../src/lib/party";
+import { ROLE_NAMES } from "../../../../src/lib/party";
 import { buildPattern } from "../../../../src/lib/practice";
 import { practiceDrill } from "../../../../src/lib/reference";
 import { SPLIT_EASE, SplitEase } from "../../../../src/lib/splitFraming";
@@ -67,7 +67,7 @@ describe("Arena", () => {
       assert.equal(transformOf(container), EAST);
     });
 
-    test("a Learn picture frames your platform, and only with your slot", () => {
+    test("a Learn picture frames your platform, and only with your role", () => {
       const fig = LEARN_PICTURES["k-split-fb"]?.("H1");
       if (!fig) throw new Error("no k-split-fb");
       const mine = render(<LearnPicture fig={fig} answered you="H1" label="x" />);
@@ -378,7 +378,7 @@ describe("LearnPicture", () => {
   test.each(["k-split-kb", "k-split-fb", "k-split-corner", "k-split-towers23"])(
     "%s: after the answer, each other tethered player has a lighter tether from their portal to their mark",
     (id) => {
-      for (const s of SLOT_NAMES) {
+      for (const s of ROLE_NAMES) {
         const f = LEARN_PICTURES[id]?.(s);
         if (!f) throw new Error(`no picture ${id}`);
         const tethered = Object.entries(f.tethers?.party ?? {});

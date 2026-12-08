@@ -15,7 +15,7 @@ import { buildAssault2 } from "../../../../src/data/fights/m11s/mechanics/weapon
 import { cactbot } from "../../../../src/data/fights/m11s/sources";
 import { newFightState, RESULT_HOLD, seek, tickFight, viewOf } from "../../../../src/lib/fight";
 import { round2, stepZone, takeTetherEnd, zoneCenter } from "../../../../src/lib/geometry";
-import { partyOf, READY_SLOTS } from "../../../../src/lib/party";
+import { partyOf, READY_ROLES } from "../../../../src/lib/party";
 import { partyStart, withYourSpot, youStart } from "../../../../src/lib/partyRoute";
 import { buildPattern, drillFor } from "../../../../src/lib/practice";
 import { practiceDrill } from "../../../../src/lib/reference";
@@ -24,7 +24,7 @@ import type { StepResult } from "../../../../src/types";
 import { CODES, eachOf, variantOf } from "../../../codes";
 import { MANY_FIGHTS_TIMEOUT } from "../../../fights";
 import { render as renderIn } from "../../../render";
-import { slotsOf } from "../../../slots";
+import { rolesOf } from "../../../roles";
 
 /** Draws ui in M11S. */
 const render = (ui: ReactNode) => renderIn(ui, { fight: M11S });
@@ -283,7 +283,7 @@ test.each(["m-split-tower", "m-split-fire", "m-split-towers2"])(
     const drill = practiceDrill(M11S, id);
     // Three codes of each variant: with your tether and without. Drawing every code is too slow.
     const codes = (drill.variants ?? []).flatMap((v) => CODES.filter((c) => variantOf(drill, c) === v).slice(0, 3));
-    for (const s of slotsOf(M11S, id))
+    for (const s of rolesOf(M11S, id))
       eachOf(codes, (code) => {
         const { scene } = buildPattern(drill, s, code),
           others = scene.tethers?.party ?? {},
@@ -625,12 +625,12 @@ test("Practice: before your first click your own mark stands at your rest spot, 
 
 test("Practice: before your first click every mechanic shows your own mark once", () => {
   for (const drill of DRILLS)
-    for (const slot of (["H1", "H2", "MT", "OT"] as const).filter((x) => drillFor(drill, x)))
+    for (const role of (["H1", "H2", "MT", "OT"] as const).filter((x) => drillFor(drill, x)))
       for (const code of ["K7Q2", "5MPA", "ZZ99"]) {
-        const { scene, quarterTurns } = buildPattern(drill, slot, code);
+        const { scene, quarterTurns } = buildPattern(drill, role, code);
         if (!scene.party) continue;
         render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
-        assert.lengthOf(screen.queryAllByText(slot), 1, `${drill.id} ${slot} ${code}`);
+        assert.lengthOf(screen.queryAllByText(role), 1, `${drill.id} ${role} ${code}`);
         cleanup();
       }
 });
@@ -639,13 +639,13 @@ test("Meteorain: Last Line Stack: the tethers and their portals are gone once th
   // The last tethers hit at the third Foregone Fatality, before the fourth Line Stack's answer is
   // due. From then on, through Triple Tyrannhilation, no tether or portal is on the arena.
   const drill = practiceDrill(M11S, "m-meteor-4");
-  for (const slot of slotsOf(M11S, drill.id))
+  for (const role of rolesOf(M11S, drill.id))
     eachOf(CODES.slice(0, 8), (code) => {
-      const { scene, quarterTurns } = buildPattern(drill, slot, code);
+      const { scene, quarterTurns } = buildPattern(drill, role, code);
       const results: StepResult[] = [];
       scene.steps.forEach((st, i) => {
         // While the first step is asked, the tethers are there to take or to see.
-        const name = `${slot} step ${i + 1}`;
+        const name = `${role} step ${i + 1}`;
         for (const showLast of i === 0 ? [false] : [true, false]) {
           const { container, unmount } = render(
             <LiveArena scene={scene} quarterTurns={quarterTurns} results={[...results]} showLast={showLast} hint={false} />,
@@ -719,28 +719,28 @@ const ON_FLOOR: readonly (readonly [keyof typeof METEOR_ROCKS, number, number])[
 ];
 
 test(
-  "the full fight: every Meteorain rock shows from when it lands until it leaves, and a broken one never shows whole again, for every pick and slot",
+  "the full fight: every Meteorain rock shows from when it lands until it leaves, and a broken one never shows whole again, for every pick and role",
   () => {
     // The player's frames through Meteorain and Triple Tyrannhilation, drawn each time the view
     // changes. Most picks leave Meteorain as it is, so a frame drawn before is not drawn again,
-    // and a fight whose stretch is the same as one played before for its slot is not played again.
+    // and a fight whose stretch is the same as one played before for its role is not played again.
     const drawn = new Map<string, Rocks>(),
       played = new Set<string>();
     const start = cactbot("Cosmic Kiss") - 1,
       end = cactbot("Shockwave", 3) + ROW_END_STAYS + 2;
-    for (const slot of READY_SLOTS)
+    for (const role of READY_ROLES)
       for (const row of CHOICE_ROWS)
         for (const [value] of row.options) {
-          const fight = M11S.fullFight.build(slot, CODES[0], { ...RANDOM, [row.key]: value });
+          const fight = M11S.fullFight.build(role, CODES[0], { ...RANDOM, [row.key]: value });
           // The stretch: every mechanic on the arena in it, and every rock.
           const stretch = JSON.stringify([
-            slot,
+            role,
             fight.segs.filter((seg) => seg.from < end && seg.due[seg.due.length - 1] + RESULT_HOLD > start),
             fight.rocks,
           ]);
           if (played.has(stretch)) continue;
           played.add(stretch);
-          const name = `${slot}, ${row.key} ${value}`;
+          const name = `${role}, ${row.key} ${value}`;
           const check = rockWatch(name);
           const s = newFightState("watch", fight);
           seek(s, start);
@@ -774,11 +774,11 @@ test(
 
 test("Practice: Meteorain: Last Line Stack: a rock a Shockwave broke never shows whole again, while asked or reviewed", () => {
   const drill = practiceDrill(M11S, "m-meteor-4");
-  for (const slot of slotsOf(M11S, drill.id)) {
-    const { scene, quarterTurns } = buildPattern(drill, slot, CODES[0]);
+  for (const role of rolesOf(M11S, drill.id)) {
+    const { scene, quarterTurns } = buildPattern(drill, role, CODES[0]);
     const results: StepResult[] = [];
     // Each step asked, then answered: the way a try goes, and the way the review chips step through it.
-    const check = rockWatch(slot);
+    const check = rockWatch(role);
     scene.steps.forEach((st, i) => {
       for (const showLast of i === 0 ? [false] : [true, false]) {
         check(
@@ -787,7 +787,7 @@ test("Practice: Meteorain: Last Line Stack: a rock a Shockwave broke never shows
         );
       }
       const z = stepZone(st, results);
-      if (!z) throw new Error(`${slot} step ${i + 1}: no zone`);
+      if (!z) throw new Error(`${role} step ${i + 1}: no zone`);
       results.push({ spot: st.stand ?? zoneCenter(z), correct: true, zone: z, drop: null });
     });
     for (const showLast of [true, false]) {
@@ -798,25 +798,25 @@ test("Practice: Meteorain: Last Line Stack: a rock a Shockwave broke never shows
 
 test("Practice: Meteorain: Last Line Stack: the Line Stack cracks the NE rock, which explodes with the next step", () => {
   const drill = practiceDrill(M11S, "m-meteor-4");
-  for (const slot of slotsOf(M11S, drill.id)) {
-    const { scene, quarterTurns } = buildPattern(drill, slot, CODES[0]);
+  for (const role of rolesOf(M11S, drill.id)) {
+    const { scene, quarterTurns } = buildPattern(drill, role, CODES[0]);
     const st = scene.steps[0];
     const z = stepZone(st, []);
-    if (!z) throw new Error(`${slot}: no zone`);
+    if (!z) throw new Error(`${role}: no zone`);
     const results: StepResult[] = [{ spot: st.stand ?? zoneCenter(z), correct: true, zone: z, drop: null }];
     // The answer: cracked. The next step asked: its explosion, with the rock's pieces in it.
-    assert.equal(drawnRocks({ scene, quarterTurns, results, showLast: true, hint: false }).get("ne2"), "broken", slot);
+    assert.equal(drawnRocks({ scene, quarterTurns, results, showLast: true, hint: false }).get("ne2"), "broken", role);
     const { container, unmount } = render(
       <LiveArena scene={scene} quarterTurns={quarterTurns} results={results} showLast={false} hint={false} />,
     );
-    assert.equal(container.querySelectorAll("g.burst").length, 1, slot);
+    assert.equal(container.querySelectorAll("g.burst").length, 1, role);
     unmount();
     // The Line Stack's answer says how long until it explodes: from cactbot.
-    if (partyOf(slot).jobType !== "Tank")
+    if (partyOf(role).jobType !== "Tank")
       assert.include(
         st.answer,
         `It explodes ${(cactbot("Explosion", 5) - cactbot("Fearsome Fireball", 4)).toFixed(1)} seconds later: walk out.`,
-        slot,
+        role,
       );
   }
 });
@@ -839,21 +839,21 @@ test("Meteorain: in Practice, a tank's tether runs to its rock until the tank ta
     a !== undefined && Math.abs(a[0] - b[0]) < 0.02 && Math.abs(a[1] - b[1]) < 0.02;
   for (const id of ["m-meteor-2", "m-meteor-3"]) {
     const drill = practiceDrill(M11S, id);
-    for (const slot of ["MT", "OT"] as const)
+    for (const role of ["MT", "OT"] as const)
       eachOf(CODES.slice(0, 8), (code) => {
-        const { scene, quarterTurns } = buildPattern(drill, slot, code);
+        const { scene, quarterTurns } = buildPattern(drill, role, code);
         const lines = scene.tethers?.take?.lines ?? [];
-        assert.lengthOf(lines, 2, `${id} ${slot}: both tethers`);
+        assert.lengthOf(lines, 2, `${id} ${role}: both tethers`);
         const props = { scene, quarterTurns, hint: false };
         // While you are asked, each runs to its rock, unless its tank starts in its path: a tether
         // takes whoever stands in it, so it is theirs from the start.
         const asked = endsOf({ ...props, results: [], showLast: false });
         const others = partyStart(scene, quarterTurns, M11S.arena);
         for (const l of lines) {
-          const start = l.by === slot ? youStart(scene, quarterTurns, M11S.arena) : others.get(l.by);
+          const start = l.by === role ? youStart(scene, quarterTurns, M11S.arena) : others.get(l.by);
           const end = takeTetherEnd(l, start ?? undefined);
           if (end !== l.rock) takenAtStart++;
-          assert.ok(near(asked.get(`${round2(l.portal.x)},${round2(l.portal.y)}`), end), `${id} ${slot}: ${l.by}'s runs to ${end}`);
+          assert.ok(near(asked.get(`${round2(l.portal.x)},${round2(l.portal.y)}`), end), `${id} ${role}: ${l.by}'s runs to ${end}`);
         }
         // Once you answer on your tether, it runs to you, and the other tank's to them.
         const st = scene.steps[0],
@@ -862,11 +862,11 @@ test("Meteorain: in Practice, a tank's tether runs to its rock until the tank ta
         const p = st.stand ?? zoneCenter(z);
         const answered = endsOf({ ...props, results: [{ spot: p, correct: true, zone: z, drop: null }], showLast: true });
         for (const l of lines) {
-          const spot = l.by === slot ? p : st.party?.[l.by];
-          if (!Array.isArray(spot)) throw new Error(`${id} ${slot}: ${l.by} has no spot of their own`);
+          const spot = l.by === role ? p : st.party?.[l.by];
+          if (!Array.isArray(spot)) throw new Error(`${id} ${role}: ${l.by} has no spot of their own`);
           assert.ok(
             near(answered.get(`${round2(l.portal.x)},${round2(l.portal.y)}`), spot),
-            `${id} ${slot}: ${l.by}'s tether ends at ${l.by}`,
+            `${id} ${role}: ${l.by}'s tether ends at ${l.by}`,
           );
         }
       });

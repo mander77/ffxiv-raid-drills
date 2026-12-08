@@ -2,7 +2,7 @@
 // Domination and Ultimate Trophy Weapons.
 
 import { random } from "../../../../lib/random";
-import type { FightSeg, SlotName } from "../../../../types";
+import type { FightSeg, Role } from "../../../../types";
 import { behind, FIRST_PUDDLE, randomStackHealer, voidAgain, voidIntoWeapons } from "../mechanics/void";
 import { assaultScene, buildAssault, buildAssault2, buildUltimate, ultimateScene } from "../mechanics/weapons";
 import { bossmod, cactbot, castStart, tenth, ultimateSpawns } from "../sources";
@@ -37,7 +37,7 @@ const JUMPS_ULTIMATE = [
 export const puddles = (n: number): number[] => [cactbot("Cometite 1", n), cactbot("Cometite 2", n), cactbot("Cometite 3", n)];
 
 /** Phase 1's segments, and the random parts that later phases and the fight's summary need. */
-export function phase1(s: SlotName, c: M11sChoices) {
+export function phase1(s: Role, c: M11sChoices) {
   const w1 = choose(c.raw, random() < 0.5 ? "axe" : "scythe"),
     w2 = w1 === "axe" ? "scythe" : "axe";
   const stackFirst = choose(c.void, random() < 0.5 ? "stack" : "spread") === "stack";
@@ -152,7 +152,7 @@ export type Phase1 = ReturnType<typeof phase1>;
 
 /** The healer with Crushing Comet's stack marker, in the Void Stardust that ends in a stack. It is
     random too, so it is drawn after every other random part. */
-export function drawVoidStacks(s: SlotName, p1: Phase1): void {
+export function drawVoidStacks(s: Role, p1: Phase1): void {
   const comet = randomStackHealer(s);
   p1.void1.scene = voidIntoWeapons(s, !p1.stackFirst, p1.A2, comet);
   p1.void2.scene = voidAgain(s, p1.stackFirst, p1.lastBoss, comet);

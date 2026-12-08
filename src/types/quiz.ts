@@ -2,7 +2,7 @@
 
 import type { Lines, Phase, TakeTether } from "./drills";
 import type { Boss, Overlay } from "./overlays";
-import type { SlotName } from "./party";
+import type { Role } from "./party";
 import type { Point, ZoneShape } from "./zones";
 
 /** What one answer looks like on the arena, correct or incorrect: the pieces it adds, and the spots
@@ -27,12 +27,12 @@ export interface Picture {
   note?: string;
   /** Where the other players stand on the answer picture. A player the picture draws itself keeps
       their own mark. */
-  party?: Partial<Record<SlotName, Point>>;
+  party?: Partial<Record<Role, Point>>;
   /** For a picture with tethers. `party`: the other players' tethers on the answer picture, each
       tethered player's portal; each runs to where that player stands in `party`, lighter than
       yours. `take`: tethers a player takes; each runs to its player once the picture has them on
       its line (their mark, or on the answer their spot in `party`), else to its rock. */
-  tethers?: { party?: Partial<Record<SlotName, Point>>; take?: readonly TakeTether[] };
+  tethers?: { party?: Partial<Record<Role, Point>>; take?: readonly TakeTether[] };
 }
 
 export interface Option {
@@ -52,7 +52,7 @@ export interface QuizItem {
   /** The phase of a Learn card, or "Timeline" on every Timeline card. */
   phase: Phase | "Timeline";
   time: string;
-  build: (s: SlotName) => Question;
+  build: (s: Role) => Question;
 }
 
 /** How often you answered one question or drill (`seen`), and how often you were correct. */

@@ -6,7 +6,7 @@ import * as ref from "../../src/lib/reference";
 import type { FightData, QuizItem } from "../../src/types";
 import { TEST_FIGHT } from "../fixtures/testFight";
 
-/** A Learn card in a phase, whose answer is the same for every slot, or names your light party. */
+/** A Learn card in a phase, whose answer is the same for every role, or names your light party. */
 const card = (id: string, phase: string, byLightParty = false): QuizItem => ({
   id,
   order: 1,
@@ -49,8 +49,8 @@ test("an id that is not a card or a drill throws", () => {
 });
 
 test("only the answers that differ between H1 and H2 are your own", () => {
-  assert.equal(ref.slotAnswer(TWO_PHASES, "b", "H1"), "Light party 1's side.");
-  assert.equal(ref.slotAnswer(TWO_PHASES, "b", "H2"), "Light party 2's side.");
-  assert.isUndefined(ref.slotAnswer(TWO_PHASES, "a", "H1"));
-  assert.isUndefined(ref.slotAnswer(TEST_FIGHT, "t-learn", "H1"));
+  assert.equal(ref.roleAnswer(TWO_PHASES, "b", "H1"), "Light party 1's side.");
+  assert.equal(ref.roleAnswer(TWO_PHASES, "b", "H2"), "Light party 2's side.");
+  assert.isUndefined(ref.roleAnswer(TWO_PHASES, "a", "H1"));
+  assert.isUndefined(ref.roleAnswer(TEST_FIGHT, "t-learn", "H1"));
 });

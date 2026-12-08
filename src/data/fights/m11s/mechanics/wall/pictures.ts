@@ -1,15 +1,15 @@
 // The Learn picture of Great Wall of Fire.
 import { CENTER } from "../../../../../lib/geometry";
 import { circle, cluster, mark, NONTANK, ring, say, show, target } from "../../../../../lib/picture";
-import { byJobType } from "../../../../../lib/slots";
-import type { Overlay, Picture, Point, SlotName } from "../../../../../types";
+import { byJobType } from "../../../../../lib/roles";
+import type { Overlay, Picture, Point, Role } from "../../../../../types";
 import { WALL_SECOND_FACING, WALL_SPOTS, wallOfFire } from "../../attacks";
 import { proteans, RAIDWIDE, stackHit } from "../../pictures/helpers";
 import { BOSS } from "../shared";
 import { WALL_INVULN_TANKS } from "./plan";
 
 /** These Learn pictures, by card id. */
-export const WALL_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
+export const WALL_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
   // The first time, as the drill has it: the MT in front on the north line with an invuln, a
   // little east of its middle so waymark A stays readable (still inside the line), and the OT
   // waiting off both lines.

@@ -5,15 +5,15 @@ import { useFightScope } from "../hooks/useFightScope";
 import { FightPicker } from "./FightPicker";
 import { ModeToggle } from "./ModeToggle";
 import { PageContainer } from "./PageContainer";
+import { RoleSwitch } from "./RoleSwitch";
 import { ShareButton } from "./ShareButton";
-import { SlotSwitch } from "./SlotSwitch";
 import { TabMenu } from "./TabMenu";
 import { TabNav } from "./TabNav";
 
 /** The header at the top of every page, a slate band. On a wide screen it has two rows, so the
     page below gets more room: the name and the strats, then Light/dark and Share on the right; the
-    tabs along the bottom (the one you are on in celery), with the slot switch on the right. On a
-    narrower screen the tabs are one button that opens them (TabMenu), beside the slot switch when
+    tabs along the bottom (the one you are on in celery), with the role switch on the right. On a
+    narrower screen the tabs are one button that opens them (TabMenu), beside the role switch when
     they fit, under it when not.
     It stays at the top of the screen only on a wide screen. On a phone it is three or four rows tall,
     so it scrolls away with the page and never covers the arena. */
@@ -58,14 +58,14 @@ export function Header() {
             ))}
           </ul>
         </div>
-        {/* The last row: the tabs on the left, joined to the line under the header, and the slot
+        {/* The last row: the tabs on the left, joined to the line under the header, and the role
             switch on the right. Below lg the tabs do not fit beside the switch, so one button with
             the tab you are on opens them (TabMenu). The row wraps upward (wrap-reverse) when it
             is too narrow: the switch moves above, and the tab stays on the line. */}
         <div className="col-span-2 flex flex-wrap-reverse items-start justify-between gap-x-2 gap-y-2">
           <TabNav className="max-lg:hidden" />
           <TabMenu className="lg:hidden" />
-          <SlotSwitch className="grow pb-0.5" />
+          <RoleSwitch className="grow pb-0.5" />
         </div>
       </PageContainer>
     </header>

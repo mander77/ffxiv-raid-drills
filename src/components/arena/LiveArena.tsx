@@ -152,7 +152,7 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
             {a.yourTether && <Tether portal={a.yourTether.portal} to={a.yourTether.to} fixed={a.yourTether.fixed} />}
             {edge && <PortalEdge at={edge.at} half={edge.half} />}
             {a.taken.map(({ line, to }) => (
-              <TakenTether key={line.by} tether={line} to={to} other={line.by !== sc.party?.slot} />
+              <TakenTether key={line.by} tether={line} to={to} other={line.by !== sc.party?.role} />
             ))}
           </>
         ),
@@ -214,10 +214,10 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
               <g
                 className="start"
                 transform={`translate(${round2(a.myStart[0])} ${round2(a.myStart[1])})`}
-                data-faded={a.faded.has(sc.party.slot) || undefined}
+                data-faded={a.faded.has(sc.party.role) || undefined}
               >
                 <circle className="runhalo" r={HALO_R} />
-                <Shape overlay={{ t: "mark", x: 0, y: 0, label: sc.party.slot, jobType: markJobType(partyOf(sc.party.slot).jobType) }} />
+                <Shape overlay={{ t: "mark", x: 0, y: 0, label: sc.party.role, jobType: markJobType(partyOf(sc.party.role).jobType) }} />
               </g>
             )}
             {last && !last.result.missed && (

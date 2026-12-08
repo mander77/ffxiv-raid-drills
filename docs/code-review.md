@@ -22,7 +22,7 @@ THE APP
   Remove it when you are done. Name the commit you reviewed at the top of the report.
 - A static single-page app (React 19, TypeScript strict, Vite, Tailwind CSS 4, shadcn/ui,
   React Router, Zustand, Vitest, Playwright, Biome), hosted on Cloudflare as static files. It
-  teaches raid fights from Final Fantasy XIV. Today: one fight (M11S) and every role.
+  teaches raid fights from Final Fantasy XIV. Today: one fight (M11S) and every job type.
 - Read first: CLAUDE.md (the code map, "Rules for the code", "Words in the code"),
   .claude/rules/fight-m11s.md (the map of M11S's folder), then docs/decisions.md and
   src/data/fights/m11s/decisions.md ("Ideas the owner rejected": do not propose them again).

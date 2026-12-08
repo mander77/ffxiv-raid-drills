@@ -24,8 +24,8 @@ import {
   youAt,
   youIn,
 } from "../../../../../lib/picture";
-import { byJobType, byLp, bySlot } from "../../../../../lib/slots";
-import type { Overlay, Picture, Point, SlotName } from "../../../../../types";
+import { byJobType, byLp, byRole } from "../../../../../lib/roles";
+import type { Overlay, Picture, Point, Role } from "../../../../../types";
 import { axeHit, gust, rawSteelBuster, rawSteelImpact, sharedCone, swordCross, tankCone } from "../../attacks";
 import { FAKE, fakeCircle, fakeDonut, fromDrill, proteans, spreadHits, stackHit, weapons } from "../../pictures/helpers";
 import { AXE_SPREAD_SPOTS, AXE_TANKS, atAngle, CLOCK, faceApproach, type JumpWeapon, type JumpWeaponType, TORNADO_BAITS } from "./plan";
@@ -43,18 +43,18 @@ function gustsFrom(t: Point): Overlay[] {
 }
 
 /** The other players for one weapon, from the jump set's own step. */
-function jumpParty(s: SlotName, type: JumpWeaponType, a: number): Partial<Record<SlotName, Point>> {
+function jumpParty(s: Role, type: JumpWeaponType, a: number): Partial<Record<Role, Point>> {
   const st = buildJumpSet(s, [{ a, p: atAngle(a), type }]).steps[0],
     me = st.stand ?? (st.zone ? zoneCenter(st.zone) : CENTER);
   const stack = withYourSpot(st, { spot: me, zone: st.zone });
-  return Object.fromEntries(Object.entries(st.party ?? {}).map(([x, p]) => [x, p === "you" ? (stack.get(x as SlotName) ?? me) : p]));
+  return Object.fromEntries(Object.entries(st.party ?? {}).map(([x, p]) => [x, p === "you" ? (stack.get(x as Role) ?? me) : p]));
 }
 
 /** The boss jumps from the middle to one weapon. `zone` is your spot, `zoneOther` the spot of the
-    same role in the other light party,
+    same job type in the other light party,
     and `hits` what the weapon really does. The question names the weapon, so its name tag is
     left out: the boss stands on it anyway. */
-function jump(s: SlotName, type: JumpWeaponType, a: number) {
+function jump(s: Role, type: JumpWeaponType, a: number) {
   const W: JumpWeapon[] = [{ a, p: atAngle(a), type }],
     R = buildJumpSet(s, W),
     st = R.steps[0],
@@ -99,9 +99,9 @@ const ULT: Array<[number, JumpWeaponType]> = [
   [270, "sword"],
   [0, "scythe"],
 ];
-const ultSet = (s: SlotName) => buildJumpSet(s, weapons(ULT));
+const ultSet = (s: Role) => buildJumpSet(s, weapons(ULT));
 /** The pieces of the weapons whose spawn index passes `keep`, with their order numbers. */
-function ultPart(s: SlotName, keep: (i: number) => boolean): Overlay[] {
+function ultPart(s: Role, keep: (i: number) => boolean): Overlay[] {
   const R = ultSet(s);
   return [...R.overlays.filter((o) => o.spawn != null && keep(o.spawn)), ...R.W.map((w, i) => numAt(w, i + 1)).filter((_o, i) => keep(i))];
 }
@@ -122,10 +122,10 @@ const AXE_SPREAD = NONTANK.map(([l, r]) => mark(...AXE_SPREAD_SPOTS[l], l, r));
 const AXE_HITS = [rawSteelBuster(AXE_TANKS), ...spreadHits(AXE_SPREAD, rawSteelImpact)];
 
 /** Raw Steel Trophy's axe, for the six who spread. */
-function rawAxePic(s: SlotName): Picture {
+function rawAxePic(s: Role): Picture {
   const d = fromDrill("m-raw-axe", s),
     co = AXE_SPREAD_SPOTS[otherLightParty(s)];
-  // On the other light party's spot for your role, a step to its side: their spread and yours
+  // On the other light party's spot for your job type, a step to its side: their spread and yours
   // both hit you both.
   const onThem = [...AXE_SPREAD.filter((o) => !(o.t === "mark" && o.label === s)), you(s, [co[0] - 7, co[1]])];
   const south = cluster([50, 66], NONTANK, 3),
@@ -142,7 +142,7 @@ function rawAxePic(s: SlotName): Picture {
 }
 
 /** Raw Steel Trophy's axe, for a tank: you stack with the other tank in front for the Shared Tank Buster. */
-function tankAxePic(s: SlotName): Picture {
+function tankAxePic(s: Role): Picture {
   const d = fromDrill("m-raw-axe", s),
     far: Point = [50, 92],
     south = [...cluster([50, 66], NONTANK, 3), you(s, [61.5, 66])];
@@ -162,10 +162,10 @@ function tankAxePic(s: SlotName): Picture {
 }
 
 /** The other tank's Raw Steel scythe spot, for a picture where the tanks stand apart. */
-const TANK_SPOT_OTHER = (s: SlotName): Point => (s === "MT" ? [63, 36] : [37, 36]);
+const TANK_SPOT_OTHER = (s: Role): Point => (s === "MT" ? [63, 36] : [37, 36]);
 
 /** These Learn pictures, by card id. */
-export const WEAPONS_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
+export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
   "k-raw-first": (s) => {
     const d = fromDrill("m-raw-scythe", s),
       north = cluster([50, 35], NONTANK, 3),
@@ -358,7 +358,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: SlotName) => Picture>>
   "k-ult-tornado": (s) => {
     const d = fromDrill("m-tornado", s),
       d2 = fromDrill("m-tornado", otherLightParty(s));
-    const own = bySlot<Point>(s, {
+    const own = byRole<Point>(s, {
         H1: [20, 50],
         H2: [80, 50],
         M1: [20, 50],
@@ -368,7 +368,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: SlotName) => Picture>>
         MT: [50, 16],
         OT: [50, 84],
       }),
-      oth = bySlot<Point>(s, {
+      oth = byRole<Point>(s, {
         H1: [80, 50],
         H2: [20, 50],
         M1: [50, 84],
@@ -416,7 +416,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: SlotName) => Picture>>
     // The words go on the side of the tornado away from your mark and from the waymarks: below it
     // for H1 and R2, above it for H2 and M1, west of it for M2 (waymark C is above the south
     // tornado), east of it for R1 (waymark A is below the north one).
-    const [first, second] = bySlot<[Point, Point]>(s, {
+    const [first, second] = byRole<[Point, Point]>(s, {
       H1: [
         [0, 9],
         [0, 14],
@@ -468,7 +468,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: SlotName) => Picture>>
 
 /** Where the other players stand on these answer pictures, for the pictures that do not get it
     from their drill step (fromDrill). */
-export const WEAPONS_PARTY: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
+export const WEAPONS_PARTY: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>>> = {
   "k-sword": (s) => jumpParty(s, "sword", 270),
   "k-axe": (s) => jumpParty(s, "axe", 90),
   "k-scythe": (s) => jumpParty(s, "scythe", 180),

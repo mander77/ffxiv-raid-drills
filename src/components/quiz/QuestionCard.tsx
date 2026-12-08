@@ -10,7 +10,7 @@ import { isPageKey } from "../../lib/dom";
 import { timerOf } from "../../lib/quickRound";
 import { shuffle } from "../../lib/random";
 import { timelineRowOf } from "../../lib/timelineCard";
-import type { Option, QuizItem, SlotName } from "../../types";
+import type { Option, QuizItem, Role } from "../../types";
 import { ArenaFrame } from "../arena/ArenaFrame";
 import { LearnPicture } from "../arena/LearnPicture";
 import { PromptBar } from "../PromptBar";
@@ -26,7 +26,7 @@ type ShownOption = Option & { k: number };
 
 export interface QuestionCardProps {
   item: QuizItem;
-  slot: SlotName;
+  you: Role;
   /** Pick an answer, then lock it in (Learn); on a card whose picture shows its answers, you see
       the pick there. Without it, one click answers, which also trains fast choices in the timed
       round. */
@@ -48,10 +48,10 @@ export interface QuestionCardProps {
 
 /** A multiple-choice card. A mechanic card has an arena picture, and its answers show on the
     picture before you lock one in. A timeline card has a picture of the fight timeline instead.
-    Give it a `key` per card and slot, so each card starts fresh. */
+    Give it a `key` per card and role, so each card starts fresh. */
 export function QuestionCard({
   item,
-  slot,
+  you: role,
   previewAnswers = false,
   top,
   onAnswer,
@@ -62,7 +62,7 @@ export function QuestionCard({
 }: QuestionCardProps) {
   // TS note: a function passed to useState runs only on the first draw, so the answers are built
   // and shuffled once per card, not on every draw.
-  const [q] = useState(() => item.build(slot));
+  const [q] = useState(() => item.build(role));
   const [opts] = useState<ShownOption[]>(() => shuffle(q.options.map((o, k) => ({ ...o, k }))));
   const { pictures } = useFight();
   const [pick, setPick] = useState<number | null>(null);
@@ -81,7 +81,7 @@ export function QuestionCard({
   const [slow, setSlow] = useState(false);
 
   const answered = pick !== null || slow;
-  const fig = pictures[item.id]?.(slot);
+  const fig = pictures[item.id]?.(role);
   /** You pick, then lock in. */
   const picks = previewAnswers;
   /** The pick shows on the picture. */
@@ -154,7 +154,7 @@ export function QuestionCard({
       ? `Arena picture of answer ${shown + 1}.`
       : "Arena picture of the setup.";
   const arena = fig && (
-    <LearnPicture fig={fig} answered={answered} preview={preview} you={slot} label={pictureLabel} className="h-auto w-full" />
+    <LearnPicture fig={fig} answered={answered} preview={preview} you={role} label={pictureLabel} className="h-auto w-full" />
   );
   const note = answered && fig?.note;
 

@@ -1,13 +1,13 @@
-// Your progress: how you did on each question and drill, for each slot, kept in this browser, and
+// Your progress: how you did on each question and drill, for each role, kept in this browser, and
 // the round you are on in each tab, kept until you reload the page.
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { Score, SlotName } from "../types";
+import type { Role, Score } from "../types";
 
-/** The round on one tab: the answers so far and how many were correct, for one slot, and the card
+/** The round on one tab: the answers so far and how many were correct, for one role, and the card
     you were on (`current`), so the tab opens there again. `finished` is true after the last card. */
 export interface Round {
-  slot: SlotName | null;
+  role: Role | null;
   done: number;
   correct: number;
   current: string | null;
@@ -17,35 +17,35 @@ export interface Round {
 /** The tabs that count a round: Learn and Practice. */
 export type RoundTab = "learn" | "practice";
 
-/** The scores of one slot, by question or drill id. */
-export type SlotScores = Record<string, Score>;
-/** The scores of every slot. The correct answers differ by slot, so each slot keeps its own.
-    TS note: Partial<Record<SlotName, X>> is an object that may have a key for each slot, like a C#
-    Dictionary<SlotName, X> that starts empty. */
-export type Scores = Partial<Record<SlotName, SlotScores>>;
+/** The scores of one role, by question or drill id. */
+export type RoleScores = Record<string, Score>;
+/** The scores of every role. The correct answers differ by role, so each role keeps its own.
+    TS note: Partial<Record<Role, X>> is an object that may have a key for each role, like a C#
+    Dictionary<Role, X> that starts empty. */
+export type Scores = Partial<Record<Role, RoleScores>>;
 
 /** The scores and the rounds of every fight, by fight id. */
 export type FightScores = Partial<Record<string, Scores>>;
 type FightRounds = Partial<Record<string, Record<RoundTab, Round>>>;
 
-/** The scores of a slot with no answers yet. One shared object, so a selector that reads it
+/** The scores of a role with no answers yet. One shared object, so a selector that reads it
     gives the same value each time. */
-const NO_SCORES: SlotScores = {};
+const NO_SCORES: RoleScores = {};
 
-/** One answer to count: to which question or drill (`id`) of which fight, for which slot, and
+/** One answer to count: to which question or drill (`id`) of which fight, for which role, and
     whether it was correct. */
 export interface Answer {
   fightId: string;
-  slot: SlotName;
+  role: Role;
   id: string;
   correct: boolean;
 }
 
-/** The scores with one more answer to question or drill id, for slot. */
-function withAnswer(scores: Scores, { slot, id, correct }: Answer): Scores {
-  const mine = scores[slot] ?? NO_SCORES;
+/** The scores with one more answer to question or drill id, for role. */
+function withAnswer(scores: Scores, { role, id, correct }: Answer): Scores {
+  const mine = scores[role] ?? NO_SCORES;
   const was = mine[id] ?? { seen: 0, correct: 0 };
-  return { ...scores, [slot]: { ...mine, [id]: { seen: was.seen + 1, correct: was.correct + (correct ? 1 : 0) } } };
+  return { ...scores, [role]: { ...mine, [id]: { seen: was.seen + 1, correct: was.correct + (correct ? 1 : 0) } } };
 }
 
 /** Every fight's scores, with one more answer in one fight. */
@@ -54,7 +54,7 @@ const withFightAnswer = (all: FightScores, a: Answer): FightScores => ({
   [a.fightId]: withAnswer(all[a.fightId] ?? {}, a),
 });
 
-const NEW_ROUND: Round = { slot: null, done: 0, correct: 0, current: null, finished: false };
+const NEW_ROUND: Round = { role: null, done: 0, correct: 0, current: null, finished: false };
 const NO_ROUNDS: Record<RoundTab, Round> = { learn: NEW_ROUND, practice: NEW_ROUND };
 
 /** Every fight's rounds, with one tab's round in one fight changed by `change`. */
@@ -67,7 +67,7 @@ interface ProgressState {
   scores: FightScores;
   rounds: FightRounds;
   /** Count an answer to a question or drill of a fight, in its score and in the round of its
-      tab. A round belongs to one slot: an answer for another slot starts a new round. */
+      tab. A round belongs to one role: an answer for another role starts a new round. */
   record: (answer: Answer & { tab: RoundTab }) => void;
   /** Count an answer in its score only, for the quick round and the run on Challenge, which keep
       their own count. */
@@ -78,7 +78,7 @@ interface ProgressState {
   finish: (fightId: string, tab: RoundTab) => void;
   /** Start the round of a tab again, from its first card. */
   newRound: (fightId: string, tab: RoundTab) => void;
-  /** Erase every score and round of a fight, of every slot. */
+  /** Erase every score and round of a fight, of every role. */
   reset: (fightId: string) => void;
 }
 
@@ -91,8 +91,8 @@ export const useProgressStore = create<ProgressState>()(
         set((st) => ({
           scores: withFightAnswer(st.scores, answer),
           rounds: withRound(st.rounds, answer.fightId, tab, (r) => {
-            const { slot, correct } = answer;
-            const round = r.slot === slot ? r : { ...r, slot, done: 0, correct: 0 };
+            const { role, correct } = answer;
+            const round = r.role === role ? r : { ...r, role, done: 0, correct: 0 };
             return { ...round, done: round.done + 1, correct: round.correct + (correct ? 1 : 0) };
           }),
         })),
@@ -127,10 +127,10 @@ export const useProgressStore = create<ProgressState>()(
   ),
 );
 
-/** The scores of one slot in one fight, for a selector:
-    useProgressStore((st) => scoresOf(st, fightId, slot)). */
-export function scoresOf(st: Pick<ProgressState, "scores">, fightId: string, slot: SlotName): SlotScores {
-  return st.scores[fightId]?.[slot] ?? NO_SCORES;
+/** The scores of one role in one fight, for a selector:
+    useProgressStore((st) => scoresOf(st, fightId, role)). */
+export function scoresOf(st: Pick<ProgressState, "scores">, fightId: string, role: Role): RoleScores {
+  return st.scores[fightId]?.[role] ?? NO_SCORES;
 }
 
 /** The round of one tab in one fight, for a selector. */

@@ -71,7 +71,7 @@ test("an id that is not a Learn card throws", () => {
 });
 
 test("only the answers that differ between H1 and H2 are your own", () => {
-  assert.match(ref.slotAnswer(M11S, "k-sword", "H1") ?? "", /on his left/);
-  assert.match(ref.slotAnswer(M11S, "k-sword", "H2") ?? "", /on his right/);
-  assert.equal(ref.slotAnswer(M11S, "k-axe", "H1"), undefined);
+  assert.match(ref.roleAnswer(M11S, "k-sword", "H1") ?? "", /on his left/);
+  assert.match(ref.roleAnswer(M11S, "k-sword", "H2") ?? "", /on his right/);
+  assert.equal(ref.roleAnswer(M11S, "k-axe", "H1"), undefined);
 });

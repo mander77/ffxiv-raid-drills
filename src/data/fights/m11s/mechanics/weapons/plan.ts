@@ -2,10 +2,10 @@
 // the tornadoes and their baits, where everyone goes, and the random rolls.
 
 import { CENTER, dist, polar, unit } from "../../../../../lib/geometry";
-import { isTank, partyOf, SLOT_NAMES } from "../../../../../lib/party";
+import { isTank, partyOf, ROLE_NAMES } from "../../../../../lib/party";
 import { packAround } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
-import type { Boss, Overlay, PartySpot, PartySpots, Point, SlotName, Step } from "../../../../../types";
+import type { Boss, Overlay, PartySpot, PartySpots, Point, Role, Step } from "../../../../../types";
 
 export type JumpWeaponType = "axe" | "sword" | "scythe";
 /** One weapon in a jump set. `a` is its direction from the arena center, in degrees clockwise from north.
@@ -24,7 +24,7 @@ export interface JumpSet {
   states: Boss[];
   steps: Step[];
   overlays: Overlay[];
-  slot: SlotName;
+  role: Role;
 }
 
 export const WEAPON_TYPES: JumpWeaponType[] = ["axe", "sword", "scythe"];
@@ -41,7 +41,7 @@ export const SCYTHE_CLOCK_R = 9.5;
    proteans put each player on their clock spot (CLOCK) around him, from his front (`front`,
    degrees clockwise from north). */
 export function weaponParty(
-  s: SlotName,
+  s: Role,
   type: JumpWeaponType,
   P: Point,
   front: number,
@@ -53,13 +53,13 @@ export function weaponParty(
   const theirs =
     type === "sword"
       ? packAround(
-          SLOT_NAMES.filter((x) => partyOf(x).lp !== mine && partyOf(x).jobType !== "Healer"),
+          ROLE_NAMES.filter((x) => partyOf(x).lp !== mine && partyOf(x).jobType !== "Healer"),
           pocket,
           inPocket,
         )
-      : new Map<SlotName, Point>();
+      : new Map<Role, Point>();
   return Object.fromEntries(
-    SLOT_NAMES.filter((x) => x !== s).map((x): [SlotName, PartySpot] => [
+    ROLE_NAMES.filter((x) => x !== s).map((x): [Role, PartySpot] => [
       x,
       type === "axe"
         ? "you"
@@ -126,14 +126,14 @@ export const AXE_TANK_SPOTS: Record<"MT" | "OT", Point> = { MT: [AXE_TANKS[0] - 
 /** The tanks' spots for the scythe's two tank cones, NW and NE (wtfdig). */
 export const SCYTHE_TANK_SPOTS: Record<"MT" | "OT", Point> = { MT: [37, 36], OT: [63, 36] };
 /** Where the others go for the axe: the tanks together in front, the other six on their spread spots. */
-export const axeParty = (s: SlotName): PartySpots => ({
+export const axeParty = (s: Role): PartySpots => ({
   ...AXE_TANK_SPOTS,
   ...Object.fromEntries(Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== s)),
 });
 /** Where the others go for the scythe: the tanks on their cones, the other five stacked with you. */
-export const scytheParty = (s: SlotName): PartySpots => ({
+export const scytheParty = (s: Role): PartySpots => ({
   ...SCYTHE_TANK_SPOTS,
-  ...Object.fromEntries(SLOT_NAMES.filter((x) => x !== s && !isTank(x)).map((x): [SlotName, PartySpot] => [x, "you"])),
+  ...Object.fromEntries(ROLE_NAMES.filter((x) => x !== s && !isTank(x)).map((x): [Role, PartySpot] => [x, "you"])),
 });
 /* Ultimate Trophy Weapons: the four tornadoes on the cardinals, and each one's two baits. Facing
    in from the tornado, the support stands on its left and the DPS on its right, at its edge. */
@@ -153,7 +153,7 @@ export function tornadoNear(p: Point): Point {
 export const SCYTHE_STACK_AT: Point = [50, 69];
 /** Each player's tornado bait (Hector's video, 6:25): north MT and R1, east H2 and R2, south OT
     and M2, west H1 and M1. The support stands on the left facing in, the DPS on the right. */
-export const TORNADO_BAIT_OF: Record<SlotName, Point> = {
+export const TORNADO_BAIT_OF: Record<Role, Point> = {
   MT: TORNADO_BAITS[0].support,
   R1: TORNADO_BAITS[0].dps,
   H2: TORNADO_BAITS[1].support,
@@ -163,8 +163,8 @@ export const TORNADO_BAIT_OF: Record<SlotName, Point> = {
   H1: TORNADO_BAITS[3].support,
   M1: TORNADO_BAITS[3].dps,
 };
-/** The tornado a slot baits. */
-export const tornadoOf = (x: SlotName): Point => {
+/** The tornado a role baits. */
+export const tornadoOf = (x: Role): Point => {
   const b = TORNADO_BAIT_OF[x],
     own = TORNADO_BAITS.find((t) => t.support === b || t.dps === b);
   if (!own) throw new Error("no tornado for " + x);

@@ -6,7 +6,7 @@ import { CHOICE_ROWS } from "../../../../src/data/fights/m11s/fight";
 import { cactbot } from "../../../../src/data/fights/m11s/sources";
 import { newFightState, seek, tanksAt, viewOf } from "../../../../src/lib/fight";
 import { attackHits, dist } from "../../../../src/lib/geometry";
-import { READY_SLOTS } from "../../../../src/lib/party";
+import { READY_ROLES } from "../../../../src/lib/party";
 import { clock } from "../../../../src/lib/time";
 import { choicesText } from "../../../../src/lib/watch";
 import type { Point } from "../../../../src/types";
@@ -15,20 +15,20 @@ import { buildFight as engineFight } from "../../../m11s";
 import { FEW_FIGHT_CASES } from "../../../m11sCodes";
 
 /** The fights these tests play: FEW_FIGHT_CASES (fixed codes, and each value of every pick),
-    played by the slots in turn. The tanks stand where they do whoever you play, so each fight is
-    read once, not once for every slot. */
-const CASES = FEW_FIGHT_CASES.map((c, i) => ({ ...c, slot: READY_SLOTS[i % READY_SLOTS.length] }));
+    played by the roles in turn. The tanks stand where they do whoever you play, so each fight is
+    read once, not once for every role. */
+const CASES = FEW_FIGHT_CASES.map((c, i) => ({ ...c, role: READY_ROLES[i % READY_ROLES.length] }));
 
 test("a tank hit draws no player marks, and hits the tanks where they stand at its time", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-  for (const { slot, code, choices } of CASES) {
-    const s = newFightState("watch", engineFight(slot, code, choices), { paused: true });
+  for (const { role, code, choices } of CASES) {
+    const s = newFightState("watch", engineFight(role, code, choices), { paused: true });
     for (const hit of s.hits.filter((h) => h.kind === "tank")) {
       seek(s, hit.t);
       const v = viewOf(s);
       const boss: Point = v.boss ? [v.boss.x, v.boss.y] : [50, 50];
       const tanks = tanksAt(s);
       const pieces = busterPieces(hit.name, boss, tanks);
-      const where = `${hit.name} at ${clock(hit.t)} as ${slot}, ${s.fight.code} ${choicesText(CHOICE_ROWS, choices) || "random"}`;
+      const where = `${hit.name} at ${clock(hit.t)} as ${role}, ${s.fight.code} ${choicesText(CHOICE_ROWS, choices) || "random"}`;
       assert.notOk(
         pieces.some((o) => o.t === "mark"),
         `${where}: the tanks' own marks are on the arena`,

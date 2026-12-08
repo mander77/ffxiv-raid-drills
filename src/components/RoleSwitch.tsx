@@ -3,14 +3,14 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useTimeout } from "@/hooks/useTimeout";
 import { cn } from "@/lib/utils";
-import { isReadySlot, JOB_TYPES, partyOf, slotName } from "../lib/party";
-import { useSlotStore } from "../stores/slot";
+import { isReadyRole, JOB_TYPES, partyOf, roleName } from "../lib/party";
+import { useRoleStore } from "../stores/role";
 import type { JobType } from "../types";
 
 /** How long the "not yet available" tip stays after a tap. */
 const SOON_MS = 2000;
 
-export interface SlotSwitchProps {
+export interface RoleSwitchProps {
   className?: string;
 }
 
@@ -19,20 +19,20 @@ export interface SlotSwitchProps {
     the light party (1 or 2), which wtfdig calls the group. A job type with no drills yet shows greyed out, and a tip says so when
     you point at it, move to it with Tab, or tap it. On a narrow screen the job types show as
     letters, so the box fits on one row beside the tab button. */
-export function SlotSwitch({ className }: SlotSwitchProps) {
-  // TS note: useSlotStore(s => s.slot) reads one value from the store. The component draws again
+export function RoleSwitch({ className }: RoleSwitchProps) {
+  // TS note: useRoleStore(s => s.role) reads one value from the store. The component draws again
   // only when that value changes.
-  const slot = useSlotStore((s) => s.slot);
-  const setSlot = useSlotStore((s) => s.setSlot);
-  const me = partyOf(slot);
+  const role = useRoleStore((s) => s.role);
+  const setRole = useRoleStore((s) => s.setRole);
+  const me = partyOf(role);
 
-  // The role whose tip shows, if any.
+  // The job type whose tip shows, if any.
   const [tip, setTip] = useState<JobType | null>(null);
   const later = useTimeout();
 
   // A tap has no hover, so a click keeps the tip for a while.
   function handleSoonClick(e: MouseEvent, jobType: JobType): void {
-    // Keep the pick as it is: this role is not ready.
+    // Keep the pick as it is: this job type is not ready.
     e.preventDefault();
     setTip(jobType);
     later(() => setTip(null), SOON_MS);
@@ -59,11 +59,11 @@ export function SlotSwitch({ className }: SlotSwitchProps) {
           value={me.jobType}
           aria-label="Job Type"
           onValueChange={(v) => {
-            // A click on the picked role gives no value: keep it. Your light party stays.
+            // A click on the picked job type gives no value: keep it. Your light party stays.
             const jobType = JOB_TYPES.find((r) => r.jobType === v)?.jobType;
             if (!jobType) return;
-            const next = slotName({ lp: me.lp, jobType: jobType });
-            if (isReadySlot(next)) setSlot(next);
+            const next = roleName({ lp: me.lp, jobType });
+            if (isReadyRole(next)) setRole(next);
           }}
         >
           {JOB_TYPES.map(({ jobType, short, ready }) => {
@@ -107,12 +107,12 @@ export function SlotSwitch({ className }: SlotSwitchProps) {
           // A click on the group you have already picked gives "", which keeps it.
           onValueChange={(v) => {
             if (!v) return;
-            const next = slotName({ lp: v === "2" ? 2 : 1, jobType: me.jobType });
-            if (isReadySlot(next)) setSlot(next);
+            const next = roleName({ lp: v === "2" ? 2 : 1, jobType: me.jobType });
+            if (isReadyRole(next)) setRole(next);
           }}
         >
           {([1, 2] as const).map((lp) => (
-            <BandToggleItem key={lp} value={String(lp)} title={slotName({ lp, jobType: me.jobType })} className="min-w-7">
+            <BandToggleItem key={lp} value={String(lp)} title={roleName({ lp, jobType: me.jobType })} className="min-w-7">
               {lp}
             </BandToggleItem>
           ))}

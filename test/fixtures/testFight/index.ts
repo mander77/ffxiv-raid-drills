@@ -15,8 +15,8 @@ import type {
   Point,
   QuizItem,
   RockChange,
+  Role,
   Scene,
-  SlotName,
   Step,
   TimelineRow,
 } from "../../../src/types";
@@ -38,7 +38,7 @@ const SPLIT: [number, number] = [62, 85];
 const PLATFORM_X = { west: [10, 40], east: [60, 90] } as const;
 
 /** A player's mark at p. */
-const markAt = (s: SlotName, [x, y]: Point): Extract<Overlay, { t: "mark" }> => ({
+const markAt = (s: Role, [x, y]: Point): Extract<Overlay, { t: "mark" }> => ({
   t: "mark",
   x,
   y,
@@ -47,7 +47,7 @@ const markAt = (s: SlotName, [x, y]: Point): Extract<Overlay, { t: "mark" }> => 
 });
 
 /** Where each player goes in the test spread when it is not you: you go south. */
-const SPREAD: Record<SlotName, Point> = {
+const SPREAD: Record<Role, Point> = {
   MT: [50, 20],
   OT: [72, 28],
   M1: [28, 28],
@@ -58,10 +58,10 @@ const SPREAD: Record<SlotName, Point> = {
   R2: [50, 65],
 };
 
-/** The test spread for slot s, with the party: you go south, the others to their own spots. With
+/** The test spread for role s, with the party: you go south, the others to their own spots. With
     `twice`, a second step stacks everyone with you southeast, for the engine tests of a mechanic
     with more than one step. */
-const spreadScene = (s: SlotName, twice = false): Scene => {
+const spreadScene = (s: Role, twice = false): Scene => {
   const steps: Step[] = [
     { question: "Click your test spot.", zone: { c: [50, 80], r: 10 }, answer: ["South."], party: partyBy(s, (who) => SPREAD[who]) },
   ];
@@ -77,23 +77,23 @@ const spreadScene = (s: SlotName, twice = false): Scene => {
     rule: ["Spread out."],
     boss: BOSS,
     overlays: [],
-    party: { slot: s },
+    party: { role: s },
     steps,
   };
 };
 
 /** The player who takes the tether to the rock: never you, so your spots stay the same. */
-const takerOf = (s: SlotName): SlotName => (s === "OT" ? "MT" : "OT");
+const takerOf = (s: Role): Role => (s === "OT" ? "MT" : "OT");
 
 /** A Look Ahead step, a bait with a spread marker on you, and a stack that shows only once the
     boss turns: its tell is his facing. A rock sits on the floor, and another player takes a tether to it. You have a
     tether of your own. */
-const lookScene = (s: SlotName): Scene => ({
+const lookScene = (s: Role): Scene => ({
   setup: ["The boss marks a side, then baits, then turns and stacks."],
   rule: ["Look Ahead: note the side.", "Bait south.", "Stack west."],
   boss: BOSS,
   overlays: [{ t: "rock", x: ROCK[0], y: ROCK[1] }],
-  party: { slot: s },
+  party: { role: s },
   headMark: { on: markAt(s, [50, 70]), you: true, marker: "spread", stepIndex: 1 },
   tethers: {
     you: { portal: [50, 98], you: markAt(s, [50, 70]), fixed: true },
@@ -126,7 +126,7 @@ const lookScene = (s: SlotName): Scene => ({
 });
 
 /** Where each player starts on the split arena: light party 1 on the west platform, 2 on the east. */
-const SPLIT_START: Record<SlotName, Point> = {
+const SPLIT_START: Record<Role, Point> = {
   MT: [25, 20],
   M1: [25, 40],
   H1: [25, 60],
@@ -137,7 +137,7 @@ const SPLIT_START: Record<SlotName, Point> = {
   R2: [75, 80],
 };
 /** Each player's spot on their platform, in the first split mechanic. */
-const PLATFORM_SPOT: Record<SlotName, Point> = {
+const PLATFORM_SPOT: Record<Role, Point> = {
   MT: [18, 30],
   M1: [32, 30],
   H1: [18, 70],
@@ -149,23 +149,23 @@ const PLATFORM_SPOT: Record<SlotName, Point> = {
 };
 /** Where a player stands around their platform's middle when their light party stacks there. */
 const AROUND: Record<string, Point> = { Tank: [0, -6], Melee: [6, 0], Healer: [0, 6], Ranged: [-6, 0] };
-/** The middle of a slot's platform. */
-const platformMiddle = (s: SlotName): Point => (partyOf(s).lp === 1 ? [25, 50] : [75, 50]);
-/** A slot's tether portal, outside its platform's outer wall. */
-const portalOf = (s: SlotName): Point => [partyOf(s).lp === 1 ? 5 : 95, SPLIT_START[s][1]];
+/** The middle of a role's platform. */
+const platformMiddle = (s: Role): Point => (partyOf(s).lp === 1 ? [25, 50] : [75, 50]);
+/** A role's tether portal, outside its platform's outer wall. */
+const portalOf = (s: Role): Point => [partyOf(s).lp === 1 ? 5 : 95, SPLIT_START[s][1]];
 
 /** The first mechanic on the split arena: everyone starts on their platform, tethered to a portal
     past its outer wall, and goes to their own spot. */
-const splitScene = (s: SlotName): Scene => ({
+const splitScene = (s: Role): Scene => ({
   setup: ["The arena splits. Each light party has a platform."],
   rule: ["Go to your platform spot."],
   boss: BOSS,
   platforms: {},
   overlays: [],
-  party: { slot: s, start: SPLIT_START },
+  party: { role: s, start: SPLIT_START },
   tethers: {
     you: { portal: portalOf(s), you: markAt(s, SPLIT_START[s]) },
-    party: Object.fromEntries(Object.keys(SPLIT_START).flatMap((who) => (who === s ? [] : [[who, portalOf(who as SlotName)]]))),
+    party: Object.fromEntries(Object.keys(SPLIT_START).flatMap((who) => (who === s ? [] : [[who, portalOf(who as Role)]]))),
     resolve: 0,
   },
   steps: [
@@ -180,7 +180,7 @@ const splitScene = (s: SlotName): Scene => ({
 
 /** The second mechanic on the split arena, right after the first: each light party stacks on its
     platform, then everyone goes back to their start. */
-const splitStackScene = (s: SlotName): Scene => {
+const splitStackScene = (s: Role): Scene => {
   const lp = partyOf(s).lp;
   const middle = platformMiddle(s);
   return {
@@ -189,7 +189,7 @@ const splitStackScene = (s: SlotName): Scene => {
     boss: BOSS,
     platforms: {},
     overlays: [],
-    party: { slot: s },
+    party: { role: s },
     steps: [
       {
         question: "Click where your light party stacks.",
@@ -213,7 +213,7 @@ const splitStackScene = (s: SlotName): Scene => {
 };
 
 /** Where each player stands for the test tank buster: the tanks apart in front, the others behind. */
-const BUSTER: Record<SlotName, Point> = {
+const BUSTER: Record<Role, Point> = {
   MT: [35, 25],
   OT: [65, 25],
   M1: [30, 60],
@@ -226,12 +226,12 @@ const BUSTER: Record<SlotName, Point> = {
 
 /** A tank buster only the tanks play. For the others it is a crowd mechanic: only its party spots
     are read. */
-const busterScene = (s: SlotName): Scene => ({
+const busterScene = (s: Role): Scene => ({
   setup: ["The boss hits both tanks."],
   rule: ["Tanks: take the buster apart."],
   boss: BOSS,
   overlays: [],
-  party: { slot: s },
+  party: { role: s },
   steps: [
     {
       question: "Where do you take the buster?",
@@ -242,7 +242,7 @@ const busterScene = (s: SlotName): Scene => ({
   ],
 });
 
-const drill = (id: string, order: number, time: string, title: string, kind: Drill["kind"], build: (s: SlotName) => Scene): Drill => ({
+const drill = (id: string, order: number, time: string, title: string, kind: Drill["kind"], build: (s: Role) => Scene): Drill => ({
   id,
   order,
   phase: PHASE,
@@ -311,7 +311,7 @@ const ROCKS: RockChange[] = [
   { at: 60, rock: ROCK, state: "gone" },
 ];
 
-function build(s: SlotName, code: string): Fight {
+function build(s: Role, code: string): Fight {
   const buster: FightSeg = { title: "Test Buster", drills: [BUSTER_DRILL.id], scene: busterScene(s), quarterTurns: 0, from: 90, due: [95] };
   return finishFight(
     {

@@ -5,12 +5,12 @@ import { MemoryRouter } from "react-router";
 import { assert, test } from "vitest";
 import { ChallengeTabIcon, CheatSheetTabIcon, LearnTabIcon, PracticeTabIcon, WatchTabIcon } from "../../src/components/icons";
 import { HomePage } from "../../src/pages/HomePage";
-import { useSlotStore } from "../../src/stores/slot";
+import { useRoleStore } from "../../src/stores/role";
 import { TEST_FIGHT } from "../fixtures/testFight";
 import { drawsIcon, render } from "../render";
 
 test("Home links to the tabs that exist, in order, and leaves your role to the header", () => {
-  useSlotStore.setState({ slot: "H2" });
+  useRoleStore.setState({ role: "H2" });
   render(
     <MemoryRouter>
       <HomePage />
@@ -24,7 +24,7 @@ test("Home links to the tabs that exist, in order, and leaves your role to the h
   assert.ok(screen.getByRole("img", { name: /My character/ }));
   assert.ok(screen.getByText("Practice fights you already studied, without being in the game."));
   assert.ok(screen.getByText(/does not teach a fight from scratch/));
-  // Every role has drills, so no "only for now" follows.
+  // Every job type has drills, so no "only for now" follows.
   assert.match(screen.getByText(/named at the top/).textContent ?? "", /named at the top\.\s*$/);
   const strat = screen.getByRole("link", { name: "wtfdig strat" });
   assert.equal(strat.getAttribute("target"), "_blank");

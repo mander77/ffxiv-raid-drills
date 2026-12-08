@@ -5,7 +5,7 @@ import { crossCircle, fullCircle, MIN_STRETCH, ray, rayArea, type Stretch, shown
 import { addVec, CENTER, dist, inZone, polar, thrownTo, unit, zoneCenter } from "../../../../../lib/geometry";
 import { isSupport } from "../../../../../lib/party";
 import { packAround, stackedAt } from "../../../../../lib/partyRoute";
-import type { Overlay, Point, RectZone, RuleZone, SlotName, StepResult, Zone } from "../../../../../types";
+import type { Overlay, Point, RectZone, Role, RuleZone, StepResult, Zone } from "../../../../../types";
 import {
   FLATLINER_KNOCKBACK,
   MAJESTIC_PUDDLE,
@@ -311,14 +311,14 @@ export const lineupZone = (side: SplitSide, end: SplitEnd = "south"): RectZone =
 });
 /** Where a player stands at the lineup: their pair's spot, the support in the middle of it and the
     DPS beside them (Hector's video, 12:23: "stay roughly in pairs"). */
-export const lineupSpot = (x: SlotName): Point => {
+export const lineupSpot = (x: Role): Point => {
   const q = firstTower(x),
     c = zoneCenter(lineupZone(q.side, q.end));
   return isSupport(x) ? c : stackedAt(x, c);
 };
 /** Where a player stands before Flatliner, so it throws them to their lineup spot: the support
     on the best spot, and the DPS beside them, inside the spots that throw them there too. */
-export const flatlinerSpotOf = (x: SlotName): Point => {
+export const flatlinerSpotOf = (x: Role): Point => {
   const q = firstTower(x),
     z = flatlinerSpot(q.side, q.end),
     c = "fn" in z ? z.label : zoneCenter(z);

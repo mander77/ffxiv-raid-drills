@@ -4,11 +4,11 @@ import { readFileSync } from "node:fs";
 import { assert, describe, test } from "vitest";
 import { CHECKS, CONVERSIONS } from "../../src/data/vocabulary";
 import { KINDS } from "../../src/lib/kinds";
-import { READY_SLOTS } from "../../src/lib/party";
+import { READY_ROLES } from "../../src/lib/party";
 import { withSeed } from "../../src/lib/random";
 import type { FightData } from "../../src/types";
 import { FIGHT_DATA, MANY_FIGHTS_TIMEOUT } from "../fights";
-import { slotsOf } from "../slots";
+import { rolesOf } from "../roles";
 
 const DOC = readFileSync(new URL("../../docs/vocabulary.md", import.meta.url), "utf8");
 /** Codes for the random parts, so each pattern's text is read. */
@@ -55,10 +55,10 @@ function playerText(fight: FightData): [string, string][] {
     for (const line of lines) out.push([where, line]);
   };
   const { fullFight } = fight;
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     for (const code of CODES)
       withSeed(code, () => {
-        for (const m of fight.drills.filter((d) => slotsOf(fight, d.id).includes(s))) {
+        for (const m of fight.drills.filter((d) => rolesOf(fight, d.id).includes(s))) {
           add(m.id, m.title);
           for (const v of m.variants ?? [null]) {
             const sc = m.build(s, v);
@@ -67,7 +67,7 @@ function playerText(fight: FightData): [string, string][] {
             for (const st of sc.steps) add(`${m.id} step`, st.question, ...st.answer);
           }
         }
-        for (const c of [...fight.learnCards, ...fight.timelineCards].filter((x) => slotsOf(fight, x.id).includes(s))) {
+        for (const c of [...fight.learnCards, ...fight.timelineCards].filter((x) => rolesOf(fight, x.id).includes(s))) {
           const q = c.build(s);
           add(c.id, q.prompt, ...q.options.map((o) => o.t), ...q.why, ...q.rule);
           const pic = fight.pictures[c.id]?.(s);
@@ -78,7 +78,7 @@ function playerText(fight: FightData): [string, string][] {
         const f = fullFight.build(s, code, fullFight.random);
         add("fight", f.summary, ...f.segs.map((seg) => seg.title));
       });
-  for (const row of fight.timeline) for (const s of slotsOf(fight, row.n)) add(`timeline ${row.t}`, row.n, ...row.job(s));
+  for (const row of fight.timeline) for (const s of rolesOf(fight, row.n)) add(`timeline ${row.t}`, row.n, ...row.job(s));
   for (const a of fight.abilities) add(`ability ${a.name}`, a.name, a.note);
   for (const k of Object.values(KINDS)) add(`kind ${k.name}`, k.name, k.meaning);
   for (const r of fullFight.rows) add("settings", r.label, ...r.options.map(([, text]) => text));

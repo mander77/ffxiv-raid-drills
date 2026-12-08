@@ -15,19 +15,19 @@ import { isCode, newCode } from "../lib/random";
 import { tabOf } from "../lib/tabs";
 import { mechanicLink } from "../lib/watch";
 import { roundOf, useProgressStore } from "../stores/progress";
+import { useRoleStore } from "../stores/role";
 import { choicesOf, useSettingsStore } from "../stores/settings";
-import { useSlotStore } from "../stores/slot";
 
 export function PracticePage() {
   const { drill, code } = useParams();
   const navigate = useNavigate();
-  const slot = useSlotStore((s) => s.slot);
+  const role = useRoleStore((s) => s.role);
   const fight = useFight();
   const { id: fightId, drills } = fight;
   const savedPicks = useSettingsStore((s) => s.choices[fightId]);
   const link = useFightLink();
-  /** The mechanics your role plays, in fight order. */
-  const inOrder = useMemo(() => drillsFor(drills, slot), [drills, slot]);
+  /** The mechanics your job type plays, in fight order. */
+  const inOrder = useMemo(() => drillsFor(drills, role), [drills, role]);
   /** The address of a mechanic with a new pattern. For clicks only: drawing must not make random
       codes, so a redirect uses the code the page made once (see `fresh`). */
   const withNewCode = (id: string): string => link(`/practice/${id}/${newCode()}`);
@@ -46,8 +46,8 @@ export function PracticePage() {
   const item = i >= 0 ? inOrder[i] : undefined;
   const okCode = code !== undefined && isCode(code) ? code.toUpperCase() : undefined;
   // Building a pattern runs the mechanic's own code, so it is kept until the mechanic, the code or
-  // the slot changes.
-  const pattern = useMemo(() => (item && okCode ? buildPattern(item, slot, okCode) : undefined), [item, okCode, slot]);
+  // the role changes.
+  const pattern = useMemo(() => (item && okCode ? buildPattern(item, role, okCode) : undefined), [item, okCode, role]);
 
   // Remember the mechanic, so the tab opens on it again.
   useEffect(() => {
@@ -56,7 +56,7 @@ export function PracticePage() {
 
   const lede = <p className="text-muted-foreground">{tabOf("/practice")?.lede}</p>;
 
-  // A fight with no mechanics for your role yet: say so, as there is no first one to open.
+  // A fight with no mechanics for your job type yet: say so, as there is no first one to open.
   if (inOrder.length === 0) {
     return (
       <main>
@@ -72,7 +72,7 @@ export function PracticePage() {
   // /practice with no mechanic: the round is done, or it opens on the mechanic you were on, or the first.
   if (drill === undefined) {
     if (round.finished) {
-      const mine = round.slot === slot;
+      const mine = round.role === role;
       return (
         <main>
           <PageTitle detail="Round Done" />
@@ -101,7 +101,7 @@ export function PracticePage() {
   /** Watch in the Fight: the Watch tab, paused where this mechanic starts, in a fight that has it
       (with your saved picks, if they bring it). */
   function handleWatch(drillId: string): void {
-    const watch = mechanicLink(fight, slot, drillId, newCode(), choicesOf(savedPicks, fight));
+    const watch = mechanicLink(fight, role, drillId, newCode(), choicesOf(savedPicks, fight));
     navigate(link(watch ?? "/watch"));
   }
 
@@ -119,13 +119,13 @@ export function PracticePage() {
       <PageContainer className="space-y-6 py-6">
         {lede}
         <DrillScreen
-          tryKey={`${item.id}-${okCode}-${slot}-${tries}`}
+          tryKey={`${item.id}-${okCode}-${role}-${tries}`}
           item={item}
           pattern={pattern}
           index={i}
           count={inOrder.length}
           canChange={canChange(item)}
-          onScore={(correct) => record({ fightId, slot, id: item.id, correct, tab: "practice" })}
+          onScore={(correct) => record({ fightId, role, id: item.id, correct, tab: "practice" })}
           onNextMechanic={goNext}
           onReset={() => setTries((t) => t + 1)}
           onNewPattern={() => navigate(withNewCode(item.id))}

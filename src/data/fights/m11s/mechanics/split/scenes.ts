@@ -1,11 +1,11 @@
 // Arena Split, Massive Meteor and Arcadion Avalanche: the scenes, with their text and what they draw.
 
 import { addVec, attackHits, CENTER, dist, inZone, zoneCenter } from "../../../../../lib/geometry";
-import { markJobType, partyBy, partyOf, SLOT_NAMES } from "../../../../../lib/party";
+import { markJobType, partyBy, partyOf, ROLE_NAMES } from "../../../../../lib/party";
 import { packAround, stackedAt } from "../../../../../lib/partyRoute";
 import { random } from "../../../../../lib/random";
-import { byJobType, bySlot } from "../../../../../lib/slots";
-import type { Drill, Lines, Overlay, PartySpot, PartySpots, Point, Scene, SlotName, Step, StepResult, Zone } from "../../../../../types";
+import { byJobType, byRole } from "../../../../../lib/roles";
+import type { Drill, Lines, Overlay, PartySpot, PartySpots, Point, Role, Scene, Step, StepResult, Zone } from "../../../../../types";
 import {
   FLATLINER_KNOCKBACK,
   fireBreath,
@@ -112,7 +112,7 @@ function towerReveal(side: SplitSide, end: SplitEnd, knock: Knock): Pick<Step, "
 const quadrant = (side: SplitSide, end: SplitEnd): string => (end === "north" ? "N" : "S") + (side === "west" ? "W" : "E");
 /** Your mark on the arena, where you stood at the end of the last tethers and markers: the outer
     corner at that end of the platform, clear of its tower and of the tower's label. */
-const lastSpot = (s: SlotName, side: SplitSide, end: SplitEnd): Extract<Overlay, { t: "mark" }> => ({
+const lastSpot = (s: Role, side: SplitSide, end: SplitEnd): Extract<Overlay, { t: "mark" }> => ({
   t: "mark",
   x: side === "west" ? PLATFORM_X.west[0] + 5 : PLATFORM_X.east[1] - 5,
   y: end === "north" ? 5 : 95,
@@ -132,18 +132,14 @@ const TOWER_APART = 4;
 /** Where each player soaks their tower, on the side that knocks them to `to`: across to the other
     platform, or along to the other end. Two in one tower with the same knock stand side by side,
     both inside the part of the tower that throws them there (towerHalf), as your click must be. */
-function towerParty(
-  s: SlotName,
-  towers: Record<SlotName, Quad>,
-  to: (x: SlotName) => Quad,
-): { party: PartySpots; from: Partial<Record<SlotName, Point>> } {
+function towerParty(s: Role, towers: Record<Role, Quad>, to: (x: Role) => Quad): { party: PartySpots; from: Partial<Record<Role, Point>> } {
   const mine = towers[s],
     myTo = to(s),
     myZone = towerHalf(mine.side, mine.end, myTo.side !== mine.side ? "across" : "along");
   const party: PartySpots = {},
-    from: Partial<Record<SlotName, Point>> = {},
+    from: Partial<Record<Role, Point>> = {},
     used: Point[] = ["fn" in myZone ? myZone.label : zoneCenter(myZone)];
-  for (const x of SLOT_NAMES.filter((y) => y !== s)) {
+  for (const x of ROLE_NAMES.filter((y) => y !== s)) {
     const t = towers[x],
       d = to(x),
       knock: Knock = d.side !== t.side ? "across" : "along";
@@ -203,7 +199,7 @@ const SPLIT_ROUND_RULE: Lines = [
 /** Each other tethered player at the lineup: who, where, and their tether's portal. Each platform
     has two tethered players, one at each end, each stretched from a portal on the other side, at
     the opposite end. */
-function othersAtLineup(r: SplitRound): { who: SlotName; p: Point; portal: Point }[] {
+function othersAtLineup(r: SplitRound): { who: Role; p: Point; portal: Point }[] {
   const spots = SIDES.flatMap((sd) => ENDS.map((e) => ({ sd, e }))).filter(({ sd, e }) => !(r.tether && sd === r.side && e === r.end));
   return spots.flatMap(({ sd, e }) => {
     const who = whoAt(r.plan, { side: sd, end: e }, true);
@@ -246,7 +242,7 @@ const MARKER_SPOTS = new Map<string, { sd: SplitSide; e: SplitEnd; p: Point }[]>
     marker, so all four stand there. */
 const markersAtLineup = (r: SplitRound): Point[] => markersWho(r).map(({ p }) => p);
 /** The other markers at the lineup: who, and where. */
-const markersWho = (r: SplitRound): { who: SlotName | undefined; p: Point }[] =>
+const markersWho = (r: SplitRound): { who: Role | undefined; p: Point }[] =>
   markerSpots(r)
     .filter(({ sd, e }) => r.tether || sd !== r.side || e !== r.end)
     .map(({ sd, e, p }) => ({ who: whoAt(r.plan, { side: sd, end: e }, false), p }));
@@ -303,30 +299,30 @@ function lineupWhyNot(r: SplitRound, portal: Point | null): (p: Point, results: 
    spot each stands, so every mark shows, is the app's choice. `knocked` is the end the towers
    threw you to, and `mate` with you: your tower mate, when neither of you has a tether (roundPair). */
 function roundParty(
-  s: SlotName,
+  s: Role,
   r: SplitRound,
   knocked: SplitEnd,
-  mate?: SlotName,
+  mate?: Role,
 ): {
   you: Point;
-  start: Partial<Record<SlotName, Point>>;
+  start: Partial<Record<Role, Point>>;
   wait: PartySpots;
   first: PartySpots;
   puddle: (k: number) => PartySpots;
   lineup: PartySpots;
 } {
-  const others = SLOT_NAMES.filter((x) => x !== s),
+  const others = ROLE_NAMES.filter((x) => x !== s),
     mine = r.plan[s];
-  const thrown = (x: SlotName): SplitEnd => (x === s || x === mate ? knocked : r.plan[x].end);
+  const thrown = (x: Role): SplitEnd => (x === s || x === mate ? knocked : r.plan[x].end);
   /** Where the towers threw a player: in their quadrant, toward its end. */
-  const landed = (x: SlotName): Point => inPair(x, [platformMid(r.plan[x].side), thrown(x) === "north" ? 20 : 80]);
-  const pair = (x: SlotName): boolean => r.plan[x].side === mine.side && r.plan[x].end === mine.end;
+  const landed = (x: Role): Point => inPair(x, [platformMid(r.plan[x].side), thrown(x) === "north" ? 20 : 80]);
+  const pair = (x: Role): boolean => r.plan[x].side === mine.side && r.plan[x].end === mine.end;
   const y = (e: SplitEnd): number => (e === "north" ? 45 : 55);
-  const by = (at: (x: SlotName) => PartySpot): PartySpots => Object.fromEntries(others.map((x) => [x, at(x)]));
+  const by = (at: (x: Role) => PartySpot): PartySpots => Object.fromEntries(others.map((x) => [x, at(x)]));
   /** The pair of quadrant q: its tethered player on the spot, its marker beside them. */
-  const inPair = (x: SlotName, p: Point): Point => (r.plan[x].tether ? p : stackedAt(x, p));
+  const inPair = (x: Role, p: Point): Point => (r.plan[x].tether ? p : stackedAt(x, p));
   const strip = (sd: SplitSide): number => (INNER_STRIP[sd][0] + INNER_STRIP[sd][1]) / 2;
-  const lineup = new Map<SlotName, Point>([
+  const lineup = new Map<Role, Point>([
     ...othersAtLineup(r).map((o) => [o.who, o.p] as const),
     ...markersWho(r).flatMap((m) => (m.who ? [[m.who, m.p] as const] : [])),
   ]);
@@ -345,7 +341,7 @@ function roundParty(
 
 /** One round of tethers and Fire Breath markers, on your platform, ending at your end. Without a
     tether you bait Fire Breath and get a marker. */
-export function splitRound(s: SlotName, r: SplitRound): Scene {
+export function splitRound(s: Role, r: SplitRound): Scene {
   const { tether, side, end, covered } = r,
     wm = WAYMARK[side][end],
     next = splitPuddleAfter(side, end);
@@ -395,7 +391,7 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
     boss: BOSS,
     overlays: portalsOf(r.endsSide),
     tethers: { ...(tether ? { you: { portal, you } } : {}), party: partyPortals(s, r.plan, r.endsSide) },
-    party: { slot: s, start: { ...party.start, [s]: party.you } },
+    party: { role: s, start: { ...party.start, [s]: party.you } },
     steps: [
       ...(tether
         ? [
@@ -510,11 +506,11 @@ const TOWER_RULE: Lines = [
   "No tether: stand facing the platform's middle.",
 ];
 
-/** The first towers: your light party's tower, at your role's end (Hector No Buddies). With a
+/** The first towers: your light party's tower, at your job type's end (Hector No Buddies). With a
     tether, it runs from its portal to you from the start, so you see before the knockback which
     way to go. In the full fight the tethers come with the towers (cactbot's "--tethers--"), so the
     other tethered players show theirs too. `endsSide` is the side whose portals are near the ends. */
-export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, endsSide: SplitSide, plans?: SplitPlans): Scene {
+export function firstTowersScene(s: Role, tether: { portal: Point } | null, endsSide: SplitSide, plans?: SplitPlans): Scene {
   const home = homeSide(s),
     end = firstTowerEnd(s),
     at = SPLIT_TOWER[home][end],
@@ -536,7 +532,7 @@ export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, 
     tethers: { ...(tether ? { you: { portal: tether.portal, you: mark } } : {}), party: partyPortals(s, r1, endsSide) },
     // Each player starts at their tower, as the lineup left them (Hector's video, 12:53). You start
     // in its middle, your tether's end, which is in neither half: your lineup spot can be in the answer.
-    party: { slot: s, start: { ...Object.fromEntries(SLOT_NAMES.filter((x) => x !== s).map((x) => [x, lineupSpot(x)])), [s]: at } },
+    party: { role: s, start: { ...Object.fromEntries(ROLE_NAMES.filter((x) => x !== s).map((x) => [x, lineupSpot(x)])), [s]: at } },
     steps: [
       {
         question: "Where in your tower do you stand?",
@@ -547,7 +543,7 @@ export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, 
         partyKnock: towers.from,
         answer: [
           ...towerAnswer(home, end, knock, tether !== null),
-          bySlot(s, {
+          byRole(s, {
             H1: "Your tower is the SW one, with M1.",
             H2: "Your tower is the SE one, with M2.",
             M1: "Your tower is the SW one, with H1.",
@@ -568,7 +564,7 @@ export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, 
     tether, it runs from its portal to your mark. The other tethered players of the second round
     show theirs too. `endsSide` is the side whose portals are near the ends. */
 export function splitTowers(
-  s: SlotName,
+  s: Role,
   side: SplitSide,
   end: SplitEnd,
   tether: { portal: Point } | null,
@@ -589,7 +585,7 @@ export function splitTowers(
     // With a tether, your mark is the tether's end, drawn with it.
     overlays: [...SPLIT_TOWERS, ...portalsOf(endsSide), ...(mine ? [] : [mark])],
     tethers: { ...(mine ? { you: mine } : {}), party: partyPortals(s, r2, endsSide) },
-    party: { slot: s, start: { ...cornersAfter(s, r1), [s]: [mark.x, mark.y] } },
+    party: { role: s, start: { ...cornersAfter(s, r1), [s]: [mark.x, mark.y] } },
     steps: [
       {
         question: "Which tower, and which side of it?",
@@ -611,7 +607,7 @@ const MASSIVE_HITS = 5;
     The stack goes on one player of each platform and hits five times. Before it, the player with
     the marker stands near the outer corner of one end, where the last towers left them, with
     room for the marker's arrows: the app's choice. */
-export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan: SplitPlan): Scene {
+export function massiveScene(s: Role, side: SplitSide, w: StackWearer, plan: SplitPlan): Scene {
   const you = w.who === s,
     IN = 8;
   // The four on each platform stack in close at its inner edge (Hector's video, 16:40).
@@ -634,7 +630,7 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
     boss: BOSS,
     overlays: [],
     headMark: { on, you, n: MASSIVE_HITS },
-    party: { slot: s, start: { ...cornersAfter(s, plan), [s]: you ? [on.x, on.y] : quadCorner(plan[s], plan[s].tether) } },
+    party: { role: s, start: { ...cornersAfter(s, plan), [s]: you ? [on.x, on.y] : quadCorner(plan[s], plan[s].tether) } },
     steps: [
       {
         question: "Where do you stack?",
@@ -668,7 +664,7 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
    in from the far end (10 yalms, about 27 degrees). The far outer corner is safe. */
 const AVALANCHE_CUT = 25;
 
-export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face: SplitSide, swing: SplitEnd, plan?: SplitPlan): Scene {
+export function avalancheScene(s: Role, side: SplitSide, end: SplitEnd, face: SplitSide, swing: SplitEnd, plan?: SplitPlan): Scene {
   const back = otherSide(face),
     safe = otherEnd(swing),
     wm = WAYMARK[back][safe],
@@ -720,7 +716,7 @@ export function avalancheScene(s: SlotName, side: SplitSide, end: SplitEnd, face
     platforms: { gone: { side: face, after: 1 } },
     boss: { x: 50, y: 50, f },
     overlays: [...SPLIT_TOWERS.map((o) => ({ ...o, until: 0 })), mine],
-    party: { slot: s, start: { ...cornersAfter(s, r2), [s]: [mine.x, mine.y] } },
+    party: { role: s, start: { ...cornersAfter(s, r2), [s]: [mine.x, mine.y] } },
     steps: [
       {
         question: "Which tower, and which side of it?",
@@ -767,14 +763,14 @@ export const lineupDrill: Drill["build"] = (s) => {
   const home = homeSide(s),
     end = firstTower(s).end;
   // Your lineup pair: healer and melee, or tank and ranged (Hector No Buddies).
-  const pair = bySlot<SlotName>(s, { H1: "M1", H2: "M2", M1: "H1", M2: "H2", R1: "MT", R2: "OT", MT: "R1", OT: "R2" });
+  const pair = byRole<Role>(s, { H1: "M1", H2: "M2", M1: "H1", M2: "H2", R1: "MT", R2: "OT", MT: "R1", OT: "R2" });
   return {
     setup: ["Flatliner knocks the party back from the middle.", "It splits the arena into two platforms."],
     ordered: true,
     platforms: { splitAfter: 0 },
     boss: BOSS,
     overlays: [],
-    party: { slot: s },
+    party: { role: s },
     steps: [
       // Light party 1 goes west and light party 2 east; your melee goes with you (Hector's video, 12:05).
       {
@@ -783,7 +779,7 @@ export const lineupDrill: Drill["build"] = (s) => {
         knock: { from: CENTER, dist: FLATLINER_KNOCKBACK },
         revealOnSpot: flatlinerThrow,
         party: partyBy(s, (x) => (x === pair ? "you" : flatlinerSpotOf(x))),
-        answer: bySlot(s, {
+        answer: byRole(s, {
           H1: FLATLINER_WEST,
           H2: FLATLINER_EAST,
           M1: FLATLINER_WEST,
@@ -798,7 +794,7 @@ export const lineupDrill: Drill["build"] = (s) => {
         question: "Click your lineup spot.",
         zone: lineupZone(home, end),
         party: partyBy(s, (x) => (x === pair ? "you" : lineupSpot(x))),
-        answer: bySlot(s, {
+        answer: byRole(s, {
           H1: LINEUP_WEST,
           H2: LINEUP_EAST,
           M1: LINEUP_WEST,

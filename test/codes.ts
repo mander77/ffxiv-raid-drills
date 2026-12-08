@@ -78,7 +78,7 @@ export const patternsIn = (tried: number, build: () => unknown): number =>
   new Set(Array.from({ length: tried }, (_, i) => JSON.stringify(withSeed(codeAt(i), build)))).size;
 
 /** Runs check once for each code, inside withSeed(code), so a pattern built inside it comes from
-    that code. A failure names the code: withSeed(code, ...) or buildFight(slot, code) builds the
+    that code. A failure names the code: withSeed(code, ...) or buildFight(role, code) builds the
     same pattern again. */
 export function eachOf(codes: readonly string[], check: (code: string, i: number) => void): void {
   codes.forEach((code, i) => {

@@ -35,7 +35,7 @@ import { TEST_FIGHT } from "../fixtures/testFight";
 /** The test fight's sizes, for the other players' routes. */
 const SIZES: PartySizes = { reach: { hitbox: 10, melee: 18 }, rockR: 5 };
 
-test("the party lists hold every slot once, each with its role colour", () => {
+test("the party lists hold every role once, each with its job type colour", () => {
   assert.deepEqual(
     ALL.map(([l]) => l),
     ["MT", "OT", "M1", "M2", "H1", "H2", "R1", "R2"],
@@ -103,7 +103,7 @@ test("around stacks every other player with you", () => {
   for (const p of Object.values(party)) assert.isBelow(dist(p, [50, 70]), 10);
 });
 
-test("a preview draws you in your role's colour, with the attack it assumes under you", () => {
+test("a preview draws you in your job type's colour, with the attack it assumes under you", () => {
   assert.deepEqual(you("OT", [1, 2]), { t: "mark", x: 1, y: 2, label: "OT", jobType: "T" });
   assert.deepEqual(youAt("H1", [10, 20]).zones, [{ c: [10, 20], r: 5 }]);
   assert.deepEqual(youIn("H1", { c: [30, 30], r: 4 }).pieces, [you("H1", [30, 30])]);
@@ -132,7 +132,7 @@ test("drillPicture draws a legacy drill's own players: the start ones, and with 
     rule: ["Test."],
     boss: { x: 50, y: 50, f: 0 },
     overlays: [],
-    party: { slot: "H1", start: { MT: [50, 30] } },
+    party: { role: "H1", start: { MT: [50, 30] } },
     steps: [{ question: "Where?", zone: { c: [50, 80], r: 10 }, answer: ["South."], party: { MT: [50, 30], OT: [60, 30] } }],
   };
   const drill: Drill = { id: "t-legacy", order: 1, phase: "Test", time: "0:10", title: "Legacy", kind: "spread", build: () => sc };

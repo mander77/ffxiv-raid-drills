@@ -4,8 +4,8 @@
 import { dist, polar } from "../../../../../lib/geometry";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { shuffle } from "../../../../../lib/random";
-import { assertEveryKey, byHealer } from "../../../../../lib/slots";
-import type { Point, SlotName, TakeTether } from "../../../../../types";
+import { assertEveryKey, byHealer } from "../../../../../lib/roles";
+import type { Point, Role, TakeTether } from "../../../../../types";
 import { MELEE_R, ROCK_GAP } from "../../attacks";
 import { ECL_PORTAL, type Wall } from "../ecliptic";
 
@@ -108,9 +108,9 @@ const TANK_WAIT_R = 16;
 export const LAST_TETHER_WAIT: Record<"MT" | "OT", Point> = { MT: polar(90, TANK_WAIT_R), OT: polar(180, TANK_WAIT_R) };
 /** Where the melee and ranged stand in the second set's Line Stack, behind the NE rock (wtfdig;
     Hector's video, 10:41: "everyone else is going to take the line stack in the northeast"). */
-export const NE_STACK_AT = (x: SlotName): Point => stackedAt(x, stackBehind(45));
+export const NE_STACK_AT = (x: Role): Point => stackedAt(x, stackBehind(45));
 /** The two healers' meteors, for the one who is not you. */
-export const otherHealerRock = (s: SlotName): Point => byHealer(s, { H1: METEOR_ROCKS.sw2, H2: METEOR_ROCKS.nw });
+export const otherHealerRock = (s: Role): Point => byHealer(s, { H1: METEOR_ROCKS.sw2, H2: METEOR_ROCKS.nw });
 /** Where the party stands for a Line Stack behind the rock at angle `deg`, and the line through it. */
 export const stackBehind = (deg: number): Point => polar(deg, BEHIND_ROCK);
 /** How far from the boss's middle the melee bait the first meteors: closer than the tanks in
@@ -121,12 +121,12 @@ export const FIRST_STACK: Point = polar(315, MELEE_R);
 /** A player's spot in a stack at `spot`: you in its middle, where you answered, and the others
     around you (stackedAt). */
 const inStack =
-  (s: SlotName, spot: Point) =>
-  (x: SlotName): Point =>
+  (s: Role, spot: Point) =>
+  (x: Role): Point =>
     x === s ? spot : stackedAt(x, spot);
 /** Where the first set leaves everyone, you too: the tanks in front, the melee on the rocks they
     dropped, and the rest in the NW Line Stack. The second set starts there. */
-export const firstSetEnds = (s: SlotName): Record<SlotName, Point> => {
+export const firstSetEnds = (s: Role): Record<Role, Point> => {
   const stack = inStack(s, FIRST_STACK);
   return {
     ...FIRST_STACK_TANKS,
@@ -141,13 +141,13 @@ export const firstSetEnds = (s: SlotName): Record<SlotName, Point> => {
 /** Where the second set leaves everyone but the tanks, you too: the healers by the rocks they
     dropped, the melee and ranged in the NE Line Stack. The tanks' tethers are random each set, so
     the third set puts them on its own tethers. */
-export const secondSetEnds = (s: SlotName): Record<Exclude<SlotName, "MT" | "OT">, Point> => {
+export const secondSetEnds = (s: Role): Record<Exclude<Role, "MT" | "OT">, Point> => {
   const stack = inStack(s, stackBehind(45));
   return { H1: METEOR_ROCKS.nw, H2: METEOR_ROCKS.sw2, M1: stack("M1"), M2: stack("M2"), R1: stack("R1"), R2: stack("R2") };
 };
 /** Where the third set leaves everyone but the tanks, you too: the ranged by the rocks they
     dropped, the healers and melee in the NW Line Stack. */
-export const thirdSetEnds = (s: SlotName): Record<Exclude<SlotName, "MT" | "OT">, Point> => {
+export const thirdSetEnds = (s: Role): Record<Exclude<Role, "MT" | "OT">, Point> => {
   const stack = inStack(s, stackBehind(315));
   return { H1: stack("H1"), H2: stack("H2"), M1: stack("M1"), M2: stack("M2"), R1: METEOR_ROCKS.sw3, R2: METEOR_ROCKS.ne2 };
 };

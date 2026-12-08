@@ -83,7 +83,7 @@ function middleOf(z: Zone, from: Point): Point {
     there instead: a few steps in from the sword pocket's inner corner. A spot that depends on the
     steps before it (a puddle, for example) is worked out from these answers. */
 export function correctRoute(f: Fight): Stop[] {
-  const rest = restOf(f, f.slot);
+  const rest = restOf(f, f.role);
   return f.segs
     .flatMap((seg, si) => {
       const res: StepResult[] = [],

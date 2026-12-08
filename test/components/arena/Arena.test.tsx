@@ -42,7 +42,7 @@ test("two arenas on one page never share a clip or a pattern", () => {
   assert.equal(new Set(ids).size, 4);
 });
 
-test("pieces go to their layers: attacks on the ground, weapons over the waymarks, tags to labels, role marks to marks", () => {
+test("pieces go to their layers: attacks on the ground, weapons over the waymarks, tags to labels, player marks to marks", () => {
   const os: Overlay[] = [
     { t: "sword", x: 30, y: 30 },
     { t: "aoe", x: 50, y: 50, r: 10 },
@@ -174,7 +174,7 @@ describe("the Arena Split", () => {
     assert.equal(transformOf(container), EAST);
   });
 
-  test("a Learn picture frames your platform, and only with your slot", () => {
+  test("a Learn picture frames your platform, and only with your role", () => {
     const fig = splitPicture([WEST_SPOT]);
     const mine = render(<LearnPicture fig={fig} answered you="H1" label="x" />);
     assert.equal(transformOf(mine.container), WEST);

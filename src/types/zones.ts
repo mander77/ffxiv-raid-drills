@@ -11,7 +11,7 @@ export type RectBox = [number, number, number, number];
 // TypeScript checks shapes, not class names: any object with these fields fits.
 // The `?` in `look?` means the field is optional. Its type is `ZoneLook | undefined`.
 /** The colour of a zone's area: "correct" (the correct spot, green), "missedCorrect" (the correct spot after an incorrect
-    click, lighter green), "pick" (a preview or "Go here", blue), "other" (another slot's spot,
+    click, lighter green), "pick" (a preview or "Go here", blue), "other" (another role's spot,
     grey), "later" (look ahead, purple) or "hit" (an area that gets hit, red). */
 export type ZoneLook = "correct" | "missedCorrect" | "pick" | "other" | "later" | "hit";
 export interface CircleZone {

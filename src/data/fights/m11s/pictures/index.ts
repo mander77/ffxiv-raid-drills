@@ -7,9 +7,9 @@
 // picture is built from that drill, so the two always agree. Each mechanic's pictures are in its
 // folder (mechanics/<area>/pictures.ts); others.ts holds those of a mechanic with no folder.
 
-import { SLOT_NAMES } from "../../../../lib/party";
+import { ROLE_NAMES } from "../../../../lib/party";
 import { restSpot } from "../../../../lib/rest";
-import type { Picture, Point, SlotName } from "../../../../types";
+import type { Picture, Point, Role } from "../../../../types";
 import { REACH } from "../attacks";
 import { DANCE_PARTY, DANCE_PICTURES } from "../mechanics/dance/pictures";
 import { ECLIPTIC_PARTY, ECLIPTIC_PICTURES } from "../mechanics/ecliptic/pictures";
@@ -25,7 +25,7 @@ import { OTHER_PICTURES } from "./others";
     one, and that `options` has one preview for each of its answers, in the question's order. */
 // TS note: Partial<Record<string, ...>> says any key may be missing, so a lookup returns
 // the function or undefined, and the caller must check before it calls it.
-const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
+const PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
   ...WEAPONS_PICTURES,
   ...VOID_PICTURES,
   ...DANCE_PICTURES,
@@ -38,7 +38,7 @@ const PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
 
 /* Where the other players stand on each answer picture, for the pictures that do not get it from
    their drill step (fromDrill). */
-const PARTY_OF: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
+const PARTY_OF: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>>> = {
   ...WEAPONS_PARTY,
   ...VOID_PARTY,
   ...DANCE_PARTY,
@@ -51,13 +51,13 @@ const PARTY_OF: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName,
     picture: from its drill step, from PARTY_OF, or else in the rest formation around the boss
     (a card about an order or a time, with no one moment of the drill). */
 // TS note: Object.fromEntries builds the same kind of map back from [id, function] pairs.
-export const LEARN_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = Object.fromEntries(
+export const LEARN_PICTURES: Partial<Record<string, (s: Role) => Picture>> = Object.fromEntries(
   Object.entries(PICTURES).flatMap(([id, fn]) => {
     if (!fn) return [];
-    const withParty = (s: SlotName): Picture => {
+    const withParty = (s: Role): Picture => {
       const f = fn(s),
         own = PARTY_OF[id];
-      const rest = f.split ? {} : Object.fromEntries(SLOT_NAMES.filter((x) => x !== s).map((x) => [x, restSpot(x, f.boss ?? BOSS, REACH)]));
+      const rest = f.split ? {} : Object.fromEntries(ROLE_NAMES.filter((x) => x !== s).map((x) => [x, restSpot(x, f.boss ?? BOSS, REACH)]));
       return { ...f, party: own ? own(s) : (f.party ?? rest) };
     };
     return [[id, withParty]];

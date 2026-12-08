@@ -1,4 +1,4 @@
-// Ecliptic Stampede, for every role (the puddles, the towers and tethers, the fireballs), and
+// Ecliptic Stampede, for every job type (the puddles, the towers and tethers, the fireballs), and
 // Heartbreak Kick.
 // plan.ts says where everyone goes, zones.ts draws the correct areas, scenes.ts builds the scenes.
 

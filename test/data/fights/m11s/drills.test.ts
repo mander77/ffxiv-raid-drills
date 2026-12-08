@@ -60,11 +60,11 @@ import { AXE_JUMP_RULE } from "../../../../src/data/fights/m11s/rules";
 import { bossmod } from "../../../../src/data/fights/m11s/sources";
 import { WAYMARKS } from "../../../../src/lib/arenaView";
 import { angOf, attackHits, dist, inPoly, inZone, stepZone, zoneCenter } from "../../../../src/lib/geometry";
-import { partyOf, READY_SLOTS } from "../../../../src/lib/party";
+import { partyOf, READY_ROLES } from "../../../../src/lib/party";
 import { answerStep, buildPattern, canChange, drillFor } from "../../../../src/lib/practice";
 import { withSeed } from "../../../../src/lib/random";
 import { facingNext, jumpsNext } from "../../../../src/lib/scene";
-import type { Overlay, Point, PolyShape, Scene, SlotName, StepResult, Zone } from "../../../../src/types";
+import type { Overlay, Point, PolyShape, Role, Scene, StepResult, Zone } from "../../../../src/types";
 import { eachOf } from "../../../codes";
 import { MANY_FIGHTS_TIMEOUT } from "../../../fights";
 import { assertLines } from "../../../lines";
@@ -76,9 +76,9 @@ function zoneOf(z: Zone | undefined): Zone {
   return z;
 }
 
-test("every map drill builds for each slot that plays it and every variant", () => {
+test("every map drill builds for each role that plays it and every variant", () => {
   for (const m of DRILLS)
-    for (const s of READY_SLOTS.filter((x) => drillFor(m, x)))
+    for (const s of READY_ROLES.filter((x) => drillFor(m, x)))
       for (const v of m.variants ?? [null]) {
         const sc = m.build(s, v);
         assert.isAbove(sc.steps.length, 0, m.id);
@@ -94,7 +94,7 @@ test("every map drill builds for each slot that plays it and every variant", () 
 test("drills with no random parts build the same pattern every time", () => {
   // JSON leaves out the zone functions, but keeps every drawn piece and every fixed zone.
   for (const m of DRILLS.filter((x) => !canChange(x)))
-    for (const s of READY_SLOTS.filter((x) => drillFor(m, x))) {
+    for (const s of READY_ROLES.filter((x) => drillFor(m, x))) {
       const first = JSON.stringify(m.build(s, null));
       for (let i = 0; i < 20; i++)
         assert.equal(JSON.stringify(m.build(s, null)), first, `${m.id} changed between builds, so mark it random`);
@@ -116,7 +116,7 @@ test("Assault Evolved: the faced weapon goes first, then clockwise", () => {
 
 test("Assault Evolved: the setup says, before you answer, that this axe is a Party Stack", () => {
   // Raw Steel Trophy's axe is a spread, so a player who learned it first must read the difference.
-  for (const s of READY_SLOTS) {
+  for (const s of READY_ROLES) {
     const sc = assaultScene(buildAssault(s), s);
     assert.include(sc.setup, AXE_JUMP_RULE, `${s} setup`);
     assert.include(sc.rule, AXE_JUMP_RULE, `${s} rule`);
@@ -131,7 +131,7 @@ test("Assault Evolved, second set: the boss does not point at the first weapon",
 });
 
 // Both sets: cactbot's "R11S Trophy Weapons" trigger reads the order from the weapons' facing.
-const ASSAULT_SETS: Record<string, (s: SlotName) => JumpSet> = { "first set": buildAssault, "second set": buildAssault2 };
+const ASSAULT_SETS: Record<string, (s: Role) => JumpSet> = { "first set": buildAssault, "second set": buildAssault2 };
 
 test.each(Object.entries(ASSAULT_SETS))("Assault Evolved, %s: the weapons stand in a triangle, gaps 90, 135 and 135", (_name, build) => {
   eachOf(ASSAULT_CODES, () => {
@@ -186,7 +186,7 @@ test.each(Object.entries(ASSAULT_SETS))("Assault Evolved, %s: only the first wea
 });
 
 /** Each jump set's builder, with a code for each of its patterns. */
-const SET_BUILDERS: Record<string, [(s: SlotName) => JumpSet, readonly string[]]> = {
+const SET_BUILDERS: Record<string, [(s: Role) => JumpSet, readonly string[]]> = {
   buildAssault: [buildAssault, ASSAULT_CODES],
   buildAssault2: [buildAssault2, ASSAULT_CODES],
   buildUltimate: [buildUltimate, ULTIMATE_CODES],
@@ -195,7 +195,7 @@ const SET_BUILDERS: Record<string, [(s: SlotName) => JumpSet, readonly string[]]
 test("jump sets: H1 stands at the scythe butt, H2 at the blade end", () => {
   for (const [name, [build, codes]] of Object.entries(SET_BUILDERS))
     eachOf(codes, () => {
-      for (const s of READY_SLOTS) {
+      for (const s of READY_ROLES) {
         const R = build(s);
         R.W.forEach((w, k) => {
           if (w.type !== "scythe") return;
@@ -215,7 +215,7 @@ test("jump sets: H1 stands at the scythe butt, H2 at the blade end", () => {
 test("weapon runs: the sword pocket is behind the boss, never on him", () => {
   for (const [name, [build, codes]] of Object.entries(SET_BUILDERS))
     eachOf(codes, () => {
-      for (const s of READY_SLOTS) {
+      for (const s of READY_ROLES) {
         const R = build(s);
         R.W.forEach((w, k) => {
           if (w.type !== "sword") return;
@@ -243,7 +243,7 @@ test("weapon runs: the sword pocket is behind the boss, never on him", () => {
 test("weapon runs: the sword's best spot is 2 yalms clear of both arms of the cross", () => {
   for (const [name, [build, codes]] of Object.entries(SET_BUILDERS))
     eachOf(codes, () => {
-      for (const s of READY_SLOTS) {
+      for (const s of READY_ROLES) {
         const R = build(s);
         R.W.forEach((w, k) => {
           if (w.type !== "sword") return;
@@ -312,7 +312,7 @@ test("Ultimate Trophy Weapons: the first spawn sets the direction, and the last 
 
 test("Ultimate Trophy Weapons: no correct spot is in a tornado already on the floor", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   // Every weapon order: two shuffles of three, and both directions.
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     eachOf(ULTIMATE_CODES, () => {
       const U = buildUltimate(s);
       const floor: Point[] = [];
@@ -405,7 +405,7 @@ test("Void Stardust spread: any open spot, drawn as four slices around the boss"
 test("Raw Steel Trophy axe: the spread area stays a spread away from the other spread spots", () => {
   const drill = drillById("m-raw-axe");
   // The tanks do not spread: they stack in front for the tank buster.
-  for (const s of READY_SLOTS.filter((x) => partyOf(x).jobType !== "Tank")) {
+  for (const s of READY_ROLES.filter((x) => partyOf(x).jobType !== "Tank")) {
     const z = zoneOf(stepZone(drill.build(s, null).steps[0], []));
     if (!("fn" in z)) throw new Error("the axe spread zone is a rule zone");
     assert.ok(inZone(z.label, z), `${s}: the shown spot`);
@@ -433,7 +433,7 @@ test("Raw Steel Trophy axe: it draws the tank stack and six spreads, at BossMod'
 test("Void Stardust into the second weapons: every correct spot is inside its zone", () => {
   const drill = drillById("m-void");
   eachOf(VOID_CODES, () => {
-    for (const s of READY_SLOTS)
+    for (const s of READY_ROLES)
       for (const v of ["stack", "spread"]) {
         const sc = drill.build(s, v);
         assert.equal(sc.steps.length, 8, "pick, three puddles, stack or spread, then all three weapons");
@@ -577,7 +577,7 @@ test("Meteorain: the rocks near the boss are in max melee, and each stack spot i
 
 test("Void Stardust into the weapons: the puddles are gone when the weapons start", () => {
   const drill = drillById("m-void");
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     for (const v of ["stack", "spread"]) {
       const steps = drill.build(s, v).steps,
         first = steps.findIndex((st) => st.clearDrops);
@@ -670,7 +670,7 @@ test("Void Stardust stack: one more step clockwise, just past the third puddle, 
 
 test("Void Stardust: every puddle and the stack are in max melee", () => {
   const drill = drillById("m-void");
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     for (const v of ["stack", "spread"]) {
       const sc = drill.build(s, v);
       const results: StepResult[] = [VOID_RESULTS[0]];
@@ -722,8 +722,8 @@ test("Dance of Domination: every pair spot is clear of the 10-yalm Hurricane Exp
   // The H1 and H2 answers are those spots, and a ranged pairs on its healer's. A melee pairs on its
   // tank's spot, with a smaller circle: that spot is close to two lines.
   const drill = drillById("m-dance");
-  const SUPPORT_OF: Partial<Record<SlotName, SlotName>> = { M1: "MT", M2: "OT", R1: "H1", R2: "H2" };
-  for (const s of READY_SLOTS) {
+  const SUPPORT_OF: Partial<Record<Role, Role>> = { M1: "MT", M2: "OT", R1: "H1", R2: "H2" };
+  for (const s of READY_ROLES) {
     const z = zoneOf(drill.build(s, null).steps[0].zone);
     if (!("c" in z)) throw new Error("a pair spot is a circle");
     assert.deepEqual(z.c, DANCE_PAIRS[SUPPORT_OF[s] ?? s], s);
@@ -732,7 +732,7 @@ test("Dance of Domination: every pair spot is clear of the 10-yalm Hurricane Exp
   }
   // The pair shares the 6-yalm Eye of the Hurricane stack where it stands.
   const at: Point = [30, 90];
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     assert.deepEqual(drill.build(s, null).steps[0].revealOnSpot?.(at), [ATTACK.circle(at, bossmod("EyeOfTheHurricane").range)]);
 });
 
@@ -763,7 +763,7 @@ test("Arena Split: the platforms and the portal lines are BossMod's", () => {
 });
 
 test("Arena Split: a round puts you in close, then at your end, out of the portal lines", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     for (const side of SIDES)
       for (const end of ENDS)
         for (const covered of HALVES)
@@ -869,14 +869,14 @@ test("Arena Split: a round puts you in close, then at your end, out of the porta
               const plan = lineupPlan(s, tether, { side, end }),
                 lineupParty = sc.steps[k + 3].party ?? {},
                 cords = Object.entries(sc.tethers?.party ?? {}).map(([l, portal]) => {
-                  const p = lineupParty[l as SlotName];
+                  const p = lineupParty[l as Role];
                   if (!Array.isArray(p)) throw new Error(`${what}: ${l} has no lineup spot`);
                   return { portal, p };
                 });
               assert.equal(cords.length, tether ? 3 : 4, `${what}: the other tethers`);
               assert.sameMembers(
                 Object.keys(sc.tethers?.party ?? {}),
-                Object.keys(plan).filter((l) => l !== s && plan[l as SlotName].tether),
+                Object.keys(plan).filter((l) => l !== s && plan[l as Role].tether),
                 `${what}: each is a tethered player's`,
               );
               const ends = [...cords.map((c) => c.p), ...(tether ? [lineup] : [])];
@@ -946,8 +946,8 @@ test("Arena Split: to cross from the SW tower, stand about due east: its SE edge
   assert.isFalse(onFloor(landing(c, at(135))), "from the SE edge you land off the arena");
 });
 
-test("Arena Split: the first towers are your light party's, at your role's end, and send you the way you need", () => {
-  for (const s of READY_SLOTS)
+test("Arena Split: the first towers are your light party's, at your job type's end, and send you the way you need", () => {
+  for (const s of READY_ROLES)
     for (const portalSide of [...SIDES, null]) {
       const portal = portalSide ? portalAt(portalSide, "north", "west") : null,
         sc = firstTowersScene(s, portal ? { portal } : null, "west"),
@@ -1014,7 +1014,7 @@ test("Powerful Gust: each tornado cones its two baits, support on its left and D
     assert.closeTo(angOf([middle[0] - t[0], middle[1] - t[1]]), angOf([p[0] - t[0], p[1] - t[1]]), 1e-9, "and points at its bait");
   });
   const tornado = drillById("m-tornado");
-  for (const s of READY_SLOTS) {
+  for (const s of READY_ROLES) {
     const step = tornado?.build(s, null).steps[0];
     assert.deepEqual(step?.reveal, GUST_CONES, `${s} sees all eight cones after answering`);
     const me = zoneCenter(zoneOf(step?.zone));
@@ -1113,7 +1113,7 @@ test("Arena Split: no correct tether spot stands in Fire Breath or sends your li
           // The other tethered players, where they stand at the lineup.
           const players = [
             ...Object.entries(lineup.party ?? {}).flatMap(([l, p]): Point[] =>
-              p !== "you" && lineupPlan("H1", true, { side, end })[l as SlotName]?.tether ? [p] : [],
+              p !== "you" && lineupPlan("H1", true, { side, end })[l as Role]?.tether ? [p] : [],
             ),
             ...markers,
           ];
@@ -1415,8 +1415,8 @@ test("only the healers and ranged play Ecliptic Stampede's puddles", () => {
   for (const d of DRILLS.filter((x) => !x.jobTypes)) assert.isTrue(drillFor(d, "M1"), d.id);
 });
 
-test("Arena Split round 1: a tower pair with no tethers ends at both ends, and each slot learns both ways", () => {
-  for (const s of READY_SLOTS) {
+test("Arena Split round 1: a tower pair with no tethers ends at both ends, and each role learns both ways", () => {
+  for (const s of READY_ROLES) {
     const seen = new Set<boolean>();
     for (let i = 0; i < 200; i++) {
       const { plans } = withSeed(`pair${i}`, () => randomSplit(s, false));
@@ -1431,7 +1431,7 @@ test("Arena Split round 1: a tower pair with no tethers ends at both ends, and e
 
 test("Meteorain: every correct melee drop is 6 yalms from every correct healer drop, so no two rocks explode", () => {
   // The drop is the second step of each set's drill: the melee's in the first, the healers' in the second.
-  const dropZone = (id: string, s: SlotName): Zone => zoneOf(drillById(id).build(s, null).steps[1].zone);
+  const dropZone = (id: string, s: Role): Zone => zoneOf(drillById(id).build(s, null).steps[1].zone);
   const points = (z: Zone): Point[] => {
     const out: Point[] = [];
     for (let x = 0; x <= 100; x += 0.5) for (let y = 0; y <= 100; y += 0.5) if (inZone([x, y], z)) out.push([x, y]);

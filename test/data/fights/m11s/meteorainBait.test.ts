@@ -1,10 +1,10 @@
-// Meteorain: each role that baits the meteors is asked where to go for the markers, with time to
+// Meteorain: each job type that baits the meteors is asked where to go for the markers, with time to
 // see the step and walk in under the boss.
 import { assert, test } from "vitest";
 import { CHOICE_ROWS } from "../../../../src/data/fights/m11s/fight";
 import { askTime } from "../../../../src/lib/fight";
 import { choicesText } from "../../../../src/lib/watch";
-import type { SlotName } from "../../../../src/types";
+import type { Role } from "../../../../src/types";
 import { buildFight } from "../../../m11s";
 import { FEW_FIGHT_CASES } from "../../../m11sCodes";
 
@@ -13,7 +13,7 @@ import { FEW_FIGHT_CASES } from "../../../m11sCodes";
 const MIN_ASKED = 1.5;
 
 /** Who baits which set: its segment, where the bait is the first step. */
-const BAITERS: readonly [SlotName, string][] = [
+const BAITERS: readonly [Role, string][] = [
   ["M1", "Meteorain: First Set"],
   ["M2", "Meteorain: First Set"],
   ["H1", "Meteorain: Second Set"],
@@ -22,10 +22,10 @@ const BAITERS: readonly [SlotName, string][] = [
   ["R2", "Meteorain: Third Set"],
 ];
 
-test.each(BAITERS)("%s is asked where to bait in %s in time, in every fight", (slot, title) => {
+test.each(BAITERS)("%s is asked where to bait in %s in time, in every fight", (role, title) => {
   for (const { code, choices } of FEW_FIGHT_CASES) {
-    const f = buildFight(slot, code, choices),
-      what = `${slot}, code ${code} ${choicesText(CHOICE_ROWS, choices) || "random"}`;
+    const f = buildFight(role, code, choices),
+      what = `${role}, code ${code} ${choicesText(CHOICE_ROWS, choices) || "random"}`;
     const seg = f.segs.find((x) => x.title === title);
     if (!seg) throw new Error(`${what}: no ${title}`);
     const asked = askTime(f, seg, 0);

@@ -3,7 +3,7 @@
 import type { Category } from "./abilities";
 import type { Scene } from "./drills";
 import type { Overlay, Reach } from "./overlays";
-import type { SlotName } from "./party";
+import type { Role } from "./party";
 import type { CircleZone, PlatformSide, Point } from "./zones";
 
 /** One line on the fight timeline: `name` happens at `t`, in seconds into the fight. */
@@ -47,13 +47,13 @@ export interface FightSeg {
   /** The other players whose start spot (Scene.party.start) is a pre-position too, known in
       advance: each goes there just after their last hit before this stretch, as you go to `pre`,
       not once the stretch shows (the tanks' wait before Meteorain's last tethers). */
-  partyPre?: readonly SlotName[];
+  partyPre?: readonly Role[];
   /** The first hit of an attack that hits several times until the last due (Massive Meteor's
       five): Watch the Correct Moves shows the last answer from then, while the attack goes off. */
   firstHit?: number;
   /** When the scene's tethers a player takes (Scene.tethers.take) show on the fight clock: from
       `from` until `until`, the hit that resolves them. For a scene with no step due at that hit
-      (Meteorain's sets, for the roles that do not take a tether). Left out, they show from their
+      (Meteorain's sets, for the job types that do not take a tether). Left out, they show from their
       step and go at the hit of the scene's `tethers.resolve`. */
   tethers?: { from: number; until: number };
 }
@@ -138,8 +138,8 @@ export interface FightBuild extends FightCore {
 export interface Fight extends FightCore {
   lines: Array<TimelineLine & { cats: Category[]; raidwide?: boolean }>;
   hits: Hit[];
-  /** Your slot: the fight is built for it, and you rest at its spot of the rest formation. */
-  slot: SlotName;
+  /** Your role: the fight is built for it, and you rest at its spot of the rest formation. */
+  role: Role;
   /** The boss's reach, for the rest formation (restSpot in lib/rest.ts). */
   reach: Reach;
   /** For a fight with rocks: a rock's radius (ArenaSizes.rock). The players who stand with you

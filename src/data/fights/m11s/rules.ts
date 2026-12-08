@@ -1,7 +1,7 @@
 // Rule lines that a Practice drill and a Learn card both show (the timeline too, for some), written
 // once so they stay the same.
-import { byJobType } from "../../../lib/slots";
-import type { Lines, SlotName } from "../../../types";
+import { byJobType } from "../../../lib/roles";
+import type { Lines, Role } from "../../../types";
 import { ECL_TOWER_WAY, METEOR_DROP } from "./spots";
 
 export const RAW_STEEL_RULE: Lines = [
@@ -67,12 +67,12 @@ export const VOID_2_START_RULE: Lines = [
 
 export const AVALANCHE_RULE: Lines = ["Get knocked to the platform he does not face.", "Go to its far outer corner, away from his turn."];
 
-export const massiveRule = (s: SlotName): Lines => [
+export const massiveRule = (s: Role): Lines => [
   "Massive Meteor: all four stack.",
   byJobType(s, { Healer: "Mitigate and heal.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
 ];
 
-export const kickRule = (s: SlotName): Lines => [
+export const kickRule = (s: Role): Lines => [
   "The tanks soak it with invulns, or the party soaks it.",
   byJobType(s, {
     Healer: "Heal between the hits.",

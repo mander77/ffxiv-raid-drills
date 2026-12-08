@@ -33,11 +33,11 @@ import {
   youAt,
 } from "../../src/lib/fight";
 import { dist } from "../../src/lib/geometry";
-import { READY_SLOTS, SLOT_NAMES } from "../../src/lib/party";
+import { READY_ROLES, ROLE_NAMES } from "../../src/lib/party";
 import { restOf } from "../../src/lib/rest";
 import { correctRoute, MOVEMENT_SPEED, REACT, runnerAt, SHOW_DELAY, type Stop, THROW_TIME } from "../../src/lib/route";
 import { choicesText } from "../../src/lib/watch";
-import type { Choices, FightData, Point, SlotName } from "../../src/types";
+import type { Choices, FightData, Point, Role } from "../../src/types";
 import { ENGINE_FIGHTS, everyPickOf, MANY_FIGHTS_TIMEOUT } from "../fights";
 
 /** Every value of every pick, the others Random; Random alone for a fight with no picks. */
@@ -91,13 +91,13 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     });
 
     test("a mechanic's tethers resolve at their hit, and the tethers a player takes show only until then", () => {
-      for (const slot of ["H1", "MT"] as const) {
-        const s = newFightState("watch", data.fullFight.build(slot, "K7Q2", data.fullFight.random), { paused: true });
+      for (const role of ["H1", "MT"] as const) {
+        const s = newFightState("watch", data.fullFight.build(role, "K7Q2", data.fullFight.random), { paused: true });
         for (const seg of s.fight.segs) {
           const j = seg.scene.tethers?.resolve;
           const until = seg.tethers?.until ?? (j != null ? seg.due[j] : undefined);
           if (until == null) continue;
-          const where = `${slot} ${seg.title}`;
+          const where = `${role} ${seg.title}`;
           if (seg.tethers) {
             seek(s, seg.tethers.from + 0.1);
             expect(takeTethersShown(s), `${where}: shown once they come`).toBe(!!seg.scene.tethers?.take);
@@ -250,8 +250,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       const routes = partyRoutesOf(s),
         times = new Set<number>();
       for (let t = 0; t < s.fight.end; t++) times.add(t);
-      for (const who of SLOT_NAMES)
-        for (const st of (who === s.fight.slot ? s.route : routes.get(who)) ?? [])
+      for (const who of ROLE_NAMES)
+        for (const st of (who === s.fight.role ? s.route : routes.get(who)) ?? [])
           for (const t of [
             st.showTime,
             st.showTime + SHOW_DELAY,
@@ -262,7 +262,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           ])
             times.add(t);
       // A rest spot moves when the boss does: `since`, and REACT later the runner leaves for it.
-      for (const who of SLOT_NAMES) {
+      for (const who of ROLE_NAMES) {
         const rest = restOf(s.fight, who);
         for (const t of [...times]) {
           const { since } = rest(t);
@@ -279,8 +279,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       const out: string[] = [];
       let routes = partyRoutesOf(s),
         key = "",
-        throws = new Map<SlotName, Stop[]>();
-      const was = new Map<SlotName, Point>();
+        throws = new Map<Role, Stop[]>();
+      const was = new Map<Role, Point>();
       let then = s.t;
       while (s.t < s.fight.end) {
         // The routes change only with an answer, as on the fight screen.
@@ -288,12 +288,12 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           key = s.results.map((r) => r.length).join() + s.route.length;
           routes = partyRoutesOf(s);
           throws = new Map(
-            SLOT_NAMES.map((who) => [who, ((who === s.fight.slot ? s.route : routes.get(who)) ?? []).filter((x) => x.knock)]),
+            ROLE_NAMES.map((who) => [who, ((who === s.fight.role ? s.route : routes.get(who)) ?? []).filter((x) => x.knock)]),
           );
           for (const x of [...throws.values()].flat())
             expect(s.fight.segs[x.si]?.scene.steps[x.j]?.knock, `${s.fight.segs[x.si]?.title} step ${x.j + 1}`).toBeDefined();
         }
-        for (const who of SLOT_NAMES) {
+        for (const who of ROLE_NAMES) {
           const at = playerAt(s, who, routes),
             from = was.get(who);
           const thrown = throws.get(who)?.some((x) => x.hitTime < s.t && then < x.hitTime + THROW_TIME);
@@ -307,30 +307,30 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       return out;
     };
 
-    test("on the player, every marker walks from spot to spot, for each slot and every pick", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-      // Each slot with Random picks, and each value of every pick once, played by the slots in
-      // turn: every route of every slot and every pick, in a time the test run can afford.
+    test("on the player, every marker walks from spot to spot, for each role and every pick", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
+      // Each role with Random picks, and each value of every pick once, played by the roles in
+      // turn: every route of every role and every pick, in a time the test run can afford.
       const cases = [
-        ...READY_SLOTS.map((slot) => ({ slot, choices: data.fullFight.random })),
-        ...everyPick(data).map((choices, i) => ({ slot: READY_SLOTS[i % READY_SLOTS.length], choices })),
+        ...READY_ROLES.map((role) => ({ role, choices: data.fullFight.random })),
+        ...everyPick(data).map((choices, i) => ({ role: READY_ROLES[i % READY_ROLES.length], choices })),
       ];
       const skips = new Set<string>();
-      for (const { slot, choices } of cases) {
-        const s = newFightState("watch", data.fullFight.build(slot, "K7Q2", choices)),
+      for (const { role, choices } of cases) {
+        const s = newFightState("watch", data.fullFight.build(role, "K7Q2", choices)),
           moments = momentsOf(s);
         let k = 0;
         for (const x of skipsOf(s, (st) => {
           st.t = moments[k++] ?? st.fight.end;
         }))
-          skips.add(`${slot} ${choicesText(data.fullFight.rows, choices) || "random"}: ${x}`);
+          skips.add(`${role} ${choicesText(data.fullFight.rows, choices) || "random"}: ${x}`);
       }
       expect([...skips]).toEqual([]);
     });
 
-    test("in the run, every marker walks to the spots you click, for each slot", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
+    test("in the run, every marker walks to the spots you click, for each role", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
       const skips = new Set<string>();
-      for (const slot of READY_SLOTS) {
-        const s = newFightState("run", data.fullFight.build(slot, "K7Q2", data.fullFight.random));
+      for (const role of READY_ROLES) {
+        const s = newFightState("run", data.fullFight.build(role, "K7Q2", data.fullFight.random));
         const correct = new Map(correctRoute(s.fight).map((x) => [`${x.si}/${x.j}`, x.spot]));
         for (const x of skipsOf(s, (st) => {
           tickFight(st, FRAME, 1);
@@ -338,7 +338,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           const si = segOpenToClick(st);
           if (si >= 0) answerFightStep(st, si, correct.get(`${si}/${st.results[si].length}`) ?? null);
         }))
-          skips.add(`${slot}: ${x}`);
+          skips.add(`${role}: ${x}`);
       }
       expect([...skips]).toEqual([]);
     });
@@ -420,7 +420,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       s.t = t;
       const first = youAt(s);
       expect(youAt(s)).toBe(first);
-      expect(first).toEqual(runnerAt(s.route, t, restOf(s.fight, s.fight.slot)));
+      expect(first).toEqual(runnerAt(s.route, t, restOf(s.fight, s.fight.role)));
     }
     const was = youAt(s);
     s.route = [...s.route];

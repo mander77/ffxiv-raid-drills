@@ -12,7 +12,7 @@ import { cactbot } from "../../../../src/data/fights/m11s/sources";
 import { HALO_R } from "../../../../src/lib/drawSizes";
 import { coversFacing, facingAsked } from "../../../../src/lib/facing";
 import { type FightMode, newFightState, partyRoutesOf, playerAt, seek, tickFight, viewOf } from "../../../../src/lib/fight";
-import { SLOT_NAMES } from "../../../../src/lib/party";
+import { ROLE_NAMES } from "../../../../src/lib/party";
 import { newCode } from "../../../../src/lib/random";
 import type { TakeTether } from "../../../../src/types";
 import { CODES } from "../../../codes";
@@ -36,9 +36,9 @@ test("Assault Evolved: from his turn until you answer, the marks over his arrow 
   const ring = M11S.arena.hitbox;
   const fadedSeen: Record<FightMode, number> = { watch: 0, run: 0 };
   for (const mode of ["watch", "run"] as const)
-    for (const slot of SLOT_NAMES)
+    for (const role of ROLE_NAMES)
       for (const code of CODES.slice(0, 2)) {
-        const s = newFightState(mode, buildFight(slot, code), { paused: true });
+        const s = newFightState(mode, buildFight(role, code), { paused: true });
         const si = s.fight.segs.findIndex((x) => x.title === "Assault Evolved");
         const seg = s.fight.segs[si];
         if (!seg?.turn) throw new Error("Assault Evolved has no turn");
@@ -52,18 +52,18 @@ test("Assault Evolved: from his turn until you answer, the marks over his arrow 
           if (view.key !== drawn) {
             cleanup();
             frame = renderOnClock(
-              <FightArena view={view} slot={slot} correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+              <FightArena view={view} you={role} correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
             );
             drawn = view.key;
           }
           frame(s);
           const boss = facingAsked(seg.scene.steps[s.results[si].length], view.boss);
           const routes = partyRoutesOf(s);
-          for (const who of SLOT_NAMES) {
-            const hides = boss !== null && coversFacing(playerAt(s, who, routes), boss, ring, who === slot ? HALO_R : undefined);
+          for (const who of ROLE_NAMES) {
+            const hides = boss !== null && coversFacing(playerAt(s, who, routes), boss, ring, who === role ? HALO_R : undefined);
             // The mark's wrapper moves with the clock, and fades.
-            const mark = [...document.querySelectorAll(who === slot ? ".runner .mk" : ".party .mk")].find((m) => m.textContent === who);
-            assert.equal(mark?.parentElement?.hasAttribute("data-faded"), hides, `${mode}, ${slot}, code ${code}, at ${t}: ${who}`);
+            const mark = [...document.querySelectorAll(who === role ? ".runner .mk" : ".party .mk")].find((m) => m.textContent === who);
+            assert.equal(mark?.parentElement?.hasAttribute("data-faded"), hides, `${mode}, ${role}, code ${code}, at ${t}: ${who}`);
             if (hides) fadedSeen[mode]++;
           }
         }
@@ -82,7 +82,7 @@ test("Massive Meteor: the stack marker is on its player until the stack, on your
     if (!seg || !head) throw new Error("Massive Meteor has no stack marker");
     seek(s, seg.from + 0.1);
     const { container, unmount } = render(
-      <FightArena view={viewOf(s)} slot="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+      <FightArena view={viewOf(s)} you="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
     );
     const marks = [...container.querySelectorAll(".stackmk")];
     assert.equal(marks.length, 1, "one stack marker");
@@ -107,7 +107,7 @@ test("Meteorain: Second Set: your meteor marker rides on your marker, the other 
     // The next frame fills in the correct moves the seek jumped over.
     tickFight(s, 0, 1);
     const { container, unmount } = render(
-      <FightArena view={viewOf(s)} slot="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+      <FightArena view={viewOf(s)} you="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
     );
     const marks = screen.queryAllByLabelText("Meteor marker").map((m) => (m.closest(".runner") ? "you" : "other"));
     const h2 = [...container.querySelectorAll(".mk text")].some((t) => t.textContent === "H2");
@@ -128,7 +128,7 @@ test("a Heartbreak Kick hit flashes only its tower, not the whole floor", () => 
   const { container } = render(
     <FightArena
       view={firstMechanic("run")}
-      slot="H1"
+      you="H1"
       correctLabel
       pickSpot
       hit={{ n: 1, hit: kick, at: [50, 50], tanks: { MT: [50, 30], OT: [50, 20] } }}
@@ -151,7 +151,7 @@ test("Void Stardust: a puddle-sized bait circle is on your marker until the firs
       seek(s, t);
       tickFight(s, 0, 1); // gives the answers due by then
       const { container, unmount } = render(
-        <FightArena view={viewOf(s)} slot="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+        <FightArena view={viewOf(s)} you="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
       );
       const circles = [...container.querySelectorAll(".runner .bait")];
       unmount();
@@ -169,7 +169,7 @@ test("the other players show in every mechanic of the fight", () => {
   for (const seg of s.fight.segs) {
     seek(s, seg.from + 0.1);
     const { container, unmount } = render(
-      <FightArena view={viewOf(s)} slot="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+      <FightArena view={viewOf(s)} you="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
     );
     const names = [...container.querySelectorAll(".party .mk text")].map((t) => t.textContent ?? "");
     unmount();
@@ -209,7 +209,7 @@ test("Arena Split: every tethered player's tether follows their marker, and all 
         seek(s, t);
         tickFight(s, 0, 1);
         const frame = renderOnClock(
-          <FightArena view={viewOf(s)} slot="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+          <FightArena view={viewOf(s)} you="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
         );
         frame(s);
         const container = document.body as HTMLElement;
@@ -255,7 +255,7 @@ test("Arena Split: in your tether round, a portal at the picture's edge says you
     seek(s, t);
     tickFight(s, 0, 1);
     const frame = renderOnClock(
-      <FightArena view={viewOf(s)} slot="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+      <FightArena view={viewOf(s)} you="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
     );
     // The first frame picks the platform to frame, the next lands the arena on it, and the
     // next draws the mark at that frame's edge.
@@ -297,9 +297,9 @@ const youMark = (container: HTMLElement): number[] =>
 test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until it hits", () => {
   const late: string[] = [];
   let held = 0;
-  for (const slot of SLOT_NAMES)
+  for (const role of ROLE_NAMES)
     for (const code of CODES.slice(0, 3)) {
-      const s = newFightState("watch", buildFight(slot, code), { paused: true });
+      const s = newFightState("watch", buildFight(role, code), { paused: true });
       const segs = s.fight.segs.filter((x) => x.scene.tethers?.take);
       assert.lengthOf(segs, 3, "the second, third and last sets");
       for (const seg of segs) {
@@ -308,7 +308,7 @@ test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until
           seek(s, t);
           tickFight(s, 0, 1);
           const frame = renderOnClock(
-            <FightArena view={viewOf(s)} slot={slot} correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+            <FightArena view={viewOf(s)} you={role} correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
           );
           frame(s);
           const container = document.body as HTMLElement;
@@ -316,8 +316,8 @@ test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until
           cleanup();
           return out;
         };
-        const name = `${slot} ${code} ${seg.title}`;
-        // Each set's tethers come at their time and hit at Foregone Fatality, for every role.
+        const name = `${role} ${code} ${seg.title}`;
+        // Each set's tethers come at their time and hit at Foregone Fatality, for every job type.
         const times = SET_TIMES[seg.title];
         assert.ok(times, `${name}: a set with tethers`);
         if (!times) continue;
@@ -327,7 +327,7 @@ test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until
         for (const l of lines) {
           const cord = cords.find((c) => near(c.from, [l.portal.x, l.portal.y]));
           assert.ok(cord, `${name}: ${l.by}'s tether shows`);
-          const holder = l.by === slot ? me : marks.get(l.by);
+          const holder = l.by === role ? me : marks.get(l.by);
           assert.ok(holder, `${name}: ${l.by} is drawn`);
           if (!cord || !holder) continue;
           if (onLine(l, holder)) {
@@ -350,20 +350,20 @@ test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until
 });
 
 test("Meteorain: in the run, the other tank's tether runs to its rock until you answer", () => {
-  for (const slot of ["MT", "OT"] as const) {
-    const s = newFightState("run", buildFight(slot, "K7Q2"), { paused: true });
+  for (const role of ["MT", "OT"] as const) {
+    const s = newFightState("run", buildFight(role, "K7Q2"), { paused: true });
     for (const seg of s.fight.segs.filter((x) => x.scene.tethers?.take && x.scene.tethers?.resolve === 0)) {
       seek(s, seg.due[0] - 0.5);
       tickFight(s, 0, 1);
       const frame = renderOnClock(
-        <FightArena view={viewOf(s)} slot={slot} correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+        <FightArena view={viewOf(s)} you={role} correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
       );
       frame(s);
       const cords = shownTethers(document.body as HTMLElement, "");
       cleanup();
       for (const l of seg.scene.tethers?.take?.lines ?? []) {
         const cord = cords.find((c) => near(c.from, [l.portal.x, l.portal.y]));
-        assert.ok(cord && near(cord.to, l.rock), `${slot} ${seg.title}: ${l.by}'s tether still runs to its rock`);
+        assert.ok(cord && near(cord.to, l.rock), `${role} ${seg.title}: ${l.by}'s tether still runs to its rock`);
       }
     }
   }

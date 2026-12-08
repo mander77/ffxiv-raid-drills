@@ -1,6 +1,6 @@
 // Dance of Domination: the scene and its rule lines, with their text and what they draw.
 
-import { byJobType } from "../../../../../lib/slots";
+import { byJobType } from "../../../../../lib/roles";
 import type { Drill, Overlay } from "../../../../../types";
 import { eyeOfTheHurricane, hurricaneLine } from "../../attacks";
 import { DANCE_NORTH_RULE } from "../../rules";
@@ -8,7 +8,7 @@ import { asLine, dancePairOf } from "../../spots";
 import { DANCE_LINES, DANCE_PAIRS, danceParty, danceSupport } from "./plan";
 import { dancePairZone } from "./zones";
 
-/** Dance of Domination's rule: the pairs of your role's kind (wtfdig). */
+/** Dance of Domination's rule: the pairs of your job type's kind (wtfdig). */
 const DANCE_SUPPORT_RULE = ["H1 and R1: relative SW.", "H2 and R2: relative SE."];
 const DANCE_MELEE_RULE = ["MT and M1: relative west, the inner spot.", "OT and M2: relative east, the inner spot."];
 
@@ -18,7 +18,7 @@ export const danceDrill: Drill["build"] = (s) => ({
   ordered: true,
   boss: { x: 50, y: 50, f: null },
   overlays: DANCE_LINES.map((l): Overlay => ({ t: "lineaoe", ...l })),
-  party: { slot: s },
+  party: { role: s },
   steps: [
     {
       question: "Click your pair spot.",

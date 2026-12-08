@@ -29,8 +29,8 @@ describe("finishFight", () => {
     for (const e of f.lines) expect(e.cats).toEqual(categoriesAt(ABILITIES, e.t));
   });
 
-  test("it keeps the fight's slot and its turn time", () => {
-    expect(f.slot).toBe("H1");
+  test("it keeps the fight's role and its turn time", () => {
+    expect(f.role).toBe("H1");
     expect(f.turnAfter).toBe(TURN_AFTER);
   });
 });

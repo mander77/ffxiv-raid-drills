@@ -6,13 +6,13 @@ import { MemoryRouter } from "react-router";
 import { assert, test } from "vitest";
 import { CheatSheetPage } from "../../src/pages/CheatSheetPage";
 import { useProgressStore } from "../../src/stores/progress";
-import { useSlotStore } from "../../src/stores/slot";
+import { useRoleStore } from "../../src/stores/role";
 import { TEST_FIGHT } from "../fixtures/testFight";
 import { render } from "../render";
 
-/** Draw the sheet for a slot. Its links need a router around them. */
-function draw(slot: "H1" | "H2"): void {
-  useSlotStore.setState({ slot });
+/** Draw the sheet for a role. Its links need a router around them. */
+function draw(role: "H1" | "H2"): void {
+  useRoleStore.setState({ role });
   render(
     <MemoryRouter>
       <CheatSheetPage />
@@ -20,7 +20,7 @@ function draw(slot: "H1" | "H2"): void {
   );
 }
 
-test("the cheat sheet shows the timeline for your slot, one row per line", () => {
+test("the cheat sheet shows the timeline for your role, one row per line", () => {
   draw("H2");
   assert.ok(screen.getByText("Your Timeline as H2"));
   // One header row, then one row per timeline line.
@@ -42,7 +42,7 @@ test("each timeline row has what you do under its mechanic, and in its own colum
   }
 });
 
-test("every mechanic has its picture, under its phase, for your slot", () => {
+test("every mechanic has its picture, under its phase, for your role", () => {
   draw("H2");
   assert.ok(screen.getByRole("heading", { name: "Every Mechanic as H2" }));
   assert.equal(screen.getAllByRole("img", { name: /on the arena/ }).length, TEST_FIGHT.reference.length);
@@ -63,7 +63,7 @@ test("the buttons at the top jump to each section of the page", () => {
   for (const c of chips) assert.ok(document.getElementById(c.getAttribute("href")?.slice(1) ?? ""), c.textContent ?? "");
 });
 
-test("each mechanic links to the tabs that train it, and only the drills your role plays", () => {
+test("each mechanic links to the tabs that train it, and only the drills your job type plays", () => {
   draw("H1");
   assert.equal(screen.getAllByRole("link", { name: "Learn" }).length, TEST_FIGHT.reference.length);
   const links = within(screen.getByRole("navigation", { name: "Train Test Spread" })).getAllByRole("link");
@@ -81,7 +81,7 @@ test("each mechanic links to the tabs that train it, and only the drills your ro
   );
 });
 
-test("a mechanic whose answer is the same for every slot shows no answer of your own", () => {
+test("a mechanic whose answer is the same for every role shows no answer of your own", () => {
   draw("H2");
   assert.isNull(screen.queryByText("As H2:"));
 });
@@ -92,7 +92,7 @@ test("every source opens in a new tab", () => {
   assert.equal(guide.getAttribute("target"), "_blank");
 });
 
-test("Your progress counts your slot's answers; Reset asks once, then erases every slot", async () => {
+test("Your progress counts your role's answers; Reset asks once, then erases every role", async () => {
   useProgressStore.setState({
     scores: {
       test: {

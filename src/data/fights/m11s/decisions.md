@@ -31,8 +31,8 @@ the same commit.
   that answer zones and geometry also use stay in arena units (`SPREAD_R`, `TOWER_R`, `PUDDLE_R`,
   `SCYTHE_SAFE`, `SWORD_HALF`, `RAW_STACK_HALF`). The made-up attacks of the Learn pictures
   (`FAKE`) are now in yalms too.
-- Checked as the move in #93 was: every Learn picture (both slots), every drill with 40 pattern
-  codes (both slots, played through with correct clicks), 15 full fights per slot and both
+- Checked as the move in #93 was: every Learn picture (both roles), every drill with 40 pattern
+  codes (both roles, played through with correct clicks), 15 full fights per role and both
   busters were written to JSON before and after, and compared. Only the far ends of lines and
   cones changed: cones and lines now end at BossMod's range (60 yalms), where some ended at a
   length the app had picked (80 or 150 units), and the sword's arms at its range (40 yalms) in
@@ -176,7 +176,7 @@ Do not propose these again unless the owner brings them up. The ideas for every 
 ## M11S on the screens
 
 - A rule that a drill and a Learn card both show is written once, in `src/data/fights/m11s/rules.ts`.
-  A slot's spot that a drill, a Learn card and the timeline all name is written once, in
+  A role's spot that a drill, a Learn card and the timeline all name is written once, in
   `src/data/fights/m11s/spots.ts`. Where two copies had drifted apart, the owner picked one wording
   (issue #258): the Learn card's for the melee and ranged meteor drops, Tornado, Arcadion Avalanche,
   Triple Tyrannhilation, Massive Meteor and Heartbreak Kick's tank line; the scythe rule with the tank
@@ -235,7 +235,7 @@ static wins.
   mate (H1 and M1, or H2 and M2) both have no tether, the knockback sends you both to the same end,
   and one of you walks to the other end. No source fixes who: Hector's video (13:41) says "adjust
   to each other", and the Toxic Friends Arena Split raidplan (slide 3) says "use body language".
-  So each try rolls who walks, the setup says it, and both slots learn both ways (`firstRound`).
+  So each try rolls who walks, the setup says it, and both roles learn both ways (`firstRound`).
 - Arena Split, the other players' tethers (issue 308): every tethered player shows their tether,
   in the towers and the rounds, in the full fight and Practice (`Scene.tethers.party`). They are drawn
   thinner and lighter than yours, so yours reads first (the owner). Who is tethered
@@ -284,7 +284,7 @@ static wins.
   The step "Where do you go?" is due at "--Meteor Markers 1--" (4:53.2), so it now shows for 6.1
   seconds, not 1.1. The other roles still start at 4:52.1: their scene draws the melee's meteor
   markers from its start, and the markers come only at 4:53.2.
-- Meteorain, the bait card (owner, 2026-12-04, issue 331): Learn has one card per role for where
+- Meteorain, the bait card (owner, 2026-12-04, issue 331): Learn has one card per job type for where
   you go to get the meteor marker ("k-meteor-bait"). The melee, healers and ranged go under the
   boss in their own set; the ranged keep out of the NE rock's explosion. A tank's card asks
   whether a tank takes one: no, they stand in front for the first Line Stack. In the pictures the
@@ -300,9 +300,9 @@ static wins.
   spots, and the healers' areas keep `ROCK_GAP` from all of those spots. A melee baits the first
   meteors within 7 units of the boss's middle, closer than the tanks in front (9 units).
 - Meteorain's first three drills are "First Set", "Second Set" and "Third Set": each is a meteor
-  bait for one role (melee, then healers, then ranged) and a Line Stack for the rest.
+  bait for one job type (melee, then healers, then ranged) and a Line Stack for the rest.
 - Ecliptic Stampede for a melee (owner, 2026-11-28): a melee never gets puddles or a tether, so
-  Practice hides "Ecliptic Stampede: Puddles" for M1 and M2 (`Drill.roles`, `drillFor`).
+  Practice hides "Ecliptic Stampede: Puddles" for M1 and M2 (`Drill.jobTypes`, `drillFor`).
   "Towers and Tether" plays the melee's path: under the boss with the tanks, the edge of a
   two-player tower (M1 the first clockwise from A, M2 the first counterclockwise), then wait by
   the boss, M1 SW and M2 SE. The fireballs: M1 baits west (Two-way) or SW (Four-way), M2 east or

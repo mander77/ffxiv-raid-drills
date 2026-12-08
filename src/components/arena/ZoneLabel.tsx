@@ -52,7 +52,7 @@ function overlaps(p: Point, w: number, [x0, y0, x1, y1]: readonly number[]): boo
     is room, else below it, else on its side away from the boss, else the other side, always inside
     the picture and out of the boss's ring. When no such spot is free, the label goes above or below
     and moves straight out from the boss, past his ring.
-    It does not name your slot: your own marker is you, so a slot name would look like a second you. */
+    It does not name your role: your own marker is you, so a role name would look like a second you. */
 export function ZoneLabel({ zone: z, kind, boss, avoid = [] }: ZoneLabelProps) {
   const label = ZONE_LABELS[kind];
   /** How far from the boss's middle the label keeps clear. */

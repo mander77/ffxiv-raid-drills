@@ -2,12 +2,12 @@
 import { test } from "vitest";
 import { FIGHTS, loadFight } from "../src/data/fights";
 import { choicesText } from "../src/lib/watch";
-import type { ChoiceRow, Choices, Fight, FightData, SlotName } from "../src/types";
+import type { ChoiceRow, Choices, Fight, FightData, Role } from "../src/types";
 import { CODES } from "./codes";
 import { TEST_FIGHT } from "./fixtures/testFight";
 
 /** The time limit, in milliseconds, of a test that builds hundreds of fights or patterns in one
-    loop, for every slot. Such a test takes up to about 10 seconds on a fast computer and twice that
+    loop, for every role. Such a test takes up to about 10 seconds on a fast computer and twice that
     on a busy CI runner, where a tighter limit failed with nothing wrong. Fewer repeats would check
     fewer patterns, so these tests get more room instead. */
 export const MANY_FIGHTS_TIMEOUT = 60_000;
@@ -32,7 +32,7 @@ export interface FightCase<C = Choices> {
 export const everyPickOf = (data: FightData): Choices[] =>
   data.fullFight.rows.flatMap((row) => row.options.map(([value]) => ({ ...data.fullFight.random, [row.key]: value })));
 
-/** The full fights the engine tests build of a fight, for every slot: each code of CODES with
+/** The full fights the engine tests build of a fight, for every role: each code of CODES with
     Random picks, then one fight for each value of every pick, with a code of CODES. */
 const engineCasesOf = (data: FightData): FightCase[] => [
   ...CODES.map((code) => ({ code, choices: data.fullFight.random })),
@@ -47,17 +47,17 @@ export interface BuiltFight<F = Fight, C = Choices> extends FightCase<C> {
   picks: string;
 }
 
-/** Each fight case built for a slot. */
-export type FightsOf<F = Fight, C = Choices> = (s: SlotName) => readonly BuiltFight<F, C>[];
+/** Each fight case built for a role. */
+export type FightsOf<F = Fight, C = Choices> = (s: Role) => readonly BuiltFight<F, C>[];
 
-/** fights(slot) for a fixture: the cases built with build, each slot once, when a test first
+/** fights(role) for a fixture: the cases built with build, each role once, when a test first
     asks for it. rows name the picks in a failure's message. */
 export function builtOnce<F, C extends Choices>(
   cases: readonly FightCase<C>[],
   rows: readonly ChoiceRow[],
-  build: (s: SlotName, c: FightCase<C>) => F,
+  build: (s: Role, c: FightCase<C>) => F,
 ): FightsOf<F, C> {
-  const built = new Map<SlotName, readonly BuiltFight<F, C>[]>();
+  const built = new Map<Role, readonly BuiltFight<F, C>[]>();
   return (s) => {
     const fights = built.get(s) ?? cases.map((c) => ({ ...c, fight: build(s, c), picks: choicesText(rows, c.choices) }));
     built.set(s, fights);
@@ -65,17 +65,17 @@ export function builtOnce<F, C extends Choices>(
   };
 }
 
-/** A Vitest test for the engine tests, with a `fights` fixture: fights(data, slot) gives the
-    fight's engineCasesOf, built by its own builder (data.fullFight.build) for that slot. A file
-    builds each fight's slots once (scope "file"), when a test first asks for them, so that test
+/** A Vitest test for the engine tests, with a `fights` fixture: fights(data, role) gives the
+    fight's engineCasesOf, built by its own builder (data.fullFight.build) for that role. A file
+    builds each fight's roles once (scope "file"), when a test first asks for them, so that test
     needs room for the build (MANY_FIGHTS_TIMEOUT). */
 // TS note: test.extend returns a new `test` whose tests also get a `fights` argument.
 export const engineFightTest = test.extend("fights", { scope: "file" }, () => {
   const byFight = new Map<string, FightsOf>();
-  return (data: FightData, s: SlotName): readonly BuiltFight[] => {
+  return (data: FightData, s: Role): readonly BuiltFight[] => {
     const fights =
       byFight.get(data.id) ??
-      builtOnce(engineCasesOf(data), data.fullFight.rows, (slot, c) => data.fullFight.build(slot, c.code, c.choices));
+      builtOnce(engineCasesOf(data), data.fullFight.rows, (role, c) => data.fullFight.build(role, c.code, c.choices));
     byFight.set(data.id, fights);
     return fights(s);
   };

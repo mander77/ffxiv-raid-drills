@@ -1,6 +1,6 @@
 // The Learn pictures of Void Stardust and Orbital Omen.
 import { addVec, angOf, CENTER, dist, stepZone, unit, zoneCenter } from "../../../../../lib/geometry";
-import { partyOf, slotName } from "../../../../../lib/party";
+import { partyOf, roleName } from "../../../../../lib/party";
 import {
   ALL,
   around,
@@ -24,8 +24,8 @@ import {
   youIn,
 } from "../../../../../lib/picture";
 import { withSeed } from "../../../../../lib/random";
-import { byJobType, byLp, bySlot } from "../../../../../lib/slots";
-import type { Boss, Overlay, Picture, Point, Scene, SlotName, StepResult } from "../../../../../types";
+import { byJobType, byLp, byRole } from "../../../../../lib/roles";
+import type { Boss, Overlay, Picture, Point, Role, Scene, StepResult } from "../../../../../types";
 import { crushingComet, PUDDLE_R, spreadHit, voidPuddle } from "../../attacks";
 import { FAKE, fakeCircle, fakeDonut, fromDrill, PARTY_SIZES, RAIDWIDE, spreadHits, stackHit, weapons } from "../../pictures/helpers";
 import { BOSS } from "../shared";
@@ -45,7 +45,7 @@ const VOID_RESULTS = asDrops(PUDDLES);
     drill's stack spot for these puddles (nextPuddle), moved up a unit so the marks clear waymark C. */
 const STACK_SPOT: Point = [48, 66];
 const stackedMarks = cluster(STACK_SPOT, ALL);
-/** Where a role stands in that stack. */
+/** Where a job type stands in that stack. */
 const inStack = (l: string): Point => {
   const i = ALL.findIndex((w) => w[0] === l),
     m = stackedMarks[i];
@@ -90,15 +90,15 @@ const numbered = (ps: Point[]): Overlay[] =>
     return [puddle(p), orderMark(n, i + 1)];
   });
 /** The fixed Comet spread marks, less your own: a melee's own mark is you. */
-const fixedMarksBut = (s: SlotName, marks: Overlay[]): Overlay[] => marks.filter((o) => !(o.t === "mark" && o.label === s));
+const fixedMarksBut = (s: Role, marks: Overlay[]): Overlay[] => marks.filter((o) => !(o.t === "mark" && o.label === s));
 /** Your spot at the boss's side on the Orbital Omen card: light party 1 west, light party 2 east. */
-const orbitalSide = (s: SlotName): Point => byLp(s, [36, 52], [64, 52]);
+const orbitalSide = (s: Role): Point => byLp(s, [36, 52], [64, 52]);
 
 /** How far out from an Orbital Omen spot its tag sits, so it clears the boss's dot: the app's choice. */
 const TAG_OUT = 7;
 
 /** These Learn pictures, by card id. */
-export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
+export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
   "k-void": (s) => {
     const mine = ALL.findIndex((w) => w[0] === s),
       edge = at(22.5 + mine * 45, 40),
@@ -126,15 +126,15 @@ export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = 
     };
   },
   "k-void-target": (s) => {
-    const me = inStack(slotName({ lp: partyOf(s).lp, jobType: "Healer" })),
+    const me = inStack(roleName({ lp: partyOf(s).lp, jobType: "Healer" })),
       stackOn = (l: string): Overlay[] => [crushingComet(inStack(l)), target(inStack(l))];
     return {
       overlays: [...PUDDLE_PIECES, ...stackedMarks],
       boss: BOSS,
-      after: [...stackOn(slotName({ lp: partyOf(s).lp, jobType: "Healer" })), tag(68, 83, "STACK ON A HEALER")],
+      after: [...stackOn(roleName({ lp: partyOf(s).lp, jobType: "Healer" })), tag(68, 83, "STACK ON A HEALER")],
       answer: [circle(me, 5)],
       options: [
-        show([...stackOn(slotName({ lp: partyOf(s).lp, jobType: "Healer" })), tag(68, 83, "STACK")]),
+        show([...stackOn(roleName({ lp: partyOf(s).lp, jobType: "Healer" })), tag(68, 83, "STACK")]),
         show([...stackOn("MT"), tag(68, 83, "STACK")]),
         show([...stackOn("R1"), tag(68, 83, "STACK, RANDOM DPS")]),
         show([...spreadHits(stackedMarks), ...ALL.map(([l]) => target(inStack(l))), tag(68, 83, "8 STACKS")]),
@@ -190,7 +190,7 @@ export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = 
         Tank: () => fromDrill("m-void", s, "spread", 4).zone,
       })(),
       lb = zoneCenter(open);
-    const waitAt = bySlot<Point>(s, {
+    const waitAt = byRole<Point>(s, {
       H1: [83, 50],
       H2: [50, 17],
       M1: [17, 50],
@@ -339,7 +339,7 @@ export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = 
 
 /** Where the other players stand on these answer pictures, for the pictures that do not get it
     from their drill step (fromDrill). */
-export const VOID_PARTY: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
+export const VOID_PARTY: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>>> = {
   "k-void": (s) => around(s, PUDDLES[2]),
   "k-void-spread": (s) => sceneParty(voidAgain(s, true, BOSS), 3, PARTY_SIZES),
   "k-void-sprint": (s) => sceneParty(voidAgain(s, true, BOSS), 3, PARTY_SIZES),

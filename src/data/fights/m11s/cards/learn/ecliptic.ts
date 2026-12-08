@@ -1,7 +1,7 @@
 // The Learn cards of Ecliptic Stampede and Heartbreak Kick.
 
 import { otherLightParty, partyOf } from "../../../../../lib/party";
-import { byHealer, byJobType, byLp } from "../../../../../lib/slots";
+import { byHealer, byJobType, byLp } from "../../../../../lib/roles";
 import type { Question } from "../../../../../types";
 import { ECL_PAIR_TOWER_RULE, ECL_TANK_TOWER_RULE, FOUR_WAY_RULE, kickRule, TWO_WAY_RULE } from "../../rules";
 import { asLine, ECL_MELEE_WAIT, ECL_START_AT, ECL_TOWER_WAY, spotOf, TWO_WAY_MELEE_SIDE } from "../../spots";
@@ -49,7 +49,7 @@ const ECL_TWO_SUPPORT: Question = {
   ],
   rule: TWO_WAY_RULE,
 };
-/** Ecliptic Stampede: two marked on one side, and who moves. Each role learns its own pair. */
+/** Ecliptic Stampede: two marked on one side, and who moves. Each job type learns its own pair. */
 const ADJUST_WHY = ["Each wall needs one puddle dropper.", "The fixed adjust rule stops two people from moving immediately."];
 const ADJUST_RULE = ["Same side? The one closer to the proximity AoE adjusts."];
 const ADJUST_HEALERS: Question = {

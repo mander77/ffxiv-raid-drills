@@ -17,7 +17,7 @@ import type { Point, Scene } from "../../../../src/types";
 import { CODES } from "../../../codes";
 import { buildFight } from "../../../m11s";
 import { correctResults, drillsWithParty, fightOf, partyAfter, scenesOf } from "../../../party";
-import { slotsOf } from "../../../slots";
+import { rolesOf } from "../../../roles";
 
 /** The drills that draw the whole party. */
 const WITH_PARTY = [
@@ -56,7 +56,7 @@ const near = (a: Point | undefined, b: Point): boolean => a != null && dist(a, b
 function drawnYou(sc: Scene): Point | undefined {
   if (sc.tethers?.you && !sc.tethers?.you.fromStep) return [sc.tethers?.you.you.x, sc.tethers?.you.you.y];
   if (sc.headMark?.you && !sc.headMark.stepIndex) return [sc.headMark.on.x, sc.headMark.on.y];
-  const mark = sc.overlays.find((o) => o.t === "mark" && o.label === sc.party?.slot);
+  const mark = sc.overlays.find((o) => o.t === "mark" && o.label === sc.party?.role);
   return mark?.t === "mark" ? [mark.x, mark.y] : undefined;
 }
 
@@ -104,7 +104,7 @@ test("each Meteorain set starts you where the set before left you, not at the re
     const before = sets[i - 1],
       drill = sets[i];
     if (!before || !drill) throw new Error("a Meteorain set is missing");
-    for (const s of slotsOf(M11S, drill.id))
+    for (const s of rolesOf(M11S, drill.id))
       for (const code of CODES) {
         const next = buildPattern(drill, s, code),
           you = youStart(next.scene, next.quarterTurns, REACH),
@@ -162,9 +162,9 @@ test("on the split arena everyone starts on a platform, you on the one your setu
 
 test("the full fight: a tank leaves for their Meteorain tether only once it shows, on the player and in the run", () => {
   let checked = 0;
-  for (const slot of ["H1", "M2", "R1"] as const)
+  for (const role of ["H1", "M2", "R1"] as const)
     for (const code of CODES) {
-      const f = fightOf(M11S, slot, code);
+      const f = fightOf(M11S, role, code);
       const correct = correctRoute(f);
       const youAt = (si: number, j: number) => correct.find((x) => x.si === si && x.j === j) ?? null;
       // On the player, and in a run where you answer each step as soon as its mechanic appears.
@@ -174,7 +174,7 @@ test("the full fight: a tank leaves for their Meteorain tether only once it show
           for (const line of seg.scene.tethers?.take?.lines ?? []) {
             const route = routes.get(line.by) ?? [];
             const at = (t: number) => runnerAt(route, t, restOf(f, line.by)).at;
-            const name = `${slot} ${code} ${seg.title}: ${line.by}`;
+            const name = `${role} ${code} ${seg.title}: ${line.by}`;
             // A tank with a spot to wait at (the last tethers) may still be on the way there.
             const wait = seg.partyPre?.includes(line.by) ? seg.scene.party?.start?.[line.by] : undefined;
             const before = at(seg.tethers.from - 1),

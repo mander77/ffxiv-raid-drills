@@ -22,7 +22,7 @@ import { MechanicList } from "./MechanicList";
 export interface DrillScreenProps {
   item: Drill;
   pattern: Pattern;
-  /** Names the try: the mechanic, its pattern, the slot and the count of tries. A new one starts
+  /** Names the try: the mechanic, its pattern, the role and the count of tries. A new one starts
       the screen fresh. */
   tryKey: string;
   /** The place of the mechanic in the list, and how many there are. */

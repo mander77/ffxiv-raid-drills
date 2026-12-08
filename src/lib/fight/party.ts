@@ -1,6 +1,6 @@
 // Where the players stand on the fight clock: you, the other players and the tanks.
 
-import type { Fight, Point, SlotName, StepResult, TankSpots } from "../../types";
+import type { Fight, Point, Role, StepResult, TankSpots } from "../../types";
 import { partyRoutes, partyWent, type YourSpot } from "../partyRoute";
 import { restOf } from "../rest";
 import { correctRoute, runnerAt, type Stop } from "../route";
@@ -19,14 +19,14 @@ function correctOf(f: Fight): Stop[] {
 }
 
 /** The last routes partyRoutesOf built for each fight clock, with what they were built from. */
-const routesCache = new WeakMap<FightState, { fight: Fight; route: Stop[]; answers: StepResult[]; routes: Map<SlotName, Stop[]> }>();
+const routesCache = new WeakMap<FightState, { fight: Fight; route: Stop[]; answers: StepResult[]; routes: Map<Role, Stop[]> }>();
 
 /** The other players' routes: on the player, the correct spots; in the run, the spots of the steps
     you answered, where the party went, each from when you answered it. Both the party's markers
     and the tanks of a hit ask for them, and they take a while to build, so they are built again
     only when they can change: on the player never (they follow the correct route), in the run when
     an answer comes in. */
-export function partyRoutesOf(s: FightState): Map<SlotName, Stop[]> {
+export function partyRoutesOf(s: FightState): Map<Role, Stop[]> {
   const answers = s.mode === "watch" ? [] : s.results.flat();
   const was = routesCache.get(s);
   const same =
@@ -41,7 +41,7 @@ export function partyRoutesOf(s: FightState): Map<SlotName, Stop[]> {
   return routes;
 }
 
-function buildPartyRoutes(s: FightState): Map<SlotName, Stop[]> {
+function buildPartyRoutes(s: FightState): Map<Role, Stop[]> {
   const correct = s.mode === "watch" ? s.route : correctOf(s.fight);
   const correctAt = (si: number, j: number): YourSpot | null => correct.find((x) => x.si === si && x.j === j) ?? null;
   if (s.mode === "watch") return partyRoutes(s.fight, correctAt);
@@ -61,8 +61,8 @@ function buildPartyRoutes(s: FightState): Map<SlotName, Stop[]> {
 
 /** Where a player's marker is at the fight time: yours on your route, each other player's on
     theirs (from partyRoutesOf). */
-export function playerAt(s: FightState, who: SlotName, routes: Map<SlotName, Stop[]>): Point {
-  if (who === s.fight.slot) return youAt(s).at;
+export function playerAt(s: FightState, who: Role, routes: Map<Role, Stop[]>): Point {
+  if (who === s.fight.role) return youAt(s).at;
   return runnerAt(routes.get(who) ?? [], s.t, restOf(s.fight, who)).at;
 }
 
@@ -75,7 +75,7 @@ const youCache = new WeakMap<FightState, { t: number; route: Stop[]; out: Return
 export function youAt(s: FightState): ReturnType<typeof runnerAt> {
   const was = youCache.get(s);
   if (was && was.t === s.t && was.route === s.route) return was.out;
-  const out = runnerAt(s.route, s.t, restOf(s.fight, s.fight.slot));
+  const out = runnerAt(s.route, s.t, restOf(s.fight, s.fight.role));
   youCache.set(s, { t: s.t, route: s.route, out });
   return out;
 }

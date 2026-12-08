@@ -2,7 +2,7 @@
 // starts a mechanic from it when the mechanic has no start of its own, and in the full fight
 // every runner (you and the others) goes to it in a quiet stretch.
 
-import type { Boss, Fight, Point, Reach, SlotName } from "../types";
+import type { Boss, Fight, Point, Reach, Role } from "../types";
 import { polar } from "./geometry";
 import { bossAfter } from "./scene";
 
@@ -17,7 +17,7 @@ const NEIGHBOUR = 6;
     melee, in two rows of three (light party 1 on his left, the healers in the middle). Each spot
     is [side, row]: side in steps of NEIGHBOUR to the boss's right, row 0 in front of him, row 1
     behind him and nearer to him, row 2 behind that. */
-const REST: Record<SlotName, [side: number, row: 0 | 1 | 2]> = {
+const REST: Record<Role, [side: number, row: 0 | 1 | 2]> = {
   MT: [-0.5, 0],
   OT: [0.5, 0],
   M1: [-1, 1],
@@ -31,7 +31,7 @@ const REST: Record<SlotName, [side: number, row: 0 | 1 | 2]> = {
 /** Where player `who` rests around a boss at (x, y), facing f (north when he faces no way). Every
     row stands in his max melee, between his hitbox and his melee range (`reach`). The formation
     turns with him. */
-export function restSpot(who: SlotName, boss: Pick<Boss, "x" | "y" | "f">, reach: Reach): Point {
+export function restSpot(who: Role, boss: Pick<Boss, "x" | "y" | "f">, reach: Reach): Point {
   const [side, row] = REST[who];
   // The middle of his max melee band. The two rows behind him stand one on each side of it.
   const mid = (reach.hitbox + reach.melee) / 2;
@@ -50,7 +50,7 @@ export type RestAt = (t: number) => { p: Point; since: number };
     arena is split, the formation stands in the gap between the platforms, so nobody goes to it
     until the arena joins again. */
 export const restOf =
-  (f: Fight, who: SlotName): RestAt =>
+  (f: Fight, who: Role): RestAt =>
   (t) => {
     const b = bossAfter(f, t);
     const split = f.platforms?.split;

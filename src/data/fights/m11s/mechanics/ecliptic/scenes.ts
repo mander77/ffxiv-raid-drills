@@ -5,8 +5,8 @@ import { CENTER, dist, inArena } from "../../../../../lib/geometry";
 import { isTank, markJobType, partyBy, partyOf } from "../../../../../lib/party";
 import { random } from "../../../../../lib/random";
 import { restSpot } from "../../../../../lib/rest";
-import { byJobType, byLp } from "../../../../../lib/slots";
-import type { Drill, Lines, Overlay, PartySpots, Point, RectZone, Scene, SlotName, Step, Zone } from "../../../../../types";
+import { byJobType, byLp } from "../../../../../lib/roles";
+import type { Drill, Lines, Overlay, PartySpots, Point, RectZone, Role, Scene, Step, Zone } from "../../../../../types";
 import {
   ATOMIC_PUDDLE,
   atomicPuddle,
@@ -88,7 +88,7 @@ const allPuddles = (m: EclMeteors): Overlay[] => [...wallSpots("north", m), ...w
    the full fight's Settings pick it). With the tanks, any spot out of the tower is correct; for a melee,
    any spot in max melee (the owner, 2026-11-28), which is all out of the tower: the tower is
    inside the boss's hitbox. */
-function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
+function kickScene(s: Role, way: "party" | "tanks"): Scene {
   const tower = kickTower(CENTER),
     hit = towerHit(CENTER);
   const outside = (deg: number): Stretch | null => [TOWER_R, toEdge(CENTER, deg)];
@@ -104,7 +104,7 @@ function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
   };
   /* With invulns, one tank soaks each set and the other waits out of the tower in max melee (the
      owner, 2026-11-29). The tanks decide their own order; the drill's example is MT, then OT, then MT. */
-  const soaker = (i: number): SlotName => (i % 2 === 0 ? "MT" : "OT"),
+  const soaker = (i: number): Role => (i % 2 === 0 ? "MT" : "OT"),
     mine = (i: number): boolean => way === "tanks" && soaker(i) === s;
   const where = (i: number): Zone =>
     way === "party" || mine(i)
@@ -151,7 +151,7 @@ function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
     boss: BOSS,
     overlays: [tower],
     steps,
-    party: { slot: s },
+    party: { role: s },
     rule: kickRule(s),
   };
 }
@@ -231,7 +231,7 @@ export function eclipticScene(s: EclBaiter, { meteors, partner }: EclStart): Sce
     // taken would leave only yours.
     boss: BOSS,
     overlays: [],
-    party: { slot: s },
+    party: { role: s },
     ecl: plan,
     steps: [
       {
@@ -305,7 +305,7 @@ const ECL_SETUP_START: Lines = ["Tanks and melee stack under the boss.", "Healer
 /** The Ecliptic towers, once the tank towers, the marked players and the proximity AoEs are known:
     the plan for the others, who soaks which tower, the towers on the floor and their hits. */
 function eclTowerRound(
-  s: SlotName,
+  s: Role,
   tanks: readonly number[],
   marked: readonly [EclBaiter, EclBaiter],
   meteors: EclMeteors,
@@ -321,9 +321,9 @@ function eclTowerRound(
       ECL_CORNERS.map((c) => ECL_TOWER_AT[c]),
       tanks,
     ),
-    isMarked: (x: SlotName): boolean => x === plan.north || x === plan.south,
+    isMarked: (x: Role): boolean => x === plan.north || x === plan.south,
     /** A marked player's puddle spot i along their wall. */
-    onWall: (x: SlotName, i: number): Point => wallSpots(x === plan.north ? "north" : "south", meteors)[i],
+    onWall: (x: Role, i: number): Point => wallSpots(x === plan.north ? "north" : "south", meteors)[i],
   };
 }
 
@@ -370,7 +370,7 @@ export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclM
     ],
     boss: BOSS,
     overlays: [],
-    party: { slot: s },
+    party: { role: s },
     ecl: plan,
     // Your tether shows from the tether step (index 3) and follows you. No stretch distance is
     // known for it (BossMod only baits the line), so it never shows as stretched.
@@ -451,7 +451,7 @@ export function eclTwoWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan):
     ordered: true,
     boss: BOSS,
     overlays: allPuddles(meteors),
-    party: { slot: plan.slot, start: eclEnds(plan) },
+    party: { role: plan.role, start: eclEnds(plan) },
     steps: [
       {
         question: "Which Line Stack do you join? Click it.",
@@ -481,7 +481,7 @@ export function eclFourWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan)
     ordered: true,
     boss: BOSS,
     overlays: allPuddles(meteors),
-    party: { slot: plan.slot, start: eclEnds(plan) },
+    party: { role: plan.role, start: eclEnds(plan) },
     steps: [
       {
         question: "Which Pair Stack do you take?",
@@ -509,7 +509,7 @@ export function eclFourWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan)
    never gets puddles or a tether. Which towers are the tank towers, who is marked and where the
    proximity AoEs land are random. */
 export function meleeEclScene(
-  s: SlotName,
+  s: Role,
   meteors: EclMeteors = ECL_METEORS[Math.floor(random() * ECL_METEORS.length)],
 ): Scene & { ecl: EclPlan } {
   const tanks = randomTankTowers(),
@@ -528,7 +528,7 @@ export function meleeEclScene(
     ],
     boss: BOSS,
     overlays: [],
-    party: { slot: s, start: Object.fromEntries(BAITERS.map((w) => [w, ECL_START[w]])) },
+    party: { role: s, start: Object.fromEntries(BAITERS.map((w) => [w, ECL_START[w]])) },
     ecl: plan,
     steps: [
       {
@@ -582,14 +582,14 @@ export function meleeEclScene(
 
 /** Two-way Fireball for a melee: bait the west (M1) or east (M2) Line Stack on the hitbox (wtfdig).
     The full fight passes the proximity AoEs and the plan of its Ecliptic Stampede. */
-export function meleeTwoWayScene(s: SlotName, [meteors, plan]: [EclMeteors, EclPlan] = meleeFireTry(s)): Scene {
+export function meleeTwoWayScene(s: Role, [meteors, plan]: [EclMeteors, EclPlan] = meleeFireTry(s)): Scene {
   const west = partyOf(s).lp === 1;
   return {
     setup: ["You waited by the boss.", "The boss casts Two-way Fireball: two Line Stacks, east and west."],
     ordered: true,
     boss: BOSS,
     overlays: allPuddles(meteors),
-    party: { slot: s, start: eclEnds(plan) },
+    party: { role: s, start: eclEnds(plan) },
     steps: [
       {
         question: "Which Line Stack do you bait? Click it.",
@@ -604,14 +604,14 @@ export function meleeTwoWayScene(s: SlotName, [meteors, plan]: [EclMeteors, EclP
   };
 }
 /** Four-way Fireball for a melee: bait SW (M1) or SE (M2) on the edge of his hitbox (wtfdig). */
-export function meleeFourWayScene(s: SlotName, [meteors, plan]: [EclMeteors, EclPlan] = meleeFireTry(s)): Scene {
+export function meleeFourWayScene(s: Role, [meteors, plan]: [EclMeteors, EclPlan] = meleeFireTry(s)): Scene {
   const deg = byLp(s, 225, 135);
   return {
     setup: ["You waited by the boss.", "The boss casts Four-way Fireball: Pair Stacks on the four closest players."],
     ordered: true,
     boss: BOSS,
     overlays: allPuddles(meteors),
-    party: { slot: s, start: eclEnds(plan) },
+    party: { role: s, start: eclEnds(plan) },
     steps: [
       {
         question: "Which Pair Stack do you take?",
@@ -631,7 +631,7 @@ export function meleeFourWayScene(s: SlotName, [meteors, plan]: [EclMeteors, Ecl
    counterclockwise (OT), then a tether: the wall opposite your portal, then clockwise to the
    corner. Which towers are the tank towers, who is marked, the proximity AoEs and your portal are
    random. */
-export function tankEclScene(s: SlotName, corner: EclCorner, meteors: EclMeteors): Scene & { ecl: EclPlan } {
+export function tankEclScene(s: Role, corner: EclCorner, meteors: EclMeteors): Scene & { ecl: EclPlan } {
   const tanks = randomTankTowers(),
     marked = randomMarked();
   const { plan, soakers, towers, hitsOf, isMarked, onWall } = eclTowerRound(s, tanks, marked, meteors, corner);
@@ -646,7 +646,7 @@ export function tankEclScene(s: SlotName, corner: EclCorner, meteors: EclMeteors
     setup: [...ECL_SETUP_START, "Then soak your tank tower alone.", "Its tether goes to you: stretch it to a corner."],
     boss: BOSS,
     overlays: [],
-    party: { slot: s, start: Object.fromEntries(BAITERS.map((w) => [w, ECL_START[w]])) },
+    party: { role: s, start: Object.fromEntries(BAITERS.map((w) => [w, ECL_START[w]])) },
     ecl: plan,
     // Your tether shows from the tether step (index 3) and follows you, as for a healer or ranged.
     tethers: { you: { portal, you: { t: "mark", x: tower[0], y: tower[1], label: s, jobType: "T" }, fromStep: 3, fixed: true } },

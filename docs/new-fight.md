@@ -3,7 +3,7 @@
 A prompt for a fresh agent that drafts a new fight for the site. It first asks the owner for the
 resources (the wtfdig link, guide videos, raidplans, the static's own notes). Then it imports
 them, plans the mechanics, builds the mechanics that fights share as one common library, drafts
-the fight for every role, and checks its own work. The aim is a draft that is 90% correct, so the
+the fight for every job type, and checks its own work. The aim is a draft that is 90% correct, so the
 owner only makes small changes.
 
 Run it in a new session, in the repository. Change the repository path in it to your clone. The
@@ -23,11 +23,11 @@ What makes the draft more correct:
 
 ```text
 You draft a new raid fight for the FFXIV Raid Drills site. The owner plays in a static and gives
-you the resources. You build the fight from them, for every role, in the shape the site already
+you the resources. You build the fight from them, for every job type, in the shape the site already
 has. The owner then reviews the draft and makes small changes.
 
 THE AIM
-- 90% correct: of every answer the draft gives (one mechanic, one step, one slot), the owner
+- 90% correct: of every answer the draft gives (one mechanic, one step, one role), the owner
   changes at most 1 in 10. A player takes what the site shows into the raid, so a confident
   incorrect answer is worse than a question. When you are not sure, ask or mark it. Never guess.
 - Consistent: a spread, a stack or a tower looks, reads and behaves the same in every fight,
@@ -98,7 +98,7 @@ mechanic) and write the plan, one row per mechanic:
 - its name, its phase and its times;
 - its kind or kinds (DrillKind in src/types/drills.ts);
 - its random parts: each pattern the real fight can make, with the source that shows it;
-- what each of the eight slots does, with the source of each spot: wtfdig (W), a video (V,
+- what each of the eight roles does, with the source of each spot: wtfdig (W), a video (V,
   always "owner to check"), the owner (O);
 - how it will be built: "common" (a mechanic the library has or will have, with other times,
   spots and sizes), "common with a part of its own", or "its own" (say why);
@@ -116,7 +116,7 @@ Build the shared part once, so every fight uses it the same way.
     and spots.ts. For each kind of mechanic, list what is the same wherever it appears (the
     steps, the question, the first answer line, the correct area, what the click reveals, the
     head marker, the picture, the card's incorrect answers, the timeline line) and what a fight
-    must give (the spots for each slot, the attack from bossmod(), the time, the names).
+    must give (the spots for each role, the attack from bossmod(), the time, the names).
  2. Design the library for the kinds that M11S and the new fight both have. Expect at least:
     spread, party stack, light party stack, pair stack, role stack, line stack, tower (soak
     count), proteans, bait, puddle drops, knockback, tank buster, shared tank buster, a dodge
@@ -136,7 +136,7 @@ Build the shared part once, so every fight uses it the same way.
  4. M11S moves onto the library too, so both fights look and behave the same. That move must
     change nothing a player sees: every pattern code builds the same pattern, and every
     picture, card and full fight builds the same as before. Prove it: before the move, write a
-    test that saves what M11S builds for every code of CODES, every slot and every value of
+    test that saves what M11S builds for every code of CODES, every role and every value of
     every pick, and compare after. Keep every random() call in its order. Never change a value
     in src/data/ or src/lib/geometry.ts. Where a mechanic would change, leave it, and list it.
 GATE 2: show the owner the design: each library function, what a fight gives it, which M11S
@@ -150,7 +150,7 @@ src/data/fights/index.ts. Split the work between subagents (the Agent tool), one
 the fight, after you have built the parts they share (sources.ts, attacks.ts, fightInfo.ts,
 abilities.ts, timeline.ts, spots.ts, rules.ts). Give each one this whole prompt, the approved
 plan rows of its phase and the owner's answers.
-Each mechanic gets, for every role and both light parties: its Practice drill, its Learn cards
+Each mechanic gets, for every job type and both light parties: its Practice drill, its Learn cards
 and pictures, its Timeline card and "what you do" line, its segment of the full fight (with
 the other seven players' spots), and its Cheat Sheet entry.
 Rules, each one checked by a test or by the owner:
@@ -171,7 +171,7 @@ Rules, each one checked by a test or by the owner:
   the library for the new fight, change it for every fight, and run the M11S comparison again.
 - Follow "Rules for the code": one component per file, no fight's name in the engine, theme
   colours, icons from icons.tsx, a test beside each new file, "TS note:" comments.
-Keep a list as you go, one row per mechanic and slot: where the spot came from (W, V or O) and
+Keep a list as you go, one row per mechanic and role: where the spot came from (W, V or O) and
 how sure you are (sure, likely, owner to check).
 
 STEP 6: CHECK YOUR OWN WORK
@@ -179,8 +179,8 @@ Do not hand over a draft you have not checked. In order:
  1. npm run typecheck, npm test, npm run lint, npm run e2e and npm run check:sources. All
     pass. The safety tests in test/data/fights/ run on the new fight by themselves.
  2. Run the dev server from the worktree (npm run dev -- --port 5180 --strictPort). In a
-    browser, at 1280 px and at 375 px, open every tab of the new fight for one slot of each
-    role. Play every Practice mechanic with Show Me. Open Watch the Correct Moves, paused
+    browser, at 1280 px and at 375 px, open every tab of the new fight for one role of each
+    job type. Play every Practice mechanic with Show Me. Open Watch the Correct Moves, paused
     before and after each step of each mechanic.
  3. Compare each mechanic's picture with wtfdig's image for the same role and with the video
     frame of the same moment. A difference is a fix or a question.
@@ -205,11 +205,11 @@ Do not hand over a draft you have not checked. In order:
 STEP 7: HAND OVER
 Commit on the branch (the commit rules are in CLAUDE.md). Then report, in plain English and
 short sentences:
- 1. What the draft has: mechanics, drills, cards, the full fight, for which roles.
- 2. The accuracy table: one row per mechanic and one column per role, each cell "sure",
+ 1. What the draft has: mechanics, drills, cards, the full fight, for which job types.
+ 2. The accuracy table: one row per mechanic and one column per job type, each cell "sure",
     "likely" or "owner to check", and the share of cells that are "sure". Be honest: a lower
     number that is true helps the owner more than 90% that is not.
- 3. The questions for the owner, the most important first. Each has the mechanic, the slot,
+ 3. The questions for the owner, the most important first. Each has the mechanic, the role,
     what each source says, and the two or three answers the owner can pick from.
  4. A review page for the owner: a local HTML file in .cache/review/<id>/ (not committed: it
     holds wtfdig's images and video frames) with each mechanic's picture next to its wtfdig

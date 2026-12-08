@@ -1,8 +1,8 @@
 // The M11S fight timeline and the phase labels.
 import { isTank } from "../../../lib/party";
-import { byJobType, bySlot } from "../../../lib/slots";
+import { byJobType, byRole } from "../../../lib/roles";
 import { nearClock } from "../../../lib/time";
-import type { Lines, SlotName, TimelineRow } from "../../../types";
+import type { Lines, Role, TimelineRow } from "../../../types";
 import { TRAIL_DELAY } from "./attacks";
 import {
   AXE_JUMP_RULE,
@@ -31,17 +31,17 @@ export const [P1, P2, P3, P4] = PHASE_NAMES;
 const at = (name: LineName, n = 1): string => nearClock(cactbot(name, n));
 /** Where you spread for Raw Steel Trophy's axe, and the scythe's stack. A tank has its own lines,
     so its values here are never shown. */
-const SPREAD_JOB = (s: SlotName): Lines => [
+const SPREAD_JOB = (s: Role): Lines => [
   `Axe: tanks stack, you spread ${isTank(s) ? "in front" : axeSpreadOf(s)}.`,
   "Scythe: tanks spread, party stacks south.",
 ];
 /** Where you spread for Comet: a tank's or melee's fixed spot, or any open spot. */
-const cometJob = (s: SlotName): string => {
+const cometJob = (s: Role): string => {
   const spot = cometFixed(s);
   return spot ? "Spread: your fixed spot, " + spot + ", in max melee." : "Spread: any open spot. Tanks and melee own NW, NE, SW, SE.";
 };
 /** Where you drop your meteor in Meteorain. */
-const dropYours = (s: SlotName): string => "Drop yours " + meteorDropOf(s) + ".";
+const dropYours = (s: Role): string => "Drop yours " + meteorDropOf(s) + ".";
 /** What a healer or a ranged does in Ecliptic Stampede, after their start spot. */
 const ECL_BAITER_JOB = [
   `Marked: puddles ${at("Atomic Impact 1")} to ${at("Atomic Impact 6")}, along your wall.`,
@@ -134,7 +134,7 @@ export const TIMELINE: readonly TimelineRow[] = [
     job: (s) => [
       `Seven raidwide hits from ${at("Dance of Domination 1")} to ${at("Dance of Domination 7")}. The last one is the biggest.`,
       `Pair Stacks at ${at("Eye of the Hurricane")}: you go relative ` +
-        bySlot(s, {
+        byRole(s, {
           H1: "SW with R1",
           H2: "SE with R2",
           M1: "west with MT",
@@ -182,7 +182,7 @@ export const TIMELINE: readonly TimelineRow[] = [
     n: "Powerful Gust (Tornadoes)",
     job: (s) => [
       "Bait your tornado: " +
-        bySlot(s, {
+        byRole(s, {
           H1: "west tornado, north side",
           H2: "east tornado, south side",
           M1: "west tornado, south side",
@@ -240,7 +240,7 @@ export const TIMELINE: readonly TimelineRow[] = [
       "Raidwide that splits the arena.",
       "Mitigate it.",
       "Go " +
-        bySlot(s, {
+        byRole(s, {
           H1: "west (light party 1), south end",
           H2: "east (light party 2), south end",
           M1: "west (light party 1), south end",
