@@ -1,11 +1,11 @@
 // M11S's own moments on the full fight's arena (FightArena): Assault Evolved's facing arrow,
 // Massive Meteor's stack marker, the meteor markers, Heartbreak Kick's tower flash, Void Stardust's bait circle, the Arena Split's
 // tethers and Meteorain's Fatality tethers. The arena's rules for every fight are in
-// test/components/pressure/FightArena.test.tsx.
+// test/components/fight/FightArena.test.tsx.
 import { cleanup, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { assert, test } from "vitest";
-import { FightArena } from "../../../../src/components/pressure/FightArena";
+import { FightArena } from "../../../../src/components/fight/FightArena";
 import { M11S } from "../../../../src/data/fights/m11s";
 import { TOWER_R } from "../../../../src/data/fights/m11s/attacks";
 import { cactbot } from "../../../../src/data/fights/m11s/sources";

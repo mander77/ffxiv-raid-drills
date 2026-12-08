@@ -11,11 +11,11 @@ before a change to the app, and the fight's file before a change to that fight.
 ## Direction
 
 - November 20: the aim is narrow. Learn the fight mechanics, learn the role positions, and answer
-  the same questions under time pressure. A screen must work with very little reading.
+  the same questions against the clock. A screen must work with very little reading.
 - The tabs are Home, Watch, Learn, Practice, Challenge and Cheat Sheet (owner, December 8, issue
   #442). The tabs "My job" and "Someone died" were deleted. Git history keeps their code.
 - Watch comes first (owner, December 8): see the fight played correctly, then learn it, practice
-  it, and test it under pressure. The owner calls Watch "the super cool part of the site". Watch
+  it, and test it against the clock. The owner calls Watch "the super cool part of the site". Watch
   is to be each fight's main page: once the site has fight pages (two or more fights, an address
   such as `/m11s`), a fight's own page opens Watch (see "More than one fight").
 - The Timeline tab went (owner, December 8, issue #442). A findability test with four
@@ -27,9 +27,13 @@ before a change to the app, and the fight's file before a change to that fight.
   (Watch, Learn, Practice) and did not say what you do there. The owner looked at Test, Test
   Yourself, Pull and Under Pressure, and chose Challenge: one word, and a clean name in the
   address (`/challenge`, `ChallengePage`). "Test" would have clashed with the test files in the
-  code. The code under the tab keeps its old name, "pressure" (`usePressureStore` and its saved
-  key `raid-drills-pressure`, `lib/pressure.ts`, `components/pressure/`, `PressureStart`), so
-  saved settings stay. Older entries in this file say Pressure.
+  code. The code was renamed too, so no old name is left (owner's ask): `ChallengePage`,
+  `ChallengeStart`, `src/components/fight/` (the full fight on the clock, which the run and
+  Watch share), `src/lib/quickRound.ts`, and `useSettingsStore` (`src/stores/settings.ts`, the
+  settings of Challenge and Watch). Its saved key went from `raid-drills-pressure` to
+  `raid-drills-settings`, with no carry-over: a player's seconds to decide, pattern picks and
+  speed go back to the defaults once (the owner said saved data need not keep working while the
+  app is in active development). Dated entries below that say Pressure mean Challenge.
 - The site has one fight and every role today (tank, healer, melee and ranged), and can hold more fights (see "More than one
   fight"). The long-term plan is many raid fights and every
   role (tanks, healers, melee, ranged and casters), each with its own slots (MT/OT, H1/H2, M1/M2,
@@ -72,8 +76,8 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   the same page in it (owner's choice). This holds for old shared links too: the owner chose
   "every bare address asks" over "old deep links open M11S". The header's fight picker opens the
   same tab in the other fight.
-- Saved data: progress (`raid-drills-progress`, version 2) and the Pressure picks
-  (`raid-drills-pressure`, version 2) are kept for each fight. The seconds to decide, the pause at each mechanic,
+- Saved data: progress (`raid-drills-progress`, version 2) and the pattern picks
+  (`raid-drills-settings`, version 2) are kept for each fight. The seconds to decide, the pause at each mechanic,
   the speed and the slot stay shared. The owner said old links and saved data need not keep
   working while the app has no real users, so saved progress of version 1 is dropped. The
   pattern codes still build the same patterns: every `random()` call stays in its order.
@@ -136,7 +140,7 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   list of rules (`HIT_FINDERS`), and `runnerAt` is split into small named moves. The clock's
   numbers (`SEG_STAYS`, `ASK_BEFORE_HIT`, `JUST_BEFORE`) are named in `times.ts`, as the app's
   choice. Dumps of every hit and of 1.5 million runner samples match the old code.
-- December 6 (issue #349): Practice and Pressure's fight share one layout, `PlayLayout`
+- December 6 (issue #349): Practice and the full fight (then on Pressure) share one layout, `PlayLayout`
   (`src/components/PlayLayout.tsx`), and the bar over their lists is `BarBox`. A screen gives
   its head (a prompt or the cast bar), whether it sticks below lg, its panel, its bar and its
   list; the layout places them. Both screens measure the same as before at 1280 px and 375 px.
@@ -183,7 +187,7 @@ December 2: a fight's data is no longer in the first file a visit loads.
 - No quiet fallback to the first fight. With one fight, every address is in it (`scopeOf`). A
   component outside a fight's pages has no fight: `useFight` throws. The styles page loads every
   fight (`loadEveryFight`) and draws its samples at the first fight's sizes, on purpose.
-- The Pressure store keeps each fight's saved picks as they are; the fight cleans them when the
+- The settings store keeps each fight's saved picks as they are; the fight cleans them when the
   page reads them (`choicesOf`), so the store needs no fight's data at start-up.
 - Home and its picture: Home is a fight page, so it waits for the fight like the others, and its
   banner draws from the fight's Learn pictures. With one fight, `/` loads M11S beside the first
@@ -263,7 +267,7 @@ November 24: every fight draws its attacks with one set of functions, `src/lib/a
   - The arrows are drawn in their own layer, `pushes`, over the waymarks, the boss and the
     weapons and under the labels and the players (owner's request: a waymark must never hide
     the push). That layer is not clipped to the floor.
-  - Practice and Pressure already throw your mark at a knockback (`Step.knock`); they draw no
+  - Practice and the full fight already throw your mark at a knockback (`Step.knock`); they draw no
     arrow, and this did not change.
   - The guides that are moves you make (routes, walks, the Ecliptic tethers' paths) stay guides.
 - A raidwide has its own overlay (`{t:"raidwide"}`, owner's choice, November 24): the whole floor
@@ -376,7 +380,7 @@ make sure that each one still matches the code before you start it.
     status; `look` is a colour, so a look-ahead step is `Step.lookAhead`; the ability categories
     are spelled out (`Category`, `CategoryIcons`); `f1` (which rounds to 2 decimals) is `round2`.
     Only names changed, never a value, in `src/data/` too, with the owner's OK.
-  - Rebuild 5 (#22): Pressure is back: the quick round, the run and Watch the Correct Moves, with
+  - Rebuild 5 (#22): Pressure (now Challenge and Watch) is back: the quick round, the run and Watch the Correct Moves, with
     shared player links (`/pressure/<code>[/<picks>][?t=<s>]`). The fight clock's rules (the skip
     to 3 seconds before a mechanic, when a step can be answered, the result hold, the 3-2-1, the
     look-ahead answer) moved from the old screen code into plain functions in `src/lib/fight.ts`,
@@ -443,7 +447,7 @@ make sure that each one still matches the code before you start it.
     names (`--sidebar-background`, in HSL), and `init` would overwrite the theme. Copy the names
     from the theming guide (https://ui.shadcn.com/docs/theming) and the `cssVarsV4` values from
     https://ui.shadcn.com/r/colors/neutral.json.
-  - Arena size: one rule on Learn, Practice and Pressure (`ArenaFrame`). The arena is as large
+  - Arena size: one rule on Learn, Practice and the full fight (`ArenaFrame`). The arena is as large
     as its column, but never taller than the room down to the bottom of the screen, so all of it
     is in view; at most 720 px, and at least 360 px, so it fills a phone's width. The header
     takes two rows on a wide screen (the strats beside the name, Role and Group beside the tabs),
@@ -453,7 +457,7 @@ make sure that each one still matches the code before you start it.
     arena, so there it scrolls away with the page. NN/g, Smashing Magazine
     and Adobe all advise against a tall sticky header on a phone. A header that hides on scroll
     down and comes back on scroll up is the next step, if players miss the tabs on a phone.
-  - Pressure on a wide screen (lg and up): the arena has the left column to itself, from the top;
+  - The full fight on a wide screen (lg and up): the arena has the left column to itself, from the top;
     the cast bar, the prompt and the controls sit beside it. The countdown ring stays on the
     arena, around the boss. At 1280 x 800 the arena went from 494 to about 600 px. Three columns
     were turned down: the height limits the arena, so a third column would only narrow it.
@@ -498,7 +502,7 @@ make sure that each one still matches the code before you start it.
   - On an extra-wide screen the mechanic's column touches the arena too (owner's choice): it sits
     against the floor's left edge (`ArenaFrame`'s `before` column), from the floor's top to its
     bottom, so the arena and its two columns read as one piece in the middle of the page.
-  - On a screen taller than the arena, the side columns of Practice, Pressure and Learn start at
+  - On a screen taller than the arena, the side columns of Practice, the full fight and Learn start at
     the floor's top and run on down to the bottom of the screen, so a list or an answer is not cut
     off at the floor (owner's choice, November 23; `tallSides` on `ArenaFrame`). They are never
     shorter than the floor.
@@ -678,11 +682,11 @@ These were the Timeline tab until December 8 (issue #442).
   height, but it is never smaller than 420 px.
 - The mechanics are in a list beside the arena (owner's choice, over a line with a now mark that
   you drag to pick a mechanic): each at its first time, under its phase, with a square on a line,
-  in the look of Pressure's casts coming up. A click opens the mechanic; the one on screen is
+  in the look of the full fight's casts coming up. A click opens the mechanic; the one on screen is
   marked in celery. The list does not move when you click a mechanic you can see, so it stays
   under your pointer; a mechanic out of view (a new page, Next mechanic) is scrolled into view,
   inside the list, never the page. You scroll it, or drag it with the mouse.
-- The list and Pressure's casts coming up are two components (owner's choice): they look alike,
+- The list and the full fight's casts coming up are two components (owner's choice): they look alike,
   but one follows the fight clock and the other picks a mechanic. One component with a switch
   between the two had props that worked in only one mode. They share the square (`CastSquare`)
   and the drag (`useLineDrag`). A filter by ability category was dropped with the one component,
@@ -732,7 +736,7 @@ These were the Timeline tab until December 8 (issue #442).
   column, the prompt over the arena, then the bar, the list, sideways, and the mechanic under it
   (issue 375: see "Everywhere"). It
   has no timer (owner's choice, after a timer for each mechanic was discussed): Practice is where
-  you learn a mechanic with no time pressure, and Challenge is the timed tab.
+  you learn a mechanic with no clock, and Challenge is the timed tab.
 - Show Me draws the correct spot in blue with the tag "Go here", shows the answer text in the bar and
   the rule in the panel. A try with Show Me does not count in the score.
 - Reset (start the same pattern again) is always in the prompt bar on the left, as an icon button
@@ -779,9 +783,9 @@ These were the Timeline tab until December 8 (issue #442).
 
 ### Watch: Watch the Correct Moves (the player)
 
-- The Watch tab (owner, December 8, issue #442). It was a button inside Pressure. `/watch` opens
+- The Watch tab (owner, December 8, issue #442). It was a button inside Pressure (now Challenge). `/watch` opens
   the player at once on a new fight with your saved picks, playing: no start card (owner's
-  decision). Its address is `/watch/<code>[/<picks>][?t=<seconds>]`. Old `/pressure/<code>` and
+  decision). Its address is `/watch/<code>[/<picks>][?t=<seconds>]`. Old `/pressure/...` and
   `/timeline/...` links open Home (owner: no redirects while the app is in active development).
 - Challenge's start has no Watch button (owner's choice). The run's score screen keeps "Watch the
   Correct Moves", which opens the fight you just ran on Watch, and Watch's end screen keeps "Run
@@ -915,7 +919,7 @@ These were the Timeline tab until December 8 (issue #442).
   the side of its line, away from the arena center; in Practice, its order number goes in toward
   the center. The axe's heads are wide, a little wider than tall, and the sword is bold: a wide
   blade, a gently bent crossguard and a round pommel (owner's choices).
-- When the boss jumps onto a weapon (Practice and Pressure), the picture stays clear (owner's
+- When the boss jumps onto a weapon (Practice and the full fight), the picture stays clear (owner's
   choice): the weapon he stands on loses its name tag (his ring on its icon says which one), the
   weapons he has left fade, and the "Correct spot", "Go here" and "Look ahead" labels move
   straight out from him past his ring, so they never cover him or the weapon. A weapon on a
@@ -942,7 +946,7 @@ These were the Timeline tab until December 8 (issue #442).
 - Scores are kept per slot (owner's choice): the correct answers differ by slot, so H1 and H2
   answers never mix. The quick round picks its weak cards from your slot's scores, and the
   Cheat Sheet counts your slot's answers. Reset erases every slot.
-- Every saved store (slot, progress, Pressure settings) has a `version` in its persist options.
+- Every saved store (slot, progress, settings) has a `version` in its persist options.
   When the saved shape changes, raise the version and say in `migrate` what happens to old data.
   While the site is in development, old data may simply be dropped.
 
@@ -1033,7 +1037,7 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
   about one throw in six of the other players landed off the platforms (M1 thrown to x = -47).
   `test/lib/route.test.ts` fails when one does. A no-tether pair that
   lands at one end still sends one of them back to the other end on foot, as the strat says.
-- Before a mechanic, and in Pressure's quiet stretches, everyone stands in one rest formation
+- Before a mechanic, and in the full fight's quiet stretches, everyone stands in one rest formation
   around the boss (owner, 2026-11-28, issue #223): the way the static waits between mechanics,
   collapsed on his back. Both tanks stand in front of him, side by side. The six others (healers,
   melee, ranged) stand directly behind him in max melee, in two rows of three: light party 1 on
@@ -1064,7 +1068,7 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
     nobody goes to rest until the arena joins again; they wait where the last mechanic left them.
 - Players who stack with you stand on a ring 6 units around your spot, each slot at its own angle,
   so every mark shows (the app's choice).
-- In Pressure each player runs a route like yours. On the player they move with the clock. In the
+- In the full fight each player runs a route like yours. On the player they move with the clock. In the
   run they go to a step's spot only once you answered it.
 - The party draws in its own layer, under the labels and over the boss and weapons. Your own mark
   stays on top.

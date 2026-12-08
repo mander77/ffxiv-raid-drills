@@ -2,7 +2,7 @@
 import { render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { assert, test } from "vitest";
-import { RunScore } from "../../../src/components/pressure/RunScore";
+import { RunScore } from "../../../src/components/fight/RunScore";
 import type { StepResult } from "../../../src/types";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 

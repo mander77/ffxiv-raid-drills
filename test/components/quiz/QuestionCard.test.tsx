@@ -1,4 +1,4 @@
-// QuestionCard: a question card; here, a timed card of Pressure's quick round.
+// QuestionCard: a question card; here, a timed card of Challenge's quick round.
 import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, assert, test, vi } from "vitest";

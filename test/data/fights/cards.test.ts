@@ -1,8 +1,8 @@
 // The Learn and Timeline cards of every fight: each has one correct answer, short lines, a reading
-// time Pressure can give, and its place in the mechanic chips; the timeline runs in time order.
+// time the quick round can give, and its place in the mechanic chips; the timeline runs in time order.
 
 import { assert, describe, test } from "vitest";
-import { readingMs } from "../../../src/lib/pressure";
+import { readingMs } from "../../../src/lib/quickRound";
 import { sec } from "../../../src/lib/time";
 import { FIGHT_DATA } from "../../fights";
 import { assertLines } from "../../lines";
@@ -23,7 +23,7 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
       }
   });
 
-  test("every question can be read in Pressure's time: 30 seconds at most", () => {
+  test("every question can be read in the quick round's time: 30 seconds at most", () => {
     for (const item of ALL)
       for (const s of slotsOf(fight, item.id)) {
         const q = item.build(s),

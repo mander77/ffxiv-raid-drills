@@ -4,17 +4,17 @@
 // picks, ready to play.
 import { useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
+import { FightScreen } from "../components/fight/FightScreen";
+import { FightSettings } from "../components/fight/FightSettings";
+import { WatchDone } from "../components/fight/WatchDone";
 import { PageContainer } from "../components/PageContainer";
 import { PageTitle } from "../components/PageTitle";
-import { FightScreen } from "../components/pressure/FightScreen";
-import { FightSettings } from "../components/pressure/FightSettings";
-import { WatchDone } from "../components/pressure/WatchDone";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
 import { isCode, newCode } from "../lib/random";
 import { tabOf } from "../lib/tabs";
 import { parseChoices, playerLink } from "../lib/watch";
-import { choicesOf, usePressureStore } from "../stores/pressure";
+import { choicesOf, useSettingsStore } from "../stores/settings";
 import { useSlotStore } from "../stores/slot";
 import type { Choices, RunRequest } from "../types";
 
@@ -22,7 +22,7 @@ export function WatchPage() {
   const { code, picks } = useParams();
   const fight = useFight();
   const link = useFightLink();
-  const saved = usePressureStore((s) => s.choices[fight.id]);
+  const saved = useSettingsStore((s) => s.choices[fight.id]);
   /** A new code for /watch alone, made once when the page opens, so every draw sends to the same one. */
   const [fresh] = useState(newCode);
 
@@ -56,9 +56,9 @@ function Player({ code, picks }: PlayerProps) {
   const link = useFightLink();
   /** The player's address for a fight code and picks, and the moment. */
   const player = (c: string, ch: Choices, at?: number): string => link(playerLink(data, c, ch, at));
-  const speed = usePressureStore((s) => s.speed);
-  const setSpeed = usePressureStore((s) => s.setSpeed);
-  const setChoices = usePressureStore((s) => s.setChoices);
+  const speed = useSettingsStore((s) => s.speed);
+  const setSpeed = useSettingsStore((s) => s.setSpeed);
+  const setChoices = useSettingsStore((s) => s.setChoices);
   const [done, setDone] = useState(false);
   const linkChoices = useMemo(() => (picks ? parseChoices(data, picks) : data.fullFight.random), [data, picks]);
   const fight = useMemo(() => data.fullFight.build(slot, code, linkChoices), [data, slot, code, linkChoices]);

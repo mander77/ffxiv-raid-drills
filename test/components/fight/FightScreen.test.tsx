@@ -2,7 +2,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeAll, test, vi } from "vitest";
-import { FightScreen } from "../../../src/components/pressure/FightScreen";
+import { FightScreen } from "../../../src/components/fight/FightScreen";
 import { TooltipProvider } from "../../../src/components/ui/tooltip";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render, stubScreenMatrix } from "../../render";

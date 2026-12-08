@@ -1,7 +1,7 @@
 // The run's progress, in mechanics.
 import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
-import { RunProgress } from "../../../src/components/pressure/RunProgress";
+import { RunProgress } from "../../../src/components/fight/RunProgress";
 import { newFightState } from "../../../src/lib/fight";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { renderOnClock } from "../../render";

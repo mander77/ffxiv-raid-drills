@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { QUICK_SIZE, quickRound, readingMs, timerAt, weight, weighted } from "../../src/lib/pressure";
+import { QUICK_SIZE, quickRound, readingMs, timerAt, weight, weighted } from "../../src/lib/quickRound";
 import { ENGINE_FIGHTS } from "../fights";
 
 test("a card you never saw or often got incorrect comes up more, and none drops out", () => {
@@ -30,7 +30,7 @@ test.each(ENGINE_FIGHTS)("$id: a quick round has 12 different cards, or every ca
   assert.equal(new Set(cards.map((c) => c.id)).size, size);
 });
 
-test("pressure reading time: about 4 words a second, at least 2 seconds", () => {
+test("the quick round's reading time: about 4 words a second, at least 2 seconds", () => {
   assert.equal(readingMs(["one two three"]), 2000);
   assert.equal(readingMs(["one two three four five six", "seven eight nine ten"]), 2500);
 });

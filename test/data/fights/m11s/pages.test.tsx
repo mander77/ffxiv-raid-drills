@@ -1,4 +1,4 @@
-// M11S's own pages: Home, Learn (its mechanic and timeline cards), the Cheat Sheet, Pressure and
+// M11S's own pages: Home, Learn (its mechanic and timeline cards), the Cheat Sheet, Challenge and
 // Watch, with M11S's cards, mechanics, picks and sources. test/pages/ checks each page on the test fight.
 
 import { fireEvent, screen, within } from "@testing-library/react";
@@ -16,8 +16,8 @@ import { HomePage } from "../../../../src/pages/HomePage";
 import { LearnPage } from "../../../../src/pages/LearnPage";
 import { PracticePage } from "../../../../src/pages/PracticePage";
 import { WatchPage } from "../../../../src/pages/WatchPage";
-import { choicesOf, usePressureStore } from "../../../../src/stores/pressure";
 import { roundOf, scoresOf, useProgressStore } from "../../../../src/stores/progress";
+import { choicesOf, useSettingsStore } from "../../../../src/stores/settings";
 import { useSlotStore } from "../../../../src/stores/slot";
 import { correctAnswer } from "../../../m11s";
 import { openRoute, render, resetStores, stubScreenMatrix, where } from "../../../render";
@@ -178,7 +178,7 @@ describe("ChallengePage", () => {
   beforeAll(stubScreenMatrix);
   beforeEach(() => {
     resetStores();
-    usePressureStore.setState({ secs: 6, pauseAtMechanics: false, choices: {}, speed: 1 });
+    useSettingsStore.setState({ secs: 6, pauseAtMechanics: false, choices: {}, speed: 1 });
   });
   const open = (path: string) => openRoute(path, { "/challenge": <ChallengePage /> }, M11S);
 
@@ -205,7 +205,7 @@ describe("WatchPage", () => {
   beforeAll(stubScreenMatrix);
   beforeEach(() => {
     resetStores();
-    usePressureStore.setState({ choices: {}, speed: 1 });
+    useSettingsStore.setState({ choices: {}, speed: 1 });
   });
   const open = (path: string) => openRoute(path, { "/watch/:code?/:picks?": <WatchPage /> }, M11S);
 
@@ -234,7 +234,7 @@ describe("WatchPage", () => {
     const row = screen.getByRole("radiogroup", { name: "First Raw Steel Trophy" });
     await user.click(within(row).getByRole("radio", { name: "Axe" }));
     assert.equal(where(), "/watch/K7Q2/raw=axe?t=46");
-    assert.equal(choicesOf(usePressureStore.getState().choices[M11S.id], M11S).raw, "axe", "the pick is saved");
+    assert.equal(choicesOf(useSettingsStore.getState().choices[M11S.id], M11S).raw, "axe", "the pick is saved");
   });
 
   test("the player's address holds the code, the picks and the moment", () => {
@@ -268,7 +268,7 @@ describe("Practice to Watch", () => {
   beforeEach(() => {
     resetStores("R2");
     // Saved picks with no Ecliptic puddles: the fight they build leaves out the mechanic below.
-    usePressureStore.setState({ choices: { m11s: { ...RANDOM, wall: "none" } }, speed: 1 });
+    useSettingsStore.setState({ choices: { m11s: { ...RANDOM, wall: "none" } }, speed: 1 });
   });
 
   test("Watch in the Fight opens a fight that has the mechanic, paused on it, even when your picks leave it out", async () => {

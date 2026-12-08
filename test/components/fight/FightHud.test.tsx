@@ -1,7 +1,7 @@
 // FightHud: the run's cast bar over its prompt.
 import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
-import { FightHud } from "../../../src/components/pressure/FightHud";
+import { FightHud } from "../../../src/components/fight/FightHud";
 import { castOf, newFightState, promptOf } from "../../../src/lib/fight";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { renderOnClock } from "../../render";

@@ -7,7 +7,7 @@ import { useFight } from "../../hooks/useFight";
 import { useIsWide, WIDE_QUERY } from "../../hooks/useIsWide";
 import { useWindowKeydown } from "../../hooks/useWindowKeydown";
 import { isPageKey } from "../../lib/dom";
-import { timerOf } from "../../lib/pressure";
+import { timerOf } from "../../lib/quickRound";
 import { shuffle } from "../../lib/random";
 import { timelineRowOf } from "../../lib/timelineCard";
 import type { Option, QuizItem, SlotName } from "../../types";

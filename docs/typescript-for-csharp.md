@@ -37,8 +37,8 @@ C# keeps type information at run time. TypeScript does not. When the code runs, 
 - Intersections, such as `Record<ReadySlot, T> & Partial<Record<SlotName, T>>`: a value must fit both types, here a value for every slot you can pick and maybe for others. Like a class that implements two interfaces. See `BySlot` in `src/lib/slots.ts`.
 - `const` type parameters, such as `sourceLookups<const L extends readonly Line[]>(lines: L)`. The `const` asks the compiler to keep the exact type of the value passed in, as if it had `as const`, so each line name stays its own text. C# has no direct match. See `src/data/sourceLookups.ts`.
 - `NonNullable<T>`. The same type without `undefined` and `null`, like `T` from a C# `T?`. See `SplitSizes` in `src/components/arena/Arena.tsx`.
-- `Pick<T, "a" | "b">`. `T` with only the fields named, like a C# record that copies a few properties of another. See `RunnerProps.head` in `src/components/pressure/FightArena.tsx`.
-- Generic constraints, such as `T extends { id: string }`. The closest C# match is `where T : IHasId`. See `weighted()` in `src/lib/pressure.ts`.
+- `Pick<T, "a" | "b">`. `T` with only the fields named, like a C# record that copies a few properties of another. See `RunnerProps.head` in `src/components/fight/FightArena.tsx`.
+- Generic constraints, such as `T extends { id: string }`. The closest C# match is `where T : IHasId`. See `weighted()` in `src/lib/quickRound.ts`.
 - `ReturnType<typeof f>`, the type a function returns. `typeof` reads the type of a value, here a function, and `ReturnType` takes its result. C# has no direct match; you would write the type out. See the Share timer in `src/lib/share.ts`.
 - `readonly T[]`. A list the code cannot change: no push, no new entries. The closest C# match is `IReadOnlyList<T>`. See `ROLES` in `src/lib/party.ts` and `DRILLS` in `src/data/fights/m11s/drills.ts`.
 - `ReadonlyMap<K, V>`. A `Map` the code can read but not change: no `set` or `delete`. The closest C# match is `IReadOnlyDictionary<K, V>`. See `tetherPieces` in `src/lib/arenaPieces.ts`.
@@ -79,7 +79,7 @@ export function inZone(p: Point, z: Zone): boolean {
 
 The `Overlay` type in `src/types/overlays.ts` is a discriminated union. Every member has a `t` field with a different value. In `Shape` in `src/components/arena/Shape.tsx`, each `case` of `switch (o.t)` knows its exact member. In C#, you get the same result with a sealed record hierarchy and a switch expression.
 
-`Screen` in `src/pages/PressurePage.tsx` is one too: after `screen.kind === "run"`, TypeScript knows `screen.code`. `Extract<Screen, { kind: "run" }>` names that one member.
+`Screen` in `src/pages/ChallengePage.tsx` is one too: after `screen.kind === "run"`, TypeScript knows `screen.code`. `Extract<Screen, { kind: "run" }>` names that one member.
 
 A union can also mix a tuple and a function: `runnerAt` in `src/lib/route.ts` takes `rest: Point | RestAt`, a fixed point or a function of the time. `Array.isArray(home)` is true only for the point, so in each branch TypeScript knows which one it has. In C#, that is an `is` check on two types.
 

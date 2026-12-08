@@ -160,7 +160,7 @@ test("on the split arena everyone starts on a platform, you on the one your setu
     }
 });
 
-test("Pressure: a tank leaves for their Meteorain tether only once it shows, on the player and in the run", () => {
+test("the full fight: a tank leaves for their Meteorain tether only once it shows, on the player and in the run", () => {
   let checked = 0;
   for (const slot of ["H1", "M2", "R1"] as const)
     for (const code of CODES) {
@@ -190,8 +190,8 @@ test("Pressure: a tank leaves for their Meteorain tether only once it shows, on 
   assert.isAbove(checked, 0);
 });
 
-test("Pressure: M2 walks from Massive Meteor's stack to their Arcadion Avalanche tower, there by its hit", () => {
-  // The owner's link: /pressure/5HKP?t=456.5, played as H1.
+test("the full fight: M2 walks from Massive Meteor's stack to their Arcadion Avalanche tower, there by its hit", () => {
+  // The owner's link: /watch/5HKP?t=456.5, played as H1.
   const f = buildFight("H1", "5HKP");
   const correct = correctRoute(f);
   const m2 = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null).get("M2") ?? [];
@@ -223,7 +223,7 @@ test("after each weapon, nobody stands in the sword's cross, the axe's hit or th
     }
 });
 
-test("Pressure: in Ecliptic Stampede's puddles, the others take their corners only once you answer", () => {
+test("the full fight: in Ecliptic Stampede's puddles, the others take their corners only once you answer", () => {
   for (const s of ["H1", "H2"] as const) {
     const fights = CODES.map((code) => fightOf(M11S, s, code));
     const f = fights.find((x) => x.segs.some((seg) => seg.drills[0] === "m-ecl-start"));

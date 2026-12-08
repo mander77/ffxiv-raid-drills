@@ -1,8 +1,8 @@
-// The arena of the full fight (FightArena) on Pressure: the run and the player, on the made-up
+// The arena of the full fight (FightArena): the run and the player, on the made-up
 // test fight. M11S's own moments are in test/data/fights/m11s/fightArena.test.tsx.
 import { cleanup, screen } from "@testing-library/react";
 import { assert, test } from "vitest";
-import { FightArena } from "../../../src/components/pressure/FightArena";
+import { FightArena } from "../../../src/components/fight/FightArena";
 import { type FightMode, type FightState, newFightState, seek, tickFight, viewOf } from "../../../src/lib/fight";
 import { SLOT_NAMES } from "../../../src/lib/party";
 import type { FightSeg, Hit, SlotName, TakeTether } from "../../../src/types";

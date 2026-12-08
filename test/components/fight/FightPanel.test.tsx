@@ -2,7 +2,7 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, test, vi } from "vitest";
-import { FightPanel } from "../../../src/components/pressure/FightPanel";
+import { FightPanel } from "../../../src/components/fight/FightPanel";
 import { newFightState, viewOf } from "../../../src/lib/fight";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { renderOnClock } from "../../render";

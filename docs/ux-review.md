@@ -30,7 +30,7 @@ CONTEXT
   raid jargon. The owner's rule: "If a user has to read a lot to use it, it is too much, at
   least for the default settings."
 - Goals a user must reach: learn what each mechanic does and where to stand; practice one
-  mechanic; answer under time pressure (the quick round and the full-fight run); watch the
+  mechanic; answer against the clock (the quick round and the full-fight run); watch the
   correct moves for the whole fight and jump to one mechanic in it; from a Practice mechanic,
   see it played correctly in the fight; set your own slot; keep
   the Cheat Sheet open on a second screen during the raid; share a link with the static.

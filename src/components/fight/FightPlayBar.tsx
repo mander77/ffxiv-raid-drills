@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { useFightFrame } from "../../hooks/useFightFrame";
 import { activeSeg, previousSeg, upcoming } from "../../lib/fight";
 import { clock } from "../../lib/time";
-import { SPEEDS, type Speed } from "../../stores/pressure";
+import { SPEEDS, type Speed } from "../../stores/settings";
 import type { Fight, FightSeg } from "../../types";
 import { IconButton } from "../IconButton";
 import { NewFightIcon, NextMechanicIcon, OpenMenuIcon, PauseIcon, PlayIcon, PreviousMechanicIcon, ResetIcon } from "../icons";

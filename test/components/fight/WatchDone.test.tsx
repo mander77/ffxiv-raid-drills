@@ -2,7 +2,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, test, vi } from "vitest";
-import { WatchDone } from "../../../src/components/pressure/WatchDone";
+import { WatchDone } from "../../../src/components/fight/WatchDone";
 
 test("after watching: run the same fight or watch again", async () => {
   const onRun = vi.fn();

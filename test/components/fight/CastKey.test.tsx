@@ -1,7 +1,7 @@
 // CastKey: the key to the squares of the casts coming up.
 import { render, screen } from "@testing-library/react";
 import { assert, test } from "vitest";
-import { CastKey } from "../../../src/components/pressure/CastKey";
+import { CastKey } from "../../../src/components/fight/CastKey";
 
 test("it names the outlined square a cast and the filled one a hit", () => {
   render(<CastKey />);

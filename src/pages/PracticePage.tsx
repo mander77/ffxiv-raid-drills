@@ -14,8 +14,8 @@ import { buildPattern, canChange, drillsFor } from "../lib/practice";
 import { isCode, newCode } from "../lib/random";
 import { tabOf } from "../lib/tabs";
 import { mechanicLink } from "../lib/watch";
-import { choicesOf, usePressureStore } from "../stores/pressure";
 import { roundOf, useProgressStore } from "../stores/progress";
+import { choicesOf, useSettingsStore } from "../stores/settings";
 import { useSlotStore } from "../stores/slot";
 
 export function PracticePage() {
@@ -24,7 +24,7 @@ export function PracticePage() {
   const slot = useSlotStore((s) => s.slot);
   const fight = useFight();
   const { id: fightId, drills } = fight;
-  const savedPicks = usePressureStore((s) => s.choices[fightId]);
+  const savedPicks = useSettingsStore((s) => s.choices[fightId]);
   const link = useFightLink();
   /** The mechanics your role plays, in fight order. */
   const inOrder = useMemo(() => drillsFor(drills, slot), [drills, slot]);

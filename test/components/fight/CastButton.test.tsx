@@ -2,7 +2,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, test, vi } from "vitest";
-import { CastButton } from "../../../src/components/pressure/CastButton";
+import { CastButton } from "../../../src/components/fight/CastButton";
 import type { CastMark } from "../../../src/lib/fight";
 
 const MARK = { i: 0, name: "Crown of Arcadia", t: 42 } as CastMark;

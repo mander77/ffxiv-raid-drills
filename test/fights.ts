@@ -19,7 +19,7 @@ export const MANY_FIGHTS_TIMEOUT = 60_000;
 export const FIGHT_DATA: readonly FightData[] = await Promise.all(FIGHTS.map(loadFight));
 
 /** Every fight of the site, and the made-up test fight. The tests of the shared engine (the fight
-    clock, Practice, Pressure) run on each, so they cannot lean on M11S. */
+    clock, Practice, the full fight) run on each, so they cannot lean on M11S. */
 export const ENGINE_FIGHTS: readonly FightData[] = [...FIGHT_DATA, TEST_FIGHT];
 
 /** One full fight's code and picks. */

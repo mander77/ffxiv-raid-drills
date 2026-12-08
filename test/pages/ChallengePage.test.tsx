@@ -6,15 +6,15 @@ import userEvent from "@testing-library/user-event";
 import type { InitialEntry } from "react-router";
 import { assert, beforeAll, beforeEach, test } from "vitest";
 import { ChallengePage } from "../../src/pages/ChallengePage";
-import { usePressureStore } from "../../src/stores/pressure";
 import { roundOf, scoresOf, useProgressStore } from "../../src/stores/progress";
+import { useSettingsStore } from "../../src/stores/settings";
 import { TEST_FIGHT } from "../fixtures/testFight";
 import { openRoute, resetStores, stubScreenMatrix, where } from "../render";
 
 beforeAll(stubScreenMatrix);
 beforeEach(() => {
   resetStores();
-  usePressureStore.setState({ secs: 6, pauseAtMechanics: false, choices: {}, speed: 1 });
+  useSettingsStore.setState({ secs: 6, pauseAtMechanics: false, choices: {}, speed: 1 });
 });
 const open = (path: InitialEntry) =>
   openRoute(path, {
@@ -32,7 +32,7 @@ test("the start screen offers the quick round and the full fight", () => {
 test("the seconds to decide are saved", async () => {
   open("/challenge");
   await userEvent.setup().click(screen.getByRole("radio", { name: "10" }));
-  assert.equal(usePressureStore.getState().secs, 10);
+  assert.equal(useSettingsStore.getState().secs, 10);
 });
 
 test("a quick round asks the fight's timed cards, at most 12, and an answer counts in its score only", async () => {
@@ -63,7 +63,7 @@ test("Quit ends a quick round and goes back to the start", async () => {
   assert.equal(screen.queryByText(/Card 1 of/), null);
 });
 
-test("Start the run opens the run on /pressure, and Quit with no answer goes back", async () => {
+test("Start the run opens the run on /challenge, and Quit with no answer goes back", async () => {
   open("/challenge");
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Start the Run" }));

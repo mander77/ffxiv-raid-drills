@@ -85,7 +85,7 @@ const allPuddles = (m: EclMeteors): Overlay[] => [...wallSpots("north", m), ...w
 /* Heartbreak Kick: one tower in the middle of the arena (BossMod's HeartbreakKick: the arena's
    center, up to 8 soakers), hit 5, then 6, then 7 times. Statics do it one of two ways: the
    party soaks it, or the tanks soak it with invulns while everyone else stays out (the owner;
-   Pressure's Settings pick it). With the tanks, any spot out of the tower is correct; for a melee,
+   the full fight's Settings pick it). With the tanks, any spot out of the tower is correct; for a melee,
    any spot in max melee (the owner, 2026-11-28), which is all out of the tower: the tower is
    inside the boss's hitbox. */
 function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
