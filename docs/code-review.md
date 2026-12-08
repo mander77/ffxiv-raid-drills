@@ -23,9 +23,9 @@ THE APP
 - A static single-page app (React 19, TypeScript strict, Vite, Tailwind CSS 4, shadcn/ui,
   React Router, Zustand, Vitest, Playwright, Biome), hosted on Cloudflare as static files. It
   teaches raid fights from Final Fantasy XIV. Today: one fight (M11S) and every role.
-- Read first: CLAUDE.md (the code map, "Rules for the code", "Words in the code"), then
-  docs/decisions.md and src/data/fights/m11s/decisions.md ("Ideas the owner rejected": do not
-  propose them again).
+- Read first: CLAUDE.md (the code map, "Rules for the code", "Words in the code"),
+  .claude/rules/fight-m11s.md (the map of M11S's folder), then docs/decisions.md and
+  src/data/fights/m11s/decisions.md ("Ideas the owner rejected": do not propose them again).
 - Baseline: run npm run typecheck, npm test, npm run lint and npm run build. Note the results,
   the bundle sizes (each chunk, raw and gzip) and the 10 largest source files by line count.
 
@@ -36,8 +36,7 @@ WHERE THE APP IS GOING
 
 WHAT TO LOOK FOR
 1. Structure and sprawl
-   - Files that do too many things (src/data/fights/m11s/drills.ts is about 2,850 lines;
-     pictures.ts, fight.ts, StylesPage.tsx, Shape.tsx and types.ts are also large). Propose
+   - Files that do too many things (start from the 10 largest files of the baseline). Propose
      how to split each one: by mechanic, by concern, or by layer. Name the new files and what
      moves into each.
    - The line between shared engine code (src/lib/, src/components/, src/data/*.ts) and
@@ -60,7 +59,8 @@ WHAT TO LOOK FOR
      names, single-letter names outside short lambdas, and abbreviations.
    - Comments: does each file and exported function say what it is for? Flag stale comments.
      Keep the "TS note:" comments: the owner is learning TypeScript from them.
-   - Is there a short "how the app works" overview for a newcomer? If not, outline one.
+   - docs/how-it-works.md is the overview for a newcomer. Does it still match the code? Name
+     what is missing or out of date.
 4. Industry standards (read the current official docs before you call something wrong, and
    name the page): React (react.dev, including "You might not need an effect"), TypeScript
    strictness (any, unsafe "as", non-null "!", missing readonly), Tailwind CSS 4, shadcn/ui,

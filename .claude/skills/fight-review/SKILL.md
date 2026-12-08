@@ -30,7 +30,7 @@ review misses reaches the raid. So:
 
 - **Every means every.** Every cactbot line, every BossMod ability, state and component, every
   cactbot trigger, every mechanic, every time a mechanic comes back, every step, every slot the
-  site supports (H1 and H2 today), both light parties, every value of every pattern pick, every
+  site supports (all eight today), both light parties, every value of every pattern pick, every
   drill variant, and every tab. Do not sample, and do not stop at the first problem in a
   mechanic.
 - **Absence is a finding.** Most misses are things the site does not show: a cast with no row,
