@@ -80,7 +80,7 @@ gets a fight picker (`FightPicker`). An unknown id opens Home.
 The slot switch is in the header: one box named Role. It sets your role (H1, M2...) from its two
 parts, the job type (Tank, Healer, Melee, Ranged; every job type works today, and one with no
 drills would show "not yet available") and the light party (1 or 2; wtfdig calls it the group),
-and shows the role they make on a badge beside its name. Each drill and question builds its answer for the
+with "Role" on its top border. Each drill and question builds its answer for the
 role.
 
 ## First time on a new computer
