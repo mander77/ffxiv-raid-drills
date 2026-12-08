@@ -1,5 +1,5 @@
 // The site in every browser: each tab opens, the header scrolls away on a phone, a Learn card and a timeline card can be answered,
-// the Light Party switch changes the slot, a click on Practice's list of mechanics opens one, Challenge runs a quick round, and
+// the Light Party switch changes your role, a click on Practice's list of mechanics opens one, Challenge runs a quick round, and
 // Watch opens a shared link to the player.
 import { expect, type Locator, test } from "@playwright/test";
 import { TABS } from "../src/lib/tabs";
@@ -187,7 +187,7 @@ test("on a phone, a Cheat Sheet section button lands on its heading, and the hea
   expect(new Set(offsets)).toEqual(new Set([0]));
 });
 
-test("the Light Party switch changes the slot on the Cheat Sheet", async ({ page }) => {
+test("the Light Party switch changes your role on the Cheat Sheet", async ({ page }) => {
   await page.goto("/sheet");
   await expect(page.getByText("Your Timeline as H1")).toBeVisible();
   await page.getByRole("radio", { name: "2" }).click();

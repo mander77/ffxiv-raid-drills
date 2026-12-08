@@ -77,7 +77,8 @@ With one fight (today), the addresses above have no id and the header has no fig
 two or more, an address with no id asks you to pick a fight (`FightChooser`), and the header
 gets a fight picker (`FightPicker`). An unknown id opens Home.
 
-The slot switch is in the header: the role (every role works today; a role with no drills would show
+The slot switch is in the header. It sets your role (H1, M2...) from two switches: the job type
+(Tank, Healer, Melee, Ranged; every job type works today, and one with no drills would show
 "not yet available") and the light party (1 or 2; wtfdig calls it the group). Each drill and question builds its answer for the
 role.
 
@@ -596,6 +597,10 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Tab**: Home, Watch, Learn, Practice, Challenge, Cheat Sheet. The address and the round name
   are the tab's name in lower case: `/watch`, `/learn`, `/practice`. Only Learn and Practice
   count a round (`RoundTab`).
+- **Role**: on screen, your one of the eight (MT, OT, H1, H2, M1, M2, R1, R2), made of your
+  **job type** (Tank, Healer, Melee, Ranged) and your **light party** (1, 2). The code still says
+  **slot** for the eight (`SlotName`, `useSlotStore`) and `Role` for the job type (`byRole`,
+  `Drill.roles`) until issue #447 renames them.
 - **Card**: one Learn question (`QuizItem`): a **mechanic card** (`LEARN_CARDS`,
   `FightData.learnCards`) or a **timeline card**, which asks what comes next (`TIMELINE_CARDS`,
   `FightData.timelineCards`). Learn's deck (`learnDeck`) holds both.

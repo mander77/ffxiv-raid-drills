@@ -189,10 +189,14 @@ A wall is named by its direction in capitals inside a setup line: "along the NOR
 | DPS | Melee and ranged. | dps, damage dealers |
 | tanks and melee | The pair in this order. | melee and tanks |
 | healers and ranged | The pair in this order. | ranged and healers |
-| MT, OT, H1, H2, M1, M2, R1, R2 | The eight slots. | Tank 1, D1 to D4 |
+| MT, OT, H1, H2, M1, M2, R1, R2 | The eight roles. | Tank 1, D1 to D4, slot, position (for this) |
+| your role | Your one of the eight: H1, M2... Your job type and your light party together. | your slot, your position |
+| job type | Tank, Healer, Melee or Ranged: half of your role. | role (for this), class, type |
 | your lead | The person who decides your raid's strat. | your static, your raid lead's group |
 
-The header switch is "Light Party", with the buttons 1 and 2.
+The header has two switches: "Job Type" (Tank, Healer, Melee, Ranged) and "Light Party" (1 and
+2). Together they set your role, such as H1. Raid guides use "role" for the eight (Materia
+Raiding's "Raid Roles"; wtfdig's "Role (H2)"), so the site does too.
 
 ## Objects on the arena
 

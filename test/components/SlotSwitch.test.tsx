@@ -14,9 +14,9 @@ function draw(): void {
   );
 }
 
-test("shows every role, with Healer picked and the others available", () => {
+test("shows every job type, with Healer picked and the others available", () => {
   draw();
-  const roles = screen.getByRole("radiogroup", { name: "Role" });
+  const roles = screen.getByRole("radiogroup", { name: "Job Type" });
   const healer = screen.getByRole("radio", { name: "Healer" });
   assert.ok(roles.contains(healer));
   assert.equal(healer.getAttribute("aria-checked"), "true");
@@ -24,7 +24,7 @@ test("shows every role, with Healer picked and the others available", () => {
     assert.notEqual(screen.getByRole("radio", { name }).getAttribute("aria-disabled"), "true");
 });
 
-test("Melee switches the slot to the melee of your light party", async () => {
+test("Melee switches your role to the melee of your light party", async () => {
   draw();
   const user = userEvent.setup();
   await user.click(screen.getByRole("radio", { name: "2" }));
@@ -36,7 +36,7 @@ test("Melee switches the slot to the melee of your light party", async () => {
   assert.equal(useSlotStore.getState().slot, "H2");
 });
 
-test("Group 2 switches the slot to H2", async () => {
+test("Light party 2 switches your role to H2", async () => {
   draw();
   const user = userEvent.setup();
   await user.click(screen.getByRole("radio", { name: "2" }));
