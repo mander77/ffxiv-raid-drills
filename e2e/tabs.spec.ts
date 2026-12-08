@@ -1,5 +1,6 @@
-// The site in every browser: each tab opens, the header scrolls away on a phone, a Learn card and a Timeline card can be answered,
-// the Light Party switch changes the slot, a click on Practice's list of mechanics opens one, and Pressure runs a quick round and a shared link to the player.
+// The site in every browser: each tab opens, the header scrolls away on a phone, a Learn card and a timeline card can be answered,
+// the Light Party switch changes the slot, a click on Practice's list of mechanics opens one, Pressure runs a quick round, and
+// Watch opens a shared link to the player.
 import { expect, type Locator, test } from "@playwright/test";
 import { TABS } from "../src/lib/tabs";
 
@@ -98,8 +99,8 @@ test("an address with no page opens Home", async ({ page }) => {
 });
 
 test("a Learn card: pick an answer, lock it in, and go on", async ({ page }) => {
-  await page.goto("/learn");
-  await expect(page).toHaveURL(/\/learn\/[\w-]+$/);
+  // The first mechanic card, with its arena picture.
+  await page.goto("/learn/k-raw-first");
   const first = page.url();
   // Wait for the card, so its keys listen before the test presses one.
   await expect(page.getByRole("button", { name: "Lock In" })).toBeVisible();
@@ -136,10 +137,12 @@ function closeTo(...numbers: number[]) {
   return numbers.map((n) => expect.closeTo(n, 3));
 }
 
-test("a Timeline card: one click answers, and the coming names show", async ({ page }) => {
-  await page.goto("/timeline");
+test("a timeline card in Learn: pick, Lock In, and the coming names show", async ({ page }) => {
+  await page.goto("/learn/n-0");
   await expect(page.getByText("? ? ?").first()).toBeVisible();
   await page.getByRole("button", { name: /^1/ }).click();
+  await expect(page.getByText("? ? ?").first()).toBeVisible();
+  await page.getByRole("button", { name: "Lock In" }).click();
   await expect(page.getByText("? ? ?")).toHaveCount(0);
   await expect(page.getByText("Correct answer.")).toBeVisible();
 });
@@ -288,19 +291,19 @@ test("Pressure: a quick round asks timed cards", async ({ page }) => {
   await expect(page.getByText("Card 2 of 12")).toBeVisible();
 });
 
-test("Pressure: a shared link opens the player paused at its moment, and Space plays it", async ({ page }) => {
-  await page.goto("/pressure/K7Q2?t=46");
+test("Watch: a shared link opens the player paused at its moment, and Space plays it", async ({ page }) => {
+  await page.goto("/watch/K7Q2?t=46");
   await expect(page.getByRole("heading", { name: "Assault Evolved" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
   await expect(page.getByRole("slider", { name: "Fight time" })).toHaveAttribute("aria-valuenow", "46");
   await page.keyboard.press("Space");
   await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
   // Playing, the address no longer holds a moment.
-  await expect(page).toHaveURL(/\/pressure\/K7Q2$/);
+  await expect(page).toHaveURL(/\/watch\/K7Q2$/);
 });
 
-test("Pressure: the paused player writes nothing on the page, and a seek while paused still moves every cast", async ({ page }) => {
-  await page.goto("/pressure/K7Q2?t=20");
+test("Watch: the paused player writes nothing on the page, and a seek while paused still moves every cast", async ({ page }) => {
+  await page.goto("/watch/K7Q2?t=20");
   const casts = page.getByRole("region", { name: "Casts coming up" }).getByRole("listitem");
   await expect(casts.filter({ hasText: "Assault Evolved" }).first()).toHaveText("29Assault Evolved");
   // Paused, nothing moves, so nothing is written: count the changes over half a second, until the
@@ -324,14 +327,14 @@ test("Pressure: the paused player writes nothing on the page, and a seek while p
   // On 5 seconds, still before the first mechanic: casts come into view, and each one moves to
   // its place, though the clock stands still.
   await page.keyboard.press("ArrowRight");
-  await expect(page).toHaveURL(/\/pressure\/K7Q2\?t=25$/);
+  await expect(page).toHaveURL(/\/watch\/K7Q2\?t=25$/);
   await expect(casts.filter({ hasText: "Assault Evolved 1" })).toHaveText("26Assault Evolved 1");
   await expect.poll(() => casts.evaluateAll((items) => items.filter((li) => (li as HTMLElement).style.transform === "").length)).toBe(0);
 });
 
-test("Pressure: in the player on a wide screen, the step chips' ring fits inside the scrolling panel", async ({ page }) => {
+test("Watch: in the player on a wide screen, the step chips' ring fits inside the scrolling panel", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/pressure/2FFV?t=73.7");
+  await page.goto("/watch/2FFV?t=73.7");
   const chips = page.getByRole("list", { name: "Steps" }).getByRole("button");
   await expect(chips.first()).toHaveAttribute("aria-current", "step");
   // Every chip, since any can get the ring: the ring (2 px and its 2 px offset) is 4 px around the chip,
@@ -351,10 +354,10 @@ test("Pressure: in the player on a wide screen, the step chips' ring fits inside
   expect(cut).toEqual([]);
 });
 
-test("Pressure: in the player, a click on a cast coming up pauses 3 seconds before it", async ({ page }) => {
-  await page.goto("/pressure/K7Q2?t=25");
+test("Watch: in the player, a click on a cast coming up pauses 3 seconds before it", async ({ page }) => {
+  await page.goto("/watch/K7Q2?t=25");
   await page.getByRole("region", { name: "Casts coming up" }).getByRole("button", { name: "Go to Assault Evolved 1" }).click();
   // Assault Evolved 1 goes off at 50.4, so the clock stops at 47.4.
-  await expect(page).toHaveURL(/\/pressure\/K7Q2\?t=47\.4$/);
+  await expect(page).toHaveURL(/\/watch\/K7Q2\?t=47\.4$/);
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
 });

@@ -110,7 +110,7 @@ function MechanicCard({ entry, slot }: MechanicCardProps) {
             ))}
             {entry.timeline && (
               <Button asChild variant="outline" size="sm">
-                <Link to={link(`/timeline/${entry.timeline}`)}>Timeline</Link>
+                <Link to={link(`/learn/${entry.timeline}`)}>What Comes Next</Link>
               </Button>
             )}
           </nav>

@@ -3,7 +3,7 @@
 import { screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
 import { assert, test } from "vitest";
-import { CheatSheetTabIcon, LearnTabIcon, PracticeTabIcon, PressureTabIcon, TimelineTabIcon } from "../../src/components/icons";
+import { CheatSheetTabIcon, LearnTabIcon, PracticeTabIcon, PressureTabIcon, WatchTabIcon } from "../../src/components/icons";
 import { HomePage } from "../../src/pages/HomePage";
 import { useSlotStore } from "../../src/stores/slot";
 import { TEST_FIGHT } from "../fixtures/testFight";
@@ -17,7 +17,7 @@ test("Home links to the tabs that exist, in order, and shows your slot", () => {
     </MemoryRouter>,
   );
   const cards = screen.getAllByRole("listitem").map((li) => within(li).getByRole("link").getAttribute("href"));
-  assert.deepEqual(cards, ["/learn", "/practice", "/timeline", "/pressure", "/sheet"]);
+  assert.deepEqual(cards, ["/watch", "/learn", "/practice", "/pressure", "/sheet"]);
   assert.match(screen.getByText(/You are set as/).textContent ?? "", /You are set as H2./);
   assert.ok(screen.getByRole("img", { name: TEST_FIGHT.hero.label }), "the fight's hero picture");
   assert.ok(screen.getByRole("img", { name: /My character/ }));
@@ -38,7 +38,7 @@ test("each Start Here card shows its own tab's icon, hidden from screen readers"
     </MemoryRouter>,
   );
   const cards = screen.getAllByRole("listitem");
-  const icons = [LearnTabIcon, PracticeTabIcon, TimelineTabIcon, PressureTabIcon, CheatSheetTabIcon];
+  const icons = [WatchTabIcon, LearnTabIcon, PracticeTabIcon, PressureTabIcon, CheatSheetTabIcon];
   assert.lengthOf(cards, icons.length);
   cards.forEach((li, i) => {
     const icon = li.querySelector("svg");
@@ -46,5 +46,5 @@ test("each Start Here card shows its own tab's icon, hidden from screen readers"
     assert.isTrue(drawsIcon(icon, icons[i]), `card ${i + 1}`);
   });
   // The card's link is still named by its text alone.
-  assert.ok(screen.getByRole("link", { name: /^1\s*Learn/ }));
+  assert.ok(screen.getByRole("link", { name: /^1\s*Watch/ }));
 });

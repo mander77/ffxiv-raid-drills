@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LearnPicture } from "../components/arena/LearnPicture";
-import { CheatSheetTabIcon, LearnTabIcon, type LucideIcon, PracticeTabIcon, PressureTabIcon, TimelineTabIcon } from "../components/icons";
+import { CheatSheetTabIcon, LearnTabIcon, type LucideIcon, PracticeTabIcon, PressureTabIcon, WatchTabIcon } from "../components/icons";
 import { PageContainer } from "../components/PageContainer";
 import { PageTitle } from "../components/PageTitle";
 import { useFight } from "../hooks/useFight";
@@ -23,29 +23,30 @@ interface StartCard {
   icon: LucideIcon;
 }
 
-/** The tabs to start with, in order, then the cheat sheet. No counts of questions or mechanics:
+/** The tabs to start with, in order (Watch first: see the fight played correctly, then learn and
+    practice it), then the cheat sheet. No counts of questions or mechanics:
     they differ from fight to fight. */
 const START_CARDS: readonly StartCard[] = [
   {
+    path: "/watch",
+    name: "Watch",
+    step: 1,
+    about: "Start here: see the whole fight played correctly for your role.",
+    icon: WatchTabIcon,
+  },
+  {
     path: "/learn",
     name: "Learn",
-    step: 1,
-    about: "What each mechanic does, with a picture.",
+    step: 2,
+    about: "What each mechanic does, with a picture, and what comes next.",
     icon: LearnTabIcon,
   },
   {
     path: "/practice",
     name: "Practice",
-    step: 2,
+    step: 3,
     about: "Click where you stand, one mechanic at a time.",
     icon: PracticeTabIcon,
-  },
-  {
-    path: "/timeline",
-    name: "Timeline",
-    step: 3,
-    about: "Which mechanic comes next.",
-    icon: TimelineTabIcon,
   },
   {
     path: "/pressure",

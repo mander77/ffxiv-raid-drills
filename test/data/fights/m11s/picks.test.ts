@@ -10,7 +10,7 @@ import {
   type Picks,
   RANDOM,
 } from "../../../../src/data/fights/m11s/fight";
-import { choicesText, parseChoices } from "../../../../src/lib/pressure";
+import { choicesText, parseChoices } from "../../../../src/lib/watch";
 import { eachOf, fixedCodes } from "../../../codes";
 import { eachFight, MANY_FIGHTS_TIMEOUT } from "../../../fights";
 import { fightTest as test } from "../../../m11sCodes";

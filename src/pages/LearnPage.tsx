@@ -1,25 +1,17 @@
-// The Learn page (/learn/<card>): what each mechanic does, and what you do in it. Each card has an
-// arena picture; you pick an answer to see it on the picture, then lock it in.
+// The Learn page (/learn/<card>): what each mechanic does, what you do in it, and what comes next.
+// A mechanic card has an arena picture; a timeline card, the fight timeline at that moment, the
+// way the cactbot overlay shows it. You pick an answer (on a picture, you see it there), then
+// lock it in.
 import { useMemo } from "react";
 import { PageContainer } from "../components/PageContainer";
-import { type ChipGroup, QuizDeck } from "../components/quiz/QuizDeck";
+import { QuizDeck } from "../components/quiz/QuizDeck";
 import { useFight } from "../hooks/useFight";
-import { inFightOrder } from "../lib/practice";
+import { learnDeck } from "../lib/learnDeck";
 import { tabOf } from "../lib/tabs";
-import type { FightData, QuizItem } from "../types";
-
-/** The Learn cards in fight order, and one chip per mechanic, with its cards in fight order. */
-function deckOf(fight: FightData): { cards: QuizItem[]; chips: ChipGroup[] } {
-  const cards = [...fight.learnCards].sort(inFightOrder);
-  const chips = fight.learnGroups
-    .map((g) => ({ name: g.name, ids: cards.filter((c) => g.ids.includes(c.id)).map((c) => c.id) }))
-    .filter((g) => g.ids.length > 0);
-  return { cards, chips };
-}
 
 export function LearnPage() {
   const fight = useFight();
-  const { cards, chips } = useMemo(() => deckOf(fight), [fight]);
+  const { cards, chips } = useMemo(() => learnDeck(fight), [fight]);
   return (
     <main>
       <PageContainer className="space-y-6 py-6">

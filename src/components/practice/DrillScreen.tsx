@@ -9,7 +9,7 @@ import type { Drill, Point, StepResult } from "../../types";
 import { LiveArena } from "../arena/LiveArena";
 import { BarBox } from "../BarBox";
 import { IconButton } from "../IconButton";
-import { NextMechanicIcon, ResetIcon } from "../icons";
+import { NextMechanicIcon, ResetIcon, WatchTabIcon } from "../icons";
 import { LastAnswer } from "../LastAnswer";
 import { MechanicIcon } from "../MechanicIcon";
 import { PlayLayout } from "../PlayLayout";
@@ -36,6 +36,8 @@ export interface DrillScreenProps {
   /** Reset: the same pattern from its first step. */
   onReset: () => void;
   onNewPattern: () => void;
+  /** Open this mechanic in the whole fight, on the Watch tab. */
+  onWatch: () => void;
   /** Draw the mechanic again, so its weapons appear one at a time again. */
   onReplaySpawns: () => void;
   /** Open another mechanic, from the list of mechanics. */
@@ -95,6 +97,7 @@ export function DrillScreen({
   onNextMechanic,
   onReset,
   onNewPattern,
+  onWatch,
   onReplaySpawns,
   onPick,
 }: DrillScreenProps) {
@@ -303,6 +306,11 @@ export function DrillScreen({
       <span className="flex-1 text-sm text-muted-foreground">
         Mechanic {index + 1} of {count}
       </span>
+      {/* The mechanic played correctly in the whole fight, one click from any try. */}
+      <Button variant="outline" size="sm" onClick={onWatch}>
+        <WatchTabIcon aria-hidden="true" />
+        Watch in the Fight
+      </Button>
       {/* A mechanic with nothing random would look the same again, so it gets no New pattern. */}
       {canChange && (
         <Button variant="outline" size="sm" onClick={onNewPattern}>

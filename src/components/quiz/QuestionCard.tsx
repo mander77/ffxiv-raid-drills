@@ -27,8 +27,9 @@ type ShownOption = Option & { k: number };
 export interface QuestionCardProps {
   item: QuizItem;
   slot: SlotName;
-  /** Pick an answer to see it on the picture, then lock it in (Learn). Without it, one click
-      answers, which also trains fast choices in the timed round. */
+  /** Pick an answer, then lock it in (Learn); on a card whose picture shows its answers, you see
+      the pick there. Without it, one click answers, which also trains fast choices in the timed
+      round. */
   previewAnswers?: boolean;
   /** What goes above the question: the phase, the time, the card count and the way around. */
   top?: ReactNode;
@@ -45,8 +46,8 @@ export interface QuestionCardProps {
   focusQuestion?: boolean;
 }
 
-/** A multiple-choice card. A Learn card has an arena picture, and its answers show on the picture
-    before you lock one in. A Timeline card has a picture of the fight timeline instead.
+/** A multiple-choice card. A mechanic card has an arena picture, and its answers show on the
+    picture before you lock one in. A timeline card has a picture of the fight timeline instead.
     Give it a `key` per card and slot, so each card starts fresh. */
 export function QuestionCard({
   item,
@@ -81,7 +82,10 @@ export function QuestionCard({
 
   const answered = pick !== null || slow;
   const fig = pictures[item.id]?.(slot);
-  const previews = previewAnswers && Boolean(fig?.options);
+  /** You pick, then lock in. */
+  const picks = previewAnswers;
+  /** The pick shows on the picture. */
+  const previews = picks && Boolean(fig?.options);
   const row = fig ? null : timelineRowOf(item);
   const correctName = q.options.find((o) => o.correct)?.t ?? "";
   const shown = hover ?? sel;
@@ -98,7 +102,7 @@ export function QuestionCard({
     onTimeout?.();
   }
   function handleOptionClick(i: number): void {
-    if (previews) setSel(i);
+    if (picks) setSel(i);
     else lockIn(i);
   }
 
@@ -122,7 +126,7 @@ export function QuestionCard({
     } else rule.current?.scrollIntoView({ block: "nearest" });
   }, [answered]);
 
-  // The keyboard: a number key picks an answer (or answers, without previews), and Enter locks in
+  // The keyboard: a number key picks an answer (or answers, without Lock In), and Enter locks in
   // the picked one or goes on to the next card. A number key works on an answer button too; Enter
   // on a button is that button's own click. Keys in a dialog or a menu stay theirs.
   useWindowKeydown((e) => {
@@ -131,9 +135,9 @@ export function QuestionCard({
       const i = Number(e.key) - 1;
       if (i >= opts.length) return;
       e.preventDefault();
-      if (previews) setSel(i);
+      if (picks) setSel(i);
       else lockIn(i);
-    } else if (!answered && previews && e.key === "Enter" && sel !== null) {
+    } else if (!answered && picks && e.key === "Enter" && sel !== null) {
       e.preventDefault();
       lockIn(sel);
     } else if (answered && e.key === "Enter") {
@@ -165,7 +169,7 @@ export function QuestionCard({
             Next
           </Button>
         ) : (
-          previews && (
+          picks && (
             <Button size="sm" disabled={sel === null} onClick={() => sel !== null && lockIn(sel)}>
               Lock In
             </Button>
@@ -193,9 +197,9 @@ export function QuestionCard({
           ref={o.correct ? correct : i === pick ? picked : undefined}
           n={i + 1}
           text={o.t}
-          state={!answered ? (previews && sel === i ? "picked" : "open") : o.correct ? "correct" : i === pick ? "incorrect" : "other"}
+          state={!answered ? (picks && sel === i ? "picked" : "open") : o.correct ? "correct" : i === pick ? "incorrect" : "other"}
           why={answered && o.correct ? q.why : undefined}
-          pressed={previews && !answered ? sel === i : undefined}
+          pressed={picks && !answered ? sel === i : undefined}
           onClick={() => handleOptionClick(i)}
           onPoint={(on) => previews && !answered && setHover(on ? i : null)}
         />
@@ -214,9 +218,9 @@ export function QuestionCard({
     <KeyHint>
       <Kbd>Enter</Kbd> next
     </KeyHint>
-  ) : previews ? (
+  ) : picks ? (
     <p className="text-sm text-muted-foreground">
-      Pick an answer to see it on the picture, then Lock in.
+      {previews ? "Pick an answer to see it on the picture, then Lock In." : "Pick an answer, then Lock In."}
       <KeyHint>
         {" "}
         <Kbd>1</Kbd> to <Kbd>{opts.length}</Kbd> pick, <Kbd>Enter</Kbd> lock in.
@@ -287,7 +291,7 @@ export function QuestionCard({
       {top}
       {timer && <TimerBar timer={timer} stopped={answered} onTimeout={handleTimeout} />}
       <StickyBar>{bar}</StickyBar>
-      {/* A Learn card's arena picture gets the wide column; a Timeline card's picture the narrow one. */}
+      {/* A mechanic card's arena picture gets the wide column; a timeline card's picture the narrow one. */}
       <div
         className={cn(
           "grid gap-6",

@@ -16,7 +16,7 @@ test("an answer counts in its score and in the round of its tab", () => {
   st().record({ fightId: F, slot: "H1", id: "k-sword", correct: false, tab: "learn" });
   assert.deepEqual(scoresOf(st(), F, "H1")["k-sword"], { seen: 2, correct: 1 });
   assert.include(roundOf(st(), F, "learn"), { slot: "H1", done: 2, correct: 1 });
-  assert.include(roundOf(st(), F, "timeline"), { done: 0 }, "the other tab's round is apart");
+  assert.include(roundOf(st(), F, "practice"), { done: 0 }, "the other tab's round is apart");
 });
 
 test("an answer for another slot starts a new round, and each slot keeps its own scores", () => {

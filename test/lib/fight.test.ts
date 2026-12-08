@@ -34,9 +34,9 @@ import {
 } from "../../src/lib/fight";
 import { dist } from "../../src/lib/geometry";
 import { READY_SLOTS, SLOT_NAMES } from "../../src/lib/party";
-import { choicesText } from "../../src/lib/pressure";
 import { restOf } from "../../src/lib/rest";
 import { correctRoute, MOVEMENT_SPEED, REACT, runnerAt, SHOW_DELAY, type Stop, THROW_TIME } from "../../src/lib/route";
+import { choicesText } from "../../src/lib/watch";
 import type { Choices, FightData, Point, SlotName } from "../../src/types";
 import { ENGINE_FIGHTS, everyPickOf, MANY_FIGHTS_TIMEOUT } from "../fights";
 

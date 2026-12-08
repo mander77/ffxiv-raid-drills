@@ -1,13 +1,13 @@
-// The Learn and Timeline tabs: one card at a time, with previews on the picture, Lock in, the
-// keyboard keys, Back and Next, the chips, and the end of a round. They run on the made-up test
+// The Learn tab: one card at a time, its mechanic cards and its timeline cards, with previews on
+// the picture, Lock In, the keyboard keys, Back and Next, the chips, and the end of a round. They run on the made-up test
 // fight; going Next through M11S's many cards and its chips is in
 // test/data/fights/m11s/pages.test.tsx.
 
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeEach, test } from "vitest";
+import { learnDeck } from "../../src/lib/learnDeck";
 import { LearnPage } from "../../src/pages/LearnPage";
-import { TimelinePage } from "../../src/pages/TimelinePage";
 import { useProgressStore } from "../../src/stores/progress";
 import type { FightData } from "../../src/types";
 import { TEST_FIGHT } from "../fixtures/testFight";
@@ -37,17 +37,31 @@ const open = (path: string) =>
     path,
     {
       "/learn/:card?": <LearnPage />,
-      "/timeline/:card?": <TimelinePage />,
     },
     WITH_PREVIEWS,
   );
 /** The answer buttons, in the order shown. */
 const answers = (): HTMLElement[] => screen.getAllByRole("button").filter((b) => /^\d/.test(b.textContent ?? ""));
 
-test("Learn with no card opens the first card", () => {
+/** Learn's cards, the mechanic and the timeline cards together, in deck order. */
+const DECK = learnDeck(TEST_FIGHT).cards;
+
+test("Learn with no card opens the first card, of a deck with the timeline cards in it", () => {
   open("/learn");
-  assert.equal(where(), `/learn/${LEARN.id}`);
-  assert.ok(screen.getByText(`Card 1 of ${TEST_FIGHT.learnCards.length}`, { exact: false }));
+  assert.equal(where(), `/learn/${DECK[0].id}`);
+  assert.ok(screen.getByText(`Card 1 of ${TEST_FIGHT.learnCards.length + TEST_FIGHT.timelineCards.length}`, { exact: false }));
+});
+
+test("a timeline card asks for Lock In too, with no picture to show the pick on", async () => {
+  open(`/learn/${TIMELINE.id}`);
+  const user = userEvent.setup();
+  const lock = screen.getByRole("button", { name: "Lock In" });
+  await user.click(answers()[0]);
+  assert.equal(answers()[0].getAttribute("aria-pressed"), "true");
+  assert.equal(useProgressStore.getState().rounds.test?.learn.done ?? 0, 0, "a pick is not an answer yet");
+  assert.ok(screen.getAllByText("Pick an answer, then Lock In.", { exact: false }).length > 0);
+  await user.click(lock);
+  assert.equal(useProgressStore.getState().rounds.test?.learn.done, 1);
 });
 
 test("a Learn answer shows on the picture first, then Lock in answers it", async () => {
@@ -100,21 +114,23 @@ test("a number key in a dialog or a menu stays theirs: it picks no answer", () =
 });
 
 test("the chip of the card's mechanic is the current one, and a chip goes to its first card", async () => {
-  open("/learn");
+  open(`/learn/${LEARN.id}`);
   const chips = screen.getByRole("group", { name: "Go to a Mechanic" });
   const current = within(chips).getByRole("button", { current: true });
   assert.equal(current.textContent, "Test");
   await userEvent.setup().click(current);
-  assert.equal(where(), `/learn/${LEARN.id}`);
+  assert.equal(where(), `/learn/${DECK[0].id}`);
 });
 
 test("after the last card the round ends with the score, and Go again starts over", async () => {
-  open(`/timeline/${TIMELINE.id}`);
+  const last = DECK[DECK.length - 1];
+  open(`/learn/${last.id}`);
   const user = userEvent.setup();
   await user.click(answers()[0]);
+  await user.click(screen.getByRole("button", { name: "Lock In" }));
   await user.click(screen.getByRole("button", { name: "Next" }));
-  assert.equal(where(), "/timeline");
+  assert.equal(where(), "/learn");
   assert.ok(screen.getByText("Round done"));
   await user.click(screen.getByRole("button", { name: "Go Again" }));
-  assert.equal(where(), `/timeline/${TIMELINE.id}`);
+  assert.equal(where(), `/learn/${DECK[0].id}`);
 });

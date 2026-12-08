@@ -38,7 +38,7 @@ test("on a phone, the arena stays still through the whole fight in Watch the Cor
   // 132 moves, paced for Safari (below): more than the default time.
   test.slow();
   // Paused at the start: each step of the clock below shows the fight at a new moment.
-  await page.goto("/pressure/K7Q2?t=0.1");
+  await page.goto("/watch/K7Q2?t=0.1");
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
   await scrollToArena(page, 20);
   const start = await arenaBox(page);

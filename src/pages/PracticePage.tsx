@@ -1,7 +1,7 @@
 // The Practice page (/practice/<mechanic>/<code>): one mechanic at a time, with no timer. Click where you
 // stand, and the arena shows the correct area. The code names the mechanic's pattern, so a link opens
-// the same one. The screen has the layout of Pressure's player, and its list of mechanics
-// opens another one.
+// the same one. The screen has the layout of the Watch tab's player, and its list of mechanics
+// opens another one. Watch in the Fight opens the mechanic on the Watch tab.
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { PageContainer } from "../components/PageContainer";
@@ -13,6 +13,8 @@ import { useFightLink } from "../hooks/useFightLink";
 import { buildPattern, canChange, drillsFor } from "../lib/practice";
 import { isCode, newCode } from "../lib/random";
 import { tabOf } from "../lib/tabs";
+import { mechanicLink } from "../lib/watch";
+import { choicesOf, usePressureStore } from "../stores/pressure";
 import { roundOf, useProgressStore } from "../stores/progress";
 import { useSlotStore } from "../stores/slot";
 
@@ -20,7 +22,9 @@ export function PracticePage() {
   const { drill, code } = useParams();
   const navigate = useNavigate();
   const slot = useSlotStore((s) => s.slot);
-  const { id: fightId, drills } = useFight();
+  const fight = useFight();
+  const { id: fightId, drills } = fight;
+  const savedPicks = usePressureStore((s) => s.choices[fightId]);
   const link = useFightLink();
   /** The mechanics your role plays, in fight order. */
   const inOrder = useMemo(() => drillsFor(drills, slot), [drills, slot]);
@@ -94,6 +98,13 @@ export function PracticePage() {
   if (!okCode || !pattern) return <Navigate to={link(`/practice/${item.id}/${fresh}`)} replace />;
   if (okCode !== code) return <Navigate to={link(`/practice/${item.id}/${okCode}`)} replace />;
 
+  /** Watch in the Fight: the Watch tab, paused where this mechanic starts, in a fight that has it
+      (with your saved picks, if they bring it). */
+  function handleWatch(drillId: string): void {
+    const watch = mechanicLink(fight, slot, drillId, newCode(), choicesOf(savedPicks, fight));
+    navigate(link(watch ?? "/watch"));
+  }
+
   function goNext(): void {
     if (i < inOrder.length - 1) navigate(withNewCode(inOrder[i + 1].id));
     else {
@@ -118,6 +129,7 @@ export function PracticePage() {
           onNextMechanic={goNext}
           onReset={() => setTries((t) => t + 1)}
           onNewPattern={() => navigate(withNewCode(item.id))}
+          onWatch={() => handleWatch(item.id)}
           onReplaySpawns={() => setTries((t) => t + 1)}
           onPick={(id) => navigate(withNewCode(id))}
         />

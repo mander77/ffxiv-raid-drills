@@ -118,15 +118,15 @@ export {
 /* ---------- the tabs (Home's Start Here cards) ---------- */
 
 export {
+  // Watch: a play button, the whole fight played for you.
+  CirclePlay as WatchTabIcon,
   // The Cheat Sheet: a list on a clipboard, everything on one page.
   ClipboardList as CheatSheetTabIcon,
   // Practice: footprints, walking to where you stand.
   Footprints as PracticeTabIcon,
-  // Timeline: a list with a play mark, what plays next.
-  ListVideo as TimelineTabIcon,
   // Learn: a question in a speech bubble, a quiz card.
   MessageCircleQuestionMark as LearnTabIcon,
-  // Pressure: crossed swords, the whole fight.
+  // Pressure: crossed swords, the whole fight under test.
   Swords as PressureTabIcon,
 } from "lucide-react";
 

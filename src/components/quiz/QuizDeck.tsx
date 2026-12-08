@@ -3,6 +3,7 @@ import { Navigate, useNavigate, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { useFight } from "../../hooks/useFight";
 import { useFightLink } from "../../hooks/useFightLink";
+import type { ChipGroup } from "../../lib/learnDeck";
 import { type RoundTab, roundOf, useProgressStore } from "../../stores/progress";
 import { useSlotStore } from "../../stores/slot";
 import type { QuizItem } from "../../types";
@@ -12,22 +13,16 @@ import { PageTitle } from "../PageTitle";
 import { RoundDone } from "../RoundDone";
 import { QuestionCard } from "./QuestionCard";
 
-/** A chip over the cards: its name, and the cards it covers, by id, in fight order. */
-export interface ChipGroup {
-  name: string;
-  ids: string[];
-}
-
 export interface QuizDeckProps {
-  /** The tab, which is also the start of its address: /learn or /timeline. */
+  /** The tab, which is also the start of its address: /learn. */
   tab: RoundTab;
-  /** The cards, in fight order. */
+  /** The cards, in deck order. */
   items: readonly QuizItem[];
-  /** The chips: the mechanics on Learn, the phases on Timeline. */
+  /** The chips: the mechanics on Learn. */
   chips: readonly ChipGroup[];
   /** What the chip row is for, for screen readers. */
   chipLabel: string;
-  /** Show each answer on the picture before you lock it in (Learn). */
+  /** Pick an answer, and see it on a card's picture, before you lock it in (Learn). */
   previewAnswers?: boolean;
 }
 
@@ -140,7 +135,7 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
 
   return (
     <>
-      {/* The card's chip names it: its mechanic on Learn, its phase on Timeline. */}
+      {/* The card's chip names it: its mechanic. */}
       <PageTitle detail={chips.find((g) => g.ids.includes(item.id))?.name} />
       <QuestionCard
         key={`${item.id}-${slot}`}

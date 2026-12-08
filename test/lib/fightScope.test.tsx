@@ -29,7 +29,7 @@ test("with one fight, the tabs link with no fight in the address, and there is n
   // The Learn page loads from its own file, so it draws a moment after the header.
   assert.ok(await screen.findByText("The boss jumps to the SWORD. Where do you go?"));
   const tabs = within(screen.getAllByRole("navigation", { name: "Tabs" })[0]).getAllByRole("link");
-  assert.equal(tabs[1].getAttribute("href"), "/learn");
+  assert.equal(tabs[2].getAttribute("href"), "/learn");
   assert.isNull(screen.queryByRole("button", { name: /Fight:/ }));
   assert.ok(within(screen.getByRole("list", { name: "Fight and strats" })).getByText("M11S The Tyrant (Savage)"));
 });
@@ -38,5 +38,5 @@ test("with one fight, its own address opens the same page", async () => {
   await renderAppAt("/m11s/learn/k-sword");
   assert.ok(await screen.findByText("The boss jumps to the SWORD. Where do you go?"));
   const tabs = within(screen.getAllByRole("navigation", { name: "Tabs" })[0]).getAllByRole("link");
-  assert.equal(tabs[1].getAttribute("href"), "/m11s/learn");
+  assert.equal(tabs[2].getAttribute("href"), "/m11s/learn");
 });

@@ -10,3 +10,5 @@ export const clock = (t: number): string => `${Math.floor(t / 60)}:${String(Math
 /** 84.6 to "1:25": the nearest second, as the cheat sheet's timeline and the mechanic text write
     a time. */
 export const nearClock = (t: number): string => clock(Math.round(t));
+/** The first time in a card's time text, in seconds: "0:50 to 1:45" and "0:50" both give 50. */
+export const firstSec = (t: string): number => sec(t.match(/\d+:\d{2}/)?.[0] ?? "0:00");
