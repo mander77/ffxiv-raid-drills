@@ -40,3 +40,9 @@ export function setShown(el: HTMLElement | SVGElement, shown: boolean): void {
   const display = shown ? "" : "none";
   if (el.style.display !== display) el.style.display = display;
 }
+
+/** Fade an element or show it in full (its `data-faded` attribute, which the arena's CSS reads)
+    only when that changes. */
+export function setFaded(el: Element, faded: boolean): void {
+  if (el.hasAttribute("data-faded") !== faded) el.toggleAttribute("data-faded", faded);
+}

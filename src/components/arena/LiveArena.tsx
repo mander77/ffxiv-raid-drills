@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { arenaPieces, type ClockFacts } from "../../lib/arenaPieces";
+import { HALO_R } from "../../lib/drawSizes";
 import { round2 } from "../../lib/geometry";
 import { markRole, partyOf } from "../../lib/party";
 import { portalEdgeOf, type SplitEase, type SplitView, shownX, splitFramingOf } from "../../lib/splitFraming";
@@ -166,7 +167,10 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
         party: (
           <>
             {a.others.map(([who, [x, y]]) => (
-              <Shape key={who} overlay={{ t: "mark", x, y, label: who, role: markRole(partyOf(who).role) }} />
+              // A mark over the boss's facing arrow fades while a step asks about his facing (arena.css).
+              <g key={who} data-faded={a.faded.has(who) || undefined}>
+                <Shape overlay={{ t: "mark", x, y, label: who, role: markRole(partyOf(who).role) }} />
+              </g>
             ))}
             {a.marked.map(([who, [x, y]]) => (
               <HeadMarker key={`marker-${who}`} marker={sc.headMark?.marker} x={x} y={y} n={sc.headMark?.n} />
@@ -207,8 +211,12 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
         me: (
           <>
             {a.myStart && sc.party && (
-              <g className="start" transform={`translate(${round2(a.myStart[0])} ${round2(a.myStart[1])})`}>
-                <circle className="runhalo" r="4.2" />
+              <g
+                className="start"
+                transform={`translate(${round2(a.myStart[0])} ${round2(a.myStart[1])})`}
+                data-faded={a.faded.has(sc.party.slot) || undefined}
+              >
+                <circle className="runhalo" r={HALO_R} />
                 <Shape overlay={{ t: "mark", x: 0, y: 0, label: sc.party.slot, role: markRole(partyOf(sc.party.slot).role) }} />
               </g>
             )}

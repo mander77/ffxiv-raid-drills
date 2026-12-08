@@ -314,6 +314,8 @@ src/data/sourceLookups.ts the lookups a fight binds to its source.gen.ts (cactbo
 src/lib/route.ts     the moving marker's route (correctRoute, clickRoute, runnerAt, nextStop, showOf), shared
 src/lib/partyRoute.ts  the other players: where each stands at each step (partyNow), and each
                      one's route in the full fight (partyRoutes)
+src/lib/facing.ts    the arrow on the boss's ring (facingArrow), the step that asks about it
+                     (facingAsked) and the marks that hide it (coversFacing), which fade then
 src/lib/rest.ts      the rest formation between mechanics, for every player (restSpot), and where
                      each one rests on the fight clock, around the boss where he stands (restOf)
 src/lib/splitFraming.ts  how an arena picture is framed (SplitFraming: moved and scaled), what a split
@@ -352,7 +354,7 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      M11S fight the way the engine reads it, and gives a card's correct answer
                      (correctAnswer); test/fixtures/testFight is a made-up
                      second fight, small, with every optional part the engine reads (a
-                     pre-position, a boss turn, Look Ahead, a bait, a head marker, rocks,
+                     pre-position, a boss turn, a facing step, Look Ahead, a bait, a head marker, rocks,
                      tethers, a split arena and a crowd mechanic), so no engine test checks a
                      part on M11S alone; test/fixtures/testFight.test.ts fails when one is
                      missing. test/twoFights.ts mocks the
@@ -600,6 +602,9 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Phase**: a phase of the fight (Phase 1 to 4), and nothing else.
 - **Look ahead**: a step where you spot something early and act on it later (`Step.lookAhead`).
   The screen says "Look Ahead", at the start of the line, every time.
+- **Facing step**: a step whose tell is the way the boss faces, the small arrow on his ring
+  (`Step.facing`). While it is asked, a player mark over that arrow **fades** (`data-faded`,
+  `coversFacing`).
 - **Look**: the colour of a zone's area or a label (`ZoneLook`, `LabelLook`), and nothing else.
   `"correct"` is the correct spot; `"missedCorrect"` is the correct spot after an incorrect click,
   a lighter green. The prompt's colours are its **tone** (`Prompt.tone`); the run stopped at a new

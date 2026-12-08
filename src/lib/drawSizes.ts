@@ -127,6 +127,19 @@ export const HEAD_HALF = 2.8;
     band shows around the badge's rim and you see where each one ends. The app's choice. */
 export const DOT_R = 5.8;
 
+/** The arrow on the boss's ring that shows where he faces: its tip stands FACE_OUT past his ring,
+    its base FACE_IN inside it, and it is FACE_HALF wide on each side. The app's choice: small,
+    like the game's mark. */
+export const FACE_OUT = 3.6;
+export const FACE_IN = 0.6;
+export const FACE_HALF = 2.6;
+
+/** Half the side of a player's mark, a square. */
+export const MARK_HALF = 2.4;
+
+/** The radius of the white halo under your own mark. */
+export const HALO_R = 4.2;
+
 /** A name tag's box, as [x0, y0, x1, y1] in arena units: as wide as its text, centred on its spot. */
 export function tagBox(o: Extract<Overlay, { t: "tag" }>): readonly [number, number, number, number] {
   const w = o.text.length * 1.75 + 2.4;

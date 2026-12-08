@@ -7,6 +7,7 @@ import {
   BURST_STREAKS,
   BURSTING_ROCK,
   CRACKED_ROCK,
+  MARK_HALF,
   ROCK_OUTLINE,
   SAFE_INSET,
   TARGET_R,
@@ -170,7 +171,7 @@ export function Shape({ overlay: o }: ShapeProps) {
     case "mark":
       return (
         <g className={`mk ${o.role}`}>
-          <rect x={round2(o.x - 2.4)} y={round2(o.y - 2.4)} width="4.8" height="4.8" rx=".9" />
+          <rect x={round2(o.x - MARK_HALF)} y={round2(o.y - MARK_HALF)} width={MARK_HALF * 2} height={MARK_HALF * 2} rx=".9" />
           <text x={round2(o.x)} y={round2(o.y)}>
             {o.label}
           </text>

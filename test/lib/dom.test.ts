@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
-import { isPageKey, type PageKeyOptions, prefersLessMotion, setAttr, setShown } from "../../src/lib/dom";
+import { isPageKey, type PageKeyOptions, prefersLessMotion, setAttr, setFaded, setShown } from "../../src/lib/dom";
 
 /** Press a key on an element, put in the page inside `root`, and return whether isPageKey took it. */
 function pressOn(el: Element, init: KeyboardEventInit = {}, root: Element = el, options?: PageKeyOptions): boolean {
@@ -112,5 +112,14 @@ describe("the fight's frame loop writes a value only when it changes", () => {
     expect(el.style.display).toBe("none");
     setShown(el, true);
     expect(el.style.display).toBe("");
+  });
+
+  test("faded or in full", async () => {
+    const el = document.createElementNS("http://www.w3.org/2000/svg", "g");
+    expect(await changesTo(el, () => setFaded(el, true))).toBe(1);
+    expect(await changesTo(el, () => setFaded(el, true))).toBe(0);
+    expect(el.hasAttribute("data-faded")).toBe(true);
+    setFaded(el, false);
+    expect(el.hasAttribute("data-faded")).toBe(false);
   });
 });

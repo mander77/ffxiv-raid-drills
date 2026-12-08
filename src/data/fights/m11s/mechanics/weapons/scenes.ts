@@ -275,7 +275,10 @@ export function buildJumpSet(s: SlotName, W: JumpWeapon[]): JumpSet {
    `order` forces the weapon types in the order he takes them (the fight pattern picks); without it,
    the order is random. */
 export function buildAssault(s: SlotName, order?: JumpWeaponType[]): JumpSet {
-  return buildJumpSet(s, faceApproach(assaultWeapons(order)));
+  const set = buildJumpSet(s, faceApproach(assaultWeapons(order)));
+  // The first weapon is the one he faces: the tanks' marks in front of him fade, so his arrow shows.
+  set.steps[0].facing = true;
+  return set;
 }
 
 /* Assault Evolved, second set (1:33, after Void Stardust). The boss does not face a weapon until

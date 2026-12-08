@@ -13,6 +13,7 @@ const PARTS: readonly [string, (seg: FightSeg) => unknown][] = [
   ["a boss turn", (seg) => seg.turn],
   ["the times of a taken tether", (seg) => seg.tethers],
   ["a Look Ahead step", (seg) => seg.scene.steps.some((st) => st.lookAhead)],
+  ["a step whose tell is the boss's facing", (seg) => seg.scene.steps.some((st) => st.facing)],
   ["a bait", (seg) => seg.scene.steps.some((st) => st.bait)],
   ["a head marker", (seg) => seg.scene.headMark],
   ["your tether", (seg) => seg.scene.tethers?.you],

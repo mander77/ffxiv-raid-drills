@@ -1,5 +1,5 @@
-// M11S's own moments on the full fight's arena (FightArena): Massive Meteor's stack marker, the
-// meteor markers, Heartbreak Kick's tower flash, Void Stardust's bait circle, the Arena Split's
+// M11S's own moments on the full fight's arena (FightArena): Assault Evolved's facing arrow,
+// Massive Meteor's stack marker, the meteor markers, Heartbreak Kick's tower flash, Void Stardust's bait circle, the Arena Split's
 // tethers and Meteorain's Fatality tethers. The arena's rules for every fight are in
 // test/components/pressure/FightArena.test.tsx.
 import { cleanup, screen } from "@testing-library/react";
@@ -9,7 +9,9 @@ import { FightArena } from "../../../../src/components/pressure/FightArena";
 import { M11S } from "../../../../src/data/fights/m11s";
 import { TOWER_R } from "../../../../src/data/fights/m11s/attacks";
 import { cactbot } from "../../../../src/data/fights/m11s/sources";
-import { type FightMode, newFightState, seek, tickFight, viewOf } from "../../../../src/lib/fight";
+import { HALO_R } from "../../../../src/lib/drawSizes";
+import { coversFacing, facingAsked } from "../../../../src/lib/facing";
+import { type FightMode, newFightState, partyRoutesOf, playerAt, seek, tickFight, viewOf } from "../../../../src/lib/fight";
 import { SLOT_NAMES } from "../../../../src/lib/party";
 import { newCode } from "../../../../src/lib/random";
 import type { TakeTether } from "../../../../src/types";
@@ -29,6 +31,47 @@ function firstMechanic(mode: FightMode) {
   seek(s, s.fight.segs[0].from + 0.1);
   return viewOf(s);
 }
+
+test("Assault Evolved: from his turn until you answer, the marks over his arrow fade, on the player and in the run", () => {
+  const ring = M11S.arena.hitbox;
+  const fadedSeen: Record<FightMode, number> = { watch: 0, run: 0 };
+  for (const mode of ["watch", "run"] as const)
+    for (const slot of SLOT_NAMES)
+      for (const code of CODES.slice(0, 2)) {
+        const s = newFightState(mode, buildFight(slot, code), { paused: true });
+        const si = s.fight.segs.findIndex((x) => x.title === "Assault Evolved");
+        const seg = s.fight.segs[si];
+        if (!seg?.turn) throw new Error("Assault Evolved has no turn");
+        let drawn = "";
+        let frame = (_: typeof s): void => {};
+        for (let t = seg.turn.at; t < seg.due[0]; t += 0.5) {
+          seek(s, t);
+          // The next frame fills in the correct moves the seek jumped over.
+          tickFight(s, 0, 1);
+          const view = viewOf(s);
+          if (view.key !== drawn) {
+            cleanup();
+            frame = renderOnClock(
+              <FightArena view={view} slot={slot} correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+            );
+            drawn = view.key;
+          }
+          frame(s);
+          const boss = facingAsked(seg.scene.steps[s.results[si].length], view.boss);
+          const routes = partyRoutesOf(s);
+          for (const who of SLOT_NAMES) {
+            const hides = boss !== null && coversFacing(playerAt(s, who, routes), boss, ring, who === slot ? HALO_R : undefined);
+            // The mark's wrapper moves with the clock, and fades.
+            const mark = [...document.querySelectorAll(who === slot ? ".runner .mk" : ".party .mk")].find((m) => m.textContent === who);
+            assert.equal(mark?.parentElement?.hasAttribute("data-faded"), hides, `${mode}, ${slot}, code ${code}, at ${t}: ${who}`);
+            if (hides) fadedSeen[mode]++;
+          }
+        }
+        cleanup();
+      }
+  assert.isAbove(fadedSeen.watch, 0, "on the player, some mark stands over the arrow");
+  assert.isAbove(fadedSeen.run, 0, "in the run, some mark stands over the arrow");
+});
 
 test("Massive Meteor: the stack marker is on its player until the stack, on your marker when it is yours", () => {
   const seen = new Set<boolean>();

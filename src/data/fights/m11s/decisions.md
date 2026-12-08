@@ -407,6 +407,8 @@ static wins.
 
 - First set (0:48): the three weapons spawn at once. The tell is his facing. At the start of the
   6-second cast, he turns to the first weapon. Then he goes clockwise.
+  Its first step is a facing step (`Step.facing`): until you answer it, the marks over his arrow
+  fade, in Practice the two tanks at rest in front of him (issue #420, owner's choice).
 - Second set (1:33, during the first Void Stardust): the first weapon is the one with its flat side
   square to him. Then clockwise.
 - Both sets: each weapon faces where he jumps from (cactbot's "R11S Trophy Weapons" trigger reads

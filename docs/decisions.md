@@ -836,6 +836,12 @@ Do not propose these again unless the owner brings them up.
   label's text colour, where some category colours would not show; dark mode lifts Enrage's dark
   red, which was lost on the dark background.
 - Player marks are always the top layer (see `LAYERS` in `src/lib/layers.ts`).
+- While a step's tell is the boss's facing (`Step.facing`), every player mark over the small arrow
+  on his ring, or within 1 unit of it, fades to 35% (owner's choice, December 7, issue #420, over
+  moving the arrow inside his ring or a HUD line alone). The tanks rest in front of him, right where
+  it points, so the arrow was hidden. The marks stay the top layer, and no spot moves. Practice
+  fades them in `arenaPieces`, the fight clock on each frame (`src/lib/facing.ts`). Once the step
+  is answered, they show in full again.
 - Each boss weapon is a small upright icon on a round badge filled with sand (the badge covers the
   middle of its line), sitting on a line drawn at the true
   angle the weapon rests at (`src/components/arena/Weapon.tsx`, one drawing for every screen). The

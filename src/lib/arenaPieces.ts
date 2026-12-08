@@ -1,7 +1,8 @@
 // What the live arena draws: the scene's pieces, your answers, the party, the tethers and the
 // frame, as data. LiveArena draws it; Practice and the fight clock both use it.
 import type { ArenaSizes, Boss, Overlay, Point, Scene, SlotName, Step, StepResult, TakeTether, Zone } from "../types";
-import { tagBox } from "./drawSizes";
+import { HALO_R, tagBox } from "./drawSizes";
+import { coversFacing, facingAsked } from "./facing";
 import { rot, rotOverlay, rotTakeTether, rotZone, stepZone, takeTetherEnd, thrownTo, unit, zoneCenter, zoneCorners } from "./geometry";
 import { type PieceLayer, pastEndsOf, pieceLayers } from "./layers";
 import { partyNow, youStart } from "./partyRoute";
@@ -102,6 +103,9 @@ export interface ArenaPieces {
   marked: [SlotName, Point][];
   /** Your mark before your first click (Practice), when the scene does not draw it. */
   myStart: Point | null;
+  /** The players whose marks fade (Practice): while a step asks about the boss's facing, they
+      stand over the arrow on his ring. Your own start counts with its halo. */
+  faded: ReadonlySet<SlotName>;
   /** The name tags on the arena, which a zone's label keeps clear of. */
   tags: ReturnType<typeof tagBox>[];
   /** Show me's zone. */
@@ -144,6 +148,12 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
   // mechanic's start or your rest spot, unless the scene draws your mark itself.
   const drawn = drawnMark(sc, quarterTurns, tethers.tetherMark, head.head);
   const myStart = !clock && n === 0 && !drawn ? youStart(sc, quarterTurns, sizes) : null;
+  const facing = facingAsked(sc.steps[asked], boss);
+  const faded = new Set<SlotName>();
+  if (facing) {
+    for (const [who, at] of others) if (coversFacing(at, facing, sizes.hitbox)) faded.add(who);
+    if (myStart && sc.party && coversFacing(myStart, facing, sizes.hitbox, HALO_R)) faded.add(sc.party.slot);
+  }
 
   // Show me: the correct area of the step asked.
   const hintStep = hint ? sc.steps[n] : undefined;
@@ -175,6 +185,7 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
     others: [...others],
     ...head,
     myStart,
+    faded,
     tags: allPieces.flatMap((o) => (o.t === "tag" ? [tagBox(o)] : [])),
     ...(hintZone && hintStep ? { hint: { zone: hintZone, step: hintStep } } : {}),
     split: plat !== undefined && (plat.splitAfter === undefined || n > plat.splitAfter),
