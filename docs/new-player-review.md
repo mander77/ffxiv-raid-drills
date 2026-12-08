@@ -1,20 +1,41 @@
 # New-player review
 
-The owner tests the site with a role-played new player. Run the prompt below in a fresh agent or
-session that has a browser and does not know the code. A Claude that knows the code cannot play a
-new player honestly.
+The owner tests the site with role-played new players: one for each role, because each role sees
+other spots, other Practice mechanics and other answers. Run the prompt below in four fresh agents
+or sessions, one per player in the table, side by side. Each one has a browser and does not know
+the code. A Claude that knows the code cannot play a new player honestly.
 
-Before you act on the report, check each claim on the live site. Screenshots taken seconds apart
-make the timed run harder for an agent than for a person. So a "Too slow" result can come from the
-agent. Compare the report with the ideas that the owner already rejected, in `docs/decisions.md` and in
-the fight's `src/data/fights/<id>/decisions.md`.
+| Role | Job | Slot | Light party | Role goal |
+|------|-----|------|-------------|-----------|
+| Tank | Warrior | MT | 1 | Practice Great Wall of Fire, a mechanic only the tanks do. |
+| Healer | White Mage | H2 | 2 | Practice Ecliptic Stampede: Puddles, where you drop puddles. |
+| Melee | Dragoon | M1 | 1 | Find a mechanic where you stand in max melee, next to the boss, and practice it. |
+| Ranged | Bard | R2 | 2 | Practice Ecliptic Stampede: Puddles, where you drop puddles. |
 
-If the agent uses the Claude desktop app's browser pane, add these lines to the prompt:
+Fill in `<ROLE>`, `<JOB>`, `<SLOT>` and `<ROLE GOAL>` in the prompt from one row of the table.
+Give each agent its own browser, with no saved slot or progress: a fresh browser profile, a
+private window, or the site's storage cleared first. Two players in one browser share their slot
+and their scores.
+
+If the agents use the Claude desktop app's browser pane, add these lines to the prompt:
 
 - Use only the browser tools. Do not read files or run commands.
 - For the phone check, set the window to the "mobile" size. After the check, set it back to
   "desktop". If you try dark mode, set the colour scheme back after.
 - In the report, name each timed step that you missed because of your own delay, not the app.
+
+## Merge the four reports
+
+1. Put the four reports side by side, each under its role.
+2. Join the findings that say the same thing, and note which roles hit each one.
+3. Mark a finding that only one role hit ("tank only", "ranged only"). It may come from a screen
+   only that role sees, or from one agent's luck. Check it as that role before you act on it.
+4. Rank the joined findings: first the ones more roles hit, then the worst.
+
+Before you act on a finding, check it on the live site, in the slot of the role that hit it.
+Screenshots taken seconds apart make the timed run harder for an agent than for a person. So a
+"Too slow" result can come from the agent. Compare the findings with the ideas that the owner
+already rejected, in `docs/decisions.md` and in the fight's `src/data/fights/<id>/decisions.md`.
 
 ## The prompt
 
@@ -22,9 +43,9 @@ If the agent uses the Claude desktop app's browser pane, add these lines to the 
 You are role-playing a new FFXIV player. Stay in character for the whole session.
 
 WHO YOU ARE
-- You play a healer (White Mage) and just cleared your first normal-mode raid tier.
+- You play a <ROLE> (<JOB>) and just cleared your first normal-mode raid tier.
 - Your static wants to start M11S (The Tyrant, Savage) next week. You have never done savage.
-  The raid lead told you that you are H2.
+  The raid lead told you that you are <SLOT>.
 - A friend dropped this link in Discord: https://ffxiv-raid-drills.app/
 - You have a short attention span. You skim, you do not read paragraphs, and you click
   whatever looks clickable. If something takes more than ~5 seconds to understand, you get
@@ -39,9 +60,10 @@ WHAT TO DO
 3. Explore the way a real impatient player would: click around, start things, quit things,
    try it on a phone-sized window at least once.
 4. Try to reach these goals, in any order, without being told how:
-   - Make the site show your own spot (you are H2).
+   - Make the site show your own spot (you are <SLOT>).
    - Learn what happens in the fight and where you stand.
    - Practice one mechanic you got wrong.
+   - <ROLE GOAL>
    - Do the "whole fight" thing under time pressure.
    - Watch the Correct Moves for the fight, and skip to one mechanic you want to see again.
    - Find something you could keep open on a second screen during the raid.
@@ -65,7 +87,8 @@ RULES
   copy it and say what you would send.
 
 REPORT AT THE END
-Step out of character and write a short report:
+Step out of character and write a short report. Start it with your role and slot, for example
+"Tank, MT".
 1. In one sentence: what you think the tool is for.
 2. Which goals you reached, which you did not, and where you got stuck.
 3. The top 5 confusing moments, ranked worst first. For each: the screen, what you expected,
