@@ -753,6 +753,11 @@ Do not propose these again unless the owner brings them up.
   the party stacks." shows as "Where the party stacks." (`watchQuestion` in `src/lib/fight/prompt.ts`).
 - Each mechanic's tick under the slider is a 12 x 16 px target. The ticks can be 4 px apart, so a
   wider target would cover the next one.
+- Under the ticks, the mechanic's row (owner's choice, issue 422): the name of the mechanic on the
+  arena ("Between mechanics" between them), with Previous Mechanic and Next Mechanic buttons on
+  each side, like Learn's Back and Next. A tick's name shows only to a pointer, and close ticks
+  leave 2 to 5 px of each to click, so the row names and reaches every mechanic, by touch too.
+  Turned down: ticks that merge into one target with a chooser of names.
 - Click the map, or press Space, to pause or play. A "Paused" badge shows above the map.
 - The play bar (play, slider, speeds, Settings) sticks to the bottom of the screen while the arena
   is in view. Settings holds only the fight pattern picks.

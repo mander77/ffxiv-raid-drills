@@ -17,6 +17,7 @@ import {
   newFightState,
   partyRoutesOf,
   playerAt,
+  previousSeg,
   promptOf,
   RESULT_HOLD,
   seek,
@@ -68,6 +69,16 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       expect(activeSeg(f, seg.from - 0.1)).toBe(-1);
       expect(activeSeg(f, seg.from)).toBe(0);
       expect(activeSeg(f, last + 3)).toBe(0);
+    });
+
+    test("the mechanic before: none before the first, the one before during a mechanic, the last one between", () => {
+      const f = fight();
+      const [first, second] = f.segs;
+      expect(previousSeg(f, 0)).toBeUndefined();
+      expect(previousSeg(f, first.from)).toBeUndefined();
+      expect(previousSeg(f, second.from)).toBe(first);
+      const last = f.segs[f.segs.length - 1];
+      expect(previousSeg(f, last.due[last.due.length - 1] + 3.1)).toBe(last);
     });
 
     test("a step is asked before its hit", () => {

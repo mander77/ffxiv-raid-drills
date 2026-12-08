@@ -1,16 +1,29 @@
 // FightPlayBar: the play bar of Watch the Correct Moves.
-import { render, screen } from "@testing-library/react";
+import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, test, vi } from "vitest";
 import { FightPlayBar, type FightPlayBarProps } from "../../../src/components/pressure/FightPlayBar";
 import { TooltipProvider } from "../../../src/components/ui/tooltip";
+import { askTime, newFightState } from "../../../src/lib/fight";
+import { TEST_FIGHT } from "../../fixtures/testFight";
+import { renderOnClock } from "../../render";
 
-/** The bar with every handler noted, and its props overridden by `props`. */
-function drawBar(props: Partial<FightPlayBarProps> = {}) {
-  const on = { onPlay: vi.fn(), onSeek: vi.fn(), onSpeed: vi.fn(), onRestart: vi.fn(), onNewFight: vi.fn() };
-  render(<FightPlayBar end={600} marks={[{ t: 46, name: "Assault Evolved" }]} paused speed={1} {...on} {...props} />, {
-    wrapper: TooltipProvider,
-  });
+const FIGHT = TEST_FIGHT.fullFight.build("H1", "K7Q2", {});
+
+/** The bar with every handler noted, and its props overridden by `props`. With `t`, one frame of
+    the fight clock runs at that time. */
+function drawBar(props: Partial<FightPlayBarProps> = {}, t?: number) {
+  const on = { onPlay: vi.fn(), onSeek: vi.fn(), onGoTo: vi.fn(), onSpeed: vi.fn(), onRestart: vi.fn(), onNewFight: vi.fn() };
+  const frame = renderOnClock(
+    <TooltipProvider>
+      <FightPlayBar fight={FIGHT} paused speed={1} {...on} {...props} />
+    </TooltipProvider>,
+  );
+  if (t !== undefined) {
+    const s = newFightState("watch", FIGHT, { paused: true });
+    s.t = t;
+    frame(s);
+  }
   return on;
 }
 
@@ -23,9 +36,36 @@ test("paused, the button plays; playing, it pauses", async () => {
 });
 
 test("a tick goes to its mechanic", async () => {
+  const seg = FIGHT.segs[0];
   const on = drawBar();
-  await userEvent.setup().click(screen.getByRole("button", { name: "Jump to Assault Evolved" }));
-  assert.deepEqual(on.onSeek.mock.calls, [[46]]);
+  // A mechanic that comes twice has two ticks of the same name: the first is its first time.
+  await userEvent.setup().click(screen.getAllByRole("button", { name: `Jump to ${seg.title}` })[0]);
+  assert.deepEqual(on.onSeek.mock.calls, [[seg.from]]);
+});
+
+test("before the first mechanic, the row says so and Next Mechanic goes to the first one", async () => {
+  const on = drawBar({}, 0);
+  assert.ok(screen.getByText("Between mechanics"));
+  assert.ok(screen.getByRole("button", { name: "Previous Mechanic" }).hasAttribute("disabled"));
+  await userEvent.setup().click(screen.getByRole("button", { name: "Next Mechanic" }));
+  assert.deepEqual(on.onGoTo.mock.calls, [[FIGHT.segs[0]]]);
+});
+
+test("during a mechanic, the row names it and its buttons go to the mechanics around it", async () => {
+  assert.isAtLeast(FIGHT.segs.length, 3);
+  const [first, seg, after] = FIGHT.segs;
+  const on = drawBar({}, askTime(FIGHT, seg, 0));
+  assert.ok(screen.getByText(seg.title, { selector: "p" }));
+  const user = userEvent.setup();
+  await user.click(screen.getByRole("button", { name: "Previous Mechanic" }));
+  await user.click(screen.getByRole("button", { name: "Next Mechanic" }));
+  assert.deepEqual(on.onGoTo.mock.calls, [[first], [after]]);
+});
+
+test("after the last mechanic, Next Mechanic is off", () => {
+  drawBar({}, FIGHT.end);
+  assert.ok(screen.getByRole("button", { name: "Next Mechanic" }).hasAttribute("disabled"));
+  assert.notOk(screen.getByRole("button", { name: "Previous Mechanic" }).hasAttribute("disabled"));
 });
 
 test("Start Over and New Fight each do their own", async () => {

@@ -29,7 +29,9 @@ export function PressureStart({ onQuick, onRun, onWatch }: PressureStartProps) {
           <CardTitle className="font-display text-xl tracking-wide">Timed Questions</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm">Questions from Learn and Timeline. Time to read, then a short timer to decide. Aim for zero freezes.</p>
+          <p className="text-sm">
+            Questions from Learn and Timeline. Time to read, then a short timer to decide. Answer every card before the time runs out.
+          </p>
           <div className="space-y-1.5">
             <p id={secsLabel} className="text-sm font-medium">
               Seconds to decide
