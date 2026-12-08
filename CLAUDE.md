@@ -30,9 +30,14 @@ tokens or account details.
 - CI: GitHub Actions (`.github/workflows/ci.yml`) runs lint, the type check, the unit tests, the
   build and the browser tests on pull requests to `main` and on pushes to `main`, not on a
   branch push alone, to save Actions minutes. Every change reaches `main` through a pull
-  request, merged with "Rebase and merge": a ruleset on `main` merges one only after both CI
-  jobs passed on its last commit, and blocks force pushes, deletion and merge commits. GitHub
-  rebases the branch as it merges, so a branch that fell behind `main` needs no new CI run.
+  request, merged with "Rebase and merge": a ruleset on `main` merges one only after both
+  required checks ("Lint, types, tests, build" and "Browser tests") passed on its last commit,
+  and blocks force pushes, deletion and merge commits. GitHub rebases the branch as it merges,
+  so a branch that fell behind `main` needs no new CI run. A push to `main` runs every check.
+  A pull request runs only what its change can break (`scripts/ci-changes.mjs`): the unit
+  tests that import a changed file (`npm run test:changed`), and the browser tests only when
+  a file of the built site or of the browser tests changed (the Preview workflow's list). The
+  unit tests run in two shards and the browser tests one job per browser, side by side.
 - Merged branches: GitHub deletes a pull request's branch when the pull request merges (the
   repository setting "Automatically delete head branches").
 
@@ -105,7 +110,10 @@ npm run setup       # first time: checks, install, test browsers, type check, te
 npm ci              # install
 npm run dev         # local site; add -- --port 5174 --strictPort for a second checkout
 npm run typecheck   # tsc, strict
-npm test            # Vitest: unit and component tests
+npm test            # Vitest: unit and component tests, all of them
+npm run test:changed   # only the tests a change since origin/main can break, and the tests
+                       # that read files (scripts/test-changed.mjs); a change to the config,
+                       # package.json or a test helper runs them all
 npm run e2e         # Playwright: browser tests in Chromium, Firefox and WebKit
 npm run lint        # Biome: lint and format check
 npm run format      # Biome: format and fix
@@ -235,7 +243,9 @@ scripts/             setup.mjs (npm run setup), publish.mjs (npm run publish), w
                      (npm run wait-deploy), import-sources.mjs (npm run import:sources and
                      check:sources), find-sources.mjs (npm run find:sources), import-strat.mjs
                      (npm run import:strat), import-video.mjs (npm run import:video; npm ci brings its
-                     yt-dlp and ffmpeg): plain Node.js, so they run the same on every OS
+                     yt-dlp and ffmpeg; CI installs with --ignore-scripts and skips them),
+                     test-changed.mjs (npm run test:changed), ci-changes.mjs (what CI runs for a
+                     pull request): plain Node.js, so they run the same on every OS
 notes/<fight>/strat.json  wtfdig's strat notes for the static's strats, written by
                      npm run import:strat: each mechanic's text for each role and light party, its
                      image and its source. Input for the draft of a new fight; the site does not
@@ -395,7 +405,9 @@ e2e/                 Playwright browser tests. layout.spec.ts checks what only t
    `git worktree add -b <branch> ../ffxiv-raid-drills-<name> origin/main`, and run `npm ci` there.
 2. Run the dev server and check the change in a browser at desktop width (1280 px) and phone width
    (375 px). Measure positions in the page. Do not guess.
-3. Run the type check, the tests (`npm test` and `npm run e2e`) and `npm run lint`.
+3. Run the type check, the tests (`npm run test:changed` and `npm run e2e`) and `npm run lint`.
+   `npm run e2e` needs to run only when the change touches a file of the built site or of the
+   browser tests: not for docs, unit tests or tooling alone (the Preview workflow's list).
 4. Check the change against the official best practices of every framework and language it
    touches, before you commit. Today that is React (react.dev), Tailwind CSS (tailwindcss.com),
    shadcn/ui (ui.shadcn.com), TypeScript, Vitest, Testing Library and Playwright. Read the
@@ -417,7 +429,7 @@ rebase, run CI or approve a preview again when `main` moves.
 
 1. Run `npm run build` and note the bundle name, `dist/assets/index-<hash>.js`.
 2. From the branch checkout, run `npm run publish` (any shell, PowerShell too). The script runs
-   the type check, the tests and the lint, pushes the branch as `mander77` and opens its pull
+   the type check, the tests the change can break and the lint, pushes the branch as `mander77` and opens its pull
    request, if it has none yet. The pull request starts CI on GitHub. If the push changed the
    app, the script then approves its waiting Preview run as `mander77` and prints the run's
    link. If it says it could not, ask the owner to approve the run on GitHub.

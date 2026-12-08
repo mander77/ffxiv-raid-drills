@@ -1182,10 +1182,10 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
 
 - GitHub Actions, `.github/workflows/ci.yml`, on pull requests to `main` and on pushes to
   `main`, not on a branch push alone: the owner chose this on November 23 to save Actions
-  minutes, so a branch runs CI only once it is ready for a pull request. Two jobs: "Lint, types,
-  tests, build" and "Browser tests" (Chromium, Firefox and WebKit; the Playwright report is kept
-  for 14 days when a test fails). A small job, "Playwright
-  version", reads `@playwright/test` from `package-lock.json`, and "Browser tests" runs in
+  minutes, so a branch runs CI only once it is ready for a pull request. Two required checks:
+  "Lint, types, tests, build" and "Browser tests" (Chromium, Firefox and WebKit; the Playwright
+  report is kept for 14 days when a test fails). A small job, "What changed", reads
+  `@playwright/test` from `package-lock.json`, and the browser tests run in
   Playwright's image of that version (`mcr.microsoft.com/playwright:v<version>-noble`), so it
   downloads no browser and runs no `apt-get`, and a Dependabot update moves the image with the
   package. `npx playwright install --with-deps` once hung for 10 minutes on a slow Ubuntu mirror
@@ -1194,8 +1194,39 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
   run fully parallel on 4 workers (the runner's CPUs), against the built site (`vite build`,
   then `vite preview`), not the dev server, whose first visit to each page is slow. On your
   computer they use the dev server. Actions are pinned to a commit, the token can only read, and a newer push cancels an older run of the same pull
-  request (not on `main`, where each commit keeps its run). CI does not skip any path, because a
-  pull request needs both checks.
+  request (not on `main`, where each commit keeps its run).
+- What a pull request runs (owner's choice, December 7, issue 413). Before, every pull request
+  ran everything: 3 min 56 s for docs only, 4 min 50 s for an app change, with `npm test` at
+  1:45 to 3:00 on the runner's 4 CPUs and the three browsers at 2:30 to 3:24 one after another.
+  Now:
+  - A push to `main` runs every check, so two branches that broke each other are found at once.
+  - On a pull request, `scripts/ci-changes.mjs` reads the change (GitHub's merge commit against
+    its first parent, `main`; `--no-renames`, so a file moved out of `src/` counts). The browser
+    tests run only when a changed file is not in the Preview workflow's `paths-ignore` list, or is
+    one of the files they read (`e2e/`, `playwright.config.ts`, `.github/`). The script reads
+    that list from `preview.yml`, so there is one list.
+  - On a pull request, the unit tests are `npm run test:changed` (`scripts/test-changed.mjs`):
+    `vitest run --changed`, the test files that import a changed file, then the tests that read
+    files with `node:fs`, which `--changed` cannot follow (`FILE_READERS`; a test fails when a
+    test file that imports `node:fs` is missing from it). `forceRerunTriggers` in
+    `vite.config.ts` runs every test when the config, `package.json`, `package-lock.json`,
+    `tsconfig.json` or a test helper (`test/*.ts`, `test/setup/`, `test/fixtures/`) changed; a
+    change to a workflow does too. The risk taken: a test that depends on a file it neither
+    imports nor reads with `node:fs` is missed on the pull request, and found by the run on
+    `main`. A change to `src/lib/` reaches 132 of the 186 test files, a fight's data about
+    110, every fight and pattern code included; a component about 10; docs none but the readers.
+  - The unit tests run in two shards (`--shard`), the browser tests one job per browser, side by
+    side. Each required check is a small job at the end with `if: always()` that passes only
+    when its jobs passed, or when the browser tests were skipped because "What changed" said so.
+    GitHub counts a skipped required check as passed, and a job skipped because a job it needs
+    failed may let a pull request merge (GitHub's "Troubleshooting required status checks"), so
+    the required checks themselves never skip. The ruleset needed no change.
+  - `npm ci --ignore-scripts` in CI: with the npm cache already restored, the 40 s were the
+    install scripts of ytdlp-nodejs and ffmpeg-static, which download their programs for
+    `npm run import:video`. The tests, the build and the browsers need no install script.
+    `--omit=optional` was tried and breaks Rolldown's native binding.
+  - Not chosen: Vitest's `threads` pool (7% faster at 4 workers), and a path filter on the
+    workflow (GitHub leaves a filtered workflow's checks pending, and a pull request needs them).
 - Pull requests, not fast-forward pushes (owner's choice, November 23). With several sessions
   at work, each publish moved `main`, so every other branch had to rebase, and each rebase was a
   new commit with a new CI run and a new preview approval. The ruleset's required checks are not
@@ -1226,7 +1257,8 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
   `.github/workflows/preview.yml`, on branch pushes, with GitHub's `paths-ignore` filter (the
   same list as the watch paths), so a docs-only push makes no preview and the last one stays.
   GitHub has no path filter for a single job, only for a whole workflow, and a skipped workflow
-  leaves its checks pending, so the preview is a workflow of its own and CI has no filter. The
+  leaves its checks pending, so the preview is a workflow of its own and CI has no filter: CI
+  reads the same list itself (`scripts/ci-changes.mjs`) to skip its browser tests. The
   job waits for the owner's approval, then runs `npx wrangler preview --name <branch>` (with "/"
   as "-"), at `<branch>.ffxiv-raid-drills.app`. It does not wait for CI. Pushes to `main`,
   pull requests and Dependabot get no preview. A pull request from a fork never gets the token.

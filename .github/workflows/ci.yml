@@ -1,10 +1,19 @@
 # The checks: lint, type check, unit tests, build and browser tests.
 # They run on pull requests to main and on each push to main. A branch push alone runs nothing,
 # so a branch uses no Actions minutes until its pull request opens. main merges a pull request
-# only after both jobs passed on its last commit. GitHub rebases the pull request onto main as
-# it merges, so a branch that fell behind main merges without a new run.
-# It has no path filter: GitHub leaves a skipped workflow's checks pending, and a pull request
-# needs them. Cloudflare deploys main on its own; preview.yml makes branch previews.
+# only after its two required checks, "Lint, types, tests, build" and "Browser tests", passed on
+# its last commit. GitHub rebases the pull request onto main as it merges, so a branch that fell
+# behind main merges without a new run.
+# A push to main runs every check. A pull request runs only what its change can break
+# (scripts/ci-changes.mjs): the unit tests that import a changed file, and the browser tests
+# only when a file of the built site or of the browser tests changed.
+# The work runs in parallel jobs: the unit tests in two shards, the browser tests one job per
+# browser. Each required check is a small job at the end that always runs and passes only when
+# its jobs passed, or were skipped on purpose. So a job skipped by mistake (a failed job it
+# needs, for example) never counts as passed, and the ruleset needs no change.
+# There is no path filter on the workflow: GitHub leaves a filtered workflow's checks pending,
+# and a pull request needs them. Cloudflare deploys main on its own; preview.yml makes branch
+# previews.
 name: CI
 
 on:
@@ -24,56 +33,85 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check:
-    name: Lint, types, tests, build
+  # The unit tests in two halves (Vitest's --shard), side by side: the GitHub runner has 4 CPUs,
+  # and one job took 2 to 3 minutes. The first half also runs the lint, the type check and the
+  # build.
+  unit:
+    name: Unit tests (${{ matrix.shard }}/2)
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      # Both halves finish, so one run shows every failure.
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     steps:
       # Actions are pinned to a commit, with the version in a comment.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # On a pull request, GitHub's merge commit and its first parent, main: the change.
+          fetch-depth: 2
+      - id: changes
+        run: node scripts/ci-changes.mjs
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version-file: .node-version
           cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run build
+      # No install scripts: they only download yt-dlp and ffmpeg for npm run import:video, which
+      # took most of the 40 seconds. The tests and the build need none.
+      - run: npm ci --ignore-scripts
+      - if: matrix.shard == 1
+        run: npm run lint
+      - if: matrix.shard == 1
+        run: npm run typecheck
+      - if: steps.changes.outputs.tests == 'all'
+        run: npm test -- --shard=${{ matrix.shard }}/2
+      - if: steps.changes.outputs.tests != 'all'
+        run: npm run test:changed -- HEAD^1 --shard=${{ matrix.shard }}/2
+      - if: matrix.shard == 1
+        run: npm run build
 
-  # The Playwright version in package-lock.json, for the image of the browser tests below.
-  # Read from the lockfile, so a Dependabot update of @playwright/test moves the image with it.
-  playwright:
-    name: Playwright version
+  # What the change can break, for the browser tests, and the Playwright version in
+  # package-lock.json for their image. Read from the lockfile, so a Dependabot update of
+  # @playwright/test moves the image with it.
+  changes:
+    name: What changed
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
-      version: ${{ steps.version.outputs.version }}
+      e2e: ${{ steps.changes.outputs.e2e }}
+      playwright: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          sparse-checkout: package-lock.json
-          sparse-checkout-cone-mode: false
+          fetch-depth: 2
+      - id: changes
+        run: node scripts/ci-changes.mjs
       - id: version
         run: >-
           echo "version=$(node -p
           "require('./package-lock.json').packages['node_modules/@playwright/test'].version")"
           >> "$GITHUB_OUTPUT"
 
-  # The browser tests run in Playwright's own image, as the Playwright CI docs recommend. It has
+  # The browser tests, one job per browser, side by side: one after another they took 3.5
+  # minutes. They run in Playwright's own image, as the Playwright CI docs recommend. It has
   # Chromium, Firefox and WebKit and their system libraries, so the job downloads no browser and
   # runs no apt-get: a slow Ubuntu mirror once hung `npx playwright install --with-deps` here.
   # The image tag must match @playwright/test exactly, or Playwright finds no browsers.
   e2e:
-    name: Browser tests
-    needs: playwright
+    name: Browser tests (${{ matrix.browser }})
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
     container:
-      image: mcr.microsoft.com/playwright:v${{ needs.playwright.outputs.version }}-noble
+      image: mcr.microsoft.com/playwright:v${{ needs.changes.outputs.playwright }}-noble
       # The runner's user id, as in the Playwright CI docs: it owns the checkout and the home
       # folder GitHub mounts, and Firefox will not start as root with a home it does not own.
       options: --user 1001
@@ -86,14 +124,48 @@ jobs:
         with:
           node-version-file: .node-version
           cache: npm
-      # A slow npm registry fails the run in minutes, not after the job's 20.
-      - run: npm ci
+      # A slow npm registry fails the run in minutes, not after the job's 20. No install scripts,
+      # as above: the image already has the browsers.
+      - run: npm ci --ignore-scripts
         timeout-minutes: 5
       # The list for the log, and the HTML report to download when a test fails.
-      - run: npm run e2e -- --reporter=list,html
+      - run: npm run e2e -- --project=${{ matrix.browser }} --reporter=list,html
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.browser }}
           path: playwright-report/
           retention-days: 14
+
+  # The two checks the main ruleset requires. Each always runs, even when a job before it failed
+  # or was skipped, and fails unless that work passed: GitHub counts a skipped required check
+  # as passed, so the checks themselves are never skipped.
+  check:
+    name: Lint, types, tests, build
+    needs: unit
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          UNIT: ${{ needs.unit.result }}
+        run: |
+          echo "Unit tests: $UNIT"
+          test "$UNIT" = success
+
+  browser-tests:
+    name: Browser tests
+    needs: [changes, e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Passed, or skipped because "What changed" found no file the browser tests can see.
+      - env:
+          CHANGES: ${{ needs.changes.result }}
+          NEEDED: ${{ needs.changes.outputs.e2e }}
+          E2E: ${{ needs.e2e.result }}
+        run: |
+          echo "What changed: $CHANGES. Browser tests needed: $NEEDED. Browser tests: $E2E"
+          test "$CHANGES" = success
+          test "$E2E" = success || { test "$E2E" = skipped && test "$NEEDED" = false; }
