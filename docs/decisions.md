@@ -619,8 +619,11 @@ Do not propose these again unless the owner brings them up.
   the light party (1, 2). The first switch was labelled "Role", and Home said "Change it with the
   Light Party switch", so new players looked for their role in the wrong switch. Raid guides use
   "role" for the eight (Materia Raiding's "Raid Roles", wtfdig's "Role (H2)"). The owner chose
-  "Job Type" for the first switch, over Type, Job, Class, "I play" and Party Role, and kept two
-  switches over one switch of eight buttons. The code still calls the eight "slots" and the job
+  "Job Type" for the job type's part, over Type, Job, Class, "I play" and Party Role, and kept the
+  two parts over one switch of eight buttons. Both parts sit in one box named "Role" (owner's
+  choice, over "Role Selector"), with a thin line between them. The role they make, such as H1,
+  is a badge on the box's border beside "Role" (owner's choice, over "= H1" and a badge at the end
+  of the row). Home says "Change it with the Role switch at the top." The code still calls the eight "slots" and the job
   type "role"; renaming them is its own step (issue #447).
 - The Correct and Not there card after a step shows the correct move as a list. It does not repeat
   the step's question: the prompt bar has just asked it.

@@ -18,10 +18,7 @@ test("Home links to the tabs that exist, in order, and shows your slot", () => {
   );
   const cards = screen.getAllByRole("listitem").map((li) => within(li).getByRole("link").getAttribute("href"));
   assert.deepEqual(cards, ["/watch", "/learn", "/practice", "/challenge", "/sheet"]);
-  assert.match(
-    screen.getByText(/Your role is/).textContent ?? "",
-    /Your role is H2\. Change it with the Job Type and Light Party switches at the top\./,
-  );
+  assert.match(screen.getByText(/Your role is/).textContent ?? "", /Your role is H2\. Change it with the Role switch at the top\./);
   assert.ok(screen.getByRole("img", { name: TEST_FIGHT.hero.label }), "the fight's hero picture");
   assert.ok(screen.getByRole("img", { name: /My character/ }));
   assert.ok(screen.getByText("Practice fights you already studied, without being in the game."));

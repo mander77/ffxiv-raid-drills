@@ -194,8 +194,8 @@ A wall is named by its direction in capitals inside a setup line: "along the NOR
 | job type | Tank, Healer, Melee or Ranged: half of your role. | role (for this), class, type |
 | your lead | The person who decides your raid's strat. | your static, your raid lead's group |
 
-The header has two switches: "Job Type" (Tank, Healer, Melee, Ranged) and "Light Party" (1 and
-2). Together they set your role, such as H1. Raid guides use "role" for the eight (Materia
+The header has one "Role" switch, with your role, such as H1, on a badge beside its name. Inside it:
+the job type (Tank, Healer, Melee, Ranged), then the light party (1 and 2). Raid guides use "role" for the eight (Materia
 Raiding's "Raid Roles"; wtfdig's "Role (H2)"), so the site does too.
 
 ## Objects on the arena
