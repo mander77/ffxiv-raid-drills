@@ -80,6 +80,18 @@ export default defineConfig({
     sequence: { sequencer: LongestFirst },
     // The same random numbers in every run (test/setup/random.ts).
     setupFiles: ["test/setup/random.ts"],
+    // A change to one of these files runs every test, even with --changed (npm run test:changed):
+    // the build and test config, the packages, and the test helpers (test/*.ts and test/*.tsx but
+    // the tests there, test/setup/, test/fixtures/). The first two are Vitest's own defaults.
+    forceRerunTriggers: [
+      "**/package.json",
+      "**/{vitest,vite}.config.*",
+      "**/package-lock.json",
+      "**/tsconfig*.json",
+      "**/test/!(*.test).{ts,tsx}",
+      "**/test/setup/**",
+      "**/test/fixtures/**",
+    ],
     // Many tests check every slot and every pattern in one loop: 1 to 4 seconds on a fast computer,
     // twice that on a busy CI runner, past Vitest's default of 5 seconds. The few longest ones set
     // MANY_FIGHTS_TIMEOUT (test/m11s.ts) instead.

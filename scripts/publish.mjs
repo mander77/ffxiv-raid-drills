@@ -1,6 +1,6 @@
-// Runs the type check, the tests and the lint, then pushes the current branch to GitHub and
-// opens its pull request to main, if it has none yet: `npm run publish`. Runs on Windows,
-// macOS and Linux.
+// Runs the type check, the tests a change can break (npm run test:changed) and the lint, then
+// pushes the current branch to GitHub and opens its pull request to main, if it has none yet:
+// `npm run publish`. Runs on Windows, macOS and Linux.
 // `npm run publish -- main` also merges that pull request, from any checkout, so the main
 // checkout is never needed. It waits for CI on the branch's last commit, then merges with
 // "Rebase and merge": GitHub puts the branch's commits on top of main, so a branch that fell
@@ -148,7 +148,7 @@ async function publish() {
   const toMain = process.argv.slice(2).includes("main");
 
   npm("typecheck");
-  npm("test");
+  npm("test:changed");
   npm("lint");
 
   const prev = output("gh", ["api", "user", "--jq", ".login"]);
