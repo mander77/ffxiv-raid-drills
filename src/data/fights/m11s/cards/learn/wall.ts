@@ -1,6 +1,6 @@
 // The Learn cards of Great Wall of Fire.
 
-import { byRole } from "../../../../../lib/slots";
+import { byJobType } from "../../../../../lib/slots";
 import { TRAIL_DELAY } from "../../attacks";
 import { P2 } from "../../timeline";
 import { type LearnGroup, mq } from "./shared";
@@ -12,7 +12,7 @@ export const WALL_OF_FIRE: LearnGroup = {
       prompt: "Great Wall of Fire: what is it, and what is your job?",
       options: [
         {
-          t: byRole(s, {
+          t: byJobType(s, {
             Healer: "Two Tank Busters. The first time, MT invulns both. Heal the tanks and stay out of the fire trails.",
             Melee: "Two Tank Busters on the tanks. Stay out of the fire trail it leaves.",
             Ranged: "Two Tank Busters on the tanks. Stay out of the fire trail it leaves.",
@@ -33,7 +33,7 @@ export const WALL_OF_FIRE: LearnGroup = {
       ],
       rule: [
         "Great Wall of Fire = two Tank Busters on the tanks.",
-        byRole(s, {
+        byJobType(s, {
           Healer: "First time, heal the MT. Second time, heal both tanks.",
           Melee: "Stay out of the fire trail.",
           Ranged: "Stay out of the fire trail.",

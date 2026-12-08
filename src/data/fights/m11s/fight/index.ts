@@ -69,7 +69,7 @@ function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
   const { w1, w2, stackFirst, U } = p1,
     { t1 } = split,
     { fireball, meteors, wall, corner } = ecl;
-  const melee = partyOf(s).role === "Melee",
+  const melee = partyOf(s).jobType === "Melee",
     tank = isTank(s);
   const lines = fightLines(w1, w2, fireball);
   const picks: Picks = {

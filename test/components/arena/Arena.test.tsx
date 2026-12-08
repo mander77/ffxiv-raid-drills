@@ -47,7 +47,7 @@ test("pieces go to their layers: attacks on the ground, weapons over the waymark
     { t: "sword", x: 30, y: 30 },
     { t: "aoe", x: 50, y: 50, r: 10 },
     { t: "tag", x: 20, y: 20, text: "SWORD" },
-    { t: "mark", x: 40, y: 40, label: "H1", role: "H" },
+    { t: "mark", x: 40, y: 40, label: "H1", jobType: "H" },
   ];
   render(<Arena label="x" layers={layersOf(os)} />);
   const layer = (l: string): Element | null => document.querySelector(`[data-layer="${l}"]`);
@@ -139,7 +139,7 @@ describe("the Arena Split", () => {
   /** A split Learn picture: H1's mark on the west platform, and the answer areas given. */
   const splitPicture = (answer: ZoneShape[], more: Overlay[] = []): Picture => ({
     split: true,
-    overlays: [{ t: "mark", x: 25, y: 60, label: "H1", role: "H" }, ...more],
+    overlays: [{ t: "mark", x: 25, y: 60, label: "H1", jobType: "H" }, ...more],
     answer,
   });
   const WEST_SPOT: ZoneShape = { c: [18, 70], r: 5 };

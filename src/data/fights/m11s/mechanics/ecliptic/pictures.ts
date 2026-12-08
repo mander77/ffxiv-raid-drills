@@ -1,6 +1,6 @@
 // The Learn pictures of Ecliptic Stampede and Heartbreak Kick.
 import { angOf, CENTER, polar, zoneCenter } from "../../../../../lib/geometry";
-import { isTank, markRole, otherLightParty, partyOf, SLOT_NAMES, slotName } from "../../../../../lib/party";
+import { isTank, markJobType, otherLightParty, partyOf, SLOT_NAMES, slotName } from "../../../../../lib/party";
 import {
   at,
   circle,
@@ -20,7 +20,7 @@ import {
   youIn,
 } from "../../../../../lib/picture";
 import { withSeed } from "../../../../../lib/random";
-import { assertEveryKey, byLp, byRole } from "../../../../../lib/slots";
+import { assertEveryKey, byJobType, byLp } from "../../../../../lib/slots";
 import type { Overlay, Picture, Point, SlotName, Zone } from "../../../../../types";
 import {
   fourWayFireball,
@@ -52,12 +52,13 @@ const eclTether = (portal: Point, p: Point): Overlay => ({
 
 /* ---------- Ecliptic Stampede: the pictures of the healers and ranged, and the melee's ---------- */
 /** The other two who bait the markers: the ranged for a healer, the healers for a ranged. */
-const otherBaiters = (s: SlotName): readonly ("H1" | "H2" | "R1" | "R2")[] => (partyOf(s).role === "Healer" ? ["R1", "R2"] : ["H1", "H2"]);
+const otherBaiters = (s: SlotName): readonly ("H1" | "H2" | "R1" | "R2")[] =>
+  partyOf(s).jobType === "Healer" ? ["R1", "R2"] : ["H1", "H2"];
 
 function eclStartPic(s: SlotName): Picture {
   const base = fromDrill("m-ecl-start", s);
   // The other two baiters stand in their corners, so the question is which of your two corners is yours.
-  const others = otherBaiters(s).map((r) => mark(ECL_START[r][0], ECL_START[r][1], r, markRole(partyOf(r).role)));
+  const others = otherBaiters(s).map((r) => mark(ECL_START[r][0], ECL_START[r][1], r, markJobType(partyOf(r).jobType)));
   const d = { ...base, overlays: [...base.overlays, ...others], after: base.after?.slice(base.hits.length), hits: [] },
     d2 = fromDrill("m-ecl-start", otherLightParty(s)),
     marked = (z: Zone): Overlay => target(zoneCenter(z));
@@ -96,7 +97,7 @@ function eclPrioPic(s: SlotName): Picture {
     mine = lp1 ? SW : NW,
     partner = lp1 ? NW : SW,
     mate = otherLightParty(s),
-    other: Who = [mate, markRole(partyOf(mate).role)];
+    other: Who = [mate, markJobType(partyOf(mate).jobType)];
   const marked = otherBaiters(s).join(" AND ");
   const everyone = [
     mark(...NE, "MT", "T"),
@@ -317,7 +318,7 @@ function meleeEclCenterPic(s: SlotName): Picture {
   // On the edge by the boss, where the drill has it.
   const edge = towerEdge(c),
     tether = (q: Point): Overlay => eclTether(ECL_PORTAL.north, q),
-    healer = slotName({ lp: partyOf(s).lp, role: "Healer" });
+    healer = slotName({ lp: partyOf(s).lp, jobType: "Healer" });
   return {
     overlays: [...eclPortals(), pairTower(c)],
     boss: BOSS,
@@ -359,7 +360,7 @@ function fireballParty(seed: string, id: string, s: SlotName, v: string): Partia
    last puddles. At the tethers: the tethered in the corners (yours SW, from the north portal; the
    others' portals are the example's), the others in a square inside the hitbox (Hector's video). */
 function eclExample(s: SlotName, when: "towers" | "tethers"): Partial<Record<SlotName, Point>> {
-  if (partyOf(s).role === "Ranged") return rangedEclExample(s, when);
+  if (partyOf(s).jobType === "Ranged") return rangedEclExample(s, when);
   const towers: Record<SlotName, Point> = {
     MT: ECL_TOWER_AT.ne,
     OT: ECL_TOWER_AT.se,
@@ -373,11 +374,11 @@ function eclExample(s: SlotName, when: "towers" | "tethers"): Partial<Record<Slo
   // A healer tethers SW and the other healer NW; with you a melee, H1 SW and H2 NW.
   // A healer tethers SW and the other healer NW; with you a melee, H1 SW and H2 NW; with you a tank,
   // you take SW and H1 the corner your tank tower's tether would have had.
-  const role = partyOf(s).role;
+  const jobType = partyOf(s).jobType;
   const healers =
-    role === "Healer"
+    jobType === "Healer"
       ? { [s]: CORNER_STAND.sw, [otherHealer(s)]: CORNER_STAND.nw }
-      : role === "Tank"
+      : jobType === "Tank"
         ? { [s]: CORNER_STAND.sw, H1: s === "MT" ? CORNER_STAND.ne : CORNER_STAND.se, H2: CORNER_STAND.nw }
         : { H1: CORNER_STAND.sw, H2: CORNER_STAND.nw };
   const tethers: Partial<Record<SlotName, Point>> = {
@@ -430,21 +431,21 @@ export const ECLIPTIC_PICTURES: Partial<Record<string, (s: SlotName) => Picture>
   // The drill's first step reveals the markers that come next, and it draws your
   // co-healer at their spot; this card leaves them out, as an answer puts you there.
   "k-ecl-start": (s) =>
-    byRole(s, {
+    byJobType(s, {
       Healer: () => eclStartPic(s),
       Ranged: () => eclStartPic(s),
       Melee: () => meleeEclStartPic(s),
       Tank: () => meleeEclStartPic(s),
     })(),
   // Each role learns the pair of its own kind: the ranged both ranged, the others both healers.
-  "k-ecl-adjust": (s) => (partyOf(s).role === "Ranged" ? rangedAdjustPic() : healerAdjustPic()),
+  "k-ecl-adjust": (s) => (partyOf(s).jobType === "Ranged" ? rangedAdjustPic() : healerAdjustPic()),
   // Hector's Fixed Stampede example: tank towers NE and SE, two-player towers NW and SW, and R1 and
   // R2 marked for the puddles. The tower spots are the app's example; they change from pull to pull.
   // Clockwise from A, the first two-player tower is SW (with M1, and H1 first in H1 > H2 > R1 > R2);
   // counterclockwise, it is NW (with M2 and H2). In each, the melee stands on the edge nearest the
   // boss and the healer dead center.
   "k-ecl-prio": (s) =>
-    byRole(s, {
+    byJobType(s, {
       Healer: () => eclPrioPic(s),
       Ranged: () => eclPrioPic(s),
       Melee: () => meleeEclPrioPic(s),
@@ -456,7 +457,7 @@ export const ECLIPTIC_PICTURES: Partial<Record<string, (s: SlotName) => Picture>
   // The shared Ecliptic example: H1 soaks the SW tower with M1 (both clockwise from A), H2 the NW
   // one with M2 (both counterclockwise). The angles are NW's, turned for SW.
   "k-ecl-center": (s) =>
-    byRole(s, {
+    byJobType(s, {
       Healer: () => eclCenterPic(s),
       Ranged: () => eclCenterPic(s),
       Melee: () => meleeEclCenterPic(s),
@@ -466,7 +467,7 @@ export const ECLIPTIC_PICTURES: Partial<Record<string, (s: SlotName) => Picture>
   // intercard. Your tether comes from the north portal, so you go to the south wall, then
   // clockwise into the SW corner. Going by your tower (NW) would send you to SE instead.
   "k-ecl-tether": (s) =>
-    byRole(s, {
+    byJobType(s, {
       Healer: () => eclTetherPic(s),
       Ranged: () => eclTetherPic(s),
       Melee: () => meleeEclTetherPic(s),
@@ -547,7 +548,7 @@ export const ECLIPTIC_PICTURES: Partial<Record<string, (s: SlotName) => Picture>
     from their drill step (fromDrill). */
 export const ECLIPTIC_PARTY: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
   "k-ecl-adjust": (s) =>
-    fromDrill(byRole(s, { Healer: "m-ecl-start", Ranged: "m-ecl-start", Melee: "m-ecl-towers", Tank: "m-ecl-towers" }), s).party ?? {},
+    fromDrill(byJobType(s, { Healer: "m-ecl-start", Ranged: "m-ecl-start", Melee: "m-ecl-towers", Tank: "m-ecl-towers" }), s).party ?? {},
   "k-ecl-prio": (s) => eclExample(s, "towers"),
   "k-ecl-center": (s) => eclExample(s, "towers"),
   "k-ecl-tether": (s) => eclExample(s, "tethers"),

@@ -110,7 +110,7 @@ export interface SplitPlans {
     north, healers and melee south. */
 export const firstTower = (x: SlotName): Quad => ({
   side: homeSide(x),
-  end: isTank(x) || partyOf(x).role === "Ranged" ? "north" : "south",
+  end: isTank(x) || partyOf(x).jobType === "Ranged" ? "north" : "south",
 });
 /** Everyone's first tower. */
 export function firstTowers(): Record<SlotName, Quad> {

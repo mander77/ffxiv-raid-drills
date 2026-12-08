@@ -170,7 +170,7 @@ export function Shape({ overlay: o }: ShapeProps) {
       return <OrderMark x={o.x} y={o.y} n={o.n} />;
     case "mark":
       return (
-        <g className={`mk ${o.role}`}>
+        <g className={`mk ${o.jobType}`}>
           <rect x={round2(o.x - MARK_HALF)} y={round2(o.y - MARK_HALF)} width={MARK_HALF * 2} height={MARK_HALF * 2} rx=".9" />
           <text x={round2(o.x)} y={round2(o.y)}>
             {o.label}

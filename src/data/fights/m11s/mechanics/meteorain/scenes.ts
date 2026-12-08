@@ -3,7 +3,7 @@
 import { CENTER, polar, round2, takeTetherEnd } from "../../../../../lib/geometry";
 import { isTank, otherLightParty, otherTank, partyBy, partyOf } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
-import { byHealer, byRole, byTank } from "../../../../../lib/slots";
+import { byHealer, byJobType, byTank } from "../../../../../lib/slots";
 import type { Drill, Overlay, PartySpot, Point, Scene, SlotName } from "../../../../../types";
 import { HITBOX, lineStack, MELEE_R, meteorHit, rockBlast, rockExplosion, shockwave } from "../../attacks";
 import { LAST_TETHER_RULE, LINE_STACK_RULE, MELEE_METEOR_RULE, METEOR_ORDER_RULE, RANGED_METEOR_RULE, TRIPLE_RULE } from "../../rules";
@@ -61,7 +61,7 @@ const tripleHit = (n: number): Overlay[] => [
 /** The meteor markers on two DPS of the party, `a` and `b`, while the first step is asked: they
     go when the meteors land. `at` is where `a` drops theirs. */
 const meteorBaiters = (a: SlotName, b: SlotName, [x, y]: Point): Scene["headMark"] => ({
-  on: { t: "mark", x, y, label: a, role: "D" },
+  on: { t: "mark", x, y, label: a, jobType: "D" },
   also: [b],
   you: false,
   marker: "meteor",
@@ -159,7 +159,7 @@ function meleeFirstMeteor(s: SlotName): Scene {
     party: { slot: s },
     // Both melee carry a meteor marker from the markers until the drop (cactbot's "--Meteor Markers 1--").
     headMark: {
-      on: { t: "mark", x: 50, y: 50, label: s, role: "D" },
+      on: { t: "mark", x: 50, y: 50, label: s, jobType: "D" },
       also: [other],
       you: true,
       stepIndex: 1,
@@ -209,7 +209,7 @@ function secondLineStack(s: SlotName): Scene {
     party: { slot: s, start: { ...firstSetEnds(s), H1: stackedAt("H1", CENTER), H2: stackedAt("H2", CENTER) } },
     // Both healers carry their meteor markers until they drop them.
     headMark: {
-      on: { t: "mark", x: METEOR_ROCKS.nw[0], y: METEOR_ROCKS.nw[1], label: "H1", role: "H" },
+      on: { t: "mark", x: METEOR_ROCKS.nw[0], y: METEOR_ROCKS.nw[1], label: "H1", jobType: "H" },
       also: ["H2"],
       you: false,
       marker: "meteor",
@@ -268,7 +268,7 @@ function rangedThirdMeteor(s: SlotName): Scene {
     party: { slot: s, start: { ...secondSetEnds(s), ...tethers.tanks } },
     // Both ranged carry a meteor marker from the markers until the drop (cactbot's "--Meteor Markers 3--").
     headMark: {
-      on: { t: "mark", x: 50, y: 50, label: s, role: "D" },
+      on: { t: "mark", x: 50, y: 50, label: s, jobType: "D" },
       also: [other],
       you: true,
       stepIndex: 1,
@@ -453,7 +453,7 @@ function healerSecondMeteor(s: SlotName): Scene {
     // Both healers carry a meteor marker from the markers until the drop: you, and the other
     // healer, who stands with you, then runs to their drop.
     headMark: {
-      on: { t: "mark", x: 50, y: 50, label: s, role: "H" },
+      on: { t: "mark", x: 50, y: 50, label: s, jobType: "H" },
       also: [otherHealer(s)],
       you: true,
       stepIndex: 1,
@@ -469,7 +469,7 @@ function healerSecondMeteor(s: SlotName): Scene {
         answer: ["Under the boss.", "Be one of the two closest players, so the marker goes to you."],
         // Both healers go in (Hector's video, 9:43). The melee and ranged get ready behind the NE
         // rock for the Line Stack; the tanks wait for the tethers.
-        party: partyBy(s, (x) => (isTank(x) ? FIRST_STACK_TANKS[x] : partyOf(x).role === "Healer" ? "you" : NE_STACK_AT(x))),
+        party: partyBy(s, (x) => (isTank(x) ? FIRST_STACK_TANKS[x] : partyOf(x).jobType === "Healer" ? "you" : NE_STACK_AT(x))),
       },
       {
         question: "You have a meteor marker. Where do you drop it?",
@@ -480,7 +480,7 @@ function healerSecondMeteor(s: SlotName): Scene {
         // once you answer: drawn early, it would give away where the Line Stacks go. The NE rock
         // it breaks explodes 2.6 seconds after the meteors land (Explosion).
         // The other healer drops theirs; MT takes the tether to the northern rock, OT the southern (Hector's video, 10:12).
-        party: partyBy(s, (x) => (isTank(x) ? tethers.tanks[x] : partyOf(x).role === "Healer" ? otherHealerRock(s) : NE_STACK_AT(x))),
+        party: partyBy(s, (x) => (isTank(x) ? tethers.tanks[x] : partyOf(x).jobType === "Healer" ? otherHealerRock(s) : NE_STACK_AT(x))),
         revealOnSpot: (p) => [meteorHit(p), rock(p)],
         reveal: [lineThrough(45), meteorHit(otherHealerRock(s)), rock(otherHealerRock(s)), burningRock(METEOR_ROCKS.ne)],
         hits: [lineThrough(45), meteorHit(otherHealerRock(s))],
@@ -539,7 +539,7 @@ function thirdLineStack(s: SlotName): Scene {
 
 /** Practice's Meteorain: First Set (m-meteor-1). */
 export const meteorFirstDrill: Drill["build"] = (s) =>
-  byRole(s, {
+  byJobType(s, {
     Melee: () => meleeFirstMeteor(s),
     Healer: () => firstLineStack(s),
     Ranged: () => firstLineStack(s),
@@ -547,7 +547,7 @@ export const meteorFirstDrill: Drill["build"] = (s) =>
   })();
 /** Practice's Meteorain: Second Set (m-meteor-2). */
 export const meteorSecondDrill: Drill["build"] = (s) =>
-  byRole(s, {
+  byJobType(s, {
     Melee: () => secondLineStack(s),
     Ranged: () => secondLineStack(s),
     Tank: () => tankTetherScene(s, 2),
@@ -555,7 +555,7 @@ export const meteorSecondDrill: Drill["build"] = (s) =>
   })();
 /** Practice's Meteorain: Third Set (m-meteor-3). */
 export const meteorThirdDrill: Drill["build"] = (s) =>
-  byRole(s, {
+  byJobType(s, {
     Ranged: () => rangedThirdMeteor(s),
     Tank: () => onEarlierTether(s, tankTetherScene(s, 3)),
     Healer: () => thirdLineStack(s),

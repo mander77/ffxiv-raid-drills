@@ -24,7 +24,7 @@ import {
   youIn,
 } from "../../../../../lib/picture";
 import { withSeed } from "../../../../../lib/random";
-import { byLp, byRole, bySlot } from "../../../../../lib/slots";
+import { byJobType, byLp, bySlot } from "../../../../../lib/slots";
 import type { Boss, Overlay, Picture, Point, Scene, SlotName, StepResult } from "../../../../../types";
 import { crushingComet, PUDDLE_R, spreadHit, voidPuddle } from "../../attacks";
 import { FAKE, fakeCircle, fakeDonut, fromDrill, PARTY_SIZES, RAIDWIDE, spreadHits, stackHit, weapons } from "../../pictures/helpers";
@@ -126,15 +126,15 @@ export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = 
     };
   },
   "k-void-target": (s) => {
-    const me = inStack(slotName({ lp: partyOf(s).lp, role: "Healer" })),
+    const me = inStack(slotName({ lp: partyOf(s).lp, jobType: "Healer" })),
       stackOn = (l: string): Overlay[] => [crushingComet(inStack(l)), target(inStack(l))];
     return {
       overlays: [...PUDDLE_PIECES, ...stackedMarks],
       boss: BOSS,
-      after: [...stackOn(slotName({ lp: partyOf(s).lp, role: "Healer" })), tag(68, 83, "STACK ON A HEALER")],
+      after: [...stackOn(slotName({ lp: partyOf(s).lp, jobType: "Healer" })), tag(68, 83, "STACK ON A HEALER")],
       answer: [circle(me, 5)],
       options: [
-        show([...stackOn(slotName({ lp: partyOf(s).lp, role: "Healer" })), tag(68, 83, "STACK")]),
+        show([...stackOn(slotName({ lp: partyOf(s).lp, jobType: "Healer" })), tag(68, 83, "STACK")]),
         show([...stackOn("MT"), tag(68, 83, "STACK")]),
         show([...stackOn("R1"), tag(68, 83, "STACK, RANDOM DPS")]),
         show([...spreadHits(stackedMarks), ...ALL.map(([l]) => target(inStack(l))), tag(68, 83, "8 STACKS")]),
@@ -179,11 +179,11 @@ export const VOID_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = 
         ],
       };
     };
-    return byRole(s, { Healer: open, Ranged: open, Melee: fixed, Tank: fixed })();
+    return byJobType(s, { Healer: open, Ranged: open, Melee: fixed, Tank: fixed })();
   },
   "k-void-sprint": (s) => {
     const R = buildJumpSet(s, faceApproach(weapons([[180, "scythe"]])));
-    const open = byRole(s, {
+    const open = byJobType(s, {
         Healer: () => cometSpread(s)(VOID_RESULTS),
         Ranged: () => cometSpread(s)(VOID_RESULTS),
         Melee: () => fromDrill("m-void", s, "spread", 4).zone,

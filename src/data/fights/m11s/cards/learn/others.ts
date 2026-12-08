@@ -1,6 +1,6 @@
 // The Learn cards of the mechanics with no folder of their own: Charybdistopia.
 
-import { byRole } from "../../../../../lib/slots";
+import { byJobType } from "../../../../../lib/slots";
 import type { Question } from "../../../../../types";
 import { P1 } from "../../timeline";
 import { type LearnGroup, mq } from "./shared";
@@ -22,7 +22,7 @@ export const CHARYBDISTOPIA: LearnGroup = {
   name: "Charybdistopia",
   cards: [
     mq("k-charyb", 10, P1, "2:59", (s) =>
-      byRole<Question>(s, {
+      byJobType<Question>(s, {
         Healer: {
           prompt: "Charybdistopia goes off at 2:59. What does it do, and what is your job?",
           options: [

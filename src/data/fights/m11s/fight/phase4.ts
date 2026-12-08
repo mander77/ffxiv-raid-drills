@@ -49,7 +49,7 @@ export function eclipticRolls(s: SlotName, c: M11sChoices) {
     wallRoll = random();
   /* A melee or a tank is never marked: only where the proximity AoEs land is random, from the same
      roll. A tank is always tethered, to the corner below. */
-  const melee = partyOf(s).role === "Melee",
+  const melee = partyOf(s).jobType === "Melee",
     tank = isTank(s);
   const { start, wall, meteors } =
     melee || tank
@@ -69,7 +69,7 @@ export type EclipticRolls = ReturnType<typeof eclipticRolls>;
 /** Great Wall of Fire and Orbital Omen again, then Ecliptic Stampede. Ecliptic Stampede's scenes
     are built at the end (drawEcliptic), once every other random part is rolled. */
 export function phase4(s: SlotName, e: EclipticRolls) {
-  const melee = partyOf(s).role === "Melee";
+  const melee = partyOf(s).jobType === "Melee";
   const wall = wallOfFire(2, s);
   const orbital: FightSeg = {
     title: "Orbital Omen",
@@ -159,7 +159,7 @@ export function heartbreakKick(s: SlotName, c: M11sChoices) {
 /* Ecliptic Stampede with no puddles rolls its own random parts (the tank towers, the other player
    in the middle), so its scene is built last: the parts above keep their codes whatever your pick. */
 export function drawEcliptic(s: SlotName, p4: Phase4, e: EclipticRolls): void {
-  const melee = partyOf(s).role === "Melee",
+  const melee = partyOf(s).jobType === "Melee",
     tank = isTank(s);
   const eclScene = melee
     ? meleeEclScene(s, e.meteors)

@@ -75,7 +75,7 @@ test("Arena Split: the towers send you across only for a tether whose portal is 
         home = partyOf(s).lp === 1 ? "west" : "east",
         other = (e: string) => (e === "north" ? "south" : "north"),
         // Your first tower's end: tanks and ranged north, healers and melee south.
-        tower = partyOf(s).role === "Tank" || partyOf(s).role === "Ranged" ? "north" : "south";
+        tower = partyOf(s).jobType === "Tank" || partyOf(s).jobType === "Ranged" ? "north" : "south";
       if (!towers2) throw new Error("no second towers");
       const [side1, side2] = rounds.map(platformOf),
         [end1, end2] = rounds.map(endOf);

@@ -5,7 +5,7 @@
 import type {
   Boss,
   Drill,
-  MarkRole,
+  MarkJobType,
   Overlay,
   Picture,
   Point,
@@ -20,15 +20,15 @@ import type {
 } from "../types";
 import { TARGET_R } from "./drawSizes";
 import { CENTER, polar, stepZone, zoneCenter } from "./geometry";
-import { markRole, partyOf, SLOT_NAMES } from "./party";
+import { markJobType, partyOf, SLOT_NAMES } from "./party";
 import { partyNow, stackedAt } from "./partyRoute";
 import { withSeed } from "./random";
 
 /* ---------- pieces ---------- */
 /** A player in a list of marks: the label the mark shows, and its role colour. */
-export type Who = [string, MarkRole];
+export type Who = [string, MarkJobType];
 export const tag = (x: number, y: number, s: string): Overlay => ({ t: "tag", x, y, text: s });
-export const mark = (x: number, y: number, l: string, r: MarkRole): Overlay => ({ t: "mark", x, y, label: l, role: r });
+export const mark = (x: number, y: number, l: string, r: MarkJobType): Overlay => ({ t: "mark", x, y, label: l, jobType: r });
 export const target = (p: Point): Overlay => ({ t: "target", x: p[0], y: p[1] });
 /** The point r units from c, a degrees clockwise from north. */
 export const at = polar;
@@ -101,7 +101,7 @@ export function cluster(c: Point, who: Who[] = ALL, cols = 4): Overlay[] {
 // TypeScript allows it because it knows a Point has exactly two numbers.
 /** Role marks on a ring of radius r around c, from angle a0, `step` degrees apart. */
 export const ring = (who: Who[], r: number, a0 = 0, step = 360 / who.length, c: Point = CENTER): Overlay[] =>
-  who.map(([l, role], i) => mark(...at(a0 + i * step, r, c), l, role));
+  who.map(([l, jobType], i) => mark(...at(a0 + i * step, r, c), l, jobType));
 /** The pairs, two marks side by side at each spot. */
 export const pairsAt = (spots: Point[]): Overlay[][] => spots.map((p, i) => cluster(p, PAIRED.slice(i * 2, i * 2 + 2), 2));
 /** Where the role marks in a list stand. */
@@ -123,7 +123,7 @@ export const show = (pieces: Overlay[], zones: ZoneShape[] = []): Preview => ({ 
 /** A preview with the attack it assumes drawn under it. */
 export const hit = (p: Preview, attack: Overlay[]): Preview => ({ pieces: [...attack, ...p.pieces], zones: p.zones });
 /** Your own mark. */
-export const you = (s: SlotName, p: Point): Overlay => mark(p[0], p[1], s, markRole(partyOf(s).role));
+export const you = (s: SlotName, p: Point): Overlay => mark(p[0], p[1], s, markJobType(partyOf(s).jobType));
 /** You at p, with that spot circled. */
 export const youAt = (s: SlotName, p: Point, r = 5, more: Overlay[] = []): Preview => show([you(s, p), ...more], [circle(p, r)]);
 /** You in zone z: at `p` when the zone has a best spot (see Step.stand), else at its shown spot. */
@@ -168,11 +168,11 @@ export function drillPicture(
   const legacy = opts.legacy;
   const start = !legacy
     ? []
-    : Object.entries(sc.party?.start ?? {}).map(([l, p]) => mark(p[0], p[1], l, markRole(partyOf(l as SlotName).role)));
+    : Object.entries(sc.party?.start ?? {}).map(([l, p]) => mark(p[0], p[1], l, markJobType(partyOf(l as SlotName).jobType)));
   const placed = !legacy?.after
     ? []
     : Object.entries(st.party ?? {}).flatMap(([l, p]) =>
-        p === "you" || l in (sc.party?.start ?? {}) ? [] : [mark(p[0], p[1], l, markRole(partyOf(l as SlotName).role))],
+        p === "you" || l in (sc.party?.start ?? {}) ? [] : [mark(p[0], p[1], l, markJobType(partyOf(l as SlotName).jobType))],
       );
   // The other players after the step, from a build of its own with a fixed seed, so the picture is
   // the same every time. A drill's random parts move only the others.

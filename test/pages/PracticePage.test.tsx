@@ -46,7 +46,7 @@ test("Practice with no mechanic opens the first one with a new pattern code", ()
 
 test("a fight with no mechanics for your role says so, and does not break", () => {
   // Every mechanic of the test fight, played by the tanks only: a healer has none.
-  const tanksOnly = { ...TEST_FIGHT, drills: TEST_FIGHT.drills.map((d) => ({ ...d, roles: ["Tank" as const] })) };
+  const tanksOnly = { ...TEST_FIGHT, drills: TEST_FIGHT.drills.map((d) => ({ ...d, jobTypes: ["Tank" as const] })) };
   openRoute("/practice", { "/practice/:drill?/:code?": <PracticePage /> }, tanksOnly);
   assert.ok(screen.getByText("Not yet available for your role."));
   assert.equal(where(), "/practice");

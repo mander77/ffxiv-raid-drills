@@ -41,7 +41,7 @@ test("the fights these tests build reach every value of every pick, for every sl
   for (const s of READY_SLOTS)
     for (const row of CHOICE_ROWS) {
       // A pick for some roles only (the Ecliptic puddles) is fixed for the others.
-      if ("roles" in row && !row.roles.some((r) => r === partyOf(s).role)) continue;
+      if ("jobTypes" in row && !row.jobTypes.some((r) => r === partyOf(s).jobType)) continue;
       const seen = new Set(fights(s).map((c) => c.fight.picks[row.key]));
       assert.sameMembers(
         [...seen],

@@ -44,7 +44,7 @@ export function shownEarly(drill: Drill, slot: SlotName, code: string): string[]
     for a role yet throws: that role is left out. */
 function firstSteps(drill: Drill, code: string): Map<SlotName, Step> {
   const steps = new Map<SlotName, Step>();
-  for (const x of SLOT_NAMES.filter((x) => !drill.roles || drill.roles.includes(partyOf(x).role)))
+  for (const x of SLOT_NAMES.filter((x) => !drill.jobTypes || drill.jobTypes.includes(partyOf(x).jobType)))
     try {
       steps.set(x, buildPattern(drill, x, code).scene.steps[0]);
     } catch {

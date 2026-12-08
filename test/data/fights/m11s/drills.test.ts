@@ -405,7 +405,7 @@ test("Void Stardust spread: any open spot, drawn as four slices around the boss"
 test("Raw Steel Trophy axe: the spread area stays a spread away from the other spread spots", () => {
   const drill = drillById("m-raw-axe");
   // The tanks do not spread: they stack in front for the tank buster.
-  for (const s of READY_SLOTS.filter((x) => partyOf(x).role !== "Tank")) {
+  for (const s of READY_SLOTS.filter((x) => partyOf(x).jobType !== "Tank")) {
     const z = zoneOf(stepZone(drill.build(s, null).steps[0], []));
     if (!("fn" in z)) throw new Error("the axe spread zone is a rule zone");
     assert.ok(inZone(z.label, z), `${s}: the shown spot`);
@@ -727,7 +727,7 @@ test("Dance of Domination: every pair spot is clear of the 10-yalm Hurricane Exp
     const z = zoneOf(drill.build(s, null).steps[0].zone);
     if (!("c" in z)) throw new Error("a pair spot is a circle");
     assert.deepEqual(z.c, DANCE_PAIRS[SUPPORT_OF[s] ?? s], s);
-    if (partyOf(s).role === "Healer" || partyOf(s).role === "Ranged") assert.equal(z.r, 5, s);
+    if (partyOf(s).jobType === "Healer" || partyOf(s).jobType === "Ranged") assert.equal(z.r, 5, s);
     else assert.isAtLeast(z.r, 2.5, s);
   }
   // The pair shares the 6-yalm Eye of the Hurricane stack where it stands.
@@ -954,7 +954,7 @@ test("Arena Split: the first towers are your light party's, at your role's end, 
         p = zoneCenter(zoneOf(stepZone(sc.steps[0], []))),
         home: SplitSide = partyOf(s).lp === 1 ? "west" : "east",
         // Tanks and ranged north, healers and melee south (Hector No Buddies).
-        end = partyOf(s).role === "Tank" || partyOf(s).role === "Ranged" ? "north" : "south",
+        end = partyOf(s).jobType === "Tank" || partyOf(s).jobType === "Ranged" ? "north" : "south",
         to = landing(SPLIT_TOWER[home][end], p),
         goal: SplitSide = portalSide ? (portalSide === "west" ? "east" : "west") : home;
       assert.ok(onSide(p, home) && atEnd(p, end), `${s}: your tower`);
@@ -1020,7 +1020,7 @@ test("Powerful Gust: each tornado cones its two baits, support on its left and D
     const me = zoneCenter(zoneOf(step?.zone));
     // A support (tank or healer) baits on a tornado's support side, a DPS on its DPS side.
     const spot = (b: (typeof TORNADO_BAITS)[number]): Point =>
-      partyOf(s).role === "Healer" || partyOf(s).role === "Tank" ? b.support : b.dps;
+      partyOf(s).jobType === "Healer" || partyOf(s).jobType === "Tank" ? b.support : b.dps;
     assert.isTrue(
       TORNADO_BAITS.some((b) => spot(b)[0] === me[0] && spot(b)[1] === me[1]),
       `${s} baits on the side of their role`,
@@ -1412,7 +1412,7 @@ test("only the healers and ranged play Ecliptic Stampede's puddles", () => {
     (["MT", "H1", "M1", "M2", "R1"] as const).filter((s) => drillFor(puddles, s)),
     ["H1", "R1"],
   );
-  for (const d of DRILLS.filter((x) => !x.roles)) assert.isTrue(drillFor(d, "M1"), d.id);
+  for (const d of DRILLS.filter((x) => !x.jobTypes)) assert.isTrue(drillFor(d, "M1"), d.id);
 });
 
 test("Arena Split round 1: a tower pair with no tethers ends at both ends, and each slot learns both ways", () => {

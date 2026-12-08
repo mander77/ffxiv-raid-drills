@@ -1,7 +1,7 @@
 import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { takeTetherEnd, zoneCorners } from "../../lib/geometry";
 import { pastEndsOf, pieceLayers } from "../../lib/layers";
-import { markRole, partyOf } from "../../lib/party";
+import { markJobType, partyOf } from "../../lib/party";
 import { withoutChangedRocks } from "../../lib/rocks";
 import { splitViewOf } from "../../lib/splitFraming";
 import type { Picture, Point, Preview, SlotName } from "../../types";
@@ -86,7 +86,7 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
         zones,
         boss: f.boss ? <BossMark boss={f.boss} /> : null,
         party: party.map(([who, [x, y]]) => (
-          <Shape key={who} overlay={{ t: "mark", x, y, label: who, role: markRole(partyOf(who).role) }} />
+          <Shape key={who} overlay={{ t: "mark", x, y, label: who, jobType: markJobType(partyOf(who).jobType) }} />
         )),
       }}
     />

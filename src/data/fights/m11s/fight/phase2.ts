@@ -77,8 +77,8 @@ export const meteorRocks = (): RockChange[] => {
    The meteor you bait in Meteorain is due when it lands (Cosmic Kiss). Triple Tyrannhilation's
    three steps are due at its three Shockwaves, so the hiding spot must stay safe through all three. */
 export function phase2(s: SlotName): FightSeg[] {
-  const melee = partyOf(s).role === "Melee",
-    ranged = partyOf(s).role === "Ranged",
+  const melee = partyOf(s).jobType === "Melee",
+    ranged = partyOf(s).jobType === "Ranged",
     tank = isTank(s);
   return [
     ...wallOfFire(1, s),

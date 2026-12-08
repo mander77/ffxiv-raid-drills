@@ -37,7 +37,7 @@ export function FightSettings({ code, choices, onChange }: FightSettingsProps) {
   const { fullFight: clock } = useFight();
   const slot = useSlotStore((s) => s.slot);
   /** The picks that matter to your role (ChoiceRow.roles): a melee has no Ecliptic puddles. */
-  const rows = clock.rows.filter((r) => !r.roles || r.roles.includes(partyOf(slot).role));
+  const rows = clock.rows.filter((r) => !r.jobTypes || r.jobTypes.includes(partyOf(slot).jobType));
   /** Save one pick. The fight's clean checks it, so only a known value is kept. */
   const set = (key: string, value: string): void => onChange(clock.clean({ ...choices, [key]: value }));
   return (

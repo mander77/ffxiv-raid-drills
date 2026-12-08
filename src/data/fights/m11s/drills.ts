@@ -97,7 +97,7 @@ export const DRILLS: readonly Drill[] = [
   {
     id: "m-gwof-invuln",
     order: 14,
-    roles: ["Tank"],
+    jobTypes: ["Tank"],
     phase: P2,
     time: "4:13",
     title: "Great Wall of Fire: Invuln",
@@ -218,7 +218,7 @@ export const DRILLS: readonly Drill[] = [
   {
     id: "m-gwof",
     order: 24,
-    roles: ["Tank"],
+    jobTypes: ["Tank"],
     phase: P4,
     time: "8:11",
     title: "Great Wall of Fire: Shared",
@@ -230,7 +230,7 @@ export const DRILLS: readonly Drill[] = [
     id: "m-ecl-start",
     order: 26,
     variants: ["south", "north"],
-    roles: ["Healer", "Ranged"],
+    jobTypes: ["Healer", "Ranged"],
     phase: P4,
     time: "8:54 to 9:27",
     title: "Ecliptic Stampede: Puddles",

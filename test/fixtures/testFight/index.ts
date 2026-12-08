@@ -4,7 +4,7 @@
 // a crowd mechanic), in its own folder, with no change to the shared code. Its names and numbers
 // are the tests' own choice, not a real fight.
 import { finishFight, timelineCategories } from "../../../src/lib/fightBuild";
-import { isTank, markRole, partyBy, partyOf } from "../../../src/lib/party";
+import { isTank, markJobType, partyBy, partyOf } from "../../../src/lib/party";
 import type {
   Ability,
   Drill,
@@ -43,7 +43,7 @@ const markAt = (s: SlotName, [x, y]: Point): Extract<Overlay, { t: "mark" }> => 
   x,
   y,
   label: s,
-  role: markRole(partyOf(s).role),
+  jobType: markJobType(partyOf(s).jobType),
 });
 
 /** Where each player goes in the test spread when it is not you: you go south. */
@@ -198,7 +198,7 @@ const splitStackScene = (s: SlotName): Scene => {
         party: partyBy(s, (who) => {
           if (partyOf(who).lp === lp) return "you";
           const [cx, cy] = platformMiddle(who),
-            [dx, dy] = AROUND[partyOf(who).role];
+            [dx, dy] = AROUND[partyOf(who).jobType];
           return [cx + dx, cy + dy];
         }),
       },
@@ -256,7 +256,7 @@ const SPREAD_DRILL = drill("t-spread", 1, "0:10", "Test Spread", "spread", (s) =
 const LOOK_DRILL = drill("t-look", 2, "0:46", "Test Look Ahead", ["later", "bait", "stack"], lookScene);
 const SPLIT_DRILL = drill("t-split", 3, "1:08", "Test Split", "chains", splitScene);
 const SPLIT_STACK_DRILL = drill("t-split-stack", 4, "1:15", "Test Split Stack", "lightPartyStack", splitStackScene);
-const BUSTER_DRILL: Drill = { ...drill("t-buster", 5, "1:35", "Test Buster", "tankBuster", busterScene), roles: ["Tank"] };
+const BUSTER_DRILL: Drill = { ...drill("t-buster", 5, "1:35", "Test Buster", "tankBuster", busterScene), jobTypes: ["Tank"] };
 const DRILLS = [SPREAD_DRILL, LOOK_DRILL, SPLIT_DRILL, SPLIT_STACK_DRILL, BUSTER_DRILL];
 
 const LEARN: QuizItem = {

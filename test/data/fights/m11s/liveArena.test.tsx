@@ -812,7 +812,7 @@ test("Practice: Meteorain: Last Line Stack: the Line Stack cracks the NE rock, w
     assert.equal(container.querySelectorAll("g.burst").length, 1, slot);
     unmount();
     // The Line Stack's answer says how long until it explodes: from cactbot.
-    if (partyOf(slot).role !== "Tank")
+    if (partyOf(slot).jobType !== "Tank")
       assert.include(
         st.answer,
         `It explodes ${(cactbot("Explosion", 5) - cactbot("Fearsome Fireball", 4)).toFixed(1)} seconds later: walk out.`,

@@ -1,7 +1,7 @@
 // The things drawn on the arena: attacks, weapons, tags and player marks, and the boss.
 
 import type { WeaponOverlay } from "../components/arena/Weapon";
-import type { MarkRole } from "./party";
+import type { MarkJobType } from "./party";
 import type { Point, RectBox } from "./zones";
 
 interface At {
@@ -68,7 +68,7 @@ type OverlayShape =
   /** An order number: a small numbered badge at (x, y), beside a piece, that says when it goes off
       (1 first). "?" is an order the picture does not know. */
   | ({ t: "order"; n: number | "?" } & At)
-  | ({ t: "mark"; label: string; role: MarkRole } & At)
+  | ({ t: "mark"; label: string; jobType: MarkJobType } & At)
   /** `n` numbers Orbital Omen's portals; the Arena Split's tether portals have none. */
   | ({ t: "portal"; vert: boolean; n?: number } & At)
   | { t: "lane"; rect: RectBox; soft?: boolean }

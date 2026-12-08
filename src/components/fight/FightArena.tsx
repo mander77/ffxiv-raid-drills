@@ -9,7 +9,7 @@ import { coversFacing, type FacingBoss, facingAsked } from "../../lib/facing";
 import type { FightView } from "../../lib/fight";
 import { partyRoutesOf, playerAt, promptOf, takeTethersShown, tethersResolved, youAt } from "../../lib/fight";
 import { CENTER, dist, rotTakeTether, takeTetherEnd } from "../../lib/geometry";
-import { markRole, partyOf, SLOT_NAMES } from "../../lib/party";
+import { markJobType, partyOf, SLOT_NAMES } from "../../lib/party";
 import {
   portalEdgeOf,
   portalHalf,
@@ -236,7 +236,7 @@ function PartyRunners({ slot, marker, tethers, takes, facing }: PartyRunnersProp
             };
           }}
         >
-          <Shape overlay={{ t: "mark", x: 0, y: 0, label: who, role: markRole(partyOf(who).role) }} />
+          <Shape overlay={{ t: "mark", x: 0, y: 0, label: who, jobType: markJobType(partyOf(who).jobType) }} />
           {marker && (marker.on === null || marker.on.includes(who)) && <HeadMarker marker={marker.marker} x={0} y={0} n={marker.n} />}
         </g>
       ))}
@@ -421,7 +421,7 @@ function Runner({ slot, portal, fixed = false, head, bait, facing, ease }: Runne
       <g ref={me}>
         {bait != null && <circle className="bait" r={bait} />}
         <circle className="runhalo" r={HALO_R} />
-        <Shape overlay={{ t: "mark", x: 0, y: 0, label: slot, role: markRole(partyOf(slot).role) }} />
+        <Shape overlay={{ t: "mark", x: 0, y: 0, label: slot, jobType: markJobType(partyOf(slot).jobType) }} />
         {head && <HeadMarker marker={head.marker} x={0} y={0} n={head.n} />}
       </g>
     </g>

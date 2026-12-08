@@ -1,7 +1,7 @@
 // The Learn cards of Meteorain.
 
 import { isTank, otherLightParty, partyOf } from "../../../../../lib/party";
-import { byRole } from "../../../../../lib/slots";
+import { byJobType } from "../../../../../lib/slots";
 import type { Question } from "../../../../../types";
 import { LAST_TETHER_RULE, MELEE_METEOR_RULE, METEOR_ORDER_RULE, RANGED_METEOR_RULE, TRIPLE_RULE } from "../../rules";
 import { METEOR_DROP, meteorDropOf, spotOf } from "../../spots";
@@ -25,7 +25,7 @@ export const METEORAIN: LearnGroup = {
       why: [
         "The two players closest to the boss get the meteor markers.",
         "Each role steps in for its own set.",
-        byRole(s, {
+        byJobType(s, {
           Healer: "You bait the second set.",
           Melee: "You bait the first set.",
           Ranged: "You bait the third set.",
@@ -47,11 +47,11 @@ export const METEORAIN: LearnGroup = {
           why: ["Tanks bait no meteors: you take the tethers.", "For the first set, stand in front for the Line Stack."],
           rule: METEOR_ORDER_RULE,
         };
-      const set = byRole(s, { Melee: "first", Healer: "second", Ranged: "third", Tank: "" });
+      const set = byJobType(s, { Melee: "first", Healer: "second", Ranged: "third", Tank: "" });
       return {
         prompt: `Meteorain, ${set} set: you bait the meteors. Where do you go to get the marker?`,
         options: [
-          { t: partyOf(s).role === "Ranged" ? "Under the boss, away from the NE rock." : "Under the boss.", correct: true },
+          { t: partyOf(s).jobType === "Ranged" ? "Under the boss, away from the NE rock." : "Under the boss.", correct: true },
           { t: "Max melee, where you drop the meteor." },
           { t: "Far out, at the edge of the arena." },
           { t: "In the Line Stack with the others." },
@@ -59,13 +59,13 @@ export const METEORAIN: LearnGroup = {
         why: [
           "The markers go on the two players closest to the boss.",
           "Go under the boss before they come, then drop the meteor.",
-          ...(partyOf(s).role === "Ranged" ? ["The broken NE rock explodes as the markers come: stay out of it."] : []),
+          ...(partyOf(s).jobType === "Ranged" ? ["The broken NE rock explodes as the markers come: stay out of it."] : []),
         ],
         rule: ["Your set: go under the boss for the marker.", "The two closest players get it."],
       };
     }),
     mq("k-meteor-drop", 16.1, P2, "5:01 to 5:21", (s) =>
-      byRole<() => Question>(s, {
+      byJobType<() => Question>(s, {
         Melee: () => ({
           prompt: "Meteorain, first set: you have a meteor marker. Where do you drop it?",
           options: [

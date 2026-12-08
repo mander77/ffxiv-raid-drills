@@ -5,7 +5,7 @@ import { addVec, angOf, CENTER, dist, inArena, leftOf, polar, unit } from "../..
 import { isTank, otherTank, partyBy } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
-import { byLp, byRole, bySlot, byTank } from "../../../../../lib/slots";
+import { byJobType, byLp, bySlot, byTank } from "../../../../../lib/slots";
 import type { Boss, Drill, Lines, Overlay, Point, Scene, SlotName, Step, Zone } from "../../../../../types";
 import {
   axeHit,
@@ -182,7 +182,7 @@ function swordStep(s: SlotName, P: Point, d: Point, sv: Point, own: string, wher
       }),
       // The Light Party Stack is a line from him through the healer, so a melee can stand closer
       // on it, in max melee, and keep hitting him.
-      ...byRole(s, { Healer: [], Melee: ["You can stand closer to him on that line, in max melee."], Ranged: [], Tank: [] }),
+      ...byJobType(s, { Healer: [], Melee: ["You can stand closer to him on that line, in max melee."], Ranged: [], Tank: [] }),
     ],
     // The cross, and a Light Party line stack from him through each healer: yours, and the
     // other healer's.

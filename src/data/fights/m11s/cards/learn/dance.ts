@@ -1,7 +1,7 @@
 // The Learn cards of Dance of Domination.
 
 import { otherLightParty, partyOf, slotName } from "../../../../../lib/party";
-import { byRole } from "../../../../../lib/slots";
+import { byJobType } from "../../../../../lib/slots";
 import { DANCE_NORTH_RULE } from "../../rules";
 import { asLine, dancePairOf } from "../../spots";
 import { P1 } from "../../timeline";
@@ -20,14 +20,14 @@ export const DANCE: LearnGroup = {
       ],
       why: [
         "The hits land from 2:21 to 2:26.",
-        byRole(s, {
+        byJobType(s, {
           Healer: "It is also a burst window for your DPS, so mitigation and heals matter here.",
           Melee: "It is also your burst window, so mitigate and keep hitting.",
           Ranged: "It is also your burst window, so mitigate and keep hitting.",
           Tank: "It is also a burst window, so mitigate and keep hitting.",
         }),
       ],
-      rule: ["Mitigate Dance of Domination.", ...byRole(s, { Healer: ["Heal through it."], Melee: [], Ranged: [], Tank: [] })],
+      rule: ["Mitigate Dance of Domination.", ...byJobType(s, { Healer: ["Heal through it."], Melee: [], Ranged: [], Tank: [] })],
     })),
     mq("k-dance-north", 8.05, P1, "2:31", () => ({
       prompt: "Dance of Domination: the lines are on the floor. How do you find new north?",
@@ -48,25 +48,25 @@ export const DANCE: LearnGroup = {
         { t: asLine(dancePairOf(otherLightParty(s))) },
         // Another role's spot in your light party.
         {
-          t: byRole(s, {
+          t: byJobType(s, {
             Healer: "Relative east, in max melee, with a tank.",
-            Melee: asLine(dancePairOf(slotName({ lp: partyOf(s).lp, role: "Healer" }))),
-            Ranged: asLine(dancePairOf(slotName({ lp: partyOf(s).lp, role: "Melee" }))),
-            Tank: asLine(dancePairOf(slotName({ lp: partyOf(s).lp, role: "Ranged" }))),
+            Melee: asLine(dancePairOf(slotName({ lp: partyOf(s).lp, jobType: "Healer" }))),
+            Ranged: asLine(dancePairOf(slotName({ lp: partyOf(s).lp, jobType: "Melee" }))),
+            Tank: asLine(dancePairOf(slotName({ lp: partyOf(s).lp, jobType: "Ranged" }))),
           }),
         },
         { t: "In the middle, with the party." },
       ],
       why: [
         "Two safe spots are by the inner waymarks, and two are farther out.",
-        byRole(s, {
+        byJobType(s, {
           Healer: "Healers and ranged take the outside spots.",
           Melee: "Tanks and melee take the inner spots.",
           Ranged: "Healers and ranged take the outside spots.",
           Tank: "Tanks and melee take the inner spots.",
         }),
       ],
-      rule: byRole(s, {
+      rule: byJobType(s, {
         Healer: ["H1 and R1: relative SW.", "H2 and R2: relative SE."],
         Ranged: ["H1 and R1: relative SW.", "H2 and R2: relative SE."],
         Tank: ["MT and M1: relative west, the inner spot.", "OT and M2: relative east, the inner spot."],
