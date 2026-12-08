@@ -28,11 +28,11 @@ export const THROW_TIME = 0.6;
     choice: closer than this, the runner does not move. */
 const NEAR = 0.5;
 
-/** One stop on the route: its `spot`, the hit at `hitAt` (seconds into the fight) that the spot
-    is for, and `showAt`, when that mechanic appears on the arena. `si` and `j` say which segment and
+/** One stop on the route: its `spot`, the hit at `hitTime` (seconds into the fight) that the spot
+    is for, and `showTime`, when that mechanic appears on the arena. `si` and `j` say which segment and
     step of the fight it answers. `pre` is the segment's own pre-position, when it has one: a
     first move known in advance. A `lookAhead` stop is a look-ahead step: it has an answer (the
-    click), but the player does not move there, so the runner skips it. `clickAt` is when you
+    click), but the player does not move there, so the runner skips it. `clickTime` is when you
     clicked the spot, or answered its step in the run: the runner goes there only then. To a
     `straight` stop the runner goes straight from its last spot, never by its rest spot: your own
     click in the run (it joins the route only when you click, and a rest walk would have started
@@ -42,13 +42,13 @@ const NEAR = 0.5;
     `zone` is the step's correct area, on the correct route: the players who stack with you stay in it. */
 export interface Stop {
   spot: Point;
-  hitAt: number;
-  showAt: number;
+  hitTime: number;
+  showTime: number;
   si: number;
   j: number;
   pre?: Point;
   lookAhead?: boolean;
-  clickAt?: number;
+  clickTime?: number;
   straight?: boolean;
   knock?: { from: Point; dist: number };
   zone?: Zone;
@@ -99,8 +99,8 @@ export function correctRoute(f: Fight): Stop[] {
         return [
           {
             spot: p,
-            hitAt: seg.due[j],
-            showAt: showOf(seg, j),
+            hitTime: seg.due[j],
+            showTime: showOf(seg, j),
             si,
             j,
             zone: z,
@@ -111,7 +111,7 @@ export function correctRoute(f: Fight): Stop[] {
         ];
       });
     })
-    .sort((a, b) => a.hitAt - b.hitAt);
+    .sort((a, b) => a.hitTime - b.hitTime);
 }
 
 /** Your own clicks as a route, for the run. `j` is the step each click
@@ -126,18 +126,18 @@ export function clickRoute(f: Fight, clicks: Array<{ si: number; j: number; p: P
         ? [
             {
               spot: c.p,
-              hitAt: hit,
-              showAt: showOf(seg, c.j),
+              hitTime: hit,
+              showTime: showOf(seg, c.j),
               si: c.si,
               j: c.j,
-              ...(c.t != null ? { clickAt: c.t, straight: true } : {}),
+              ...(c.t != null ? { clickTime: c.t, straight: true } : {}),
               lookAhead: seg.scene.steps[c.j]?.lookAhead,
               ...knockOf(seg.scene.steps[c.j]?.knock, seg.quarterTurns),
             },
           ]
         : [];
     })
-    .sort((a, b) => a.hitAt - b.hitAt);
+    .sort((a, b) => a.hitTime - b.hitTime);
 }
 
 /** A route's stops the runner moves to: all but the look-ahead ones. A route never changes once
@@ -184,8 +184,8 @@ const moveIfFar = (r: Runner, p: Point, leave: number, t: number): Move => (dist
 
 /** A knockback: the runner is thrown at the hit, or once a late runner gets to the spot, over
     THROW_TIME, to where it lands. */
-function thrown(r: Runner, knock: NonNullable<Stop["knock"]>, hitAt: number, t: number): Move {
-  const starts = Math.max(hitAt, r.free);
+function thrown(r: Runner, knock: NonNullable<Stop["knock"]>, hitTime: number, t: number): Move {
+  const starts = Math.max(hitTime, r.free);
   if (t < starts) return { moving: r.at };
   const land = thrownTo(knock.from, knock.dist, r.at),
     k = (t - starts) / THROW_TIME;
@@ -195,14 +195,14 @@ function thrown(r: Runner, knock: NonNullable<Stop["knock"]>, hitAt: number, t: 
 /** Before a mechanic after a quiet stretch: to the rest spot around the boss where the last
     mechanic left him, once he stands there, and to the new rest spot if he moves (back to the
     middle) before the mechanic shows. */
-function toRest(r: Runner, rest: RestAt, leave: number, showAt: number, t: number): Move {
+function toRest(r: Runner, rest: RestAt, leave: number, showTime: number, t: number): Move {
   const first = rest(leave),
     leaves = Math.max(leave, first.since + REACT);
   // When the runner gets to the first rest spot, leaving on time: the second move leaves no earlier.
   const arrives = leaves + dist(r.at, first.p) / MOVEMENT_SPEED;
   const toFirst = moveIfFar(r, first.p, leaves, t);
   if ("moving" in toFirst) return toFirst;
-  const later = rest(Math.min(t, showAt));
+  const later = rest(Math.min(t, showTime));
   return later.since > first.since ? moveIfFar(toFirst.done, later.p, Math.max(arrives, later.since + REACT), t) : toFirst;
 }
 
@@ -212,7 +212,7 @@ function toRest(r: Runner, rest: RestAt, leave: number, showAt: number, t: numbe
 function beforeMechanic(r: Runner, stop: Stop, rest: RestAt, lastHit: number, t: number): Move {
   const leave = lastHit + REACT;
   if (stop.pre) return moveIfFar(r, stop.pre, leave, t);
-  if (!stop.straight && stop.showAt - lastHit >= REST_GAP) return toRest(r, rest, leave, stop.showAt, t);
+  if (!stop.straight && stop.showTime - lastHit >= REST_GAP) return toRest(r, rest, leave, stop.showTime, t);
   return { done: r };
 }
 
@@ -229,7 +229,7 @@ function beforeMechanic(r: Runner, stop: Stop, rest: RestAt, lastHit: number, t:
 /** The marker's next stop at time t: the first one on the route that has shown and not hit yet,
     skipping look-ahead stops, or null. */
 export const nextStop = (route: readonly Stop[], t: number): Stop | null =>
-  movesOf(route).find((stop) => stop.hitAt > t && stop.showAt <= t) ?? null;
+  movesOf(route).find((stop) => stop.hitTime > t && stop.showTime <= t) ?? null;
 
 // TS note: `Point | RestAt` is a union: either a point or a function. Array.isArray tells them
 // apart at run time, and TypeScript narrows the type inside each branch.
@@ -247,15 +247,15 @@ export function runnerAt(route: Stop[], t: number, rest: Point | RestAt): { at: 
       if ("moving" in before) return { at: before.moving, target };
       runner = before.done;
     }
-    const toSpot = moveTo(runner, stop.spot, Math.max(lastHit + REACT, stop.clickAt ?? stop.showAt + SHOW_DELAY), t);
+    const toSpot = moveTo(runner, stop.spot, Math.max(lastHit + REACT, stop.clickTime ?? stop.showTime + SHOW_DELAY), t);
     if ("moving" in toSpot) return { at: toSpot.moving, target };
     runner = toSpot.done;
     if (stop.knock) {
-      const knocked = thrown(runner, stop.knock, stop.hitAt, t);
+      const knocked = thrown(runner, stop.knock, stop.hitTime, t);
       if ("moving" in knocked) return { at: knocked.moving, target };
       runner = knocked.done;
       lastHit = runner.free;
-    } else lastHit = stop.hitAt;
+    } else lastHit = stop.hitTime;
   }
   return { at: runner.at, target };
 }

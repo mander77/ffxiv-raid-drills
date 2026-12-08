@@ -200,13 +200,13 @@ test("Pressure: M2 walks from Massive Meteor's stack to their Arcadion Avalanche
   if (!tower) throw new Error("M2 has no Arcadion Avalanche tower");
   const rest = restOf(f, "M2"),
     frame = 1 / 60;
-  for (let t = f.segs[si].from; t + frame < tower.hitAt; t += frame)
+  for (let t = f.segs[si].from; t + frame < tower.hitTime; t += frame)
     assert.isAtMost(
       dist(runnerAt(m2, t, rest).at, runnerAt(m2, t + frame, rest).at),
       MOVEMENT_SPEED * frame + 1e-6,
       `at ${t.toFixed(2)} s`,
     );
-  assert.isTrue(near(runnerAt(m2, tower.hitAt, rest).at, tower.spot), "on the tower at its hit");
+  assert.isTrue(near(runnerAt(m2, tower.hitTime, rest).at, tower.spot), "on the tower at its hit");
 });
 
 test("after each weapon, nobody stands in the sword's cross, the axe's hit or the scythe's donut", () => {

@@ -187,7 +187,7 @@ export function partyRoutes(
   f.crowd?.forEach((seg, i) => {
     for (const who of othersOf(seg.scene)) routes.get(who)?.push(...segStops(seg, f.segs.length + i, who, { stackAt: () => null }));
   });
-  for (const r of routes.values()) r.sort((a, b) => a.hitAt - b.hitAt);
+  for (const r of routes.values()) r.sort((a, b) => a.hitTime - b.hitTime);
   return routes;
 }
 
@@ -219,8 +219,8 @@ function segStops(seg: FightSeg, si: number, who: SlotName, { stackAt, answeredA
     ? [
         {
           spot: rot(start, seg.quarterTurns),
-          hitAt: seg.from,
-          showAt: notBefore(seg.from),
+          hitTime: seg.from,
+          showTime: notBefore(seg.from),
           si,
           j: -1,
           ...(seg.scene.platforms || seg.partyPre?.includes(who) ? { pre: rot(start, seg.quarterTurns) } : {}),
@@ -242,12 +242,12 @@ function segStops(seg: FightSeg, si: number, who: SlotName, { stackAt, answeredA
     const knock = st.knock ? { knock: { from: rot(st.partyKnock?.[who] ?? st.knock.from, seg.quarterTurns), dist: st.knock.dist } } : {};
     out.push({
       spot: p,
-      hitAt: seg.due[j],
-      showAt: notBefore(showOf(seg, j)),
+      hitTime: seg.due[j],
+      showTime: notBefore(showOf(seg, j)),
       si,
       j,
       ...(pre ? { pre } : {}),
-      ...(click != null ? { clickAt: click } : {}),
+      ...(click != null ? { clickTime: click } : {}),
       ...(onSplit ? { straight: true } : {}),
       ...knock,
     });
