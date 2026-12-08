@@ -2,7 +2,7 @@
 // see the step and walk in under the boss.
 import { assert, test } from "vitest";
 import { CHOICE_ROWS } from "../../../../src/data/fights/m11s/fight";
-import { askAt } from "../../../../src/lib/fight";
+import { askTime } from "../../../../src/lib/fight";
 import { choicesText } from "../../../../src/lib/pressure";
 import type { SlotName } from "../../../../src/types";
 import { buildFight } from "../../../m11s";
@@ -28,7 +28,7 @@ test.each(BAITERS)("%s is asked where to bait in %s in time, in every fight", (s
       what = `${slot}, code ${code} ${choicesText(CHOICE_ROWS, choices) || "random"}`;
     const seg = f.segs.find((x) => x.title === title);
     if (!seg) throw new Error(`${what}: no ${title}`);
-    const asked = askAt(f, seg, 0);
+    const asked = askTime(f, seg, 0);
     assert.isAtLeast(seg.due[0] - asked, MIN_ASKED, `${what}: asked at ${asked}, due at ${seg.due[0]}`);
   }
 });

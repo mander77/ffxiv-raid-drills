@@ -19,7 +19,7 @@ import {
 } from "../../../../src/data/fights/m11s/source.gen";
 import { bossmod, cactbot, type LineName, ultimateSpawns } from "../../../../src/data/fights/m11s/sources";
 import { TIMELINE } from "../../../../src/data/fights/m11s/timeline";
-import { jumpAt } from "../../../../src/lib/fight";
+import { jumpTime } from "../../../../src/lib/fight";
 import { READY_SLOTS } from "../../../../src/lib/party";
 import { jumpsNext } from "../../../../src/lib/scene";
 import { nearClock } from "../../../../src/lib/time";
@@ -89,7 +89,7 @@ test("the boss lands on each weapon at a cactbot jump line, before that weapon h
   for (const f of everyFight())
     for (const seg of f.segs)
       seg.due.forEach((d, j) => {
-        const at = jumpAt(seg, j);
+        const at = jumpTime(seg, j);
         // Every step where the boss moves to a new spot has a jump time.
         if (jumpsNext(seg.scene, j)) assert.isDefined(at, `${seg.title}, step ${j + 1}: the boss jumps, so it needs a jump time`);
         if (at === undefined) return;

@@ -772,7 +772,7 @@ Do not propose these again unless the owner brings them up.
 - The green answer area has no "Correct spot" tag here.
 - The step chips are always buttons here, since the player tests nothing. A click goes to that
   step, paused, 3 seconds before its correct move (`CAST_GO_LEAD`, as for a cast), but not before
-  the step is asked, so you land on that step (`stepGoAt`). The step asked has a ring.
+  the step is asked, so you land on that step (`stepGoTime`). The step asked has a ring.
 
 ### Home and Cheat Sheet
 

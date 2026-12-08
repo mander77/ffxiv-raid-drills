@@ -2,8 +2,8 @@ import { describe, expect, test } from "vitest";
 import {
   activeSeg,
   answerFightStep,
-  askAt,
   askFrom,
+  askTime,
   CAST_GO_LEAD,
   CASTS_AHEAD,
   CASTS_PAST,
@@ -21,14 +21,14 @@ import {
   RESULT_HOLD,
   seek,
   segOpenToClick,
-  stepGoAt,
+  stepGoTime,
   TELL_HOLD,
   takeTethersShown,
   tethersResolved,
   tickFight,
   viewOf,
-  watchAt,
   watchQuestion,
+  watchTime,
   youAt,
 } from "../../src/lib/fight";
 import { dist } from "../../src/lib/geometry";
@@ -74,8 +74,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       const f = fight();
       for (const seg of f.segs)
         seg.due.forEach((d, j) => {
-          expect(askAt(f, seg, j)).toBeLessThan(d);
-          expect(askAt(f, seg, j)).toBeGreaterThanOrEqual(seg.from);
+          expect(askTime(f, seg, j)).toBeLessThan(d);
+          expect(askTime(f, seg, j)).toBeGreaterThanOrEqual(seg.from);
         });
     });
 
@@ -200,9 +200,9 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           if (seg.due.length < 2) return;
           seg.due.forEach((_d, j) => {
             if (from === "end") seek(s, s.fight.end);
-            seek(s, stepGoAt(s.fight, seg, j));
+            seek(s, stepGoTime(s.fight, seg, j));
             tickFight(s, 0, 1);
-            expect(watchAt(seg, j) - s.t).toBeLessThanOrEqual(CAST_GO_LEAD);
+            expect(watchTime(seg, j) - s.t).toBeLessThanOrEqual(CAST_GO_LEAD);
             expect(activeSeg(s.fight, s.t)).toBe(si);
             expect(s.results[si].length, `${from}: ${seg.title}, step ${j + 1}`).toBe(j);
           });
@@ -241,7 +241,14 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       for (let t = 0; t < s.fight.end; t++) times.add(t);
       for (const who of SLOT_NAMES)
         for (const st of (who === s.fight.slot ? s.route : routes.get(who)) ?? [])
-          for (const t of [st.showTime, st.showTime + SHOW_DELAY, st.clickTime ?? st.showTime, st.hitTime, st.hitTime + REACT, st.hitTime + THROW_TIME])
+          for (const t of [
+            st.showTime,
+            st.showTime + SHOW_DELAY,
+            st.clickTime ?? st.showTime,
+            st.hitTime,
+            st.hitTime + REACT,
+            st.hitTime + THROW_TIME,
+          ])
             times.add(t);
       // A rest spot moves when the boss does: `since`, and REACT later the runner leaves for it.
       for (const who of SLOT_NAMES) {

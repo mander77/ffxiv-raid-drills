@@ -212,7 +212,7 @@ src/lib/fight/       the fight clock's rules as plain functions; index.ts re-exp
   times.ts           the clock's times, in seconds, each the app's choice (LEAD, RESULT_HOLD,
                      CASTS_AHEAD, SEG_STAYS, ASK_BEFORE_HIT...)
   clock.ts           the state of one run (newFightState), where the fight is (activeSeg,
-                     askAt), and moving the clock (seek, answerFightStep, tickFight)
+                     askTime), and moving the clock (seek, answerFightStep, tickFight)
   view.ts            what the arena shows (viewOf)
   prompt.ts          the prompt above the arena (promptOf) and the cast bar (castOf)
   casts.ts           the casts coming up (castsAhead, castPositions, castFade)
