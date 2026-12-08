@@ -69,7 +69,7 @@ interface ProgressState {
   /** Count an answer to a question or drill of a fight, in its score and in the round of its
       tab. A round belongs to one slot: an answer for another slot starts a new round. */
   record: (answer: Answer & { tab: RoundTab }) => void;
-  /** Count an answer in its score only, for the quick round and the run on Pressure, which keep
+  /** Count an answer in its score only, for the quick round and the run on Challenge, which keep
       their own count. */
   score: (answer: Answer) => void;
   /** Remember the card you are on in a tab. */

@@ -79,11 +79,11 @@ export {
   ChevronLeft as PreviousCardIcon,
   // The card after, on Learn and Timeline.
   ChevronRight as NextCardIcon,
-  // Start the same thing again: Reset in Practice, Start over in Pressure's player.
+  // Start the same thing again: Reset in Practice, Start over in Watch's player.
   RotateCcw as ResetIcon,
 } from "lucide-react";
 
-/* ---------- Pressure's player ---------- */
+/* ---------- the player (Watch) ---------- */
 
 export {
   // Open a menu of choices, such as the speed.
@@ -126,8 +126,8 @@ export {
   Footprints as PracticeTabIcon,
   // Learn: a question in a speech bubble, a quiz card.
   MessageCircleQuestionMark as LearnTabIcon,
-  // Pressure: crossed swords, the whole fight under test.
-  Swords as PressureTabIcon,
+  // Challenge: crossed swords, the whole fight under test.
+  Swords as ChallengeTabIcon,
 } from "lucide-react";
 
 /* ---------- the kinds of mechanic (see MechanicIcon) ---------- */

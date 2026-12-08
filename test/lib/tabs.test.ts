@@ -5,7 +5,7 @@ import { pageTitle, SITE_NAME, TABS, tabOf } from "../../src/lib/tabs";
 test("the tabs come in the order a player learns the fight", () => {
   assert.deepEqual(
     TABS.map((t) => t.label),
-    ["Home", "Watch", "Learn", "Practice", "Pressure", "Cheat Sheet"],
+    ["Home", "Watch", "Learn", "Practice", "Challenge", "Cheat Sheet"],
   );
 });
 

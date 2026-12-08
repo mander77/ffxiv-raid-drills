@@ -66,7 +66,7 @@ export interface ChoiceRow {
   order?: readonly (readonly [string, string])[];
 }
 
-/** The full fight on the clock, for Pressure. */
+/** The full fight on the clock, for Challenge and Watch. */
 export interface FullFightData {
   /** Every pick on "random". */
   random: Choices;

@@ -10,11 +10,11 @@ import { RANDOM } from "../../../../src/data/fights/m11s/fight";
 import { REFERENCE } from "../../../../src/data/fights/m11s/reference";
 import { learnDeck } from "../../../../src/lib/learnDeck";
 import { playerLink } from "../../../../src/lib/watch";
+import { ChallengePage } from "../../../../src/pages/ChallengePage";
 import { CheatSheetPage } from "../../../../src/pages/CheatSheetPage";
 import { HomePage } from "../../../../src/pages/HomePage";
 import { LearnPage } from "../../../../src/pages/LearnPage";
 import { PracticePage } from "../../../../src/pages/PracticePage";
-import { PressurePage } from "../../../../src/pages/PressurePage";
 import { WatchPage } from "../../../../src/pages/WatchPage";
 import { choicesOf, usePressureStore } from "../../../../src/stores/pressure";
 import { roundOf, scoresOf, useProgressStore } from "../../../../src/stores/progress";
@@ -32,7 +32,7 @@ describe("HomePage", () => {
       { fight: M11S },
     );
     const cards = screen.getAllByRole("listitem").map((li) => within(li).getByRole("link").getAttribute("href"));
-    assert.deepEqual(cards, ["/watch", "/learn", "/practice", "/pressure", "/sheet"]);
+    assert.deepEqual(cards, ["/watch", "/learn", "/practice", "/challenge", "/sheet"]);
     assert.match(screen.getByText(/You are set as/).textContent ?? "", /You are set as H2./);
     assert.ok(screen.getByRole("img", { name: /your spot is the green area/ }));
     assert.ok(screen.getByRole("img", { name: /My character/ }));
@@ -174,16 +174,16 @@ describe("CheatSheetPage", () => {
   });
 });
 
-describe("PressurePage", () => {
+describe("ChallengePage", () => {
   beforeAll(stubScreenMatrix);
   beforeEach(() => {
     resetStores();
     usePressureStore.setState({ secs: 6, pauseAtMechanics: false, choices: {}, speed: 1 });
   });
-  const open = (path: string) => openRoute(path, { "/pressure": <PressurePage /> }, M11S);
+  const open = (path: string) => openRoute(path, { "/challenge": <ChallengePage /> }, M11S);
 
   test("a quick round asks 12 timed cards, and an answer counts in its score only", async () => {
-    open("/pressure");
+    open("/challenge");
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Start" }));
     assert.ok(screen.getByText(/Card 1 of 12/));

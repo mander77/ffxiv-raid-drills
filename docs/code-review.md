@@ -72,7 +72,7 @@ WHAT TO LOOK FOR
      often (Zustand selectors, unstable props); large SVGs; expensive work that should be
      memoized or done once at build time.
    - Data built at start-up for every fight versus on demand.
-   - Measure where you can (build output, a quick profile of Pressure's player); do not guess.
+   - Measure where you can (build output, a quick profile of Watch's player); do not guess.
 6. Tests
    - Engine logic with no test; tests tied to M11S that a second fight cannot reuse;
      slow tests and how to speed them up; tests that query by class or test id instead of

@@ -1,4 +1,5 @@
-// Your Pressure settings, kept in this browser: the seconds to decide in the quick round, whether
+// Your Challenge and Watch settings ("pressure" in the code, the Challenge tab's old name),
+// kept in this browser: the seconds to decide in the quick round, whether
 // the run stops at each new mechanic, the pattern picks of each fight, and the speed of
 // Watch the correct moves.
 import { create } from "zustand";

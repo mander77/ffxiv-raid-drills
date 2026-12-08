@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { LearnPicture } from "../components/arena/LearnPicture";
-import { CheatSheetTabIcon, LearnTabIcon, type LucideIcon, PracticeTabIcon, PressureTabIcon, WatchTabIcon } from "../components/icons";
+import { ChallengeTabIcon, CheatSheetTabIcon, LearnTabIcon, type LucideIcon, PracticeTabIcon, WatchTabIcon } from "../components/icons";
 import { PageContainer } from "../components/PageContainer";
 import { PageTitle } from "../components/PageTitle";
 import { useFight } from "../hooks/useFight";
@@ -49,11 +49,11 @@ const START_CARDS: readonly StartCard[] = [
     icon: PracticeTabIcon,
   },
   {
-    path: "/pressure",
-    name: "Pressure",
+    path: "/challenge",
+    name: "Challenge",
     step: 4,
     about: "All of it fast: timed questions, or the whole fight on the clock.",
-    icon: PressureTabIcon,
+    icon: ChallengeTabIcon,
   },
   { path: "/sheet", name: "Cheat Sheet", about: "Everything on one page.", icon: CheatSheetTabIcon },
 ];

@@ -12,7 +12,7 @@ export interface PressureStartProps {
   onRun: () => void;
 }
 
-/** The start of Pressure: a quick round of timed questions, or the run, the full fight on the clock. */
+/** The start of the Challenge tab ("pressure" in the code, its old name): a quick round of timed questions, or the run, the full fight on the clock. */
 export function PressureStart({ onQuick, onRun }: PressureStartProps) {
   const secs = usePressureStore((s) => s.secs);
   const setSecs = usePressureStore((s) => s.setSecs);

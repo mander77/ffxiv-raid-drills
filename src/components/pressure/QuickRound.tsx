@@ -10,7 +10,7 @@ import { QuestionCard } from "../quiz/QuestionCard";
 import { Tally } from "../Tally";
 
 export interface QuickRoundProps {
-  /** Back to the start of Pressure: Quit, or Change speed at the end. */
+  /** Back to the start of Challenge: Quit, or Change speed at the end. */
   onBack: () => void;
 }
 

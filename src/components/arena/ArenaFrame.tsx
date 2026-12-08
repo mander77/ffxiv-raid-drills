@@ -40,7 +40,7 @@ export interface ArenaFrameProps {
   className?: string;
 }
 
-/** The size of every arena you play on, on Learn, Practice and Pressure: as large as its column,
+/** The size of every arena you play on, on Learn, Practice, Watch and Challenge: as large as its column,
     but never taller than the room from its top down to the bottom of the screen, so the whole
     arena is in view, and never wider than ARENA_MAX. On a short screen it keeps at least
     ARENA_MIN, so on a phone it fills the width; with `fill` it fills its column, and the page

@@ -22,7 +22,7 @@ export interface PlayLayoutProps {
   children: ReactNode;
 }
 
-/** The layout of the screens you play on, Practice and Pressure's fight, which look the same
+/** The layout of the screens you play on, Practice and the fight clock (the run, Watch), which look the same
     (owner's choice). A wide screen: three columns in the middle of the page, which read as one:
     on the left the head over the panel, then the arena, as large as fits (mx-0: no margins to
     centre it), then the bar over the list. On a tall screen the side columns run on to the bottom

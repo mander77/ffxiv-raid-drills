@@ -61,7 +61,7 @@ before you act on it.
 | Watch | `/watch`, `/watch/<code>[/<picks>][?t=<s>]` | Watch the Correct Moves, the player: the whole fight played correctly for your slot. `/watch` opens a new fight with your saved picks, playing. The address names its fight, its picks and, paused, its moment. The place to start. |
 | Learn | `/learn/<card>` | Quiz cards: the mechanic cards with arena pictures, and between them by time the timeline cards (which mechanic comes next, with a cactbot-style list). Pick an answer, then Lock In. Back, Next and one chip per mechanic. |
 | Practice | `/practice/<mechanic>/<code>` | Click where you stand, one mechanic at a time. Show Me, Reset, New Pattern, and Watch in the Fight (the mechanic on Watch, paused, in a fight that has it). The code names the pattern. |
-| Pressure | `/pressure` | A quick round of 12 timed cards, or the run: the full fight on the clock, where you click. |
+| Challenge | `/challenge` | A quick round of 12 timed cards, or the run: the full fight on the clock, where you click. Its code keeps the old name, "pressure" (`usePressureStore`, `lib/pressure.ts`, `components/pressure/`, `PressureStart`). |
 | Cheat Sheet | `/sheet` | Every mechanic in fight order with its picture, rules, your own answer and links to train it, the timeline for your role, sources and your progress. |
 
 The footer, at the bottom of every page, links to the pages that are not tabs. The styles page,
@@ -148,7 +148,7 @@ src/lib/tabs.ts      the tabs: path, label and one-line intro; tabOf
 src/lib/share.ts     sharing the address of the page
 src/stores/slot.ts   your slot (one you can pick: a ReadySlot), a Zustand store kept in the browser
 src/stores/progress.ts  your scores (kept in the browser) and the round of Learn and Practice
-src/stores/pressure.ts  your Pressure and Watch settings: seconds to decide, pauseAtMechanics, pattern picks
+src/stores/pressure.ts  your Challenge and Watch settings: seconds to decide, pauseAtMechanics, pattern picks
                      (saved as they are; choicesOf cleans a fight's own), speed
 src/stores/toast.ts  the toasts (toastSuccess): sonner loads with the first toast, not with the page
 src/components/      React components: Header, Footer (links to the pages that are not tabs),
@@ -164,7 +164,7 @@ src/components/      React components: Header, Footer (links to the pages that a
                      dark mode),
                      CategoryIcons and CategoryKey (the ability category icons, in their colours), icons (every icon
                      the site uses, named by its meaning, and the rules they follow), MechanicIcon
-                     (the icon of a mechanic's kind), CastSquare (a row's square on Pressure's casts
+                     (the icon of a mechanic's kind), CastSquare (a row's square on the fight clock's casts
                      coming up and Practice's list: filled for a hit, outlined for the boss's
                      cast, ink with its kind's icon for a mechanic), RoundDone,
                      and the pieces Learn, Practice and the fight share: RuleBox, LastAnswer,
@@ -191,7 +191,7 @@ src/components/arena/marks/  the small pieces Shape draws with, one file each: S
                      LineStackArrows, Aim (a cone's arrow), Turn (the boss turning)
 src/components/ui/   shadcn/ui components, as the shadcn CLI writes them
 src/pages/           React pages, one per route: HomePage (/), WatchPage (/watch, the player),
-                     LearnPage (/learn), PracticePage (/practice), PressurePage (/pressure),
+                     LearnPage (/learn), PracticePage (/practice), ChallengePage (/challenge),
                      CheatSheetPage (/sheet), StylesPage (/styles, linked from the footer)
 src/pages/styles/samples.tsx  the styles page's sample tables: categories, mechanic kinds, icons,
                      weapons, arena pieces, attacks and answer styles
@@ -202,8 +202,8 @@ src/lib/practice.ts  Practice rules as plain functions: buildPattern, answerStep
                      drillsFor (the drills your role plays, in fight order) and inFightOrder (sorts
                      drills or cards in fight order)
 src/lib/scoring.ts   the one rule that scores a click (scoreClick) and a step's correct zone
-                     (askedZone): Practice, Pressure and the correct route all call it
-src/components/pressure/  Pressure, and the fight clock that Watch shares: PressureStart, QuickRound,
+                     (askedZone): Practice, the run and the correct route all call it
+src/components/pressure/  Challenge, and the fight clock that Watch shares: PressureStart, QuickRound,
                      FightScreen (the run and the player:
                      frame loop, clicks, keys), FightArena, CastBar, FightPrompt, FightHud (the
                      two together, in the run), CastList (the casts coming up, WoW-style squares
@@ -592,7 +592,7 @@ rebase, run CI or approve a preview again when `main` moves.
 
 One idea has one name. Use these, and add to the list when a new idea comes in.
 
-- **Tab**: Home, Watch, Learn, Practice, Pressure, Cheat Sheet. The address and the round name
+- **Tab**: Home, Watch, Learn, Practice, Challenge, Cheat Sheet. The address and the round name
   are the tab's name in lower case: `/watch`, `/learn`, `/practice`. Only Learn and Practice
   count a round (`RoundTab`).
 - **Card**: one Learn question (`QuizItem`): a **mechanic card** (`LEARN_CARDS`,
@@ -676,14 +676,14 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Category**: an ability category of the timeline (raid damage, tank damage...).
   `CategoryIcons` draws its icon, in its colour (rule 14 in `icons.tsx`).
 - **Picture**: an arena picture with its data (`Picture`, `LEARN_PICTURES`, `LearnPicture`).
-- **Round**: the answers so far on one tab, for one slot. The **quick round** is Pressure's 12
+- **Round**: the answers so far on one tab, for one slot. The **quick round** is Challenge's 12
   timed cards (`QuickRound`).
 - **Fight data**: one raid fight the site holds (`FightData`), with its id in the address
   (`/m11s/...`). Its **entry** in the catalogue (`FightEntry`, `FIGHTS`) has only its id, its
-  names and how to load it. `useFight` gives the data of the one you are on. Progress and Pressure picks are
+  names and how to load it. `useFight` gives the data of the one you are on. Progress and the pattern picks are
   kept for each one. Not the same as **Fight**, the full fight on the clock.
 - **Fight**: the full fight on the clock (`Fight`, `FightScreen`), in two modes (`FightMode`):
-  **the run** (`"run"`, on Pressure), where you click your spots and get a score ("run" means only this), and **Watch the Correct Moves**
+  **the run** (`"run"`, on Challenge), where you click your spots and get a score ("run" means only this), and **Watch the Correct Moves**
   (`"watch"`), the player, on the Watch tab. The **clock** is the fight on the clock in either mode: say "clock",
   not "run", for both. A **frame** is one step of the fight clock (`tickFight`,
   `useFightFrame`; `onFrame` on the fight screen); how the Arena Split frames a platform is its **framing** (`SplitFraming`). The **split view** is what
@@ -711,7 +711,7 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   `Time`: `hitTime`, `showTime`, `clickTime`. The **runner** is a marker moving along a route (`runnerAt`).
   **Your spot** is where you went for a step, the spot the players who stand with you go to
   (`YourSpot`: its `spot` and `zone`). A stop is only a spot on a route: whether the run pauses at each new mechanic is
-  **pause at mechanics** (`pauseAtMechanics`, a Pressure setting and `FightState.pauseAtMechanics`),
+  **pause at mechanics** (`pauseAtMechanics`, a Challenge setting and `FightState.pauseAtMechanics`),
   and the last segment it paused at is `pausedAtSeg`.
 - **Open to click**: the segment a click in the run can answer now (`segOpenToClick`), or -1.
 - **Spawn group**: the pieces of a scene with the same `spawn` number, which show and fade together

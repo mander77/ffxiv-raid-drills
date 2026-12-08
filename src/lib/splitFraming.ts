@@ -129,7 +129,7 @@ export function splitViewOf(keep: readonly Point[], split: SplitSizes | undefine
 }
 
 /** How the split arena is framed. Everything shown fits the square floor's 0 to 100, as the
-    picture is clipped there: what sits beside the floor (Practice's panel and list, Pressure's
+    picture is clipped there: what sits beside the floor (Practice's panel and list, the fight clock's
     casts) lines up with that square, and covers the picture's room outside it. The whole split
     is wider than the square arena (its platforms reach past 0 and 100, and its portals further),
     so it is drawn smaller about the arena's center. A framed platform keeps the square arena's

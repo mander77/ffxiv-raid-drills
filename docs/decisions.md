@@ -12,7 +12,7 @@ before a change to the app, and the fight's file before a change to that fight.
 
 - November 20: the aim is narrow. Learn the fight mechanics, learn the role positions, and answer
   the same questions under time pressure. A screen must work with very little reading.
-- The tabs are Home, Watch, Learn, Practice, Pressure and Cheat Sheet (owner, December 8, issue
+- The tabs are Home, Watch, Learn, Practice, Challenge and Cheat Sheet (owner, December 8, issue
   #442). The tabs "My job" and "Someone died" were deleted. Git history keeps their code.
 - Watch comes first (owner, December 8): see the fight played correctly, then learn it, practice
   it, and test it under pressure. The owner calls Watch "the super cool part of the site". Watch
@@ -23,6 +23,13 @@ before a change to the app, and the fight's file before a change to that fight.
   under Timeline first, read Pressure as a timed test, and took 4 to 6 clicks from a Practice
   mistake to the mechanic played correctly. Its "which mechanic comes next" cards are now in
   Learn, and the player, which was a button inside Pressure, is the Watch tab.
+- Pressure is now Challenge (owner, December 8, issue #442). "Pressure" was a noun among verbs
+  (Watch, Learn, Practice) and did not say what you do there. The owner looked at Test, Test
+  Yourself, Pull and Under Pressure, and chose Challenge: one word, and a clean name in the
+  address (`/challenge`, `ChallengePage`). "Test" would have clashed with the test files in the
+  code. The code under the tab keeps its old name, "pressure" (`usePressureStore` and its saved
+  key `raid-drills-pressure`, `lib/pressure.ts`, `components/pressure/`, `PressureStart`), so
+  saved settings stay. Older entries in this file say Pressure.
 - The site has one fight and every role today (tank, healer, melee and ranged), and can hold more fights (see "More than one
   fight"). The long-term plan is many raid fights and every
   role (tanks, healers, melee, ranged and casters), each with its own slots (MT/OT, H1/H2, M1/M2,
@@ -628,7 +635,7 @@ Do not propose these again unless the owner brings them up.
 - Back, Next and one chip per mechanic (`LEARN_GROUPS`, built in `src/data/fights/m11s/cards/learn/index.ts`
   from the area files, so each card is in exactly one chip; a test checks it too).
 - One prompt bar on every tab that asks something (owner's choice, November 23, "Option A"): Learn,
-  Pressure's quick round and Practice share `PromptBar`. It holds the question (with
+  Challenge's quick round and Practice share `PromptBar`. It holds the question (with
   Practice's step count), Lock In, and after the answer Next. The owner wanted navigation the same
   on every tab, and the eye drawn to what changed, at every width.
   - On a wide screen it sits at the top of the column beside the arena, where Practice had its bar.
@@ -721,11 +728,11 @@ These were the Timeline tab until December 8 (issue #442).
 - Practice has the layout of Watch's player (owner's choice), so the two tabs look and feel the
   same. A wide screen: the prompt over the mechanic on the left of the arena, and a bar (which
   mechanic, Watch in the Fight, New Pattern) over the list of mechanics on its right. Both sides are 20rem wide, so
-  the prompt and its buttons fit, on Practice and Pressure alike (owner's choice). A narrow screen: the same in one
+  the prompt and its buttons fit, on Practice, Watch and Challenge alike (owner's choice). A narrow screen: the same in one
   column, the prompt over the arena, then the bar, the list, sideways, and the mechanic under it
   (issue 375: see "Everywhere"). It
   has no timer (owner's choice, after a timer for each mechanic was discussed): Practice is where
-  you learn a mechanic with no time pressure, and Pressure is the timed tab.
+  you learn a mechanic with no time pressure, and Challenge is the timed tab.
 - Show Me draws the correct spot in blue with the tag "Go here", shows the answer text in the bar and
   the rule in the panel. A try with Show Me does not count in the score.
 - Reset (start the same pattern again) is always in the prompt bar on the left, as an icon button
@@ -746,7 +753,7 @@ These were the Timeline tab until December 8 (issue #442).
   - The answer card sits under the chips, over the rule, so the step you review and its answer
     are together.
 
-### Pressure: the quick round
+### Challenge: the quick round
 
 - 12 timed questions from Learn, its mechanic and timeline cards. One click per answer, no
   preview: the quick round trains fast choices, so it has no Lock In.
@@ -756,7 +763,7 @@ These were the Timeline tab until December 8 (issue #442).
 - On a phone the answers come before the picture, so all of them are on screen at the start of
   the timer.
 
-### Pressure: the run (scored)
+### Challenge: the run (scored)
 
 - A 3-2-1 with the mechanic's name comes before each mechanic. It runs on the fight clock, so Pause
   stops it.
@@ -776,9 +783,9 @@ These were the Timeline tab until December 8 (issue #442).
   the player at once on a new fight with your saved picks, playing: no start card (owner's
   decision). Its address is `/watch/<code>[/<picks>][?t=<seconds>]`. Old `/pressure/<code>` and
   `/timeline/...` links open Home (owner: no redirects while the app is in active development).
-- Pressure's start has no Watch button (owner's choice). The run's score screen keeps "Watch the
+- Challenge's start has no Watch button (owner's choice). The run's score screen keeps "Watch the
   Correct Moves", which opens the fight you just ran on Watch, and Watch's end screen keeps "Run
-  This Fight", which opens it as a run on Pressure (in the router's state, `RunRequest`).
+  This Fight", which opens it as a run on Challenge (in the router's state, `RunRequest`).
 - Practice's "Watch in the Fight", in the bar over the list of mechanics, opens the mechanic on
   Watch in one click, paused where it shows on the arena (`FightSeg.from`), in a fight that has
   it (`mechanicLink`): your saved picks when they bring it, or else your picks with one pick
@@ -820,7 +827,7 @@ These were the Timeline tab until December 8 (issue #442).
 
 ### Home and Cheat Sheet
 
-- Home: "Start Here" cards in learning order: 1 Watch, 2 Learn, 3 Practice, 4 Pressure, then the
+- Home: "Start Here" cards in learning order: 1 Watch, 2 Learn, 3 Practice, 4 Challenge, then the
   Cheat Sheet (owner, December 8, issue #442). Watch's line says to start there. The top picture is the answer picture of the Learn
   card `k-raw-first` (on a phone, a 110 px strip from the boss to the party stack). The owner's
   character picture is in About Me with a wide crop of the face, the card and both arms.

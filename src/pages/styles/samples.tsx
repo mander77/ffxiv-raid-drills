@@ -8,6 +8,7 @@ import { Shape } from "../../components/arena/Shape";
 import { Tether } from "../../components/arena/Tether";
 import type { Weapon } from "../../components/arena/Weapon";
 import {
+  ChallengeTabIcon,
   CheatSheetTabIcon,
   DarkModeIcon,
   DragHandleIcon,
@@ -22,7 +23,6 @@ import {
   PickedIcon,
   PlayIcon,
   PracticeTabIcon,
-  PressureTabIcon,
   PreviousCardIcon,
   PreviousMechanicIcon,
   ResetIcon,
@@ -83,7 +83,7 @@ export const INTERFACE_GROUPS: readonly { title: string; icons: readonly Interfa
     ],
   },
   {
-    title: "Pressure's Player",
+    title: "The Player",
     icons: [
       { icon: PlayIcon, name: "Play", meaning: "Play the fight clock." },
       { icon: PauseIcon, name: "Pause", meaning: "Pause the fight clock." },
@@ -109,7 +109,7 @@ export const INTERFACE_GROUPS: readonly { title: string; icons: readonly Interfa
       { icon: WatchTabIcon, name: "Watch", meaning: "Press play: Watch, the fight played for you, on its Start Here card." },
       { icon: LearnTabIcon, name: "Learn", meaning: "A question card: Learn, on its Start Here card." },
       { icon: PracticeTabIcon, name: "Practice", meaning: "Walk to where you stand: Practice, on its Start Here card." },
-      { icon: PressureTabIcon, name: "Pressure", meaning: "The whole fight under test: Pressure, on its Start Here card." },
+      { icon: ChallengeTabIcon, name: "Challenge", meaning: "The whole fight under test: Challenge, on its Start Here card." },
       { icon: CheatSheetTabIcon, name: "Cheat Sheet", meaning: "Everything on one page: the Cheat Sheet, on its Start Here card." },
     ],
   },
