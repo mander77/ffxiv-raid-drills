@@ -14,9 +14,9 @@ function draw(): void {
   );
 }
 
-test("one Role box shows your role, and holds the job type and the light party that make it", () => {
+test("one Role box holds the job type and the light party that make your role", () => {
   draw();
-  const box = screen.getByRole("group", { name: "Role H1" });
+  const box = screen.getByRole("group", { name: "Role" });
   assert.ok(within(box).getByRole("radiogroup", { name: "Job Type" }));
   assert.ok(within(box).getByRole("radiogroup", { name: "Light Party" }));
 });
@@ -41,7 +41,6 @@ test("Melee switches your role to the melee of your light party", async () => {
   assert.equal(useSlotStore.getState().slot, "OT");
   await user.click(screen.getByRole("radio", { name: "Healer" }));
   assert.equal(useSlotStore.getState().slot, "H2");
-  assert.ok(screen.getByRole("group", { name: "Role H2" }), "the box shows the new role");
 });
 
 test("Light party 2 switches your role to H2", async () => {
@@ -53,5 +52,4 @@ test("Light party 2 switches your role to H2", async () => {
   // A second click on the picked group keeps it.
   await user.click(screen.getByRole("radio", { name: "2" }));
   assert.equal(useSlotStore.getState().slot, "H2");
-  assert.ok(screen.getByRole("group", { name: "Role H2" }), "the box shows the new role");
 });

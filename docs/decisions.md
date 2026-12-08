@@ -621,10 +621,12 @@ Do not propose these again unless the owner brings them up.
   "role" for the eight (Materia Raiding's "Raid Roles", wtfdig's "Role (H2)"). The owner chose
   "Job Type" for the job type's part, over Type, Job, Class, "I play" and Party Role, and kept the
   two parts over one switch of eight buttons. Both parts sit in one box named "Role" (owner's
-  choice, over "Role Selector"), with a thin line between them. The role they make, such as H1,
-  is a badge on the box's border beside "Role" (owner's choice, over "= H1" and a badge at the end
-  of the row). Home no longer names your role or how to change it (owner's choice): the Role box
-  shows both. The code still calls the eight "slots" and the job
+  choice, over "Role Selector"), with "Role" set into its top border, then the job type, a thin
+  line, and the light party. The owner turned down showing the role they make (H1) in the box:
+  "= H1" at the end, a badge on the top border (too tall), and a badge at the end (it read as a
+  third light party button). "Role" on the left of the box, one row high, was tried too; the
+  owner chose the name on the top border. Home no longer names your role or how to change it (owner's
+  choice). The code still calls the eight "slots" and the job
   type "role"; renaming them is its own step (issue #447).
 - The Correct and Not there card after a step shows the correct move as a list. It does not repeat
   the step's question: the prompt bar has just asked it.

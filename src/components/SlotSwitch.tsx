@@ -14,9 +14,9 @@ export interface SlotSwitchProps {
   className?: string;
 }
 
-/** The role switch: one box named Role, with the role you are, such as H1, on its border beside
-    the name, as raid guides use the word. Inside, the two parts that make it: the job type (Tank,
-    Healer, Melee or Ranged), then the light party (1 or 2), which wtfdig calls the group. A job type with no drills yet shows greyed out, and a tip says so when
+/** The role switch: one box named Role, set into its top border. Inside, the two parts that make
+    your role (H1, as raid guides use the word): the job type (Tank, Healer, Melee or Ranged) and
+    the light party (1 or 2), which wtfdig calls the group. A job type with no drills yet shows greyed out, and a tip says so when
     you point at it, move to it with Tab, or tap it. On a narrow screen the job types show as
     letters, so the box fits on one row beside the tab button. */
 export function SlotSwitch({ className }: SlotSwitchProps) {
@@ -47,10 +47,10 @@ export function SlotSwitch({ className }: SlotSwitchProps) {
 
   return (
     <div className={cn("flex justify-end", className)}>
-      {/* One box for the whole role (owner's choice), with its name and your role set into the top
-          border, so they take no width and the row stays about as tall as the tabs. A thin line
-          parts the job type and the light party. */}
-      <BandGroup label="Role" value={slot}>
+      {/* One box for the whole role (owner's choice), with its name set into the top border, so it
+          takes no width and the row stays about as tall as the tabs. A thin line parts the job
+          type and the light party. */}
+      <BandGroup label="Role">
         {/* A small gap between the buttons, so each one keeps its own rounded corners. */}
         <ToggleGroup
           type="single"
@@ -129,22 +129,16 @@ function BandDivider() {
 
 interface BandGroupProps {
   label: string;
-  /** What the switch is set to, on a badge beside its name. */
-  value: string;
   children: ReactNode;
 }
 
-/** The box round the role switch on the header's band, with its name and value set into its top
-    border (a fieldset and its legend, the standard labelled group: a screen reader reads both as
-    the group's name, "Role H1"). They sit half on the line, so they can be a readable size and
-    add only half their height to the box. */
-function BandGroup({ label, value, children }: BandGroupProps) {
+/** The box round the role switch on the header's band, with its name set into its top border (a
+    fieldset and its legend, the standard labelled group). The name sits half on the line, so it
+    can be a readable size and adds only half its height to the box. */
+function BandGroup({ label, children }: BandGroupProps) {
   return (
     <fieldset className="rounded-md border border-header-foreground/40 px-1 pb-0.5">
-      <legend className="mb-0.5 flex items-center gap-1 px-1 text-xs leading-none font-medium">
-        {label}
-        <span className="rounded-sm bg-highlight px-1 py-0.5 font-bold text-highlight-foreground">{value}</span>
-      </legend>
+      <legend className="mb-0.5 px-1 text-xs leading-none font-medium">{label}</legend>
       <div className="flex items-center">{children}</div>
     </fieldset>
   );
