@@ -27,6 +27,21 @@ test("the cheat sheet shows the timeline for your slot, one row per line", () =>
   assert.equal(screen.getAllByRole("row").length, TEST_FIGHT.timeline.length + 1);
 });
 
+// A phone shows the mechanic cell's copy of "What you do" and a wider screen its own column;
+// the CSS that picks one is checked in the browser (e2e/layout.spec.ts).
+test("each timeline row has what you do under its mechanic, and in its own column", () => {
+  draw("H2");
+  const rows = screen.getAllByRole("row").slice(1);
+  for (const [i, line] of TEST_FIGHT.timeline.entries()) {
+    const [time, mechanic, whatYouDo] = within(rows[i]).getAllByRole("cell");
+    const job = line.job("H2")[0];
+    assert.equal(time.textContent, line.t);
+    assert.ok(within(mechanic).getByText(line.n));
+    assert.equal(within(mechanic).getByRole("listitem").textContent, job);
+    assert.equal(within(whatYouDo).getByRole("listitem").textContent, job);
+  }
+});
+
 test("every mechanic has its picture, under its phase, for your slot", () => {
   draw("H2");
   assert.ok(screen.getByRole("heading", { name: "Every Mechanic as H2" }));
