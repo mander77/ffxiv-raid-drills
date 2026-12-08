@@ -3,7 +3,7 @@
 import { isTank, otherLightParty } from "../../../../../lib/party";
 import { byRole, bySlot } from "../../../../../lib/slots";
 import type { Question } from "../../../../../types";
-import { FIRST_WEAPON_RULE, RAW_STEEL_RULE, TORNADO_RULE } from "../../rules";
+import { AXE_JUMP_RULE, FIRST_WEAPON_RULE, RAW_STEEL_RULE, TORNADO_RULE } from "../../rules";
 import { axeDirsOf, axeSpreadOf } from "../../spots";
 import { P1 } from "../../timeline";
 import { type LearnGroup, mq } from "./shared";
@@ -177,7 +177,7 @@ export const WEAPONS: LearnGroup = {
         "It is also a Party Stack on a random healer.",
         "If the stack is on you, stay with the party.",
       ],
-      rule: ["Axe jump: Party Stack in the middle, out of the AoE.", "Not like Raw Steel Trophy's axe, where the party spreads."],
+      rule: [AXE_JUMP_RULE, "Stay out of the axe AoE."],
     })),
     mq("k-scythe", 3.3, P1, "0:50 to 1:45", (s) => ({
       prompt: "The boss jumps to the SCYTHE. Where do you go?",

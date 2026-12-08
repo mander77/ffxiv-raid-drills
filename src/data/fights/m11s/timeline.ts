@@ -4,7 +4,16 @@ import { byRole, bySlot } from "../../../lib/slots";
 import { nearClock } from "../../../lib/time";
 import type { Lines, SlotName, TimelineRow } from "../../../types";
 import { TRAIL_DELAY } from "./attacks";
-import { FAR_WEAPON_RULE, kickRule, LAST_TETHER_RULE, TRIPLE_RULE, VOID_STACK_RULE, WALL_INVULN_RULE, WALL_SHARED_RULE } from "./rules";
+import {
+  AXE_JUMP_RULE,
+  FAR_WEAPON_RULE,
+  kickRule,
+  LAST_TETHER_RULE,
+  TRIPLE_RULE,
+  VOID_STACK_RULE,
+  WALL_INVULN_RULE,
+  WALL_SHARED_RULE,
+} from "./rules";
 import { cactbot, type LineName } from "./sources";
 import { axeSpreadOf, cometFixed, ECL_MELEE_WAIT, ECL_START_AT, ECL_TOWER_WAY, meteorDropOf, spotOf, TWO_WAY_MELEE_SIDE } from "./spots";
 
@@ -72,6 +81,7 @@ export const TIMELINE: readonly TimelineRow[] = [
     job: (s) => [
       `Weapon hits at ${at("Assault Evolved 1")}, ${at("Assault Evolved 2")} and ${at("Assault Evolved 3")}.`,
       "The weapon he faces goes first, then clockwise.",
+      AXE_JUMP_RULE,
       ...byRole(s, { Healer: ["Three hits in a row, so keep healing."], Melee: [], Ranged: [], Tank: [] }),
     ],
   },

@@ -56,6 +56,7 @@ import {
   TORNADO_BAITS,
   ultimateScene,
 } from "../../../../src/data/fights/m11s/mechanics/weapons";
+import { AXE_JUMP_RULE } from "../../../../src/data/fights/m11s/rules";
 import { bossmod } from "../../../../src/data/fights/m11s/sources";
 import { WAYMARKS } from "../../../../src/lib/arenaView";
 import { angOf, attackHits, dist, inPoly, inZone, stepZone, zoneCenter } from "../../../../src/lib/geometry";
@@ -111,6 +112,18 @@ test("Assault Evolved: the faced weapon goes first, then clockwise", () => {
     assert.equal(A.states[0].f, a[0], "the boss faces the first weapon");
     assert.deepEqual(new Set(A.W.map((w) => w.type)), new Set(["axe", "sword", "scythe"]));
   });
+});
+
+test("Assault Evolved: the setup says, before you answer, that this axe is a Party Stack", () => {
+  // Raw Steel Trophy's axe is a spread, so a player who learned it first must read the difference.
+  for (const s of READY_SLOTS) {
+    const sc = assaultScene(buildAssault(s), s);
+    assert.include(sc.setup, AXE_JUMP_RULE, `${s} setup`);
+    assert.include(sc.rule, AXE_JUMP_RULE, `${s} rule`);
+    assert.isAtMost(sc.setup.length, 5, `${s}: the setup stays five lines at most`);
+  }
+  assert.match(AXE_JUMP_RULE, /Party Stack.*Raw Steel Trophy/);
+  assert.include(ultimateScene(buildUltimate("H1")).rule, AXE_JUMP_RULE, "Ultimate Trophy Weapons rule");
 });
 
 test("Assault Evolved, second set: the boss does not point at the first weapon", () => {
