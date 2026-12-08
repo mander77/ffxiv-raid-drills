@@ -232,8 +232,8 @@ test("Pressure: in Ecliptic Stampede's puddles, the others take their corners on
     const seg = f.segs[si];
     const correct = correctRoute(f);
     // In the run you have answered every mechanic before this one, and not its first step yet.
-    const answeredAt = (i: number, j: number): number | undefined => (i < si ? f.segs[i].due[j] : undefined);
-    const routes = partyRoutes(f, (i, j) => correct.find((x) => x.si === i && x.j === j) ?? null, answeredAt);
+    const answeredTime = (i: number, j: number): number | undefined => (i < si ? f.segs[i].due[j] : undefined);
+    const routes = partyRoutes(f, (i, j) => correct.find((x) => x.si === i && x.j === j) ?? null, answeredTime);
     for (const who of (["H1", "H2", "R1", "R2"] as const).filter((x) => x !== s)) {
       const at = runnerAt(routes.get(who) ?? [], seg.due[0] + 5, restOf(f, who)).at;
       assert.isAbove(dist(at, rot(ECL_START[who], seg.quarterTurns)), 9, `${s}: ${who} waits off their corner`);

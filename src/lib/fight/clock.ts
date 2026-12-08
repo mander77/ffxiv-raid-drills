@@ -37,7 +37,7 @@ export interface FightState {
   t: number;
   paused: boolean;
   /** The run: the fight time of your last answer, so its result shows for a moment. */
-  answeredAt: number;
+  answeredTime: number;
   /** The run: pause at each new mechanic, so you can look before the clock runs. */
   pauseAtMechanics: boolean;
   /** The run: the last mechanic (its place in Fight.segs) it paused at. */
@@ -68,7 +68,7 @@ export function newFightState(mode: FightMode, fight: Fight, opts: { paused?: bo
     fight,
     t,
     paused: opts.paused ?? false,
-    answeredAt: Number.NEGATIVE_INFINITY,
+    answeredTime: Number.NEGATIVE_INFINITY,
     pauseAtMechanics: mode === "run" && (opts.pauseAtMechanics ?? false),
     pausedAtSeg: -1,
     waitingForGo: false,
@@ -147,7 +147,7 @@ export function askFrom(seg: FightSeg, j: number): number {
 /** The result hold: in the run, after you answer a step that is not the last of its mechanic (n
     steps answered), its result shows for RESULT_SHOW seconds before the next question. */
 export const showingResult = (s: FightState, seg: FightSeg, n: number): boolean =>
-  s.mode === "run" && n > 0 && n < seg.due.length && s.t < s.answeredAt + RESULT_SHOW;
+  s.mode === "run" && n > 0 && n < seg.due.length && s.t < s.answeredTime + RESULT_SHOW;
 
 /** Look ahead: on the player, from the early answer of a look-ahead step until its due time,
     the answer holds the screen. Returns that step, or -1. */
@@ -210,7 +210,7 @@ export function answerFightStep(s: FightState, si: number, p: Point | null, miss
   const { correct } = result;
   res.push({ ...result, missed });
   if (s.mode !== "run") return { kind: correct ? "correct" : "incorrect", scored: null };
-  s.answeredAt = s.t;
+  s.answeredTime = s.t;
   if (p) {
     s.clicks.push({ si, j: res.length - 1, t: s.t, p });
     s.route = clickRoute(s.fight, s.clicks);
