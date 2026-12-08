@@ -1,6 +1,6 @@
 // What only the browser's real CSS shows: the prompt bar sticks to the top of a phone's screen and
-// not a wide one's, a row of chips that does not fit fades its edge, and Learn's Rule box leaves
-// your answer in view.
+// not a wide one's, a row of chips that does not fit fades its edge, Learn's Rule box leaves
+// your answer in view, and the Cheat Sheet's timeline fits the screen.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /** True when the element, or a box around it, sticks to the top of the screen. */
@@ -124,4 +124,32 @@ for (const screen of SCREENS) {
       expect(ruleBox && pickBox && ruleBox.y + ruleBox.height <= pickBox.y).toBe(true);
     });
   }
+}
+
+// The Cheat Sheet's timeline: on a phone "What you do" sits under the mechanic, on a wide screen
+// in its own column. Either way each row's list is in full width view, and nothing scrolls sideways.
+for (const screen of SCREENS) {
+  test(`on ${screen.name}, the Cheat Sheet's timeline shows what you do with no sideways scroll`, async ({ page }) => {
+    await page.setViewportSize({ width: screen.width, height: screen.height });
+    await page.goto("/sheet");
+    const table = page.getByRole("table");
+    const rows = table.getByRole("row");
+    await expect(rows.nth(1)).toBeVisible();
+    await expect(table.getByRole("columnheader", { name: "What you do" })).toBeVisible({ visible: screen.width >= 640 });
+
+    const count = await rows.count();
+    for (let i = 1; i < count; i++) {
+      const lists = rows.nth(i).getByRole("list").filter({ visible: true });
+      await expect(lists).toHaveCount(1);
+      const box = await lists.boundingBox();
+      expect(box && box.x >= 0 && box.x + box.width <= screen.width).toBe(true);
+    }
+
+    const box = await table.evaluate((el) => {
+      const scroller = el.parentElement as HTMLElement;
+      return { scroll: scroller.scrollWidth, client: scroller.clientWidth };
+    });
+    expect(box.scroll).toBeLessThanOrEqual(box.client);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(screen.width);
+  });
 }

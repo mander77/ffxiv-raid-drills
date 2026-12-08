@@ -319,12 +319,15 @@ export function CheatSheetPage() {
 
         <Section id="timeline" title={`Your Timeline as ${slot}`}>
           <CategoryKey />
-          <Table className="min-w-[620px]">
+          {/* On a phone the table has two columns and "What you do" sits under the mechanic, so
+              it fits the screen; from sm up it has its own column. Only one of the two copies
+              shows: the hidden one is display: none, so a screen reader skips it too. */}
+          <Table>
             <TableHeader>
               <TableRow>
                 <TableHead>Time</TableHead>
                 <TableHead>Mechanic</TableHead>
-                <TableHead>What you do</TableHead>
+                <TableHead className="hidden sm:table-cell">What you do</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -334,14 +337,15 @@ export function CheatSheetPage() {
                 return (
                   <TableRow key={e.t + e.n}>
                     <TableCell className="align-top font-mono tabular-nums">{e.t}</TableCell>
-                    <TableCell className="min-w-[170px] align-top font-medium whitespace-normal">
+                    <TableCell className="align-top font-medium whitespace-normal sm:min-w-44">
                       {e.n}
                       <div className="mt-1 flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
                         <CategoryIcons cats={cats} />
                         {categoryNames(cats)}
                       </div>
+                      <LineList lines={e.job(slot)} className="mt-2 font-normal sm:hidden" />
                     </TableCell>
-                    <TableCell className="align-top whitespace-normal">
+                    <TableCell className="hidden align-top whitespace-normal sm:table-cell">
                       <LineList lines={e.job(slot)} />
                     </TableCell>
                   </TableRow>
