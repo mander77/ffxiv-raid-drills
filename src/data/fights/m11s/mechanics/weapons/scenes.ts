@@ -25,7 +25,7 @@ import {
   TORNADO_R,
   tankCone,
 } from "../../attacks";
-import { FIRST_WEAPON_RULE, RAW_STEEL_RULE, SCYTHE_RULE, TORNADO_RULE } from "../../rules";
+import { AXE_JUMP_RULE, FIRST_WEAPON_RULE, RAW_STEEL_RULE, SCYTHE_RULE, TORNADO_RULE } from "../../rules";
 import { asLine, axeSpreadOf } from "../../spots";
 import { BOSS } from "../shared";
 import {
@@ -327,10 +327,10 @@ export function assaultScene(A: JumpSet, s: SlotName): Scene {
   return {
     setup: [
       "Three weapons are on the floor. The boss is in the middle.",
-      "The red arrow points at the weapon he faces. He jumps to it first.",
-      "Then he goes clockwise.",
+      "He jumps first to the weapon the red arrow points at, then clockwise.",
       "Sword: watch where he jumps from.",
-      "Scythe: the butt is the end with the upright handle. The point is the blade tip.",
+      "Scythe: the butt is the handle end, the point is the blade tip.",
+      AXE_JUMP_RULE,
     ],
     overlays: A.overlays,
     bossByStep: (n) => A.states[Math.min(n, A.states.length - 1)],
@@ -352,8 +352,7 @@ export function assaultScene(A: JumpSet, s: SlotName): Scene {
           OT: "OT directly behind him",
         }) +
         ", close in.",
-      "Axe: Party Stack in the middle.",
-      "Not like Raw Steel Trophy's axe, where the party spreads.",
+      AXE_JUMP_RULE,
     ],
   };
 }
@@ -377,7 +376,8 @@ export function ultimateScene(U: JumpSet, onClock = false): Scene {
     rule: [
       "First weapon south: slightly west = clockwise, slightly east = counterclockwise.",
       "The second is NW or NE. Then the cardinals, ending north.",
-      "Use the normal rule for each weapon.",
+      "Each weapon as in Assault Evolved.",
+      AXE_JUMP_RULE,
     ],
   };
 }

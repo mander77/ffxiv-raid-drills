@@ -19,6 +19,10 @@ export const ORBITAL_RULE: Lines = [
 
 export const FIRST_WEAPON_RULE: Lines = ["First: the weapon he faces. Then clockwise."];
 
+/** The axe the boss jumps to (Assault Evolved, Ultimate Trophy Weapons) is a Party Stack, unlike
+    Raw Steel Trophy's axe. The Practice setup and rule, the Learn card and the timeline show it. */
+export const AXE_JUMP_RULE = "Axe: Party Stack in the middle, not a spread like Raw Steel Trophy.";
+
 export const DANCE_NORTH_RULE: Lines = ["Open side = new south."];
 
 export const FLATLINER_RULE: Lines = ["Light party 1 west, light party 2 east.", "Tanks and ranged north, healers and melee south."];
