@@ -45,7 +45,7 @@ export interface FightScreenProps {
   fight: Fight;
   slot: SlotName;
   /** Open paused at this moment (a shared link to the player). */
-  startAt?: number;
+  startTime?: number;
   /** The run: stop at each new mechanic, so you can look first. */
   pauseAtMechanics?: boolean;
   /** The player's speed. */
@@ -73,7 +73,7 @@ export function FightScreen({
   mode,
   fight,
   slot,
-  startAt,
+  startTime,
   pauseAtMechanics = false,
   speed = 1,
   onSpeed,
@@ -86,8 +86,8 @@ export function FightScreen({
   // TS note: the fight clock is a plain object that changes on every frame, outside React, so it
   // lives in a ref. The first draw makes it once (the function passed to useState runs once).
   const [first] = useState(() => {
-    const s = newFightState(mode, fight, { paused: startAt !== undefined, pauseAtMechanics });
-    if (startAt !== undefined) seek(s, startAt);
+    const s = newFightState(mode, fight, { paused: startTime !== undefined, pauseAtMechanics });
+    if (startTime !== undefined) seek(s, startTime);
     return s;
   });
   const clockRef = useRef(first);
