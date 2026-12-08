@@ -1,4 +1,4 @@
-// The Learn and Timeline cards of every fight: each has one correct answer, short lines, a reading
+// Learn's mechanic and timeline cards of every fight: each has one correct answer, short lines, a reading
 // time the quick round can give, and its place in the mechanic chips; the timeline runs in time order.
 
 import { assert, describe, test } from "vitest";
