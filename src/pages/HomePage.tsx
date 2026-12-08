@@ -9,7 +9,7 @@ import { PageTitle } from "../components/PageTitle";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
 import { JOB_TYPES } from "../lib/party";
-import { useSlotStore } from "../stores/slot";
+import { useRoleStore } from "../stores/role";
 import type { JobType } from "../types";
 
 /** A card under "Start Here": one tab, in the order to learn the fight. */
@@ -64,11 +64,11 @@ const ABOUT_ME = [
   "So I built this tool to learn fights outside the game, at my own pace, without making seven other people wait for me. I hope it helps you too.",
 ];
 
-/** Each role as its players, inside a sentence. */
+/** Each job type as its players, inside a sentence. */
 const PLAYERS: Record<JobType, string> = { Tank: "tanks", Healer: "healers", Melee: "melee", Ranged: "ranged" };
 
-/** The roles that have drills today, at the start of a sentence, such as "Healers" or "Tanks and
-    healers". They come from the role switch, so Home needs no change when a role comes in. */
+/** The job types that have drills today, at the start of a sentence, such as "Healers" or "Tanks and
+    healers". They come from the job type switch, so Home needs no change when a job type comes in. */
 const jobTypesToday = (): string => {
   const list = listOf(JOB_TYPES.filter((r) => r.ready).map((r) => PLAYERS[r.jobType]));
   return list.charAt(0).toUpperCase() + list.slice(1);
@@ -76,7 +76,7 @@ const jobTypesToday = (): string => {
 /** Words in a sentence: "a", "a and b", "a, b and c". */
 const listOf = (words: readonly string[]): string =>
   words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : (words[0] ?? "");
-/** The roles that have drills, and those still to come, as Home's "Today" line says them. */
+/** The job types that have drills, and those still to come, as Home's "Today" line says them. */
 const TODAY = listOf(JOB_TYPES.filter((r) => r.ready).map((r) => PLAYERS[r.jobType]));
 const LATER = JOB_TYPES.filter((r) => !r.ready).map((r) => PLAYERS[r.jobType]);
 
@@ -95,12 +95,12 @@ function OutLink({ href, children }: OutLinkProps) {
 }
 
 export function HomePage() {
-  const slot = useSlotStore((s) => s.slot);
+  const role = useRoleStore((s) => s.role);
   const fight = useFight();
   const link = useFightLink();
   /** The Learn card's answer picture at the top of the page: the first mechanic of the fight,
       with the party's spot in green and you in it. */
-  const fig = fight.pictures[fight.hero.card]?.(slot);
+  const fig = fight.pictures[fight.hero.card]?.(role);
   return (
     <main>
       <PageTitle />
@@ -128,7 +128,7 @@ export function HomePage() {
           <div className="space-y-3">
             <h2 className="font-display text-3xl tracking-wide text-balance">Practice Savage Mechanics Without a Party</h2>
             {/* What the site is for and who it is for, first: a player who has read the guides
-                practices here, and a player on another strat or role sees the spots will not match. */}
+                practices here, and a player on another strat or job type sees the spots will not match. */}
             <p className="font-semibold">Practice fights you already studied, without being in the game.</p>
             <p>Read the guide and watch a video first. This site does not teach a fight from scratch.</p>
             <p>

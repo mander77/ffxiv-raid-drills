@@ -15,8 +15,8 @@ import type { FightState } from "../src/lib/fight";
 import { FightDataContext } from "../src/lib/fightScope";
 import { KINDS } from "../src/lib/kinds";
 import { useProgressStore } from "../src/stores/progress";
-import { useSlotStore } from "../src/stores/slot";
-import type { DrillKind, FightData, SlotName } from "../src/types";
+import { useRoleStore } from "../src/stores/role";
+import type { DrillKind, FightData, Role } from "../src/types";
 import { TEST_FIGHT } from "./fixtures/testFight";
 
 export interface FightRenderOptions extends RenderOptions {
@@ -67,10 +67,10 @@ export const openRoute = (path: InitialEntry, pages: Record<string, ReactNode>, 
     { wrapper: TooltipProvider, fight },
   );
 
-/** The stores as a new player finds them: your slot (H1 unless you give one), and no progress in
+/** The stores as a new player finds them: your role (H1 unless you give one), and no progress in
     any fight, the test fight too. */
-export function resetStores(slot: SlotName = "H1"): void {
-  useSlotStore.setState({ slot });
+export function resetStores(role: Role = "H1"): void {
+  useRoleStore.setState({ role });
   for (const { id } of [...FIGHTS, TEST_FIGHT]) useProgressStore.getState().reset(id);
 }
 

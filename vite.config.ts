@@ -92,7 +92,7 @@ export default defineConfig({
       "**/test/setup/**",
       "**/test/fixtures/**",
     ],
-    // Many tests check every slot and every pattern in one loop: 1 to 4 seconds on a fast computer,
+    // Many tests check every role and every pattern in one loop: 1 to 4 seconds on a fast computer,
     // twice that on a busy CI runner, past Vitest's default of 5 seconds. The few longest ones set
     // MANY_FIGHTS_TIMEOUT (test/m11s.ts) instead.
     testTimeout: 20_000,

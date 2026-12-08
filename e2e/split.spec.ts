@@ -76,11 +76,11 @@ for (const [screen, width] of [
   ["a phone", 375],
   ["a wide screen", 1280],
 ] as const) {
-  // One slot of each role, both light parties.
-  for (const slot of ["MT", "H1", "M2", "R2"] as const) {
+  // One role of each job type, both light parties.
+  for (const role of ["MT", "H1", "M2", "R2"] as const) {
     for (const drill of ["m-split-line", "m-split-tower", "m-split-fire", "m-split-towers2"] as const) {
-      test(`Arena Split on ${screen}: nothing draws past the arena, and your portals show (${slot}, ${drill})`, async ({ page }) => {
-        await page.addInitScript((s) => localStorage.setItem("raid-drills-slot", JSON.stringify({ state: { slot: s }, version: 1 })), slot);
+      test(`Arena Split on ${screen}: nothing draws past the arena, and your portals show (${role}, ${drill})`, async ({ page }) => {
+        await page.addInitScript((s) => localStorage.setItem("raid-drills-role", JSON.stringify({ state: { role: s }, version: 1 })), role);
         await page.setViewportSize({ width, height: 900 });
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.goto(`/practice/${drill}/R4DZ`);

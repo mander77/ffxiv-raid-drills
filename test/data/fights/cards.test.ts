@@ -6,14 +6,14 @@ import { readingMs } from "../../../src/lib/quickRound";
 import { sec } from "../../../src/lib/time";
 import { FIGHT_DATA } from "../../fights";
 import { assertLines } from "../../lines";
-import { slotsOf } from "../../slots";
+import { rolesOf } from "../../roles";
 
 describe.each(FIGHT_DATA)("$id", (fight) => {
   const ALL = [...fight.learnCards, ...fight.timelineCards];
 
   test("every question has one correct answer and no repeated options", () => {
     for (const item of ALL)
-      for (const s of slotsOf(fight, item.id)) {
+      for (const s of rolesOf(fight, item.id)) {
         const q = item.build(s);
         assert.equal(q.options.filter((o) => o.correct).length, 1, item.id);
         assert.equal(new Set(q.options.map((o) => o.t)).size, q.options.length, item.id);
@@ -25,7 +25,7 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
 
   test("every question can be read in the quick round's time: 30 seconds at most", () => {
     for (const item of ALL)
-      for (const s of slotsOf(fight, item.id)) {
+      for (const s of rolesOf(fight, item.id)) {
         const q = item.build(s),
           ms = readingMs([q.prompt, ...q.options.map((o) => o.t)]);
         assert.isAtMost(ms, 30000, `${item.id} ${s} takes ${ms} ms to read`);

@@ -16,23 +16,23 @@
 import { expect, test } from "vitest";
 import { FIGHTS, fightById, loadFight } from "@/data/fights";
 import { attackHits, inZone, isAttack, stepZone, zoneCenter } from "@/lib/geometry";
-import { READY_SLOTS } from "@/lib/party";
+import { READY_ROLES } from "@/lib/party";
 import { buildPattern, drillFor } from "@/lib/practice";
-import type { Point, Scene, SlotName, StepResult } from "@/types";
+import type { Point, Role, Scene, StepResult } from "@/types";
 
 // The catalogue entry has only the fight's names: its data loads on its own.
 const fight = await loadFight(fightById(process.env.FIGHT) ?? FIGHTS[0]);
-const SLOTS = READY_SLOTS;
+const ROLES = READY_ROLES;
 const CODES = "2222 2345 3K7Q 4ZZ9 5MPA 6BXR 7HJW 8C3T 9DLE AF4N".split(" ");
 /** How far apart the sampled points are, in arena units. */
 const GRID = 0.5;
 
-/** The worst case of each step, over both slots and every code: how many sampled points of its
-    area are in an attack, and which slots it happens for. */
-type Worst = Map<string, { bad: number; total: number; example: Point; attack: string; slots: Set<SlotName> }>;
+/** The worst case of each step, over both roles and every code: how many sampled points of its
+    area are in an attack, and which roles it happens for. */
+type Worst = Map<string, { bad: number; total: number; example: Point; attack: string; roles: Set<Role> }>;
 
 /** Answers each step of a scene with its correct spot, and samples each step's whole area. */
-function sweep(s: SlotName, where: string, scene: Scene, worst: Worst): void {
+function sweep(s: Role, where: string, scene: Scene, worst: Worst): void {
   const floor = scene.overlays.filter((o) => o.t === "puddle");
   const results: StepResult[] = [];
   scene.steps.forEach((step, i) => {
@@ -60,8 +60,8 @@ function sweep(s: SlotName, where: string, scene: Scene, worst: Worst): void {
       const key = `${where}, step ${i + 1}`;
       const prev = worst.get(key);
       if (bad && (!prev || bad / total > prev.bad / prev.total))
-        worst.set(key, { bad, total, example, attack, slots: new Set([...(prev?.slots ?? []), s]) });
-      else if (bad && prev) prev.slots.add(s);
+        worst.set(key, { bad, total, example, attack, roles: new Set([...(prev?.roles ?? []), s]) });
+      else if (bad && prev) prev.roles.add(s);
     }
     const p = step.stand ?? zoneCenter(zone);
     results.push({ spot: p, correct: true, zone, drop: step.drop ? p : null });
@@ -70,7 +70,7 @@ function sweep(s: SlotName, where: string, scene: Scene, worst: Worst): void {
 
 test(`every point of each correct area in ${fight.id} is out of its step's attacks`, () => {
   const worst: Worst = new Map();
-  for (const s of SLOTS)
+  for (const s of ROLES)
     for (const code of CODES) {
       for (const drill of fight.drills.filter((d) => drillFor(d, s)))
         sweep(s, `Practice ${drill.id}`, buildPattern(drill, s, code).scene, worst);
@@ -78,7 +78,7 @@ test(`every point of each correct area in ${fight.id} is out of its step's attac
         sweep(s, `Full fight "${seg.title}"`, seg.scene, worst);
     }
   // Every value of every pick, so a pattern that random codes rarely build is checked too.
-  for (const s of SLOTS)
+  for (const s of ROLES)
     for (const row of fight.fullFight.rows)
       for (const [value] of row.options)
         for (const code of CODES.slice(0, 3))
@@ -88,7 +88,7 @@ test(`every point of each correct area in ${fight.id} is out of its step's attac
     .sort(([a], [b]) => a.localeCompare(b))
     .map(
       ([key, w]) =>
-        `${key} (${[...w.slots].join(", ")}): ${w.bad} of ${w.total} points in an attack (${w.attack}), for example (${w.example.join(", ")})`,
+        `${key} (${[...w.roles].join(", ")}): ${w.bad} of ${w.total} points in an attack (${w.attack}), for example (${w.example.join(", ")})`,
     );
   expect(found).toEqual([]);
   // It builds every pattern and samples every area, so it runs longer than a unit test.

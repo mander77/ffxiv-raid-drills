@@ -16,7 +16,7 @@ test("a timed card: when the time to read and decide runs out, you froze", () =>
   vi.useFakeTimers();
   const onTimeout = vi.fn();
   const onAnswer = vi.fn();
-  render(<QuestionCard item={CARD} slot="H1" decideSecs={4} onAnswer={onAnswer} onNext={() => {}} onTimeout={onTimeout} />);
+  render(<QuestionCard item={CARD} you="H1" decideSecs={4} onAnswer={onAnswer} onNext={() => {}} onTimeout={onTimeout} />);
   assert.ok(screen.getByText("Read"));
   assert.ok(screen.getByRole("progressbar", { name: "Time to read" }));
   // Reading takes at least 2 seconds; a card's text never takes a minute.
@@ -32,7 +32,7 @@ test("a timed card: when the time to read and decide runs out, you froze", () =>
 test("a timed card answered in time does not time out", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const onTimeout = vi.fn();
-  render(<QuestionCard item={CARD} slot="H1" decideSecs={4} onAnswer={() => {}} onNext={() => {}} onTimeout={onTimeout} />);
+  render(<QuestionCard item={CARD} you="H1" decideSecs={4} onAnswer={() => {}} onNext={() => {}} onTimeout={onTimeout} />);
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
   await user.click(within(screen.getByRole("group", { name: "Answers" })).getAllByRole("button")[0]);
   act(() => {

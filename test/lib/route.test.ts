@@ -3,7 +3,7 @@
 // made-up test fight; M11S's own moments are in test/data/fights/m11s/route.test.ts.
 import { assert, describe } from "vitest";
 import { dist, inZone, rotZone, thrownTo } from "../../src/lib/geometry";
-import { READY_SLOTS } from "../../src/lib/party";
+import { READY_ROLES } from "../../src/lib/party";
 import { restOf } from "../../src/lib/rest";
 import {
   clickRoute,
@@ -35,14 +35,14 @@ const START: Point = [50, 60];
 const LATE_KNOWN = [
   // When the sixth weapon is a sword, OT stands in its pocket NE and runs around two tornadoes to the
   // south tornado's bait (Hector's video, 6:25): about 0.6 seconds late without Sprint. Owner to check.
-  { fight: "m11s", slot: "OT", title: "Tornadoes", max: 0.7 },
+  { fight: "m11s", role: "OT", title: "Tornadoes", max: 0.7 },
 ];
 
 describe.each(ENGINE_FIGHTS)("$id", (data) => {
   const fight = (code: string): Fight => data.fullFight.build("H1", code, data.fullFight.random);
 
   test("the correct route has one stop for every step of the fight, in time order", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-    for (const s of READY_SLOTS)
+    for (const s of READY_ROLES)
       eachFight(fights(data, s), (f) => {
         const route = routeOf(f);
         assert.equal(
@@ -58,7 +58,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   test("every spot of the correct route is a correct answer, so the watched run scores all correct", {
     timeout: MANY_FIGHTS_TIMEOUT,
   }, ({ fights }) => {
-    for (const s of READY_SLOTS)
+    for (const s of READY_ROLES)
       eachFight(fights(data, s), (f) => {
         const route = routeOf(f);
         f.segs.forEach((seg, si) => {
@@ -83,7 +83,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   }) => {
     const late: string[] = [];
     const known = LATE_KNOWN.filter((k) => k.fight === data.id);
-    for (const s of READY_SLOTS)
+    for (const s of READY_ROLES)
       eachFight(fights(data, s), (f) => {
         const route = routeOf(f);
         // A look-ahead stop is never reached on purpose, so it does not count.
@@ -91,8 +91,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           const seg = f.segs[st.si];
           // How far short the runner is at the hit, in seconds of running. A dropped puddle
           // counts when it drops, before it goes off, so the runner leaves it then.
-          const short = dist(runnerAt(route, st.hitTime, restOf(f, f.slot)).at, st.spot) / MOVEMENT_SPEED;
-          if (short > 0.5 && !known.some((k) => k.slot === s && seg.title === k.title && short <= k.max))
+          const short = dist(runnerAt(route, st.hitTime, restOf(f, f.role)).at, st.spot) / MOVEMENT_SPEED;
+          if (short > 0.5 && !known.some((k) => k.role === s && seg.title === k.title && short <= k.max))
             late.push(`${s} ${seg.title} step ${st.j + 1}: ${short.toFixed(2)} s`);
         }
       });
@@ -102,7 +102,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   });
 
   test("a step with a spot to stand on (a sword's pocket) sends the route to that spot", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-    for (const s of READY_SLOTS)
+    for (const s of READY_ROLES)
       eachFight(fights(data, s), (f) => {
         for (const st of routeOf(f)) {
           const stand = f.segs[st.si].scene.steps[st.j].stand;
@@ -112,7 +112,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   });
 
   test("in a quiet stretch the runner pre-positions for the next mechanic", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-    for (const s of READY_SLOTS)
+    for (const s of READY_ROLES)
       eachFight(fights(data, s), (f) => {
         const route = routeOf(f),
           moves = route.filter((st) => !st.lookAhead);
@@ -120,15 +120,15 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           if (k && st.showTime - moves[k - 1].hitTime < REST_GAP) return;
           // When the mechanic shows, the runner already stands on its pre-position. The runner does
           // not take a step of half a unit or less, so it can stand that close instead.
-          const at = runnerAt(route, st.showTime, restOf(f, f.slot)).at;
-          const pre = st.pre ?? restOf(f, f.slot)(st.showTime).p;
+          const at = runnerAt(route, st.showTime, restOf(f, f.role)).at;
+          const pre = st.pre ?? restOf(f, f.role)(st.showTime).p;
           assert.isAtMost(dist(at, pre), 0.5, `${f.segs[st.si].title}: at ${at}, not ${pre}`);
         });
       });
   });
 
   test("the watched run shows no weapon spot before the boss turns to the first weapon", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-    for (const s of READY_SLOTS)
+    for (const s of READY_ROLES)
       eachFight(fights(data, s), (f) => {
         const route = routeOf(f);
         f.segs.forEach((seg, si) => {
@@ -136,7 +136,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           const first = seg.scene.steps.length - seg.turn.hidden;
           for (const st of route.filter((x) => x.si === si && x.j >= first)) assert.isAtLeast(st.showTime, seg.turn.at, seg.title);
           // Just before he turns, the target (and its blue area) is not a weapon spot yet.
-          const before = runnerAt(route, seg.turn.at - 0.05, restOf(f, f.slot)).target;
+          const before = runnerAt(route, seg.turn.at - 0.05, restOf(f, f.role)).target;
           assert.isFalse(before?.si === si && before.j >= first, `${seg.title}: a weapon spot shows before he turns`);
         });
       });
@@ -166,15 +166,15 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     const route = clickRoute(f, [{ si: 1, j: 0, p, t: tClick }]);
     assert.equal(route[0].clickTime, tClick);
     assert.isUndefined(route[0].pre, "your own route takes no pre-position");
-    assert.isTrue(near(runnerAt(route, tClick - 0.1, restOf(f, f.slot)).at, restOf(f, f.slot)(0).p), "before the click it stands still");
+    assert.isTrue(near(runnerAt(route, tClick - 0.1, restOf(f, f.role)).at, restOf(f, f.role)(0).p), "before the click it stands still");
     // Half a second after the click it is half a second of running on its way.
-    assert.closeTo(dist(runnerAt(route, tClick + 0.5, restOf(f, f.slot)).at, restOf(f, f.slot)(0).p), MOVEMENT_SPEED * 0.5, 1e-6);
-    assert.isTrue(near(runnerAt(route, seg.due[0], restOf(f, f.slot)).at, p), "on the spot when the hit lands");
+    assert.closeTo(dist(runnerAt(route, tClick + 0.5, restOf(f, f.role)).at, restOf(f, f.role)(0).p), MOVEMENT_SPEED * 0.5, 1e-6);
+    assert.isTrue(near(runnerAt(route, seg.due[0], restOf(f, f.role)).at, p), "on the spot when the hit lands");
   });
 
   test("your marker in the run goes from click to click: a new click never moves it before the click", () => {
     const f = fight("K7Q2"),
-      rest = restOf(f, f.slot);
+      rest = restOf(f, f.role);
     // Two mechanics apart, with a quiet stretch between them: a click of each.
     const [a, b] = [0, f.segs.findIndex((seg, si) => si > 0 && seg.from - f.segs[si - 1].due[f.segs[si - 1].due.length - 1] >= REST_GAP)];
     const first = { si: a, j: 0, p: [50, 20] as Point, t: f.segs[a].due[0] - 1 };

@@ -54,7 +54,7 @@ test("on a phone, the arena stays still through the whole fight in Watch the Cor
 });
 
 test("on a phone, the arena stays still through a Practice drill", async ({ page }) => {
-  // H1 (the slot a new player starts on) gets the longest prompt of all here, at step 2.
+  // H1 (the role a new player starts on) gets the longest prompt of all here, at step 2.
   await page.goto("/practice/m-ecl-start/R4DZ");
   await expect(page.getByRole("button", { name: "Show Me" })).toBeVisible();
   await scrollToArena(page, 120);

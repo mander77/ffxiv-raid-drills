@@ -4,7 +4,7 @@
 
 import { angOf, CENTER } from "../../../../lib/geometry";
 import { drillPicture, type PartySizes, spotsOf } from "../../../../lib/picture";
-import type { Overlay, Picture, Point, SlotName, Zone } from "../../../../types";
+import type { Overlay, Picture, Point, Role, Zone } from "../../../../types";
 import { ATTACK, COMET_R, inYalms, proteanCone, REACH, raidwide, SPREAD_R, spreadHit } from "../attacks";
 import { drillById } from "../drills";
 import { atAngle, type JumpWeapon, type JumpWeaponType } from "../mechanics/weapons";
@@ -60,6 +60,6 @@ export const PARTY_SIZES: PartySizes = { reach: REACH, rockR: COMET_R };
 const LEGACY_MARKS: Record<string, { after: boolean }> = { "m-raw-axe": { after: true }, "m-raw-scythe": { after: true } };
 
 /** Step k of the M11S drill `id` as a picture (drillPicture in lib/picture.ts). */
-export function fromDrill(id: string, s: SlotName, v: string | null = null, k = 0): Picture & { zone: Zone; hits: Overlay[] } {
+export function fromDrill(id: string, s: Role, v: string | null = null, k = 0): Picture & { zone: Zone; hits: Overlay[] } {
   return drillPicture(drillById(id), s, v, k, { ...PARTY_SIZES, legacy: LEGACY_MARKS[id] });
 }

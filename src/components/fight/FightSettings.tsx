@@ -17,7 +17,7 @@ import { useFight } from "../../hooks/useFight";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { partyOf } from "../../lib/party";
 import { choicesText } from "../../lib/watch";
-import { useSlotStore } from "../../stores/slot";
+import { useRoleStore } from "../../stores/role";
 import type { ChoiceRow, Choices } from "../../types";
 import { DragHandleIcon, SettingsIcon } from "../icons";
 
@@ -35,9 +35,9 @@ export interface FightSettingsProps {
 export function FightSettings({ code, choices, onChange }: FightSettingsProps) {
   const wide = useMediaQuery("(min-width: 768px)");
   const { fullFight: clock } = useFight();
-  const slot = useSlotStore((s) => s.slot);
-  /** The picks that matter to your role (ChoiceRow.roles): a melee has no Ecliptic puddles. */
-  const rows = clock.rows.filter((r) => !r.jobTypes || r.jobTypes.includes(partyOf(slot).jobType));
+  const role = useRoleStore((s) => s.role);
+  /** The picks that matter to your job type (ChoiceRow.jobTypes): a melee has no Ecliptic puddles. */
+  const rows = clock.rows.filter((r) => !r.jobTypes || r.jobTypes.includes(partyOf(role).jobType));
   /** Save one pick. The fight's clean checks it, so only a known value is kept. */
   const set = (key: string, value: string): void => onChange(clock.clean({ ...choices, [key]: value }));
   return (

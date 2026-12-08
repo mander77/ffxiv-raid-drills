@@ -14,13 +14,13 @@
 // No list here proves that a mechanic is complete: the review still reads every step.
 import { expect, test } from "vitest";
 import { FIGHTS, fightById, loadFight } from "@/data/fights";
-import { READY_SLOTS } from "@/lib/party";
+import { READY_ROLES } from "@/lib/party";
 import { drillFor } from "@/lib/practice";
-import type { Choices, Fight, Scene, SlotName, Step } from "@/types";
+import type { Choices, Fight, Role, Scene, Step } from "@/types";
 
 // The catalogue entry has only the fight's names: its data loads on its own.
 const fight = await loadFight(fightById(process.env.FIGHT) ?? FIGHTS[0]);
-const SLOTS = READY_SLOTS;
+const ROLES = READY_ROLES;
 const CODES = "2222 2345 3K7Q 4ZZ9 5MPA 6BXR 7HJW 8C3T 9DLE AF4N".split(" ");
 /** How far, in seconds, a site time may be from a source time and still count as the same. */
 const NEAR = 1.5;
@@ -68,7 +68,7 @@ const isMarker = (l: Line): boolean => l.name.startsWith("--") || l.name.endsWit
 const near = (a: number, b: number): boolean => Math.abs(a - b) <= NEAR;
 
 /** Every pick value of the full fight, one build each, plus the random builds. */
-function allBuilds(s: SlotName): Fight[] {
+function allBuilds(s: Role): Fight[] {
   const { fullFight } = fight;
   const builds: Fight[] = CODES.map((code) => fullFight.build(s, code, fullFight.random));
   for (const row of fullFight.rows)
@@ -100,7 +100,7 @@ function quietSteps(where: string, scene: Scene, out: Set<string>): void {
 test(`coverage of ${fight.id}: every cast, ability and state is on the site and drawn`, () => {
   expect(gen, `no source.gen.ts for ${fight.id}`).toBeDefined();
   const lines = gen.CACTBOT_LINES.filter((l) => !isMarker(l));
-  const builds = SLOTS.flatMap(allBuilds);
+  const builds = ROLES.flatMap(allBuilds);
   const report: string[] = [];
 
   /** True when a full-fight stretch plays the time, or a hit on the clock falls near it. */
@@ -155,7 +155,7 @@ test(`coverage of ${fight.id}: every cast, ability and state is on the site and 
   // 5. Steps that resolve something but draw nothing on the arena, in Practice (every variant)
   //    and in the full fight (every pick).
   const quiet = new Set<string>();
-  for (const s of SLOTS)
+  for (const s of ROLES)
     for (const drill of fight.drills.filter((d) => drillFor(d, s)))
       for (const v of drill.variants ?? [null]) quietSteps(`Practice ${drill.id}${v ? ` (${v})` : ""}`, drill.build(s, v), quiet);
   for (const f of builds) for (const seg of f.segs) quietSteps(`Full fight "${seg.title}"`, seg.scene, quiet);

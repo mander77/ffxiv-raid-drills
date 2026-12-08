@@ -4,8 +4,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { useFight } from "../../hooks/useFight";
 import { quickRound } from "../../lib/quickRound";
 import { scoresOf, useProgressStore } from "../../stores/progress";
+import { useRoleStore } from "../../stores/role";
 import { useSettingsStore } from "../../stores/settings";
-import { useSlotStore } from "../../stores/slot";
 import { QuestionCard } from "../quiz/QuestionCard";
 import { Tally } from "../Tally";
 
@@ -26,26 +26,26 @@ const NO_COUNTS: Counts = { correct: 0, incorrect: 0, froze: 0 };
     card gives you time to read, then the seconds you chose to decide. When the time runs out, you
     froze. At the end: your counts, and Go again. */
 export function QuickRound({ onBack }: QuickRoundProps) {
-  const slot = useSlotStore((s) => s.slot);
+  const role = useRoleStore((s) => s.role);
   const fight = useFight();
   const secs = useSettingsStore((s) => s.secs);
   const score = useProgressStore((s) => s.score);
   // The cards are picked once per round, when it starts.
-  const [cards, setCards] = useState(() => quickRound(fight, scoresOf(useProgressStore.getState(), fight.id, slot)));
+  const [cards, setCards] = useState(() => quickRound(fight, scoresOf(useProgressStore.getState(), fight.id, role)));
   const [i, setI] = useState(0);
   const [counts, setCounts] = useState<Counts>(NO_COUNTS);
 
   function again(): void {
-    setCards(quickRound(fight, scoresOf(useProgressStore.getState(), fight.id, slot)));
+    setCards(quickRound(fight, scoresOf(useProgressStore.getState(), fight.id, role)));
     setI(0);
     setCounts(NO_COUNTS);
   }
   function handleAnswer(id: string, correct: boolean): void {
-    score({ fightId: fight.id, slot, id, correct });
+    score({ fightId: fight.id, role, id, correct });
     setCounts((c) => (correct ? { ...c, correct: c.correct + 1 } : { ...c, incorrect: c.incorrect + 1 }));
   }
   function handleTimeout(id: string): void {
-    score({ fightId: fight.id, slot, id, correct: false });
+    score({ fightId: fight.id, role, id, correct: false });
     setCounts((c) => ({ ...c, froze: c.froze + 1 }));
   }
 
@@ -79,9 +79,9 @@ export function QuickRound({ onBack }: QuickRoundProps) {
   const item = cards[i];
   return (
     <QuestionCard
-      key={`${i}-${item.id}-${slot}`}
+      key={`${i}-${item.id}-${role}`}
       item={item}
-      slot={slot}
+      you={role}
       decideSecs={secs}
       top={
         <div className="flex items-center justify-between gap-3">

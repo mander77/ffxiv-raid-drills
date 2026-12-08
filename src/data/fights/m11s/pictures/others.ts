@@ -1,10 +1,10 @@
 import { ALL, at, ring, say, show, target } from "../../../../lib/picture";
-import type { Picture, SlotName } from "../../../../types";
+import type { Picture, Role } from "../../../../types";
 import { BOSS } from "../mechanics/shared";
 import { FAKE, fakeCircle } from "./helpers";
 
 /** These Learn pictures, by card id. */
-export const OTHER_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
+export const OTHER_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
   "k-charyb": () => {
     const mt = at(22.5, 20);
     return {

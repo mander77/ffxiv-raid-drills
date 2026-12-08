@@ -3,15 +3,15 @@
 import { assert, describe, test } from "vitest";
 import { activeSeg } from "../../src/lib/fight";
 import { angOf, dist } from "../../src/lib/geometry";
-import { partyOf, SLOT_NAMES } from "../../src/lib/party";
+import { partyOf, ROLE_NAMES } from "../../src/lib/party";
 import { partyRoutes } from "../../src/lib/partyRoute";
 import { restOf, restSpot } from "../../src/lib/rest";
 import { correctRoute, runnerAt } from "../../src/lib/route";
 import { bossAfter } from "../../src/lib/scene";
-import type { Boss, Point, SlotName } from "../../src/types";
+import type { Boss, Point, Role } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 
-const TANKS: SlotName[] = ["MT", "OT"];
+const TANKS: Role[] = ["MT", "OT"];
 /** A mark is 4.8 units across: neighbours may overlap a little, but no closer than this. */
 const MARKS_SHOW = 4.5;
 
@@ -34,7 +34,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
 
   test("the rest formation: the tanks in front of the boss, the six others on his back, the tanks and melee in max melee", () => {
     for (const boss of BOSSES) {
-      const spots = SLOT_NAMES.map((who) => [who, restSpot(who, boss, REACH)] as const);
+      const spots = ROLE_NAMES.map((who) => [who, restSpot(who, boss, REACH)] as const);
       for (const [who, p] of spots) {
         const r = dist(p, [boss.x, boss.y]);
         assert.isAbove(r, REACH.hitbox, `${who} stands outside his hitbox`);
@@ -54,8 +54,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   });
 
   test("the rest formation turns and moves with the boss", () => {
-    const at = (who: SlotName, boss: Boss): Point => restSpot(who, boss, REACH);
-    for (const who of SLOT_NAMES) {
+    const at = (who: Role, boss: Boss): Point => restSpot(who, boss, REACH);
+    for (const who of ROLE_NAMES) {
       // A quarter turn clockwise round the middle: (x, y) goes to (100 - y, x).
       const [x, y] = at(who, { x: 50, y: 50, f: 0 });
       const turned = at(who, { x: 50, y: 50, f: 90 });
@@ -74,7 +74,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       // Just after the mechanic's last hit, the boss stays where it left him.
       const t = seg.due[seg.due.length - 1] + 1;
       const { boss } = bossAfter(f, t);
-      for (const who of SLOT_NAMES) assert.deepEqual(restOf(f, who)(t).p, restSpot(who, boss, f.reach), `${seg.title}: ${who}`);
+      for (const who of ROLE_NAMES) assert.deepEqual(restOf(f, who)(t).p, restSpot(who, boss, f.reach), `${seg.title}: ${who}`);
     }
   });
 

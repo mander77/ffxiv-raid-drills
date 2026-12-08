@@ -9,7 +9,7 @@ import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render } from "../../render";
 
 /** The mechanics in Practice order. */
-// The list shows the drills of your slot, H1 here: a healer plays no tank drill.
+// The list shows the drills of your role, H1 here: a healer plays no tank drill.
 const IN_ORDER = drillsFor(TEST_FIGHT.drills, "H1");
 
 /** Draw the list along `axis`, with the last mechanic on screen. */

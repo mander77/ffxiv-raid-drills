@@ -4,13 +4,13 @@ import { cleanup, screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { FightArena } from "../../../src/components/fight/FightArena";
 import { type FightMode, type FightState, newFightState, seek, tickFight, viewOf } from "../../../src/lib/fight";
-import { SLOT_NAMES } from "../../../src/lib/party";
-import type { FightSeg, Hit, SlotName, TakeTether } from "../../../src/types";
+import { ROLE_NAMES } from "../../../src/lib/party";
+import type { FightSeg, Hit, Role, TakeTether } from "../../../src/types";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render, renderOnClock } from "../../render";
 
-/** The test fight on the clock for slot s, paused. */
-const clockOf = (mode: FightMode, s: SlotName = "H1"): FightState =>
+/** The test fight on the clock for role s, paused. */
+const clockOf = (mode: FightMode, s: Role = "H1"): FightState =>
   newFightState(mode, TEST_FIGHT.fullFight.build(s, "K7Q2", {}), { paused: true });
 
 /** The full fight a moment into its first mechanic. */
@@ -29,19 +29,19 @@ function segWith(s: FightState, has: (seg: FightSeg) => unknown): FightSeg {
 
 /** The arena of the player at fight time t, after the frame that fills in the correct moves the
     seek jumped over. Returns the page's body; the next call cleans it up. */
-function arenaAt(s: FightState, t: number, slot: SlotName = "H1"): HTMLElement {
+function arenaAt(s: FightState, t: number, role: Role = "H1"): HTMLElement {
   cleanup();
   seek(s, t);
   tickFight(s, 0, 1);
   const frame = renderOnClock(
-    <FightArena view={viewOf(s)} slot={slot} correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+    <FightArena view={viewOf(s)} you={role} correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
   );
   frame(s);
   return document.body;
 }
 
 test("in the run, the arena's name says that a click picks where you stand", () => {
-  render(<FightArena view={firstMechanic("run")} slot="H1" correctLabel pickSpot hit={null} replay={0} onPointClick={() => {}} />);
+  render(<FightArena view={firstMechanic("run")} you="H1" correctLabel pickSpot hit={null} replay={0} onPointClick={() => {}} />);
   assert.ok(screen.getByRole("img", { name: "Arena map. Click where you stand." }));
 });
 
@@ -49,7 +49,7 @@ test("on the player, a click pauses, so the arena's name does not ask for one", 
   render(
     <FightArena
       view={firstMechanic("watch")}
-      slot="H1"
+      you="H1"
       correctLabel={false}
       pickSpot={false}
       hit={null}
@@ -75,7 +75,7 @@ test("a hit with an area flashes only its area; one without flashes the whole fl
     render(
       <FightArena
         view={firstMechanic("run")}
-        slot="H1"
+        you="H1"
         correctLabel
         pickSpot
         hit={{ n: 1, hit, at: [50, 50], tanks: { MT: [50, 30], OT: [50, 20] } }}
@@ -108,7 +108,7 @@ test("the other players show in every mechanic of the fight", () => {
   for (const seg of s.fight.segs) {
     seek(s, seg.from + 0.1);
     const { container, unmount } = render(
-      <FightArena view={viewOf(s)} slot="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+      <FightArena view={viewOf(s)} you="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
     );
     const names = [...container.querySelectorAll(".party .mk text")].map((t) => t.textContent ?? "");
     unmount();
@@ -190,18 +190,18 @@ const youMark = (container: HTMLElement): number[] =>
 test("a taken tether ends at its player while they stand on it, and at its rock before", () => {
   let held = 0,
     toRock = 0;
-  for (const slot of SLOT_NAMES) {
-    const s = clockOf("watch", slot);
+  for (const role of ROLE_NAMES) {
+    const s = clockOf("watch", role);
     const segs = s.fight.segs.filter((x) => x.scene.tethers?.take && x.tethers);
-    assert.isNotEmpty(segs, `${slot}: the test fight has a taken tether`);
+    assert.isNotEmpty(segs, `${role}: the test fight has a taken tether`);
     for (const seg of segs) {
       const lines = seg.scene.tethers?.take?.lines ?? [];
       const { from, until } = seg.tethers ?? { from: 0, until: 0 };
       const tethersAt = (t: number) => {
-        const container = arenaAt(s, t, slot);
+        const container = arenaAt(s, t, role);
         return { cords: shownTethers(container, ""), marks: partyMarks(container), me: youMark(container) };
       };
-      const name = `${slot} ${seg.title}`;
+      const name = `${role} ${seg.title}`;
       // Over the mechanic, each tether runs from its portal to its player once they stand on its
       // line, and to its rock until then.
       for (let t = from + 0.5; t < until; t += 1) {
@@ -209,7 +209,7 @@ test("a taken tether ends at its player while they stand on it, and at its rock 
         for (const l of lines) {
           const cord = cords.find((c) => near(c.from, [l.portal.x, l.portal.y]));
           assert.ok(cord, `${name} at ${t}: ${l.by}'s tether shows`);
-          const holder = l.by === slot ? me : marks.get(l.by);
+          const holder = l.by === role ? me : marks.get(l.by);
           assert.ok(holder, `${name} at ${t}: ${l.by} is drawn`);
           if (!cord || !holder) continue;
           if (onLine(l, holder)) {
@@ -232,16 +232,16 @@ test("a taken tether ends at its player while they stand on it, and at its rock 
 });
 
 test("in the run, another player's taken tether runs to its rock until you answer", () => {
-  for (const slot of SLOT_NAMES) {
-    const s = clockOf("run", slot);
+  for (const role of ROLE_NAMES) {
+    const s = clockOf("run", role);
     const segs = s.fight.segs.filter((x) => x.scene.tethers?.take && x.tethers);
-    assert.isNotEmpty(segs, `${slot}: the test fight has a taken tether`);
+    assert.isNotEmpty(segs, `${role}: the test fight has a taken tether`);
     for (const seg of segs) {
       // No answer yet: the others stay where they were, off the tether's line.
-      const cords = shownTethers(arenaAt(s, (seg.tethers?.until ?? 0) - 0.5, slot), "");
+      const cords = shownTethers(arenaAt(s, (seg.tethers?.until ?? 0) - 0.5, role), "");
       for (const l of seg.scene.tethers?.take?.lines ?? []) {
         const cord = cords.find((c) => near(c.from, [l.portal.x, l.portal.y]));
-        assert.ok(cord && near(cord.to, l.rock), `${slot} ${seg.title}: ${l.by}'s tether still runs to its rock`);
+        assert.ok(cord && near(cord.to, l.rock), `${role} ${seg.title}: ${l.by}'s tether still runs to its rock`);
       }
     }
   }

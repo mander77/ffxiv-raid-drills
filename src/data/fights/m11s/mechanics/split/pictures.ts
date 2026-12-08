@@ -23,8 +23,8 @@ import {
   yourSpot,
 } from "../../../../../lib/picture";
 import { withSeed } from "../../../../../lib/random";
-import { byLp, bySlot } from "../../../../../lib/slots";
-import type { Overlay, Picture, Point, Preview, RectZone, Scene, SlotName } from "../../../../../types";
+import { byLp, byRole } from "../../../../../lib/roles";
+import type { Overlay, Picture, Point, Preview, RectZone, Role, Scene } from "../../../../../types";
 import { ATTACK, FLATLINER_KNOCKBACK, fireBreath, flatlinerThrow, inYalms, PLATFORM_X, TOWER_KNOCKBACK, TOWER_R } from "../../attacks";
 import { FAKE, fakeCircle, fromDrill, PARTY_SIZES, spreadHits, stackHit } from "../../pictures/helpers";
 import { BOSS } from "../shared";
@@ -56,21 +56,21 @@ const TOWER_NW = SPLIT_TOWER.west.north,
 /** A throw whose distance no source gives: one knockback arrow to the spot the picture chooses. */
 const thrown = ATTACK.thrown;
 /** The example quadrant of the card on towers 2 and 3: your first tower's platform, at its other end. */
-const towers23Example = (s: SlotName): { side: SplitSide; end: SplitEnd } => ({
+const towers23Example = (s: Role): { side: SplitSide; end: SplitEnd } => ({
   side: homeSide(s),
   end: otherEnd(firstTowerEnd(s)),
 });
 /** The tethered player on an Arena Split example: your light party's tank, or for a tank, its ranged. */
-const tetheredMark = (s: SlotName, p: Point): Overlay =>
+const tetheredMark = (s: Role, p: Point): Overlay =>
   isTank(s) ? mark(...p, byLp(s, "R1", "R2"), "D") : mark(...p, byLp(s, "MT", "OT"), "T");
 
 /* The drill scenes the pictures below show, each built one way, so a picture, its other players
    (SPLIT_PARTY) and their tethers always agree. */
 /** The first towers, with your tether's portal on your own side. */
-const kbScene = (s: SlotName): Scene =>
+const kbScene = (s: Role): Scene =>
   withSeed("k-split-kb", () => firstTowersScene(s, { portal: portalAt(homeSide(s), "north", "west") }, "west"));
 /** The example round with no tether for you: the west side's portals near the ends, and four others tethered. */
-const fbScene = (s: SlotName): Scene =>
+const fbScene = (s: Role): Scene =>
   splitRound(s, {
     tether: false,
     side: homeSide(s),
@@ -80,15 +80,15 @@ const fbScene = (s: SlotName): Scene =>
     plan: lineupPlan(s, false, { side: homeSide(s), end: "north" }),
   });
 /** The second towers, with your last marker at the other end of your first tower's platform. */
-const towers23Scene = (s: SlotName): Scene => {
+const towers23Scene = (s: Role): Scene => {
   const { side, end } = towers23Example(s);
   return withSeed("k-split-towers23", () => splitTowers(s, side, end, null, "west"));
 };
 /** The lineup card's round: your tank tethered at your end, as its third answer draws. */
-function cornerScene(s: SlotName): Scene {
+function cornerScene(s: Role): Scene {
   const side = homeSide(s),
     covered = byLp<"inner" | "outer">(s, "inner", "outer");
-  const order = bySlot<SlotName[]>(s, {
+  const order = byRole<Role[]>(s, {
     H1: ["MT", "M1", "R1", "OT", "R2", "M2", "H2"],
     H2: ["MT", "R1", "M1", "H1", "OT", "M2", "R2"],
     M1: ["MT", "H1", "R1", "OT", "R2", "M2", "H2"],
@@ -110,7 +110,7 @@ function cornerScene(s: SlotName): Scene {
 
 /** These Learn pictures, by card id. The other tethered players' tethers show on the answer
     picture, with the other players (tethers.party). */
-export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = {
+export const SPLIT_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
   // Flatliner knocks everyone back from the boss before the split, so each spot gets a knockback arrow.
   // No source gives its distance: the arrow ends at the lineup spot (the app's choice).
   // The drill's second step, the lineup spot. Each answer stands close to the boss, where
@@ -341,7 +341,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
 
 /** Where the other players stand on these answer pictures, for the pictures that do not get it
     from their drill step (fromDrill). */
-export const SPLIT_PARTY: Partial<Record<string, (s: SlotName) => Partial<Record<SlotName, Point>>>> = {
+export const SPLIT_PARTY: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>>> = {
   "k-split-kb": (s) => sceneParty(kbScene(s), 0, PARTY_SIZES),
   "k-split-fb": (s) => sceneParty(fbScene(s), 0, PARTY_SIZES, byLp<Point>(s, [29, 42], [71, 58])),
   "k-split-towers23": (s) => sceneParty(towers23Scene(s), 0, PARTY_SIZES),

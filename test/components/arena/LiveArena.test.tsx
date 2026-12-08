@@ -6,19 +6,19 @@ import { assert, test } from "vitest";
 import { LiveArena, type LiveArenaProps } from "../../../src/components/arena/LiveArena";
 import { newFightState, seek, tickFight, viewOf } from "../../../src/lib/fight";
 import { round2, stepZone, takeTetherEnd, zoneCenter } from "../../../src/lib/geometry";
-import { READY_SLOTS } from "../../../src/lib/party";
+import { READY_ROLES } from "../../../src/lib/party";
 import { partyStart, youStart } from "../../../src/lib/partyRoute";
 import { buildPattern, drillFor } from "../../../src/lib/practice";
 import { practiceDrill } from "../../../src/lib/reference";
 import { restSpot } from "../../../src/lib/rest";
-import type { Scene, SlotName, StepResult } from "../../../src/types";
+import type { Role, Scene, StepResult } from "../../../src/types";
 import { CODES } from "../../codes";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render } from "../../render";
-import { slotsOf } from "../../slots";
+import { rolesOf } from "../../roles";
 
-/** A test fight drill's pattern for slot s. The test fight has no random parts: any code builds it. */
-const patternOf = (id: string, s: SlotName = "H1") => buildPattern(practiceDrill(TEST_FIGHT, id), s, CODES[0]);
+/** A test fight drill's pattern for role s. The test fight has no random parts: any code builds it. */
+const patternOf = (id: string, s: Role = "H1") => buildPattern(practiceDrill(TEST_FIGHT, id), s, CODES[0]);
 
 /** Each step of a scene answered correctly, up to step n: at the step's spot, or the middle of its zone. */
 function answered(scene: Scene, n: number): StepResult[] {
@@ -129,11 +129,11 @@ test("Practice: before your first click your own mark stands at your rest spot, 
 
 test("Practice: before your first click every mechanic shows your own mark once", () => {
   for (const drill of TEST_FIGHT.drills)
-    for (const slot of READY_SLOTS.filter((x) => drillFor(drill, x))) {
-      const { scene, quarterTurns } = buildPattern(drill, slot, CODES[0]);
+    for (const role of READY_ROLES.filter((x) => drillFor(drill, x))) {
+      const { scene, quarterTurns } = buildPattern(drill, role, CODES[0]);
       if (!scene.party) continue;
       render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
-      assert.lengthOf(screen.queryAllByText(slot), 1, `${drill.id} ${slot}`);
+      assert.lengthOf(screen.queryAllByText(role), 1, `${drill.id} ${role}`);
       cleanup();
     }
 });
@@ -162,7 +162,7 @@ test("a tether of yours follows you, red until it is stretched, and the others' 
 
 test("every tethered player has a tether from their portal to their mark, at every step", () => {
   const drill = practiceDrill(TEST_FIGHT, "t-split");
-  for (const s of slotsOf(TEST_FIGHT, drill.id)) {
+  for (const s of rolesOf(TEST_FIGHT, drill.id)) {
     const { scene, quarterTurns } = buildPattern(drill, s, CODES[0]),
       others = scene.tethers?.party ?? {};
     assert.isNotEmpty(Object.keys(others), `${s}: the others' tethers`);
@@ -218,18 +218,18 @@ test("a tether a player takes runs to its rock until they take it, then to them"
     unmount();
     return cords;
   };
-  for (const slot of READY_SLOTS) {
-    const { scene, quarterTurns } = patternOf("t-look", slot);
+  for (const role of READY_ROLES) {
+    const { scene, quarterTurns } = patternOf("t-look", role);
     const lines = scene.tethers?.take?.lines ?? [];
-    assert.isNotEmpty(lines, `${slot}: a tether to take`);
+    assert.isNotEmpty(lines, `${role}: a tether to take`);
     const props = { scene, quarterTurns, hint: false };
     // While the first step is asked, each runs to its rock, unless its player starts on its line.
     const asked = endsOf({ ...props, results: [], showLast: false });
     const others = partyStart(scene, quarterTurns, TEST_FIGHT.arena);
     for (const l of lines) {
-      const start = l.by === slot ? youStart(scene, quarterTurns, TEST_FIGHT.arena) : others.get(l.by);
+      const start = l.by === role ? youStart(scene, quarterTurns, TEST_FIGHT.arena) : others.get(l.by);
       const end = takeTetherEnd(l, start ?? undefined);
-      assert.ok(samePoint(asked.get(`${round2(l.portal.x)},${round2(l.portal.y)}`) ?? [], end), `${slot}: ${l.by}'s runs to ${end}`);
+      assert.ok(samePoint(asked.get(`${round2(l.portal.x)},${round2(l.portal.y)}`) ?? [], end), `${role}: ${l.by}'s runs to ${end}`);
     }
     // Once the step that puts its player on its line is answered, it runs to them.
     const taken = scene.steps.findIndex((st) => lines.every((l) => Array.isArray(st.party?.[l.by])));
@@ -237,11 +237,11 @@ test("a tether a player takes runs to its rock until they take it, then to them"
     const after = endsOf({ ...props, results, showLast: true });
     for (const l of lines) {
       const spot = scene.steps[taken].party?.[l.by];
-      if (!Array.isArray(spot)) throw new Error(`${slot}: ${l.by} has no spot of their own`);
-      assert.notDeepEqual(spot, l.rock, `${slot}: ${l.by} does not stand on the rock`);
+      if (!Array.isArray(spot)) throw new Error(`${role}: ${l.by} has no spot of their own`);
+      assert.notDeepEqual(spot, l.rock, `${role}: ${l.by} does not stand on the rock`);
       assert.ok(
         samePoint(after.get(`${round2(l.portal.x)},${round2(l.portal.y)}`) ?? [], spot),
-        `${slot}: ${l.by}'s tether ends at ${l.by}`,
+        `${role}: ${l.by}'s tether ends at ${l.by}`,
       );
     }
   }
@@ -282,8 +282,8 @@ function drawnRocks(props: LiveArenaProps): Rocks {
 }
 
 test("the full fight: every rock shows from when it lands until it leaves, and a broken one never shows whole again", () => {
-  for (const slot of READY_SLOTS) {
-    const fight = TEST_FIGHT.fullFight.build(slot, CODES[0], {});
+  for (const role of READY_ROLES) {
+    const fight = TEST_FIGHT.fullFight.build(role, CODES[0], {});
     const rocks = fight.rocks ?? [];
     assert.isNotEmpty(rocks, "the test fight has a rock on the clock");
     /** Each rock's spot, with when it lands and when it leaves. */
@@ -303,7 +303,7 @@ test("the full fight: every rock shows from when it lands until it leaves, and a
     while (s.t < last + 2) {
       tickFight(s, 0.05, 1);
       const v = viewOf(s);
-      const when = `${slot}, t=${s.t.toFixed(2)}`;
+      const when = `${role}, t=${s.t.toFixed(2)}`;
       if (v.key !== key) {
         key = v.key;
         now = drawnRocks({ scene: v.scene, quarterTurns: v.quarterTurns, results: v.results, showLast: v.showLast, hint: false });

@@ -2,9 +2,9 @@
 
 import { cutOut, far, fullCircle, MIN_STRETCH, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
 import { CENTER, dist, inArena } from "../../../../../lib/geometry";
-import { markJobType, partyBy, partyOf, SLOT_NAMES } from "../../../../../lib/party";
+import { markJobType, partyBy, partyOf, ROLE_NAMES } from "../../../../../lib/party";
 import { shuffle } from "../../../../../lib/random";
-import type { Boss, Drill, Lines, Overlay, PartySpot, Point, RectZone, Scene, SlotName, Step, Zone } from "../../../../../types";
+import type { Boss, Drill, Lines, Overlay, PartySpot, Point, RectZone, Role, Scene, Step, Zone } from "../../../../../types";
 import { crushingComet, fireAndFury, ORBITAL_LANE, SPREAD_R, spreadHit, VOID_PUDDLE } from "../../attacks";
 import { FAR_WEAPON_RULE, ORBITAL_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE, VOID_OPPOSITE, VOID_STACK_RULE } from "../../rules";
 import { COMET_FIXED_LIST } from "../../spots";
@@ -117,13 +117,13 @@ export function buildOrbital(): { overlays: Overlay[]; steps: Step[] } {
    where the boss stands, `start` is the first puddle spot with its answer, and `f` is his
    facing, which turns the spread spots. `spreadMore` adds lines to the spread answer. */
 const NORTH_START = { p: FIRST_PUDDLE, a: ["North of the boss, in max melee."] };
-function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORTH_START, f = 0, spreadMore: Lines = []): Step[] {
+function voidSteps(s: Role, spread: boolean, c: Point = CENTER, start = NORTH_START, f = 0, spreadMore: Lines = []): Step[] {
   const next = puddleAfter(c);
   const fixed = fixedAround(c, f),
     tankMeleeSpreads = fixed.map((m) => spreadHit(m.p)),
     mine = fixed.find((m) => m.l === s);
   // The whole party drops its puddles together and stacks together (the owner, 2026-11-27).
-  const withYou = Object.fromEntries(SLOT_NAMES.filter((x) => x !== s).map((x): [SlotName, PartySpot] => [x, "you"]));
+  const withYou = Object.fromEntries(ROLE_NAMES.filter((x) => x !== s).map((x): [Role, PartySpot] => [x, "you"]));
   return [
     // Until the first puddle drops, a puddle-sized circle is on every player (BossMod VoidStardustBait).
     {
@@ -180,7 +180,7 @@ function voidSteps(s: SlotName, spread: boolean, c: Point = CENTER, start = NORT
 
 /** Comet for a tank or a melee: your fixed spot (MT NW, OT NE, M1 SW, M2 SE, turned with the boss),
     with the others on theirs. Every other player's spread must miss you. */
-function fixedCometStep(s: SlotName, mine: { p: Point; dir: string }, c: Point, f: number, spreadMore: Lines): Step {
+function fixedCometStep(s: Role, mine: { p: Point; dir: string }, c: Point, f: number, spreadMore: Lines): Step {
   const party = cometParty(s, c, f);
   const spots = Object.values(party).flatMap((p) => (p === undefined || p === "you" ? [] : [p])),
     others = spots.map(spreadHit);
@@ -213,13 +213,13 @@ function fixedCometStep(s: SlotName, mine: { p: Point; dir: string }, c: Point, 
 
 /** Crushing Comet's stack marker on the healer `on`, from the stack step (`stepIndex`) until the party
     stacks. The party drops its puddles together, so the healer stands with you. */
-function cometMark(s: SlotName, on: SlotName, stepIndex: number): Scene["headMark"] {
+function cometMark(s: Role, on: Role, stepIndex: number): Scene["headMark"] {
   return { on: { t: "mark", x: 50, y: 50, label: on, jobType: "H" }, you: on === s, n: 1, stepIndex, follow: true };
 }
 
 /** Comet's spread marker on you, from the spread step (`stepIndex`) until you spread. It shows on your
     last spot (cactbot's head marker 008B: a spread marker on every player). */
-function spreadMarker(s: SlotName, stepIndex: number): Scene["headMark"] {
+function spreadMarker(s: Role, stepIndex: number): Scene["headMark"] {
   return {
     on: { t: "mark", x: 50, y: 50, label: s, jobType: markJobType(partyOf(s).jobType) },
     you: true,
@@ -234,7 +234,7 @@ function spreadMarker(s: SlotName, stepIndex: number): Scene["headMark"] {
    out, so the party finds the first one early, to know how far the run is after the stack or
    spread. Then the scene goes on through all three weapons of this second set, so one drill
    covers the whole stretch. */
-export function voidIntoWeapons(s: SlotName, spread: boolean, A: JumpSet, stackOn: SlotName = s): Scene {
+export function voidIntoWeapons(s: Role, spread: boolean, A: JumpSet, stackOn: Role = s): Scene {
   const first = A.W[0],
     where = WHERE[Math.round(first.a / 45) % 8];
   const steps: Step[] = [
@@ -271,7 +271,7 @@ export function voidIntoWeapons(s: SlotName, spread: boolean, A: JumpSet, stackO
     bossByStep: (n) => (n === 5 ? { ...A.states[0], f: first.a } : A.states[Math.max(0, Math.min(n - 5, A.states.length - 1))]),
     headMark: spread ? spreadMarker(s, 4) : cometMark(s, stackOn, 4),
     steps,
-    party: { slot: s },
+    party: { role: s },
     rule: [
       "Look Ahead: find the first weapon before the puddles.",
       "Its flat side is square to the boss.",
@@ -283,7 +283,7 @@ export function voidIntoWeapons(s: SlotName, spread: boolean, A: JumpSet, stackO
   };
 }
 
-export function voidAgain(s: SlotName, spread: boolean, boss: Boss, stackOn: SlotName = s): Scene {
+export function voidAgain(s: Role, spread: boolean, boss: Boss, stackOn: Role = s): Scene {
   const c: Point = [boss.x, boss.y],
     butt = behind(boss);
   return {
@@ -299,7 +299,7 @@ export function voidAgain(s: SlotName, spread: boolean, boss: Boss, stackOn: Slo
     overlays: [],
     steps: voidSteps(s, spread, c, { p: butt, a: ["Directly behind the boss, in max melee."] }, boss.f ?? 0, VOID_2_SPREAD_RULE),
     headMark: spread ? spreadMarker(s, 3) : cometMark(s, stackOn, 3),
-    party: { slot: s },
+    party: { role: s },
     rule: [
       ...VOID_2_START_RULE,
       "Each one just outside the last, clockwise around him.",
@@ -338,7 +338,7 @@ export const orbitalDrill: Drill["build"] = (s) => {
       party: partyBy(s, () => "you"),
       ...(i === 0 && s === "MT" ? { answer: [...st.answer, "Keep the boss facing north while you dodge."] } : {}),
     })),
-    party: { slot: s },
+    party: { role: s },
     rule: ORBITAL_RULE,
   };
 };

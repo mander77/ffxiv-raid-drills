@@ -9,7 +9,7 @@ import { coversFacing, type FacingBoss, facingAsked } from "../../lib/facing";
 import type { FightView } from "../../lib/fight";
 import { partyRoutesOf, playerAt, promptOf, takeTethersShown, tethersResolved, youAt } from "../../lib/fight";
 import { CENTER, dist, rotTakeTether, takeTetherEnd } from "../../lib/geometry";
-import { markJobType, partyOf, SLOT_NAMES } from "../../lib/party";
+import { markJobType, partyOf, ROLE_NAMES } from "../../lib/party";
 import {
   portalEdgeOf,
   portalHalf,
@@ -20,7 +20,7 @@ import {
   shownX,
   splitViewOf,
 } from "../../lib/splitFraming";
-import type { Hit, Marker, Overlay, Point, Scene, SlotName, TakeTether, TankSpots } from "../../types";
+import type { Hit, Marker, Overlay, Point, Role, Scene, TakeTether, TankSpots } from "../../types";
 import { HeadMarker } from "../arena/HeadMarker";
 import { LiveArena } from "../arena/LiveArena";
 import { PortalEdge } from "../arena/PortalEdge";
@@ -40,7 +40,7 @@ export interface ShownHit {
 
 export interface FightArenaProps {
   view: FightView;
-  slot: SlotName;
+  you: Role;
   /** The run: label the last correct answer "Correct spot". */
   correctLabel: boolean;
   /** The run: a click picks your spot. On the player, a click pauses it. */
@@ -55,7 +55,7 @@ export interface FightArenaProps {
 
 /** The arena of the full fight: the mechanic on the clock, with the flash of each hit, the
     countdown ring around the boss and your moving marker. */
-export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, onPointClick, className }: FightArenaProps) {
+export function FightArena({ view, you: role, correctLabel, pickSpot, hit, replay, onPointClick, className }: FightArenaProps) {
   const segIndex = view.si;
   const bossSpot: Point = view.boss ? [view.boss.x, view.boss.y] : CENTER;
   const tether = view.scene.tethers?.you;
@@ -119,7 +119,7 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
         ),
         runner: (
           <Runner
-            slot={slot}
+            you={role}
             portal={tether && view.results.length >= (tether.fromStep ?? 0) ? tether.portal : undefined}
             fixed={tether?.fixed}
             head={myMarker}
@@ -130,7 +130,7 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
         ),
         // A mechanic that does not draw the party yet leaves them off the arena.
         party: (segIndex < 0 || view.scene.party) && (
-          <PartyRunners slot={slot} marker={marked} tethers={view.scene.tethers?.party} takes={taken} facing={facing} />
+          <PartyRunners you={role} marker={marked} tethers={view.scene.tethers?.party} takes={taken} facing={facing} />
         ),
       }}
     />
@@ -138,13 +138,13 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
 }
 
 interface PartyRunnersProps {
-  /** Your slot: every other slot gets a runner. */
-  slot: SlotName;
+  /** Your role: every other role gets a runner. */
+  you: Role;
   /** A head marker on other players while its step is asked: `on` are the players who have it,
       or null when every player has one. */
   marker?: { on: readonly string[] | null; marker?: Marker; n?: number };
   /** The other players' tethers: each tethered player's portal. */
-  tethers?: Partial<Record<SlotName, Point>>;
+  tethers?: Partial<Record<Role, Point>>;
   /** The tethers a player takes, you or another: while they show (takeTethersShown), each runs to
       its player once they stand on its line, else to its rock. */
   takes?: readonly TakeTether[];
@@ -155,19 +155,19 @@ interface PartyRunnersProps {
 /** The other players. Each runs their own route: on the player, to their correct spots with the
     clock; in the run, to each spot only once you have answered its step. A tethered player's
     tether follows them, and so does a tether one of them, or you, took. */
-function PartyRunners({ slot, marker, tethers, takes, facing }: PartyRunnersProps) {
+function PartyRunners({ you: role, marker, tethers, takes, facing }: PartyRunnersProps) {
   const ring = useArenaSizes().hitbox;
-  const others = SLOT_NAMES.filter((who) => who !== slot);
-  const marks = useRef(new Map<SlotName, SVGGElement>());
-  const tetherEls = useRef(new Map<SlotName, SVGGElement>());
-  const takeCords = useRef(new Map<SlotName, SVGGElement>());
+  const others = ROLE_NAMES.filter((who) => who !== role);
+  const marks = useRef(new Map<Role, SVGGElement>());
+  const tetherEls = useRef(new Map<Role, SVGGElement>());
+  const takeCords = useRef(new Map<Role, SVGGElement>());
   const stretch = useArenaSizes().split?.tetherStretch ?? Number.POSITIVE_INFINITY;
   useFightFrame((s) => {
     // Built again only when they can change (partyRoutesOf keeps them).
     const routes = partyRoutesOf(s);
     const resolved = tethersResolved(s);
     const takesShown = takeTethersShown(s);
-    const where = new Map<SlotName, Point>([[slot, youAt(s).at]]);
+    const where = new Map<Role, Point>([[role, youAt(s).at]]);
     for (const who of others) {
       const at = playerAt(s, who, routes);
       where.set(who, at);
@@ -199,7 +199,7 @@ function PartyRunners({ slot, marker, tethers, takes, facing }: PartyRunnersProp
           key={`take-${t.by}`}
           tether={t}
           to={t.rock}
-          other={t.by !== slot}
+          other={t.by !== role}
           ref={(el) => {
             if (el) takeCords.current.set(t.by, el);
             return () => {
@@ -346,7 +346,7 @@ function CountdownRing({ at }: CountdownRingProps) {
 }
 
 interface RunnerProps {
-  slot: SlotName;
+  you: Role;
   /** Your tether's portal, when you have a tether: the tether runs from it to your marker. */
   portal?: Point;
   /** The tether is never shown as stretched. */
@@ -367,7 +367,7 @@ interface RunnerProps {
 /** Your marker: it runs the correct spots on the player, and to your clicks in the run. It waits on
     each spot until the hit lands, then runs to the next one. While it has to get there, a dotted
     line goes to the spot, and a ring marks it. With a tether, the tether follows it. */
-function Runner({ slot, portal, fixed = false, head, bait, facing, ease }: RunnerProps) {
+function Runner({ you: role, portal, fixed = false, head, bait, facing, ease }: RunnerProps) {
   const ring = useArenaSizes().hitbox;
   const me = useRef<SVGGElement>(null);
   const path = useRef<SVGLineElement>(null);
@@ -421,7 +421,7 @@ function Runner({ slot, portal, fixed = false, head, bait, facing, ease }: Runne
       <g ref={me}>
         {bait != null && <circle className="bait" r={bait} />}
         <circle className="runhalo" r={HALO_R} />
-        <Shape overlay={{ t: "mark", x: 0, y: 0, label: slot, jobType: markJobType(partyOf(slot).jobType) }} />
+        <Shape overlay={{ t: "mark", x: 0, y: 0, label: role, jobType: markJobType(partyOf(role).jobType) }} />
         {head && <HeadMarker marker={head.marker} x={0} y={0} n={head.n} />}
       </g>
     </g>

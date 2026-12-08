@@ -6,7 +6,7 @@ import { buildFight, CHOICE_ROWS, RANDOM } from "../../../../src/data/fights/m11
 import { bossmod, cactbot, castStart, type LineName } from "../../../../src/data/fights/m11s/sources";
 import { buildHits } from "../../../../src/lib/fightBuild";
 import { angOf, inZone, rotZone, zoneCenter } from "../../../../src/lib/geometry";
-import { partyOf, READY_SLOTS } from "../../../../src/lib/party";
+import { partyOf, READY_ROLES } from "../../../../src/lib/party";
 import { clock, sec } from "../../../../src/lib/time";
 import type { Point, StepResult, TankSpots } from "../../../../src/types";
 import { eachFight, MANY_FIGHTS_TIMEOUT } from "../../../fights";
@@ -22,7 +22,7 @@ test("clock and sec turn fight times both ways", () => {
 });
 
 test("every mechanic has one hit time per step, in order, inside the fight", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     eachFight(fights(s), (f) => {
       let prevFrom = -1;
       for (const seg of f.segs) {
@@ -37,10 +37,10 @@ test("every mechanic has one hit time per step, in order, inside the fight", { t
     });
 });
 
-test("the fights these tests build reach every value of every pick, for every slot", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of READY_SLOTS)
+test("the fights these tests build reach every value of every pick, for every role", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
+  for (const s of READY_ROLES)
     for (const row of CHOICE_ROWS) {
-      // A pick for some roles only (the Ecliptic puddles) is fixed for the others.
+      // A pick for some job types only (the Ecliptic puddles) is fixed for the others.
       if ("jobTypes" in row && !row.jobTypes.some((r) => r === partyOf(s).jobType)) continue;
       const seen = new Set(fights(s).map((c) => c.fight.picks[row.key]));
       assert.sameMembers(
@@ -51,8 +51,8 @@ test("the fights these tests build reach every value of every pick, for every sl
     }
 });
 
-test("no full-fight scene marks your own slot: the moving marker is you", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of READY_SLOTS)
+test("no full-fight scene marks your own role: the moving marker is you", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
+  for (const s of READY_ROLES)
     eachFight(fights(s), (f) => {
       for (const seg of f.segs) {
         const drawn = [...seg.scene.overlays, ...seg.scene.steps.flatMap((st) => [...(st.cue ?? []), ...(st.reveal ?? [])])];
@@ -65,7 +65,7 @@ test("no full-fight scene marks your own slot: the moving marker is you", { time
 });
 
 test("Practice's second towers still mark where you ended the last round", () => {
-  for (const s of READY_SLOTS) {
+  for (const s of READY_ROLES) {
     const scene = drillById("m-split-towers2").build(s, null);
     assert.isTrue(scene?.overlays.some((o) => o.t === "mark" && o.label === s));
   }
@@ -158,7 +158,7 @@ test("Raw Steel Trophy: the casts list each weapon's tank hit, and the hits mark
 });
 
 test("Watch the Correct Moves: the spot it clicks is correct for every step", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     eachFight(fights(s), (f) => {
       for (const seg of f.segs) {
         const results: StepResult[] = [];

@@ -4,8 +4,8 @@
 import { CENTER } from "../../../../../lib/geometry";
 import { isTank, otherTank, partyBy } from "../../../../../lib/party";
 import { restSpot } from "../../../../../lib/rest";
-import { byTank } from "../../../../../lib/slots";
-import type { Drill, Point, Scene, SlotName } from "../../../../../types";
+import { byTank } from "../../../../../lib/roles";
+import type { Drill, Point, Role, Scene } from "../../../../../types";
 import { REACH, WALL_SECOND_FACING, wallOfFire, wallTrail } from "../../attacks";
 import { WALL_INVULN_RULE, WALL_NO_INVULN, WALL_OT_WAITS, WALL_SHARED_RULE } from "../../rules";
 import { BOSS } from "../shared";
@@ -14,9 +14,9 @@ import { WALL_STEP_OFF } from "./zones";
 
 /** The second Great Wall of Fire: the tanks share each hit, with no invuln, so it is back for
     Heartbreak Kick (the owner, 2026-12-04). */
-function wallOfFireScene(s: SlotName): Scene {
+function wallOfFireScene(s: Role): Scene {
   const other = otherTank(s),
-    spot = (j: number, x: SlotName): Point => (isTank(x) ? WALL_TANKS[j][x] : restSpot(x, BOSS, REACH));
+    spot = (j: number, x: Role): Point => (isTank(x) ? WALL_TANKS[j][x] : restSpot(x, BOSS, REACH));
   return {
     setup: [
       "Second Great Wall of Fire: two Shared Tank Busters, each a line from the boss.",
@@ -27,7 +27,7 @@ function wallOfFireScene(s: SlotName): Scene {
     ordered: true,
     boss: BOSS,
     overlays: [],
-    party: { slot: s },
+    party: { role: s },
     steps: [
       // The radius is the app's choice: well inside the line, clear of the boss's hitbox.
       {
@@ -69,12 +69,12 @@ function wallOfFireScene(s: SlotName): Scene {
 
 /** The first Great Wall of Fire: the MT takes both hits alone with an invuln, and the OT waits off
     the lines (the owner, 2026-12-04). The MT answers each hit; the OT has one spot to find. */
-function wallOfFireInvulnScene(s: SlotName): Scene {
+function wallOfFireInvulnScene(s: Role): Scene {
   return byTank(s, { MT: invulnMtScene, OT: invulnOtScene })();
 }
 
 /** Where player x stands at step j of the first Great Wall of Fire. */
-const invulnSpot = (j: number, x: SlotName): Point => (isTank(x) ? WALL_INVULN_TANKS[j][x] : restSpot(x, BOSS, REACH));
+const invulnSpot = (j: number, x: Role): Point => (isTank(x) ? WALL_INVULN_TANKS[j][x] : restSpot(x, BOSS, REACH));
 
 const INVULN_SETUP = [
   "First Great Wall of Fire: two Tank Busters, each a line from the boss.",
@@ -84,13 +84,13 @@ const INVULN_SETUP = [
 ];
 
 function invulnMtScene(): Scene {
-  const s: SlotName = "MT";
+  const s: Role = "MT";
   return {
     setup: INVULN_SETUP,
     ordered: true,
     boss: BOSS,
     overlays: [],
-    party: { slot: s },
+    party: { role: s },
     steps: [
       // The radius is the app's choice, as in the shared version.
       {
@@ -124,14 +124,14 @@ function invulnMtScene(): Scene {
 }
 
 function invulnOtScene(): Scene {
-  const s: SlotName = "OT";
+  const s: Role = "OT";
   const all = [wallOfFire(CENTER, 0), wallOfFire(CENTER, WALL_SECOND_FACING), wallTrail(CENTER, 0), wallTrail(CENTER, WALL_SECOND_FACING)];
   return {
     setup: INVULN_SETUP,
     ordered: true,
     boss: BOSS,
     overlays: [],
-    party: { slot: s },
+    party: { role: s },
     steps: [
       // One step, due as the last fire trail goes off: the OT waits there for the whole mechanic.
       // The MT is shown where it ends, stepped off the second line, as the full fight has it then.
@@ -152,12 +152,12 @@ function invulnOtScene(): Scene {
     moves the party with it (Fight.crowd). The tanks take the line busters at their spots, and the
     rest of the party stays in the rest formation. The first time (`invuln`) the MT takes both hits
     alone and the OT waits off the lines; the second time the tanks share each hit. */
-export function wallOfFireCrowd(s: SlotName, invuln: boolean): Scene {
+export function wallOfFireCrowd(s: Role, invuln: boolean): Scene {
   const tanks = invuln ? invulnMtScene() : wallOfFireScene("MT"),
     spots = invuln ? WALL_INVULN_TANKS : WALL_TANKS;
   return {
     ...tanks,
-    party: { slot: s },
+    party: { role: s },
     steps: tanks.steps.map((st, j) => ({ ...st, party: partyBy(s, (x) => (isTank(x) ? spots[j][x] : restSpot(x, BOSS, REACH))) })),
   };
 }

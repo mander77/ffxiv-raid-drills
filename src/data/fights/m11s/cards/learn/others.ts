@@ -1,6 +1,6 @@
 // The Learn cards of the mechanics with no folder of their own: Charybdistopia.
 
-import { byJobType } from "../../../../../lib/slots";
+import { byJobType } from "../../../../../lib/roles";
 import type { Question } from "../../../../../types";
 import { P1 } from "../../timeline";
 import { type LearnGroup, mq } from "./shared";

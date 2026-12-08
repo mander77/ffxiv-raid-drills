@@ -20,8 +20,8 @@ import { FightFrameContext, FightFrames } from "../../../../src/hooks/useFightFr
 import { newFightState } from "../../../../src/lib/fight";
 import { drillsFor, inFightOrder } from "../../../../src/lib/practice";
 import { timelineRowOf } from "../../../../src/lib/timelineCard";
+import { useRoleStore } from "../../../../src/stores/role";
 import { choicesOf, useSettingsStore } from "../../../../src/stores/settings";
-import { useSlotStore } from "../../../../src/stores/slot";
 import type { Choices } from "../../../../src/types";
 import { buildFight } from "../../../m11s";
 import { render } from "../../../render";
@@ -88,13 +88,13 @@ describe("FightSettings", () => {
   });
 
   test("Settings: a melee has no Ecliptic puddle pick, and a healer has one", async () => {
-    useSlotStore.setState({ slot: "M1" });
+    useRoleStore.setState({ role: "M1" });
     render(<FightSettings code="K7Q2" choices={RANDOM} onChange={() => {}} />, options);
     await openSettings();
     assert.isNull(screen.queryByRole("radiogroup", { name: "Your Ecliptic puddles" }));
     assert.ok(screen.getByRole("radiogroup", { name: "Ecliptic Fireball" }));
     cleanup();
-    useSlotStore.setState({ slot: "H1" });
+    useRoleStore.setState({ role: "H1" });
     render(<FightSettings code="K7Q2" choices={RANDOM} onChange={() => {}} />, options);
     await openSettings();
     assert.ok(screen.getByRole("radiogroup", { name: "Your Ecliptic puddles" }));
@@ -119,7 +119,7 @@ describe("FightSettings", () => {
 
 describe("MechanicList", () => {
   /** The mechanics in Practice order. */
-  // The list shows the drills of your slot, H1 here: a healer plays no tank drill.
+  // The list shows the drills of your role, H1 here: a healer plays no tank drill.
   const IN_ORDER = drillsFor(DRILLS, "H1");
 
   /** Draw the list along `axis`, in M11S, with the fourth mechanic on screen. */

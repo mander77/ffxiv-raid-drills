@@ -14,8 +14,8 @@ import { useFightLink } from "../hooks/useFightLink";
 import { newCode } from "../lib/random";
 import { tabOf } from "../lib/tabs";
 import { playerLink } from "../lib/watch";
+import { useRoleStore } from "../stores/role";
 import { choicesOf, useSettingsStore } from "../stores/settings";
-import { useSlotStore } from "../stores/slot";
 import type { Choices, Fight, RunRequest, StepResult } from "../types";
 
 /** What the page shows at /challenge. */
@@ -44,7 +44,7 @@ function runRequestOf(state: unknown): RunRequest | undefined {
 export function ChallengePage() {
   const navigate = useNavigate();
   const location = useLocation();
-  const slot = useSlotStore((s) => s.slot);
+  const role = useRoleStore((s) => s.role);
   const fight = useFight();
   const link = useFightLink();
   const saved = useSettingsStore((s) => s.choices[fight.id]);
@@ -65,7 +65,7 @@ export function ChallengePage() {
   let body: ReactNode;
   if (screen.kind === "quick") body = <QuickRound onBack={() => setScreen({ kind: "start" })} />;
   else if (screen.kind === "run")
-    body = <Run key={`${screen.n}-${slot}`} screen={screen} pauseAtMechanics={pauseAtMechanics} onEnd={setScreen} />;
+    body = <Run key={`${screen.n}-${role}`} screen={screen} pauseAtMechanics={pauseAtMechanics} onEnd={setScreen} />;
   else if (screen.kind === "score")
     body = (
       <RunScore
@@ -98,14 +98,14 @@ interface RunProps {
 
 /** The run: every mechanic in fight order at real speed. Click your spot before each hit lands. */
 function Run({ screen, pauseAtMechanics, onEnd }: RunProps) {
-  const slot = useSlotStore((s) => s.slot);
+  const role = useRoleStore((s) => s.role);
   const { build } = useFight().fullFight;
-  const fight = useMemo(() => build(slot, screen.code, screen.choices), [build, slot, screen.code, screen.choices]);
+  const fight = useMemo(() => build(role, screen.code, screen.choices), [build, role, screen.code, screen.choices]);
   return (
     <FightScreen
       mode="run"
       fight={fight}
-      slot={slot}
+      you={role}
       pauseAtMechanics={pauseAtMechanics}
       onDone={(s) => onEnd({ kind: "score", fight, results: s.results.map((r) => [...r]), stopped: false })}
       // Quit: your score so far, or the start screen when you answered nothing.

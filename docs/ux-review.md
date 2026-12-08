@@ -20,7 +20,7 @@ and clarity problems, and recommend changes that make it easier to understand an
 
 CONTEXT
 - The site is a free practice tool for one FFXIV raid fight: M11S (The Tyrant, Savage), for
-  every role. It has these tabs: Home, Watch (the whole fight played correctly, with a play
+  every job type. It has these tabs: Home, Watch (the whole fight played correctly, with a play
   bar), Learn (quiz cards with arena pictures, and which mechanic comes next), Practice (click
   where you stand, one mechanic at a time), Challenge (a quick round of timed questions, or the
   full fight on the clock with a score), Cheat Sheet (every mechanic on one page).
@@ -32,7 +32,7 @@ CONTEXT
 - Goals a user must reach: learn what each mechanic does and where to stand; practice one
   mechanic; answer against the clock (the quick round and the full-fight run); watch the
   correct moves for the whole fight and jump to one mechanic in it; from a Practice mechanic,
-  see it played correctly in the fight; set your own slot; keep
+  see it played correctly in the fight; set your own role; keep
   the Cheat Sheet open on a second screen during the raid; share a link with the static.
 
 SCOPE AND RULES
@@ -51,7 +51,7 @@ WHAT TO LOOK FOR
 3. Reading load: blocks of text longer than 2 lines, jargon, and unexplained terms or
    abbreviations (for example H1/H2, strat names, "Look Ahead").
 4. Feedback: does the user always know what happened, what state the app is in (playing,
-   paused, done), and what to do next? Does the answer change when they switch role or light
+   paused, done), and what to do next? Does the answer change when they switch job type or light
    party, and can they tell?
 5. Timed modes: is the time fair and the pacing clear? Is there dead time, or a question
    asked before the user can know the answer?

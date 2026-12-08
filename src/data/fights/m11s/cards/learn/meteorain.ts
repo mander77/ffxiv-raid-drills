@@ -1,7 +1,7 @@
 // The Learn cards of Meteorain.
 
 import { isTank, otherLightParty, partyOf } from "../../../../../lib/party";
-import { byJobType } from "../../../../../lib/slots";
+import { byJobType } from "../../../../../lib/roles";
 import type { Question } from "../../../../../types";
 import { LAST_TETHER_RULE, MELEE_METEOR_RULE, METEOR_ORDER_RULE, RANGED_METEOR_RULE, TRIPLE_RULE } from "../../rules";
 import { METEOR_DROP, meteorDropOf, spotOf } from "../../spots";

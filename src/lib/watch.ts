@@ -1,6 +1,6 @@
 // The rules of the Watch tab's address, as plain functions: the picks in a link, the address of
 // the player for a fight and a moment, and the address that opens one Practice mechanic in it.
-import type { ChoiceRow, Choices, FightData, SlotName } from "../types";
+import type { ChoiceRow, Choices, FightData, Role } from "../types";
 
 /** For a link: "raw=axe,ult=cw", in the order of the rows. Choices left on "random" are left out. */
 export const choicesText = (rows: readonly ChoiceRow[], c: Choices): string =>
@@ -35,9 +35,9 @@ function picksToTry(data: FightData, mine: Choices): Choices[] {
     mechanic shows on the arena: built from `code`, with your picks when the mechanic is in that
     fight, or with the first change to them that brings it. Undefined when no fight tried has it.
     It builds fights, so call it from a click, not while drawing. */
-export function mechanicLink(data: FightData, slot: SlotName, drill: string, code: string, mine: Choices): string | undefined {
+export function mechanicLink(data: FightData, role: Role, drill: string, code: string, mine: Choices): string | undefined {
   for (const choices of picksToTry(data, mine)) {
-    const seg = data.fullFight.build(slot, code, choices).segs.find((s) => s.drills.includes(drill));
+    const seg = data.fullFight.build(role, code, choices).segs.find((s) => s.drills.includes(drill));
     if (seg) return playerLink(data, code, choices, seg.from);
   }
   return undefined;

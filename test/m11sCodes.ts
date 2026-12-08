@@ -6,7 +6,7 @@ import { drillById } from "../src/data/fights/m11s/drills";
 import { buildFight, CHOICE_ROWS, type M11sBuild, type M11sChoices, RANDOM } from "../src/data/fights/m11s/fight";
 import { buildOrbital } from "../src/data/fights/m11s/mechanics/void";
 import { buildAssault, buildUltimate } from "../src/data/fights/m11s/mechanics/weapons";
-import type { SlotName } from "../src/types";
+import type { Role } from "../src/types";
 import { CODES, everyPattern, fixedCodes } from "./codes";
 import { builtOnce, type FightCase, type FightsOf } from "./fights";
 
@@ -15,16 +15,16 @@ const weaponsOf = (set: { W: ReadonlyArray<{ a: number; type: string }> }): stri
 
 /** Every Assault Evolved pattern: 8 turns of the triangle, 3 first weapons, 6 weapon orders. */
 export const ASSAULT_PATTERNS = 8 * 3 * 6;
-/** A first-set pattern, for everyPattern. Every slot draws the same random numbers, so the codes
-    found for H1 reach every pattern for each slot (test/data/fights/m11s/codes.test.ts checks it). The second set
+/** A first-set pattern, for everyPattern. Every role draws the same random numbers, so the codes
+    found for H1 reach every pattern for each role (test/data/fights/m11s/codes.test.ts checks it). The second set
     (buildAssault2) draws its weapons the same way, so the same codes reach all of its patterns. */
-export const assaultPattern = (s: SlotName): string => weaponsOf(buildAssault(s));
+export const assaultPattern = (s: Role): string => weaponsOf(buildAssault(s));
 /** A code for each Assault Evolved pattern. */
 export const ASSAULT_CODES = everyPattern(ASSAULT_PATTERNS, () => assaultPattern("H1"));
 
 /** Every Ultimate Trophy Weapons pattern: 2 directions, and 6 orders for each group of three weapons. */
 export const ULTIMATE_PATTERNS = 2 * 6 * 6;
-export const ultimatePattern = (s: SlotName): string => {
+export const ultimatePattern = (s: Role): string => {
   const U = buildUltimate(s);
   return `${U.cw ? "cw" : "ccw"}: ${weaponsOf(U)}`;
 };
@@ -41,7 +41,7 @@ export const ORBITAL_CODES = everyPattern(ORBITAL_PATTERNS, orbitalPattern);
 /** Every pattern of Void Stardust into the Second Weapons: each second set of weapons, and either
     healer marked for the stack. */
 export const VOID_PATTERNS = ASSAULT_PATTERNS * 2;
-export const voidPattern = (s: SlotName): unknown => {
+export const voidPattern = (s: Role): unknown => {
   const drill = drillById("m-void");
   return drill.build(s, "stack");
 };
@@ -51,14 +51,14 @@ export const VOID_CODES = everyPattern(VOID_PATTERNS, () => voidPattern("H1"));
 /** One M11S full fight's code and picks. */
 export type M11sCase = FightCase<M11sChoices>;
 
-/** How many fights with Random picks the full-fight tests build for each slot. The full fight has
+/** How many fights with Random picks the full-fight tests build for each role. The full fight has
     many more random parts than its picks (the Arena Split rounds, the Ecliptic corners...), and
     nearly every code builds a fight of its own, so the tests keep this many. */
 const RANDOM_FIGHTS = 200;
 
-/** The fights the full-fight tests build, for every slot: fixed codes with Random picks, then one
+/** The fights the full-fight tests build, for every role: fixed codes with Random picks, then one
     fight for each value of every pick, with the other picks from a code of CODES.
-    test/data/fights/m11s/codes.test.ts checks that they reach every value of every pick for every slot. */
+    test/data/fights/m11s/codes.test.ts checks that they reach every value of every pick for every role. */
 const FIGHT_CASES: readonly M11sCase[] = [
   ...fixedCodes(RANDOM_FIGHTS).map((code) => ({ code, choices: RANDOM })),
   ...CHOICE_ROWS.flatMap((row) => row.options.map(([value]): M11sChoices => ({ ...RANDOM, [row.key]: value }))).map((choices, i) => ({
@@ -67,14 +67,14 @@ const FIGHT_CASES: readonly M11sCase[] = [
   })),
 ];
 
-/** The fights the engine tests build of M11S (engineCasesOf in test/fights.ts), for every slot:
+/** The fights the engine tests build of M11S (engineCasesOf in test/fights.ts), for every role:
     each code of CODES with Random picks, and one fight for each value of every pick (the end of
     FIGHT_CASES). Fewer than FIGHT_CASES, because these tests also work out each fight's routes,
     which costs more than the build. */
 export const FEW_FIGHT_CASES: readonly M11sCase[] = [...FIGHT_CASES.slice(0, CODES.length), ...FIGHT_CASES.slice(RANDOM_FIGHTS)];
 
-/** A Vitest test with a `fights` fixture: fights(slot) gives FIGHT_CASES built for that slot by
-    M11S's own builder (buildFight). A file builds each slot's fights once (scope "file"), when a
+/** A Vitest test with a `fights` fixture: fights(role) gives FIGHT_CASES built for that role by
+    M11S's own builder (buildFight). A file builds each role's fights once (scope "file"), when a
     test first asks for them, so that test needs room for the build (MANY_FIGHTS_TIMEOUT). */
 // TS note: test.extend returns a new `test` whose tests also get a `fights` argument.
 export const fightTest = test.extend(

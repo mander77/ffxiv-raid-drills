@@ -27,8 +27,8 @@ the result. A test can call the same functions with no browser.
 ## 2. Fight data: drills, scenes and steps
 
 ```text
-FIGHTS (catalogue) ──loadFight──► FightData ──► drills[]  ──build(slot)──► Scene ──► steps[]
-                                            └─► fullFight ──build(slot, code, choices)──► Fight
+FIGHTS (catalogue) ──loadFight──► FightData ──► drills[]  ──build(role)──► Scene ──► steps[]
+                                            └─► fullFight ──build(role, code, choices)──► Fight
 ```
 
 - **The catalogue.** [src/data/fights/index.ts](../src/data/fights/index.ts) lists each fight in
@@ -43,10 +43,10 @@ FIGHTS (catalogue) ──loadFight──► FightData ──► drills[]  ──
   ([src/hooks/useFight.ts](../src/hooks/useFight.ts)).
 - **A drill** is one Practice mechanic (`Drill` in [src/types/drills.ts](../src/types/drills.ts)).
   M11S lists them in `DRILLS` ([src/data/fights/m11s/drills.ts](../src/data/fights/m11s/drills.ts)).
-  Its `build(slot, variant)` returns a `Scene` for your slot. The build functions live in each
+  Its `build(role, variant)` returns a `Scene` for your role. The build functions live in each
   mechanic folder's `scenes.ts`, such as `danceDrill` in
   [src/data/fights/m11s/mechanics/dance/scenes.ts](../src/data/fights/m11s/mechanics/dance/scenes.ts).
-  `bySlot` and `byRole` ([src/lib/slots.ts](../src/lib/slots.ts)) pick each slot's answer.
+  `byRole` and `byJobType` ([src/lib/roles.ts](../src/lib/roles.ts)) pick each role's answer.
 - **A scene** is what the arena shows: the setup lines, the rule, the pieces (`overlays`), the
   boss and the `steps`.
 - **A step** is one question: `question`, `answer` (the answer lines) and the correct zone,
@@ -56,7 +56,7 @@ FIGHTS (catalogue) ──loadFight──► FightData ──► drills[]  ──
 - **A Learn picture** is drawn with the pieces in [src/lib/picture.ts](../src/lib/picture.ts).
   Where a drill already shows the same moment, `drillPicture` builds the picture from that drill's
   step, so the two always agree.
-- **Patterns.** Random parts come from a seeded code. `buildPattern(drill, slot, code)` in
+- **Patterns.** Random parts come from a seeded code. `buildPattern(drill, role, code)` in
   [src/lib/practice.ts](../src/lib/practice.ts) runs the build inside `withSeed`
   ([src/lib/random.ts](../src/lib/random.ts)), so the same code builds the same `Pattern`: the
   scene and its `quarterTurns`.
@@ -115,7 +115,7 @@ fullFight.build ──► Fight ──newFightState──► FightState (clockRe
 
 - **The build.** [src/pages/ChallengePage.tsx](../src/pages/ChallengePage.tsx) (the run) and
   [src/pages/WatchPage.tsx](../src/pages/WatchPage.tsx) (the player) call
-  `fullFight.build(slot, code, choices)`. For M11S, `buildFight`
+  `fullFight.build(role, code, choices)`. For M11S, `buildFight`
   ([src/data/fights/m11s/fight/index.ts](../src/data/fights/m11s/fight/index.ts)) makes the
   segments from the phase files. Each `FightSeg` holds a scene (often a drill's, through `drill` in
   [src/data/fights/m11s/fight/shared.ts](../src/data/fights/m11s/fight/shared.ts)), its
@@ -171,12 +171,12 @@ its hit.
 
 Zustand keeps the state that more than one page needs, saved in the browser
 ([src/stores/](../src/stores/)). A component reads one value with a selector, such as
-`useSlotStore((s) => s.slot)`, and draws again only when that value changes.
+`useRoleStore((s) => s.role)`, and draws again only when that value changes.
 
-- `useSlotStore` ([src/stores/slot.ts](../src/stores/slot.ts)): your slot, such as H1. The header's
-  `SlotSwitch` sets it. Every build takes it.
+- `useRoleStore` ([src/stores/role.ts](../src/stores/role.ts)): your role, such as H1. The header's
+  `RoleSwitch` sets it. Every build takes it.
 - `useProgressStore` ([src/stores/progress.ts](../src/stores/progress.ts)): your scores for each
-  fight and slot (`record`, `score`), and the round on each tab.
+  fight and role (`record`, `score`), and the round on each tab.
 - `useSettingsStore` ([src/stores/settings.ts](../src/stores/settings.ts)): the settings of
   Challenge and Watch: seconds to decide, whether the run pauses at each new mechanic
   (`pauseAtMechanics`), the player's speed, and each fight's pattern picks (`choicesOf` cleans them).

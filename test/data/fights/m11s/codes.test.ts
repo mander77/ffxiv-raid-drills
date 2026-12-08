@@ -1,10 +1,10 @@
 import { assert, describe, expect, test } from "vitest";
 import { M11S } from "../../../../src/data/fights/m11s";
 import { DRILLS, drillById } from "../../../../src/data/fights/m11s/drills";
-import { READY_SLOTS } from "../../../../src/lib/party";
+import { READY_ROLES } from "../../../../src/lib/party";
 import { canChange } from "../../../../src/lib/practice";
 import { isCode, random, withSeed } from "../../../../src/lib/random";
-import type { SlotName } from "../../../../src/types";
+import type { Role } from "../../../../src/types";
 import { CODES, CODES_TRIED, codesOf, eachOf, everyPattern, patternsIn } from "../../../codes";
 import {
   ASSAULT_CODES,
@@ -45,7 +45,7 @@ test("different codes give different patterns", () => {
 });
 
 // Each list of M11S codes, with the patterns it must reach and how a pattern is built.
-const PATTERN_LISTS: Array<[string, readonly string[], number, (s: SlotName) => unknown]> = [
+const PATTERN_LISTS: Array<[string, readonly string[], number, (s: Role) => unknown]> = [
   ["Assault Evolved", ASSAULT_CODES, ASSAULT_PATTERNS, assaultPattern],
   ["Ultimate Trophy Weapons", ULTIMATE_CODES, ULTIMATE_PATTERNS, ultimatePattern],
   ["Orbital Omen", ORBITAL_CODES, ORBITAL_PATTERNS, orbitalPattern],
@@ -53,9 +53,9 @@ const PATTERN_LISTS: Array<[string, readonly string[], number, (s: SlotName) => 
 ];
 
 describe.each(PATTERN_LISTS)("the %s codes", (_name, codes, count, pattern) => {
-  test("are codes the app accepts, and reach every pattern for every slot", () => {
+  test("are codes the app accepts, and reach every pattern for every role", () => {
     for (const c of codes) assert.ok(isCode(c), c);
-    for (const s of READY_SLOTS) expect(new Set(codes.map((c) => JSON.stringify(withSeed(c, () => pattern(s))))).size, s).toBe(count);
+    for (const s of READY_ROLES) expect(new Set(codes.map((c) => JSON.stringify(withSeed(c, () => pattern(s))))).size, s).toBe(count);
   });
 
   test("leave no pattern out: many more codes find no other", () => {

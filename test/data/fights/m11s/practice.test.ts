@@ -9,10 +9,10 @@ import { coversFacing, facingAsked } from "../../../../src/lib/facing";
 import { inZone, rotZone, stepZone, zoneCenter } from "../../../../src/lib/geometry";
 import { answerStep, buildPattern, kindsOf, statusAfter } from "../../../../src/lib/practice";
 import { practiceDrill } from "../../../../src/lib/reference";
-import type { Point, SlotName, StepResult } from "../../../../src/types";
+import type { Point, Role, StepResult } from "../../../../src/types";
 import { eachOf } from "../../../codes";
 import { ASSAULT_CODES } from "../../../m11sCodes";
-import { slotsOf } from "../../../slots";
+import { rolesOf } from "../../../roles";
 
 /** The middle of the correct area of the next step, which is always inside it. */
 function correctSpot(pattern: ReturnType<typeof buildPattern>, results: StepResult[]): Point {
@@ -48,19 +48,16 @@ test("Assault Evolved: on every pattern, the marks over the boss's arrow fade wh
   const m = DRILLS.find((x) => x.id === "m-assault");
   if (!m) throw new Error("no Assault Evolved drill");
   const ring = M11S.arena.hitbox;
-  for (const slot of slotsOf(M11S, m.id))
+  for (const role of rolesOf(M11S, m.id))
     eachOf(ASSAULT_CODES, (code) => {
-      const { scene, quarterTurns } = buildPattern(m, slot, code);
+      const { scene, quarterTurns } = buildPattern(m, role, code);
       const a = arenaPieces({ scene, quarterTurns, results: [], showLast: false, hint: false, sizes: M11S.arena });
       const boss = facingAsked(scene.steps[0], a.boss);
       if (!boss) throw new Error("the first weapon's step does not ask about his facing");
-      const marks: [SlotName, Point, number?][] = [
-        ...a.others,
-        ...(a.myStart ? [[slot, a.myStart, HALO_R] as [SlotName, Point, number]] : []),
-      ];
+      const marks: [Role, Point, number?][] = [...a.others, ...(a.myStart ? [[role, a.myStart, HALO_R] as [Role, Point, number]] : [])];
       const hiding = marks.filter(([, at, half]) => coversFacing(at, boss, ring, half)).map(([who]) => who);
       // The tanks rest in front of him, where his arrow points: without the fade it is hidden.
-      assert.includeMembers(hiding, ["MT", "OT"], `${slot}: the tanks stand over the arrow`);
-      assert.sameMembers([...a.faded], hiding, `${slot}: every mark over the arrow fades, and no other`);
+      assert.includeMembers(hiding, ["MT", "OT"], `${role}: the tanks stand over the arrow`);
+      assert.sameMembers([...a.faded], hiding, `${role}: every mark over the arrow fades, and no other`);
     });
 });

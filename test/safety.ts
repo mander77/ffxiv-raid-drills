@@ -2,10 +2,10 @@
 // and answers.test.ts). A fight's own tests use them too, to show that a broken drill fails.
 
 import { attackHits as hits, inZone, isAttack, stepZone, zoneCenter } from "../src/lib/geometry";
-import { partyOf, SLOT_NAMES } from "../src/lib/party";
+import { partyOf, ROLE_NAMES } from "../src/lib/party";
 import { partyStart } from "../src/lib/partyRoute";
 import { buildPattern } from "../src/lib/practice";
-import type { Drill, FightData, Overlay, Point, SlotName, Step, StepResult } from "../src/types";
+import type { Drill, FightData, Overlay, Point, Role, Step, StepResult } from "../src/types";
 import { variantOf } from "./codes";
 
 /** One piece, as text, so two pieces with the same values compare equal. */
@@ -17,8 +17,8 @@ const keyOf = (o: Overlay): string => JSON.stringify(o);
 // the scene's `overlays` and the `cue` of every step up to i.
 
 /** Each piece that a step reveals on the click, and is already on the arena while the step is asked. */
-export function shownEarly(drill: Drill, slot: SlotName, code: string): string[] {
-  const { scene } = buildPattern(drill, slot, code);
+export function shownEarly(drill: Drill, role: Role, code: string): string[] {
+  const { scene } = buildPattern(drill, role, code);
   const results: StepResult[] = [];
   const found: string[] = [];
   scene.steps.forEach((step, i) => {
@@ -28,7 +28,7 @@ export function shownEarly(drill: Drill, slot: SlotName, code: string): string[]
     const before = new Set([...scene.overlays, ...scene.steps.slice(0, i + 1).flatMap((st) => st.cue ?? [])].map(keyOf));
     const revealed = new Map([...(step.reveal ?? []), ...(step.revealOnSpot?.(p) ?? []), ...(step.hits ?? [])].map((o) => [keyOf(o), o]));
     for (const [key, o] of revealed)
-      if (before.has(key)) found.push(`${drill.id}, ${slot}, code ${code}, step ${i + 1}: ${o.t} shows before the click`);
+      if (before.has(key)) found.push(`${drill.id}, ${role}, code ${code}, step ${i + 1}: ${o.t} shows before the click`);
     results.push({ spot: p, correct: true, zone, drop: step.drop ? p : null });
   });
   return found;
@@ -36,15 +36,15 @@ export function shownEarly(drill: Drill, slot: SlotName, code: string): string[]
 
 // The other players must not give the answer away either. While the first step is asked they
 // stand at the scene's start or in the rest formation (partyStart). A start spot that is already
-// a player's answer shows your role group where it goes: in Ecliptic Stampede, three corners taken
+// a player's answer shows your job type group where it goes: in Ecliptic Stampede, three corners taken
 // leave only yours. Ranged are checked too, as the others in a healer's group, though you cannot
 // play them yet.
 
-/** Their first step, for each slot that plays a drill, ready or not. A drill that has no answer
-    for a role yet throws: that role is left out. */
-function firstSteps(drill: Drill, code: string): Map<SlotName, Step> {
-  const steps = new Map<SlotName, Step>();
-  for (const x of SLOT_NAMES.filter((x) => !drill.jobTypes || drill.jobTypes.includes(partyOf(x).jobType)))
+/** Their first step, for each role that plays a drill, ready or not. A drill that has no answer
+    for a job type yet throws: that job type is left out. */
+function firstSteps(drill: Drill, code: string): Map<Role, Step> {
+  const steps = new Map<Role, Step>();
+  for (const x of ROLE_NAMES.filter((x) => !drill.jobTypes || drill.jobTypes.includes(partyOf(x).jobType)))
     try {
       steps.set(x, buildPattern(drill, x, code).scene.steps[0]);
     } catch {
@@ -54,8 +54,8 @@ function firstSteps(drill: Drill, code: string): Map<SlotName, Step> {
 }
 
 /** Each other player of your group who stands in their own first answer before you answer yours. */
-export function othersOnAnswer(fight: FightData, drill: Drill, slot: SlotName, code: string): string[] {
-  const { scene } = buildPattern(drill, slot, code);
+export function othersOnAnswer(fight: FightData, drill: Drill, role: Role, code: string): string[] {
+  const { scene } = buildPattern(drill, role, code);
   const mine = scene.steps[0];
   const myZone = stepZone(mine, []);
   const me = scene.tethers?.you?.you;
@@ -67,10 +67,10 @@ export function othersOnAnswer(fight: FightData, drill: Drill, slot: SlotName, c
   for (const [other, theirs] of firstSteps(drill, code)) {
     const p = at.get(other);
     // The rest formation is the same before every mechanic, so only a start of the scene can tell.
-    if (other === slot || !p || !scene.party?.start?.[other]) continue;
+    if (other === role || !p || !scene.party?.start?.[other]) continue;
     const zone = stepZone(theirs, []);
     if (theirs.question === mine.question && zone && inZone(p, zone))
-      found.push(`${drill.id}, ${slot}, code ${code}: ${other} stands in their answer before you click`);
+      found.push(`${drill.id}, ${role}, code ${code}: ${other} stands in their answer before you click`);
   }
   return found;
 }
@@ -112,10 +112,10 @@ export const attacksOf = (step: Step): Overlay[] => (step.hits ?? [...(step.reve
 
 /** When each step of a drill resolves, in seconds, from the full fight: needed only for a drill
     that drops puddles, to know which ones are still on the floor. The times are the same for
-    every slot, so the fight is built for the first slot you can pick that plays the drill. */
-function dueOf(fight: FightData, drill: Drill, slot: SlotName, steps: number): number[] {
+    every role, so the fight is built for the first role you can pick that plays the drill. */
+function dueOf(fight: FightData, drill: Drill, role: Role, steps: number): number[] {
   const seg = fight.fullFight
-    .build(slot, "2222", fight.fullFight.random)
+    .build(role, "2222", fight.fullFight.random)
     .segs.find((x) => x.drills[0] === drill.id && x.scene.steps.length === steps);
   if (!seg) throw new Error(`${drill.id} drops puddles but the full fight has no stretch for it`);
   return seg.due;
@@ -125,17 +125,17 @@ function dueOf(fight: FightData, drill: Drill, slot: SlotName, steps: number): n
 export interface Problem {
   drill: string;
   variant: string | null;
-  slot: SlotName;
+  role: Role;
   code: string;
   step: number;
   attack: string;
 }
 
 /** Answers every step of one pattern with its correct spot, and lists each attack a spot is in. */
-export function problemsIn(fight: FightData, drill: Drill, slot: SlotName, code: string): Problem[] {
-  const { scene } = buildPattern(drill, slot, code);
+export function problemsIn(fight: FightData, drill: Drill, role: Role, code: string): Problem[] {
+  const { scene } = buildPattern(drill, role, code);
   const variant = variantOf(drill, code);
-  const due = scene.steps.some((st) => st.drop) ? dueOf(fight, drill, slot, scene.steps.length) : null;
+  const due = scene.steps.some((st) => st.drop) ? dueOf(fight, drill, role, scene.steps.length) : null;
   const floor = scene.overlays.filter((o) => o.t === "puddle");
   const results: StepResult[] = [];
   const problems: Problem[] = [];
@@ -154,7 +154,7 @@ export function problemsIn(fight: FightData, drill: Drill, slot: SlotName, code:
     // A look-ahead click only points at something: the player does not stand there.
     if (!step.lookAhead) {
       for (const o of [...attacksOf(step), ...floor, ...dropped]) {
-        if (hits(o, p)) problems.push({ drill: drill.id, variant, slot, code, step: i + 1, attack: nameOf(o) });
+        if (hits(o, p)) problems.push({ drill: drill.id, variant, role, code, step: i + 1, attack: nameOf(o) });
       }
     }
     results.push({ spot: p, correct: true, zone, drop: step.drop ? p : null });
@@ -163,7 +163,7 @@ export function problemsIn(fight: FightData, drill: Drill, slot: SlotName, code:
 }
 
 export const message = (p: Problem): string =>
-  `${p.drill}${p.variant ? ` (${p.variant})` : ""}, ${p.slot}, code ${p.code}, step ${p.step}: the correct spot is in ${p.attack}`;
+  `${p.drill}${p.variant ? ` (${p.variant})` : ""}, ${p.role}, code ${p.code}, step ${p.step}: the correct spot is in ${p.attack}`;
 
 /** The drill with the correct spot of step `n` (from 1) moved to p, as a bug in the data would. */
 export function moved(drill: Drill, n: number, p: Point): Drill {

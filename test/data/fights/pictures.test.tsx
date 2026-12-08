@@ -8,13 +8,13 @@ import { DOT_R } from "../../../src/lib/drawSizes";
 import type { FightData, Overlay, Picture, Preview } from "../../../src/types";
 import { FIGHT_DATA } from "../../fights";
 import { staticMarkup } from "../../render";
-import { slotsOf } from "../../slots";
+import { rolesOf } from "../../roles";
 
 /** A Learn picture of a fight as SVG text. */
 const figSVG = (fight: FightData, f: Picture, answered: boolean, label: string, preview?: Preview): string =>
   staticMarkup(<LearnPicture fig={f} answered={answered} label={label} preview={preview} />, fight);
 
-/* Labels (tags and role marks) as boxes, in arena units: [left, top, right, bottom]. */
+/* Labels (tags and player marks) as boxes, in arena units: [left, top, right, bottom]. */
 type Box = [number, number, number, number];
 const boxOf = (o: Overlay): Box | null => {
   if (o.t === "tag") {
@@ -26,8 +26,8 @@ const boxOf = (o: Overlay): Box | null => {
 };
 const overlap = (a: Box, b: Box, pad: number): boolean => a[0] < b[2] - pad && b[0] < a[2] - pad && a[1] < b[3] - pad && b[1] < a[3] - pad;
 /** Pictures where your mark stands under the boss on purpose, so it covers part of his dot, as
-    "<fight> <card> <slot>": in M11S a melee waits there in Ecliptic Stampede while the others take
-    the tethers, and the melee go there for their Meteorain meteor markers (on every slot's
+    "<fight> <card> <role>": in M11S a melee waits there in Ecliptic Stampede while the others take
+    the tethers, and the melee go there for their Meteorain meteor markers (on every role's
     picture of it but the healers' and ranged', which show their own set). */
 const UNDER_BOSS: ReadonlySet<string> = new Set([
   "m11s k-ecl-tether M1",
@@ -49,11 +49,11 @@ const WAYMARK_BOXES: Box[] = WAYMARKS.map((w) => {
 describe.each(FIGHT_DATA)("$id", (fight) => {
   const { learnCards: LEARN_CARDS, pictures: LEARN_PICTURES } = fight;
 
-  test("every Mechanics question has an arena picture for every slot", () => {
+  test("every Mechanics question has an arena picture for every role", () => {
     for (const item of LEARN_CARDS) {
       const make = LEARN_PICTURES[item.id];
       if (!make) throw new Error(`${item.id} has no picture`);
-      for (const s of slotsOf(fight, item.id)) {
+      for (const s of rolesOf(fight, item.id)) {
         const f = make(s),
           before = figSVG(fight, f, false, ""),
           after = figSVG(fight, f, true, "");
@@ -66,7 +66,7 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
 
   test("every answer has a preview, and no preview looks like the correct answer", () => {
     for (const item of LEARN_CARDS)
-      for (const s of slotsOf(fight, item.id)) {
+      for (const s of rolesOf(fight, item.id)) {
         const make = LEARN_PICTURES[item.id];
         if (!make) continue;
         const f = make(s),
@@ -86,7 +86,7 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
     // A split arena's platforms reach past 0 and 100.
     const half = fight.arena.split?.halfWidth;
     for (const item of LEARN_CARDS)
-      for (const s of slotsOf(fight, item.id)) {
+      for (const s of rolesOf(fight, item.id)) {
         const make = LEARN_PICTURES[item.id];
         if (!make) continue;
         const f = make(s);
@@ -123,7 +123,7 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
 
   test("the pictures are the same every time, so the answer cannot move after you pick", () => {
     for (const item of LEARN_CARDS)
-      for (const s of slotsOf(fight, item.id)) {
+      for (const s of rolesOf(fight, item.id)) {
         const make = LEARN_PICTURES[item.id];
         if (make) assert.equal(figSVG(fight, make(s), true, ""), figSVG(fight, make(s), true, ""), item.id);
       }
@@ -131,7 +131,7 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
 
   test("every answer picture shows the other seven players, and no one is added before you answer", () => {
     for (const item of LEARN_CARDS)
-      for (const s of slotsOf(fight, item.id)) {
+      for (const s of rolesOf(fight, item.id)) {
         const f = LEARN_PICTURES[item.id]?.(s);
         if (!f) continue;
         const names = (answered: boolean): Set<string> =>

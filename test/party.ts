@@ -4,27 +4,27 @@
 import { stepZone, zoneCenter } from "../src/lib/geometry";
 import { partyNow } from "../src/lib/partyRoute";
 import { buildPattern, canChange } from "../src/lib/practice";
-import type { Drill, Fight, FightData, Point, Scene, SlotName, StepResult } from "../src/types";
+import type { Drill, Fight, FightData, Point, Role, Scene, StepResult } from "../src/types";
 import { CODES } from "./codes";
-import { slotsOf } from "./slots";
+import { rolesOf } from "./roles";
 
-/** One scene a drill builds: its quarter turns, the slot it is built for and its code. */
+/** One scene a drill builds: its quarter turns, the role it is built for and its code. */
 export interface BuiltScene {
   sc: Scene;
   k: number;
-  s: SlotName;
+  s: Role;
   code: string;
 }
 
 /** Each drill's scenes, built once for the whole file: the tests only read them. */
 const scenes = new Map<string, BuiltScene[]>();
-/** Every scene a drill of a fight builds for CODES and each slot that plays it. A drill with no
+/** Every scene a drill of a fight builds for CODES and each role that plays it. A drill with no
     random part, variant or turn builds the same scene from every code, so it builds one. */
 export function scenesOf(fight: FightData, d: Drill): BuiltScene[] {
   const key = `${fight.id} ${d.id}`;
   const built =
     scenes.get(key) ??
-    slotsOf(fight, d.id).flatMap((s) =>
+    rolesOf(fight, d.id).flatMap((s) =>
       (canChange(d) ? CODES : CODES.slice(0, 1)).map((code) => {
         const { scene, quarterTurns } = buildPattern(d, s, code);
         return { sc: scene, k: quarterTurns, s, code };
@@ -36,12 +36,12 @@ export function scenesOf(fight: FightData, d: Drill): BuiltScene[] {
 
 /** The drills of a fight whose scenes draw the whole party. */
 export const drillsWithParty = (fight: FightData): Drill[] =>
-  fight.drills.filter((d) => buildPattern(d, slotsOf(fight, d.id)[0], "K7Q2").scene.party);
+  fight.drills.filter((d) => buildPattern(d, rolesOf(fight, d.id)[0], "K7Q2").scene.party);
 
 /** Each full fight, built once for the whole file. */
 const fights = new Map<string, Fight>();
-/** A fight's full fight for slot s and a code, with Random picks. */
-export const fightOf = (data: FightData, s: SlotName, code: string): Fight => {
+/** A fight's full fight for role s and a code, with Random picks. */
+export const fightOf = (data: FightData, s: Role, code: string): Fight => {
   const key = `${data.id} ${s} ${code}`;
   const f = fights.get(key) ?? data.fullFight.build(s, code, data.fullFight.random);
   fights.set(key, f);
@@ -62,8 +62,8 @@ export function correctResults(sc: Scene): StepResult[] {
 
 /** Where the other players stand on a scene after each number of correct answers, 0 to all
     (partyNow), worked out once for the whole file: several tests read them. */
-const standings = new WeakMap<Scene, Map<SlotName, Point>[]>();
-export function partyAfter(fight: FightData, sc: Scene, k: number): Map<SlotName, Point>[] {
+const standings = new WeakMap<Scene, Map<Role, Point>[]>();
+export function partyAfter(fight: FightData, sc: Scene, k: number): Map<Role, Point>[] {
   const known = standings.get(sc);
   if (known) return known;
   const results = correctResults(sc),

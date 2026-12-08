@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
 import {
-  isReadySlot,
+  isReadyRole,
   isSupport,
   isTank,
   JOB_TYPES,
@@ -9,39 +9,39 @@ import {
   otherTank,
   partyBy,
   partyOf,
-  READY_SLOTS,
-  slotName,
+  READY_ROLES,
+  roleName,
 } from "../../src/lib/party";
-import type { SlotName } from "../../src/types";
+import type { Role } from "../../src/types";
 
-test("a slot's short name comes from its light party and its role", () => {
-  const names = JOB_TYPES.flatMap(({ jobType }) => ([1, 2] as const).map((lp) => slotName({ lp, jobType: jobType })));
+test("a role's short name comes from its light party and its job type", () => {
+  const names = JOB_TYPES.flatMap(({ jobType }) => ([1, 2] as const).map((lp) => roleName({ lp, jobType })));
   assert.deepEqual(names, ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"]);
 });
 
-test("every slot turns into its two parts and back", () => {
-  for (const s of ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"] as SlotName[]) assert.equal(slotName(partyOf(s)), s);
+test("every role turns into its two parts and back", () => {
+  for (const s of ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"] as Role[]) assert.equal(roleName(partyOf(s)), s);
   assert.deepEqual(partyOf("OT"), { lp: 2, jobType: "Tank" });
   assert.deepEqual(partyOf("H1"), { lp: 1, jobType: "Healer" });
 });
 
-test("every role has drills, so every slot can be picked", () => {
+test("every job type has drills, so every role can be picked", () => {
   assert.deepEqual(
     JOB_TYPES.filter((r) => r.ready).map((r) => r.jobType),
     ["Tank", "Healer", "Melee", "Ranged"],
   );
-  assert.deepEqual(READY_SLOTS, ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"]);
-  assert.deepEqual(["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"].filter(isReadySlot), ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"]);
-  for (const v of ["h1", "toString", "", 1, null, undefined, {}]) assert.isFalse(isReadySlot(v));
+  assert.deepEqual(READY_ROLES, ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"]);
+  assert.deepEqual(["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"].filter(isReadyRole), ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"]);
+  for (const v of ["h1", "toString", "", 1, null, undefined, {}]) assert.isFalse(isReadyRole(v));
 });
 
-test("the same role in the other light party", () => {
+test("the same job type in the other light party", () => {
   assert.equal(otherLightParty("H1"), "H2");
   assert.equal(otherLightParty("M2"), "M1");
   assert.equal(otherLightParty("MT"), "OT");
 });
 
-test("each role's player mark has its colour", () => {
+test("each job type's player mark has its colour", () => {
   assert.deepEqual(
     JOB_TYPES.map((r) => markJobType(r.jobType)),
     ["T", "H", "D", "D"],
@@ -50,14 +50,14 @@ test("each role's player mark has its colour", () => {
 
 test("the supports are the tanks and the healers", () => {
   assert.deepEqual(
-    READY_SLOTS.filter((s) => isSupport(s)),
+    READY_ROLES.filter((s) => isSupport(s)),
     ["MT", "OT", "H1", "H2"],
   );
 });
 
 test("the tanks are MT and OT, and each one's other tank is the other", () => {
   assert.deepEqual(
-    READY_SLOTS.filter((s) => isTank(s)),
+    READY_ROLES.filter((s) => isTank(s)),
     ["MT", "OT"],
   );
   assert.equal(otherTank("MT"), "OT");

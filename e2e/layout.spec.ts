@@ -99,7 +99,7 @@ for (const screen of SCREENS) {
     test(`on ${screen.name}, after Lock In the Rule box covers none of ${how} pick in place ${answer.place}`, async ({ page }) => {
       await page.addInitScript(() => {
         Math.random = () => 0;
-        localStorage.setItem("raid-drills-slot", JSON.stringify({ state: { slot: "H2" }, version: 1 }));
+        localStorage.setItem("raid-drills-role", JSON.stringify({ state: { role: "H2" }, version: 1 }));
       });
       await page.setViewportSize({ width: screen.width, height: screen.height });
       await page.goto("/learn/k-raw-axe");

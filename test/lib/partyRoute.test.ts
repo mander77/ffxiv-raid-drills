@@ -3,12 +3,12 @@
 // cases are in test/data/fights/m11s/partyRoute.test.ts.
 import { assert, describe, test } from "vitest";
 import { dist, inZone, rot } from "../../src/lib/geometry";
-import { SLOT_NAMES } from "../../src/lib/party";
+import { ROLE_NAMES } from "../../src/lib/party";
 import { partyRoutes, partyStart, partyWent, withYourSpot } from "../../src/lib/partyRoute";
 import { restOf } from "../../src/lib/rest";
 import { sceneRocksAt } from "../../src/lib/rocks";
 import { correctRoute, runnerAt } from "../../src/lib/route";
-import type { Point, SlotName } from "../../src/types";
+import type { Point, Role } from "../../src/types";
 import { CODES } from "../codes";
 import { ENGINE_FIGHTS } from "../fights";
 import { correctResults, drillsWithParty, fightOf, partyAfter, scenesOf } from "../party";
@@ -33,8 +33,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   test("every step of a drill with the party has a spot for every other player", () => {
     for (const d of withParty)
       for (const { sc, s, code } of scenesOf(data, d)) {
-        assert.equal(sc.party?.slot, s, `${d.id} ${code}: the scene knows whose it is`);
-        const others = SLOT_NAMES.filter((x) => x !== s);
+        assert.equal(sc.party?.role, s, `${d.id} ${code}: the scene knows whose it is`);
+        const others = ROLE_NAMES.filter((x) => x !== s);
         assert.sameMembers([...partyStart(sc, 0, reach).keys()], others, `${d.id} ${code}: everyone has a start`);
         sc.steps.forEach((st, j) => {
           // A look-ahead step moves nobody, so it lists nobody.
@@ -57,14 +57,11 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         const placedAt = sc.steps.map((st, i) => {
           const withYou = withYourSpot(st, { spot: partyWent(results[i]), zone: results[i].zone }, sceneRocksAt(sc, i, k), rock);
           return new Map(
-            Object.entries(st.party ?? {}).map(([who, spot]) => [
-              who as SlotName,
-              spot === "you" ? withYou.get(who as SlotName) : rot(spot, k),
-            ]),
+            Object.entries(st.party ?? {}).map(([who, spot]) => [who as Role, spot === "you" ? withYou.get(who as Role) : rot(spot, k)]),
           );
         });
         /** Where the data puts a player after steps 0 to j - 1: their last spot, or their start. */
-        const placedBefore = (who: SlotName, j: number): Point | undefined => {
+        const placedBefore = (who: Role, j: number): Point | undefined => {
           for (let i = j - 1; i >= 0; i--) if (placedAt[i].has(who)) return placedAt[i].get(who);
           return start.get(who);
         };
@@ -72,7 +69,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           const before = partyAfter(data, sc, k)[j],
             after = partyAfter(data, sc, k)[j + 1];
           for (const l of Object.keys(st.party ?? {})) {
-            const who = l as SlotName,
+            const who = l as Role,
               at = placedAt[j].get(who) ?? [0, 0];
             const where = `${d.id} ${code} step ${j}: ${who}`;
             // Once you answer, they go there, unless the next step already sends them on early.
@@ -92,7 +89,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     const watch = partyRoutes(f, youAt);
     const withParty = f.segs.filter((seg) => seg.scene.party).length;
     assert.isAbove(withParty, 0);
-    for (const who of SLOT_NAMES.filter((x) => x !== "H1")) assert.isNotEmpty(watch.get(who), `${who} has a route`);
+    for (const who of ROLE_NAMES.filter((x) => x !== "H1")) assert.isNotEmpty(watch.get(who), `${who} has a route`);
     assert.isEmpty(watch.get("H1") ?? [], "you run your own route");
     // A stop of the main tank's that moves them: on the player they are there at its hit.
     const mt = watch.get("MT") ?? [];
@@ -127,7 +124,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null);
       f.segs.forEach((seg) => {
         for (const [l, p] of Object.entries(seg.scene.party?.start ?? {})) {
-          const who = l as SlotName;
+          const who = l as Role;
           // On the split arena they wait in their quadrant, which gives nothing away.
           if (seg.scene.platforms) continue;
           const route = routes.get(who) ?? [];

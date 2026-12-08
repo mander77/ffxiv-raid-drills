@@ -8,7 +8,7 @@
 import { isTank, partyOf } from "../../../../lib/party";
 import { newCode, withSeed } from "../../../../lib/random";
 import { nearClock } from "../../../../lib/time";
-import type { FightBuild, FightSeg, SlotName } from "../../../../types";
+import type { FightBuild, FightSeg, Role } from "../../../../types";
 import { FIGHT_END } from "../abilities";
 import { CROWN_STRIPS } from "../attacks";
 import { cactbot, castStart } from "../sources";
@@ -39,14 +39,14 @@ export const TURN_AFTER = 1.0;
 /* One fight. The random parts stay consistent: the second Raw Steel Trophy uses the other
    weapon, and the second Void Stardust ends the other way from the first. The same code and
    choices always build the same fight. */
-export function buildFight(s: SlotName, code = newCode(), choices: M11sChoices = RANDOM): M11sBuild {
+export function buildFight(s: Role, code = newCode(), choices: M11sChoices = RANDOM): M11sBuild {
   return withSeed(code, () => fightFor(s, code, choices));
 }
 
 /* The phases in the order their random parts are rolled. Phases 2 to 4 are built after Phase 1 on
    purpose, so a fight code made before they existed still replays the same Phase 1. Each later
    part is built after the ones before it, so they keep their codes. */
-function fightFor(s: SlotName, code: string, c: M11sChoices): M11sBuild {
+function fightFor(s: Role, code: string, c: M11sChoices): M11sBuild {
   const p1 = phase1(s, c);
   const ecl = eclipticRolls(s, c);
   const crowd = wallOfFireCrowds(s);

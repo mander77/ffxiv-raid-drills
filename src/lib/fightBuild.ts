@@ -3,7 +3,7 @@
 // picks from saved settings or a link. Every fight calls these with its own ability list.
 
 import { CATEGORIES } from "../data/categories";
-import type { Ability, Category, ChoiceRow, Choices, Fight, FightBuild, Hit, Reach, SlotName, TimelineLine, TimelineRow } from "../types";
+import type { Ability, Category, ChoiceRow, Choices, Fight, FightBuild, Hit, Reach, Role, TimelineLine, TimelineRow } from "../types";
 import { withoutClockRocks } from "./rocks";
 import { sec } from "./time";
 
@@ -103,7 +103,7 @@ export interface FightRules {
 /** The full fight as the engine uses it: every hit, and each timeline line with the categories of
     its abilities. A line is a raidwide when it is a hit of raid damage (the "raid" category, as
     the Timeline marks it), or the enrage. */
-export function finishFight(f: FightBuild, s: SlotName, rules: FightRules): Fight {
+export function finishFight(f: FightBuild, s: Role, rules: FightRules): Fight {
   const hits = buildHits(rules.abilities, f.lines);
   const raidHit = (e: TimelineLine): boolean => hits.some((h) => h.kind === "raid" && h.name === e.name && Math.abs(h.t - e.t) < SAME);
   const lines = f.lines.map((e) => {
@@ -121,7 +121,7 @@ export function finishFight(f: FightBuild, s: SlotName, rules: FightRules): Figh
     summary: f.summary,
     code: f.code,
     choices: f.choices,
-    slot: s,
+    role: s,
     reach: rules.reach,
     rockR: rules.rockR,
     turnAfter: rules.turnAfter,

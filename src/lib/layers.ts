@@ -59,7 +59,7 @@ export function pastEndsOf(os: readonly Overlay[]): number {
 export type PieceLayer = "ground" | "tethers" | "weapons" | "pushes" | "labels" | "marks";
 
 /** Overlays sorted into their layers: name tags, order numbers and portals are labels, tethers
-    are tethers, knockback arrows are pushes, role marks are marks, the boss's weapons are
+    are tethers, knockback arrows are pushes, player marks are marks, the boss's weapons are
     weapons, and the rest is ground, with the attacks under the other pieces. Portals, tethers and
     knockback arrows stay out of the ground, which is clipped to the floor: a tether portal stands
     outside the wall, and a knockback arrow must show over the waymarks (owner's choice). */

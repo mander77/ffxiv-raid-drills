@@ -4,7 +4,7 @@ import { pastEndsOf, pieceLayers } from "../../lib/layers";
 import { markJobType, partyOf } from "../../lib/party";
 import { withoutChangedRocks } from "../../lib/rocks";
 import { splitViewOf } from "../../lib/splitFraming";
-import type { Picture, Point, Preview, SlotName } from "../../types";
+import type { Picture, Point, Preview, Role } from "../../types";
 import { Arena } from "./Arena";
 import { BossMark } from "./BossMark";
 import { Pieces } from "./Pieces";
@@ -21,9 +21,9 @@ export interface LearnPictureProps {
   label: string;
   /** One answer to preview before you answer, in the neutral colour. */
   preview?: Preview;
-  /** Your slot: during the Arena Split the picture frames the platform your mark is on. Left out,
+  /** Your role: during the Arena Split the picture frames the platform your mark is on. Left out,
       it shows the whole split. */
-  you?: SlotName;
+  you?: Role;
   className?: string;
 }
 
@@ -36,8 +36,8 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
   const pieces = [...f.overlays, ...extra];
   // The other players on the answer picture, but not those the picture draws itself.
   const drawn = new Set(pieces.flatMap((o) => (o.t === "mark" ? [o.label] : [])));
-  // TS note: Object.entries gives [key, value] pairs with string keys; `as` names them as slots.
-  const party = answered ? (Object.entries(f.party ?? {}) as [SlotName, [number, number]][]).filter(([who]) => !drawn.has(who)) : [];
+  // TS note: Object.entries gives [key, value] pairs with string keys; `as` names them as roles.
+  const party = answered ? (Object.entries(f.party ?? {}) as [Role, [number, number]][]).filter(([who]) => !drawn.has(who)) : [];
   const zones = answered
     ? // biome-ignore lint/suspicious/noArrayIndexKey: the zones of a picture never change order.
       (f.answer ?? []).map((z, i) => <ZoneArea key={i} zone={z} look="correct" />)

@@ -5,7 +5,7 @@ import { useFight } from "../../hooks/useFight";
 import { useFightLink } from "../../hooks/useFightLink";
 import type { ChipGroup } from "../../lib/learnDeck";
 import { type RoundTab, roundOf, useProgressStore } from "../../stores/progress";
-import { useSlotStore } from "../../stores/slot";
+import { useRoleStore } from "../../stores/role";
 import type { QuizItem } from "../../types";
 import { ChipRow } from "../ChipRow";
 import { NextCardIcon, PreviousCardIcon } from "../icons";
@@ -32,7 +32,7 @@ export interface QuizDeckProps {
 export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false }: QuizDeckProps) {
   const { card } = useParams();
   const navigate = useNavigate();
-  const slot = useSlotStore((s) => s.slot);
+  const role = useRoleStore((s) => s.role);
   const fightId = useFight().id;
   const inFight = useFightLink();
   const round = useProgressStore((s) => roundOf(s, fightId, tab));
@@ -71,7 +71,7 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
   // /learn with no card: the round is done, or it opens on the card you were on, or the first one.
   if (card === undefined) {
     if (round.finished) {
-      const mine = round.slot === slot;
+      const mine = round.role === role;
       return (
         <>
           <PageTitle detail="Round Done" />
@@ -138,12 +138,12 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
       {/* The card's chip names it: its mechanic. */}
       <PageTitle detail={chips.find((g) => g.ids.includes(item.id))?.name} />
       <QuestionCard
-        key={`${item.id}-${slot}`}
+        key={`${item.id}-${role}`}
         item={item}
-        slot={slot}
+        you={role}
         previewAnswers={previewAnswers}
         top={top}
-        onAnswer={(correct) => record({ fightId, slot, id: item.id, correct, tab })}
+        onAnswer={(correct) => record({ fightId, role, id: item.id, correct, tab })}
         onNext={goNext}
         focusQuestion={moved}
       />

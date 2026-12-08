@@ -16,7 +16,7 @@ import {
   tickFight,
   viewOf,
 } from "../../../../src/lib/fight";
-import { SLOT_NAMES } from "../../../../src/lib/party";
+import { ROLE_NAMES } from "../../../../src/lib/party";
 import type { Point } from "../../../../src/types";
 import { buildFight } from "../../../m11s";
 
@@ -225,9 +225,9 @@ test("Arcadion Avalanche: the platform he throws is gone from the slam until Cro
   expect(at(cactbot("Crown of Arcadia", 3) + 0.1)).toBeUndefined();
 });
 
-test("Meteorain: the tank tethers come at cactbot's tethers line and go as they hit, for every role", () => {
-  for (const slot of SLOT_NAMES) {
-    const s = newFightState("watch", buildFight(slot, "K7Q2"), { paused: true });
+test("Meteorain: the tank tethers come at cactbot's tethers line and go as they hit, for every job type", () => {
+  for (const role of ROLE_NAMES) {
+    const s = newFightState("watch", buildFight(role, "K7Q2"), { paused: true });
     const at = (t: number) => {
       seek(s, t);
       return { shown: takeTethersShown(s), resolved: tethersResolved(s) };
@@ -235,10 +235,10 @@ test("Meteorain: the tank tethers come at cactbot's tethers line and go as they 
     for (const n of [1, 2]) {
       const from = cactbot("--tethers--", n),
         hit = cactbot("Foregone Fatality", n);
-      expect(at(from - 0.1).shown, `${slot} set ${n + 1}`).toBe(false);
-      expect(at(from + 0.1), `${slot} set ${n + 1}`).toEqual({ shown: true, resolved: false });
-      expect(at(hit - 0.1).shown, `${slot} set ${n + 1}`).toBe(true);
-      expect(at(hit + 0.1), `${slot} set ${n + 1}`).toEqual({ shown: false, resolved: true });
+      expect(at(from - 0.1).shown, `${role} set ${n + 1}`).toBe(false);
+      expect(at(from + 0.1), `${role} set ${n + 1}`).toEqual({ shown: true, resolved: false });
+      expect(at(hit - 0.1).shown, `${role} set ${n + 1}`).toBe(true);
+      expect(at(hit + 0.1), `${role} set ${n + 1}`).toEqual({ shown: false, resolved: true });
     }
   }
 });

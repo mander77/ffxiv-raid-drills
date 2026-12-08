@@ -3,7 +3,7 @@
 
 import { crossCircle, cutOut, far, fullCircle, MIN_STRETCH, rayArea, type Stretch } from "../../../../../lib/areas";
 import { addVec, angOf, CENTER, dist, polar, unit } from "../../../../../lib/geometry";
-import type { Point, SlotName, Zone } from "../../../../../types";
+import type { Point, Role, Zone } from "../../../../../types";
 import { RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, SPREAD_R, TORNADO_R } from "../../attacks";
 import { POINT_AT } from "../shared";
 import { AXE_SPREAD_SPOTS, SCYTHE_STACK_AT } from "./plan";
@@ -36,7 +36,7 @@ export function scytheSpot(P: Point, spot: Point): Zone {
 const AXE_SPOT_REACH = 10;
 /* Your axe spread area: near your spot, but a spread (6 yalms) away from the other five spread
    spots, so your AoE misses them and theirs misses you. */
-export function axeSpread(s: SlotName): Zone {
+export function axeSpread(s: Role): Zone {
   const c = AXE_SPREAD_SPOTS[s];
   const holes = Object.entries(AXE_SPREAD_SPOTS)
     .filter(([l]) => l !== s)

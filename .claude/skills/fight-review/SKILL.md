@@ -29,7 +29,7 @@ The owner relies on this review to find all the problems, not a sample of them. 
 review misses reaches the raid. So:
 
 - **Every means every.** Every cactbot line, every BossMod ability, state and component, every
-  cactbot trigger, every mechanic, every time a mechanic comes back, every step, every slot the
+  cactbot trigger, every mechanic, every time a mechanic comes back, every step, every role the
   site supports (all eight today), both light parties, every value of every pattern pick, every
   drill variant, and every tab. Do not sample, and do not stop at the first problem in a
   mechanic.
@@ -250,7 +250,7 @@ left bare.
 
 ### The correct move
 
-- For each slot the site supports, and each light party, the correct spot is the one the strat
+- For each job type the site supports, and each light party, the correct spot is the one the strat
   gives. Check it on the arena: in front or behind, max melee or under the boss, which waymark,
   which clock spot, which side.
 - The correct spot is safe from every attack of its step, and from puddles still on the floor.

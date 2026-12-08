@@ -1,7 +1,7 @@
 // Practice drills: steps, scenes and drills.
 
 import type { Boss, Overlay } from "./overlays";
-import type { JobType, SlotName } from "./party";
+import type { JobType, Role } from "./party";
 import type { PlatformSide, Point, Zone } from "./zones";
 
 /** A tether that one player takes: it runs from its portal to its rock until `by` stands on its
@@ -10,7 +10,7 @@ import type { PlatformSide, Point, Zone } from "./zones";
 export interface TakeTether {
   portal: Extract<Overlay, { t: "portal" }>;
   rock: Point;
-  by: SlotName;
+  by: Role;
   onLineWithin: number;
 }
 
@@ -95,18 +95,18 @@ export interface Step {
   party?: PartySpots;
   /** The players of `party` who go to their spot as soon as the step is asked, because their spot
       gives nothing away (the tanks' and melee's fixed Comet spots). */
-  early?: readonly SlotName[];
+  early?: readonly Role[];
   /** Where each other player's knockback comes from at this step's hit, when it is not
       `knock.from`: each Arena Split tower knocks its own soakers. */
-  partyKnock?: Partial<Record<SlotName, Point>>;
+  partyKnock?: Partial<Record<Role, Point>>;
 }
 
 /** Where another player stands: a spot in the scene's own units, or "you": with you, where the
     party went (a stack you share). */
 export type PartySpot = Point | "you";
 // TS note: Partial<Record<K, V>> is an object that may have any of the keys K, each with a V,
-// like a Dictionary<SlotName, PartySpot> that does not need every key.
-export type PartySpots = Partial<Record<SlotName, PartySpot>>;
+// like a Dictionary<Role, PartySpot> that does not need every key.
+export type PartySpots = Partial<Record<Role, PartySpot>>;
 
 /** Text in short lines, one step or fact each. A screen shows it as a list.
     TS note: `readonly string[]` is an array that the code may read but not change, like
@@ -152,7 +152,7 @@ export interface Scene {
       stretched to or who took it; one a player takes goes once the next question is asked. */
   tethers?: {
     you?: { portal: Point; you: Extract<Overlay, { t: "mark" }>; fromStep?: number; fixed?: boolean };
-    party?: Partial<Record<SlotName, Point>>;
+    party?: Partial<Record<Role, Point>>;
     take?: { fromStep?: number; lines: readonly TakeTether[] };
     resolve?: number;
   };
@@ -170,15 +170,15 @@ export interface Scene {
     stepIndex?: number;
     follow?: boolean;
     marker?: Marker;
-    also?: readonly SlotName[];
+    also?: readonly Role[];
     all?: boolean;
   };
-  /** The whole party: the scene draws the other players at their spots (Step.party). `slot` is
+  /** The whole party: the scene draws the other players at their spots (Step.party). `role` is
       the player the scene is built for, who is not drawn as one of them. `start` is where they
       stand before the first step, you too; a player it leaves out stands in the rest formation.
       A scene that begins away from it (the Arena Split) gives everyone a start, yours where your
       mark is drawn when the scene draws it. */
-  party?: { slot: SlotName; start?: Partial<Record<SlotName, Point>> };
+  party?: { role: Role; start?: Partial<Record<Role, Point>> };
 }
 
 /** A marker on a player's head: a stack marker, a spread marker (a target circle) or a meteor
@@ -232,7 +232,7 @@ export interface Drill {
   rotate?: boolean;
   /** One variant is picked at random for each run. */
   variants?: string[];
-  /** The roles that play this mechanic; every role when left out. A role that never meets it (a
+  /** The job types that play this mechanic; every job type when left out. A job type that never meets it (a
       melee never drops Ecliptic Stampede's puddles) does not see it in Practice. */
   jobTypes?: readonly JobType[];
   /** The build itself picks random parts, such as weapon spots or line patterns. */
@@ -242,5 +242,5 @@ export interface Drill {
   follows?: { variant?: string; pick?: string };
   // TS note: a drill's build function may take fewer parameters than this type lists.
   // `s => ({...})` still fits `(s, v, pick) => Scene`, just as JavaScript ignores extra arguments.
-  build: (s: SlotName, v: string | null, pick?: string) => Scene;
+  build: (s: Role, v: string | null, pick?: string) => Scene;
 }

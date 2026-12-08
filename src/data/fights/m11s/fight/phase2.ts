@@ -2,7 +2,7 @@
 // comes again in Phase 4, so its segments are built here for both.
 
 import { isTank, partyOf } from "../../../../lib/party";
-import type { FightSeg, RockChange, Scene, SlotName } from "../../../../types";
+import type { FightSeg, RockChange, Role, Scene } from "../../../../types";
 import { rockBlast } from "../attacks";
 import { LAST_TETHER_WAIT, METEOR_ROCKS, SW_ROW, tankTetherScene } from "../mechanics/meteorain";
 import { wallOfFireCrowd } from "../mechanics/wall";
@@ -28,10 +28,10 @@ const wallSeg = (n: number, scene: Scene): FightSeg => {
   };
 };
 /** The nth Great Wall of Fire, for a tank. */
-export const wallOfFire = (n: number, s: SlotName): FightSeg[] => (isTank(s) ? [wallSeg(n, drill(wallDrill(n), s))] : []);
+export const wallOfFire = (n: number, s: Role): FightSeg[] => (isTank(s) ? [wallSeg(n, drill(wallDrill(n), s))] : []);
 /** The Great Walls of Fire a player does not play, which only move the tanks: both for a player
     who is not a tank, and the first for the OT, whose one step leaves the MT's moves to this. */
-export const wallOfFireCrowds = (s: SlotName): FightSeg[] =>
+export const wallOfFireCrowds = (s: Role): FightSeg[] =>
   s === "OT" ? [wallSeg(1, wallOfFireCrowd(s, true))] : isTank(s) ? [] : [1, 2].map((n) => wallSeg(n, wallOfFireCrowd(s, n === 1)));
 
 /** How long the last rock of the SW row stays after the third Shockwave cracks it, in seconds. The
@@ -76,7 +76,7 @@ export const meteorRocks = (): RockChange[] => {
    Fury. The last spot stays safe through #3 and #4.
    The meteor you bait in Meteorain is due when it lands (Cosmic Kiss). Triple Tyrannhilation's
    three steps are due at its three Shockwaves, so the hiding spot must stay safe through all three. */
-export function phase2(s: SlotName): FightSeg[] {
+export function phase2(s: Role): FightSeg[] {
   const melee = partyOf(s).jobType === "Melee",
     ranged = partyOf(s).jobType === "Ranged",
     tank = isTank(s);

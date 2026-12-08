@@ -7,7 +7,7 @@ import { LAST_TETHER_WAIT, METEOR_ROCKS } from "../../../../src/data/fights/m11s
 import { cactbot } from "../../../../src/data/fights/m11s/sources";
 import { newFightState, partyRoutesOf } from "../../../../src/lib/fight";
 import { attackHits, dist, inZone, thrownTo } from "../../../../src/lib/geometry";
-import { isTank, partyOf, READY_SLOTS } from "../../../../src/lib/party";
+import { isTank, partyOf, READY_ROLES } from "../../../../src/lib/party";
 import { restOf } from "../../../../src/lib/rest";
 import { correctRoute, REST_GAP, runnerAt, type Stop, THROW_TIME } from "../../../../src/lib/route";
 import type { Fight, Point } from "../../../../src/types";
@@ -23,7 +23,7 @@ const routeOf = (f: Fight): Stop[] => {
 };
 
 test("the spread after the puddles goes to the middle of the nearest open gap", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     eachFight(fights(M11S, s), (f) => {
       const route = routeOf(f);
       f.segs.forEach((seg, si) => {
@@ -41,7 +41,7 @@ test("the spread after the puddles goes to the middle of the nearest open gap", 
 
 test("on a sword the route goes to the pocket's best spot, next to the boss", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
   let swords = 0;
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     eachFight(fights(M11S, s), (f) => {
       for (const st of routeOf(f)) {
         const stand = f.segs[st.si].scene.steps[st.j].stand;
@@ -56,7 +56,7 @@ test("on a sword the route goes to the pocket's best spot, next to the boss", { 
 test("the fight has quiet stretches, and only Void Stardust, Massive Meteor and a tank's last tethers pre-position", {
   timeout: MANY_FIGHTS_TIMEOUT,
 }, ({ fights }) => {
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     eachFight(fights(M11S, s), (f) => {
       const moves = routeOf(f).filter((st) => !st.lookAhead);
       const quiet = moves.filter((st, k) => !k || st.showTime - moves[k - 1].hitTime >= REST_GAP).length;
@@ -76,7 +76,7 @@ test("the fight has quiet stretches, and only Void Stardust, Massive Meteor and 
 });
 
 test("a look-ahead step has an answer, but the runner does not go there", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     eachFight(fights(M11S, s), (f) => {
       const route = routeOf(f),
         si = f.segs.findIndex((seg) => seg.drills.includes("m-void"));
@@ -87,23 +87,23 @@ test("a look-ahead step has an answer, but the runner does not go there", { time
       // From the moment the mechanic shows until the first puddle drops, the runner never goes to
       // the weapon, and its target is the first puddle spot (north, by A), never the weapon.
       for (let t = pick.showTime; t < puddle.hitTime; t += 0.25) {
-        const r = runnerAt(route, t, restOf(f, f.slot));
+        const r = runnerAt(route, t, restOf(f, f.role));
         assert.isAbove(dist(r.at, pick.spot), 8, `at ${t.toFixed(2)} s the runner is on the weapon`);
         assert.equal(r.target, puddle, `at ${t.toFixed(2)} s the target is not the first puddle`);
       }
-      assert.isTrue(near(runnerAt(route, puddle.hitTime, restOf(f, f.slot)).at, puddle.spot), "on the first puddle spot when it drops");
+      assert.isTrue(near(runnerAt(route, puddle.hitTime, restOf(f, f.role)).at, puddle.spot), "on the first puddle spot when it drops");
     });
 });
 
 test("in the full fight, Flatliner and every Arena Split tower throw the runner onto a platform", { timeout: MANY_FIGHTS_TIMEOUT }, ({
   fights,
 }) => {
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     eachFight(fights(M11S, s), (f) => {
       const knocks = routeOf(f).filter((st) => st.knock);
       assert.equal(knocks.length, 4, `${s}: Flatliner, the first towers, the second towers and Arcadion Avalanche`);
       for (const st of knocks) {
-        const at = runnerAt(routeOf(f), st.hitTime + THROW_TIME + 0.01, restOf(f, f.slot)).at,
+        const at = runnerAt(routeOf(f), st.hitTime + THROW_TIME + 0.01, restOf(f, f.role)).at,
           onPlatform = at[1] >= 0 && at[1] <= 100 && (at[0] <= 35 ? at[0] >= -15 : at[0] >= 65 && at[0] <= 115);
         assert.ok(onPlatform, `${s}: lands on a platform at (${at.map((v) => v.toFixed(1))})`);
       }
@@ -117,7 +117,7 @@ test("Arena Split: every other player's knockback lands on a platform, at Flatli
   const MARGIN = 2.5;
   const onPlatform = ([x, y]: Point): boolean =>
     y >= MARGIN && y <= 100 - MARGIN && [PLATFORM_X.west, PLATFORM_X.east].some(([x0, x1]) => x >= x0 + MARGIN && x <= x1 - MARGIN);
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     eachFight(fights(M11S, s), (f) => {
       for (const [who, route] of partyRoutesOf(newFightState("watch", f)))
         for (const st of route.filter((x) => x.knock)) {
@@ -130,13 +130,13 @@ test("Arena Split: every other player's knockback lands on a platform, at Flatli
 test("after each tower's throw, the next round's puddles go toward your end: where you landed, or where you walked", {
   timeout: MANY_FIGHTS_TIMEOUT,
 }, ({ fights }) => {
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     eachFight(fights(M11S, s), (f) => {
       const route = routeOf(f),
         rounds = f.segs.filter((seg) => seg.drills[0] === "m-split-fire"),
         throws = route.filter((st) => st.knock && f.segs[st.si].drills[0] !== "m-split-line").slice(0, 2);
       throws.forEach((st, r) => {
-        const at = runnerAt(route, st.hitTime + THROW_TIME + 0.01, restOf(f, f.slot)).at,
+        const at = runnerAt(route, st.hitTime + THROW_TIME + 0.01, restOf(f, f.role)).at,
           setup = rounds[r].scene.setup.join(" "),
           side = setup.match(/on the (west|east) platform/)?.[1],
           // The round's puddles run toward its end: the second puddle's spot shows which way.
@@ -155,14 +155,14 @@ test("after each tower's throw, the next round's puddles go toward your end: whe
 });
 
 test("the watched run shows no Ultimate Trophy Weapons spot before its weapon spawns", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     eachFight(fights(M11S, s), (f) => {
       const route = routeOf(f);
       const si = f.segs.findIndex((seg) => seg.title === "Ultimate Trophy Weapons");
       const spawns = f.segs[si].spawns ?? [];
       assert.lengthOf(spawns, 6);
       for (const st of route.filter((x) => x.si === si)) assert.isAtLeast(st.showTime, spawns[st.j], `weapon ${st.j + 1}`);
-      const before = runnerAt(route, spawns[0] - 0.05, restOf(f, f.slot)).target;
+      const before = runnerAt(route, spawns[0] - 0.05, restOf(f, f.role)).target;
       assert.isFalse(before?.si === si, "the first weapon's spot shows before it spawns");
     });
 });
@@ -170,7 +170,7 @@ test("the watched run shows no Ultimate Trophy Weapons spot before its weapon sp
 test("Watch the Correct Moves stands on your side before Flatliner, and it throws you to your lineup spot", {
   timeout: MANY_FIGHTS_TIMEOUT,
 }, ({ fights }) => {
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     eachFight(fights(M11S, s), (f) => {
       const si = f.segs.findIndex((seg) => seg.drills[0] === "m-split-line"),
         seg = f.segs[si],
@@ -178,8 +178,8 @@ test("Watch the Correct Moves stands on your side before Flatliner, and it throw
         [flatliner, lineup] = [0, 1].map((j) => seg.scene.steps[j].zone),
         west = partyOf(s).lp === 1;
       if (!flatliner || !lineup) throw new Error("the lineup steps have no zone");
-      const before = runnerAt(route, seg.due[0] - 0.01, restOf(f, f.slot)).at,
-        after = runnerAt(route, seg.due[0] + THROW_TIME + 0.01, restOf(f, f.slot)).at;
+      const before = runnerAt(route, seg.due[0] - 0.01, restOf(f, f.role)).at,
+        after = runnerAt(route, seg.due[0] + THROW_TIME + 0.01, restOf(f, f.role)).at;
       assert.ok(inZone(before, flatliner), `${s}: before Flatliner at (${before.map((v) => v.toFixed(1))})`);
       assert.equal(before[0] < 50, west, `${s}: on your own side of the boss`);
       assert.ok(inZone(after, lineup), `${s}: thrown to the lineup spot, at (${after.map((v) => v.toFixed(1))})`);
@@ -192,9 +192,9 @@ test("Watch the Correct Moves is clear of the NE rock when it explodes after the
   // The broken NE rock explodes at cactbot's first Meteorain "Explosion" (BossMod ExplosionComet).
   const at = cactbot("Explosion", 3),
     blast = rockExplosion(METEOR_ROCKS.ne);
-  for (const s of READY_SLOTS)
+  for (const s of READY_ROLES)
     eachFight(fights(M11S, s), (f) => {
-      const p = runnerAt(routeOf(f), at, restOf(f, f.slot)).at;
+      const p = runnerAt(routeOf(f), at, restOf(f, f.role)).at;
       assert.isFalse(attackHits(blast, p), `${s}: at (${p.map((v) => v.toFixed(1))}) as the NE rock explodes`);
     });
 });

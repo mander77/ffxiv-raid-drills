@@ -20,11 +20,11 @@ import { ARENA_ASPECT } from "../lib/arenaView";
 import { categoryNames } from "../lib/categoryStyle";
 import { prefersLessMotion } from "../lib/dom";
 import { drillFor } from "../lib/practice";
-import { learnCard, practiceDrill, referenceByPhase, slotAnswer } from "../lib/reference";
+import { learnCard, practiceDrill, referenceByPhase, roleAnswer } from "../lib/reference";
 import { tabOf } from "../lib/tabs";
 import { scoresOf, useProgressStore } from "../stores/progress";
-import { useSlotStore } from "../stores/slot";
-import type { FightData, ReferenceEntry, SlotName } from "../types";
+import { useRoleStore } from "../stores/role";
+import type { FightData, ReferenceEntry, Role } from "../types";
 
 /** The phases of the fight in order, each with its mechanics. */
 type SheetPhases = ReturnType<typeof referenceByPhase>;
@@ -53,21 +53,21 @@ function practiceLabel(fight: FightData, drill: string, many: boolean): string {
 
 interface MechanicCardProps {
   entry: ReferenceEntry;
-  slot: SlotName;
+  you: Role;
 }
 
-/** One mechanic: its time and name, its Learn answer picture for your slot, its rules, the answers
+/** One mechanic: its time and name, its Learn answer picture for your role, its rules, the answers
     that are yours alone, and links to the tabs that train it. */
-function MechanicCard({ entry, slot }: MechanicCardProps) {
+function MechanicCard({ entry, you: role }: MechanicCardProps) {
   const fight = useFight();
   const link = useFightLink();
   const card = learnCard(fight, entry.picture);
-  const fig = fight.pictures[entry.picture]?.(slot);
-  const yours = entry.cards.map((id) => slotAnswer(fight, id, slot)).filter((a) => a !== undefined);
+  const fig = fight.pictures[entry.picture]?.(role);
+  const yours = entry.cards.map((id) => roleAnswer(fight, id, role)).filter((a) => a !== undefined);
   // Every rule line of its cards, each once: two cards can share a line.
-  const rules = [...new Set(entry.cards.flatMap((id) => learnCard(fight, id).build(slot).rule))];
-  /** The entry's drills your role plays. */
-  const drills = entry.drills.filter((d) => drillFor(practiceDrill(fight, d), slot));
+  const rules = [...new Set(entry.cards.flatMap((id) => learnCard(fight, id).build(role).rule))];
+  /** The entry's drills your job type plays. */
+  const drills = entry.drills.filter((d) => drillFor(practiceDrill(fight, d), role));
   return (
     <Card className="gap-3 py-4">
       <CardHeader className="px-4">
@@ -85,7 +85,7 @@ function MechanicCard({ entry, slot }: MechanicCardProps) {
           <div className="w-full [content-visibility:auto] md:w-sm md:shrink-0 lg:w-md xl:w-xl" style={{ aspectRatio: ARENA_ASPECT }}>
             <LearnPicture
               fig={fig}
-              you={slot}
+              you={role}
               answered
               label={`${entry.name} on the arena. The green area shows the answer.`}
               className="block h-full w-full"
@@ -96,7 +96,7 @@ function MechanicCard({ entry, slot }: MechanicCardProps) {
           <LineList lines={rules} className="space-y-1" />
           {yours.map((answer) => (
             <p key={answer}>
-              <span className="font-semibold">As {slot}:</span> {answer}
+              <span className="font-semibold">As {role}:</span> {answer}
             </p>
           ))}
           <nav aria-label={`Train ${entry.name}`} className="flex flex-wrap gap-2">
@@ -122,15 +122,15 @@ function MechanicCard({ entry, slot }: MechanicCardProps) {
 
 interface MechanicsProps {
   phases: SheetPhases;
-  slot: SlotName;
+  you: Role;
 }
 
 /** Every mechanic in fight order, by phase. */
-function Mechanics({ phases, slot }: MechanicsProps) {
+function Mechanics({ phases, you: role }: MechanicsProps) {
   return (
     <section aria-labelledby="mechanics" className="space-y-4">
       <h2 id="mechanics" className="font-display text-2xl tracking-wide">
-        Every Mechanic as {slot}
+        Every Mechanic as {role}
       </h2>
       {phases.map((p) => (
         // The wide-screen header stays at the top, so a phase heading stops below it.
@@ -140,7 +140,7 @@ function Mechanics({ phases, slot }: MechanicsProps) {
           </h3>
           <div className="space-y-4">
             {p.entries.map((e) => (
-              <MechanicCard key={e.name} entry={e} slot={slot} />
+              <MechanicCard key={e.name} entry={e} you={role} />
             ))}
           </div>
         </section>
@@ -263,14 +263,14 @@ function Section({ id, title, children }: SectionProps) {
 }
 
 interface YourProgressProps {
-  slot: SlotName;
+  you: Role;
 }
 
-/** How many questions and drills you answered in your slot, and Reset, which asks once before it
-    erases the progress of every slot in this fight. */
-function YourProgress({ slot }: YourProgressProps) {
+/** How many questions and drills you answered in your role, and Reset, which asks once before it
+    erases the progress of every role in this fight. */
+function YourProgress({ you: role }: YourProgressProps) {
   const fight = useFight().id;
-  const seen = useProgressStore((st) => Object.keys(scoresOf(st, fight, slot)).length);
+  const seen = useProgressStore((st) => Object.keys(scoresOf(st, fight, role)).length);
   const reset = useProgressStore((st) => st.reset);
   const [confirm, setConfirm] = useState(false);
   function handleReset(): void {
@@ -284,7 +284,7 @@ function YourProgress({ slot }: YourProgressProps) {
   return (
     <>
       <p>
-        You answered {seen} different items as {slot} so far. Progress stays in this browser only.
+        You answered {seen} different items as {role} so far. Progress stays in this browser only.
       </p>
       <Button variant={confirm ? "destructive" : "outline"} onClick={handleReset}>
         {confirm ? "Click Again to Erase Progress" : "Reset My Progress"}
@@ -293,9 +293,9 @@ function YourProgress({ slot }: YourProgressProps) {
   );
 }
 
-/** The whole cheat sheet, for the slot picked in the header. */
+/** The whole cheat sheet, for the role picked in the header. */
 export function CheatSheetPage() {
-  const slot = useSlotStore((st) => st.slot);
+  const role = useRoleStore((st) => st.role);
   const fight = useFight();
   const phases = useMemo(() => referenceByPhase(fight), [fight]);
   const sections = useMemo(() => sectionsOf(phases), [phases]);
@@ -306,7 +306,7 @@ export function CheatSheetPage() {
         <p className="text-muted-foreground">{tabOf("/sheet")?.lede}</p>
         <SectionChips sections={sections} />
 
-        <Mechanics phases={phases} slot={slot} />
+        <Mechanics phases={phases} you={role} />
 
         <Section id="panic-reset" title="Panic Reset">
           <ol className="list-decimal space-y-2 pl-6">
@@ -317,7 +317,7 @@ export function CheatSheetPage() {
           <p>Say it in your head: feet, self, team. If you are not sure, any of these beats standing still.</p>
         </Section>
 
-        <Section id="timeline" title={`Your Timeline as ${slot}`}>
+        <Section id="timeline" title={`Your Timeline as ${role}`}>
           <CategoryKey />
           {/* On a phone the table has two columns and "What you do" sits under the mechanic, so
               it fits the screen; from sm up it has its own column. Only one of the two copies
@@ -343,10 +343,10 @@ export function CheatSheetPage() {
                         <CategoryIcons cats={cats} />
                         {categoryNames(cats)}
                       </div>
-                      <LineList lines={e.job(slot)} className="mt-2 font-normal sm:hidden" />
+                      <LineList lines={e.job(role)} className="mt-2 font-normal sm:hidden" />
                     </TableCell>
                     <TableCell className="hidden align-top whitespace-normal sm:table-cell">
-                      <LineList lines={e.job(slot)} />
+                      <LineList lines={e.job(role)} />
                     </TableCell>
                   </TableRow>
                 );
@@ -370,7 +370,7 @@ export function CheatSheetPage() {
           </ul>
         </Section>
         <Section id="progress" title="Your Progress">
-          <YourProgress slot={slot} />
+          <YourProgress you={role} />
         </Section>
         <SectionButtons sections={sections} />
       </PageContainer>

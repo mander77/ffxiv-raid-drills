@@ -489,7 +489,7 @@
     opacity: 0.35;
   }
 
-  /* Where to stand: the correct answer is green, a preview or "Go here" is blue, the other slot's spot
+  /* Where to stand: the correct answer is green, a preview or "Go here" is blue, the other role's spot
      is grey, a look-ahead spot is purple, and an area that gets hit is red. */
   .arena .zone {
     stroke-width: 0.7;

@@ -1,6 +1,6 @@
 # FFXIV Raid Drills
 
-Practice drills for Final Fantasy XIV raids. The site has one fight today: M11S (The Tyrant, Savage), for every role: tanks, healers, melee and ranged. The M11S drills follow one static's strategy: Hector/Toxic, Hector No Buddies split and Fixed (3CJ) Ecliptic.
+Practice drills for Final Fantasy XIV raids. The site has one fight today: M11S (The Tyrant, Savage), for every job type: tanks, healers, melee and ranged. The M11S drills follow one static's strategy: Hector/Toxic, Hector No Buddies split and Fixed (3CJ) Ecliptic.
 
 The site is written in TypeScript and built with Vite. If you know C# and are new to TypeScript, read [TypeScript for C# developers](docs/typescript-for-csharp.md) first. To see how data flows through the app, read [How the app works](docs/how-it-works.md).
 
@@ -55,12 +55,12 @@ index.html               page shell
 src/main.tsx             start-up: draws the React app
 src/App.tsx              the header and the routes
 src/pages/               React pages, one per route (Home, Watch, Learn, Practice, Challenge, Cheat Sheet, Styles)
-src/components/          React components (header, page container, slot switch, tabs, shared pieces)
+src/components/          React components (header, page container, role switch, tabs, shared pieces)
 src/components/arena/    the arena pictures, drawn as SVG by React components
 src/components/ui/       shadcn/ui components
 src/lib/                 the rules as plain functions (Practice, the fight clock, Challenge, attacks,
                          the moving marker's route, the party's spots, the rest formation, random
-                         numbers and pattern codes, answers by slot, arena geometry, the party slots,
+                         numbers and pattern codes, answers by role, arena geometry, the roles,
                          the tabs, the fight in the address, sharing, fight times as text)
 src/hooks/               custom React hooks
 src/stores/              state kept in the browser (Zustand)
@@ -76,7 +76,7 @@ e2e/                     Playwright browser tests
 
 ## Change a drill or a question
 
-The data for a fight's drills and questions is in its folder, such as `src/data/fights/m11s/`. Each item has a `build` function. The function returns the scene or the question for one slot, such as H1. `bySlot` picks a value for your slot, and needs one for every slot whose role is ready (`READY_ROLES` in `src/lib/party.ts`).
+The data for a fight's drills and questions is in its folder, such as `src/data/fights/m11s/`. Each item has a `build` function. The function returns the scene or the question for one role, such as H1. `byRole` picks a value for your role, and needs one for every role whose job type is ready (`READY_JOB_TYPES` in `src/lib/party.ts`).
 
 1. Make a branch from `main`.
 2. Edit the item in the fight's folder.

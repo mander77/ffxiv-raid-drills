@@ -25,7 +25,7 @@ import {
 import { CENTER } from "../../lib/geometry";
 import { useProgressStore } from "../../stores/progress";
 import type { Speed } from "../../stores/settings";
-import type { Fight, FightSeg, Point, SlotName } from "../../types";
+import type { Fight, FightSeg, Point, Role } from "../../types";
 import { BarBox } from "../BarBox";
 import { PlayLayout } from "../PlayLayout";
 import { CastBar } from "./CastBar";
@@ -43,7 +43,7 @@ export interface FightScreenProps {
   /** run: you click your spots. watch: the correct moves play by themselves. */
   mode: FightMode;
   fight: Fight;
-  slot: SlotName;
+  you: Role;
   /** Open paused at this moment (a shared link to the player). */
   startTime?: number;
   /** The run: stop at each new mechanic, so you can look first. */
@@ -67,12 +67,12 @@ export interface FightScreenProps {
     component runs the frame loop, takes your clicks and keys, and draws the screen. The arena and
     the panel draw again only when what they show changes (viewOf's key); the parts that move on
     every frame (the cast bar, the timeline, your marker) move through refs (useFightFrame).
-    A new `fight` prop (new picks, another slot) goes on at the same moment; give the component a
+    A new `fight` prop (new picks, another role) goes on at the same moment; give the component a
     `key` to start a fight from the pull instead. */
 export function FightScreen({
   mode,
   fight,
-  slot,
+  you: role,
   startTime,
   pauseAtMechanics = false,
   speed = 1,
@@ -116,7 +116,7 @@ export function FightScreen({
   function showAnswer(a: Answered | null): void {
     if (!a || mode !== "run") return;
     setResult((was) => ({ n: (was?.n ?? 0) + 1, kind: a.kind }));
-    if (a.scored) score({ fightId, slot, id: a.scored.drill, correct: a.scored.allCorrect });
+    if (a.scored) score({ fightId, role, id: a.scored.drill, correct: a.scored.allCorrect });
   }
 
   // One frame of the clock per animation frame.
@@ -239,7 +239,7 @@ export function FightScreen({
     onSkip: mode === "watch" ? (seconds) => seekTo(clockRef.current.t + seconds) : undefined,
     onEnter: mode === "watch" ? goToNextSeg : undefined,
   });
-  // A new fight (new picks, another slot) is built again at the same moment, paused or playing.
+  // A new fight (new picks, another role) is built again at the same moment, paused or playing.
   // The clock is outside React, so an effect keeps it in step with the fight prop.
   const rebuild = useEffectEvent((next: Fight) => {
     if (built.current === next) return;
@@ -297,7 +297,7 @@ export function FightScreen({
     >
       <FightArena
         view={view}
-        slot={slot}
+        you={role}
         correctLabel={mode === "run"}
         pickSpot={mode === "run"}
         hit={hit}

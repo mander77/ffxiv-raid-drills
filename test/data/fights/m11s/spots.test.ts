@@ -5,7 +5,7 @@ test("a spot's words become a line of their own", () => {
   assert.equal(asLine("far SW, at the end of the SW row"), "Far SW, at the end of the SW row.");
 });
 
-test("spotOf gives the spot of a slot that does the mechanic, and fails for any other slot", () => {
+test("spotOf gives the spot of a role that does the mechanic, and fails for any other role", () => {
   assert.equal(spotOf(METEOR_DROP, "M1"), "NE, in max melee");
   assert.throws(() => spotOf(METEOR_DROP, "MT"), "No spot for MT");
 });

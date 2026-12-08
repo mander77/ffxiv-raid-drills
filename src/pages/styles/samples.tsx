@@ -251,7 +251,7 @@ export const ARENA_LINES: readonly ArenaLine[] = [
   },
 ];
 
-/** The slots a scene is built for, and the pattern codes tried for each, so the random parts
+/** The roles a scene is built for, and the pattern codes tried for each, so the random parts
     (a variant, a weapon order) show every piece a mechanic can draw. The app's choice. */
 
 /** The middle of the arena, closer up, for an attack much smaller than the arena. */

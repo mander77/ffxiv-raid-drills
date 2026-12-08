@@ -17,14 +17,14 @@ import { LearnPage } from "../../../../src/pages/LearnPage";
 import { PracticePage } from "../../../../src/pages/PracticePage";
 import { WatchPage } from "../../../../src/pages/WatchPage";
 import { roundOf, scoresOf, useProgressStore } from "../../../../src/stores/progress";
+import { useRoleStore } from "../../../../src/stores/role";
 import { choicesOf, useSettingsStore } from "../../../../src/stores/settings";
-import { useSlotStore } from "../../../../src/stores/slot";
 import { correctAnswer } from "../../../m11s";
 import { openRoute, render, resetStores, stubScreenMatrix, where } from "../../../render";
 
 describe("HomePage", () => {
   test("Home links to the tabs that exist, in order, and leaves your role to the header", () => {
-    useSlotStore.setState({ slot: "H2" });
+    useRoleStore.setState({ role: "H2" });
     render(
       <MemoryRouter>
         <HomePage />
@@ -39,7 +39,7 @@ describe("HomePage", () => {
     assert.ok(screen.getByRole("img", { name: /My character/ }));
     assert.ok(screen.getByText("Practice fights you already studied, without being in the game."));
     assert.ok(screen.getByText(/does not teach a fight from scratch/));
-    // Every role has drills, so no "only for now" follows.
+    // Every job type has drills, so no "only for now" follows.
     assert.match(screen.getByText(/named at the top/).textContent ?? "", /named at the top\.\s*$/);
     assert.equal(screen.getByRole("link", { name: "wtfdig strat" }).getAttribute("target"), "_blank");
     assert.ok(screen.getByText("Today: M11S tanks, healers, melee and ranged. Coming later: more fights."));
@@ -109,9 +109,9 @@ describe("LearnPage", () => {
 });
 
 describe("CheatSheetPage", () => {
-  /** Draw M11S's sheet for a slot. Its links need a router around them. */
-  function draw(slot: "H1" | "H2"): void {
-    useSlotStore.setState({ slot });
+  /** Draw M11S's sheet for a role. Its links need a router around them. */
+  function draw(role: "H1" | "H2"): void {
+    useRoleStore.setState({ role });
     render(
       <MemoryRouter>
         <CheatSheetPage />
@@ -120,13 +120,13 @@ describe("CheatSheetPage", () => {
     );
   }
 
-  test("every mechanic has its picture, under its phase, for your slot", () => {
+  test("every mechanic has its picture, under its phase, for your role", () => {
     draw("H2");
     assert.ok(screen.getByRole("heading", { name: "Every Mechanic as H2" }));
     assert.equal(screen.getAllByRole("img", { name: /on the arena/ }).length, REFERENCE.length);
     const phase3 = screen.getByRole("region", { name: "Phase 3: Arena Split" });
     assert.ok(within(phase3).getByRole("img", { name: /^Massive Meteor on the arena/ }));
-    // The rules are the Learn cards' rules, for your slot.
+    // The rules are the Learn cards' rules, for your role.
     assert.ok(screen.getByText("Scythe: H1 at the butt, H2 at the point, close in."));
   });
 

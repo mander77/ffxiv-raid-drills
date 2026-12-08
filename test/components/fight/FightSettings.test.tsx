@@ -7,7 +7,7 @@ import { assert, test, vi } from "vitest";
 import { FightSettings } from "../../../src/components/fight/FightSettings";
 import { TooltipProvider } from "../../../src/components/ui/tooltip";
 import { cleanChoices } from "../../../src/lib/fightBuild";
-import { useSlotStore } from "../../../src/stores/slot";
+import { useRoleStore } from "../../../src/stores/role";
 import type { ChoiceRow, Choices, FightData } from "../../../src/types";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render } from "../../render";
@@ -76,7 +76,7 @@ test("Settings for a fight with no picks: its code and help, and nothing to set"
 });
 
 test("Settings: a pick and Set all to Random", async () => {
-  useSlotStore.setState({ slot: "H1" });
+  useRoleStore.setState({ role: "H1" });
   const onChange = vi.fn<(c: Choices) => void>();
   render(<FightSettings code="K7Q2" choices={{ ...RANDOM, side: "east" }} onChange={onChange} />, withPicks);
   await openSettings();
@@ -88,14 +88,14 @@ test("Settings: a pick and Set all to Random", async () => {
   assert.deepEqual(onChange.mock.calls[1][0], RANDOM);
 });
 
-test("Settings: a pick for one role shows only to that role", async () => {
-  useSlotStore.setState({ slot: "M1" });
+test("Settings: a pick for one job type shows only to that job type", async () => {
+  useRoleStore.setState({ role: "M1" });
   render(<FightSettings code="K7Q2" choices={RANDOM} onChange={() => {}} />, withPicks);
   await openSettings();
   assert.isNull(screen.queryByRole("radiogroup", { name: "Healer test pick" }));
   assert.ok(screen.getByRole("radiogroup", { name: "Test side" }));
   cleanup();
-  useSlotStore.setState({ slot: "H1" });
+  useRoleStore.setState({ role: "H1" });
   render(<FightSettings code="K7Q2" choices={RANDOM} onChange={() => {}} />, withPicks);
   await openSettings();
   assert.ok(screen.getByRole("radiogroup", { name: "Healer test pick" }));

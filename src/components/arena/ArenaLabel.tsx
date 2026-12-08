@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 import { round2 } from "../../lib/geometry";
 import type { Point, ZoneLook } from "../../types";
 
-/** The colour of a label: green for your spot ("correct"), grey for another slot's spot ("other"), blue
+/** The colour of a label: green for your spot ("correct"), grey for another role's spot ("other"), blue
     for "Go here" ("pick"), purple for a look-ahead spot ("later"). The same colours as a
     zone's area. */
 // TS note: Extract keeps the members of a union that fit, here four of ZoneLook's six.

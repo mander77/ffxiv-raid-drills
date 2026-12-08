@@ -1,5 +1,5 @@
 // The Watch page (/watch): Watch the Correct Moves, the player. The whole fight plays with the
-// correct moves for your slot. Its address holds the fight: /watch/<code>[/<picks>][?t=<seconds>],
+// correct moves for your role. Its address holds the fight: /watch/<code>[/<picks>][?t=<seconds>],
 // after the fight's id when the address has one. /watch alone opens a new fight with your saved
 // picks, ready to play.
 import { useMemo, useState } from "react";
@@ -14,8 +14,8 @@ import { useFightLink } from "../hooks/useFightLink";
 import { isCode, newCode } from "../lib/random";
 import { tabOf } from "../lib/tabs";
 import { parseChoices, playerLink } from "../lib/watch";
+import { useRoleStore } from "../stores/role";
 import { choicesOf, useSettingsStore } from "../stores/settings";
-import { useSlotStore } from "../stores/slot";
 import type { Choices, RunRequest } from "../types";
 
 export function WatchPage() {
@@ -45,13 +45,13 @@ interface PlayerProps {
   picks: string | undefined;
 }
 
-/** The player for the fight in the address. New picks or another slot (H1 or H2) build the same
+/** The player for the fight in the address. New picks or another role (H1 or H2) build the same
     fight again, with its own spots, at the same moment. The address follows the player: paused,
     it holds the moment, so a copied link opens the same place. */
 function Player({ code, picks }: PlayerProps) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
-  const slot = useSlotStore((s) => s.slot);
+  const role = useRoleStore((s) => s.role);
   const data = useFight();
   const link = useFightLink();
   /** The player's address for a fight code and picks, and the moment. */
@@ -61,7 +61,7 @@ function Player({ code, picks }: PlayerProps) {
   const setChoices = useSettingsStore((s) => s.setChoices);
   const [done, setDone] = useState(false);
   const linkChoices = useMemo(() => (picks ? parseChoices(data, picks) : data.fullFight.random), [data, picks]);
-  const fight = useMemo(() => data.fullFight.build(slot, code, linkChoices), [data, slot, code, linkChoices]);
+  const fight = useMemo(() => data.fullFight.build(role, code, linkChoices), [data, role, code, linkChoices]);
   const t = Number(params.get("t"));
   const startTime = Number.isFinite(t) && t > 0 ? Math.min(t, fight.end) : undefined;
 
@@ -92,7 +92,7 @@ function Player({ code, picks }: PlayerProps) {
     <FightScreen
       mode="watch"
       fight={fight}
-      slot={slot}
+      you={role}
       startTime={startTime}
       speed={speed}
       onSpeed={setSpeed}

@@ -34,9 +34,9 @@ before a change to the app, and the fight's file before a change to that fight.
   `raid-drills-settings`, with no carry-over: a player's seconds to decide, pattern picks and
   speed go back to the defaults once (the owner said saved data need not keep working while the
   app is in active development). Dated entries below that say Pressure mean Challenge.
-- The site has one fight and every role today (tank, healer, melee and ranged), and can hold more fights (see "More than one
+- The site has one fight and every job type today (tank, healer, melee and ranged), and can hold more fights (see "More than one
   fight"). The long-term plan is many raid fights and every
-  role (tanks, healers, melee, ranged and casters), each with its own slots (MT/OT, H1/H2, M1/M2,
+  job type (tanks, healers, melee, ranged and casters), each with its own roles (MT/OT, H1/H2, M1/M2,
   R1/R2). A new fight comes from data files, with little or no change to the engine code.
 - The site does not replace wtfdig. The owner likes the site's own diagrams, so the plan has a
   reference view of every mechanic in fight order, for a second screen (issue #2), at the top of
@@ -78,7 +78,7 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   same tab in the other fight.
 - Saved data: progress (`raid-drills-progress`, version 2) and the pattern picks
   (`raid-drills-settings`, version 2) are kept for each fight. The seconds to decide, the pause at each mechanic,
-  the speed and the slot stay shared. The owner said old links and saved data need not keep
+  the speed and the role stay shared. The owner said old links and saved data need not keep
   working while the app has no real users, so saved progress of version 1 is dropped. The
   pattern codes still build the same patterns: every `random()` call stays in its order.
 - Fight-only fields (issue #263, December 2): the shared types name no M11S mechanic. The Arena
@@ -110,7 +110,7 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   `src/types/fightData.ts`, so the engine imports nothing from `src/data/` but the catalogue.
   Biome's `noRestrictedImports` now enforces the import direction: the engine never imports a
   fight's folder, and `src/data` never imports a component. The lint override for the data
-  files is a glob over every fight's folder, so fight 2's `byRole` keys pass too.
+  files is a glob over every fight's folder, so fight 2's `byJobType` keys pass too.
 - December 6 (issue #352): tests find elements by role and text, never by a lucide or Tailwind
   class. An icon has no role, so a test compares what it draws with the icon itself (`drawsIcon`).
   What only the real CSS shows (the prompt bar that sticks on a phone, a chip row's fade) is a
@@ -129,7 +129,7 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   rule that needs a part the test fight does not have is still tested on M11S only: weapons and
   their spawns, puddles that fade, a stack or meteor marker, a step cue, a later tether, a
   platform that goes, a quick round of 12 cards, a second Learn card, a raidwide Timeline card,
-  an answer that is one slot's alone, and a pick in the player's address.
+  an answer that is one role's alone, and a pick in the player's address.
 - December 6 (issue #350): one name per idea in the engine, with no change in behaviour. A line of
   the cactbot timeline on the clock is a `TimelineLine` (`Fight.lines`, in `fight/lines.ts`); a row
   of the Timeline tab is a `TimelineRow`. "Reach" is only the boss's: a taken tether's distance is
@@ -168,8 +168,8 @@ December 7: `docs/new-fight.md` holds the prompt for the job that drafts a new f
   and the sizes differ. M11S moves onto the library too. This replaces the rule of issue #97
   that the job never changes M11S: the move is allowed only when every M11S pattern, picture,
   card and full fight builds the same as before, proved by a test.
-- The owner's aim is a draft that is 90% correct for every role. Issue #99 expected 60 to 70%.
-  The prompt reports its own accuracy for each mechanic and role, so the number is measured.
+- The owner's aim is a draft that is 90% correct for every job type. Issue #99 expected 60 to 70%.
+  The prompt reports its own accuracy for each mechanic and job type, so the number is measured.
 - The job stops for the owner three times: after the plan, after the library's design, and
   before it pushes. It never merges.
 
@@ -287,7 +287,7 @@ make sure that each one still matches the code before you start it.
   "Positions to remember", not in a new tab, so the phone keeps its short list of tabs. It is one
   scrolling page, not one mechanic at a time. Each mechanic gets
   one key picture, not one per Learn card: 26 mechanics in fight order (`REFERENCE` in
-  `src/data/fights/m11s/reference.ts`), each with the answer picture of one Learn card for your slot, the
+  `src/data/fights/m11s/reference.ts`), each with the answer picture of one Learn card for your role, the
   one-line rules of its Learn cards (1 to 3), its time and a Learn link. Together they hold every
   Learn card once. The text is the cards' own rules, so the sheet adds no strat text of its own.
   The hand-written lines and the sword example picture went away (owner's choice).
@@ -321,7 +321,8 @@ make sure that each one still matches the code before you start it.
   - Rebuild 1 (#18): the header and the Cheat Sheet, in the default look. Any other address opens
     the Cheat Sheet until its tab is back. The Cheat Sheet lost its "Learn →" links and "Your
     progress" box for now: Learn and the scores come back in later steps.
-  - The slot is in a Zustand store (`src/stores/slot.ts`), saved under "raid-drills-slot".
+  - The role is in a Zustand store (`src/stores/role.ts`), saved under "raid-drills-role" (it was
+    the slot, under "raid-drills-slot", until issue #447).
   - The React code follows the usual React layout, so a React developer finds things at once:
     `pages/` (one per route), `components/` (shared parts), `components/ui/` (shadcn/ui, as its
     CLI writes them), `hooks/`, `stores/` and `lib/`. Click logic lives in handlers, not in
@@ -362,7 +363,7 @@ make sure that each one still matches the code before you start it.
   - Rebuild 3 (#20): Home, Learn and Timeline are back. A card is in the address
     (`/learn/k-sword`), and `/learn` alone opens the card you were on, or the first one. Your
     scores are in a Zustand store (`src/stores/progress.ts`) under "raid-drills-progress"; each
-    tab's round count (correct of done) is kept until you reload, and an answer for another slot
+    tab's round count (correct of done) is kept until you reload, and an answer for another role
     starts a new round. Home's "Start Here" cards link only to tabs that exist. On a phone the
     Lock In bar is fixed to the bottom of the screen once you pick an answer: a sticky bar would
     stay inside the answers' column, under the picture, off screen.
@@ -387,7 +388,7 @@ make sure that each one still matches the code before you start it.
     with tests; the numbers are the same. The clock runs outside React, in a ref; one frame loop
     moves it, and the parts that change every frame (cast bar, timeline, your marker, the ring)
     update through refs (`useFightFrame`), so React draws the arena only when what it shows
-    changes. New picks or another slot build the same fight again at the same moment. The quick
+    changes. New picks or another role build the same fight again at the same moment. The quick
     round keeps its own counts and adds each answer to your scores, as before. `PracticeArena` is
     `LiveArena`, since the fight uses it too. The unused `LS`, `esc` and `el` helpers are gone.
     "Run" now means only the scored full fight, with the owner's OK: Practice's `DrillRun` is
@@ -566,7 +567,7 @@ make sure that each one still matches the code before you start it.
     `npm run wait-deploy`), so they run in PowerShell with no Git Bash step.
   - `npm run publish -- main` puts the branch on `main` from its own worktree. The owner chose
     this after a publish from the main checkout clashed with another session working there.
-- Party slots (#13, done). A slot has two parts, the light party (1 or 2) and the role (Tank,
+- Party slots (#13, done; now roles, with a job type for the old "role": #444, #447). A slot has two parts, the light party (1 or 2) and the role (Tank,
   Healer, Melee, Ranged). Casters count as Ranged. The header shows both parts. The light party control is "Group", with 1 and 2, as on wtfdig. Since November 23 each switch sits in its own box, a fieldset with "Role" or "Group" set into its top border in 12 px text (owner's choices, over smaller labels above the switch, which were hard to read). The buttons are 24 px, with a small gap so each keeps its rounded corners, and the box is a little taller than the tabs (41 px against 36 px). So the switch fits beside the tab button on a phone; it sits on the right. The owner chose
   to show every role now: a role with no drills yet is greyed out, and pointing at it, focusing
   it or tapping it shows "not yet available". Saved settings and links keep the short names
@@ -592,8 +593,8 @@ Do not propose these again unless the owner brings them up.
 - A long "Go to question" drop-down on Learn and Timeline. Back, Next and chips replaced it.
 - White "clear slices" between protean cones. The floor got lighter instead (`--sand` #F8F2E6).
 - A flat layer for attacks. Each attack has its own fill, and overlaps get darker.
-- A slot name (H1, H2) on the green answer area. The tag says "Correct spot", because the moving
-  marker already shows your slot.
+- A role name (H1, H2) on the green answer area. The tag says "Correct spot", because the moving
+  marker already shows your role.
 - An order control for weak spots. The static always uses fight order.
 - Sound cues. Offered, not built.
 - Old links. The site was new, so old link formats do not have to keep working.
@@ -626,8 +627,11 @@ Do not propose these again unless the owner brings them up.
   "= H1" at the end, a badge on the top border (too tall), and a badge at the end (it read as a
   third light party button). "Role" on the left of the box, one row high, was tried too; the
   owner chose the name on the top border. Home no longer names your role or how to change it (owner's
-  choice). The code still calls the eight "slots" and the job
-  type "role"; renaming them is its own step (issue #447).
+  choice). The code uses the same words since issue #447 (owner's choice: `Role` for the eight,
+  `JobType` for the job type, renamed with TypeScript's own rename through ts-morph). Saved
+  roles reset once: the store moved from "raid-drills-slot" to "raid-drills-role" with no
+  carry-over (owner's choice). A component's prop for your own role is `you`, since JSX reads
+  `role=` as the ARIA attribute.
 - The Correct and Not there card after a step shows the correct move as a list. It does not repeat
   the step's question: the prompt bar has just asked it.
 
@@ -865,7 +869,7 @@ These were the Timeline tab until December 8 (issue #442).
   footer on every page repeats the purpose, since a shared link often opens a tab, and says "A fan
   site. Not affiliated with Square Enix."
 - Cheat Sheet: first every mechanic in fight order, by phase, as cards: its time, a Learn answer
-  picture for your slot, its Learn cards' rules and a link to Learn. One card per row (owner's
+  picture for your role, its Learn cards' rules and a link to Learn. One card per row (owner's
   choice, after four, three and two per row): from tablet width the text sits beside a big
   picture (576 px at 1280 px), on a phone under it. Under the rules, "As H1:" gives each Learn
   answer that differs between H1 and H2 (owner's choice: short rules plus your own answer). Then
@@ -957,10 +961,10 @@ These were the Timeline tab until December 8 (issue #442).
   incorrect pick red, in light and dark mode alike: the answer buttons use the Button variants
   `correct` and `incorrect`, which the site added to `src/components/ui/button.tsx` the way
   shadcn/ui's customization guide shows. The outline variant's own dark-mode colours hid them.
-- Scores are kept per slot (owner's choice): the correct answers differ by slot, so H1 and H2
-  answers never mix. The quick round picks its weak cards from your slot's scores, and the
-  Cheat Sheet counts your slot's answers. Reset erases every slot.
-- Every saved store (slot, progress, settings) has a `version` in its persist options.
+- Scores are kept per role (owner's choice): the correct answers differ by role, so H1 and H2
+  answers never mix. The quick round picks its weak cards from your role's scores, and the
+  Cheat Sheet counts your role's answers. Reset erases every role.
+- Every saved store (role, progress, settings) has a `version` in its persist options.
   When the saved shape changes, raise the version and say in `migrate` what happens to old data.
   While the site is in development, old data may simply be dropped.
 
@@ -1022,7 +1026,7 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
   whose data has one (`Step.knock`): `test/lib/fight.test.ts` walks every marker frame by frame
   on every fight, and M11S's fightClock test lists its knockbacks. Before, a late
   marker jumped to where it would have been on time (M2 at 7:35, after Massive Meteor).
-  - Orbital Omen's third spot was 0.58 seconds late for every slot at a walk. The owner moved
+  - Orbital Omen's third spot was 0.58 seconds late for every role at a walk. The owner moved
     the spots under the boss (issue #305, see Orbital Omen in
     `src/data/fights/m11s/decisions.md`), so none is late now.
 - In the run your marker goes from click to click. It never walks to its rest spot before a
@@ -1032,7 +1036,7 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
 ### The whole party (lib/partyRoute.ts, issue #217)
 
 - The arena shows every player where they belong, not only you (owner, November 27). The plan,
-  the spot of every slot at every step with its source, and the owner's answers are in
+  the spot of every role at every step with its source, and the owner's answers are in
   `docs/party-plan.md`. Every mechanic draws the party (the owner: "the whole party needs to show
   up in the entire fight"). The owner asked that spots come from the sources (wtfdig, the guide
   videos, cactbot and BossMod), not from questions mechanic by mechanic; spots read from a video
@@ -1066,9 +1070,9 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
     (the made-up test fight, hitbox 10 and max melee 18, has such a band).
     It replaced a plan to shrink the spacing to the band (issue #362, closed).
   - In Practice your own mark stands at your start too, with the others, until your first click
-    (owner, 2026-11-28): the mechanic's start for your slot, or your rest spot. A scene that draws
+    (owner, 2026-11-28): the mechanic's start for your role, or your rest spot. A scene that draws
     your mark itself (your tether, your head marker, your last spot on the split arena) keeps it.
-  - Your own rest spot is your slot's spot in it, so it turns and moves with him. It replaced
+  - Your own rest spot is your role's spot in it, so it turns and moves with him. It replaced
     `HOME`, a fixed spot just south of the middle of the arena. A mechanic's own pre-position
     (a scene's `pre`) and its own start spots (the tanks' Raw Steel spots) still come first.
   - A start spot must never be another player's answer to the first step. In Ecliptic
@@ -1080,7 +1084,7 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
     middle. In the middle he faces no way, so the formation faces north, as the arena draws him.
   - While the arena is split, the formation would stand in the gap between the platforms, so
     nobody goes to rest until the arena joins again; they wait where the last mechanic left them.
-- Players who stack with you stand on a ring 6 units around your spot, each slot at its own angle,
+- Players who stack with you stand on a ring 6 units around your spot, each role at its own angle,
   so every mark shows (the app's choice).
 - In the full fight each player runs a route like yours. On the player they move with the clock. In the
   run they go to a step's spot only once you answered it.
@@ -1144,7 +1148,7 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
   - Every download is cached, the page too, so a second run sends no requests; `--refresh` reads
     the page again. Requests wait 400 ms apart.
   - For each mechanic the notes keep its text as lines, its image, its source, and for each
-    role and light party the text, the image and the spot wtfdig rings on it (in percent of
+    job type and light party the text, the image and the spot wtfdig rings on it (in percent of
     the image). A phase with no mechanics keeps its own text, image and source.
 - Issue #94 (November 24): the import takes any fight. Each fight lists its sources in
   `src/data/fights/<id>/sources.json`, next to its data (owner's choice over one list in
@@ -1204,7 +1208,7 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
     long, and a line 6 yalms wide. The proximity AoE stays a small circle where it lands, the
     app's choice: the real one covers the whole arena.
 - Issue #100 (November 24): `test/data/fights/m11s/answers.test.ts` answers every drill with its correct spot,
-  for both slots and 30 pattern codes. It fails when the spot is in an attack of that step, or
+  for both roles and 30 pattern codes. It fails when the spot is in an attack of that step, or
   in a dropped puddle that is still on the floor. The puddle times come from the full fight
   (`due`, and `drop.life` from BossMod).
   - `reveal` was not enough: it also shows the attacks that the player takes on purpose (a
@@ -1377,7 +1381,7 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
 - Each kind of fact has one source: times from cactbot, sizes and shapes from BossMod, both at
   the pinned commits; strats and positions from the static, then wtfdig. Videos never decide a
   time, a size or a position.
-- It checks the facts, the correct spot for each slot, the order of steps, that every tab gives
+- It checks the facts, the correct spot for each role, the order of steps, that every tab gives
   the same answer, and what a new player would do from the first line and the picture.
 - It only reads. It never moves a spot or changes a strat. When sources disagree it asks the
   owner. Its findings become issues after the owner checks them.

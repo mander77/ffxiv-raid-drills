@@ -2,7 +2,7 @@
 
 import { zoneCenter } from "../../../../lib/geometry";
 import { random } from "../../../../lib/random";
-import type { FightSeg, SlotName } from "../../../../types";
+import type { FightSeg, Role } from "../../../../types";
 import {
   avalancheScene,
   firstRound,
@@ -30,7 +30,7 @@ import { drill } from "./shared";
 
 /** The lineup and the first towers. The first towers' scene comes with the rest of Arena Split
     (arenaSplit), once the tether round is known. */
-export function phase3(s: SlotName) {
+export function phase3(s: Role) {
   const lineup: FightSeg = {
     title: "Arena Split: Lineup",
     drills: ["m-split-line"],
@@ -69,7 +69,7 @@ export type Phase3 = ReturnType<typeof phase3>;
    and so are the other tethered players and the side of your portal; in the second round the
    tethers swap. Then the boss faces a random platform and turns to the other over a random
    side. */
-export function arenaSplit(s: SlotName, c: M11sChoices, p3: Phase3) {
+export function arenaSplit(s: Role, c: M11sChoices, p3: Phase3) {
   const t1 = choose(c.tether, random() < 0.5 ? "first" : "second") === "first";
   const end = (): SplitEnd => (random() < 0.5 ? "north" : "south");
   // Two draws that once picked your end in a tether round, kept so the picks after them keep their codes.
@@ -179,6 +179,6 @@ export function arenaSplit(s: SlotName, c: M11sChoices, p3: Phase3) {
 export type ArenaSplit = ReturnType<typeof arenaSplit>;
 
 /** Who has Massive Meteor's stack marker is random too, so it is drawn after every other random part. */
-export function drawMassiveStack(s: SlotName, split: ArenaSplit): void {
+export function drawMassiveStack(s: Role, split: ArenaSplit): void {
   split.massive.scene = massiveScene(s, split.side2, randomStackWearer(s, split.plans.r2), split.plans.r2);
 }

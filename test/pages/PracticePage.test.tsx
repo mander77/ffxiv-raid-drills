@@ -44,7 +44,7 @@ test("Practice with no mechanic opens the first one with a new pattern code", ()
   assert.match(where() ?? "", new RegExp(`^/practice/${FIRST.id}/[2-9A-HJ-NP-Z]{4}$`));
 });
 
-test("a fight with no mechanics for your role says so, and does not break", () => {
+test("a fight with no mechanics for your job type says so, and does not break", () => {
   // Every mechanic of the test fight, played by the tanks only: a healer has none.
   const tanksOnly = { ...TEST_FIGHT, drills: TEST_FIGHT.drills.map((d) => ({ ...d, jobTypes: ["Tank" as const] })) };
   openRoute("/practice", { "/practice/:drill?/:code?": <PracticePage /> }, tanksOnly);

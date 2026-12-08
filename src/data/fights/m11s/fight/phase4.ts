@@ -3,7 +3,7 @@
 
 import { isTank, partyOf } from "../../../../lib/party";
 import { random } from "../../../../lib/random";
-import type { FightSeg, Scene, SlotName } from "../../../../types";
+import type { FightSeg, Role, Scene } from "../../../../types";
 import {
   ECL_CORNERS,
   type EclBaiter,
@@ -44,7 +44,7 @@ function healerEcliptic(baiter: EclBaiter, c: M11sChoices, roll: number): { star
    still replays the same Phase 1. Ecliptic Stampede's random parts are rolled first of them. At
    9:31 the boss casts Two-way or Four-way Fireball, and your Ecliptic Stampede puddles went down
    along the north or the south wall. */
-export function eclipticRolls(s: SlotName, c: M11sChoices) {
+export function eclipticRolls(s: Role, c: M11sChoices) {
   const four = choose(c.fireball, random() < 0.5 ? "four" : "two") === "four",
     wallRoll = random();
   /* A melee or a tank is never marked: only where the proximity AoEs land is random, from the same
@@ -68,7 +68,7 @@ export type EclipticRolls = ReturnType<typeof eclipticRolls>;
 
 /** Great Wall of Fire and Orbital Omen again, then Ecliptic Stampede. Ecliptic Stampede's scenes
     are built at the end (drawEcliptic), once every other random part is rolled. */
-export function phase4(s: SlotName, e: EclipticRolls) {
+export function phase4(s: Role, e: EclipticRolls) {
   const melee = partyOf(s).jobType === "Melee";
   const wall = wallOfFire(2, s);
   const orbital: FightSeg = {
@@ -131,7 +131,7 @@ export type Phase4 = ReturnType<typeof phase4>;
    for the whole set, and the tower stays until the last hit. Either the party soaks it, or the
    tanks do with invulns (your pick). It shows from the start of its 5-second cast: from its end,
    the first hit comes 1.1 seconds later, too soon to walk in from the rest formation. */
-export function heartbreakKick(s: SlotName, c: M11sChoices) {
+export function heartbreakKick(s: Role, c: M11sChoices) {
   const kick = choose(c.kick, random() < 0.5 ? "party" : "tanks");
   const kickDrill = drill("m-hb", s, kick);
   const kickScene: Scene = {
@@ -158,7 +158,7 @@ export function heartbreakKick(s: SlotName, c: M11sChoices) {
 
 /* Ecliptic Stampede with no puddles rolls its own random parts (the tank towers, the other player
    in the middle), so its scene is built last: the parts above keep their codes whatever your pick. */
-export function drawEcliptic(s: SlotName, p4: Phase4, e: EclipticRolls): void {
+export function drawEcliptic(s: Role, p4: Phase4, e: EclipticRolls): void {
   const melee = partyOf(s).jobType === "Melee",
     tank = isTank(s);
   const eclScene = melee

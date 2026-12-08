@@ -5,8 +5,8 @@ import { far } from "../../../../../lib/areas";
 import { addVec, DEG, dist, inArena, polar } from "../../../../../lib/geometry";
 import { partyOf } from "../../../../../lib/party";
 import { random } from "../../../../../lib/random";
-import { assertEveryKey, byHealer } from "../../../../../lib/slots";
-import type { Boss, PartySpots, Point, SlotName } from "../../../../../types";
+import { assertEveryKey, byHealer } from "../../../../../lib/roles";
+import type { Boss, PartySpots, Point, Role } from "../../../../../types";
 import { HITBOX, SPREAD_R } from "../../attacks";
 import { COMET_FIXED } from "../../spots";
 import { OUTSIDE } from "../shared";
@@ -79,17 +79,17 @@ function nearOpen(t: Point, fn: (p: Point) => boolean): Point | null {
     healer in their own gap, R1 in the gap in front of him and R2 in the gap behind him (owner,
     2026-11-27). */
 /** The other healer, for a healer's answer. A melee's answer needs its own value here before its
-    role is ready (bySlot makes that a type error). */
-export const otherHealer = (s: SlotName): SlotName => byHealer<SlotName>(s, { H1: "H2", H2: "H1" });
+    job type is ready (byRole makes that a type error). */
+export const otherHealer = (s: Role): Role => byHealer<Role>(s, { H1: "H2", H2: "H1" });
 
-export function cometParty(s: SlotName, c: Point, f: number): PartySpots {
+export function cometParty(s: Role, c: Point, f: number): PartySpots {
   const spots: PartySpots = { ...openSpots(c, f) };
   delete spots[s];
-  for (const m of fixedAround(c, f)) if (m.l !== s) spots[m.l as SlotName] = m.p;
+  for (const m of fixedAround(c, f)) if (m.l !== s) spots[m.l as Role] = m.p;
   return spots;
 }
 /** The players who spread to the open gaps, in the order they pick one. */
-const OPEN_SLOTS = ["H1", "H2", "R1", "R2"] as const;
+const OPEN_ROLES = ["H1", "H2", "R1", "R2"] as const;
 /** The Comet spots of the healers and ranged around a boss at c facing f: each in their first open
     gap that nobody before them took (H1, H2, R1, then R2), or the open spot nearest it. Next to a
     wall a gap can be off the arena, so two players could fall back to one gap: each takes a spot
@@ -107,11 +107,11 @@ export function openSpots(c: Point, f: number): Record<"H1" | "H2" | "R1" | "R2"
     open(p) &&
     Math.min(p[0], p[1], 100 - p[0], 100 - p[1]) >= MARK_APART / 2 &&
     Object.values(spots).every((q) => !q || dist(p, q) >= MARK_APART);
-  for (const x of OPEN_SLOTS) {
+  for (const x of OPEN_ROLES) {
     const pref = OPEN_GAPS[x].map((i) => gaps[i]);
     spots[x] = pref.find(free) ?? nearOpen(pref[0], free) ?? pref[0];
   }
-  assertEveryKey(OPEN_SLOTS, spots);
+  assertEveryKey(OPEN_ROLES, spots);
   OPEN_SPOTS.set(key, spots);
   return spots;
 }
@@ -123,15 +123,15 @@ const MARK_APART = 5;
 /** The gaps each healer and ranged prefers for Comet, first choice first: H1 the one on his left,
     H2 on his right, R1 the one in front of him, R2 behind him (owner, 2026-11-27). */
 const OPEN_GAPS = { H1: [3, 1, 0, 2], H2: [1, 3, 0, 2], R1: [0, 2, 3, 1], R2: [2, 0, 1, 3] } as const;
-/** Your slot as one who spreads in the gaps for Comet: a healer or a ranged. */
-export const openSpotter = (s: SlotName): "H1" | "H2" | "R1" | "R2" => {
+/** Your role as one who spreads in the gaps for Comet: a healer or a ranged. */
+export const openSpotter = (s: Role): "H1" | "H2" | "R1" | "R2" => {
   if (s !== "H1" && s !== "H2" && s !== "R1" && s !== "R2") throw new Error(`${s} has a fixed Comet spot`);
   return s;
 };
 
 /** Who has Crushing Comet's stack marker: one of the two healers, at random (cactbot's
     stackMarkerOn; the owner: always a healer). */
-export const randomStackHealer = (s: SlotName): SlotName => {
+export const randomStackHealer = (s: Role): Role => {
   const yours = random() < 0.5;
   if (partyOf(s).jobType === "Healer") return yours ? s : otherHealer(s);
   return yours ? "H1" : "H2";

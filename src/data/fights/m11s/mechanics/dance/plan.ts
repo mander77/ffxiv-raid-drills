@@ -2,7 +2,7 @@
 
 import { isSupport, partyBy } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
-import type { PartySpots, Point, SlotName } from "../../../../../types";
+import type { PartySpots, Point, Role } from "../../../../../types";
 
 /* Dance of Domination, with the open side south: the cuts in the floor, and the four pair spots
    from wtfdig (Toxic), all clear of the 10-yalm Hurricane Explosion lines along the cuts. */
@@ -19,10 +19,10 @@ export const DANCE_PAIRS: Record<string, Point> = { MT: [27.5, 50], OT: [72.5, 5
 /** Each player's Dance of Domination pair spot: the four pairs of wtfdig, the support on its
     spot and the DPS beside them (MT with M1, OT with M2, H1 with R1, H2 with R2). Your partner
     stands with you. */
-const DANCE_PARTNER: Record<SlotName, SlotName> = { MT: "M1", M1: "MT", OT: "M2", M2: "OT", H1: "R1", R1: "H1", H2: "R2", R2: "H2" };
-/** The support of a slot's Dance of Domination pair: the tank or healer, whose spot is the pair's. */
-export const danceSupport = (x: SlotName): SlotName => (isSupport(x) ? x : DANCE_PARTNER[x]);
-export function danceParty(s: SlotName): PartySpots {
+const DANCE_PARTNER: Record<Role, Role> = { MT: "M1", M1: "MT", OT: "M2", M2: "OT", H1: "R1", R1: "H1", H2: "R2", R2: "H2" };
+/** The support of a role's Dance of Domination pair: the tank or healer, whose spot is the pair's. */
+export const danceSupport = (x: Role): Role => (isSupport(x) ? x : DANCE_PARTNER[x]);
+export function danceParty(s: Role): PartySpots {
   return partyBy(s, (x) => {
     if (DANCE_PARTNER[x] === s) return "you";
     const support = danceSupport(x);

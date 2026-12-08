@@ -5,9 +5,9 @@
 // to the step's spot once you answer it, so a mark never gives the answer away. A step's `early`
 // players go as soon as it is asked.
 
-import type { Fight, FightSeg, PartySpot, Point, Reach, Scene, SlotName, Step, StepResult, Zone } from "../types";
+import type { Fight, FightSeg, PartySpot, Point, Reach, Role, Scene, Step, StepResult, Zone } from "../types";
 import { dist, inArena, inZone, polar, rot, zoneCenter } from "./geometry";
-import { SLOT_NAMES } from "./party";
+import { ROLE_NAMES } from "./party";
 import { restSpot } from "./rest";
 import { sceneRocksAt } from "./rocks";
 import { type Stop, showOf } from "./route";
@@ -17,9 +17,9 @@ import { type Stop, showOf } from "./route";
 const WITH_YOU = 6;
 
 /** Where player `who` stands in a stack at `spot` (with you, or with another player there): on a
-    small ring around it, each slot at its own angle, so the marks do not cover each other or the
+    small ring around it, each role at its own angle, so the marks do not cover each other or the
     player in the middle. */
-export const stackedAt = (who: SlotName, spot: Point): Point => polar(22.5 + 45 * SLOT_NAMES.indexOf(who), WITH_YOU, spot);
+export const stackedAt = (who: Role, spot: Point): Point => polar(22.5 + 45 * ROLE_NAMES.indexOf(who), WITH_YOU, spot);
 
 /** How far apart two players in a stack stand, at least: as far as on the ring of stackedAt. */
 const APART = 4.6;
@@ -35,24 +35,24 @@ const RINGS = [TIGHT, APART, WITH_YOU, 9, 12, 15, 18],
     stand (off the wall and the rocks): a player leaves it only when the area has no room there.
     Where the area has no room at all, a player stands on their own ring spot (stackedAt). */
 export function packAround(
-  who: readonly SlotName[],
+  who: readonly Role[],
   spot: Point,
   inside?: (p: Point) => boolean,
   clear: (p: Point) => boolean = () => true,
-): Map<SlotName, Point> {
+): Map<Role, Point> {
   // The plain ring around the stack, when it fits in the area.
-  const plain = who.map((x): [SlotName, Point] => [x, stackedAt(x, spot)]);
+  const plain = who.map((x): [Role, Point] => [x, stackedAt(x, spot)]);
   if (!inside || plain.every(([, p]) => inside(p) && clear(p))) return new Map(plain);
   // The spots on each ring, nearest ring first; those of them inside the area; and those clear too.
   const ring = RINGS.map((r) => Array.from({ length: 360 / ARC }, (_x, i) => polar(i * ARC, r, spot)));
   const free = ring.map((ps) => ps.filter((p) => inside(p))),
     best = free.map((ps) => ps.filter((p) => clear(p)));
   const taken: Point[] = [spot],
-    out = new Map<SlotName, Point>();
+    out = new Map<Role, Point>();
   for (const x of who) {
-    // Each slot looks from its own angle first, so the same stack looks the same every time.
+    // Each role looks from its own angle first, so the same stack looks the same every time.
     const own = stackedAt(x, spot);
-    /** The open spot on the nearest ring that has one, the one nearest this slot's own angle. */
+    /** The open spot on the nearest ring that has one, the one nearest this role's own angle. */
     const open = (rings: Point[][], gap: number): Point | undefined => {
       for (const ps of rings) {
         let best: Point | undefined;
@@ -80,8 +80,8 @@ export interface YourSpot {
 /** Where the party went for an answer: your click when it was correct, else the correct spot. */
 export const partyWent = (r: StepResult): Point => (r.correct ? r.spot : zoneCenter(r.zone));
 
-/** The players drawn with you: every slot but yours. */
-const othersOf = (sc: Scene): SlotName[] => (sc.party ? SLOT_NAMES.filter((x) => x !== sc.party?.slot) : []);
+/** The players drawn with you: every role but yours. */
+const othersOf = (sc: Scene): Role[] => (sc.party ? ROLE_NAMES.filter((x) => x !== sc.party?.role) : []);
 
 /** How far a player who stands with you keeps from the wall and from a rock's edge, so their mark
     shows on the floor, not over the wall or on the rock. The owner's choice: a mark is 4.8 units
@@ -93,31 +93,31 @@ const offWall = ([x, y]: Point): boolean => x >= OFF_WALL && x <= 100 - OFF_WALL
 /** Where every player who stands with you at step `st` goes: packed around where you went,
     inside the step's correct area. They keep OFF_WALL from the wall and from every rock (`rocks`,
     each `rockR` from its middle to its edge) while the area has room for it. */
-export const withYourSpot = (st: Step, you: YourSpot, rocks: readonly Point[] = [], rockR = 0): Map<SlotName, Point> => {
-  const who = SLOT_NAMES.filter((x) => st.party?.[x] === "you");
+export const withYourSpot = (st: Step, you: YourSpot, rocks: readonly Point[] = [], rockR = 0): Map<Role, Point> => {
+  const who = ROLE_NAMES.filter((x) => st.party?.[x] === "you");
   const z = you.zone;
   const clear = (p: Point): boolean => offWall(p) && rocks.every((c) => dist(p, c) >= rockR + OFF_WALL);
   return packAround(who, you.spot, z ? (p) => inArena(p) && inZone(p, z) : inArena, clear);
 };
 
 /** A party spot on the arena, turned `quarterTurns` quarter turns; "you" from the stack around you. */
-const placed = (who: SlotName, spot: PartySpot, quarterTurns: number, stack: Map<SlotName, Point> | null): Point | null =>
+const placed = (who: Role, spot: PartySpot, quarterTurns: number, stack: Map<Role, Point> | null): Point | null =>
   spot === "you" ? (stack?.get(who) ?? null) : rot(spot, quarterTurns);
 
 /** Where each other player stands before the first step: the scene's start, or the rest formation
     around the boss, built from his `reach`. In arena units, turned `quarterTurns` quarter turns. */
-export function partyStart(sc: Scene, quarterTurns: number, reach: Reach): Map<SlotName, Point> {
+export function partyStart(sc: Scene, quarterTurns: number, reach: Reach): Map<Role, Point> {
   return new Map(othersOf(sc).map((who) => [who, startOf(sc, who, quarterTurns, reach)]));
 }
 
 /** Where you stand before the first step, the same way as the others (partyStart): the scene's
-    start for your slot, or your spot of the rest formation. Null when the scene does not draw the
+    start for your role, or your spot of the rest formation. Null when the scene does not draw the
     party. */
 export const youStart = (sc: Scene, quarterTurns: number, reach: Reach): Point | null =>
-  sc.party ? startOf(sc, sc.party.slot, quarterTurns, reach) : null;
+  sc.party ? startOf(sc, sc.party.role, quarterTurns, reach) : null;
 
 /** One player's start: the scene's start for them, or their rest spot around the boss. */
-function startOf(sc: Scene, who: SlotName, quarterTurns: number, reach: Reach): Point {
+function startOf(sc: Scene, who: Role, quarterTurns: number, reach: Reach): Point {
   const boss = sc.bossByStep ? sc.bossByStep(0) : (sc.boss ?? { x: 50, y: 50, f: 0 });
   return rot(sc.party?.start?.[who] ?? restSpot(who, boss, reach), quarterTurns);
 }
@@ -126,15 +126,9 @@ function startOf(sc: Scene, who: SlotName, quarterTurns: number, reach: Reach): 
     step answered, and the `early` players of the step asked already at theirs. Empty when the
     scene does not draw the party. `reach` builds the rest formation (restSpot); `rockR` is a
     rock's radius, which the players who stand with you keep off. */
-export function partyNow(
-  sc: Scene,
-  quarterTurns: number,
-  results: readonly StepResult[],
-  reach: Reach,
-  rockR: number,
-): Map<SlotName, Point> {
+export function partyNow(sc: Scene, quarterTurns: number, results: readonly StepResult[], reach: Reach, rockR: number): Map<Role, Point> {
   const at = partyStart(sc, quarterTurns, reach);
-  const move = (j: number, only?: readonly SlotName[]): void => {
+  const move = (j: number, only?: readonly Role[]): void => {
     const st = sc.steps[j],
       party = st?.party ?? {};
     const r = results[j],
@@ -162,12 +156,12 @@ export function partyRoutes(
   f: Fight,
   yourSpot: (si: number, j: number) => YourSpot | null,
   answeredTime?: (si: number, j: number) => number | undefined,
-): Map<SlotName, Stop[]> {
-  const routes = new Map<SlotName, Stop[]>(SLOT_NAMES.map((who) => [who, []]));
+): Map<Role, Stop[]> {
+  const routes = new Map<Role, Stop[]>(ROLE_NAMES.map((who) => [who, []]));
   // Where the players who stand with you go at step j of mechanic si. Packing them takes a while,
   // and it is the same for each of them, so each step's is worked out once.
-  const stacks = new Map<string, Map<SlotName, Point> | null>();
-  const stackAt = (seg: FightSeg, si: number, j: number): Map<SlotName, Point> | null => {
+  const stacks = new Map<string, Map<Role, Point> | null>();
+  const stackAt = (seg: FightSeg, si: number, j: number): Map<Role, Point> | null => {
     const key = `${si}:${j}`;
     if (stacks.has(key)) return stacks.get(key) ?? null;
     const at = yourSpot(si, j);
@@ -194,7 +188,7 @@ export function partyRoutes(
 /** How a player's stops in a mechanic depend on you and on the mechanic before it. */
 interface SegStopsOptions {
   /** Where the players who stand with you go at step j (withYourSpot), or null. */
-  stackAt: (j: number) => Map<SlotName, Point> | null;
+  stackAt: (j: number) => Map<Role, Point> | null;
   /** The run: when you answered step j of mechanic si (partyRoutes). */
   answeredTime?: (si: number, j: number) => number | undefined;
   /** A mechanic on the split arena right after another one there (see below). */
@@ -207,7 +201,7 @@ interface SegStopsOptions {
     their last hit instead, as you go to `pre`. `onSplit` is a mechanic on the split arena right after another
     one there: they go on from where the last one left them (or its knockback threw them), so its
     start spot, Practice's guess at that place, is no stop. */
-function segStops(seg: FightSeg, si: number, who: SlotName, { stackAt, answeredTime, onSplit = false }: SegStopsOptions): Stop[] {
+function segStops(seg: FightSeg, si: number, who: Role, { stackAt, answeredTime, onSplit = false }: SegStopsOptions): Stop[] {
   const start = onSplit ? undefined : seg.scene.party?.start?.[who];
   // A player who takes a tether (Scene.tethers.take) goes to it only once it shows: before then,
   // nobody can know where it runs. The segment gives that time (FightSeg.tethers).

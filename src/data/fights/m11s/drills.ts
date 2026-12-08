@@ -1,4 +1,4 @@
-// The Practice drills (DRILLS): the list of mechanics, each with its id, title, kind and roles.
+// The Practice drills (DRILLS): the list of mechanics, each with its id, title, kind and job types.
 // Each drill's scene is built by one function in its mechanic's scenes.ts, in mechanics/.
 
 import type { Drill } from "../../../types";
@@ -114,7 +114,7 @@ export const DRILLS: readonly Drill[] = [
     kind: "sequence",
     build: orbitalDrill,
   },
-  // Each of the first two sets is a meteor bait for one role and a Line Stack for the rest: the melee
+  // Each of the first two sets is a meteor bait for one job type and a Line Stack for the rest: the melee
   // bait the first and the healers the second, so both kinds show on each.
   {
     id: "m-meteor-1",

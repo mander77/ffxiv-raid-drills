@@ -3,7 +3,7 @@
 
 import { crossCircle, cutOut, fullCircle, MIN_STRETCH, rayArea, type Stretch, shownSpot, toEdge } from "../../../../../lib/areas";
 import { angOf, CENTER, DEG, dist, inArena } from "../../../../../lib/geometry";
-import type { Point, RuleZone, SlotName, StepResult, Zone } from "../../../../../types";
+import type { Point, Role, RuleZone, StepResult, Zone } from "../../../../../types";
 import { HITBOX, MELEE_R, PUDDLE_R, SPLIT_HALF_W, SPREAD_R } from "../../attacks";
 import { OUTSIDE } from "../shared";
 import { cometOpen, fixedAround, openSpots, openSpotter } from "./plan";
@@ -45,7 +45,7 @@ export function firstPuddle(start: Point, c: Point): Zone {
 
 /** How far from a fixed Comet spot a click still counts: the app's choice. */
 export const COMET_SPOT_R = 6;
-export function cometSpread(s: SlotName, c: Point = CENTER, f = 0): (results: StepResult[]) => RuleZone {
+export function cometSpread(s: Role, c: Point = CENTER, f = 0): (results: StepResult[]) => RuleZone {
   const fixed = fixedAround(c, f);
   const fn = cometOpen(c, f);
   const holes = fixed.map((m) => ({ q: m.p, r: SPREAD_R }));
