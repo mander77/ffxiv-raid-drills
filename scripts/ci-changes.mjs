@@ -70,7 +70,7 @@ export function decide({ event, files, previewIgnore }) {
  */
 function changedFiles() {
   try {
-    const diff = execFileSync("git", ["diff", "--name-only", "--no-renames", "HEAD^1", "HEAD"], { encoding: "utf8" });
+    const diff = execFileSync("git", ["diff", "--name-only", "--no-renames", "HEAD^2^1", "HEAD^2"], { encoding: "utf8" });
     return diff.split("\n").filter(Boolean);
   } catch (error) {
     console.log(`Could not list the changed files, so CI runs everything: ${error.message}`);

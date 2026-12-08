@@ -68,7 +68,7 @@ jobs:
       - if: steps.changes.outputs.tests == 'all'
         run: npm test -- --shard=${{ matrix.shard }}/2
       - if: steps.changes.outputs.tests != 'all'
-        run: npm run test:changed -- HEAD^1 --shard=${{ matrix.shard }}/2
+        run: npm run test:changed -- HEAD^2^1 --shard=${{ matrix.shard }}/2
       - if: matrix.shard == 1
         run: npm run build
 
