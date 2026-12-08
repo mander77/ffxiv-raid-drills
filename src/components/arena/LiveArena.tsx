@@ -3,7 +3,7 @@ import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { arenaPieces, type ClockFacts } from "../../lib/arenaPieces";
 import { HALO_R } from "../../lib/drawSizes";
 import { round2 } from "../../lib/geometry";
-import { markRole, partyOf } from "../../lib/party";
+import { markJobType, partyOf } from "../../lib/party";
 import { portalEdgeOf, type SplitEase, type SplitView, shownX, splitFramingOf } from "../../lib/splitFraming";
 import { cn } from "../../lib/utils";
 import type { Point, Scene, StepResult, Zone } from "../../types";
@@ -169,7 +169,7 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
             {a.others.map(([who, [x, y]]) => (
               // A mark over the boss's facing arrow fades while a step asks about his facing (arena.css).
               <g key={who} data-faded={a.faded.has(who) || undefined}>
-                <Shape overlay={{ t: "mark", x, y, label: who, role: markRole(partyOf(who).role) }} />
+                <Shape overlay={{ t: "mark", x, y, label: who, jobType: markJobType(partyOf(who).jobType) }} />
               </g>
             ))}
             {a.marked.map(([who, [x, y]]) => (
@@ -217,7 +217,7 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
                 data-faded={a.faded.has(sc.party.slot) || undefined}
               >
                 <circle className="runhalo" r={HALO_R} />
-                <Shape overlay={{ t: "mark", x: 0, y: 0, label: sc.party.slot, role: markRole(partyOf(sc.party.slot).role) }} />
+                <Shape overlay={{ t: "mark", x: 0, y: 0, label: sc.party.slot, jobType: markJobType(partyOf(sc.party.slot).jobType) }} />
               </g>
             )}
             {last && !last.result.missed && (

@@ -1,6 +1,6 @@
 // The Learn pictures of Dance of Domination.
 import { CENTER, rotOverlay, zoneCenter } from "../../../../../lib/geometry";
-import { markRole, otherLightParty, partyOf } from "../../../../../lib/party";
+import { markJobType, otherLightParty, partyOf } from "../../../../../lib/party";
 import { ALL, circle, cluster, mark, PAIRED, rect, ring, show, tag, target, type Who, you } from "../../../../../lib/picture";
 import { bySlot } from "../../../../../lib/slots";
 import type { Overlay, Picture, Point, Preview, SlotName, ZoneShape } from "../../../../../types";
@@ -87,7 +87,7 @@ export const DANCE_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> =
     /** You and your pair partner at spot p, with the pair stack on you both. */
     const pair = (p: Point, z: ZoneShape, who: Who = partner): Preview => {
       const q = pairDrawn(p),
-        two = cluster(q, [[s, markRole(partyOf(s).role)], who], q === p ? 2 : 1);
+        two = cluster(q, [[s, markJobType(partyOf(s).jobType)], who], q === p ? 2 : 1);
       return show([stackHit(two), ...two], [z]);
     };
     const own = zoneCenter(d.zone),

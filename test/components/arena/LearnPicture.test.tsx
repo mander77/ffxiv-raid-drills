@@ -22,7 +22,7 @@ test("the correct area shows in green only after the answer", () => {
 test("after the answer, each other tethered player has a lighter tether from their portal to their mark", () => {
   // H1 with a mark of its own; three others stand at their spots, two of them tethered.
   const fig: Picture = {
-    overlays: [{ t: "mark", x: 25, y: 60, label: "H1", role: "H" }],
+    overlays: [{ t: "mark", x: 25, y: 60, label: "H1", jobType: "H" }],
     answer: [{ c: [25, 60], r: 5 }],
     party: { MT: [25, 20], M1: [30, 40], R1: [25, 80] },
     tethers: { party: { MT: [5, 20], R1: [5, 80] } },

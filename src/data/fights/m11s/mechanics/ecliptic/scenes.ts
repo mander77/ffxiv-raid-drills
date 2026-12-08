@@ -2,10 +2,10 @@
 
 import { fullCircle, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
 import { CENTER, dist, inArena } from "../../../../../lib/geometry";
-import { isTank, markRole, partyBy, partyOf } from "../../../../../lib/party";
+import { isTank, markJobType, partyBy, partyOf } from "../../../../../lib/party";
 import { random } from "../../../../../lib/random";
 import { restSpot } from "../../../../../lib/rest";
-import { byLp, byRole } from "../../../../../lib/slots";
+import { byJobType, byLp } from "../../../../../lib/slots";
 import type { Drill, Lines, Overlay, PartySpots, Point, RectZone, Scene, SlotName, Step, Zone } from "../../../../../types";
 import {
   ATOMIC_PUDDLE,
@@ -107,20 +107,22 @@ function kickScene(s: SlotName, way: "party" | "tanks"): Scene {
   const soaker = (i: number): SlotName => (i % 2 === 0 ? "MT" : "OT"),
     mine = (i: number): boolean => way === "tanks" && soaker(i) === s;
   const where = (i: number): Zone =>
-    way === "party" || mine(i) ? { c: CENTER, r: TOWER_R } : byRole<Zone>(s, { Healer: out, Melee: inMelee, Ranged: out, Tank: inMelee });
+    way === "party" || mine(i)
+      ? { c: CENTER, r: TOWER_R }
+      : byJobType<Zone>(s, { Healer: out, Melee: inMelee, Ranged: out, Tank: inMelee });
   const steps = [5, 6, 7].map(
     (n, i): Step => ({
       question: `Heartbreak Kick: ${n} hits. Where do you stand?`,
       zone: where(i),
       answer:
         way === "party"
-          ? byRole(s, {
+          ? byJobType(s, {
               Healer: ["In the tower, with the party.", "Heal between the hits."],
               Melee: ["In the tower, with the party."],
               Ranged: ["In the tower, with the party."],
               Tank: ["In the tower, with the party."],
             })
-          : byRole(s, {
+          : byJobType(s, {
               Healer: ["Anywhere out of the tower.", "The tanks soak it with invulns. Heal them between the hits."],
               Melee: ["Anywhere in max melee, out of the tower.", "The tanks soak it with invulns."],
               Ranged: ["Anywhere out of the tower.", "The tanks soak it with invulns."],
@@ -373,7 +375,12 @@ export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclM
     // Your tether shows from the tether step (index 3) and follows you. No stretch distance is
     // known for it (BossMod only baits the line), so it never shows as stretched.
     tethers: {
-      you: { portal, you: { t: "mark", x: tower[0], y: tower[1], label: s, role: markRole(partyOf(s).role) }, fromStep: 3, fixed: true },
+      you: {
+        portal,
+        you: { t: "mark", x: tower[0], y: tower[1], label: s, jobType: markJobType(partyOf(s).jobType) },
+        fromStep: 3,
+        fixed: true,
+      },
     },
     steps: [
       {
@@ -642,7 +649,7 @@ export function tankEclScene(s: SlotName, corner: EclCorner, meteors: EclMeteors
     party: { slot: s, start: Object.fromEntries(BAITERS.map((w) => [w, ECL_START[w]])) },
     ecl: plan,
     // Your tether shows from the tether step (index 3) and follows you, as for a healer or ranged.
-    tethers: { you: { portal, you: { t: "mark", x: tower[0], y: tower[1], label: s, role: "T" }, fromStep: 3, fixed: true } },
+    tethers: { you: { portal, you: { t: "mark", x: tower[0], y: tower[1], label: s, jobType: "T" }, fromStep: 3, fixed: true } },
     steps: [
       {
         question: "Ecliptic Stampede starts. Where do you stand?",
@@ -707,7 +714,7 @@ export const eclTowersDrill: Drill["build"] = (s) => {
     const b = eclBaiter(s);
     return eclipticFreeScene(b, randomCorner(), randomStart(b, "none").meteors);
   };
-  return byRole(s, {
+  return byJobType(s, {
     Melee: () => meleeEclScene(s),
     Healer: baiter,
     Ranged: baiter,
@@ -717,12 +724,22 @@ export const eclTowersDrill: Drill["build"] = (s) => {
 /** Practice's Ecliptic Stampede: Two-way Fireball (m-ecl-two). */
 export const eclTwoWayDrill: Drill["build"] = (s, v) => {
   const baiter = () => eclTwoWayScene(...eclFireTry(eclBaiter(s), v));
-  return byRole(s, { Melee: () => meleeTwoWayScene(s), Healer: baiter, Ranged: baiter, Tank: () => eclTwoWayScene(...tankFireTry(s)) })();
+  return byJobType(s, {
+    Melee: () => meleeTwoWayScene(s),
+    Healer: baiter,
+    Ranged: baiter,
+    Tank: () => eclTwoWayScene(...tankFireTry(s)),
+  })();
 };
 /** Practice's Ecliptic Stampede: Four-way Fireball (m-ecl-four). */
 export const eclFourWayDrill: Drill["build"] = (s, v) => {
   const baiter = () => eclFourWayScene(...eclFireTry(eclBaiter(s), v));
-  return byRole(s, { Melee: () => meleeFourWayScene(s), Healer: baiter, Ranged: baiter, Tank: () => eclFourWayScene(...tankFireTry(s)) })();
+  return byJobType(s, {
+    Melee: () => meleeFourWayScene(s),
+    Healer: baiter,
+    Ranged: baiter,
+    Tank: () => eclFourWayScene(...tankFireTry(s)),
+  })();
 };
 /** Practice's Heartbreak Kick (m-hb). */
 export const kickDrill: Drill["build"] = (s, v) => kickScene(s, v === "tanks" ? "tanks" : "party");

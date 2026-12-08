@@ -3,7 +3,7 @@
 
 import { cleanChoices } from "../../../../lib/fightBuild";
 import { nearClock } from "../../../../lib/time";
-import type { Role } from "../../../../types";
+import type { JobType } from "../../../../types";
 import type { EclMeteors } from "../mechanics/ecliptic";
 import type { JumpWeaponType } from "../mechanics/weapons";
 import { cactbot } from "../sources";
@@ -66,7 +66,7 @@ const ORDERS = ORDER_LIST.map((o) => [o, orderText(o)] as const);
 // TS note: this mapped type makes one row type per key of Picks, then `[keyof Picks]` joins them
 // into a union. So a "raw" row can only list "axe" and "scythe" as its values.
 type ChoiceRow<K extends keyof Picks = keyof Picks> = {
-  [P in K]: { key: P; label: string; options: readonly (readonly [Picks[P], string])[]; roles?: readonly Role[] };
+  [P in K]: { key: P; label: string; options: readonly (readonly [Picks[P], string])[]; jobTypes?: readonly JobType[] };
 }[K];
 
 /** The choices in the player's Settings panel, in fight order, with the text for each value. */
@@ -132,7 +132,7 @@ export const CHOICE_ROWS = [
       ["south", "South wall"],
       ["none", "No puddles"],
     ],
-    roles: ["Healer", "Ranged"],
+    jobTypes: ["Healer", "Ranged"],
   },
   {
     key: "kick",

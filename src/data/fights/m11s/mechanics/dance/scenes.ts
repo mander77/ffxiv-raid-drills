@@ -1,6 +1,6 @@
 // Dance of Domination: the scene and its rule lines, with their text and what they draw.
 
-import { byRole } from "../../../../../lib/slots";
+import { byJobType } from "../../../../../lib/slots";
 import type { Drill, Overlay } from "../../../../../types";
 import { eyeOfTheHurricane, hurricaneLine } from "../../attacks";
 import { DANCE_NORTH_RULE } from "../../rules";
@@ -33,6 +33,6 @@ export const danceDrill: Drill["build"] = (s) => ({
   ],
   rule: [
     ...DANCE_NORTH_RULE,
-    ...byRole(s, { Healer: DANCE_SUPPORT_RULE, Melee: DANCE_MELEE_RULE, Ranged: DANCE_SUPPORT_RULE, Tank: DANCE_MELEE_RULE }),
+    ...byJobType(s, { Healer: DANCE_SUPPORT_RULE, Melee: DANCE_MELEE_RULE, Ranged: DANCE_SUPPORT_RULE, Tank: DANCE_MELEE_RULE }),
   ],
 });

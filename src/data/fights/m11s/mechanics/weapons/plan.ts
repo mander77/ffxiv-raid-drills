@@ -53,7 +53,7 @@ export function weaponParty(
   const theirs =
     type === "sword"
       ? packAround(
-          SLOT_NAMES.filter((x) => partyOf(x).lp !== mine && partyOf(x).role !== "Healer"),
+          SLOT_NAMES.filter((x) => partyOf(x).lp !== mine && partyOf(x).jobType !== "Healer"),
           pocket,
           inPocket,
         )

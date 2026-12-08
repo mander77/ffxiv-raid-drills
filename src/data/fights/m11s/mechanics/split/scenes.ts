@@ -1,10 +1,10 @@
 // Arena Split, Massive Meteor and Arcadion Avalanche: the scenes, with their text and what they draw.
 
 import { addVec, attackHits, CENTER, dist, inZone, zoneCenter } from "../../../../../lib/geometry";
-import { markRole, partyBy, partyOf, SLOT_NAMES } from "../../../../../lib/party";
+import { markJobType, partyBy, partyOf, SLOT_NAMES } from "../../../../../lib/party";
 import { packAround, stackedAt } from "../../../../../lib/partyRoute";
 import { random } from "../../../../../lib/random";
-import { byRole, bySlot } from "../../../../../lib/slots";
+import { byJobType, bySlot } from "../../../../../lib/slots";
 import type { Drill, Lines, Overlay, PartySpot, PartySpots, Point, Scene, SlotName, Step, StepResult, Zone } from "../../../../../types";
 import {
   FLATLINER_KNOCKBACK,
@@ -117,7 +117,7 @@ const lastSpot = (s: SlotName, side: SplitSide, end: SplitEnd): Extract<Overlay,
   x: side === "west" ? PLATFORM_X.west[0] + 5 : PLATFORM_X.east[1] - 5,
   y: end === "north" ? 5 : 95,
   label: s,
-  role: markRole(partyOf(s).role),
+  jobType: markJobType(partyOf(s).jobType),
 });
 /** The four tether portals, as the arena draws them. */
 export const portalsOf = (endsSide: SplitSide): Overlay[] =>
@@ -365,7 +365,13 @@ export function splitRound(s: SlotName, r: SplitRound): Scene {
       : "Your end is where you got knocked.";
   // Before your first answer you stand where the towers threw you, like the others.
   const party = roundParty(s, r, knocked, pair?.who);
-  const you: Extract<Overlay, { t: "mark" }> = { t: "mark", x: party.you[0], y: party.you[1], label: s, role: markRole(partyOf(s).role) };
+  const you: Extract<Overlay, { t: "mark" }> = {
+    t: "mark",
+    x: party.you[0],
+    y: party.you[1],
+    label: s,
+    jobType: markJobType(partyOf(s).jobType),
+  };
   const sc: Scene = {
     setup: [
       tether ? "You have a tether. You are on the " + side + " platform." : "No tether. You are on the " + side + " platform.",
@@ -513,7 +519,7 @@ export function firstTowersScene(s: SlotName, tether: { portal: Point } | null, 
     end = firstTowerEnd(s),
     at = SPLIT_TOWER[home][end],
     knock = knockFor(home, tether?.portal ?? null);
-  const mark: Extract<Overlay, { t: "mark" }> = { t: "mark", x: at[0], y: at[1], label: s, role: markRole(partyOf(s).role) };
+  const mark: Extract<Overlay, { t: "mark" }> = { t: "mark", x: at[0], y: at[1], label: s, jobType: markJobType(partyOf(s).jobType) };
   // Everyone soaks their first tower and lands where they resolve the first round.
   const you1: Quad = knock === "across" ? { side: otherSide(home), end } : { side: home, end: otherEnd(end) };
   const r1 = (plans ?? splitPlans(s, tether !== null, you1, randomPath(s, tether !== null).you2)).r1;
@@ -615,7 +621,7 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
     x: side === "west" ? PLATFORM_X.west[0] + IN : PLATFORM_X.east[1] - IN,
     y: w.end === "north" ? IN : 100 - IN,
     label: w.who,
-    role: markRole(partyOf(w.who).role),
+    jobType: markJobType(partyOf(w.who).jobType),
   };
   return {
     setup: [
@@ -637,7 +643,7 @@ export function massiveScene(s: SlotName, side: SplitSide, w: StackWearer, plan:
         answer: [
           "In close, at the middle of the platform's inner edge.",
           "All four on the platform stack, so the melee can hit the boss.",
-          ...byRole(s, { Healer: ["Both healers may end on one platform: stay near the middle."], Melee: [], Ranged: [], Tank: [] }),
+          ...byJobType(s, { Healer: ["Both healers may end on one platform: stay near the middle."], Melee: [], Ranged: [], Tank: [] }),
         ],
         // You take the stack on purpose, so it is not an attack you must miss. The player with the
         // marker came to the stack with the others, and it goes off on them.

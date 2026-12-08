@@ -197,7 +197,7 @@ export const ARENA_LINES: readonly ArenaLine[] = [
     meaning: "The stack goes on this player: stack with them. The number is how many times it hits.",
     piece: (
       <>
-        <Shape overlay={{ t: "mark", x: 30, y: 9, label: "H1", role: "H" }} />
+        <Shape overlay={{ t: "mark", x: 30, y: 9, label: "H1", jobType: "H" }} />
         <Shape overlay={{ t: "stackMark", x: 30, y: 9, n: 1 }} />
       </>
     ),
@@ -208,7 +208,7 @@ export const ARENA_LINES: readonly ArenaLine[] = [
     meaning: "The attack goes off on this player: keep it away from the others.",
     piece: (
       <>
-        <Shape overlay={{ t: "mark", x: 30, y: 10, label: "H1", role: "H" }} />
+        <Shape overlay={{ t: "mark", x: 30, y: 10, label: "H1", jobType: "H" }} />
         <Shape overlay={{ t: "target", x: 30, y: 10 }} />
       </>
     ),
@@ -219,7 +219,7 @@ export const ARENA_LINES: readonly ArenaLine[] = [
     meaning: "This player carries a meteor: they drop it at their spot, away from the party.",
     piece: (
       <>
-        <Shape overlay={{ t: "mark", x: 30, y: 12, label: "H1", role: "H" }} />
+        <Shape overlay={{ t: "mark", x: 30, y: 12, label: "H1", jobType: "H" }} />
         <Shape overlay={{ t: "meteorMark", x: 30, y: 12 }} />
       </>
     ),
@@ -330,7 +330,7 @@ export const ATTACKS: readonly AttackSample[] = [
   {
     name: "Knocked Back",
     meaning: "Throws you straight away from its source: the arrow ends where you land.",
-    overlays: [...EXAMPLE.knockback([36, 50], 8, [41, 50]), { t: "mark", x: 41, y: 50, label: "H1", role: "H" }],
+    overlays: [...EXAMPLE.knockback([36, 50], 8, [41, 50]), { t: "mark", x: 41, y: 50, label: "H1", jobType: "H" }],
     view: CLOSER,
   },
   {

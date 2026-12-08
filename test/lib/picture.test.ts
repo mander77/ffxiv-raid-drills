@@ -104,7 +104,7 @@ test("around stacks every other player with you", () => {
 });
 
 test("a preview draws you in your role's colour, with the attack it assumes under you", () => {
-  assert.deepEqual(you("OT", [1, 2]), { t: "mark", x: 1, y: 2, label: "OT", role: "T" });
+  assert.deepEqual(you("OT", [1, 2]), { t: "mark", x: 1, y: 2, label: "OT", jobType: "T" });
   assert.deepEqual(youAt("H1", [10, 20]).zones, [{ c: [10, 20], r: 5 }]);
   assert.deepEqual(youIn("H1", { c: [30, 30], r: 4 }).pieces, [you("H1", [30, 30])]);
   const attack = target([5, 5]);

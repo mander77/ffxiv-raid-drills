@@ -24,7 +24,7 @@ import {
   youAt,
   youIn,
 } from "../../../../../lib/picture";
-import { byLp, byRole, bySlot } from "../../../../../lib/slots";
+import { byJobType, byLp, bySlot } from "../../../../../lib/slots";
 import type { Overlay, Picture, Point, SlotName } from "../../../../../types";
 import { axeHit, gust, rawSteelBuster, rawSteelImpact, sharedCone, swordCross, tankCone } from "../../attacks";
 import { FAKE, fakeCircle, fakeDonut, fromDrill, proteans, spreadHits, stackHit, weapons } from "../../pictures/helpers";
@@ -32,7 +32,8 @@ import { AXE_SPREAD_SPOTS, AXE_TANKS, atAngle, CLOCK, faceApproach, type JumpWea
 import { buildJumpSet, HELD_TAG, heldWeapon, SCYTHE_CLEAVES } from "./scenes";
 
 /** Everyone on their clock spot, r units from c, for a boss facing f (degrees clockwise from north). */
-const clockRing = (r: number, c: Point = CENTER, f = 0): Overlay[] => ALL.map(([l, role]) => mark(...at(f + CLOCK[l], r, c), l, role));
+const clockRing = (r: number, c: Point = CENTER, f = 0): Overlay[] =>
+  ALL.map(([l, jobType]) => mark(...at(f + CLOCK[l], r, c), l, jobType));
 
 /** Powerful Gust from one tornado: its cones on its two baits. */
 function gustsFrom(t: Point): Overlay[] {
@@ -378,7 +379,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: SlotName) => Picture>>
         OT: [50, 16],
       });
     // The third answer: the north tornado's west side, or for a ranged the south one's west side.
-    const [third, from] = byRole<[Point, Point]>(s, {
+    const [third, from] = byJobType<[Point, Point]>(s, {
       Healer: [
         [40, 16],
         [50, 16],

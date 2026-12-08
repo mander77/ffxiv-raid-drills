@@ -1,7 +1,7 @@
 // The Learn cards of Raw Steel Trophy, Assault Evolved and Ultimate Trophy Weapons.
 
 import { isTank, otherLightParty } from "../../../../../lib/party";
-import { byRole, bySlot } from "../../../../../lib/slots";
+import { byJobType, bySlot } from "../../../../../lib/slots";
 import type { Question } from "../../../../../types";
 import { AXE_JUMP_RULE, FIRST_WEAPON_RULE, RAW_STEEL_RULE, TORNADO_RULE } from "../../rules";
 import { axeDirsOf, axeSpreadOf } from "../../spots";
@@ -62,7 +62,7 @@ export const RAW_STEEL: LearnGroup = {
             why: [
               "The two tanks stack in front for a Shared Tank Buster.",
               "The other six each get an AoE, so they spread.",
-              byRole(s, {
+              byJobType(s, {
                 Healer: `The healers take the far south spots: ${axeDirsOf(["H1", "H2"])}.`,
                 Melee: `The melee stay in max melee: ${axeDirsOf(["M1", "M2"])}.`,
                 Ranged: `The ranged take the walls: ${axeDirsOf(["R1", "R2"])}.`,
@@ -146,7 +146,7 @@ export const WEAPONS: LearnGroup = {
         "The sword's cross lines up with the way he jumped.",
         "Two safe pockets are on the side he came from.",
         "Light party 1 takes the left one, light party 2 the right one.",
-        byRole(s, {
+        byJobType(s, {
           Healer: "Each pocket has a Light Party Stack on its healer, so your light party follows you.",
           Melee: "Each pocket has a Light Party Stack on its healer, so stack with yours.",
           Ranged: "Each pocket has a Light Party Stack on its healer, so stack with yours.",
@@ -156,7 +156,7 @@ export const WEAPONS: LearnGroup = {
       rule: [
         "Sword: look where he jumped from.",
         "Light party 1: left pocket. Light party 2: right pocket.",
-        byRole(s, {
+        byJobType(s, {
           Healer: "Stand a few steps in from the inner corner. You are the stack.",
           Melee: "Stand a few steps in from the inner corner, with your healer.",
           Ranged: "Stand a few steps in from the inner corner, with your healer.",
@@ -214,7 +214,7 @@ export const WEAPONS: LearnGroup = {
         "The scythe puts a protean cone on every player.",
         "Every player takes their own clock spot close around him.",
         "Look Ahead: read the scythe on the floor before he lands.",
-        byRole(s, {
+        byJobType(s, {
           Healer: "H1 takes the butt end, H2 takes the point end.",
           Melee: "M1 relative SW, by the butt. M2 relative SE, by the point.",
           Ranged: "R1 relative NW, by the butt. R2 relative NE, by the point.",
@@ -223,7 +223,7 @@ export const WEAPONS: LearnGroup = {
         "You do not need to work out his jump.",
       ],
       rule: [
-        byRole(s, {
+        byJobType(s, {
           Healer: "Scythe: H1 at the butt, H2 at the point, close in.",
           Melee: "Scythe, close in: M1 relative SW, by the butt. M2 relative SE, by the point.",
           Ranged: "Scythe, close in: R1 relative NW, by the butt. R2 relative NE, by the point.",
@@ -298,7 +298,7 @@ export const ULTIMATE: LearnGroup = {
           }),
         },
         {
-          t: byRole(s, {
+          t: byJobType(s, {
             Healer: "The north tornado (A), on its west side.",
             Melee: "The north tornado (A), on its west side.",
             Ranged: "The south tornado (C), on its west side.",

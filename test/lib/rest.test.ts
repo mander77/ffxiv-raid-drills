@@ -40,7 +40,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         assert.isAbove(r, REACH.hitbox, `${who} stands outside his hitbox`);
         // Healers and ranged do not have to stand in max melee: on a small boss they may stand a
         // little past it (docs/decisions.md, the rest formation).
-        if (["Tank", "Melee"].includes(partyOf(who).role)) assert.isAtMost(r, REACH.melee, `${who} stands in his max melee`);
+        if (["Tank", "Melee"].includes(partyOf(who).jobType)) assert.isAtMost(r, REACH.melee, `${who} stands in his max melee`);
         if (TANKS.includes(who)) assert.isBelow(offFront(p, boss), 30, `${who} is in front of him`);
         else assert.isAbove(offFront(p, boss), 150, `${who} is directly behind him`);
       }

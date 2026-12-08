@@ -1,6 +1,6 @@
 // Answers by slot, role, light party or healer.
 import { assert, test } from "vitest";
-import { type ByRole, type BySlot, byHealer, byLp, byRole, bySlot, byTank } from "../../src/lib/slots";
+import { type ByJobType, type BySlot, byHealer, byJobType, byLp, bySlot, byTank } from "../../src/lib/slots";
 
 test("bySlot gives your slot's value, and fails for a slot with none yet", () => {
   const sides = { MT: "lead", OT: "back", H1: "left", H2: "right", M1: "front", M2: "behind", R1: "far left", R2: "far right" };
@@ -11,11 +11,11 @@ test("bySlot gives your slot's value, and fails for a slot with none yet", () =>
 });
 
 test("byRole gives your role's value, and fails for a role with none yet", () => {
-  const roles = { Tank: "hold", Healer: "heal", Melee: "hit", Ranged: "shoot" };
-  assert.equal(byRole("H2", roles), "heal");
-  assert.equal(byRole("MT", roles), "hold");
-  const { Tank: _tank, ...noTank } = roles;
-  assert.throws(() => byRole("MT", noTank as unknown as ByRole<string>), "No answer for Tank yet");
+  const jobTypes = { Tank: "hold", Healer: "heal", Melee: "hit", Ranged: "shoot" };
+  assert.equal(byJobType("H2", jobTypes), "heal");
+  assert.equal(byJobType("MT", jobTypes), "hold");
+  const { Tank: _tank, ...noTank } = jobTypes;
+  assert.throws(() => byJobType("MT", noTank as unknown as ByJobType<string>), "No answer for Tank yet");
 });
 
 test("byLp gives your light party's value", () => {

@@ -8,9 +8,9 @@ import { PageContainer } from "../components/PageContainer";
 import { PageTitle } from "../components/PageTitle";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
-import { ROLES } from "../lib/party";
+import { JOB_TYPES } from "../lib/party";
 import { useSlotStore } from "../stores/slot";
-import type { Role } from "../types";
+import type { JobType } from "../types";
 
 /** A card under "Start Here": one tab, in the order to learn the fight. */
 interface StartCard {
@@ -65,20 +65,20 @@ const ABOUT_ME = [
 ];
 
 /** Each role as its players, inside a sentence. */
-const PLAYERS: Record<Role, string> = { Tank: "tanks", Healer: "healers", Melee: "melee", Ranged: "ranged" };
+const PLAYERS: Record<JobType, string> = { Tank: "tanks", Healer: "healers", Melee: "melee", Ranged: "ranged" };
 
 /** The roles that have drills today, at the start of a sentence, such as "Healers" or "Tanks and
     healers". They come from the role switch, so Home needs no change when a role comes in. */
-const rolesToday = (): string => {
-  const list = listOf(ROLES.filter((r) => r.ready).map((r) => PLAYERS[r.role]));
+const jobTypesToday = (): string => {
+  const list = listOf(JOB_TYPES.filter((r) => r.ready).map((r) => PLAYERS[r.jobType]));
   return list.charAt(0).toUpperCase() + list.slice(1);
 };
 /** Words in a sentence: "a", "a and b", "a, b and c". */
 const listOf = (words: readonly string[]): string =>
   words.length > 1 ? `${words.slice(0, -1).join(", ")} and ${words.at(-1)}` : (words[0] ?? "");
 /** The roles that have drills, and those still to come, as Home's "Today" line says them. */
-const TODAY = listOf(ROLES.filter((r) => r.ready).map((r) => PLAYERS[r.role]));
-const LATER = ROLES.filter((r) => !r.ready).map((r) => PLAYERS[r.role]);
+const TODAY = listOf(JOB_TYPES.filter((r) => r.ready).map((r) => PLAYERS[r.jobType]));
+const LATER = JOB_TYPES.filter((r) => !r.ready).map((r) => PLAYERS[r.jobType]);
 
 interface OutLinkProps {
   href: string;
@@ -133,7 +133,7 @@ export function HomePage() {
             <p>Read the guide and watch a video first. This site does not teach a fight from scratch.</p>
             <p>
               Spots follow the <OutLink href={fight.links.guide}>wtfdig strat</OutLink> named at the top.
-              {LATER.length > 0 && ` ${rolesToday()} only for now.`}
+              {LATER.length > 0 && ` ${jobTypesToday()} only for now.`}
             </p>
             <p>Your progress stays in this browser.</p>
           </div>

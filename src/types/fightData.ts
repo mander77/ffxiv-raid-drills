@@ -7,7 +7,7 @@ import type { Ability, Category, TimelineRow } from "./abilities";
 import type { Drill, Phase } from "./drills";
 import type { Choices, Fight, TankSpots } from "./fight";
 import type { Overlay } from "./overlays";
-import type { Role, SlotName } from "./party";
+import type { JobType, SlotName } from "./party";
 import type { Picture, QuizItem } from "./quiz";
 import type { ReferenceEntry } from "./reference";
 import type { Point } from "./zones";
@@ -62,7 +62,7 @@ export interface ChoiceRow {
   label: string;
   options: readonly (readonly [string, string])[];
   /** The roles the pick matters to; every role when left out. Settings shows it only to them. */
-  roles?: readonly Role[];
+  jobTypes?: readonly JobType[];
   order?: readonly (readonly [string, string])[];
 }
 

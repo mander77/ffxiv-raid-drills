@@ -23,9 +23,9 @@ test("one Role box holds the job type and the light party that make your role", 
 
 test("shows every job type, with Healer picked and the others available", () => {
   draw();
-  const roles = screen.getByRole("radiogroup", { name: "Job Type" });
+  const jobTypes = screen.getByRole("radiogroup", { name: "Job Type" });
   const healer = screen.getByRole("radio", { name: "Healer" });
-  assert.ok(roles.contains(healer));
+  assert.ok(jobTypes.contains(healer));
   assert.equal(healer.getAttribute("aria-checked"), "true");
   for (const name of ["Tank", "Melee", "Ranged"])
     assert.notEqual(screen.getByRole("radio", { name }).getAttribute("aria-disabled"), "true");

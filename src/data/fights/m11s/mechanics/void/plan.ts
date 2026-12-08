@@ -133,7 +133,7 @@ export const openSpotter = (s: SlotName): "H1" | "H2" | "R1" | "R2" => {
     stackMarkerOn; the owner: always a healer). */
 export const randomStackHealer = (s: SlotName): SlotName => {
   const yours = random() < 0.5;
-  if (partyOf(s).role === "Healer") return yours ? s : otherHealer(s);
+  if (partyOf(s).jobType === "Healer") return yours ? s : otherHealer(s);
   return yours ? "H1" : "H2";
 };
 

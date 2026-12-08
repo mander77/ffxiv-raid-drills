@@ -3,9 +3,9 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useTimeout } from "@/hooks/useTimeout";
 import { cn } from "@/lib/utils";
-import { isReadySlot, partyOf, ROLES, slotName } from "../lib/party";
+import { isReadySlot, JOB_TYPES, partyOf, slotName } from "../lib/party";
 import { useSlotStore } from "../stores/slot";
-import type { Role } from "../types";
+import type { JobType } from "../types";
 
 /** How long the "not yet available" tip stays after a tap. */
 const SOON_MS = 2000;
@@ -27,14 +27,14 @@ export function SlotSwitch({ className }: SlotSwitchProps) {
   const me = partyOf(slot);
 
   // The role whose tip shows, if any.
-  const [tip, setTip] = useState<Role | null>(null);
+  const [tip, setTip] = useState<JobType | null>(null);
   const later = useTimeout();
 
   // A tap has no hover, so a click keeps the tip for a while.
-  function handleSoonClick(e: MouseEvent, role: Role): void {
+  function handleSoonClick(e: MouseEvent, jobType: JobType): void {
     // Keep the pick as it is: this role is not ready.
     e.preventDefault();
-    setTip(role);
+    setTip(jobType);
     later(() => setTip(null), SOON_MS);
   }
 
@@ -56,43 +56,43 @@ export function SlotSwitch({ className }: SlotSwitchProps) {
           type="single"
           size="sm"
           spacing={0.5}
-          value={me.role}
+          value={me.jobType}
           aria-label="Job Type"
           onValueChange={(v) => {
             // A click on the picked role gives no value: keep it. Your light party stays.
-            const role = ROLES.find((r) => r.role === v)?.role;
-            if (!role) return;
-            const next = slotName({ lp: me.lp, role });
+            const jobType = JOB_TYPES.find((r) => r.jobType === v)?.jobType;
+            if (!jobType) return;
+            const next = slotName({ lp: me.lp, jobType: jobType });
             if (isReadySlot(next)) setSlot(next);
           }}
         >
-          {ROLES.map(({ role, short, ready }) => {
+          {JOB_TYPES.map(({ jobType, short, ready }) => {
             const text = (
               <>
-                <span className="max-md:hidden">{role}</span>
+                <span className="max-md:hidden">{jobType}</span>
                 <span className="md:hidden">{short}</span>
               </>
             );
             if (ready)
               return (
-                <BandToggleItem key={role} value={role} aria-label={role}>
+                <BandToggleItem key={jobType} value={jobType} aria-label={jobType}>
                   {text}
                 </BandToggleItem>
               );
             return (
-              <Tooltip key={role} open={tip === role} onOpenChange={(open) => setTip(open ? role : null)}>
+              <Tooltip key={jobType} open={tip === jobType} onOpenChange={(open) => setTip(open ? jobType : null)}>
                 <TooltipTrigger asChild>
                   <BandToggleItem
-                    value={role}
-                    aria-label={role}
+                    value={jobType}
+                    aria-label={jobType}
                     aria-disabled="true"
                     className="cursor-not-allowed opacity-60"
-                    onClick={(e) => handleSoonClick(e, role)}
+                    onClick={(e) => handleSoonClick(e, jobType)}
                   >
                     {text}
                   </BandToggleItem>
                 </TooltipTrigger>
-                <TooltipContent side="bottom">{role} drills: not yet available</TooltipContent>
+                <TooltipContent side="bottom">{jobType} drills: not yet available</TooltipContent>
               </Tooltip>
             );
           })}
@@ -107,12 +107,12 @@ export function SlotSwitch({ className }: SlotSwitchProps) {
           // A click on the group you have already picked gives "", which keeps it.
           onValueChange={(v) => {
             if (!v) return;
-            const next = slotName({ lp: v === "2" ? 2 : 1, role: me.role });
+            const next = slotName({ lp: v === "2" ? 2 : 1, jobType: me.jobType });
             if (isReadySlot(next)) setSlot(next);
           }}
         >
           {([1, 2] as const).map((lp) => (
-            <BandToggleItem key={lp} value={String(lp)} title={slotName({ lp, role: me.role })} className="min-w-7">
+            <BandToggleItem key={lp} value={String(lp)} title={slotName({ lp, jobType: me.jobType })} className="min-w-7">
               {lp}
             </BandToggleItem>
           ))}

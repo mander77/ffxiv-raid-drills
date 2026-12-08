@@ -1,7 +1,7 @@
 // Practice drills: steps, scenes and drills.
 
 import type { Boss, Overlay } from "./overlays";
-import type { Role, SlotName } from "./party";
+import type { JobType, SlotName } from "./party";
 import type { PlatformSide, Point, Zone } from "./zones";
 
 /** A tether that one player takes: it runs from its portal to its rock until `by` stands on its
@@ -234,7 +234,7 @@ export interface Drill {
   variants?: string[];
   /** The roles that play this mechanic; every role when left out. A role that never meets it (a
       melee never drops Ecliptic Stampede's puddles) does not see it in Practice. */
-  roles?: readonly Role[];
+  jobTypes?: readonly JobType[];
   /** The build itself picks random parts, such as weapon spots or line patterns. */
   random?: boolean;
   /** The fight pattern picks this drill follows (keys of the fight's pick rows): `variant`

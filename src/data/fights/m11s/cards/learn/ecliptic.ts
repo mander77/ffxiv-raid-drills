@@ -1,7 +1,7 @@
 // The Learn cards of Ecliptic Stampede and Heartbreak Kick.
 
 import { otherLightParty, partyOf } from "../../../../../lib/party";
-import { byHealer, byLp, byRole } from "../../../../../lib/slots";
+import { byHealer, byJobType, byLp } from "../../../../../lib/slots";
 import type { Question } from "../../../../../types";
 import { ECL_PAIR_TOWER_RULE, ECL_TANK_TOWER_RULE, FOUR_WAY_RULE, kickRule, TWO_WAY_RULE } from "../../rules";
 import { asLine, ECL_MELEE_WAIT, ECL_START_AT, ECL_TOWER_WAY, spotOf, TWO_WAY_MELEE_SIDE } from "../../spots";
@@ -80,7 +80,7 @@ export const ECLIPTIC: LearnGroup = {
   cards: [
     mq("k-ecl-start", 26, P4, "8:54", (s) => ({
       prompt: "Ecliptic Stampede starts. Where do you go?",
-      options: byRole(s, {
+      options: byJobType(s, {
         Healer: () => [
           { t: ECL_START_AT[s] + ", to bait the markers.", correct: true },
           { t: asLine(ECL_START_AT[otherLightParty(s)]) },
@@ -111,10 +111,10 @@ export const ECLIPTIC: LearnGroup = {
     })),
     // A ranged learns the case of the two ranged, marked on the north side; the others, the two healers.
     mq("k-ecl-adjust", 26.1, P4, "8:54", (s) =>
-      byRole(s, { Healer: ADJUST_HEALERS, Melee: ADJUST_HEALERS, Ranged: ADJUST_RANGED, Tank: ADJUST_HEALERS }),
+      byJobType(s, { Healer: ADJUST_HEALERS, Melee: ADJUST_HEALERS, Ranged: ADJUST_RANGED, Tank: ADJUST_HEALERS }),
     ),
     mq("k-ecl-prio", 26.2, P4, "9:17", (s) =>
-      byRole<() => Question>(s, {
+      byJobType<() => Question>(s, {
         Tank: () => ({
           prompt: "Ecliptic towers: two are tank towers. Which one do you soak?",
           options: [
@@ -185,7 +185,7 @@ export const ECLIPTIC: LearnGroup = {
       })(),
     ),
     mq("k-ecl-center", 26.3, P4, "9:17", (s) =>
-      byRole<Question>(s, {
+      byJobType<Question>(s, {
         Healer: ECL_CENTER_SUPPORT,
         Ranged: ECL_CENTER_SUPPORT,
         Tank: {
@@ -213,7 +213,7 @@ export const ECLIPTIC: LearnGroup = {
       }),
     ),
     mq("k-ecl-tether", 26.4, P4, "9:20", (s) =>
-      byRole<() => Question>(s, {
+      byJobType<() => Question>(s, {
         Healer: () => ECL_TETHER_SUPPORT,
         Ranged: () => ECL_TETHER_SUPPORT,
         Tank: () => ECL_TETHER_SUPPORT,
@@ -231,7 +231,7 @@ export const ECLIPTIC: LearnGroup = {
       })(),
     ),
     mq("k-ecl-two", 26.5, P4, "9:31", (s) =>
-      byRole<Question>(s, {
+      byJobType<Question>(s, {
         Healer: ECL_TWO_SUPPORT,
         Ranged: ECL_TWO_SUPPORT,
         Tank: {
@@ -259,7 +259,7 @@ export const ECLIPTIC: LearnGroup = {
       }),
     ),
     mq("k-ecl-four", 26.6, P4, "9:31", (s) => ({
-      prompt: byRole(s, {
+      prompt: byJobType(s, {
         Healer: "Four-way Fireball. You dropped puddles along the SOUTH wall. Where do you go?",
         Melee: "Four-way Fireball. Where do you go?",
         Ranged: "Four-way Fireball. You dropped puddles along the SOUTH wall. Where do you go?",
@@ -267,7 +267,7 @@ export const ECLIPTIC: LearnGroup = {
       }),
       options: [
         {
-          t: byRole(s, {
+          t: byJobType(s, {
             Healer: "NE, under the boss.",
             Ranged: "NE, under the boss.",
             Tank: "Your corner's intercardinal, behind the player by the boss.",
@@ -292,7 +292,7 @@ export const HEARTBREAK: LearnGroup = {
       prompt: "Heartbreak Kick: what is your job?",
       options: [
         {
-          t: byRole(s, {
+          t: byJobType(s, {
             Healer: "Soak it with the party, or heal the tanks if they invuln it.",
             Melee: "Soak it with the party, or stay in max melee if the tanks invuln it.",
             Ranged: "Soak it with the party, or stay out of the tower if the tanks invuln it.",
@@ -301,7 +301,7 @@ export const HEARTBREAK: LearnGroup = {
           correct: true,
         },
         {
-          t: byRole(s, {
+          t: byJobType(s, {
             Healer: "Soak the tower alone.",
             Melee: "Soak the tower alone.",
             Ranged: "Soak the tower alone.",

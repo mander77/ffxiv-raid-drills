@@ -1,6 +1,6 @@
 // The Learn cards of Arena Split, Massive Meteor and Arcadion Avalanche.
 
-import { byRole } from "../../../../../lib/slots";
+import { byJobType } from "../../../../../lib/slots";
 import { firstTower } from "../../mechanics/split";
 import { AVALANCHE_RULE, FLATLINER_RULE, massiveRule } from "../../rules";
 import { P3 } from "../../timeline";
@@ -94,7 +94,7 @@ export const ARENA_SPLIT: LearnGroup = {
         {
           t:
             "A five-hit stack on one player per platform. All four on the platform stack. " +
-            byRole(s, { Healer: "Mitigate and heal.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
+            byJobType(s, { Healer: "Mitigate and heal.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
           correct: true,
         },
         { t: "A Tank Buster." },
@@ -104,7 +104,7 @@ export const ARENA_SPLIT: LearnGroup = {
       why: [
         "All four on the platform share the damage.",
         "Stack in close, at the middle of the platform's inner edge.",
-        byRole(s, {
+        byJobType(s, {
           Healer: "Heal between the hits.",
           Melee: "Mitigate between the hits.",
           Ranged: "Mitigate between the hits.",

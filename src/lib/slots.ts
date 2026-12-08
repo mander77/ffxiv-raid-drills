@@ -1,6 +1,6 @@
 // Answers that depend on your slot, role or light party: bySlot, byRole, byHealer, byTank and byLp.
-import type { Role, SlotName } from "../types";
-import { isTank, partyOf, type ReadyRole, type ReadySlot } from "./party";
+import type { JobType, SlotName } from "../types";
+import { isTank, partyOf, type ReadyJobType, type ReadySlot } from "./party";
 
 /** The values of a slot-dependent answer: one for every slot you can pick, and any others. */
 // TS note: an intersection (&) must fit both types: a value for every ReadySlot, and maybe values
@@ -33,14 +33,14 @@ export function byTank<T>(s: SlotName, v: Record<"MT" | "OT", T>): T {
 }
 
 /** The values of a role-dependent answer: one for every role you can pick, and any others. */
-export type ByRole<T> = Record<ReadyRole, T> & Partial<Record<Role, T>>;
+export type ByJobType<T> = Record<ReadyJobType, T> & Partial<Record<JobType, T>>;
 
 /** Pick the version of a value for your slot's role: byRole(s, {Healer:"Heal them.", Melee:"Hit him."}).
     Like bySlot, a role with no value is a role you cannot pick yet. */
-export function byRole<T>(s: SlotName, v: ByRole<T>): T {
-  const role = partyOf(s).role;
-  const value: T | undefined = (v as Partial<Record<Role, T>>)[role];
-  if (value === undefined) throw new Error(`No answer for ${role} yet`);
+export function byJobType<T>(s: SlotName, v: ByJobType<T>): T {
+  const jobType = partyOf(s).jobType;
+  const value: T | undefined = (v as Partial<Record<JobType, T>>)[jobType];
+  if (value === undefined) throw new Error(`No answer for ${jobType} yet`);
   return value;
 }
 

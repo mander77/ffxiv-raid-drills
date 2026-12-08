@@ -29,7 +29,7 @@ const ROWS: readonly ChoiceRow[] = [
       ["near", "Near"],
       ["far", "Far"],
     ],
-    roles: ["Healer"],
+    jobTypes: ["Healer"],
   },
   {
     key: "order",

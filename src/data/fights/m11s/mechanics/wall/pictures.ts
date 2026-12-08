@@ -1,7 +1,7 @@
 // The Learn picture of Great Wall of Fire.
 import { CENTER } from "../../../../../lib/geometry";
 import { circle, cluster, mark, NONTANK, ring, say, show, target } from "../../../../../lib/picture";
-import { byRole } from "../../../../../lib/slots";
+import { byJobType } from "../../../../../lib/slots";
 import type { Overlay, Picture, Point, SlotName } from "../../../../../types";
 import { WALL_SECOND_FACING, WALL_SPOTS, wallOfFire } from "../../attacks";
 import { proteans, RAIDWIDE, stackHit } from "../../pictures/helpers";
@@ -25,7 +25,7 @@ export const WALL_PICTURES: Partial<Record<string, (s: SlotName) => Picture>> = 
       boss: BOSS,
       after: [...lines, say("2 TANK BUSTERS", 8)],
       answer: [circle(mt, 7)],
-      note: byRole(s, {
+      note: byJobType(s, {
         Healer: "The first time, MT takes both with an invuln (green). Heal the MT.",
         Melee: "The tanks take it (green). The first time, MT invulns both.",
         Ranged: "The tanks take it (green). The first time, MT invulns both.",

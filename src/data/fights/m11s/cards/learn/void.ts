@@ -1,6 +1,6 @@
 // The Learn cards of Void Stardust, Comet and Orbital Omen.
 
-import { byRole } from "../../../../../lib/slots";
+import { byJobType } from "../../../../../lib/slots";
 import type { Question, SlotName } from "../../../../../types";
 import { FAR_WEAPON_RULE, ORBITAL_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE, VOID_OPPOSITE, VOID_STACK_RULE } from "../../rules";
 import { COMET_FIXED_LIST, cometFixed } from "../../spots";
@@ -78,7 +78,7 @@ export const VOID_STARDUST: LearnGroup = {
       options: [
         {
           t:
-            byRole(s, {
+            byJobType(s, {
               Healer: "Spread at any open spot as usual, then run.",
               Melee: "Spread at your fixed spot as usual, then run.",
               Ranged: "Spread at any open spot as usual, then run.",
