@@ -77,8 +77,8 @@ export const INTERFACE_GROUPS: readonly { title: string; icons: readonly Interfa
     icons: [
       { icon: PreviousMechanicIcon, name: "Previous Mechanic", meaning: "Go back to the mechanic before." },
       { icon: NextMechanicIcon, name: "Next Mechanic", meaning: "Go on to the next mechanic." },
-      { icon: PreviousCardIcon, name: "Previous Card", meaning: "The card before, on Learn and Timeline." },
-      { icon: NextCardIcon, name: "Next Card", meaning: "The card after, on Learn and Timeline." },
+      { icon: PreviousCardIcon, name: "Previous Card", meaning: "The card before, on Learn." },
+      { icon: NextCardIcon, name: "Next Card", meaning: "The card after, on Learn." },
       { icon: ResetIcon, name: "Reset", meaning: "Start the same thing again: Reset, or Start over." },
     ],
   },
@@ -385,7 +385,7 @@ export const ANSWER_STYLES: readonly { name: string; meaning: string; sample: Re
   {
     name: "Prompt Bar",
     meaning:
-      "The question and its button, in the same place on Learn, Timeline, Practice and the quick round. After the answer it turns green or red, says how it went and glows once. On a phone it stays at the top of the screen.",
+      "The question and its button, in the same place on Learn, Practice and the quick round. After the answer it turns green or red, says how it went and glows once. On a phone it stays at the top of the screen.",
     sample: (
       <div className="space-y-2">
         <PromptBar count="1/2" actions={<Button size="sm">Lock In</Button>}>

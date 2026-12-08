@@ -22,7 +22,7 @@ interface Counts {
 }
 const NO_COUNTS: Counts = { correct: 0, incorrect: 0, froze: 0 };
 
-/** The quick round: timed cards from Learn and Timeline, the ones you miss most often first. Each
+/** The quick round: timed cards from Learn, mechanic and timeline cards, the ones you miss most often first. Each
     card gives you time to read, then the seconds you chose to decide. When the time runs out, you
     froze. At the end: your counts, and Go again. */
 export function QuickRound({ onBack }: QuickRoundProps) {

@@ -110,7 +110,7 @@ The kind of a mechanic is what you do in it. Each kind has one name and one icon
 | Pair Stack | Stack in twos. | pairs, partner stack, 2-man stack, two-player stack, buddy stack |
 | Light Party Stack | Stack with your light party of four. | light party stack, LP stack, group stack (4), 4-man stack |
 | Platform Stack | Stack with the four players on your platform. | platform stack, stack on your platform |
-| Role Stack | Stack by role: the roles decide who stacks. | role stack, support/DPS stack |
+| Role Stack | Stack by job type: your job type decides who you stack with. The name is the game's own. | role stack, support/DPS stack |
 | Line Stack | Stand in the line from the boss to the marked player. | line stack, wild charge (only when nobody needs to stand in front), linear stack |
 | Bait | You are the target: bring the hit to where it should go. | bait, drop, place |
 | Puddle Drop Sequence | Drop several puddles in order, walking on as each one lands. | puddle drops, chasing AoEs, exaflares on you |

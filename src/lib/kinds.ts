@@ -58,7 +58,7 @@ export const KINDS: Record<DrillKind, KindInfo> = {
     icon: StackIcon,
     count: "4",
   },
-  roleStack: { name: "Role Stack", meaning: "Stack by role: the roles decide who stacks.", icon: StackIcon, count: "R" },
+  roleStack: { name: "Role Stack", meaning: "Stack by job type: your job type decides who you stack with.", icon: StackIcon, count: "R" },
   lineStack: { name: "Line Stack", meaning: "Stand in the line from the boss to the marked player.", icon: LineStackIcon },
   bait: { name: "Bait", meaning: "You are the target: bring the hit to where it should go.", icon: BaitIcon },
   puddles: {

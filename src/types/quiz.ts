@@ -1,4 +1,4 @@
-// Questions: Learn and Timeline cards, their pictures and answers.
+// Questions: Learn's mechanic and timeline cards, their pictures and answers.
 
 import type { Lines, Phase, TakeTether } from "./drills";
 import type { Boss, Overlay } from "./overlays";

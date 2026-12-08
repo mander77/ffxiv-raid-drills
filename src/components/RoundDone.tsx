@@ -7,7 +7,7 @@ export interface RoundDoneProps {
   onAgain: () => void;
 }
 
-/** The end of a round on Learn, Timeline or Practice: how many you answered correctly, and Go again. */
+/** The end of a round on Learn or Practice: how many you answered correctly, and Go again. */
 export function RoundDone({ correct, done, onAgain }: RoundDoneProps) {
   const pct = done ? Math.round((100 * correct) / done) : 0;
   return (

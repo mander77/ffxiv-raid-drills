@@ -742,8 +742,9 @@ These were the Timeline tab until December 8 (issue #442).
     players in the middle, in Source Sans 3 bold (Saira Condensed's R looked like an A) and its own
     colour, so it stands out from the arrows: bright amber on the dark square in light mode, deep
     orange on the pale square in dark mode (owner's choice): 2 for a pair stack (Dance of Domination,
-    Four-way Fireball), 4 for a light party stack, R for a role stack, where the roles decide who
-    stacks (Raw Steel: scythe). A party stack, the whole party, has no number.
+    Four-way Fireball), 4 for a light party stack, R for a role stack, where the job types decide who
+    stacks with whom (Raw Steel: scythe). "Role Stack" keeps the game's own name; its meaning says
+    "job type" (owner, December 8). A party stack, the whole party, has no number.
   - A line stack (Two-way Fireball) is its own kind. A wild charge is a line stack where the
     first in line takes far more damage, so a tank or a rock stands in front (owner's words);
     every Meteorain stack is one. The fight has no hide kind.

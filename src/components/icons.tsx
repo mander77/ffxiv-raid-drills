@@ -75,9 +75,9 @@ export {
   ArrowLeft as PreviousMechanicIcon,
   // Go on to the next mechanic.
   ArrowRight as NextMechanicIcon,
-  // The card before, on Learn and Timeline.
+  // The card before, on Learn.
   ChevronLeft as PreviousCardIcon,
-  // The card after, on Learn and Timeline.
+  // The card after, on Learn.
   ChevronRight as NextCardIcon,
   // Start the same thing again: Reset in Practice, Start over in Watch's player.
   RotateCcw as ResetIcon,
