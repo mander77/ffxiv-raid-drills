@@ -13,7 +13,7 @@ const FIGHT = TEST_FIGHT.fullFight.build("H1", "K7Q2", {});
 
 test("the player opens paused at its moment, on the mechanic there", () => {
   const seg = FIGHT.segs[0];
-  render(<FightScreen mode="watch" fight={FIGHT} slot="H1" startAt={seg.from + 0.1} onDone={() => {}} />, { wrapper: TooltipProvider });
+  render(<FightScreen mode="watch" fight={FIGHT} slot="H1" startTime={seg.from + 0.1} onDone={() => {}} />, { wrapper: TooltipProvider });
   assert.ok(screen.getByRole("button", { name: "Play" }), "paused");
   assert.ok(screen.getByRole("heading", { name: seg.title }));
 });
