@@ -102,8 +102,8 @@ address and builds the pattern with `buildPattern`. It draws
 
 ## 5. The full fight
 
-Pressure plays the whole fight on a clock, in two modes (`FightMode`): the run (you click) and
-Watch the Correct Moves (`"watch"`, the player).
+The whole fight plays on a clock, in two modes (`FightMode`): the run on Pressure (you click) and
+Watch the Correct Moves on the Watch tab (`"watch"`, the player).
 
 ```text
 fullFight.build ──► Fight ──newFightState──► FightState (clockRef)
@@ -113,7 +113,8 @@ fullFight.build ──► Fight ──newFightState──► FightState (clockRe
                                    └─► frames.run ──► each useFightFrame function moves its refs
 ```
 
-- **The build.** [src/pages/PressurePage.tsx](../src/pages/PressurePage.tsx) calls
+- **The build.** [src/pages/PressurePage.tsx](../src/pages/PressurePage.tsx) (the run) and
+  [src/pages/WatchPage.tsx](../src/pages/WatchPage.tsx) (the player) call
   `fullFight.build(slot, code, choices)`. For M11S, `buildFight`
   ([src/data/fights/m11s/fight/index.ts](../src/data/fights/m11s/fight/index.ts)) makes the
   segments from the phase files. Each `FightSeg` holds a scene (often a drill's, through `drill` in
@@ -176,15 +177,25 @@ Zustand keeps the state that more than one page needs, saved in the browser
   `SlotSwitch` sets it. Every build takes it.
 - `useProgressStore` ([src/stores/progress.ts](../src/stores/progress.ts)): your scores for each
   fight and slot (`record`, `score`), and the round on each tab.
-- `usePressureStore` ([src/stores/pressure.ts](../src/stores/pressure.ts)): Pressure's settings:
-  seconds to decide, whether the run pauses at each new mechanic (`pauseAtMechanics`), speed, and each fight's pattern picks (`choicesOf` cleans them).
+- `usePressureStore` ([src/stores/pressure.ts](../src/stores/pressure.ts)): the settings of
+  Pressure and Watch: seconds to decide, whether the run pauses at each new mechanic
+  (`pauseAtMechanics`), the player's speed, and each fight's pattern picks (`choicesOf` cleans them).
 
 ## 8. Pages and addresses
 
 [src/App.tsx](../src/App.tsx) holds the routes (React Router). Every fight page sits under
-`/:fight?`, inside `FightGate`: `learn/:card?`, `practice/:drill?/:code?`, `timeline/:card?`,
-`pressure/:code?/:picks?` and `sheet`. `scopeOf` ([src/lib/fightScope.ts](../src/lib/fightScope.ts))
+`/:fight?`, inside `FightGate`: `watch/:code?/:picks?`, `learn/:card?`, `practice/:drill?/:code?`,
+`pressure` and `sheet`. `scopeOf` ([src/lib/fightScope.ts](../src/lib/fightScope.ts))
 reads the fight from the address. The tabs are listed in [src/lib/tabs.ts](../src/lib/tabs.ts).
+
+- The player's address holds its fight: `/watch/<code>[/<picks>][?t=<seconds>]`. `playerLink`
+  ([src/lib/watch.ts](../src/lib/watch.ts)) writes it, and `/watch` alone opens a new fight with
+  your saved picks. Paused, the player writes the moment in `?t=`, so a copied link opens there.
+- Practice's Watch in the Fight calls `mechanicLink` ([src/lib/watch.ts](../src/lib/watch.ts)):
+  it builds fights until one has the mechanic (your picks first, then one pick changed at a
+  time), and opens the player paused where the mechanic starts (`FightSeg.from`).
+- Learn's deck is `learnDeck` ([src/lib/learnDeck.ts](../src/lib/learnDeck.ts)): the mechanic
+  cards in fight order, with the timeline cards ("what comes next") between them by time.
 
 ## 9. More of the fight clock
 

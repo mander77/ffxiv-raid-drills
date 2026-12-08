@@ -12,8 +12,17 @@ before a change to the app, and the fight's file before a change to that fight.
 
 - November 20: the aim is narrow. Learn the fight mechanics, learn the role positions, and answer
   the same questions under time pressure. A screen must work with very little reading.
-- The tabs are Home, Learn, Practice, Timeline, Pressure and Cheat Sheet. The tabs "My job" and
-  "Someone died" were deleted. Git history keeps their code.
+- The tabs are Home, Watch, Learn, Practice, Pressure and Cheat Sheet (owner, December 8, issue
+  #442). The tabs "My job" and "Someone died" were deleted. Git history keeps their code.
+- Watch comes first (owner, December 8): see the fight played correctly, then learn it, practice
+  it, and test it under pressure. The owner calls Watch "the super cool part of the site". Watch
+  is to be each fight's main page: once the site has fight pages (two or more fights, an address
+  such as `/m11s`), a fight's own page opens Watch (see "More than one fight").
+- The Timeline tab went (owner, December 8, issue #442). A findability test with four
+  role-played new players (#441) showed that all four looked for the fight played correctly
+  under Timeline first, read Pressure as a timed test, and took 4 to 6 clicks from a Practice
+  mistake to the mechanic played correctly. Its "which mechanic comes next" cards are now in
+  Learn, and the player, which was a button inside Pressure, is the Watch tab.
 - The site has one fight and every role today (tank, healer, melee and ranged), and can hold more fights (see "More than one
   fight"). The long-term plan is many raid fights and every
   role (tanks, healers, melee, ranged and casters), each with its own slots (MT/OT, H1/H2, M1/M2,
@@ -47,6 +56,11 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
 - With one fight, an address needs no id (`/learn/k-sword`), and the header shows no picker.
   The routes, the chooser and the picker are already built and tested; they show once `FIGHTS`
   has a second fight (owner's choice: build now, hidden).
+- A fight's own page opens Watch (owner, December 8, issue #442): Watch is each fight's main
+  page. Not built yet: today `/m11s` with no tab is Home inside the fight (`inFight` writes Home
+  as the fight's base, and `tabOf` reads `/m11s` as Home), with the fight's own Home picture. To
+  build it, the Home tab must link to the site's Home (`/`) and `/<fight>` must open
+  `/<fight>/watch`; with one fight `/` stays Home. Planned work, for when a second fight comes.
 - With two or more fights, an address with no id asks the player to pick a fight, then opens
   the same page in it (owner's choice). This holds for old shared links too: the owner chose
   "every bare address asks" over "old deep links open M11S". The header's fight picker opens the
@@ -597,7 +611,15 @@ Do not propose these again unless the owner brings them up.
 - On a wide screen a card with an arena picture has Practice's layout (owner's choice): the
   question and the answers in a 20rem column against the arena's floor, lined up with its top, so
   the arena takes the height the question took above it. The column scrolls when a long rule does
-  not fit. A phone, and a Timeline card, keep the question above and the picture beside or above.
+  not fit. A phone, and a timeline card, keep the question above and the picture beside or above.
+- The deck holds the mechanic cards and the timeline cards together (owner's choice, December 8,
+  issue #442, over a switch between two decks and over timeline chips at the end): the mechanic
+  cards in fight order, and each timeline card between them by its time, after the mechanic cards
+  of the same time, since it asks what comes after them (`learnDeck`). A timeline card sits in the
+  chip of the mechanic card before it. M11S's deck starts with a timeline card: "Crown of Arcadia
+  (0:11) just happened" comes before Raw Steel Trophy at 0:18.
+- Every Learn card asks you to pick, then Lock In, the timeline cards too (issue #442, settles
+  #438). Scores stay by card id, so a player's saved timeline scores carried over with no change.
 - Pick an answer (click or a number key) to preview it in blue on the picture, then Lock In (or
   Enter). The preview also draws the attack that the answer assumes, because the quiz tests what
   the boss does, not only where you stand.
@@ -606,7 +628,7 @@ Do not propose these again unless the owner brings them up.
 - Back, Next and one chip per mechanic (`LEARN_GROUPS`, built in `src/data/fights/m11s/cards/learn/index.ts`
   from the area files, so each card is in exactly one chip; a test checks it too).
 - One prompt bar on every tab that asks something (owner's choice, November 23, "Option A"): Learn,
-  Timeline, Pressure's quick round and Practice share `PromptBar`. It holds the question (with
+  Pressure's quick round and Practice share `PromptBar`. It holds the question (with
   Practice's step count), Lock In, and after the answer Next. The owner wanted navigation the same
   on every tab, and the eye drawn to what changed, at every width.
   - On a wide screen it sits at the top of the column beside the arena, where Practice had its bar.
@@ -623,7 +645,9 @@ Do not propose these again unless the owner brings them up.
   - This replaced the bar fixed to the bottom of a phone screen (Lock In and Next), which moved
     the button from the top on a wide screen to the bottom on a phone. Lock In is now "Lock In".
 
-### Timeline
+### Learn: the timeline cards
+
+These were the Timeline tab until December 8 (issue #442).
 
 - The picture is a cactbot-style list. The coming names show "? ? ?" until you answer, with the
   line "Coming up: the names show after you answer." A strip shows P1 to P4 and where you are.
@@ -694,9 +718,9 @@ Do not propose these again unless the owner brings them up.
   - A line stack (Two-way Fireball) is its own kind. A wild charge is a line stack where the
     first in line takes far more damage, so a tank or a rock stands in front (owner's words);
     every Meteorain stack is one. The fight has no hide kind.
-- Practice has the layout of Pressure's player (owner's choice), so the two tabs look and feel the
+- Practice has the layout of Watch's player (owner's choice), so the two tabs look and feel the
   same. A wide screen: the prompt over the mechanic on the left of the arena, and a bar (which
-  mechanic, New Pattern) over the list of mechanics on its right. Both sides are 20rem wide, so
+  mechanic, Watch in the Fight, New Pattern) over the list of mechanics on its right. Both sides are 20rem wide, so
   the prompt and its buttons fit, on Practice and Pressure alike (owner's choice). A narrow screen: the same in one
   column, the prompt over the arena, then the bar, the list, sideways, and the mechanic under it
   (issue 375: see "Everywhere"). It
@@ -724,7 +748,8 @@ Do not propose these again unless the owner brings them up.
 
 ### Pressure: the quick round
 
-- 12 timed questions from Learn and Timeline. One click per answer, no preview.
+- 12 timed questions from Learn, its mechanic and timeline cards. One click per answer, no
+  preview: the quick round trains fast choices, so it has no Lock In.
 - Quit, beside "Card 1 of 12", goes back to the start. The answers so far stay in your scores.
 - When the time runs out, you froze: the card says "Froze: the time ran out.", as the setup and
   the counts say. The run keeps "Too slow" for a hit you did not answer in time.
@@ -745,8 +770,22 @@ Do not propose these again unless the owner brings them up.
 - The option "Stop at each new mechanic, so I can look first" waits at each new mechanic until you
   press Go.
 
-### Pressure: Watch the Correct Moves (the player)
+### Watch: Watch the Correct Moves (the player)
 
+- The Watch tab (owner, December 8, issue #442). It was a button inside Pressure. `/watch` opens
+  the player at once on a new fight with your saved picks, playing: no start card (owner's
+  decision). Its address is `/watch/<code>[/<picks>][?t=<seconds>]`. Old `/pressure/<code>` and
+  `/timeline/...` links open Home (owner: no redirects while the app is in active development).
+- Pressure's start has no Watch button (owner's choice). The run's score screen keeps "Watch the
+  Correct Moves", which opens the fight you just ran on Watch, and Watch's end screen keeps "Run
+  This Fight", which opens it as a run on Pressure (in the router's state, `RunRequest`).
+- Practice's "Watch in the Fight", in the bar over the list of mechanics, opens the mechanic on
+  Watch in one click, paused where it shows on the arena (`FightSeg.from`), in a fight that has
+  it (`mechanicLink`): your saved picks when they bring it, or else your picks with one pick
+  changed. A Ranged tester's random fight once left out the mechanic they had just practiced
+  (Ecliptic Stampede: Puddles), so a fight from your picks alone was not enough. It builds up to
+  about 60 fights on a click, about 75 ms on a laptop at worst.
+- Its icon is a play button in a circle (`WatchTabIcon`, lucide `CirclePlay`; owner's choice).
 - A replay. A marker with your role runs the correct spots. You do not click answers.
 - The HUD gives the correct move (the step's answer text), and nothing turns red.
 - You do not click in the player, so its step box drops "Click" from the question: "Click where
@@ -781,12 +820,13 @@ Do not propose these again unless the owner brings them up.
 
 ### Home and Cheat Sheet
 
-- Home: "Start Here" cards in learning order. The top picture is the answer picture of the Learn
+- Home: "Start Here" cards in learning order: 1 Watch, 2 Learn, 3 Practice, 4 Pressure, then the
+  Cheat Sheet (owner, December 8, issue #442). Watch's line says to start there. The top picture is the answer picture of the Learn
   card `k-raw-first` (on a phone, a 110 px strip from the boss to the party stack). The owner's
   character picture is in About Me with a wide crop of the face, the card and both arms.
 - Home's Start Here cards (owner, 2026-12-01, issue #295): each card has the banner's gradient,
   lighter, and its tab's icon, large and faint, at the top right (`LearnTabIcon` and the others in
-  `icons.tsx`): a question bubble, footprints, a playlist, crossed swords and a clipboard list. A new
+  `icons.tsx`): a play button, a question bubble, footprints, crossed swords and a clipboard list. A new
   player tells the cards apart before reading them. The cards show no count of questions or
   mechanics, since it differs from fight to fight. The owner looked at and declined: a mini
   picture above each card's text, the icons large in a tile, a faint arena floor with waymarks,
@@ -804,8 +844,9 @@ Do not propose these again unless the owner brings them up.
   choice, after four, three and two per row): from tablet width the text sits beside a big
   picture (576 px at 1280 px), on a phone under it. Under the rules, "As H1:" gives each Learn
   answer that differs between H1 and H2 (owner's choice: short rules plus your own answer). Then
-  links to train it: Learn, each Practice drill, and the Timeline card whose answer is this
-  mechanic. No Pressure link: the player needs a fight code, and its times move with the pattern.
+  links to train it: Learn, each Practice drill, and the timeline card whose answer is this
+  mechanic ("What Comes Next", in Learn). No Watch link yet: `mechanicLink` could give one per
+  drill now, but it builds fights, so the sheet would need it on a click; not asked for.
   The page is long, so once you scroll to Phase 1, buttons sit in the bottom right corner: "↑"
   the section before the one you are in, "↓" the next one, and "↑ Top" (owner's ask). The
   sections are Phase 1 to 4, Panic Reset and Timeline. Sources and Your progress are not stops:

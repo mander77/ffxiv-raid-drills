@@ -65,7 +65,8 @@ WHAT TO DO
    - Practice one mechanic you got wrong.
    - <ROLE GOAL>
    - Do the "whole fight" thing under time pressure.
-   - Watch the Correct Moves for the fight, and skip to one mechanic you want to see again.
+   - See the whole fight played correctly, and skip to one mechanic you want to see again.
+   - After a mistake in Practice, see that mechanic played correctly in the real fight.
    - Find something you could keep open on a second screen during the raid.
    - Send your static a link to something useful.
 5. Spend about 20 to 30 minutes, or stop early if you would have given up for real.

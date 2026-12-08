@@ -20,10 +20,10 @@ and clarity problems, and recommend changes that make it easier to understand an
 
 CONTEXT
 - The site is a free practice tool for one FFXIV raid fight: M11S (The Tyrant, Savage), for
-  every role. It has these tabs: Home, Learn (quiz cards with arena pictures), Practice (click
-  where you stand, one mechanic at a time), Timeline (which mechanic comes next), Pressure (a
-  quick round of timed questions, or the full fight on the clock), Cheat Sheet (every
-  mechanic on one page).
+  every role. It has these tabs: Home, Watch (the whole fight played correctly, with a play
+  bar), Learn (quiz cards with arena pictures, and which mechanic comes next), Practice (click
+  where you stand, one mechanic at a time), Pressure (a quick round of timed questions, or the
+  full fight on the clock with a score), Cheat Sheet (every mechanic on one page).
 - The header has a role switch (Tank, Healer, Melee and Ranged), a Light Party switch (1 or 2), a light and dark mode switch, and
   a Share button that copies a link to the page as it is now.
 - Target user: a new or mid-level player who skims, has little patience, and does not know
@@ -31,7 +31,8 @@ CONTEXT
   least for the default settings."
 - Goals a user must reach: learn what each mechanic does and where to stand; practice one
   mechanic; answer under time pressure (the quick round and the full-fight run); watch the
-  correct moves for the whole fight and jump to one mechanic in it; set your own slot; keep
+  correct moves for the whole fight and jump to one mechanic in it; from a Practice mechanic,
+  see it played correctly in the fight; set your own slot; keep
   the Cheat Sheet open on a second screen during the raid; share a link with the static.
 
 SCOPE AND RULES
