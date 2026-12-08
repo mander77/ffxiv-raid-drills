@@ -100,6 +100,8 @@ jobs:
   # Chromium, Firefox and WebKit and their system libraries, so the job downloads no browser and
   # runs no apt-get: a slow Ubuntu mirror once hung `npx playwright install --with-deps` here.
   # The image tag must match @playwright/test exactly, or Playwright finds no browsers.
+  # When "What changed" skips them, GitHub shows one skipped job, its name unexpanded
+  # ("Browser tests (${{ matrix.browser }})"); the check "Browser tests" below still passes.
   e2e:
     name: Browser tests (${{ matrix.browser }})
     needs: changes
