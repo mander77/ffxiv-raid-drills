@@ -96,6 +96,14 @@ export function activeSeg(f: Fight, t: number): number {
 export const nextSeg = (f: Fight, si: number): FightSeg | null => f.segs[si + 1] ?? null;
 /** The first mechanic that starts after time t. */
 export const upcoming = (f: Fight, t: number): FightSeg | undefined => f.segs.find((x) => x.from > t);
+/** The mechanic before the one at time t: during a mechanic, the one before it; between
+    mechanics, the last one that started. */
+export function previousSeg(f: Fight, t: number): FightSeg | undefined {
+  const si = activeSeg(f, t);
+  if (si >= 0) return f.segs[si - 1];
+  for (let i = f.segs.length - 1; i >= 0; i--) if (f.segs[i].from <= t) return f.segs[i];
+  return undefined;
+}
 /** The index of the first hit after time t, or hits.length when none is left. */
 function firstHitAfter(hits: readonly Hit[], t: number): number {
   const i = hits.findIndex((h) => h.t > t);

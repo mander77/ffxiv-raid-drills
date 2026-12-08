@@ -266,12 +266,12 @@ export function FightScreen({
   );
   const playBar = (
     <FightPlayBar
-      end={fight.end}
-      marks={fight.segs.map((seg) => ({ t: seg.from, name: seg.title }))}
+      fight={fight}
       paused={view.paused}
       speed={speed}
       onPlay={togglePause}
       onSeek={seekTo}
+      onGoTo={goToSeg}
       onSpeed={(v) => onSpeed?.(v)}
       settings={settings}
       onRestart={restart}

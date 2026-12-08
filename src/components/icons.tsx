@@ -71,6 +71,8 @@ export {
 /* ---------- moving on ---------- */
 
 export {
+  // Go back to the mechanic before.
+  ArrowLeft as PreviousMechanicIcon,
   // Go on to the next mechanic.
   ArrowRight as NextMechanicIcon,
   // The card before, on Learn and Timeline.

@@ -9,17 +9,14 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { cn } from "@/lib/utils";
 import { useFightFrame } from "../../hooks/useFightFrame";
+import { activeSeg, previousSeg, upcoming } from "../../lib/fight";
 import { clock } from "../../lib/time";
 import { SPEEDS, type Speed } from "../../stores/pressure";
+import type { Fight, FightSeg } from "../../types";
 import { IconButton } from "../IconButton";
-import { NewFightIcon, OpenMenuIcon, PauseIcon, PlayIcon, ResetIcon } from "../icons";
-
-/** A mechanic's start, marked under the slider. */
-export interface SliderMark {
-  t: number;
-  name: string;
-}
+import { NewFightIcon, NextMechanicIcon, OpenMenuIcon, PauseIcon, PlayIcon, PreviousMechanicIcon, ResetIcon } from "../icons";
 
 /** The width of the slider's thumb in pixels (size-4 in slider.tsx), so a tick lines up with the
     thumb at its time: the Slider keeps its thumb inside the track, so the thumb's centre runs from
@@ -27,14 +24,14 @@ export interface SliderMark {
 const THUMB = 16;
 
 export interface FightPlayBarProps {
-  /** The end of the fight, in seconds. */
-  end: number;
-  /** Each mechanic and when it starts, for the ticks under the slider. */
-  marks: readonly SliderMark[];
+  /** The fight on the clock: its end, and its mechanics for the ticks and the mechanic's row. */
+  fight: Fight;
   paused: boolean;
   speed: Speed;
   onPlay: () => void;
   onSeek: (t: number) => void;
+  /** Go to a mechanic, from the mechanic's row. */
+  onGoTo: (seg: FightSeg) => void;
   onSpeed: (speed: Speed) => void;
   /** The Settings button and its sheet. */
   settings?: ReactNode;
@@ -44,9 +41,22 @@ export interface FightPlayBarProps {
 
 /** The play bar of Watch the correct moves, thin like a video player's: a slider for the fight
     time across the top, with a tick under it where each mechanic starts (point at one for its
-    name, click it to go there), then one row with play or pause, the time, the speed, and buttons
-    for Start over, New fight and Settings. */
-export function FightPlayBar({ end, marks, paused, speed, onPlay, onSeek, onSpeed, settings, onRestart, onNewFight }: FightPlayBarProps) {
+    name, click it to go there), the mechanic's row (its name, with buttons for the mechanic before
+    and after, so a phone can reach each one by name), then one row with play or pause, the time,
+    the speed, and buttons for Start over, New fight and Settings. */
+export function FightPlayBar({
+  fight,
+  paused,
+  speed,
+  onPlay,
+  onSeek,
+  onGoTo,
+  onSpeed,
+  settings,
+  onRestart,
+  onNewFight,
+}: FightPlayBarProps) {
+  const { end } = fight;
   const time = useRef<HTMLSpanElement>(null);
 
   // Each frame moves the time. The text changes through a ref, so the bar does not draw again.
@@ -61,10 +71,11 @@ export function FightPlayBar({ end, marks, paused, speed, onPlay, onSeek, onSpee
       <FightTimeSlider end={end} onSeek={onSeek} />
       {/* The ticks' row is as tall as a tick's target, which is wider than the line it draws. */}
       <div className="relative h-4">
-        {marks.map((m) => (
-          <Tick key={m.t} mark={m} left={`calc(${THUMB / 2}px + (100% - ${THUMB}px) * ${m.t / end})`} onSeek={onSeek} />
+        {fight.segs.map((seg) => (
+          <Tick key={seg.from} seg={seg} left={`calc(${THUMB / 2}px + (100% - ${THUMB}px) * ${seg.from / end})`} onSeek={onSeek} />
         ))}
       </div>
+      <MechanicRow fight={fight} onGoTo={onGoTo} />
       <div className="mt-1.5 flex items-center gap-1 border-t pt-1">
         <Tooltip>
           <TooltipTrigger asChild>
@@ -158,31 +169,73 @@ function FightTimeSlider({ end, onSeek }: FightTimeSliderProps) {
   );
 }
 
+interface MechanicRowProps {
+  fight: Fight;
+  onGoTo: (seg: FightSeg) => void;
+}
+
+/** Where the clock is among the mechanics: the one on the arena (-1 between mechanics), the one
+    before it and the one after it. */
+interface MechanicPlace {
+  si: number;
+  before?: FightSeg;
+  after?: FightSeg;
+}
+
+const placeAt = (f: Fight, t: number): MechanicPlace => ({ si: activeSeg(f, t), before: previousSeg(f, t), after: upcoming(f, t) });
+
+/** The mechanic's row: the name of the mechanic on the arena, between a button to the mechanic
+    before and one to the mechanic after. A tick's name shows only to a pointer, and close ticks
+    leave little of each to click, so this row names and reaches every mechanic, by touch too. */
+function MechanicRow({ fight, onGoTo }: MechanicRowProps) {
+  const [place, setPlace] = useState(() => placeAt(fight, 0));
+  // The row draws again only when the clock reaches another mechanic, not every frame.
+  useFightFrame((s) => {
+    const next = placeAt(s.fight, s.t);
+    setPlace((was) => (was.si === next.si && was.before === next.before && was.after === next.after ? was : next));
+  });
+  const { si, before, after } = place;
+  return (
+    <div className="flex items-center gap-1">
+      <IconButton label="Previous Mechanic" disabled={!before} onClick={() => before && onGoTo(before)}>
+        <PreviousMechanicIcon aria-hidden="true" />
+      </IconButton>
+      {/* Two lines at most, so a long name keeps the row's height. */}
+      <p className={cn("line-clamp-2 min-w-0 flex-1 text-center text-sm leading-4", si >= 0 ? "font-medium" : "text-muted-foreground")}>
+        {si >= 0 ? fight.segs[si].title : "Between mechanics"}
+      </p>
+      <IconButton label="Next Mechanic" disabled={!after} onClick={() => after && onGoTo(after)}>
+        <NextMechanicIcon aria-hidden="true" />
+      </IconButton>
+    </div>
+  );
+}
+
 interface TickProps {
-  mark: SliderMark;
+  seg: FightSeg;
   /** Where it sits along the slider, as CSS. */
   left: string;
   onSeek: (t: number) => void;
 }
 
 /** One mechanic's tick under the slider: its name shows when you point at it, and a click goes to
-    it. The keyboard skips the ticks; the slider and the mechanic's own buttons cover it. */
-function Tick({ mark, left, onSeek }: TickProps) {
+    it. The keyboard skips the ticks; the slider and the mechanic's row cover it. */
+function Tick({ seg, left, onSeek }: TickProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <button
           type="button"
           tabIndex={-1}
-          aria-label={`Jump to ${mark.name}`}
+          aria-label={`Jump to ${seg.title}`}
           className="group absolute inset-y-0 flex w-3 -translate-x-1/2 cursor-pointer justify-center"
           style={{ left }}
-          onClick={() => onSeek(mark.t)}
+          onClick={() => onSeek(seg.from)}
         >
           <span className="w-px bg-muted-foreground/60 group-hover:w-0.5 group-hover:bg-foreground" />
         </button>
       </TooltipTrigger>
-      <TooltipContent>{mark.name}</TooltipContent>
+      <TooltipContent>{seg.title}</TooltipContent>
     </Tooltip>
   );
 }
