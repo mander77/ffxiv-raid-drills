@@ -2,7 +2,7 @@ import { assert, describe, test } from "vitest";
 import { arenaPieces } from "../../src/lib/arenaPieces";
 import { rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { answerStep, bossFor, buildPattern } from "../../src/lib/practice";
-import type { Boss, Scene, StepResult } from "../../src/types";
+import type { Boss, Scene, SlotName, StepResult } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 import { slotsOf } from "../slots";
 
@@ -20,6 +20,19 @@ function correctAnswers(pattern: ReturnType<typeof buildPattern>): StepResult[] 
 }
 
 const CLOCK_BOSS: Boss = { x: 50, y: 40, f: 0 };
+
+/** A scene whose first step asks which way the boss faces (north), with the party at rest. */
+const facingScene = (slot: SlotName, facing = true): Scene => ({
+  setup: ["The boss faces a way."],
+  rule: ["Go where he faces."],
+  boss: { x: 50, y: 50, f: 0 },
+  overlays: [],
+  party: { slot },
+  steps: [
+    { question: "Where does he face?", answer: ["North."], zone: { c: [50, 15], r: 8 }, facing },
+    { question: "Then where?", answer: ["South."], zone: { c: [50, 85], r: 8 } },
+  ],
+});
 
 describe.each(ENGINE_FIGHTS)("$id", (fight) => {
   test("Practice draws the party, your start and the boss from your answers", () => {
@@ -63,6 +76,18 @@ describe.each(ENGINE_FIGHTS)("$id", (fight) => {
       assert.deepEqual(a.hint?.zone, rotZone(base, quarterTurns), m.id);
       assert.equal(a.hint?.step, scene.steps[0], m.id);
     }
+  });
+
+  test("while a step asks about the boss's facing, the tanks resting in front of him fade, and only then", () => {
+    const facedFor = (slot: SlotName, results: StepResult[] = [], facing = true): SlotName[] => [
+      ...arenaPieces({ scene: facingScene(slot, facing), quarterTurns: 0, results, showLast: false, hint: false, sizes: fight.arena })
+        .faded,
+    ];
+    assert.sameMembers(facedFor("H1"), ["MT", "OT"], "the tanks rest over his arrow");
+    assert.sameMembers(facedFor("MT"), ["MT", "OT"], "your own start fades too");
+    assert.isEmpty(facedFor("H1", [], false), "a step about something else");
+    const answered: StepResult = { spot: [50, 15], correct: true, zone: { c: [50, 15], r: 8 }, drop: null };
+    assert.isEmpty(facedFor("H1", [answered]), "once it is answered");
   });
 
   test("on the fight clock, a puddle fades once the clock says it went off", () => {

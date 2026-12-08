@@ -54,6 +54,9 @@ export interface Step {
   /** A look-ahead step: you click to show what you have spotted (a weapon, for example), but you
       do not move there. The moving marker in "Watch the Correct Moves" skips it. */
   lookAhead?: boolean;
+  /** The step's tell is the way the boss faces: the arrow on his ring. While it is asked, the
+      player marks over that arrow fade, so it shows. */
+  facing?: boolean;
   /** The best spot to stand when the zone has one, for example a few steps in from the
       sword pocket's inner corner. The moving marker goes there instead of
       the middle of the zone. */

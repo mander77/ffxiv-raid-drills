@@ -1,8 +1,8 @@
 // A second, made-up fight for the tests: the smallest FightData that fills every tab and gives the
-// engine every optional part it reads (a pre-position, a boss turn, a Look Ahead step, a bait, a
-// head marker, a rock on the clock, tethers, a split arena and a crowd mechanic), in its own
-// folder, with no change to the shared code. Its names and numbers are the tests' own choice, not a
-// real fight.
+// engine every optional part it reads (a pre-position, a boss turn and a step whose tell is his
+// facing, a Look Ahead step, a bait, a head marker, a rock on the clock, tethers, a split arena and
+// a crowd mechanic), in its own folder, with no change to the shared code. Its names and numbers
+// are the tests' own choice, not a real fight.
 import { finishFight, timelineCategories } from "../../../src/lib/fightBuild";
 import { isTank, markRole, partyBy, partyOf } from "../../../src/lib/party";
 import type {
@@ -86,7 +86,7 @@ const spreadScene = (s: SlotName, twice = false): Scene => {
 const takerOf = (s: SlotName): SlotName => (s === "OT" ? "MT" : "OT");
 
 /** A Look Ahead step, a bait with a spread marker on you, and a stack that shows only once the
-    boss turns. A rock sits on the floor, and another player takes a tether to it. You have a
+    boss turns: its tell is his facing. A rock sits on the floor, and another player takes a tether to it. You have a
     tether of your own. */
 const lookScene = (s: SlotName): Scene => ({
   setup: ["The boss marks a side, then baits, then turns and stacks."],
@@ -115,7 +115,13 @@ const lookScene = (s: SlotName): Scene => ({
       bait: 8,
       party: partyBy(s, (who) => (who === takerOf(s) ? TAKE_SPOT : SPREAD[who])),
     },
-    { question: "Click where the party stacks.", zone: { c: [22, 50], r: 10 }, answer: ["West."], party: partyBy(s, () => "you") },
+    {
+      question: "Click where the party stacks.",
+      zone: { c: [22, 50], r: 10 },
+      answer: ["West."],
+      party: partyBy(s, () => "you"),
+      facing: true,
+    },
   ],
 });
 

@@ -3,7 +3,9 @@ import { cn } from "@/lib/utils";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { useFight } from "../../hooks/useFight";
 import { useFightFrame } from "../../hooks/useFightFrame";
-import { setAttr, setShown } from "../../lib/dom";
+import { setAttr, setFaded, setShown } from "../../lib/dom";
+import { HALO_R } from "../../lib/drawSizes";
+import { coversFacing, type FacingBoss, facingAsked } from "../../lib/facing";
 import type { FightView } from "../../lib/fight";
 import { partyRoutesOf, playerAt, promptOf, takeTethersShown, tethersResolved, youAt } from "../../lib/fight";
 import { CENTER, dist, rotTakeTether, takeTetherEnd } from "../../lib/geometry";
@@ -64,6 +66,8 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
   const myMarker = head?.you && view.results.length === (head.stepIndex ?? 0) ? head : undefined;
   // A bait circle rides on your moving marker while its step is asked.
   const bait = view.scene.steps[view.results.length]?.bait;
+  // While a step asks about the boss's facing, the marks over the arrow on his ring fade.
+  const facing = facingAsked(view.scene.steps[view.results.length], view.boss);
   // The other players' markers while their step is asked: on the one who has it and those it
   // `also` names, or on everyone.
   const headAsked = head && view.results.length === (head.stepIndex ?? 0) ? head : undefined;
@@ -120,12 +124,13 @@ export function FightArena({ view, slot, correctLabel, pickSpot, hit, replay, on
             fixed={tether?.fixed}
             head={myMarker}
             bait={bait}
+            facing={facing}
             ease={ease}
           />
         ),
         // A mechanic that does not draw the party yet leaves them off the arena.
         party: (segIndex < 0 || view.scene.party) && (
-          <PartyRunners slot={slot} marker={marked} tethers={view.scene.tethers?.party} takes={taken} />
+          <PartyRunners slot={slot} marker={marked} tethers={view.scene.tethers?.party} takes={taken} facing={facing} />
         ),
       }}
     />
@@ -143,12 +148,15 @@ interface PartyRunnersProps {
   /** The tethers a player takes, you or another: while they show (takeTethersShown), each runs to
       its player once they stand on its line, else to its rock. */
   takes?: readonly TakeTether[];
+  /** The boss, while a step asks about his facing: a mark over the arrow on his ring fades. */
+  facing: FacingBoss | null;
 }
 
 /** The other players. Each runs their own route: on the player, to their correct spots with the
     clock; in the run, to each spot only once you have answered its step. A tethered player's
     tether follows them, and so does a tether one of them, or you, took. */
-function PartyRunners({ slot, marker, tethers, takes }: PartyRunnersProps) {
+function PartyRunners({ slot, marker, tethers, takes, facing }: PartyRunnersProps) {
+  const ring = useArenaSizes().hitbox;
   const others = SLOT_NAMES.filter((who) => who !== slot);
   const marks = useRef(new Map<SlotName, SVGGElement>());
   const tetherEls = useRef(new Map<SlotName, SVGGElement>());
@@ -164,7 +172,10 @@ function PartyRunners({ slot, marker, tethers, takes }: PartyRunnersProps) {
       const at = playerAt(s, who, routes);
       where.set(who, at);
       const mark = marks.current.get(who);
-      if (mark) setAttr(mark, "transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`);
+      if (mark) {
+        setAttr(mark, "transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`);
+        setFaded(mark, facing !== null && coversFacing(at, facing, ring));
+      }
       const tetherEl = tetherEls.current.get(who);
       const portal = tethers?.[who];
       if (tetherEl && portal) moveTether(tetherEl, portal, at, stretch, false, resolved);
@@ -345,6 +356,9 @@ interface RunnerProps {
   head?: Pick<NonNullable<Scene["headMark"]>, "marker" | "n">;
   /** The radius of the attack you bait, drawn as a circle around you. */
   bait?: number;
+  /** The boss, while a step asks about his facing: your marker fades when it covers the arrow on
+      his ring. */
+  facing: FacingBoss | null;
   /** The arena's frame on the clock: with your portal off the picture, a mark shows where your
       tether leaves it. */
   ease: SplitEase;
@@ -353,7 +367,8 @@ interface RunnerProps {
 /** Your marker: it runs the correct spots on the player, and to your clicks in the run. It waits on
     each spot until the hit lands, then runs to the next one. While it has to get there, a dotted
     line goes to the spot, and a ring marks it. With a tether, the tether follows it. */
-function Runner({ slot, portal, fixed = false, head, bait, ease }: RunnerProps) {
+function Runner({ slot, portal, fixed = false, head, bait, facing, ease }: RunnerProps) {
+  const ring = useArenaSizes().hitbox;
   const me = useRef<SVGGElement>(null);
   const path = useRef<SVGLineElement>(null);
   const next = useRef<SVGCircleElement>(null);
@@ -366,7 +381,10 @@ function Runner({ slot, portal, fixed = false, head, bait, ease }: RunnerProps) 
     const to = target?.spot;
     const x = at[0].toFixed(2),
       y = at[1].toFixed(2);
-    if (me.current) setAttr(me.current, "transform", `translate(${x} ${y})`);
+    if (me.current) {
+      setAttr(me.current, "transform", `translate(${x} ${y})`);
+      setFaded(me.current, facing !== null && coversFacing(at, facing, ring, HALO_R));
+    }
     if (portal && tetherEl.current) moveTether(tetherEl.current, portal, at, stretch, fixed, tethersResolved(s));
     if (portal && edgeEl.current) {
       // The frame the arena shows now, as it eases: a moved picture shows only part of the split.
@@ -402,7 +420,7 @@ function Runner({ slot, portal, fixed = false, head, bait, ease }: RunnerProps) 
       <circle ref={next} className="runnext" r="2.6" style={{ display: "none" }} />
       <g ref={me}>
         {bait != null && <circle className="bait" r={bait} />}
-        <circle className="runhalo" r="4.2" />
+        <circle className="runhalo" r={HALO_R} />
         <Shape overlay={{ t: "mark", x: 0, y: 0, label: slot, role: markRole(partyOf(slot).role) }} />
         {head && <HeadMarker marker={head.marker} x={0} y={0} n={head.n} />}
       </g>

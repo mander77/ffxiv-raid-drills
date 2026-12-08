@@ -1,5 +1,5 @@
 import { useArenaSizes } from "../../hooks/useArenaSizes";
-import { DOT_R } from "../../lib/drawSizes";
+import { DOT_R, FACE_HALF, FACE_IN, FACE_OUT } from "../../lib/drawSizes";
 import { DEG, round2 } from "../../lib/geometry";
 import type { Boss } from "../../types";
 
@@ -38,7 +38,10 @@ export function BossMark({ boss: b }: BossMarkProps) {
           d={`M${onRing(90, RING - 2)} L${onRing(90, RING + 2)} M${onRing(270, RING - 2)} L${onRing(270, RING + 2)}`}
         />
         <circle className="bosscore" r={DOT_R} />
-        <path className="face" d={`M0,${round2(-(RING + 3.6))} L-2.6,${round2(-(RING - 0.6))} L2.6,${round2(-(RING - 0.6))} Z`} />
+        <path
+          className="face"
+          d={`M0,${round2(-(RING + FACE_OUT))} L-${FACE_HALF},${round2(-(RING - FACE_IN))} L${FACE_HALF},${round2(-(RING - FACE_IN))} Z`}
+        />
       </g>
     </g>
   );
