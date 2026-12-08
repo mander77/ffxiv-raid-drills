@@ -1,5 +1,6 @@
 // What only the browser's real CSS shows: the prompt bar sticks to the top of a phone's screen and
-// not a wide one's, and a row of chips that does not fit fades its edge.
+// not a wide one's, a row of chips that does not fit fades its edge, and Learn's Rule box leaves
+// your answer in view.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /** True when the element, or a box around it, sticks to the top of the screen. */
@@ -74,3 +75,53 @@ test("a sideways scroll of the row of chips stays where the player put it", asyn
   await expect.poll(() => maskOf(row)).not.toMatch(TO_LEFT);
   expect(await row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 });
+
+// Learn after Lock In: the Rule box shows over the answers, and on a wide screen the answers
+// scroll in their own column under it. The answer you picked must stay in full view, its tag too,
+// with the Rule box over none of it, at each place in the list. Math.random is fixed at 0, so the
+// shuffle always gives the same order: as H2 on Raw Steel's axe card, the correct answer comes
+// last and is the tallest, with its explanation, so an incorrect pick in 1st place is the hardest
+// to keep in view.
+const AXE_ANSWERS = [
+  { place: 1, text: "Spread SSW, far out.", correct: false },
+  { place: 2, text: "Stack south behind the boss with the party.", correct: false },
+  { place: 3, text: "Stack with the tanks in front of the boss.", correct: false },
+  { place: 4, text: "Spread SSE, far out.", correct: true },
+];
+const SCREENS = [
+  { name: "a wide screen", width: 1280, height: 800 },
+  { name: "a phone", width: 375, height: 812 },
+];
+
+for (const screen of SCREENS) {
+  for (const answer of AXE_ANSWERS) {
+    const how = answer.correct ? "a correct" : "an incorrect";
+    test(`on ${screen.name}, after Lock In the Rule box covers none of ${how} pick in place ${answer.place}`, async ({ page }) => {
+      await page.addInitScript(() => {
+        Math.random = () => 0;
+        localStorage.setItem("raid-drills-slot", JSON.stringify({ state: { slot: "H2" }, version: 1 }));
+      });
+      await page.setViewportSize({ width: screen.width, height: screen.height });
+      await page.goto("/learn/k-raw-axe");
+      const pick = page
+        .getByRole("group", { name: "Answers" })
+        .getByRole("button")
+        .nth(answer.place - 1);
+      await expect(pick).toContainText(answer.text);
+      await pick.click();
+      await page.getByRole("button", { name: "Lock In" }).click();
+
+      const rule = page.getByRole("note");
+      await expect(rule).toBeVisible();
+      // On a phone the rule scrolls into view and the answers come after it, under the fold, so
+      // the player scrolls down to them. On a wide screen the card itself must keep the pick in view.
+      if (screen.width < 1024) await pick.scrollIntoViewIfNeeded();
+      // A button clipped by its scroll column is not fully in the viewport.
+      await expect(pick).toBeInViewport({ ratio: 1 });
+      if (!answer.correct) await expect(pick.getByText("Your pick")).toBeInViewport({ ratio: 1 });
+      const ruleBox = await rule.boundingBox();
+      const pickBox = await pick.boundingBox();
+      expect(ruleBox && pickBox && ruleBox.y + ruleBox.height <= pickBox.y).toBe(true);
+    });
+  }
+}

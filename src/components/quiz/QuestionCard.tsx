@@ -72,6 +72,8 @@ export function QuestionCard({
   const question = useRef<HTMLHeadingElement>(null);
   const next = useRef<HTMLButtonElement>(null);
   const correct = useRef<HTMLButtonElement>(null);
+  /** An incorrect pick's button, once you answered. */
+  const picked = useRef<HTMLButtonElement>(null);
   const rule = useRef<HTMLDivElement>(null);
   /** A timed card: its timer, made once, and whether the time ran out (you froze). */
   const [timer] = useState(() => (decideSecs ? timerOf([q.prompt, ...q.options.map((o) => o.t)], decideSecs) : null));
@@ -107,13 +109,17 @@ export function QuestionCard({
 
   // After the answer, Next takes the focus, so Enter goes on, and what changed scrolls into view.
   // On a wide screen the rule sits under the prompt bar, always in view, and the answers scroll in
-  // their own column, so the correct answer, with its explanation, scrolls into view there. On a
-  // narrow screen the rule sits over the answers, under the sticky bar: it scrolls into view.
+  // their own column, so the correct answer, with its explanation, scrolls into view there. Then
+  // an incorrect pick does: it stays in view with its tag, and the correct answer shows as much as
+  // still fits. On a narrow screen the rule sits over the answers, under the sticky bar: it
+  // scrolls into view.
   useEffect(() => {
     if (!answered) return;
     next.current?.focus({ preventScroll: true });
-    if (window.matchMedia(WIDE_QUERY).matches) correct.current?.scrollIntoView({ block: "nearest" });
-    else rule.current?.scrollIntoView({ block: "nearest" });
+    if (window.matchMedia(WIDE_QUERY).matches) {
+      correct.current?.scrollIntoView({ block: "nearest" });
+      picked.current?.scrollIntoView({ block: "nearest" });
+    } else rule.current?.scrollIntoView({ block: "nearest" });
   }, [answered]);
 
   // The keyboard: a number key picks an answer (or answers, without previews), and Enter locks in
@@ -184,7 +190,7 @@ export function QuestionCard({
       {opts.map((o, i) => (
         <AnswerButton
           key={o.t}
-          ref={o.correct ? correct : undefined}
+          ref={o.correct ? correct : i === pick ? picked : undefined}
           n={i + 1}
           text={o.t}
           state={!answered ? (previews && sel === i ? "picked" : "open") : o.correct ? "correct" : i === pick ? "incorrect" : "other"}
