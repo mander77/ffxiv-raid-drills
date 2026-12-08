@@ -20,11 +20,11 @@ and clarity problems, and recommend changes that make it easier to understand an
 
 CONTEXT
 - The site is a free practice tool for one FFXIV raid fight: M11S (The Tyrant, Savage), for
-  healers. It has these tabs: Home, Learn (quiz cards with arena pictures), Practice (click
+  every role. It has these tabs: Home, Learn (quiz cards with arena pictures), Practice (click
   where you stand, one mechanic at a time), Timeline (which mechanic comes next), Pressure (a
   quick round of timed questions, or the full fight on the clock), Cheat Sheet (every
   mechanic on one page).
-- The header has a role switch (Tank, Healer, Melee and Ranged), a Group switch for your slot (light party 1 or 2), a light and dark mode switch, and
+- The header has a role switch (Tank, Healer, Melee and Ranged), a Light Party switch (1 or 2), a light and dark mode switch, and
   a Share button that copies a link to the page as it is now.
 - Target user: a new or mid-level player who skims, has little patience, and does not know
   raid jargon. The owner's rule: "If a user has to read a lot to use it, it is too much, at
@@ -48,17 +48,17 @@ WHAT TO LOOK FOR
    5 seconds?
 2. Navigation: are tab names, buttons and next steps clear? Are there dead ends?
 3. Reading load: blocks of text longer than 2 lines, jargon, and unexplained terms or
-   abbreviations (for example H1/H2, strat names, "Look ahead").
+   abbreviations (for example H1/H2, strat names, "Look Ahead").
 4. Feedback: does the user always know what happened, what state the app is in (playing,
-   paused, done), and what to do next? Does the answer change when they switch H1 and H2,
-   and can they tell?
+   paused, done), and what to do next? Does the answer change when they switch role or light
+   party, and can they tell?
 5. Timed modes: is the time fair and the pacing clear? Is there dead time, or a question
    asked before the user can know the answer?
 6. Layout: the map's size and visibility, controls off screen, phone layout, tap targets.
 7. Consistency: the same words, colours and controls for the same meaning across tabs, and
    across light and dark mode.
 8. Links: does a shared link, the browser's Back button or a reload bring back the same
-   screen? Do parts that are not ready yet (the other roles) read as a dead end?
+   screen? Does anything read as a dead end?
 9. Accessibility: contrast in both modes, keyboard use, focus, buttons with only an icon,
    and colour used as the only signal.
 
