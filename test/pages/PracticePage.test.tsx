@@ -191,3 +191,9 @@ test("Reset after a review starts the whole mechanic again", async () => {
   assert.ok(screen.getByRole("listitem", { name: "Step 1, now" }));
   assert.ok(screen.getByRole("button", { name: "Show Me" }));
 });
+
+test("Watch in the Fight opens the Watch tab paused where this mechanic starts, in one click", async () => {
+  open(`/practice/${FIRST.id}/${CODE}`);
+  await userEvent.setup().click(screen.getByRole("button", { name: "Watch in the Fight" }));
+  assert.match(where(), /^\/watch\/[2-9A-HJ-NP-Z]{4}(\/[^?]+)?\?t=[\d.]+$/);
+});

@@ -77,6 +77,13 @@ export interface Hit {
     fight's pick rows say which keys and values it knows. */
 export type Choices = Readonly<Record<string, string>>;
 
+/** A run to start when Pressure opens: Watch's "Run This Fight" sends the fight it played, by its
+    code and picks, in the router's state. */
+export interface RunRequest {
+  code: string;
+  choices: Choices;
+}
+
 /** A full fight whose arena splits in two for a while (in M11S, the Arena Split). */
 export interface FightPlatforms {
   /** When the arena is two platforms, in seconds: from split[0] until it joins again at split[1]. */

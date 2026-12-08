@@ -29,7 +29,7 @@ import {
   SettingsIcon,
   ShareIcon,
   TabMenuIcon,
-  TimelineTabIcon,
+  WatchTabIcon,
 } from "../../components/icons";
 import { LastAnswer } from "../../components/LastAnswer";
 import { PromptBar } from "../../components/PromptBar";
@@ -106,10 +106,10 @@ export const INTERFACE_GROUPS: readonly { title: string; icons: readonly Interfa
   {
     title: "The Tabs",
     icons: [
+      { icon: WatchTabIcon, name: "Watch", meaning: "Press play: Watch, the fight played for you, on its Start Here card." },
       { icon: LearnTabIcon, name: "Learn", meaning: "A question card: Learn, on its Start Here card." },
       { icon: PracticeTabIcon, name: "Practice", meaning: "Walk to where you stand: Practice, on its Start Here card." },
-      { icon: TimelineTabIcon, name: "Timeline", meaning: "What plays next: Timeline, on its Start Here card." },
-      { icon: PressureTabIcon, name: "Pressure", meaning: "The whole fight: Pressure, on its Start Here card." },
+      { icon: PressureTabIcon, name: "Pressure", meaning: "The whole fight under test: Pressure, on its Start Here card." },
       { icon: CheatSheetTabIcon, name: "Cheat Sheet", meaning: "Everything on one page: the Cheat Sheet, on its Start Here card." },
     ],
   },

@@ -1,6 +1,6 @@
 // The rules of Pressure, as plain functions: which cards the quick round asks, its timer (time to
-// read, then time to decide), and the address of the player.
-import type { ChoiceRow, Choices, FightData, QuizItem, Score } from "../types";
+// read, then time to decide).
+import type { FightData, QuizItem, Score } from "../types";
 
 /** How many cards a quick round asks. */
 export const QUICK_SIZE = 12;
@@ -34,7 +34,7 @@ export function weighted<T extends { id: string }>(
   return out;
 }
 
-/** The cards of a new quick round: QUICK_SIZE cards from Learn and Timeline. */
+/** The cards of a new quick round: QUICK_SIZE cards from Learn, its mechanic cards and its timeline cards. */
 export const quickRound = (fight: FightData, scores: Record<string, Score>, random: () => number = Math.random): QuizItem[] =>
   weighted([...fight.learnCards, ...fight.timelineCards], scores, random).slice(0, QUICK_SIZE);
 
@@ -58,22 +58,4 @@ export function timerAt(t: Timer, ms: number): { reading: boolean; fill: number;
   if (ms < t.readMs) return { reading: true, fill: ms / t.readMs, low: false };
   const fill = Math.max(0, 1 - (ms - t.readMs) / t.decideMs);
   return { reading: false, fill, low: fill < 0.34 };
-}
-
-/** For a link: "raw=axe,ult=cw", in the order of the rows. Choices left on "random" are left out. */
-export const choicesText = (rows: readonly ChoiceRow[], c: Choices): string =>
-  rows
-    .filter((r) => c[r.key] !== undefined && c[r.key] !== "random")
-    .map((r) => `${r.key}=${c[r.key]}`)
-    .join(",");
-
-/** The choices in a link's text, checked by the fight's `clean`. */
-export const parseChoices = (fight: FightData, text: string): Choices =>
-  fight.fullFight.clean(Object.fromEntries(text.split(",").map((p) => p.split("="))));
-
-/** The address of the player for a fight, after the fight's base: its code, its picks (when any
-    is set) and the moment. */
-export function playerLink(fight: FightData, code: string, choices: Choices, t?: number): string {
-  const picks = choicesText(fight.fullFight.rows, choices);
-  return `/pressure/${code}${picks ? `/${picks}` : ""}${t ? `?t=${Math.round(t * 10) / 10}` : ""}`;
 }

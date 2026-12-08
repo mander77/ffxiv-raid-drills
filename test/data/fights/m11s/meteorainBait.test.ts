@@ -3,7 +3,7 @@
 import { assert, test } from "vitest";
 import { CHOICE_ROWS } from "../../../../src/data/fights/m11s/fight";
 import { askTime } from "../../../../src/lib/fight";
-import { choicesText } from "../../../../src/lib/pressure";
+import { choicesText } from "../../../../src/lib/watch";
 import type { SlotName } from "../../../../src/types";
 import { buildFight } from "../../../m11s";
 import { FEW_FIGHT_CASES } from "../../../m11sCodes";

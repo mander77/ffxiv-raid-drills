@@ -16,7 +16,7 @@ test("every tab of the test fight opens from its own address, with its links ins
   const tabs = within(screen.getAllByRole("navigation", { name: "Tabs" })[0]).getAllByRole("link");
   assert.deepEqual(
     tabs.map((a) => a.getAttribute("href")),
-    ["/test", "/test/learn", "/test/practice", "/test/timeline", "/test/pressure", "/test/sheet"],
+    ["/test", "/test/watch", "/test/learn", "/test/practice", "/test/pressure", "/test/sheet"],
   );
   cleanup();
   await renderAppAt("/test/learn");
@@ -27,8 +27,8 @@ test("every tab of the test fight opens from its own address, with its links ins
   assert.ok((await screen.findAllByText("Click your test spot.")).length > 0);
   assert.match(where(), /^\/test\/practice\/t-spread\/[A-Z0-9]{4}$/);
   cleanup();
-  await renderAppAt("/test/timeline");
-  await waitFor(() => assert.equal(where(), "/test/timeline/n-0"));
+  await renderAppAt("/test/watch");
+  await waitFor(() => assert.match(where(), /^\/test\/watch\/[A-Z0-9]{4}$/));
   cleanup();
   await renderAppAt("/test/sheet");
   assert.ok(await screen.findByRole("link", { name: "Test guide" }));

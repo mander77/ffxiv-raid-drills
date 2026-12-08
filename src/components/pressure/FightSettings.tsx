@@ -16,7 +16,7 @@ import { cn } from "@/lib/utils";
 import { useFight } from "../../hooks/useFight";
 import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { partyOf } from "../../lib/party";
-import { choicesText } from "../../lib/pressure";
+import { choicesText } from "../../lib/watch";
 import { useSlotStore } from "../../stores/slot";
 import type { ChoiceRow, Choices } from "../../types";
 import { DragHandleIcon, SettingsIcon } from "../icons";

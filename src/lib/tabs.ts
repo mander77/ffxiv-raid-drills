@@ -1,5 +1,6 @@
-// The tabs of the site, in the order a player learns the fight. Each rebuild step adds its tab
-// here, with its page in src/pages/ and its route in App.tsx.
+// The tabs of the site, in the order a player learns the fight: see it played correctly, learn it,
+// practice it, then test it under pressure. Each tab has its page in src/pages/ and its route in
+// App.tsx.
 
 import { withoutFight } from "./fightScope";
 
@@ -13,9 +14,13 @@ export interface TabInfo {
 
 export const TABS: readonly TabInfo[] = [
   { path: "/", label: "Home", lede: "Practice a raid fight for your role, away from the raid." },
-  { path: "/learn", label: "Learn", lede: "What each mechanic does, and what you do in it. Pick an answer to see it on the picture." },
+  { path: "/watch", label: "Watch", lede: "The whole fight, played correctly for your role. Watch it first, then learn and practice it." },
+  {
+    path: "/learn",
+    label: "Learn",
+    lede: "What each mechanic does, what you do in it, and what comes next. Pick an answer, then Lock In.",
+  },
   { path: "/practice", label: "Practice", lede: "Click where you stand. One mechanic at a time, no timer." },
-  { path: "/timeline", label: "Timeline", lede: "Which mechanic comes next in the fight." },
   { path: "/pressure", label: "Pressure", lede: "The same questions, fast: timed questions, or the whole fight on the clock." },
   { path: "/sheet", label: "Cheat Sheet", lede: "Every mechanic with its picture, and your timeline, on one page." },
 ];

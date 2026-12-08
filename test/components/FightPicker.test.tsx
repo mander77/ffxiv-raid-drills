@@ -12,10 +12,10 @@ vi.mock("../../src/data/fights", async (importOriginal) => (await import("../two
 beforeAll(stubScreenMatrix);
 
 test("the header's fight picker opens the same tab in the other fight", async () => {
-  await renderAppAt("/m11s/timeline/n-3");
+  await renderAppAt("/m11s/learn/n-3");
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: /Fight: M11S/ }));
   // The pick opens the other fight, which waits for its data: React asks for an awaited act.
   await act(() => user.click(screen.getByRole("menuitem", { name: /TEST/ })));
-  await waitFor(() => assert.equal(where(), "/test/timeline/n-0"));
+  await waitFor(() => assert.equal(where(), "/test/learn/t-learn"));
 });

@@ -1,21 +1,21 @@
-// M11S's own pages: Home, Learn, Timeline, the Cheat Sheet and Pressure, with M11S's cards,
-// mechanics, picks and sources. test/pages/ checks each page on the test fight.
+// M11S's own pages: Home, Learn (its mechanic and timeline cards), the Cheat Sheet, Pressure and
+// Watch, with M11S's cards, mechanics, picks and sources. test/pages/ checks each page on the test fight.
 
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { assert, beforeAll, beforeEach, describe, test } from "vitest";
 import { M11S } from "../../../../src/data/fights/m11s";
-import { LEARN_CARDS, TIMELINE_CARDS } from "../../../../src/data/fights/m11s/cards";
 import { RANDOM } from "../../../../src/data/fights/m11s/fight";
 import { REFERENCE } from "../../../../src/data/fights/m11s/reference";
-import { inFightOrder } from "../../../../src/lib/practice";
-import { playerLink } from "../../../../src/lib/pressure";
+import { learnDeck } from "../../../../src/lib/learnDeck";
+import { playerLink } from "../../../../src/lib/watch";
 import { CheatSheetPage } from "../../../../src/pages/CheatSheetPage";
 import { HomePage } from "../../../../src/pages/HomePage";
 import { LearnPage } from "../../../../src/pages/LearnPage";
+import { PracticePage } from "../../../../src/pages/PracticePage";
 import { PressurePage } from "../../../../src/pages/PressurePage";
-import { TimelinePage } from "../../../../src/pages/TimelinePage";
+import { WatchPage } from "../../../../src/pages/WatchPage";
 import { choicesOf, usePressureStore } from "../../../../src/stores/pressure";
 import { roundOf, scoresOf, useProgressStore } from "../../../../src/stores/progress";
 import { useSlotStore } from "../../../../src/stores/slot";
@@ -32,7 +32,7 @@ describe("HomePage", () => {
       { fight: M11S },
     );
     const cards = screen.getAllByRole("listitem").map((li) => within(li).getByRole("link").getAttribute("href"));
-    assert.deepEqual(cards, ["/learn", "/practice", "/timeline", "/pressure", "/sheet"]);
+    assert.deepEqual(cards, ["/watch", "/learn", "/practice", "/pressure", "/sheet"]);
     assert.match(screen.getByText(/You are set as/).textContent ?? "", /You are set as H2./);
     assert.ok(screen.getByRole("img", { name: /your spot is the green area/ }));
     assert.ok(screen.getByRole("img", { name: /My character/ }));
@@ -46,7 +46,7 @@ describe("HomePage", () => {
 });
 
 describe("LearnPage", () => {
-  const LEARN = [...LEARN_CARDS].sort(inFightOrder);
+  const LEARN = learnDeck(M11S).cards;
 
   beforeEach(() => {
     resetStores();
@@ -74,33 +74,33 @@ describe("LearnPage", () => {
     await user.click(screen.getByRole("button", { name: "Weapons" }));
     assert.equal(where(), "/learn/k-first-weapon");
   });
-});
 
-describe("TimelinePage", () => {
-  const TIMELINE = [...TIMELINE_CARDS].sort(inFightOrder);
-
-  beforeEach(() => {
-    resetStores();
+  test("the timeline cards sit among the mechanic cards by time, after the cards of their moment", () => {
+    const ids = LEARN.map((c) => c.id);
+    assert.equal(ids.length, M11S.learnCards.length + M11S.timelineCards.length);
+    // Raw Steel Trophy is at 0:18: its cards, then what comes after it, then the weapons at 0:48.
+    assert.isBelow(ids.indexOf("k-raw-axe"), ids.indexOf("n-1"));
+    assert.isBelow(ids.indexOf("n-1"), ids.indexOf("k-first-weapon"));
   });
-  const open = (path: string) => openRoute(path, { "/timeline/:card?": <TimelinePage /> }, M11S);
-  /** The answer buttons, in the order shown. */
-  const answers = (): HTMLElement[] => screen.getAllByRole("button").filter((b) => /^\d/.test(b.textContent ?? ""));
 
-  test("a Timeline card answers with one click and shows the coming rows", async () => {
-    open(`/timeline/${TIMELINE[0].id}`);
+  test("a timeline card hides the coming names, and asks for Lock In like every Learn card", async () => {
+    open("/learn/n-0");
     const user = userEvent.setup();
     assert.ok(screen.getByRole("list", { name: "Fight timeline" }));
     assert.ok(screen.getAllByText("? ? ?").length > 0, "the names hide until the answer");
-    const correct = answers().find((b) => b.textContent?.includes(correctAnswer(TIMELINE[0].id)));
+    const correct = answers().find((b) => b.textContent?.includes(correctAnswer("n-0")));
     if (!correct) throw new Error("no correct answer");
     await user.click(correct);
+    assert.ok(screen.getAllByText("? ? ?").length > 0, "a pick is not an answer yet");
+    await user.click(screen.getByRole("button", { name: "Lock In" }));
     assert.equal(screen.queryAllByText("? ? ?").length, 0, "the names show after the answer");
-    assert.equal(useProgressStore.getState().rounds.m11s?.timeline.correct, 1);
+    assert.equal(useProgressStore.getState().rounds.m11s?.learn.correct, 1);
+    assert.deepEqual(scoresOf(useProgressStore.getState(), "m11s", "H1")["n-0"], { seen: 1, correct: 1 }, "scored by card, as before");
   });
 
   test("a card just after a raidwide hit counts down from the hit, not from its row", () => {
     // Mammoth Meteor x2 (9:01) is in the Ecliptic Stampede row (8:54); Crown of Arcadia is at 9:39.
-    open("/timeline/h-25");
+    open("/learn/h-25");
     assert.ok(screen.getByText(/just after the Mammoth Meteor x2 \(9:01\)/));
     assert.ok(screen.getByText(/^9:01 of /));
     assert.ok(screen.getByText("in 38 s"));
@@ -150,7 +150,7 @@ describe("CheatSheetPage", () => {
         ["Learn", "/learn/k-raw-first"],
         ["Practice: Axe", "/practice/m-raw-axe"],
         ["Practice: Scythe", "/practice/m-raw-scythe"],
-        ["Timeline", "/timeline/n-0"],
+        ["What Comes Next", "/learn/n-0"],
       ],
     );
   });
@@ -180,7 +180,7 @@ describe("PressurePage", () => {
     resetStores();
     usePressureStore.setState({ secs: 6, pauseAtMechanics: false, choices: {}, speed: 1 });
   });
-  const open = (path: string) => openRoute(path, { "/pressure/:code?/:picks?": <PressurePage /> }, M11S);
+  const open = (path: string) => openRoute(path, { "/pressure": <PressurePage /> }, M11S);
 
   test("a quick round asks 12 timed cards, and an answer counts in its score only", async () => {
     open("/pressure");
@@ -199,16 +199,25 @@ describe("PressurePage", () => {
     await user.click(screen.getByRole("button", { name: "Next" }));
     assert.ok(screen.getByText(/Card 2 of 12/));
   });
+});
+
+describe("WatchPage", () => {
+  beforeAll(stubScreenMatrix);
+  beforeEach(() => {
+    resetStores();
+    usePressureStore.setState({ choices: {}, speed: 1 });
+  });
+  const open = (path: string) => openRoute(path, { "/watch/:code?/:picks?": <WatchPage /> }, M11S);
 
   test("a shared link opens the player paused at its moment, on its mechanic", () => {
-    open("/pressure/K7Q2?t=46");
+    open("/watch/K7Q2?t=46");
     assert.ok(screen.getByRole("button", { name: "Play" }), "paused");
     assert.ok(screen.getByRole("heading", { name: "Assault Evolved" }));
     assert.ok(screen.getByText(/Paused/));
   });
 
   test("a tick under the slider names its mechanic, and a click goes there", async () => {
-    open("/pressure/K7Q2?t=46");
+    open("/watch/K7Q2?t=46");
     const user = userEvent.setup();
     const tick = screen.getByRole("button", { name: "Jump to Void Stardust (Second Time)" });
     await user.hover(tick);
@@ -218,23 +227,23 @@ describe("PressurePage", () => {
   });
 
   test("a pick in Settings goes in the address, and the moment stays", async () => {
-    open("/pressure/K7Q2?t=46");
+    open("/watch/K7Q2?t=46");
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Settings" }));
     assert.ok(screen.getByRole("heading", { name: "Fight pattern" }));
     const row = screen.getByRole("radiogroup", { name: "First Raw Steel Trophy" });
     await user.click(within(row).getByRole("radio", { name: "Axe" }));
-    assert.equal(where(), "/pressure/K7Q2/raw=axe?t=46");
+    assert.equal(where(), "/watch/K7Q2/raw=axe?t=46");
     assert.equal(choicesOf(usePressureStore.getState().choices[M11S.id], M11S).raw, "axe", "the pick is saved");
   });
 
   test("the player's address holds the code, the picks and the moment", () => {
-    assert.equal(playerLink(M11S, "K7Q2", RANDOM), "/pressure/K7Q2");
-    assert.equal(playerLink(M11S, "K7Q2", { ...RANDOM, raw: "axe", ult: "cw" }, 48.24), "/pressure/K7Q2/raw=axe,ult=cw?t=48.2");
+    assert.equal(playerLink(M11S, "K7Q2", RANDOM), "/watch/K7Q2");
+    assert.equal(playerLink(M11S, "K7Q2", { ...RANDOM, raw: "axe", ult: "cw" }, 48.24), "/watch/K7Q2/raw=axe,ult=cw?t=48.2");
   });
 
   test("between mechanics, Jump to next mechanic goes to the mechanic named above it", async () => {
-    open("/pressure/K7Q2?t=66");
+    open("/watch/K7Q2?t=66");
     // The panel fills in the next mechanic on the first frame of the fight clock.
     assert.ok(await screen.findByText(/Next mechanic: Void Stardust into the Second Weapons/));
     await userEvent.setup().click(screen.getByRole("button", { name: "Jump to Next Mechanic" }));
@@ -242,7 +251,7 @@ describe("PressurePage", () => {
   });
 
   test("in the player the step chips are buttons: a click goes to that step, paused", async () => {
-    open("/pressure/K7Q2?t=46");
+    open("/watch/K7Q2?t=46");
     const steps = within(screen.getByRole("list", { name: "Steps" }));
     assert.equal(steps.getByRole("button", { name: "Step 1" }).getAttribute("aria-current"), "step", "the step asked");
     await userEvent.setup().click(steps.getByRole("button", { name: "Step 3" }));
@@ -251,5 +260,23 @@ describe("PressurePage", () => {
     assert.ok(await screen.findByText("Step 3 of 3", { exact: false }));
     assert.ok(screen.getByRole("button", { name: "Play" }), "paused");
     assert.equal(steps.getByRole("button", { name: /^Step 3/ }).getAttribute("aria-current"), "step");
+  });
+});
+
+describe("Practice to Watch", () => {
+  beforeAll(stubScreenMatrix);
+  beforeEach(() => {
+    resetStores("R2");
+    // Saved picks with no Ecliptic puddles: the fight they build leaves out the mechanic below.
+    usePressureStore.setState({ choices: { m11s: { ...RANDOM, wall: "none" } }, speed: 1 });
+  });
+
+  test("Watch in the Fight opens a fight that has the mechanic, paused on it, even when your picks leave it out", async () => {
+    // A Ranged tester practiced Ecliptic Stampede: Puddles, and their random fight had none.
+    openRoute("/practice/m-ecl-start/K7Q2", { "/practice/:drill?/:code?": <PracticePage />, "/watch/:code?/:picks?": <WatchPage /> }, M11S);
+    await userEvent.setup().click(screen.getByRole("button", { name: "Watch in the Fight" }));
+    assert.match(where(), /^\/watch\/\w{4}\/[^?]*wall=(north|south)[^?]*\?t=[\d.]+$/);
+    assert.ok(await screen.findByRole("heading", { name: "Ecliptic Stampede: Puddles" }));
+    assert.ok(screen.getByRole("button", { name: "Play" }), "paused");
   });
 });

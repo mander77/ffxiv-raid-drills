@@ -76,7 +76,7 @@ test("each mechanic links to the tabs that train it, and only the drills your ro
       ["Practice: Test Look Ahead", "/practice/t-look"],
       ["Practice: Test Split", "/practice/t-split"],
       ["Practice: Test Split Stack", "/practice/t-split-stack"],
-      ["Timeline", "/timeline/n-0"],
+      ["What Comes Next", "/learn/n-0"],
     ],
   );
 });

@@ -14,8 +14,8 @@ export interface Round {
   finished: boolean;
 }
 
-/** The tabs that count a round: Learn, Timeline and Practice. */
-export type RoundTab = "learn" | "timeline" | "practice";
+/** The tabs that count a round: Learn and Practice. */
+export type RoundTab = "learn" | "practice";
 
 /** The scores of one slot, by question or drill id. */
 export type SlotScores = Record<string, Score>;
@@ -55,7 +55,7 @@ const withFightAnswer = (all: FightScores, a: Answer): FightScores => ({
 });
 
 const NEW_ROUND: Round = { slot: null, done: 0, correct: 0, current: null, finished: false };
-const NO_ROUNDS: Record<RoundTab, Round> = { learn: NEW_ROUND, timeline: NEW_ROUND, practice: NEW_ROUND };
+const NO_ROUNDS: Record<RoundTab, Round> = { learn: NEW_ROUND, practice: NEW_ROUND };
 
 /** Every fight's rounds, with one tab's round in one fight changed by `change`. */
 function withRound(all: FightRounds, fightId: string, tab: RoundTab, change: (r: Round) => Round): FightRounds {

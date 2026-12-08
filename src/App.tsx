@@ -19,9 +19,9 @@ import { HomePage } from "./pages/HomePage";
 // TS note: import() loads a module when the code runs, not when the app starts, and Vite builds
 // each such module into a file of its own. React's lazy wants a module whose default export is the
 // component. The pages use named exports, so .then() picks the page out of its module.
+const WatchPage = lazy(() => import("./pages/WatchPage").then((m) => ({ default: m.WatchPage })));
 const LearnPage = lazy(() => import("./pages/LearnPage").then((m) => ({ default: m.LearnPage })));
 const PracticePage = lazy(() => import("./pages/PracticePage").then((m) => ({ default: m.PracticePage })));
-const TimelinePage = lazy(() => import("./pages/TimelinePage").then((m) => ({ default: m.TimelinePage })));
 const PressurePage = lazy(() => import("./pages/PressurePage").then((m) => ({ default: m.PressurePage })));
 const CheatSheetPage = lazy(() => import("./pages/CheatSheetPage").then((m) => ({ default: m.CheatSheetPage })));
 const StylesPage = lazy(() => import("./pages/StylesPage").then((m) => ({ default: m.StylesPage })));
@@ -55,10 +55,10 @@ export function App() {
                     ":fight?" makes each page work with and without the fight's id in front. */}
                     <Route path="/:fight?" element={<FightGate />}>
                       <Route index element={<HomePage />} />
+                      <Route path="watch/:code?/:picks?" element={<WatchPage />} />
                       <Route path="learn/:card?" element={<LearnPage />} />
                       <Route path="practice/:drill?/:code?" element={<PracticePage />} />
-                      <Route path="timeline/:card?" element={<TimelinePage />} />
-                      <Route path="pressure/:code?/:picks?" element={<PressurePage />} />
+                      <Route path="pressure" element={<PressurePage />} />
                       <Route path="sheet" element={<CheatSheetPage />} />
                     </Route>
                     <Route path="*" element={<Navigate to="/" replace />} />

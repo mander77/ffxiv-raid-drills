@@ -83,7 +83,7 @@ test("in the app, a page whose file does not load shows Reload, with the header 
 });
 
 test("in the app, a fight whose data does not load shows Reload", async () => {
-  await renderAppAt("/broken/timeline");
+  await renderAppAt("/broken/learn");
   assert.ok(await screen.findByRole("button", { name: "Reload" }));
   assert.ok(screen.getByText("This page did not load."));
 });

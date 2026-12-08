@@ -1,10 +1,10 @@
-// Pressure: the start screen, a quick round, the run, and a shared link to the player, on the
-// made-up test fight. M11S's 12-card round and its picks are in
-// test/data/fights/m11s/pages.test.tsx.
-import { screen, waitFor, within } from "@testing-library/react";
+// Pressure: the start screen, a quick round and the run, on the made-up test fight. M11S's 12-card
+// round and its picks are in test/data/fights/m11s/pages.test.tsx. The player is the Watch tab
+// (WatchPage.test.tsx).
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { InitialEntry } from "react-router";
 import { assert, beforeAll, beforeEach, test } from "vitest";
-import { playerLink } from "../../src/lib/pressure";
 import { PressurePage } from "../../src/pages/PressurePage";
 import { usePressureStore } from "../../src/stores/pressure";
 import { roundOf, scoresOf, useProgressStore } from "../../src/stores/progress";
@@ -16,9 +16,9 @@ beforeEach(() => {
   resetStores();
   usePressureStore.setState({ secs: 6, pauseAtMechanics: false, choices: {}, speed: 1 });
 });
-const open = (path: string) =>
+const open = (path: InitialEntry) =>
   openRoute(path, {
-    "/pressure/:code?/:picks?": <PressurePage />,
+    "/pressure": <PressurePage />,
   });
 
 test("the start screen offers the quick round and the full fight", () => {
@@ -26,7 +26,7 @@ test("the start screen offers the quick round and the full fight", () => {
   assert.ok(screen.getByText("Timed Questions"));
   assert.ok(screen.getByText("The Whole Fight on the Clock"));
   assert.ok(screen.getByRole("button", { name: "Start the Run" }));
-  assert.ok(screen.getByRole("button", { name: "Watch the Correct Moves" }));
+  assert.equal(screen.queryByRole("button", { name: "Watch the Correct Moves" }), null, "the player is the Watch tab");
 });
 
 test("the seconds to decide are saved", async () => {
@@ -74,70 +74,13 @@ test("Start the run opens the run on /pressure, and Quit with no answer goes bac
   assert.ok(screen.getByText("Timed Questions"));
 });
 
-test("Watch the correct moves opens the player at a new fight's address", async () => {
-  open("/pressure");
-  await userEvent.setup().click(screen.getByRole("button", { name: "Watch the Correct Moves" }));
-  assert.match(where() ?? "", /^\/pressure\/[2-9A-HJ-NP-Z]{4}$/);
-  assert.ok(screen.getByRole("slider", { name: "Fight time" }));
+test("Watch's Run This Fight opens the run of that fight, and the address keeps no run", async () => {
+  open({ pathname: "/pressure", state: { run: { code: "K7Q2", choices: {} } } });
+  assert.ok(await screen.findByText(/Mechanic 1 of \d+/), "the run, not the start screen");
+  assert.equal(screen.queryByText("Timed Questions"), null);
 });
 
-test("a shared link opens the player paused at its moment, on its mechanic", () => {
-  open("/pressure/K7Q2?t=46");
-  assert.ok(screen.getByRole("button", { name: "Play" }), "paused");
-  assert.ok(screen.getByRole("heading", { name: "Test Look Ahead" }));
-  assert.ok(screen.getByText(/Paused/));
-});
-
-test("the slider shows the fight time, and its keys are its own", async () => {
-  open("/pressure/K7Q2?t=46");
-  const user = userEvent.setup();
-  const slider = screen.getByRole("slider", { name: "Fight time" });
-  await waitFor(() => assert.equal(slider.getAttribute("aria-valuenow"), "46"));
-  slider.focus();
-  await user.keyboard("{ArrowRight}");
-  // One step on, not 5 seconds: the window's arrow keys leave the slider alone.
-  await waitFor(() => assert.equal(slider.getAttribute("aria-valuenow"), "46.1"));
-  await user.keyboard(" ");
-  assert.ok(screen.getByRole("button", { name: "Play" }), "Space on the slider does not play");
-});
-
-test("a tick under the slider names its mechanic, and a click goes there", async () => {
-  open("/pressure/K7Q2?t=46");
-  const user = userEvent.setup();
-  const tick = screen.getByRole("button", { name: "Jump to Test Split Stack" });
-  await user.hover(tick);
-  assert.ok(await screen.findByRole("tooltip", { name: "Test Split Stack" }));
-  await user.click(tick);
-  assert.ok(screen.getByRole("heading", { name: "Test Split Stack" }));
-});
-
-test("a link with a broken code opens the start screen", () => {
-  open("/pressure/NOPE1");
-  assert.equal(where(), "/pressure");
-});
-
-test("the player's address holds the code and the moment; a fight with no picks adds none", () => {
-  assert.equal(playerLink(TEST_FIGHT, "K7Q2", {}), "/pressure/K7Q2");
-  assert.equal(playerLink(TEST_FIGHT, "K7Q2", {}, 48.24), "/pressure/K7Q2?t=48.2");
-});
-
-test("between mechanics, Jump to next mechanic goes to the mechanic named above it", async () => {
-  // Test Spread's second time ends at 0:30; Test Look Ahead starts at 0:40.
-  open("/pressure/K7Q2?t=35");
-  // The panel fills in the next mechanic on the first frame of the fight clock.
-  assert.ok(await screen.findByText(/Next mechanic: Test Look Ahead/));
-  await userEvent.setup().click(screen.getByRole("button", { name: "Jump to Next Mechanic" }));
-  assert.ok(screen.getByRole("heading", { name: "Test Look Ahead" }));
-});
-
-test("in the player the step chips are buttons: a click goes to that step, paused", async () => {
-  open("/pressure/K7Q2?t=46");
-  const steps = within(screen.getByRole("list", { name: "Steps" }));
-  assert.equal(steps.getByRole("button", { name: "Step 1" }).getAttribute("aria-current"), "step", "the step asked");
-  await userEvent.setup().click(steps.getByRole("button", { name: "Step 3" }));
-  assert.ok(screen.getByRole("heading", { name: "Test Look Ahead" }));
-  // The player shows the step on the next frame of the fight clock, so wait for it.
-  assert.ok(await screen.findByText("Step 3 of 3", { exact: false }));
-  assert.ok(screen.getByRole("button", { name: "Play" }), "paused");
-  assert.equal(steps.getByRole("button", { name: /^Step 3/ }).getAttribute("aria-current"), "step");
+test("a state that is not a run opens the start screen", () => {
+  open({ pathname: "/pressure", state: { run: "K7Q2" } });
+  assert.ok(screen.getByText("Timed Questions"));
 });

@@ -4,7 +4,7 @@
 import { act, render as draw, type RenderOptions, type RenderResult, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { MemoryRouter, Route, Routes, useLocation } from "react-router";
+import { type InitialEntry, MemoryRouter, Route, Routes, useLocation } from "react-router";
 import { vi } from "vitest";
 import { CastSquare } from "../src/components/CastSquare";
 import type { LucideIcon } from "../src/components/icons";
@@ -40,8 +40,9 @@ function Where() {
   return <output data-testid="where">{at.pathname + at.search}</output>;
 }
 
-/** Draws ui in a router that starts at path, with the address probe. */
-export const renderAt = (path: string, ui: ReactNode, options?: FightRenderOptions): RenderResult =>
+/** Draws ui in a router that starts at path (an address, or an address with the router's state),
+    with the address probe. */
+export const renderAt = (path: InitialEntry, ui: ReactNode, options?: FightRenderOptions): RenderResult =>
   render(
     <MemoryRouter initialEntries={[path]}>
       {ui}
@@ -55,7 +56,7 @@ export const where = (): string => screen.getByTestId("where").textContent ?? ""
 
 /** Draws pages at path, each at its route pattern ("/learn/:card?"), with the address probe and
     the TooltipProvider the app puts around every page, in `fight` (the test fight when left out). */
-export const openRoute = (path: string, pages: Record<string, ReactNode>, fight?: FightData): RenderResult =>
+export const openRoute = (path: InitialEntry, pages: Record<string, ReactNode>, fight?: FightData): RenderResult =>
   renderAt(
     path,
     <Routes>

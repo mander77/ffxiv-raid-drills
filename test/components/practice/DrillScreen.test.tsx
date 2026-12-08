@@ -16,9 +16,9 @@ const ITEM = drillsFor(TEST_FIGHT.drills, "H1")[0];
 const MANY = TEST_FIGHT.drills.find((d) => d.id === "t-look");
 
 /** The screen of a mechanic for H1 (the first one unless named), with every handler noted. */
-function drawScreen(item = ITEM): Pick<DrillScreenProps, "onReset" | "onNextMechanic"> {
+function drawScreen(item = ITEM): Pick<DrillScreenProps, "onReset" | "onNextMechanic" | "onWatch"> {
   if (!item) throw new Error("no drill for H1");
-  const on = { onReset: vi.fn(), onNextMechanic: vi.fn() };
+  const on = { onReset: vi.fn(), onNextMechanic: vi.fn(), onWatch: vi.fn() };
   renderAt(
     "/practice",
     <DrillScreen
@@ -84,4 +84,10 @@ test("a new state of the bar draws its buttons new, so the tooltip of the one yo
   const reset = screen.getByRole("button", { name: "Reset" });
   fireEvent.click(screen.getByRole("img", { name: /Arena map/ }), { clientX: -40, clientY: -40 });
   assert.notEqual(screen.getByRole("button", { name: "Reset" }), reset);
+});
+
+test("Watch in the Fight is in the bar over the list of mechanics, from the first step on", async () => {
+  const on = drawScreen();
+  await userEvent.setup().click(screen.getByRole("button", { name: "Watch in the Fight" }));
+  assert.equal(vi.mocked(on.onWatch).mock.calls.length, 1);
 });
