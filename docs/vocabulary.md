@@ -292,14 +292,15 @@ These words name parts of the site. `CLAUDE.md`, "Words in the code", has the na
 |-----|---------|-----------|
 | mechanic | One thing the boss does that you answer. | mech (on screen), drill (on screen) |
 | pattern | The random parts of a mechanic. | layout |
-| card | One Learn or Timeline question. | |
+| card | One Learn question: a mechanic card, or a timeline card (which mechanic comes next). | |
 | the run | The scored full fight. Only this. | |
-| Watch the Correct Moves | The replay of the full fight. | |
+| Watch the Correct Moves | The replay of the full fight, on the Watch tab. | |
+| Watch in the Fight | Practice's button that opens the mechanic on the Watch tab, paused where it starts. | Watch it, See in fight |
 | Show Me | The button that shows the correct spot. | |
 | step chips | One chip per step of a mechanic: badges during a try, buttons in review. | |
 | Try From Here | After a try: answer the step shown and the ones after it again. | Retry, Redo |
 | phase | Phase 1 to 4 of the fight. Nothing else. | |
-| tab | Home, Learn, Practice, Timeline, Pressure, Cheat Sheet. | |
+| tab | Home, Watch, Learn, Practice, Pressure, Cheat Sheet. | Timeline (a tab no more: its cards are in Learn) |
 
 ## Names from the game
 

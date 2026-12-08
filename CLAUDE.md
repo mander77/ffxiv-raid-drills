@@ -57,20 +57,22 @@ before you act on it.
 
 | Tab | Route | What it does |
 |-----|-------|--------------|
-| Home | `/` | An arena picture from a Learn card, "Start Here" cards (each with its tab's icon), and About Me. |
-| Learn | `/learn/<card>` | Quiz cards with arena pictures. Pick an answer to see it, then Lock In. Back, Next and one chip per mechanic. |
-| Practice | `/practice/<mechanic>/<code>` | Click where you stand, one mechanic at a time. Show Me, Reset, New Pattern. The code names the pattern. |
-| Timeline | `/timeline/<card>` | Which mechanic comes next, with a cactbot-style list. |
-| Pressure | `/pressure`, `/pressure/<code>[/<picks>][?t=<s>]` | A quick round of 12 timed cards, or the full fight: the run (you click) and Watch the Correct Moves (the player). The player's address names its fight, its picks and, paused, its moment. |
+| Home | `/` | An arena picture from a Learn card, "Start Here" cards (each with its tab's icon; Watch first), and About Me. |
+| Watch | `/watch`, `/watch/<code>[/<picks>][?t=<s>]` | Watch the Correct Moves, the player: the whole fight played correctly for your slot. `/watch` opens a new fight with your saved picks, playing. The address names its fight, its picks and, paused, its moment. The place to start. |
+| Learn | `/learn/<card>` | Quiz cards: the mechanic cards with arena pictures, and between them by time the timeline cards (which mechanic comes next, with a cactbot-style list). Pick an answer, then Lock In. Back, Next and one chip per mechanic. |
+| Practice | `/practice/<mechanic>/<code>` | Click where you stand, one mechanic at a time. Show Me, Reset, New Pattern, and Watch in the Fight (the mechanic on Watch, paused, in a fight that has it). The code names the pattern. |
+| Pressure | `/pressure` | A quick round of 12 timed cards, or the run: the full fight on the clock, where you click. |
 | Cheat Sheet | `/sheet` | Every mechanic in fight order with its picture, rules, your own answer and links to train it, the timeline for your role, sources and your progress. |
 
 The footer, at the bottom of every page, links to the pages that are not tabs. The styles page,
 `/styles`, has no tab; the footer links to it. It shows how the site shows an answer (the real
 components), and every icon the site uses, with what it means and which mechanics use it. A click
 on an icon's card opens it zoomed in. Check it when you add or change an icon or an answer style.
-Any other address opens Home, including the old site's addresses (`/mech/...`, `/map/...`).
+Any other address opens Home, including the old site's addresses (`/mech/...`, `/map/...`) and the
+old Timeline tab and player addresses (`/timeline/...`, `/pressure/<code>`): the owner chose no
+redirects.
 
-Each tab's address can start with the fight's id: `/m11s/learn/<card>`, `/m11s/pressure/<code>`.
+Each tab's address can start with the fight's id: `/m11s/learn/<card>`, `/m11s/watch/<code>`.
 With one fight (today), the addresses above have no id and the header has no fight picker. With
 two or more, an address with no id asks you to pick a fight (`FightChooser`), and the header
 gets a fight picker (`FightPicker`). An unknown id opens Home.
@@ -145,8 +147,8 @@ src/app.css          Tailwind and the shadcn/ui theme colours, light and dark (i
 src/lib/tabs.ts      the tabs: path, label and one-line intro; tabOf
 src/lib/share.ts     sharing the address of the page
 src/stores/slot.ts   your slot (one you can pick: a ReadySlot), a Zustand store kept in the browser
-src/stores/progress.ts  your scores (kept in the browser) and the round of Learn, Practice and Timeline
-src/stores/pressure.ts  your Pressure settings: seconds to decide, pauseAtMechanics, pattern picks
+src/stores/progress.ts  your scores (kept in the browser) and the round of Learn and Practice
+src/stores/pressure.ts  your Pressure and Watch settings: seconds to decide, pauseAtMechanics, pattern picks
                      (saved as they are; choicesOf cleans a fight's own), speed
 src/stores/toast.ts  the toasts (toastSuccess): sonner loads with the first toast, not with the page
 src/components/      React components: Header, Footer (links to the pages that are not tabs),
@@ -171,7 +173,7 @@ src/components/      React components: Header, Footer (links to the pages that a
                      then how the answer went, on every tab that asks), StickyBar (keeps a prompt
                      bar at the top of a narrow screen), IconButton (a button with
                      only an icon, named by its tooltip), PlayLayout (the layout Practice and
-                     Pressure's fight share: the arena between its two columns on a wide screen,
+                     the fight clock (the run, Watch) share: the arena between its two columns on a wide screen,
                      one column below lg) and BarBox (the box of the bar over a list)
 src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, clicks; in the Arena
                      Split it frames your platform), Shape (one
@@ -188,12 +190,12 @@ src/components/arena/marks/  the small pieces Shape draws with, one file each: S
                      MeteorMark, OrderMark (an order number), SoakMark (a tower's soak dots), Push (a knockback's arrow),
                      LineStackArrows, Aim (a cone's arrow), Turn (the boss turning)
 src/components/ui/   shadcn/ui components, as the shadcn CLI writes them
-src/pages/           React pages, one per route: HomePage (/), LearnPage (/learn), PracticePage
-                     (/practice), TimelinePage (/timeline), PressurePage (/pressure),
+src/pages/           React pages, one per route: HomePage (/), WatchPage (/watch, the player),
+                     LearnPage (/learn), PracticePage (/practice), PressurePage (/pressure),
                      CheatSheetPage (/sheet), StylesPage (/styles, linked from the footer)
 src/pages/styles/samples.tsx  the styles page's sample tables: categories, mechanic kinds, icons,
                      weapons, arena pieces, attacks and answer styles
-src/components/practice/  Practice: DrillScreen (one drill's screen, in PlayLayout, like Pressure's
+src/components/practice/  Practice: DrillScreen (one drill's screen, in PlayLayout, like Watch's
                      player: clicks, Show Me, the prompt, the panel, the bar and the list),
                      MechanicList (the mechanics under their phases: a click opens one)
 src/lib/practice.ts  Practice rules as plain functions: buildPattern, answerStep, statusAfter, bossFor,
@@ -201,7 +203,8 @@ src/lib/practice.ts  Practice rules as plain functions: buildPattern, answerStep
                      drills or cards in fight order)
 src/lib/scoring.ts   the one rule that scores a click (scoreClick) and a step's correct zone
                      (askedZone): Practice, Pressure and the correct route all call it
-src/components/pressure/  Pressure: PressureStart, QuickRound, FightScreen (the run and the player:
+src/components/pressure/  Pressure, and the fight clock that Watch shares: PressureStart, QuickRound,
+                     FightScreen (the run and the player:
                      frame loop, clicks, keys), FightArena, CastBar, FightPrompt, FightHud (the
                      two together, in the run), CastList (the casts coming up, WoW-style squares
                      rising to a now mark, down the box or sideways), CastKey (its key) and
@@ -223,7 +226,12 @@ src/lib/fightBuild.ts  the shared steps from a fight's data to what the site use
                      categoriesAt, tlAbilities and timelineCategories (the ability list's
                      categories), finishFight (a fight's build into the Fight the engine uses) and
                      cleanChoices (pattern picks from saved settings or a link)
-src/lib/pressure.ts  the quick round's rules (weighted cards, the timer, readingMs) and playerLink
+src/lib/pressure.ts  the quick round's rules (weighted cards, the timer, readingMs)
+src/lib/watch.ts     the Watch tab's address: playerLink, the picks in a link (choicesText,
+                     parseChoices), and mechanicLink (a Practice mechanic, paused where it starts,
+                     in a fight that has it)
+src/lib/learnDeck.ts  Learn's deck (learnDeck): the mechanic cards and the timeline cards by time,
+                     with one chip per mechanic (ChipGroup)
 src/lib/attacks.ts   the standard attacks for every fight: standardAttacks(arenaHalf) gives raidwide,
                      shadow and lineOfSight (a raidwide that a rock blocks), circle, donut, cone, proteans, line, lineStack (a line with arrows pointing in), cross, halfArena, knockback, thrown, puddle, tower, unknown
                      (the "size unknown" mark) and fromBossmod (a BossMod ability as its attack).
@@ -299,7 +307,7 @@ src/lib/categoryStyle.ts  each ability category's icon and colours (CATEGORY_ICO
                      CATEGORY_FILL, CATEGORY_BORDER) and categoryNames
 src/lib/kinds.ts     each kind of mechanic: its name, meaning and icon (KINDS)
 src/lib/theme.ts     the light or dark mode's context (ThemeContext), which ThemeProvider fills
-src/lib/timelineCard.ts  the timeline row a Timeline card asks about (timelineRowOf)
+src/lib/timelineCard.ts  the timeline row a timeline card asks about (timelineRowOf)
 src/lib/time.ts      fight times as text: sec ("1:24" to 84), clock and nearClock (84 to "1:24")
 src/lib/fightScope.ts  the fight in the address (scopeOf, withoutFight, inFight) and FightContext
 src/hooks/useFight.ts  useFight (the data of the fight you are on, once FightGate loaded it); useFightLink.ts (an address in it),
@@ -584,9 +592,12 @@ rebase, run CI or approve a preview again when `main` moves.
 
 One idea has one name. Use these, and add to the list when a new idea comes in.
 
-- **Tab**: Home, Learn, Practice, Timeline, Pressure, Cheat Sheet. The address and the round name
-  are the tab's name in lower case: `/learn`, `/practice`, `/timeline`.
-- **Card**: one Learn or Timeline question (`QuizItem`; `LEARN_CARDS`, `TIMELINE_CARDS`).
+- **Tab**: Home, Watch, Learn, Practice, Pressure, Cheat Sheet. The address and the round name
+  are the tab's name in lower case: `/watch`, `/learn`, `/practice`. Only Learn and Practice
+  count a round (`RoundTab`).
+- **Card**: one Learn question (`QuizItem`): a **mechanic card** (`LEARN_CARDS`,
+  `FightData.learnCards`) or a **timeline card**, which asks what comes next (`TIMELINE_CARDS`,
+  `FightData.timelineCards`). Learn's deck (`learnDeck`) holds both.
 - **Drill**: one Practice mechanic (`Drill`, `DRILLS`). The screen says "mechanic"; the code says
   drill. A **try** is one go at a drill, on its screen (`DrillScreen`).
 - **Pattern**: the random parts of a drill, built from a **code** (`buildPattern`).
@@ -672,8 +683,8 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   names and how to load it. `useFight` gives the data of the one you are on. Progress and Pressure picks are
   kept for each one. Not the same as **Fight**, the full fight on the clock.
 - **Fight**: the full fight on the clock (`Fight`, `FightScreen`), in two modes (`FightMode`):
-  **the run** (`"run"`), where you click your spots and get a score ("run" means only this), and **Watch the Correct Moves**
-  (`"watch"`), the player. The **clock** is the fight on the clock in either mode: say "clock",
+  **the run** (`"run"`, on Pressure), where you click your spots and get a score ("run" means only this), and **Watch the Correct Moves**
+  (`"watch"`), the player, on the Watch tab. The **clock** is the fight on the clock in either mode: say "clock",
   not "run", for both. A **frame** is one step of the fight clock (`tickFight`,
   `useFightFrame`; `onFrame` on the fight screen); how the Arena Split frames a platform is its **framing** (`SplitFraming`). The **split view** is what
   a split arena's picture frames: one platform or the whole split (`SplitView`, `splitViewOf`;
@@ -681,8 +692,8 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   **ease** is the move from one framing to the next over the fight clock (`SplitEase`). The clock's state is a `FightState`, held in `clockRef` on the fight screen;
   `seek` moves it to a time. A fight's builder of the full fight is `FightData.fullFight`.
 - **Timeline line**: one line of the fight's cactbot timeline on the clock (`TimelineLine`;
-  a fight's are `Fight.lines`). A **timeline row** is one row of the Timeline tab's list, with
-  what you do (`TimelineRow`).
+  a fight's are `Fight.lines`). A **timeline row** is one row of the fight's timeline (a
+  timeline card's list, the Cheat Sheet's table), with what you do (`TimelineRow`).
 - **Reach**: how far the boss reaches, his hitbox and melee range (`Reach`), and nothing else.
   The arena's sizes are `sizes` (`ArenaSizes`).
 - **Fight id**: a fight's id, such as `m11s`, is `fightId` in the code; `fight` is the fight's
@@ -711,11 +722,11 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Pick**: one random part of the full fight, such as the first weapon order. `Picks` are the
   parts a fight has; `Choices` are your settings, a pick or Random each (`CHOICE_ROWS`). The
   player's address calls them picks.
-- **Casts coming up**: Pressure's line of casts that moves with the fight clock (`CastList`).
+- **Casts coming up**: the fight clock's line of casts, in the run and on Watch (`CastList`).
   Practice's **list of mechanics** (`MechanicList`) looks like it but stands still: it is for
   picking a mechanic. They share the square (`CastSquare`) and the drag (`useLineDrag`).
 - **Prompt bar**: the bar with the question and its buttons (`PromptBar`), the same on Learn,
-  Timeline, the quick round and Practice. After the answer it turns green or red and says how
+  the quick round and Practice. After the answer it turns green or red and says how
   it went. On a narrow screen a `StickyBar` keeps it at the top of the screen.
 - **Review**: after a try (and always in Watch the Correct Moves), the step chips (`StepChips`
   with `onPick`) go to a step. During a test they only show progress. **Try From Here** answers
