@@ -9,7 +9,7 @@ import { useSlotStore } from "../../src/stores/slot";
 import { TEST_FIGHT } from "../fixtures/testFight";
 import { drawsIcon, render } from "../render";
 
-test("Home links to the tabs that exist, in order, and shows your slot", () => {
+test("Home links to the tabs that exist, in order, and leaves your role to the header", () => {
   useSlotStore.setState({ slot: "H2" });
   render(
     <MemoryRouter>
@@ -18,7 +18,8 @@ test("Home links to the tabs that exist, in order, and shows your slot", () => {
   );
   const cards = screen.getAllByRole("listitem").map((li) => within(li).getByRole("link").getAttribute("href"));
   assert.deepEqual(cards, ["/watch", "/learn", "/practice", "/challenge", "/sheet"]);
-  assert.match(screen.getByText(/Your role is/).textContent ?? "", /Your role is H2\. Change it with the Role switch at the top\./);
+  assert.isNull(screen.queryByText(/Your role is/), "the header's Role box shows your role, not Home");
+  assert.ok(screen.getByText("Your progress stays in this browser."));
   assert.ok(screen.getByRole("img", { name: TEST_FIGHT.hero.label }), "the fight's hero picture");
   assert.ok(screen.getByRole("img", { name: /My character/ }));
   assert.ok(screen.getByText("Practice fights you already studied, without being in the game."));
