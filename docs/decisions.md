@@ -1225,6 +1225,9 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
     install scripts of ytdlp-nodejs and ffmpeg-static, which download their programs for
     `npm run import:video`. The tests, the build and the browsers need no install script.
     `--omit=optional` was tried and breaks Rolldown's native binding.
+  - Measured on real pull requests: a docs-only change took 44 s (run 47953669779: unit tests on
+    4 files, no browser tests, `npm ci` in 6 s), and a change that runs everything 2 min 47 s
+    (run 47953129932: the unit tests' halves 0:54 and 2:21, the browsers 1:30, 2:04 and 2:25).
   - Not chosen: Vitest's `threads` pool (7% faster at 4 workers), and a path filter on the
     workflow (GitHub leaves a filtered workflow's checks pending, and a pull request needs them).
 - Pull requests, not fast-forward pushes (owner's choice, November 23). With several sessions
