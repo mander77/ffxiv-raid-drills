@@ -216,6 +216,8 @@ stops it and 2x speeds it up.
 - **Hit flashes.** When a frame passes hits, `FightScreen` keeps the last one with `setHit`, with
   where the boss stands and where the tanks are (`tanksAt`). `HitEffect` in `FightArena` flashes
   the floor in the hit's category colour, or draws a tank buster on the tanks where they stand.
+  `HitLabel` names the hit over the arena, and in the run `RunResult` shows your result; each
+  keeps the mechanic it came in (`si`) and goes when the arena shows another.
 - **The countdown.** In the run, the last `LEAD` seconds before a mechanic show 3-2-1
   (`countdownOf` in [src/lib/fight/clock.ts](../src/lib/fight/clock.ts), drawn by `Countdown`).
   While a step is asked, `CountdownRing` around the boss empties as its hit comes, and turns red

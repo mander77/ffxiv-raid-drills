@@ -28,3 +28,17 @@ test("after the last cast it says there are no more", () => {
   frame(s);
   assert.ok(screen.getByText("No more casts"));
 });
+
+test("in the run it names the next cast, and shows no seconds", () => {
+  const frame = renderOnClock(<CastBar />);
+  const s = newFightState("run", TEST_FIGHT.fullFight.build("H1", "K7Q2", {}));
+  const i = s.lines.findIndex((e, j) => j > 0 && e.t - s.lines[j - 1].t > CAST_MAX + 1);
+  const cast = s.lines[i];
+  s.t = s.lines[i - 1].t + 1;
+  frame(s);
+  assert.ok(screen.getByText(`Next cast: ${cast.name}`));
+  s.t = cast.t - 0.5;
+  frame(s);
+  assert.ok(screen.getByText(cast.name));
+  assert.isNull(screen.queryByText(/\d/), "no number");
+});

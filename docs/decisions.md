@@ -820,6 +820,15 @@ These were the Timeline tab until December 8 (issue #442).
   so far.
 - The option "Stop at each new mechanic, so I can look first" waits at each new mechanic until you
   press Go.
+- One clock while a step is asked (owner's choice, issue 431): the prompt's badge is the time left
+  to click, "4.4 s" with "to click" under it. The run's cast bar shows its cast's name and fill but
+  no seconds; the casts coming up keep theirs, and the ring around the boss has no number. Paused,
+  the badge says which step it is ("1/3"). Watch's cast bar keeps its seconds.
+- Between mechanics the two lines say what they name (owner's choice, issue 434): the cast bar
+  "Next cast: Trophy Weapons", the prompt "Next mechanic: Void Stardust into the Second Weapons".
+  Neither counts the seconds: the run skips the quiet time, and the 3-2-1 counts the last ones.
+- A hit's name and a result over the arena fade by themselves, and go at the latest when the
+  mechanic they came in leaves the arena, so they never stay into the next one.
 
 ### Watch: Watch the Correct Moves (the player)
 
