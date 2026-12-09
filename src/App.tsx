@@ -13,23 +13,45 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import { Toasts } from "./components/Toasts";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { useScrollToTopOnNewTab } from "./hooks/useScrollToTopOnNewTab";
-import { FightContext, scopeOf } from "./lib/fightScope";
+import { FightContext, scopeOf, withoutFight } from "./lib/fightScope";
 import { HomePage } from "./pages/HomePage";
 
 // TS note: import() loads a module when the code runs, not when the app starts, and Vite builds
 // each such module into a file of its own. React's lazy wants a module whose default export is the
 // component. The pages use named exports, so .then() picks the page out of its module.
-const WatchPage = lazy(() => import("./pages/WatchPage").then((m) => ({ default: m.WatchPage })));
-const LearnPage = lazy(() => import("./pages/LearnPage").then((m) => ({ default: m.LearnPage })));
-const PracticePage = lazy(() => import("./pages/PracticePage").then((m) => ({ default: m.PracticePage })));
-const ChallengePage = lazy(() => import("./pages/ChallengePage").then((m) => ({ default: m.ChallengePage })));
-const CheatSheetPage = lazy(() => import("./pages/CheatSheetPage").then((m) => ({ default: m.CheatSheetPage })));
+/** Each fight page's file, by the first part of its address. App starts the address's page file
+    beside the fight's data (FightGate), not after it; lazy() then finds it loaded or on its way.
+    A second import() of a module gives the same module, so starting it twice costs nothing. */
+const PAGE_LOADS = {
+  watch: () => import("./pages/WatchPage").then((m) => ({ default: m.WatchPage })),
+  learn: () => import("./pages/LearnPage").then((m) => ({ default: m.LearnPage })),
+  practice: () => import("./pages/PracticePage").then((m) => ({ default: m.PracticePage })),
+  challenge: () => import("./pages/ChallengePage").then((m) => ({ default: m.ChallengePage })),
+  sheet: () => import("./pages/CheatSheetPage").then((m) => ({ default: m.CheatSheetPage })),
+};
+const WatchPage = lazy(PAGE_LOADS.watch);
+const LearnPage = lazy(PAGE_LOADS.learn);
+const PracticePage = lazy(PAGE_LOADS.practice);
+const ChallengePage = lazy(PAGE_LOADS.challenge);
+const CheatSheetPage = lazy(PAGE_LOADS.sheet);
 const StylesPage = lazy(() => import("./pages/StylesPage").then((m) => ({ default: m.StylesPage })));
+
+/** Starts loading the page file of a fight address, if it has one: "/m11s/practice/..." starts
+    PracticePage's. Home is in the app's own file. */
+function startPageLoad(pathname: string): void {
+  const page = withoutFight(pathname).split("/")[1];
+  // TS note: `in` checks for the key and narrows `page` to one of PAGE_LOADS's keys.
+  // A file that fails to load fails again in lazy(), which shows the page's Reload button.
+  if (page in PAGE_LOADS) PAGE_LOADS[page as keyof typeof PAGE_LOADS]().catch(() => {});
+}
 
 export function App() {
   useScrollToTopOnNewTab();
   const { pathname } = useLocation();
   const { fight, base } = scopeOf(pathname);
+  // Before FightGate waits for the fight's data, so both files load at once. Loading a module is
+  // safe to start while drawing, like react-dom's preloadModule: it changes nothing on screen.
+  startPageLoad(pathname);
   // One scope object for each fight and base, so the components that read it only draw again
   // when the fight changes, not on each new address.
   const value = useMemo(() => ({ fight, base }), [fight, base]);
