@@ -854,6 +854,12 @@ These were the Timeline tab until December 8 (issue #442).
   Cheat Sheet (owner, December 8, issue #442). Watch's line says to start there. The top picture is the answer picture of the Learn
   card `k-raw-first` (on a phone, a 110 px strip from the boss to the party stack). The owner's
   character picture is in About Me with a wide crop of the face, the card and both arms.
+- Home on a phone stays as it is (owner, December 8, issue #445). On 375 x 812 the banner ends
+  at y=711 and the Watch card starts at y=827, below the first screen; the four new players of
+  the findability rerun found no lead on it. The owner declined a "Start with Watch" button in
+  the banner (y=542), the Start Here cards above the banner on a phone (Watch card at y=265) and
+  a banner with no picture on a phone (Watch card at y=679): each fight's own page will open
+  Watch once a second fight comes (see "More than one fight"), so that is where Watch comes first.
 - Home's Start Here cards (owner, 2026-12-01, issue #295): each card has the banner's gradient,
   lighter, and its tab's icon, large and faint, at the top right (`LearnTabIcon` and the others in
   `icons.tsx`): a play button, a question bubble, footprints, crossed swords and a clipboard list. A new
