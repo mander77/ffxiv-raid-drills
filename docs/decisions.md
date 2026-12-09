@@ -683,6 +683,12 @@ Do not propose these again unless the owner brings them up.
     block sticks only when it leaves 120 px of the screen under it (`UNDER_ROOM`); on a phone on
     its side it does not fit, and only the bar sticks, so the whole arena can still be scrolled
     into view. Watch has no sticky bar. `e2e/layout.spec.ts` checks the floor at 375 x 812.
+  - On a narrow screen Practice puts the mechanic's name over the prompt bar, on one line cut short
+    when long, and it sticks with the bar (owner's choice, December 8). The mechanic's text comes
+    after the arena and the list there, so the question showed with no name in view: at 375 x 812
+    the name started at 962 px. The owner chose this over moving the text up under the arena. The
+    line is one height for every mechanic, so the arena stays still (28 px lower than before). On
+    a wide screen the text sits under the prompt already, so the line is hidden.
   - After the answer the bar turns green or red with a check or a cross and says how it went
     ("Correct.", "Not this one.", "Froze: the time ran out."), where the eye already is. The bar,
     the rule and the correct answer glow once in celery (`animate-attention`; not with reduced

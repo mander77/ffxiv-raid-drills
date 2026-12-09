@@ -254,15 +254,21 @@ export function DrillScreen({
   // its live region. Only its buttons are drawn new when the state changes: the Reset you just
   // clicked is a new button then, and its tooltip does not stay open over the arena.
   const hud = (
-    <PromptBar
-      steady
-      tone={prompt.tone}
-      count={prompt.count}
-      glowKey={prompt.state}
-      actions={<Fragment key={prompt.state}>{prompt.actions}</Fragment>}
-    >
-      {prompt.text}
-    </PromptBar>
+    <div>
+      {/* Below lg the mechanic's text comes after the arena and the list, so the name sits over the
+          question and sticks with it. One line, cut short when long, so the arena never moves. On a
+          wide screen the text is under the question already. */}
+      <p className="truncate pb-1 font-display tracking-wide lg:hidden">{item.title}</p>
+      <PromptBar
+        steady
+        tone={prompt.tone}
+        count={prompt.count}
+        glowKey={prompt.state}
+        actions={<Fragment key={prompt.state}>{prompt.actions}</Fragment>}
+      >
+        {prompt.text}
+      </PromptBar>
+    </div>
   );
 
   const panel = (

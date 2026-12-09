@@ -252,6 +252,22 @@ for (const screen of SCREENS) {
   });
 }
 
+// On a phone the mechanic's text comes after the arena and the list, so its name sits over the
+// question: in view with it at the top of the page and after a scroll.
+test("on a phone, Practice shows the mechanic's name over the question", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/practice/m-void/K7Q2");
+  const name = page.getByText("Void Stardust into the Second Weapons", { exact: true }).first();
+  const question = page.getByRole("status");
+  for (const scrollY of [0, 400]) {
+    await page.evaluate((y) => window.scrollTo(0, y), scrollY);
+    await expect(name).toBeInViewport({ ratio: 1 });
+    const nameBox = await name.boundingBox();
+    const questionBox = await question.boundingBox();
+    expect(nameBox && questionBox && nameBox.y + nameBox.height <= questionBox.y).toBe(true);
+  }
+});
+
 // Practice's bar over the list of mechanics: its buttons stay inside its box, at any width.
 for (const screen of SCREENS) {
   test(`on ${screen.name}, Practice's bar holds its buttons inside its box`, async ({ page }) => {
