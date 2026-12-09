@@ -309,17 +309,20 @@ export function DrillScreen({
       <span className="flex-1 text-sm text-muted-foreground">
         Mechanic {index + 1} of {count}
       </span>
-      {/* The mechanic played correctly in the whole fight, one click from any try. */}
-      <Button variant="outline" size="sm" onClick={onWatch}>
-        <WatchTabIcon aria-hidden="true" />
-        Watch in the Fight
-      </Button>
-      {/* A mechanic with nothing random would look the same again, so it gets no New pattern. */}
-      {canChange && (
-        <Button variant="outline" size="sm" onClick={onNewPattern}>
-          New Pattern
+      {/* The buttons stay together, and go under the text when the bar has no room for them beside it. */}
+      <div className="ml-auto flex gap-2">
+        {/* The mechanic played correctly in the whole fight, one click from any try. */}
+        <Button variant="outline" size="sm" onClick={onWatch}>
+          <WatchTabIcon aria-hidden="true" />
+          Watch in the Fight
         </Button>
-      )}
+        {/* A mechanic with nothing random would look the same again, so it gets no New pattern. */}
+        {canChange && (
+          <Button variant="outline" size="sm" onClick={onNewPattern}>
+            New Pattern
+          </Button>
+        )}
+      </div>
     </BarBox>
   );
   return (
