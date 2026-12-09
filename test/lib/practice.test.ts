@@ -4,9 +4,19 @@
 import { assert, describe, test } from "vitest";
 import { inZone, rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { READY_ROLES } from "../../src/lib/party";
-import { answerStep, buildPattern, drillFor, drillsFor, inFightOrder, kindsOf, statusAfter } from "../../src/lib/practice";
+import {
+  answerStep,
+  buildPattern,
+  drillFor,
+  drillsFor,
+  everyKindOf,
+  inFightOrder,
+  kindsOf,
+  soakOf,
+  statusAfter,
+} from "../../src/lib/practice";
 import { practiceDrill } from "../../src/lib/reference";
-import type { Point, Scene, StepResult } from "../../src/types";
+import type { Drill, Point, Scene, StepResult } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 import { TEST_FIGHT } from "../fixtures/testFight";
 import { rolesOf } from "../roles";
@@ -84,6 +94,30 @@ test("an incorrect spot waits for Next step, and its puddle drops in the correct
 });
 
 test("a drill with one kind has that kind; one that can end in more ways has each", () => {
-  assert.deepEqual(kindsOf(practiceDrill(TEST_FIGHT, "t-spread")), ["spread"]);
-  assert.deepEqual(kindsOf(practiceDrill(TEST_FIGHT, "t-look")), ["later", "bait", "stack"]);
+  assert.deepEqual(kindsOf(practiceDrill(TEST_FIGHT, "t-spread"), "H1"), ["spread"]);
+  assert.deepEqual(kindsOf(practiceDrill(TEST_FIGHT, "t-look"), "H1"), ["later", "bait", "stack"]);
+});
+
+test("a job type whose own move is another kind sees its own kind; the others see the mechanic's", () => {
+  const spread = practiceDrill(TEST_FIGHT, "t-spread");
+  assert.deepEqual(kindsOf(spread, "MT"), ["sharedTankBuster"]);
+  assert.deepEqual(kindsOf(spread, "OT"), ["sharedTankBuster"]);
+  for (const role of ["H1", "M2", "R1"] as const) assert.deepEqual(kindsOf(spread, role), ["spread"]);
+  // The styles page lists the mechanic under each kind it shows anyone.
+  assert.deepEqual(everyKindOf(spread), ["spread", "sharedTankBuster"]);
+  assert.deepEqual(everyKindOf(practiceDrill(TEST_FIGHT, "t-look")), ["later", "bait", "stack"]);
+});
+
+test("a tower's soak is the job type's own, when it has one", () => {
+  const towers: Drill = {
+    ...practiceDrill(TEST_FIGHT, "t-spread"),
+    kind: "tower",
+    soak: 2,
+    kindFor: { Tank: { kind: "tankTower", soak: 1 } },
+  };
+  assert.equal(soakOf(towers, "H1"), 2);
+  assert.equal(soakOf(towers, "MT"), 1);
+  assert.deepEqual(kindsOf(towers, "MT"), ["tankTower"]);
+  // A job type's own kind with no soak keeps the mechanic's.
+  assert.equal(soakOf({ ...towers, kindFor: { Tank: { kind: "tower" } } }, "MT"), 2);
 });

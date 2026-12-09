@@ -704,6 +704,12 @@ These were the Timeline tab until December 8 (issue #442).
   marked in celery. The list does not move when you click a mechanic you can see, so it stays
   under your pointer; a mechanic out of view (a new page, Next mechanic) is scrolled into view,
   inside the list, never the page. You scroll it, or drag it with the mouse.
+- Every phase shows before you scroll the list (owner's choice, December 8, issue #446, over a
+  fade alone or the phase buttons alone): beside the arena, a row of phase buttons over it, P1 to
+  P4, scrolls the list (never the page) to that phase's heading and marks the phase at its top in
+  celery; and the list's bottom fades while more is below. A list of one phase has no buttons. At
+  1280 x 800 the list shows Phase 1 and part of Phase 2, so without them a player looking for
+  Phase 4 thought it missing. Sideways, on a narrow screen, the list has neither.
 - The list and the full fight's casts coming up are two components (owner's choice): they look alike,
   but one follows the fight clock and the other picks a mechanic. One component with a switch
   between the two had props that worked in only one mode. They share the square (`CastSquare`)
@@ -712,6 +718,10 @@ These were the Timeline tab until December 8 (issue #442).
 - Each Practice mechanic has a kind (`Drill.kind`): what you do in it. Its square in the list
   shows the kind's icon, and the mechanic's panel names it. The owner chose the kinds and the icons
   with Claude:
+  - The kind is the one your job type plays (owner, December 8, issue #433): a job type whose own
+    move is another kind has its own (`Drill.kindFor`; `kindsOf` and `soakOf` read it for your
+    role). A mechanic that shows several kinds keeps them all when listing only yours would give
+    away the move: Practice tests you, so the icon never tells you what to do.
   - The icons follow rules (the owner's): a ring is a spot, a tower a column standing in its
     ring, a filled dot a player (in the highlight colour, like the number of players: owner's choice), chevrons a hit from the boss, arrows a move you make, a burst and a
     wide hollow arrow a knockback, a row of dots players lined up (a line stack; a wild charge puts

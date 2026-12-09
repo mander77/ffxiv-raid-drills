@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { useWindowKeydown } from "../../hooks/useWindowKeydown";
 import { isPageKey } from "../../lib/dom";
 import { KINDS } from "../../lib/kinds";
-import { answerStep, kindsOf, type Pattern, type StepStatus, statusAfter } from "../../lib/practice";
+import { answerStep, kindsOf, type Pattern, type StepStatus, soakOf, statusAfter } from "../../lib/practice";
+import { useRoleStore } from "../../stores/role";
 import type { Drill, Point, StepResult } from "../../types";
 import { LiveArena } from "../arena/LiveArena";
 import { BarBox } from "../BarBox";
@@ -102,6 +103,7 @@ export function DrillScreen({
   onPick,
 }: DrillScreenProps) {
   const { scene: sc, quarterTurns } = pattern;
+  const role = useRoleStore((s) => s.role);
   // The state of a try is kept with the try it belongs to. A new try reads fresh state from its
   // first draw, so the screen never draws a new mechanic with the last one's answers. The screen
   // is not given a key for a new try, so the list of mechanics stays where it is, under your pointer.
@@ -271,11 +273,12 @@ export function DrillScreen({
         </p>
         <h2 className="font-display text-xl tracking-wide">{item.title}</h2>
       </div>
-      {/* What you do, with the icon the list of mechanics shows for it: one badge per kind it can be. */}
+      {/* What you do, with the icon the list of mechanics shows for it: one badge per kind it can be,
+          for your job type. */}
       <div className="flex flex-wrap gap-1.5">
-        {kindsOf(item).map((kind) => (
+        {kindsOf(item, role).map((kind) => (
           <Badge key={kind}>
-            <MechanicIcon kind={kind} soak={item.soak} />
+            <MechanicIcon kind={kind} soak={soakOf(item, role)} />
             {KINDS[kind].name}
           </Badge>
         ))}

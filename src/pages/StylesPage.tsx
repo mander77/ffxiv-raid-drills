@@ -19,7 +19,7 @@ import { FightDataContext } from "../lib/fightScope";
 import { KINDS } from "../lib/kinds";
 import { hitsFirst } from "../lib/layers";
 import { READY_ROLES } from "../lib/party";
-import { drillFor, kindsOf } from "../lib/practice";
+import { drillFor, everyKindOf } from "../lib/practice";
 import { withSeed } from "../lib/random";
 import { pageTitle } from "../lib/tabs";
 import type { Category, Drill, DrillKind, FightData, Marker, Overlay, Scene } from "../types";
@@ -85,7 +85,7 @@ function drillTitles(fights: readonly FightData[], keep: (d: Drill) => boolean):
 }
 
 /** The titles of the Practice mechanics of a kind. */
-const drillsOf = (fights: readonly FightData[], kind: DrillKind): string[] => drillTitles(fights, (d) => kindsOf(d).includes(kind));
+const drillsOf = (fights: readonly FightData[], kind: DrillKind): string[] => drillTitles(fights, (d) => everyKindOf(d).includes(kind));
 
 interface UsedByProps {
   titles: readonly string[];

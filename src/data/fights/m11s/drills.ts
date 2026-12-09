@@ -22,8 +22,22 @@ import { P1, P2, P3, P4 } from "./timeline";
 // TS note: the `Drill[]` annotation is what checks every drill below. Each build function
 // must return a Scene, so a missing field or a misspelled one is a compile error.
 
+/** From Meteorain's second set on, a tank takes a Foregone Fatality tether: a heavy hit on one
+    tank (owner's choice of kind). The others keep both kinds, so the icon gives nothing away. */
+const TANK_TETHER: Drill["kindFor"] = { Tank: { kind: "tankBuster" } };
+
 export const DRILLS: readonly Drill[] = [
-  { id: "m-raw-axe", order: 2, phase: P1, time: "0:18 or 2:36", title: "Raw Steel Trophy: Axe", kind: "spread", build: rawAxeDrill },
+  // The tanks share a buster while the others spread; on the scythe they each take their own cone.
+  {
+    id: "m-raw-axe",
+    order: 2,
+    phase: P1,
+    time: "0:18 or 2:36",
+    title: "Raw Steel Trophy: Axe",
+    kind: "spread",
+    kindFor: { Tank: { kind: "sharedTankBuster" } },
+    build: rawAxeDrill,
+  },
   {
     id: "m-raw-scythe",
     order: 2.1,
@@ -31,6 +45,7 @@ export const DRILLS: readonly Drill[] = [
     time: "0:18 or 2:36",
     title: "Raw Steel Trophy: Scythe",
     kind: "roleStack",
+    kindFor: { Tank: { kind: "tankBuster" } },
     build: rawScytheDrill,
   },
   {
@@ -133,6 +148,7 @@ export const DRILLS: readonly Drill[] = [
     time: "5:03 to 5:11",
     title: "Meteorain: Second Set",
     kind: ["bait", "wildCharge"],
+    kindFor: TANK_TETHER,
     build: meteorSecondDrill,
   },
   {
@@ -143,6 +159,7 @@ export const DRILLS: readonly Drill[] = [
     time: "5:20",
     title: "Meteorain: Third Set",
     kind: ["bait", "wildCharge"],
+    kindFor: TANK_TETHER,
     build: meteorThirdDrill,
   },
   {
@@ -153,6 +170,7 @@ export const DRILLS: readonly Drill[] = [
     time: "5:30 to 5:43",
     title: "Meteorain: Last Line Stack",
     kind: "wildCharge",
+    kindFor: TANK_TETHER,
     build: meteorLastDrill,
   },
   { id: "m-split-line", order: 18, phase: P3, time: "6:02", title: "Arena Split: Lineup", kind: "knockback", build: lineupDrill },
@@ -247,6 +265,8 @@ export const DRILLS: readonly Drill[] = [
     title: "Ecliptic Stampede: Towers and Tether",
     kind: "tower",
     soak: 2,
+    // A tank soaks a tank tower alone.
+    kindFor: { Tank: { kind: "tankTower", soak: 1 } },
     build: eclTowersDrill,
   },
   {

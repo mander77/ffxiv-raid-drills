@@ -680,6 +680,8 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   knockback tower, tank tower, wild charge, look ahead, knockback, chains, pair
   tether, tank buster or shared tank buster (`DrillKind`, `Drill.kind`). A mechanic that can end in more than one way
   has several kinds (the weapons: party stack, proteans, light party stack); `kindsOf` gives them.
+  A job type whose own move is another kind has its own (`Drill.kindFor`: a tank shares Raw
+  Steel's axe buster while the others spread); `kindsOf(drill, role)` gives yours.
   `MechanicIcon` draws its icon; the rules for
   the icons are at the top of `src/components/icons.tsx`. Not a category.
 - **Category**: an ability category of the timeline (raid damage, tank damage...).

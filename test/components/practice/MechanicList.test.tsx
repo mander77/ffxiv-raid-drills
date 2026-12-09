@@ -1,12 +1,14 @@
 // Practice's list of mechanics (MechanicList): down the box beside the arena, and sideways under it,
 // on the made-up test fight. M11S's own list is in test/data/fights/m11s/components.test.tsx.
-import { fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { assert, test, vi } from "vitest";
+import { afterEach, assert, test, vi } from "vitest";
 import { MechanicList } from "../../../src/components/practice/MechanicList";
 import { drillsFor } from "../../../src/lib/practice";
 import { TEST_FIGHT } from "../../fixtures/testFight";
-import { render } from "../../render";
+import { render, resetStores } from "../../render";
+
+afterEach(() => resetStores());
 
 /** The mechanics in Practice order. */
 // The list shows the drills of your role, H1 here: a healer plays no tank drill.
@@ -21,6 +23,22 @@ function showList(axis: "x" | "y", onPick = vi.fn()): HTMLElement {
   );
   return screen.getByRole("navigation", { name: "Mechanics" });
 }
+
+test("a tank sees a tank's own kind in the list, where it differs from the others'", () => {
+  resetStores("MT");
+  const nav = showList("y");
+  const spread = within(nav).getByRole("link", { name: /Test Spread$/ });
+  assert.ok(within(spread).getByTitle("Shared Tank Buster"));
+  assert.isNull(within(spread).queryByTitle("Spread"));
+});
+
+test("a list of one phase has no phase buttons, down the box or sideways", () => {
+  for (const axis of ["y", "x"] as const) {
+    showList(axis);
+    assert.isNull(screen.queryByRole("navigation", { name: "Phases" }));
+    cleanup();
+  }
+});
 
 for (const [axis, along] of [
   ["y", "clientY"],

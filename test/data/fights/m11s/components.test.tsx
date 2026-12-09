@@ -159,6 +159,42 @@ describe("MechanicList", () => {
       assert.deepEqual(onPick.mock.calls, [[IN_ORDER[5].id]]);
     });
   }
+
+  test("down the box, a button for each of the four phases scrolls the list to it", () => {
+    const nav = showList("y");
+    const buttons = within(screen.getByRole("navigation", { name: "Phases" })).getAllByRole("button");
+    assert.deepEqual(
+      buttons.map((b) => b.textContent),
+      ["P1", "P2", "P3", "P4"],
+    );
+    assert.equal(buttons[2].title, "Phase 3: Arena Split");
+    const scrolled = vi.spyOn(nav, "scrollTo");
+    fireEvent.click(buttons[3]);
+    assert.equal(scrolled.mock.calls.length, 1);
+  });
+
+  test("a tank sees a tank's own kinds in the list", () => {
+    useRoleStore.setState({ role: "MT" });
+    try {
+      render(
+        <MemoryRouter>
+          <MechanicList axis="y" current="m-raw-axe" onPick={vi.fn()} />
+        </MemoryRouter>,
+        { fight: M11S },
+      );
+      const nav = screen.getByRole("navigation", { name: "Mechanics" });
+      const row = (title: RegExp) => within(nav).getByRole("link", { name: title });
+      assert.ok(within(row(/Raw Steel Trophy: Axe$/)).getByTitle("Shared Tank Buster"));
+      assert.ok(within(row(/Raw Steel Trophy: Scythe$/)).getByTitle("Tank Buster"));
+      assert.ok(within(row(/Meteorain: Second Set$/)).getByTitle("Tank Buster"));
+      assert.ok(within(row(/Towers and Tether$/)).getByTitle("Tank Tower"));
+      // Meteorain's first set keeps both kinds, as for everyone.
+      assert.ok(within(row(/Meteorain: First Set$/)).getByTitle("Bait"));
+      assert.ok(within(row(/Meteorain: First Set$/)).getByTitle("Wild Charge"));
+    } finally {
+      useRoleStore.setState({ role: "H1" });
+    }
+  });
 });
 
 describe("TimelinePicture", () => {

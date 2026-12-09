@@ -252,7 +252,11 @@ const drill = (id: string, order: number, time: string, title: string, kind: Dri
   build: (s) => build(s),
 });
 
-const SPREAD_DRILL = drill("t-spread", 1, "0:10", "Test Spread", "spread", (s) => spreadScene(s));
+// A tank's own kind (Drill.kindFor): the tanks share a buster while the others spread.
+const SPREAD_DRILL: Drill = {
+  ...drill("t-spread", 1, "0:10", "Test Spread", "spread", (s) => spreadScene(s)),
+  kindFor: { Tank: { kind: "sharedTankBuster" } },
+};
 const LOOK_DRILL = drill("t-look", 2, "0:46", "Test Look Ahead", ["later", "bait", "stack"], lookScene);
 const SPLIT_DRILL = drill("t-split", 3, "1:08", "Test Split", "chains", splitScene);
 const SPLIT_STACK_DRILL = drill("t-split-stack", 4, "1:15", "Test Split Stack", "lightPartyStack", splitStackScene);
