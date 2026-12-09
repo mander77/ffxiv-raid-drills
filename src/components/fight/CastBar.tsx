@@ -6,7 +6,8 @@ import { castOf } from "../../lib/fight";
 /* In the game, the boss's cast bar is in the middle of the screen. Here it sits over the mechanic
    in the player, and over the prompt in the run. */
 
-/** The boss's cast bar: the next line of the timeline. Each frame moves its fill and time. */
+/** The boss's cast bar: the next line of the timeline, or in the run, while a step is asked, the
+    time to click (castOf). Each frame moves its fill and time. */
 export function CastBar() {
   const fill = useRef<HTMLDivElement>(null);
   const left = useRef<HTMLSpanElement>(null);
@@ -23,7 +24,7 @@ export function CastBar() {
       <div ref={fill} className="absolute inset-y-0 left-0 w-0 bg-cast" aria-hidden="true" />
       <div className={cn("relative flex h-full items-center justify-between gap-2 px-2", !cast.casting && "text-muted-foreground")}>
         <span className="truncate font-medium">{cast.name}</span>
-        <span ref={left} className="tabular-nums" />
+        <span ref={left} className="shrink-0 tabular-nums" />
       </div>
     </div>
   );
