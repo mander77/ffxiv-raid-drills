@@ -11,7 +11,6 @@ import {
   MELEE_R,
   PLATFORM_X,
   PORTAL_OUT,
-  REACH,
   SPLIT_HALF_W,
   TETHER_STRETCH,
   TORNADO_R,
@@ -64,13 +63,8 @@ export const M11S: FightData = {
     rows: CHOICE_ROWS.map((r) => (r.key === "set1" || r.key === "set2" ? { ...r, order: WEAPONS } : r)),
     help: "Pick a part to practice it on purpose. For a weapon order, press Set order, then drag the cards into the order the boss takes them.",
     clean: m11sChoices,
-    build: (s, code, choices) =>
-      finishFight(buildFight(s, code, m11sChoices(choices)), s, {
-        abilities: ABILITIES,
-        reach: REACH,
-        rockR: COMET_R,
-        turnAfter: TURN_AFTER,
-      }),
+    build: (role, code, choices) => finishFight(buildFight(role, code, m11sChoices(choices)), role, M11S),
+    turnAfter: TURN_AFTER,
     busterPieces,
     floorAttacks,
   },

@@ -61,11 +61,6 @@ function fightFor(s: Role, code: string, c: M11sChoices): M11sBuild {
   drawEcliptic(s, p4, ecl);
   drawMassiveStack(s, split);
   drawVoidStacks(s, p1);
-  // TS note: sort with a compare function, like List.Sort(Comparison) in C#. It keeps equal items in order.
-  segs.sort((a, b) => a.from - b.from);
-  /* A Practice scene can mark where you stand (Arena Split's towers mark where you ended the
-     last round). The fight draws you as the moving marker, so it drops your own mark. */
-  for (const seg of segs) seg.scene = { ...seg.scene, overlays: seg.scene.overlays.filter((o) => !(o.t === "mark" && o.label === s)) };
   const { w1, w2, stackFirst, U } = p1,
     { t1 } = split,
     { fireball, meteors, wall, corner } = ecl;

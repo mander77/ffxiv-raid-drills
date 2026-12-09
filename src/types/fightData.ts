@@ -76,8 +76,12 @@ export interface FullFightData {
   help: string;
   /** Choices from saved settings or a link. Anything unknown becomes "random". */
   clean: (x: unknown) => Choices;
-  /** One fight. The same code and choices always build the same fight. */
+  /** One fight. The same code and choices always build the same fight. A fight builds its own
+      parts (FightBuild), then passes them to finishFight (lib/fightBuild.ts). */
   build: (s: Role, code: string, choices: Choices) => Fight;
+  /** How long after a hit the boss turns to face his next spot, in seconds (Fight.turnAfter).
+      The fight's own choice: no source gives it. */
+  turnAfter: number;
   /** The hit on the tanks for a tank buster's name, with the boss at `boss` and the tanks where
       they stand. It draws no player marks: the tanks' own marks are on the arena. */
   busterPieces: (name: string, boss: Point, tanks: TankSpots) => Overlay[];

@@ -10,9 +10,11 @@ import type {
   Choices,
   Fight,
   FightBuild,
+  FightData,
+  FightSeg,
+  FullFightData,
   Hit,
   Phase,
-  Reach,
   Role,
   TimelineLine,
   TimelineRow,
@@ -109,29 +111,25 @@ export function buildHits(abilities: readonly Ability[], lines: readonly Pick<Ti
   return hits.sort((a, b) => a.t - b.t);
 }
 
-/** What the engine needs from a fight to finish its build. */
-export interface FightRules {
-  abilities: readonly Ability[];
-  /** The boss's reach, for the rest formation. */
-  reach: Reach;
-  /** For a fight with rocks: a rock's radius (Fight.rockR). */
-  rockR?: number;
-  /** How long after a hit the boss turns to face his next spot (Fight.turnAfter). */
-  turnAfter: number;
-}
+/** What the engine reads from a fight to finish its build: its ability list, its arena (the
+    boss's reach and a rock's radius) and the boss's turn time. A fight passes its own FightData. */
+// TS note: Pick<T, K> is T with only the keys K, so any FightData fits this type.
+export type FightRules = Pick<FightData, "abilities" | "arena"> & { fullFight: Pick<FullFightData, "turnAfter"> };
 
-/** The full fight as the engine uses it: every hit, and each timeline line with the categories of
-    its abilities. A line is a raidwide when it is a hit of raid damage (the "raid" category, as
-    the Timeline marks it), or the enrage. */
-export function finishFight(f: FightBuild, s: Role, rules: FightRules): Fight {
+/** The full fight as the engine uses it. It sorts the segments in time order and drops your own
+    mark from their scenes: the fight draws you as the moving marker. It adds every hit, and
+    each timeline line with the categories of its abilities. A line is a raidwide when it is a
+    hit of raid damage (the "raid" category, as the Timeline marks it), or the enrage. */
+export function finishFight(f: FightBuild, role: Role, rules: FightRules): Fight {
   const hits = buildHits(rules.abilities, f.lines);
   const raidHit = (e: TimelineLine): boolean => hits.some((h) => h.kind === "raid" && h.name === e.name && Math.abs(h.t - e.t) < SAME);
   const lines = f.lines.map((e) => {
     const cats = categoriesAt(rules.abilities, e.t);
     return { ...e, cats, raidwide: cats.includes("enrage") || raidHit(e) };
   });
+  const { hitbox, melee, rock } = rules.arena;
   return {
-    segs: f.segs.map((seg) => withoutClockRocks(seg, f.rocks ?? [])),
+    segs: clockSegs(f.segs, role).map((seg) => withoutClockRocks(seg, f.rocks ?? [])),
     crowd: f.crowd,
     lines,
     hits,
@@ -141,11 +139,21 @@ export function finishFight(f: FightBuild, s: Role, rules: FightRules): Fight {
     summary: f.summary,
     code: f.code,
     choices: f.choices,
-    role: s,
-    reach: rules.reach,
-    rockR: rules.rockR,
-    turnAfter: rules.turnAfter,
+    role,
+    reach: { hitbox, melee },
+    rockR: rock,
+    turnAfter: rules.fullFight.turnAfter,
   };
+}
+
+/** A fight's segments as the clock needs them: in time order (activeSeg reads them so), and with
+    your own mark left out of each scene. A Practice scene can mark where you stand (M11S's Arena
+    Split towers mark where you ended the last round); on the clock you are the moving marker. */
+export function clockSegs(segs: readonly FightSeg[], role: Role): FightSeg[] {
+  // TS note: sort with a compare function, like List.Sort(Comparison) in C#. It keeps equal items in order.
+  return [...segs]
+    .sort((a, b) => a.from - b.from)
+    .map((seg) => ({ ...seg, scene: { ...seg.scene, overlays: seg.scene.overlays.filter((o) => !(o.t === "mark" && o.label === role)) } }));
 }
 
 /** Choices from saved settings or a link: a value stays only when its row lists it, and anything

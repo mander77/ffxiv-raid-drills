@@ -1,13 +1,13 @@
 // M11S through the shared build steps (src/lib/fightBuild.ts): its lines, its picks. The rules
 // for every fight are in test/lib/fightBuild.test.ts.
 import { describe, expect, test } from "vitest";
+import { M11S } from "../../../../src/data/fights/m11s";
 import { ABILITIES } from "../../../../src/data/fights/m11s/abilities";
-import { COMET_R, REACH } from "../../../../src/data/fights/m11s/attacks";
 import { buildFight, CHOICE_ROWS, RANDOM, TURN_AFTER } from "../../../../src/data/fights/m11s/fight";
 import { categoriesAt, cleanChoices, finishFight } from "../../../../src/lib/fightBuild";
 
 describe("finishFight", () => {
-  const f = finishFight(buildFight("H1", "ABCD"), "H1", { abilities: ABILITIES, reach: REACH, rockR: COMET_R, turnAfter: TURN_AFTER });
+  const f = finishFight(buildFight("H1", "ABCD"), "H1", M11S);
 
   test("a line is a raidwide when it is a hit of raid damage, or the enrage", () => {
     const names = [...new Set(f.lines.filter((e) => e.raidwide).map((e) => e.name))];

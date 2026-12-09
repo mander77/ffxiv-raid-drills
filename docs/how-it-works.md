@@ -120,8 +120,10 @@ fullFight.build ──► Fight ──newFightState──► FightState (clockRe
   segments from the phase files. Each `FightSeg` holds a scene (often a drill's, through `drill` in
   [src/data/fights/m11s/fight/shared.ts](../src/data/fights/m11s/fight/shared.ts)), its
   `quarterTurns`, the time it appears (`from`) and the time each step hits (`due`).
-  `finishFight` ([src/lib/fightBuild.ts](../src/lib/fightBuild.ts)) adds every `Hit` and the
-  timeline lines, and gives a `Fight` ([src/types/fight.ts](../src/types/fight.ts)).
+  `finishFight` ([src/lib/fightBuild.ts](../src/lib/fightBuild.ts)) reads the rest from the
+  fight's `FightData`. It sorts the segments in time order, drops your own mark from their scenes
+  (you are the moving marker), adds every `Hit` and the timeline lines, and gives a `Fight`
+  ([src/types/fight.ts](../src/types/fight.ts)).
 - **The state.** `newFightState` ([src/lib/fight/clock.ts](../src/lib/fight/clock.ts)) makes a
   `FightState`: the time `t`, the answers of each segment (`results`), your clicks, and the
   `route` your marker runs. It is a plain object that changes on every frame, so
