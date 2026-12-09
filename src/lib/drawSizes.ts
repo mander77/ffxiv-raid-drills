@@ -137,8 +137,9 @@ export const FACE_HALF = 2.6;
 /** Half the side of a player's mark, a square. */
 export const MARK_HALF = 2.4;
 
-/** The radius of the white halo under your own mark. */
-export const HALO_R = 4.2;
+/** The radius of the white disc under your own mark, drawn with a dark ring (the owner's choice),
+    so you find your mark at a glance among the others. */
+export const HALO_R = 4.4;
 
 /** A name tag's box, as [x0, y0, x1, y1] in arena units: as wide as its text, centred on its spot. */
 export function tagBox(o: Extract<Overlay, { t: "tag" }>): readonly [number, number, number, number] {

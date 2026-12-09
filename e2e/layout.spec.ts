@@ -1,6 +1,7 @@
 // What only the browser's real CSS shows: the prompt bar sticks to the top of a phone's screen and
 // not a wide one's, and never covers the arena's floor, a row of chips that does not fit fades its
-// edge, Learn's Rule box leaves your answer in view, and the Cheat Sheet's timeline fits the screen.
+// edge, Learn's Rule box leaves your answer in view, the Cheat Sheet's timeline fits the screen,
+// the header's Role box is easy to tap on a phone, and your own mark stands out on the arena.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /** True when the element, or a box around it, sticks to the top of the screen. */
@@ -226,3 +227,50 @@ for (const screen of SCREENS) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(screen.width);
   });
 }
+
+// The Role box in the header: buttons big enough for a thumb on a phone, and the box still on
+// one row beside the tabs, so the header does not grow. Below 360 px the buttons stay narrower,
+// so the box still fits.
+for (const screen of [
+  { width: 320, minWidth: 24 },
+  { width: 375, minWidth: 32 },
+  { width: 1280, minWidth: 32 },
+]) {
+  test(`at ${screen.width} px, the Role box's buttons are easy to tap and sit beside the tabs`, async ({ page }) => {
+    await page.setViewportSize({ width: screen.width, height: 800 });
+    await page.goto("/practice/m-raw-axe/WMSH");
+    const box = page.getByRole("group", { name: "Role" });
+    const buttons = box.getByRole("radio");
+    await expect(buttons).toHaveCount(6);
+    for (const b of await buttons.all()) {
+      const r = await b.boundingBox();
+      expect(r?.height).toBeGreaterThanOrEqual(28);
+      expect(r?.width).toBeGreaterThanOrEqual(screen.minWidth);
+    }
+
+    // The tabs: links on a wide screen, one button on a narrow one.
+    const links = page.getByRole("navigation", { name: "Tabs" });
+    const tabs = (await links.isVisible()) ? links : page.getByRole("button", { name: /^Tabs\./ });
+    const [role, tab] = [await box.boundingBox(), await tabs.boundingBox()];
+    if (!role || !tab) throw new Error("no Role box or tabs");
+    // On one row: each one's top is above the other's bottom.
+    expect(role.y).toBeLessThan(tab.y + tab.height);
+    expect(tab.y).toBeLessThan(role.y + role.height);
+    // As tall as before the buttons grew (40.8 px): the box gave up its spare padding.
+    expect(role.height).toBeLessThanOrEqual(42);
+  });
+}
+
+test("your own mark sits on a white disc with a dark ring, unlike the others", async ({ page }) => {
+  await page.goto("/practice/m-raw-axe/WMSH");
+  // The arena's pieces have no role: your mark's group is the one with its disc under it.
+  const disc = page.locator("svg.arena .start circle").first();
+  const look = await disc.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { fill: s.fill, stroke: s.stroke, width: Number.parseFloat(s.strokeWidth), opacity: Number(s.opacity) };
+  });
+  expect(look.fill).toMatch(/rgb\(255, 255, 255\)|oklch\(1 0 0\)/);
+  expect(look.stroke).not.toBe("none");
+  expect(look.width).toBeGreaterThan(0);
+  expect(look.opacity).toBe(1);
+});
