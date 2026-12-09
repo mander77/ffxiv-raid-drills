@@ -214,6 +214,12 @@ export type DrillKind =
   | "tankBuster"
   | "sharedTankBuster";
 
+/** One job type's own kind in a mechanic (Drill.kindFor), and for a tower, how many soak it. */
+export interface JobKind {
+  kind: DrillKind | readonly DrillKind[];
+  soak?: number;
+}
+
 export interface Drill {
   id: string;
   order: number;
@@ -222,12 +228,18 @@ export interface Drill {
   title: string;
   /** What you do in it. A mechanic that can end in more than one way (a weapon is a party stack,
       proteans or a light party stack) lists each kind it can be, in the order the list shows them.
-      kindsOf (lib/practice.ts) gives the list either way. */
+      kindsOf (lib/practice.ts) gives the list either way, for your role. */
   // TS note: `A | readonly A[]` is a union type: one value, or a list. C# would need two
   // properties or an overload; here the code checks which one it has (Array.isArray).
   kind: DrillKind | readonly DrillKind[];
   /** A tower: how many players soak each tower. Its icon shows the number. */
   soak?: number;
+  /** What a job type does instead, when its own move is another kind (on Raw Steel's axe the tanks
+      share a buster while the others spread). Its soak, for a tower, replaces `soak`. kindsOf and
+      soakOf (lib/practice.ts) read it for your role. */
+  // TS note: Partial<Record<JobType, ...>> is a map with a key for some job types only, like a C#
+  // Dictionary<JobType, ...> that may lack a key.
+  kindFor?: Partial<Record<JobType, JobKind>>;
   /** The arena turns a random number of quarter turns. */
   rotate?: boolean;
   /** One variant is picked at random for each run. */

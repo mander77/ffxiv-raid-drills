@@ -192,6 +192,16 @@ Do not propose these again unless the owner brings them up. The ideas for every 
 
 From "Each Practice mechanic has a kind" in `docs/decisions.md`:
 
+- A tank sees a tank's own kind where its move is not the others' (owner, December 8, issue #433):
+  Raw Steel Trophy: Axe is a Shared Tank Buster (the others spread), Raw Steel Trophy: Scythe a
+  Tank Buster (the tank takes its own cone; the others role stack), Meteorain's Second, Third and
+  Last Set a Tank Buster (the tank takes a Foregone Fatality tether), and Ecliptic Stampede: Towers
+  and Tether a Tank Tower soaked by 1 (the others soak two-player towers). Meteorain's First Set
+  stays Bait and Wild Charge for a tank, as for everyone.
+- Meteorain's sets keep both kinds, Bait and Wild Charge, for healers, melee and ranged, though
+  each job type does only one of them in a set (owner, December 8): Practice must not give away
+  the correct move, so the icon does not say whether you bait.
+
 - Assault Evolved and Ultimate Trophy Weapons show every way a weapon can end, as three kinds side
   by side (owner's choice): the axe is a party stack, the scythe proteans (clock spots), the sword
   a light party stack, fanned like a hand of cards in the list (owner's choice). Orbital Omen is a dodge sequence, and Dodge is no longer a kind (owner's

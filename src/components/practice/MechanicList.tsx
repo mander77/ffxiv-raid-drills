@@ -1,12 +1,13 @@
-import { type MouseEvent, type RefObject, useEffect, useEffectEvent, useMemo, useRef } from "react";
+import { type MouseEvent, type RefObject, useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 import { useFight } from "../../hooks/useFight";
 import { useFightLink } from "../../hooks/useFightLink";
 import { useLineDrag } from "../../hooks/useLineDrag";
-import { drillsFor, kindsOf } from "../../lib/practice";
+import { prefersLessMotion } from "../../lib/dom";
+import { drillsFor, kindsOf, soakOf } from "../../lib/practice";
 import { useRoleStore } from "../../stores/role";
-import type { Drill } from "../../types";
+import type { Drill, Role } from "../../types";
 import { CastSquare } from "../CastSquare";
 
 /** The mechanics, given in fight order, under their phases. */
@@ -26,7 +27,7 @@ const NO_CATS = [] as const;
     Tailwind finds them. The line runs through the middle of the squares. */
 const LOOK = {
   y: {
-    box: "min-h-0 overflow-y-auto",
+    box: "min-h-0 flex-1 overflow-y-auto",
     track: "",
     heading: "sticky top-0 z-10 border-b bg-card px-3 py-1.5",
     list: "py-1",
@@ -64,9 +65,17 @@ export interface MechanicListProps {
   className?: string;
 }
 
+/** What the list down the box shows: the phase at its top, and whether more is below. */
+interface InView {
+  phase: number;
+  more: boolean;
+}
+
 /** The Practice mechanics in fight order, under their phases, each with a square that shows what
     you do in it, on a line like the casts coming up on Watch. A click opens a mechanic; the one
-    on screen is marked and kept in view. You scroll the list, or drag it with the mouse. */
+    on screen is marked and kept in view. You scroll the list, or drag it with the mouse. Down the
+    box, a row of phase buttons over it (P1 to P4) shows every phase, and its bottom fades while
+    more is below, so a player sees that the list goes on. */
 export function MechanicList({ axis, current, onPick, className }: MechanicListProps) {
   const look = LOOK[axis];
   const { drills } = useFight();
@@ -77,6 +86,24 @@ export function MechanicList({ axis, current, onPick, className }: MechanicListP
   const on = useRef<HTMLAnchorElement>(null);
   /** The box's scroll when a drag started. */
   const dragFrom = useRef(0);
+  const [inView, setInView] = useState<InView>({ phase: 0, more: false });
+
+  // The phase at the top of the box, and whether more is below it, read from the box as it
+  // scrolls. Scrolled to the end, the last phase that shows is the one in view, since a short last
+  // phase never reaches the top.
+  const measure = (): void => {
+    const b = box.current;
+    if (!b || axis !== "y") return;
+    const br = b.getBoundingClientRect();
+    const more = b.scrollTop + b.clientHeight < b.scrollHeight - 1;
+    let phase = 0;
+    b.querySelectorAll("section").forEach((sec, i) => {
+      const top = sec.getBoundingClientRect().top;
+      if (more ? top <= br.top + 1 : top < br.bottom) phase = i;
+    });
+    setInView((was) => (was.phase === phase && was.more === more ? was : { phase, more }));
+  };
+  const measureEvent = useEffectEvent(measure);
 
   // The mechanic on screen stays in view. When it is in view already, the list does not move, so
   // a click never shifts it under your pointer; when only a part of it shows, the list moves just
@@ -102,11 +129,17 @@ export function MechanicList({ axis, current, onPick, className }: MechanicListP
   // For each new mechanic, and when the box changes size: the arena sizes itself to the screen
   // after the first draw, and the list beside it with it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the effect runs for each new mechanic on purpose.
-  useEffect(() => showCurrent(), [current, axis]);
+  useEffect(() => {
+    showCurrent();
+    measureEvent();
+  }, [current, axis]);
   useEffect(() => {
     const b = box.current;
     if (!b) return;
-    const sized = new ResizeObserver(() => showCurrent());
+    const sized = new ResizeObserver(() => {
+      showCurrent();
+      measureEvent();
+    });
     sized.observe(b);
     return () => sized.disconnect();
   }, []);
@@ -133,12 +166,28 @@ export function MechanicList({ axis, current, onPick, className }: MechanicListP
     onPick(drill);
   }
 
-  return (
+  /** Scroll the box, never the page, so the phase's heading is at its top. */
+  function handlePhase(i: number): void {
+    const b = box.current;
+    const sec = b?.querySelectorAll("section")[i];
+    if (!b || !sec) return;
+    const top = b.scrollTop + sec.getBoundingClientRect().top - b.getBoundingClientRect().top;
+    b.scrollTo({ top, behavior: prefersLessMotion() ? "auto" : "smooth" });
+  }
+
+  const list = (
     // isolate: the sticky phase headings stack inside the list, never over the page header.
     <nav
       ref={box}
       aria-label="Mechanics"
-      className={cn("isolate cursor-grab rounded-lg border bg-card select-none active:cursor-grabbing", look.box, className)}
+      className={cn(
+        "isolate cursor-grab rounded-lg border bg-card select-none active:cursor-grabbing",
+        look.box,
+        // The bottom fades while more of the list is below.
+        axis === "y" && inView.more && "mask-b-from-90%",
+        axis === "x" && className,
+      )}
+      onScroll={measure}
       {...drag}
     >
       <div className={look.track}>
@@ -156,7 +205,7 @@ export function MechanicList({ axis, current, onPick, className }: MechanicListP
                 <ol className={look.list}>
                   {ph.drills.map((d) => (
                     <li key={d.id}>
-                      <Row drill={d} axis={axis} current={d.id === current} onRef={on} onClick={handleClick} />
+                      <Row drill={d} you={role} axis={axis} current={d.id === current} onRef={on} onClick={handleClick} />
                     </li>
                   ))}
                 </ol>
@@ -167,10 +216,53 @@ export function MechanicList({ axis, current, onPick, className }: MechanicListP
       </div>
     </nav>
   );
+  // Sideways, on a narrow screen, the list has no phase buttons.
+  if (axis === "x") return list;
+  return (
+    <div className={cn("flex min-h-0 flex-col gap-2", className)}>
+      {/* A list of one phase has nothing to go to. */}
+      {phases.length > 1 && <PhaseButtons phases={phases.map((ph) => ph.name)} inView={inView.phase} onPick={handlePhase} />}
+      {list}
+    </div>
+  );
+}
+
+interface PhaseButtonsProps {
+  /** The phases' names, such as "Phase 1: Trophy Weapons". */
+  phases: readonly string[];
+  /** The phase at the top of the list. */
+  inView: number;
+  onPick: (phase: number) => void;
+}
+
+/** One button per phase, P1 to P4, over the list: every phase shows before you scroll, and a
+    click scrolls the list to it. The phase at the top of the list is marked in celery. */
+function PhaseButtons({ phases, inView, onPick }: PhaseButtonsProps) {
+  return (
+    <nav aria-label="Phases" className="flex gap-1">
+      {phases.map((name, i) => (
+        <button
+          key={name}
+          type="button"
+          title={name}
+          aria-current={i === inView ? "location" : undefined}
+          onClick={() => onPick(i)}
+          className={cn(
+            "h-7 flex-1 rounded-md border bg-card text-xs font-semibold outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+            "aria-[current=location]:bg-highlight aria-[current=location]:text-highlight-foreground",
+          )}
+        >
+          {name.split(":")[0].replace("Phase ", "P")}
+        </button>
+      ))}
+    </nav>
+  );
 }
 
 interface RowProps {
   drill: Drill;
+  /** Your role: its job type's kinds show. */
+  you: Role;
   axis: "x" | "y";
   current: boolean;
   onRef: RefObject<HTMLAnchorElement | null>;
@@ -178,9 +270,9 @@ interface RowProps {
 }
 
 /** One mechanic: its square, when it happens and its name, as a link to it. */
-function Row({ drill: d, axis, current, onRef, onClick }: RowProps) {
+function Row({ drill: d, you, axis, current, onRef, onClick }: RowProps) {
   const look = LOOK[axis];
-  const kinds = kindsOf(d);
+  const kinds = kindsOf(d, you);
   const link = useFightLink();
   return (
     <Link
@@ -198,7 +290,7 @@ function Row({ drill: d, axis, current, onRef, onClick }: RowProps) {
       {/* One square per kind it can be, fanned like a hand of cards when there are several. */}
       <span className={cn("flex shrink-0", kinds.length > 1 && "-space-x-4 px-1")}>
         {kinds.map((kind, i) => (
-          <CastSquare key={kind} mark={{ cats: NO_CATS, kind, soak: d.soak }} className={FAN[kinds.length]?.[i]} />
+          <CastSquare key={kind} mark={{ cats: NO_CATS, kind, soak: soakOf(d, you) }} className={FAN[kinds.length]?.[i]} />
         ))}
       </span>
       <span className={look.name}>

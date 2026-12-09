@@ -16,10 +16,24 @@ export interface Pattern {
   quarterTurns: number;
 }
 
-/** Each kind a mechanic can be, in order: one for most, several for a weapon mechanic (each
-    weapon is a party stack, proteans or a light party stack). */
-export function kindsOf(drill: Drill): readonly DrillKind[] {
-  return typeof drill.kind === "string" ? [drill.kind] : drill.kind;
+/** A kind, or a list of kinds, as a list. */
+const asList = (kind: Drill["kind"]): readonly DrillKind[] => (typeof kind === "string" ? [kind] : kind);
+
+/** Each kind a mechanic can be for your role, in order: one for most, several for a weapon
+    mechanic (each weapon is a party stack, proteans or a light party stack). A job type whose own
+    move is another kind (Drill.kindFor) gets its own: a tank shares Raw Steel's axe buster. */
+export function kindsOf(drill: Drill, role: Role): readonly DrillKind[] {
+  return asList(drill.kindFor?.[partyOf(role).jobType]?.kind ?? drill.kind);
+}
+
+/** How many players soak a tower mechanic's tower, for your role (Drill.soak, or kindFor's). */
+export const soakOf = (drill: Drill, role: Role): number | undefined => drill.kindFor?.[partyOf(role).jobType]?.soak ?? drill.soak;
+
+/** Every kind a mechanic is for any job type, once each, in order: the styles page lists the
+    mechanics of each kind. */
+export function everyKindOf(drill: Drill): readonly DrillKind[] {
+  const own = Object.values(drill.kindFor ?? {}).flatMap((k) => asList(k.kind));
+  return [...new Set([...asList(drill.kind), ...own])];
 }
 
 /** True when your role's job type plays this drill (Drill.jobTypes). */

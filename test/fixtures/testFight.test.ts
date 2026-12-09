@@ -39,6 +39,10 @@ test("the test fight has rocks, a split arena with two mechanics in a row on it,
   expect(build("MT").crowd).toEqual([]);
 });
 
+test("the test fight has a mechanic whose kind differs for one job type", () => {
+  expect(TEST_FIGHT.drills.some((d) => d.kindFor)).toBe(true);
+});
+
 test("the test fight has a hit of each kind", () => {
   expect(new Set(build("H1").hits.map((h) => h.kind))).toEqual(new Set(["raid", "tank", "shared", "enrage", "aoe"]));
 });

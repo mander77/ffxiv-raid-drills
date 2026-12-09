@@ -1,14 +1,15 @@
 // DrillScreen: one try at a Practice mechanic.
-import { fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { assert, beforeAll, test, vi } from "vitest";
+import { afterEach, assert, beforeAll, test, vi } from "vitest";
 import { DrillScreen, type DrillScreenProps } from "../../../src/components/practice/DrillScreen";
 import { TooltipProvider } from "../../../src/components/ui/tooltip";
 import { buildPattern, drillsFor } from "../../../src/lib/practice";
 import { TEST_FIGHT } from "../../fixtures/testFight";
-import { renderAt, stubScreenMatrix } from "../../render";
+import { renderAt, resetStores, stubScreenMatrix } from "../../render";
 
 beforeAll(stubScreenMatrix);
+afterEach(() => resetStores());
 
 const ITEM = drillsFor(TEST_FIGHT.drills, "H1")[0];
 
@@ -43,6 +44,18 @@ test("it names the mechanic and asks its first step", () => {
   drawScreen();
   assert.ok(screen.getByRole("heading", { name: ITEM?.title }));
   assert.ok(screen.getByRole("button", { name: "Show Me" }));
+});
+
+test("the mechanic's kind is the one your job type plays", () => {
+  drawScreen();
+  const panel = screen.getByRole("region", { name: "The mechanic" });
+  assert.ok(within(panel).getByText("Spread"));
+  cleanup();
+  resetStores("MT");
+  drawScreen();
+  const tankPanel = screen.getByRole("region", { name: "The mechanic" });
+  assert.ok(within(tankPanel).getByText("Shared Tank Buster"));
+  assert.isNull(within(tankPanel).queryByText("Spread"));
 });
 
 test("Reset starts the try again", async () => {
