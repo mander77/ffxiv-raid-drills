@@ -355,6 +355,42 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       expect(c.fill).toBeGreaterThan(0);
     });
 
+    test("the run: while a step is asked, the prompt alone counts, the seconds left to click", () => {
+      const s = newFightState("run", fight());
+      let asked = 0;
+      for (const [si, seg] of s.fight.segs.entries()) {
+        seek(s, askTime(s.fight, seg, 0) + 0.01);
+        if (segOpenToClick(s) !== si) continue;
+        asked++;
+        const p = promptOf(s);
+        expect(p.toClick, seg.title).toBe(true);
+        expect(p.count).toBe(`${(seg.due[0] - s.t).toFixed(1)} s`);
+        expect(castOf(s).left, `${seg.title}: the cast bar shows no seconds`).toBe("");
+      }
+      expect(asked).toBeGreaterThan(0);
+      s.paused = true;
+      expect(promptOf(s).toClick, "paused, the badge is the step, not a clock").toBe(false);
+    });
+
+    test("the run, between mechanics: the next cast and the next mechanic are named apart, with no seconds", () => {
+      let between = 0;
+      const built = fight();
+      for (const seg of built.segs) {
+        const s = newFightState("run", built);
+        // Half a second before each mechanic, where no other is still on the arena.
+        seek(s, seg.from - 0.5);
+        if (activeSeg(s.fight, s.t) >= 0) continue;
+        between++;
+        expect(promptOf(s).text).toBe(`Next mechanic: ${seg.title}`);
+        const c = castOf(s);
+        if (!c.casting) expect(c.name).toMatch(/^Next cast: /);
+        expect(c.left).toBe("");
+        // Watch keeps the cast bar's seconds.
+        expect(castOf({ ...s, mode: "watch" }).left).not.toBe("");
+      }
+      expect(between).toBeGreaterThan(0);
+    });
+
     test("the casts in view: up to 30 seconds ahead and 2 behind, in time order", () => {
       const s = newFightState("watch", fight());
       for (const t of [0, 60, 200, 400]) {

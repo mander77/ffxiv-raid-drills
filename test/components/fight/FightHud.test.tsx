@@ -14,3 +14,26 @@ test("it shows the cast bar and the prompt of the same moment", () => {
   assert.ok(screen.getByText(castOf(s).name));
   assert.ok(screen.getByText(promptOf(s).text));
 });
+
+test("while a step is asked, it shows one number, the time to click, and says what it is", () => {
+  const frame = renderOnClock(<FightHud />);
+  const s = newFightState("run", TEST_FIGHT.fullFight.build("H1", "K7Q2", {}));
+  s.t = s.fight.segs[0].due[0] - 1;
+  frame(s);
+  const numbers = (document.body.textContent ?? "").match(/\d+(\.\d+)?/g) ?? [];
+  assert.deepEqual(numbers, ["1.0"]);
+  assert.ok(screen.getByText("to click"));
+});
+
+test("between mechanics, it names the next cast and the next mechanic apart, with no seconds", () => {
+  const frame = renderOnClock(<FightHud />);
+  const s = newFightState("run", TEST_FIGHT.fullFight.build("H1", "K7Q2", {}));
+  const seg = s.fight.segs[0];
+  s.t = seg.from - 1;
+  frame(s);
+  assert.ok(screen.getByText(`Next mechanic: ${seg.title}`));
+  // The cast bar names a cast, never the mechanic ("Next cast: ..." before it starts), and
+  // neither line counts the seconds: the 3-2-1 over the arena does.
+  assert.ok(screen.getByText(castOf(s).name));
+  assert.notMatch(document.body.textContent ?? "", /\d/);
+});

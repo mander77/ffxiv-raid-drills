@@ -3,11 +3,13 @@
 import { activeSeg, askFrom, type FightState, lookHold, showingResult, upcoming } from "./clock";
 import { CAST_MAX, TIMELINE_KEEP, URGENT } from "./times";
 
-/** The prompt above the arena: its tone (its colours), the number on its left, and its text, plus the countdown
+/** The prompt above the arena: its tone (its colours), the badge on its left, and its text, plus the countdown
     ring around the boss (null to hide it). */
 export interface Prompt {
   tone: "ask" | "urgent" | "idle" | "correct" | "incorrect" | "later";
   count: string;
+  /** Whether `count` is the time left to click: the one clock the run shows while a step is asked. */
+  toClick: boolean;
   text: string;
   /** How much of the ring has emptied, from 0 to 1, and whether it is red. */
   ring: { empty: number; urgent: boolean } | null;
@@ -40,18 +42,24 @@ export function promptOf(s: FightState): Prompt {
         : ahead
           ? "Not there. Look Ahead: the purple one is the first weapon."
           : `Not there. ${x.why ?? "The green area was correct."}`;
-    return { tone: x.correct ? "correct" : "incorrect", count: x.correct ? "✓" : "✗", text, ring: null };
+    return { tone: x.correct ? "correct" : "incorrect", count: x.correct ? "✓" : "✗", toClick: false, text, ring: null };
   }
   if (seg && held >= 0) {
     // Look ahead: the first line of the look-ahead answer, up to its first colon or full stop.
     const a = seg.scene.steps[held].answer[0];
     const cut = a.search(/[:.]/);
     const what = cut > 0 ? a.slice(0, cut) : a;
-    return { tone: "later", count: "✓", text: `Look ahead: ${what.charAt(0).toLowerCase()}${what.slice(1)}.`, ring: null };
+    return { tone: "later", count: "✓", toClick: false, text: `Look ahead: ${what.charAt(0).toLowerCase()}${what.slice(1)}.`, ring: null };
   }
   if (seg && j < seg.due.length && s.t < askFrom(seg, j))
     // The tell: a weapon question waits for the boss to turn to the first weapon.
-    return { tone: "idle", count: "", text: "Watch the boss: the arrow on his ring turns to the first weapon.", ring: null };
+    return {
+      tone: "idle",
+      count: "",
+      toClick: false,
+      text: "Watch the boss: the arrow on his ring turns to the first weapon.",
+      ring: null,
+    };
   if (seg && j < seg.due.length) {
     const left = Math.max(0, seg.due[j] - s.t);
     const start = j ? seg.due[j - 1] : seg.from;
@@ -60,23 +68,25 @@ export function promptOf(s: FightState): Prompt {
     const urgent = left <= URGENT && !s.paused && !watch;
     return {
       tone: urgent ? "urgent" : "ask",
-      count: s.paused ? `${j + 1}/${seg.due.length}` : left.toFixed(1),
+      // Paused, the badge says which step this is; playing, the seconds left to click.
+      count: s.paused ? `${j + 1}/${seg.due.length}` : `${left.toFixed(1)} s`,
+      toClick: !s.paused,
       // The HUD has room for the move itself: the first line of the answer.
       text: watch ? seg.scene.steps[j].answer[0] : seg.scene.steps[j].question,
       ring: s.paused ? null : { empty: 1 - Math.min(1, left / Math.max(0.1, seg.due[j] - start)), urgent: left <= URGENT && !watch },
     };
   }
+  // Between mechanics: the next mechanic, named apart from the cast bar's next cast. No seconds:
+  // the run's 3-2-1 over the arena counts them.
   const upNext = upcoming(f, s.t);
-  const text = seg
-    ? `Done. ${upNext ? `Next: ${upNext.title}` : "No more mechanics"}`
-    : upNext
-      ? `Next: ${upNext.title} in ${Math.ceil(upNext.from - s.t)} s`
-      : "No more mechanics";
-  return { tone: "idle", count: "", text, ring: null };
+  const next = upNext ? `Next mechanic: ${upNext.title}` : "No more mechanics";
+  return { tone: "idle", count: "", toClick: false, text: seg ? `Done. ${next}` : next, ring: null };
 }
 
 /** The cast bar: the next timeline line. It fills from the line before it, like a cast that
-    starts when the last one ends, but never over more than CAST_MAX seconds. */
+    starts when the last one ends, but never over more than CAST_MAX seconds. In the run it shows
+    no seconds: the prompt's are the time to click, the casts coming up count down the casts, and
+    the run skips the quiet time between mechanics, so a wait in seconds would be wrong. */
 export interface Cast {
   casting: boolean;
   fill: number;
@@ -92,10 +102,12 @@ export function castOf(s: FightState): Cast {
   const left = e.t - s.t;
   const span = Math.max(1, Math.min(CAST_MAX, e.t - (index > 0 ? s.lines[index - 1].t : 0)));
   const casting = left <= span;
+  const run = s.mode === "run";
   return {
     casting,
     fill: casting ? Math.min(1, 1 - left / span) : 0,
-    name: casting ? e.name : `Next: ${e.name}`,
-    left: left > 0 ? (casting ? left.toFixed(1) : `${Math.round(left)} s`) : "",
+    // The run says "Next cast", apart from the prompt's next mechanic.
+    name: casting ? e.name : `${run ? "Next cast" : "Next"}: ${e.name}`,
+    left: run || left <= 0 ? "" : casting ? left.toFixed(1) : `${Math.round(left)} s`,
   };
 }

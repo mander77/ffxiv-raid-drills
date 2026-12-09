@@ -95,8 +95,11 @@ export function FightScreen({
   const built = useRef(fight);
   const [frames] = useState(() => new FightFrames());
   const [view, setView] = useState<FightView>(() => viewOf(first));
-  const [hit, setHit] = useState<ShownHit | null>(null);
-  const [result, setResult] = useState<{ n: number; kind: Answered["kind"] } | null>(null);
+  // A hit's name and a result show over the arena with the mechanic they came in (`si`, -1 between
+  // mechanics). They fade by themselves, and go at the latest when another mechanic starts.
+  // TS note: `A & { si: number }` is ShownHit with one more field.
+  const [hit, setHit] = useState<(ShownHit & { si: number }) | null>(null);
+  const [result, setResult] = useState<{ n: number; si: number; kind: Answered["kind"] } | null>(null);
   const ended = useRef(false);
   /** The player: whether the clock was paused when you took hold of the casts coming up. */
   const pausedBeforeHold = useRef(false);
@@ -115,7 +118,9 @@ export function FightScreen({
   /** The run: show the result of an answer over the arena, and count a finished mechanic. */
   function showAnswer(a: Answered | null): void {
     if (!a || mode !== "run") return;
-    setResult((was) => ({ n: (was?.n ?? 0) + 1, kind: a.kind }));
+    const s = clockRef.current;
+    const si = activeSeg(s.fight, s.t);
+    setResult((was) => ({ n: (was?.n ?? 0) + 1, si, kind: a.kind }));
     if (a.scored) score({ fightId, role, id: a.scored.drill, correct: a.scored.allCorrect });
   }
 
@@ -135,7 +140,8 @@ export function FightScreen({
       const at: Point = v.boss ? [v.boss.x, v.boss.y] : CENTER;
       // The clock moves on before React runs the updater, so the tanks are read now.
       const tanks = tanksAt(s);
-      setHit((was) => ({ n: (was?.n ?? 0) + 1, hit: last, at, tanks }));
+      const si = activeSeg(s.fight, s.t);
+      setHit((was) => ({ n: (was?.n ?? 0) + 1, hit: last, at, tanks, si }));
     }
     for (const a of tick.answers) showAnswer(a);
     if (tick.done) {
@@ -305,10 +311,10 @@ export function FightScreen({
         onPointClick={handlePointClick}
         className="h-auto w-full"
       />
-      {hit && <HitLabel key={hit.n} hit={hit} />}
+      {hit && hit.si === view.si && <HitLabel key={hit.n} hit={hit} />}
       {mode === "run" ? (
         <>
-          {result && <RunResult key={result.n} kind={result.kind} />}
+          {result && result.si === view.si && <RunResult key={result.n} kind={result.kind} />}
           <Countdown />
           {view.paused && !view.waitingForGo && (
             <div className="absolute inset-0 grid place-items-center bg-background/75">

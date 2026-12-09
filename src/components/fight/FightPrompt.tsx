@@ -14,26 +14,40 @@ const PROMPT_TONE: Record<Prompt["tone"], string> = {
   later: "border-later-foreground bg-later text-later-foreground",
 };
 
-/** The run's prompt: the question, its result, or the next mechanic. The seconds left change on
-    every frame. (The player shows the question and its correct move in the mechanic's step box.) */
+interface PromptShown {
+  tone: Prompt["tone"];
+  text: string;
+  counts: boolean;
+  toClick: boolean;
+}
+
+/** The run's prompt: the question, its result, or the next mechanic. While a step is asked, its
+    badge is the time left to click, the one clock the run shows, and says so under it. The seconds
+    change on every frame. (The player shows the question and its correct move in the mechanic's
+    step box.) */
 export function FightPrompt() {
   // It is two lines tall even for one line of text, so a longer prompt does not push the arena
   // down past the bottom of the screen.
   const count = useRef<HTMLSpanElement>(null);
-  const [prompt, setPrompt] = useState<{ tone: Prompt["tone"]; text: string; counts: boolean }>({ tone: "idle", text: "", counts: false });
+  const [prompt, setPrompt] = useState<PromptShown>({ tone: "idle", text: "", counts: false, toClick: false });
   useFightFrame((s) => {
     const p = promptOf(s);
     if (count.current && count.current.textContent !== p.count) count.current.textContent = p.count;
     const counts = p.count !== "";
     setPrompt((was) =>
-      was.tone === p.tone && was.text === p.text && was.counts === counts ? was : { tone: p.tone, text: p.text, counts },
+      was.tone === p.tone && was.text === p.text && was.counts === counts && was.toClick === p.toClick
+        ? was
+        : { tone: p.tone, text: p.text, counts, toClick: p.toClick },
     );
   });
   return (
     <div className={cn("flex min-h-16 items-center gap-3 rounded-lg border px-3 py-2", PROMPT_TONE[prompt.tone])}>
-      <Badge variant="secondary" className={cn("min-w-10 font-mono tabular-nums", !prompt.counts && "hidden")}>
-        <span ref={count} />
-      </Badge>
+      <div className={cn("flex flex-col items-center", !prompt.counts && "hidden")}>
+        <Badge variant="secondary" className="min-w-14 font-mono tabular-nums">
+          <span ref={count} />
+        </Badge>
+        {prompt.toClick && <span className="text-xs">to click</span>}
+      </div>
       <p className="flex-1 text-sm font-medium" aria-live="polite">
         {prompt.text}
       </p>
