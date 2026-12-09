@@ -67,3 +67,23 @@ test("a rock shown broken or gone replaces the whole rock at its spot, and no ot
   assert.equal(html.match(/class="rock"/g)?.length, 1);
   assert.equal(html.match(/class="rock broken"/g)?.length, 1);
 });
+
+test("on a split arena the question shows the whole split, and the answer frames your platform", () => {
+  /** The CSS transform of the picture's floor and pieces. */
+  const transformOf = (container: HTMLElement): string =>
+    (container.querySelector("rect.floor")?.parentElement as HTMLElement | null)?.style.transform ?? "";
+  // H1 on the west platform, with an answer there too.
+  const fig: Picture = {
+    overlays: [{ t: "mark", x: 25, y: 60, label: "H1", jobType: "H" }],
+    split: true,
+    answer: [{ c: [25, 40], r: 5 }],
+    options: [{ pieces: [], zones: [{ c: [25, 40], r: 5 }] }],
+  };
+  const whole = transformOf(render(<LearnPicture fig={fig} answered={false} label="x" />).container);
+  const asked = render(<LearnPicture fig={fig} answered={false} you="H1" label="x" />);
+  assert.equal(transformOf(asked.container), whole, "asked: the whole split, as with no role");
+  asked.rerender(<LearnPicture fig={fig} answered={false} preview={fig.options?.[0]} you="H1" label="x" />);
+  assert.equal(transformOf(asked.container), whole, "an answer you point at keeps the whole split");
+  asked.rerender(<LearnPicture fig={fig} answered you="H1" label="x" />);
+  assert.notEqual(transformOf(asked.container), whole, "answered: your platform");
+});

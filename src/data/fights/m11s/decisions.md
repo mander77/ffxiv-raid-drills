@@ -686,7 +686,7 @@ static wins.
     spot.
   - Follow your platform (the owner, issue 240): drawn whole, the split is 62% of the square
     arena, and the smallest correct areas (a Fire Breath marker spot, a tower half) were 13 to 18
-    px on a phone. So on every screen (Learn, Practice, the full fight, the Cheat Sheet) the split
+    px on a phone. So on every screen (Learn once answered, Practice, the full fight, the Cheat Sheet) the split
     arena frames the platform you stand on, at the square arena's size (1.6 times larger), from
     its outer portals across the gap and the boss to the near edge of the other platform
     (`splitViewOf`, `SplitView`). The spots that must stay in view decide it: where you stand,
@@ -710,6 +710,17 @@ static wins.
     tethers. Not chosen: the whole split while your portal is across (0.62 of the size: the
     smallest correct area at 375 px went from about 19 to 12 px), and framing your platform
     plus the far wall (the far portal is the farthest piece, so that frame is the whole split).
+  - Cards show the whole split until you answer (the owner, 2026-12-08, issue 440): a Learn or
+    quick-round card asks about both platforms or the far one (where a tower throws you, which
+    tower is yours, where the other light party stacks), but a framed platform showed the far
+    one as a strip 20 px wide at 1280 px and 14 px at 375 px. So every Arena Split card shows
+    the whole split, both platforms and every portal, before the answer, also while you point
+    at an answer. After Lock In it slides to your platform by the rule above, so the green
+    answer is drawn at the larger size (Fire Breath's smallest correct area: 21 px whole, 34 px
+    framed, at 375 px). On a card you pick a button and never click the arena, so the smaller
+    picture costs only reading. Practice, the full fight and the Cheat Sheet (always answered)
+    keep their framing. Not chosen: the whole split before and after the answer, and #408's
+    portal mark (on these cards your portal is already in view).
   - Nothing of the split draws past the floor's square (issues 270 and 274): the split picture
     is clipped to the floor's width (0 to 100), the room that the panel and the list beside the
     arena cover, and a framed platform's outer portals sit just inside that edge. While the side

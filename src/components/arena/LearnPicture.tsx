@@ -21,8 +21,8 @@ export interface LearnPictureProps {
   label: string;
   /** One answer to preview before you answer, in the neutral colour. */
   preview?: Preview;
-  /** Your role: during the Arena Split the picture frames the platform your mark is on. Left out,
-      it shows the whole split. */
+  /** Your role: during the Arena Split, once the question is answered, the picture frames the
+      platform your mark is on. Before the answer, or left out, it shows the whole split. */
   you?: Role;
   className?: string;
 }
@@ -43,14 +43,17 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
       (f.answer ?? []).map((z, i) => <ZoneArea key={i} zone={z} look="correct" />)
     : // biome-ignore lint/suspicious/noArrayIndexKey: the zones of a picture never change order.
       (preview?.zones ?? []).map((z, i) => <ZoneArea key={i} zone={z} look="pick" />);
-  // During the split the picture frames your platform: your mark, where a knockback throws a
-  // player, and the area shown (the answer, or the answer you point at) all stay in view.
-  const keep: Point[] = you
-    ? [
-        ...pieces.flatMap((o): Point[] => (o.t === "mark" && o.label === you ? [[o.x, o.y]] : o.t === "knockback" ? [[o.x2, o.y2]] : [])),
-        ...(answered ? (f.answer ?? []) : (preview?.zones ?? [])).flatMap(zoneCorners),
-      ]
-    : [];
+  // During the split the question shows the whole split, both platforms and their portals, so you
+  // see what it asks about before you answer (no spots to keep: the whole split). Once answered,
+  // the picture slides to your platform: your mark, where a knockback throws a player, and the
+  // correct area all stay in view.
+  const keep: Point[] =
+    you && answered
+      ? [
+          ...pieces.flatMap((o): Point[] => (o.t === "mark" && o.label === you ? [[o.x, o.y]] : o.t === "knockback" ? [[o.x2, o.y2]] : [])),
+          ...(f.answer ?? []).flatMap(zoneCorners),
+        ]
+      : [];
   const layers = pieceLayers(withoutChangedRocks(pieces, pieces));
   // A tether a player takes runs to its player once the picture has them on its line: their mark,
   // or on the answer their spot.
