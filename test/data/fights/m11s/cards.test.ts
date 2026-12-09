@@ -3,9 +3,11 @@
 import { assert, test } from "vitest";
 import { ABILITIES } from "../../../../src/data/fights/m11s/abilities";
 import { TIMELINE_CARDS } from "../../../../src/data/fights/m11s/cards";
+import { canOffer } from "../../../../src/data/fights/m11s/cards/timeline";
 import { TIMELINE } from "../../../../src/data/fights/m11s/timeline";
 import { tlAbilities } from "../../../../src/lib/fightBuild";
 import type { Ability } from "../../../../src/types";
+import { CODES, eachOf } from "../../../codes";
 
 /** The abilities that row i of the timeline covers. */
 const rowAbilities = (i: number): Ability[] => tlAbilities(ABILITIES, TIMELINE, i);
@@ -14,18 +16,25 @@ test("a next-mechanic card never offers a second time before the first time", ()
   const pointsBack = [
     ["Raw Steel Trophy (Second Time)", "Raw Steel Trophy (Axe or Scythe)"],
     ["Assault Evolved (Second Set)", "Trophy Weapons, Then Assault Evolved"],
-    ["Void Stardust (second time)", "Trophy Weapons and Void Stardust"],
+    ["Void Stardust (Second Time)", "Trophy Weapons and Void Stardust"],
+    ["Great Wall of Fire (Second Time)", "Great Wall of Fire"],
   ];
   for (const [later, first] of pointsBack) {
-    const firstAt = TIMELINE.findIndex((e) => e.n === first);
+    const firstAt = TIMELINE.findIndex((e) => e.n === first),
+      row = TIMELINE.find((e) => e.n === later);
     assert.isAtLeast(firstAt, 0, first);
+    if (!row) throw new Error(`no timeline row ${later}`);
+    // The rule the cards draw their incorrect answers by: never before the first time, then any time.
+    TIMELINE.slice(0, -1).forEach((_e, i) => {
+      assert.equal(canOffer(row, i), i >= firstAt, `n-${i} can offer ${later}`);
+    });
+    // And the cards follow it: each card before the first time, built from each fixed code.
     for (let i = 0; i < firstAt; i++) {
       const item = TIMELINE_CARDS.find((x) => x.id === `n-${i}`);
-      // The incorrect answers are random, so build each card many times.
-      for (let k = 0; k < 50; k++) {
+      eachOf(CODES, () => {
         const options = item?.build("H1").options.map((o) => o.t) ?? [];
         assert.notInclude(options, later, `n-${i}`);
-      }
+      });
     }
   }
 });

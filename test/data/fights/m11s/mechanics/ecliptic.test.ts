@@ -17,6 +17,7 @@ import { inZone } from "../../../../../src/lib/geometry";
 import { drillFor } from "../../../../../src/lib/practice";
 import { withSeed } from "../../../../../src/lib/random";
 import type { Scene } from "../../../../../src/types";
+import { everyPattern } from "../../../../codes";
 import { drawnMatchesRule, zoneOf } from "../../../../zones";
 
 // Ecliptic Stampede with no puddles (Hector's Fixed Stampede mini-guide): your tether ends in the
@@ -111,10 +112,11 @@ test("Ecliptic: the proximity AoEs show on step 1 only, in every Ecliptic Stampe
 });
 
 test("Ecliptic with no puddles: H1 always goes clockwise, H2 only when H1 is marked", () => {
-  for (let i = 0; i < 40; i++) {
-    const h1 = withSeed(`E${i}`, () => eclipticFreeScene("H1", "ne", "nw-se"));
-    assert.equal(h1.steps[2].answer[1], "H1 always takes the first two-player tower clockwise from A.");
-    const h2 = withSeed(`E${i}`, () => eclipticFreeScene("H2", "ne", "nw-se"));
+  // One code for each pair of players marked with H2 (the question names them).
+  for (const code of everyPattern(3, () => eclipticFreeScene("H2", "ne", "nw-se").steps[1].question)) {
+    const h1 = withSeed(code, () => eclipticFreeScene("H1", "ne", "nw-se"));
+    assert.equal(h1.steps[2].answer[1], "H1 always takes the first two-player tower clockwise from A.", `code ${code}`);
+    const h2 = withSeed(code, () => eclipticFreeScene("H2", "ne", "nw-se"));
     const h1Marked = h2.steps[1].question.includes("H1");
     assert.equal(h2.steps[2].answer[1].includes("you go clockwise"), h1Marked, h2.steps[1].question);
   }

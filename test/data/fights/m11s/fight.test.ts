@@ -9,6 +9,7 @@ import { angOf } from "../../../../src/lib/geometry";
 import { partyOf, READY_ROLES } from "../../../../src/lib/party";
 import { clock, sec } from "../../../../src/lib/time";
 import type { Point, TankSpots } from "../../../../src/types";
+import { CODES } from "../../../codes";
 import { eachFight, MANY_FIGHTS_TIMEOUT } from "../../../fights";
 import { fightTest as test } from "../../../m11sCodes";
 
@@ -115,24 +116,25 @@ test("every drill has a place on the fight clock", { timeout: MANY_FIGHTS_TIMEOU
   for (const m of DRILLS) assert.ok(seen.has(m.id), `${m.title} has no place in the fight`);
 });
 
-test("the arena is split from Flatliner until the Crown of Arcadia that joins it", () => {
-  const f = buildFight("H1");
-  const split = f.platforms?.split;
-  if (!split) throw new Error("M11S splits the arena");
-  assert.deepEqual(
-    split.map((t) => f.lines.find((e) => Math.abs(e.t - t) < 0.05)?.name),
-    ["Flatliner", "Crown of Arcadia"],
-  );
-  for (const seg of f.segs) {
-    // A scene that splits the arena at one of its hits (Flatliner, in the lineup) splits it then.
-    const after = seg.scene.platforms?.splitAfter;
-    const splits = after === undefined ? seg.from : seg.due[after];
-    assert.equal(
-      seg.scene.platforms !== undefined,
-      splits >= split[0] && splits < split[1],
-      `${seg.title}: split arena only between Flatliner and the Crown`,
+test("the arena is split from Flatliner until the Crown of Arcadia that joins it", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
+  eachFight(fights("H1"), (f) => {
+    const split = f.platforms?.split;
+    if (!split) throw new Error("M11S splits the arena");
+    assert.deepEqual(
+      split.map((t) => f.lines.find((e) => Math.abs(e.t - t) < 0.05)?.name),
+      ["Flatliner", "Crown of Arcadia"],
     );
-  }
+    for (const seg of f.segs) {
+      // A scene that splits the arena at one of its hits (Flatliner, in the lineup) splits it then.
+      const after = seg.scene.platforms?.splitAfter;
+      const splits = after === undefined ? seg.from : seg.due[after];
+      assert.equal(
+        seg.scene.platforms !== undefined,
+        splits >= split[0] && splits < split[1],
+        `${seg.title}: split arena only between Flatliner and the Crown`,
+      );
+    }
+  });
 });
 
 test("the second Raw Steel Trophy and the second Void Stardust go the other way", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
@@ -147,7 +149,7 @@ test("the second Raw Steel Trophy and the second Void Stardust go the other way"
 
 test("Raw Steel Trophy: the casts list each weapon's tank hit, and the hits mark it as Tank Damage", () => {
   for (const raw of ["axe", "scythe"] as const) {
-    const f = buildFight("H1", undefined, { ...RANDOM, raw });
+    const f = buildFight("H1", CODES[0], { ...RANDOM, raw });
     const names = f.lines.map((e) => e.name);
     assert.include(names, "Raw Steel (Axe)");
     assert.include(names, "Raw Steel x2 (Scythe)");

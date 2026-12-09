@@ -1,10 +1,19 @@
 import { assert, test } from "vitest";
 import { ABILITIES, ENRAGE, FIGHT_END } from "../../../../src/data/fights/m11s/abilities";
 import { DRILLS } from "../../../../src/data/fights/m11s/drills";
-import { buildFight } from "../../../../src/data/fights/m11s/fight";
+import { buildFight, CHOICE_ROWS } from "../../../../src/data/fights/m11s/fight";
 import { CACTBOT_LINES } from "../../../../src/data/fights/m11s/source.gen";
 import { cactbot, type LineName } from "../../../../src/data/fights/m11s/sources";
 import { buildHits } from "../../../../src/lib/fightBuild";
+import { choicesText } from "../../../../src/lib/watch";
+import { FEW_FIGHT_CASES } from "../../../m11sCodes";
+
+/** H1's full fight for each code of CODES with Random picks, and for each value of every pick: a
+    pick such as the first Raw Steel weapon changes the casts. */
+const FIGHTS = FEW_FIGHT_CASES.map(({ code, choices }) => ({
+  name: `code ${code}, picks ${choicesText(CHOICE_ROWS, choices) || "random"}`,
+  fight: buildFight("H1", code, choices),
+}));
 
 test("the ability list runs in time order, and every row says what it does", () => {
   ABILITIES.forEach((a, i) => {
@@ -15,31 +24,33 @@ test("the ability list runs in time order, and every row says what it does", () 
 
 test("every drill a stretch of the full fight names exists", () => {
   const ids = new Set(DRILLS.map((m) => m.id));
-  for (const seg of buildFight("H1").segs)
-    for (const id of seg.drills) assert.ok(ids.has(id), `${seg.title} names a drill that does not exist: ${id}`);
+  for (const { name, fight } of FIGHTS)
+    for (const seg of fight.segs)
+      for (const id of seg.drills) assert.ok(ids.has(id), `${name}: ${seg.title} names a drill that does not exist: ${id}`);
 });
 
 test("every row is on the fight clock, at the fight clock's time", () => {
-  const f = buildFight("H1");
-  for (const a of ABILITIES) {
-    assert.isBelow(a.t, f.end, `${a.name} is after the end of the fight clock`);
-    assert.ok(
-      f.lines.some((e) => Math.abs(e.t - a.t) < 0.05),
-      `${a.name} at ${a.t} is not a line on the fight timeline`,
-    );
-  }
+  for (const { name, fight: f } of FIGHTS)
+    for (const a of ABILITIES) {
+      assert.isBelow(a.t, f.end, `${name}: ${a.name} is after the end of the fight clock`);
+      assert.ok(
+        f.lines.some((e) => Math.abs(e.t - a.t) < 0.05),
+        `${name}: ${a.name} at ${a.t} is not a line on the fight timeline`,
+      );
+    }
 });
 
 test("the enrage is the last line of the fight, and the clock ends just after it", () => {
-  const f = buildFight("H1"),
-    last = f.lines[f.lines.length - 1];
-  assert.equal(last.t, ENRAGE, "the last timeline line is the enrage");
-  assert.isAbove(f.end, ENRAGE, "the clock ends after the enrage");
-  assert.equal(f.end, FIGHT_END);
+  for (const { name, fight: f } of FIGHTS) {
+    const last = f.lines[f.lines.length - 1];
+    assert.equal(last.t, ENRAGE, `${name}: the last timeline line is the enrage`);
+    assert.isAbove(f.end, ENRAGE, `${name}: the clock ends after the enrage`);
+    assert.equal(f.end, FIGHT_END, name);
+  }
 });
 
 test("the hit rules in the ability list make the fight's hits", () => {
-  const hits = buildHits(ABILITIES, buildFight("H1").lines);
+  const hits = buildHits(ABILITIES, FIGHTS[0].fight.lines);
   const dance = hits.filter((h) => /^Dance of Domination \d$/.test(h.name));
   assert.deepEqual(
     dance.map((h) => h.name),
@@ -68,5 +79,6 @@ test("the hit rules in the ability list make the fight's hits", () => {
 
 test("every hit of the full fight is at a cactbot line", () => {
   const times = new Set<number>(CACTBOT_LINES.map((l) => l.t));
-  for (const h of buildHits(ABILITIES, buildFight("H1").lines)) assert.ok(times.has(h.t), `${h.name} at ${h.t} is not a cactbot line`);
+  for (const { name, fight } of FIGHTS)
+    for (const h of buildHits(ABILITIES, fight.lines)) assert.ok(times.has(h.t), `${name}: ${h.name} at ${h.t} is not a cactbot line`);
 });
