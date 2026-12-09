@@ -137,20 +137,22 @@ interface BandGroupProps {
     can be a readable size and adds only half its height to the box. */
 function BandGroup({ label, children }: BandGroupProps) {
   return (
-    <fieldset className="rounded-md border border-header-foreground/40 px-1 pb-0.5">
-      <legend className="mb-0.5 px-1 text-xs leading-none font-medium">{label}</legend>
+    <fieldset className="rounded-md border border-header-foreground/40 px-1">
+      <legend className="px-1 text-xs leading-none font-medium">{label}</legend>
       <div className="flex items-center">{children}</div>
     </fieldset>
   );
 }
 
 /** A toggle item on the header's slate band: light lines and text, a faint hover, and celery for the
-    one you picked, as for the tab you are on. */
+    one you picked, as for the tab you are on. 28 px tall and, from a 360 px screen up, 32 px wide,
+    so a thumb finds it on a phone; the box has no spare padding, so the header keeps its height.
+    Below 360 px it stays narrower, so the box still fits beside the tab button. */
 function BandToggleItem({ className, ...props }: ComponentProps<typeof ToggleGroupItem>) {
   return (
     <ToggleGroupItem
       className={cn(
-        "h-6 min-w-6 px-1.5 text-xs text-header-foreground hover:bg-header-hover hover:text-header-foreground data-[state=on]:bg-highlight data-[state=on]:text-highlight-foreground",
+        "h-7 min-w-6 px-1.5 text-xs text-header-foreground min-[360px]:min-w-8 hover:bg-header-hover hover:text-header-foreground data-[state=on]:bg-highlight data-[state=on]:text-highlight-foreground",
         className,
       )}
       {...props}
