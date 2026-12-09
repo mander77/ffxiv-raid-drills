@@ -637,11 +637,23 @@ Do not propose these again unless the owner brings them up.
 
 ### Learn
 
-- On a wide screen a card with an arena picture has Practice's layout (owner's choice): the
-  question and the answers in a 20rem column against the arena's floor, lined up with its top, so
-  the arena takes the height the question took above it. The column scrolls when a long rule does
-  not fit.
-- Below that, the question comes first and the picture beside the answers (md and up), or under
+- A timeline card and a mechanic card put the question, the answers and Lock In in the same place,
+  with the same look, at every width (owner's choice, December 8, issue #463). Only the picture
+  differs: the arena, or the timeline list. Before, going from one kind to the other was jarring:
+  at 1280 x 800 a timeline card's question sat in a full-width bar at y 280 with its answers in an
+  825 px column, a mechanic card's in a 320 px column at y 304; at 375 x 812 a mechanic card's
+  question sat 32 px lower. `e2e/layout.spec.ts` checks both kinds at both sizes.
+  - On a wide screen every card has Practice's layout (owner's choice): the question and the
+    answers in a 20rem column against the arena's floor, lined up with its top, so the arena takes
+    the height the question took above it. The column scrolls when a long rule does not fit. A
+    timeline card puts its list where the floor is, in a box the arena's size (owner's choice
+    over giving mechanic cards the timeline card's full-width bar).
+  - The line over the card ("Phase 1: Trophy Weapons · 0:18 · Card 4 of 102") has its own row
+    below lg, over Back and Next, so a long phase name does not push the card down. A timeline
+    card shows its phase, the phase of the ability nearest its time (`phaseNear`), not
+    "Timeline" (owner's choice): its question already says "What comes next?".
+- Below that, the question comes first and the picture beside the answers (md and up, the same
+  columns on both kinds), or under
   them on a phone, a timeline card's list too (owner's choice, December 8, issue #437). This
   replaces "the picture beside or above": with the picture above, a phone (375 x 812) opened a
   card with every answer below the screen. Now the question and every answer are on the screen

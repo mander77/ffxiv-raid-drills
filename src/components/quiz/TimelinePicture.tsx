@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useFight } from "../../hooks/useFight";
+import { phaseNear } from "../../lib/fightBuild";
 import { clock, sec } from "../../lib/time";
 import { cn } from "../../lib/utils";
 import type { Category, FightData } from "../../types";
@@ -21,13 +22,8 @@ const stripOf = ({ phases, enrage }: FightData): { name: string; start: number; 
     return { name: p.name.split(": ")[1] ?? p.name, start, end };
   });
 
-/** The phase (0 for the first) of the ability nearest to `now`. Timeline times are rounded to the
-    second, so a row at the start of a phase can sit a fraction before the phase's exact first
-    time; comparing it with the phase bounds would put it in the phase before. */
-function phaseAt({ abilities, phases }: FightData, now: number): number {
-  const nearest = abilities.reduce((best, a) => (Math.abs(a.t - now) < Math.abs(best.t - now) ? a : best));
-  return phases.findIndex((p) => p.name === nearest.phase);
-}
+/** The phase (0 for the first) at `now`: the phase of the ability nearest to it. */
+const phaseAt = ({ abilities, phases }: FightData, now: number): number => phases.findIndex((p) => p.name === phaseNear(abilities, now));
 
 export interface TimelinePictureProps {
   /** The timeline row that just happened, or is still going on. */

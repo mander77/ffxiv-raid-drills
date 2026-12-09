@@ -101,7 +101,9 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
 
   const top = (
     <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Below lg the card line has its own row, over Back and Next, on every card, so a long phase
+          name never moves the question down on one card and not on the next. */}
+      <div className="flex flex-col items-start gap-3 lg:flex-row lg:items-center lg:justify-between">
         <p className="text-sm text-muted-foreground">
           <span className="font-semibold text-foreground">{item.phase}</span> · {item.time} · Card {i + 1} of {items.length}
         </p>

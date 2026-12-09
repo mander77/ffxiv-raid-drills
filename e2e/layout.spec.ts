@@ -1,8 +1,9 @@
 // What only the browser's real CSS shows: the prompt bar sticks to the top of a phone's screen and
 // not a wide one's, and never covers the arena's floor, a row of chips that does not fit fades its
 // edge, Learn's Rule box leaves your answer in view, Learn and the quick round keep their answers
-// on the screen, the Cheat Sheet's timeline fits the screen, the header's Role box is easy to tap
-// on a phone, and your own mark stands out on the arena.
+// on the screen, Learn's two kinds of card put the question and the answers in the same place,
+// the Cheat Sheet's timeline fits the screen, the header's Role box is easy to tap on a phone, and
+// your own mark stands out on the arena.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /** True when the element, or a box around it, sticks to the top of the screen. */
@@ -204,6 +205,38 @@ for (const card of ["k-raw-axe", "k-void-sprint", "n-0"]) {
     await expect(answers.first()).toBeVisible();
     await expect(page.getByRole("heading", { level: 2 })).toBeInViewport({ ratio: 1 });
     for (const answer of await answers.all()) await expect(answer).toBeInViewport({ ratio: 1 });
+  });
+}
+
+/** Where a Learn card puts its question, its first answer and Lock In, rounded to the pixel. The
+    first answer is measured from the question's bottom, since a longer question pushes it down. */
+async function cardLayout(page: Page): Promise<number[]> {
+  const box = async (el: Locator) => {
+    const b = await el.boundingBox();
+    if (!b) throw new Error("Not on the page.");
+    return b;
+  };
+  const question = await box(page.getByRole("heading", { level: 2 }));
+  const answer = await box(page.getByRole("group", { name: "Answers" }).getByRole("button").first());
+  const lockIn = await box(page.getByRole("button", { name: "Lock In" }));
+  return [question.x, question.y, question.width, answer.x, answer.width, answer.y - question.y - question.height, lockIn.x].map(
+    Math.round,
+  );
+}
+
+// Learn's two kinds of card, one after the other in the deck: a timeline card (n-1, at 0:18) and
+// a mechanic card (Raw Steel's axe, at 0:18). Only the picture differs: the question, the answers
+// and Lock In stand in the same place, so you do not look for them again on the next card.
+for (const screen of SCREENS) {
+  test(`on ${screen.name}, a timeline card and a mechanic card put the question and the answers in the same place`, async ({ page }) => {
+    await fixedAsH2(page, screen.width, screen.height);
+    await page.goto("/learn/n-1");
+    await expect(page.getByRole("list", { name: "Fight timeline" })).toBeVisible();
+    const timeline = await cardLayout(page);
+    await page.goto("/learn/k-raw-axe");
+    await expect(page.getByRole("img", { name: "Arena picture of the setup." })).toBeVisible();
+    const mechanic = await cardLayout(page);
+    for (const [k, value] of mechanic.entries()) expect(Math.abs(value - timeline[k])).toBeLessThanOrEqual(2);
   });
 }
 
