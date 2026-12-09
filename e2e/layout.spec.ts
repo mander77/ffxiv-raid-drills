@@ -1,7 +1,8 @@
 // What only the browser's real CSS shows: the prompt bar sticks to the top of a phone's screen and
 // not a wide one's, and never covers the arena's floor, a row of chips that does not fit fades its
-// edge, Learn's Rule box leaves your answer in view, the Cheat Sheet's timeline fits the screen,
-// the header's Role box is easy to tap on a phone, and your own mark stands out on the arena.
+// edge, Learn's Rule box leaves your answer in view, Learn and the quick round keep their answers
+// on the screen, the Cheat Sheet's timeline fits the screen, the header's Role box is easy to tap
+// on a phone, and your own mark stands out on the arena.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /** True when the element, or a box around it, sticks to the top of the screen. */
@@ -157,29 +158,30 @@ const SCREENS = [
   { name: "a phone", width: 375, height: 812 },
 ];
 
+/** The page with Math.random fixed at 0, so each shuffle and each quick round is the same, as H2. */
+async function fixedAsH2(page: Page, width: number, height: number): Promise<void> {
+  await page.addInitScript(() => {
+    Math.random = () => 0;
+    localStorage.setItem("raid-drills-role", JSON.stringify({ state: { role: "H2" }, version: 1 }));
+  });
+  await page.setViewportSize({ width, height });
+}
+
 for (const screen of SCREENS) {
   for (const answer of AXE_ANSWERS) {
     const how = answer.correct ? "a correct" : "an incorrect";
     test(`on ${screen.name}, after Lock In the Rule box covers none of ${how} pick in place ${answer.place}`, async ({ page }) => {
-      await page.addInitScript(() => {
-        Math.random = () => 0;
-        localStorage.setItem("raid-drills-role", JSON.stringify({ state: { role: "H2" }, version: 1 }));
-      });
-      await page.setViewportSize({ width: screen.width, height: screen.height });
+      await fixedAsH2(page, screen.width, screen.height);
       await page.goto("/learn/k-raw-axe");
-      const pick = page
-        .getByRole("group", { name: "Answers" })
-        .getByRole("button")
-        .nth(answer.place - 1);
-      await expect(pick).toContainText(answer.text);
+      const answers = page.getByRole("group", { name: "Answers" }).getByRole("button");
+      await expect(answers.nth(answer.place - 1)).toContainText(answer.text);
+      // Found by its text: after Lock In the other answers fold away, so its place changes.
+      const pick = answers.filter({ hasText: answer.text });
       await pick.click();
       await page.getByRole("button", { name: "Lock In" }).click();
 
       const rule = page.getByRole("note");
       await expect(rule).toBeVisible();
-      // On a phone the rule scrolls into view and the answers come after it, under the fold, so
-      // the player scrolls down to them. On a wide screen the card itself must keep the pick in view.
-      if (screen.width < 1024) await pick.scrollIntoViewIfNeeded();
       // A button clipped by its scroll column is not fully in the viewport.
       await expect(pick).toBeInViewport({ ratio: 1 });
       if (!answer.correct) await expect(pick.getByText("Your pick")).toBeInViewport({ ratio: 1 });
@@ -188,6 +190,66 @@ for (const screen of SCREENS) {
       expect(ruleBox && pickBox && ruleBox.y + ruleBox.height <= pickBox.y).toBe(true);
     });
   }
+}
+
+// Learn on a phone: the answers come before the picture, so the question and every answer are on
+// the screen when a card opens: a mechanic card, the tallest one (Void Stardust's sprint) and a
+// timeline card. A pick then scrolls the picture into view, under the answers, which stay on the
+// screen with Lock In.
+for (const card of ["k-raw-axe", "k-void-sprint", "n-0"]) {
+  test(`on a phone, Learn's ${card} card opens with the question and every answer on the screen`, async ({ page }) => {
+    await fixedAsH2(page, 375, 812);
+    await page.goto(`/learn/${card}`);
+    const answers = page.getByRole("group", { name: "Answers" }).getByRole("button");
+    await expect(answers.first()).toBeVisible();
+    await expect(page.getByRole("heading", { level: 2 })).toBeInViewport({ ratio: 1 });
+    for (const answer of await answers.all()) await expect(answer).toBeInViewport({ ratio: 1 });
+  });
+}
+
+test("on a phone, a Learn pick scrolls the picture into view, with the answers and Lock In still on the screen", async ({ page }) => {
+  await fixedAsH2(page, 375, 812);
+  await page.goto("/learn/k-raw-axe");
+  const answers = page.getByRole("group", { name: "Answers" }).getByRole("button");
+  const picture = page.getByRole("figure");
+  await expect(picture).not.toBeInViewport({ ratio: 1 });
+  await answers.nth(2).click();
+  // The scroll leaves the picture a fraction of a pixel past the screen's edge.
+  await expect(picture).toBeInViewport({ ratio: 0.99 });
+  await expect(page.getByRole("img", { name: "Arena picture of answer 3." })).toBeVisible();
+  for (const answer of await answers.all()) await expect(answer).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Lock In" })).toBeInViewport({ ratio: 1 });
+});
+
+// The quick round: after each answer, the other answers fold away, and the correct answer and
+// your pick are in view. On a phone both are in full view, the correct answer with its
+// explanation, and every answer is on the screen when a card opens, before the picture. Beside a
+// wide screen's arena the answers scroll in a column that can be shorter than both together:
+// your pick stays in full view, and the correct answer shows at least its name and "Correct
+// answer."; the rest of its explanation is one scroll away in the column. Math.random is fixed at
+// 0, so each card puts the correct answer last, and the test picks the first: the two are as far
+// apart as they can be. It answers all 12 cards, mechanic and timeline cards, at each screen.
+for (const screen of SCREENS) {
+  test(`on ${screen.name}, the quick round shows the correct answer and your pick after each answer`, async ({ page }) => {
+    await fixedAsH2(page, screen.width, screen.height);
+    await page.goto("/challenge");
+    await page.getByRole("button", { name: "Start", exact: true }).click();
+    const answers = page.getByRole("group", { name: "Answers" }).getByRole("button");
+    for (let card = 1; card <= 12; card++) {
+      await expect(page.getByText(`Card ${card} of 12`)).toBeVisible();
+      if (screen.width < 1024) for (const answer of await answers.all()) await expect(answer).toBeInViewport({ ratio: 1 });
+      const pick = answers.first();
+      await pick.click();
+      const correct = answers.filter({ hasText: "Correct answer." });
+      await expect(correct.getByText("Correct answer."), `card ${card}: the correct answer`).toBeInViewport({ ratio: 1 });
+      await expect(pick.getByText("Your pick"), `card ${card}: your pick`).toBeInViewport({ ratio: 1 });
+      await expect(pick, `card ${card}: your whole pick`).toBeInViewport({ ratio: 1 });
+      await expect(answers, `card ${card}: the other answers fold away`).toHaveCount(2);
+      if (screen.width < 1024) await expect(correct, `card ${card}: the whole correct answer`).toBeInViewport({ ratio: 1 });
+      await page.getByRole("button", { name: "Next", exact: true }).click();
+    }
+    await expect(page.getByText("Round done")).toBeVisible();
+  });
 }
 
 // The Cheat Sheet's timeline: on a phone "What you do" sits under the mechanic, on a wide screen

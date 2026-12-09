@@ -5,8 +5,8 @@ import { cn } from "@/lib/utils";
 import type { Lines } from "../../types";
 
 /** Where an answer stands: open to pick, picked (a Learn card before Lock in), and after the
-    answer, correct, your incorrect pick, or one of the others. */
-export type AnswerState = "open" | "picked" | "correct" | "incorrect" | "other";
+    answer, correct or your incorrect pick. The card folds the others away then. */
+export type AnswerState = "open" | "picked" | "correct" | "incorrect";
 
 export interface AnswerButtonProps {
   n: number;
@@ -28,7 +28,7 @@ export interface AnswerButtonProps {
 /** One answer on a question card: its number key, its text, and after the answer, whether it was
     correct. */
 export function AnswerButton({ n, text, state, why, pressed, onClick, onPoint, ref }: AnswerButtonProps) {
-  const done = state === "correct" || state === "incorrect" || state === "other";
+  const done = state === "correct" || state === "incorrect";
   return (
     <Button
       ref={ref}
@@ -46,7 +46,6 @@ export function AnswerButton({ n, text, state, why, pressed, onClick, onPoint, r
         state === "picked" && "border-primary ring-2 ring-primary",
         // The correct answer glows once when it shows, so the eye goes to it.
         state === "correct" && "motion-safe:animate-attention",
-        state === "other" && "opacity-60",
       )}
     >
       <Badge variant="secondary" className="font-mono">

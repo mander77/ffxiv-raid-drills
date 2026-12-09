@@ -4,7 +4,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useFight } from "../../hooks/useFight";
-import { useIsWide, WIDE_QUERY } from "../../hooks/useIsWide";
+import { useIsWide } from "../../hooks/useIsWide";
 import { useWindowKeydown } from "../../hooks/useWindowKeydown";
 import { isPageKey } from "../../lib/dom";
 import { timerOf } from "../../lib/quickRound";
@@ -76,6 +76,8 @@ export function QuestionCard({
   /** An incorrect pick's button, once you answered. */
   const picked = useRef<HTMLButtonElement>(null);
   const rule = useRef<HTMLDivElement>(null);
+  /** The arena picture, when it sits under the answers or beside them. */
+  const figure = useRef<HTMLElement>(null);
   /** A timed card: its timer, made once, and whether the time ran out (you froze). */
   const [timer] = useState(() => (decideSecs ? timerOf([q.prompt, ...q.options.map((o) => o.t)], decideSecs) : null));
   const [slow, setSlow] = useState(false);
@@ -101,9 +103,16 @@ export function QuestionCard({
     setSlow(true);
     onTimeout?.();
   }
-  function handleOptionClick(i: number): void {
-    if (picks) setSel(i);
-    else lockIn(i);
+  /** A click or a number key on answer i: it picks the answer, or answers without Lock In. A pick
+      that shows on the picture scrolls the picture into view, only as far as it needs: on a phone
+      it sits under the answers, which stay on the screen above it. */
+  function choose(i: number): void {
+    if (!picks) {
+      lockIn(i);
+      return;
+    }
+    setSel(i);
+    if (previews) figure.current?.scrollIntoView({ block: "nearest" });
   }
 
   // A new card: the question takes the focus from the button that went on, which is gone.
@@ -111,19 +120,16 @@ export function QuestionCard({
     if (focusQuestion) question.current?.focus({ preventScroll: true });
   }, [focusQuestion]);
 
-  // After the answer, Next takes the focus, so Enter goes on, and what changed scrolls into view.
-  // On a wide screen the rule sits under the prompt bar, always in view, and the answers scroll in
-  // their own column, so the correct answer, with its explanation, scrolls into view there. Then
-  // an incorrect pick does: it stays in view with its tag, and the correct answer shows as much as
-  // still fits. On a narrow screen the rule sits over the answers, under the sticky bar: it
-  // scrolls into view.
+  // After the answer, Next takes the focus, so Enter goes on, and what changed scrolls into view,
+  // in order: the rule, then the correct answer with its explanation, then an incorrect pick. Each
+  // scrolls only as far as it needs, so an incorrect pick stays in view with its tag, and the
+  // others show as much as still fits. Beside a wide screen's arena the rule sits under the prompt
+  // bar, always in view, and the answers scroll in their own column; elsewhere the rule sits over
+  // the answers, under the sticky bar, and the page scrolls.
   useEffect(() => {
     if (!answered) return;
     next.current?.focus({ preventScroll: true });
-    if (window.matchMedia(WIDE_QUERY).matches) {
-      correct.current?.scrollIntoView({ block: "nearest" });
-      picked.current?.scrollIntoView({ block: "nearest" });
-    } else rule.current?.scrollIntoView({ block: "nearest" });
+    for (const el of [rule.current, correct.current, picked.current]) el?.scrollIntoView({ block: "nearest" });
   }, [answered]);
 
   // The keyboard: a number key picks an answer (or answers, without Lock In), and Enter locks in
@@ -135,8 +141,7 @@ export function QuestionCard({
       const i = Number(e.key) - 1;
       if (i >= opts.length) return;
       e.preventDefault();
-      if (picks) setSel(i);
-      else lockIn(i);
+      choose(i);
     } else if (!answered && picks && e.key === "Enter" && sel !== null) {
       e.preventDefault();
       lockIn(sel);
@@ -191,19 +196,23 @@ export function QuestionCard({
   const choices = (
     <fieldset className="space-y-2">
       <legend className="sr-only">Answers</legend>
-      {opts.map((o, i) => (
-        <AnswerButton
-          key={o.t}
-          ref={o.correct ? correct : i === pick ? picked : undefined}
-          n={i + 1}
-          text={o.t}
-          state={!answered ? (picks && sel === i ? "picked" : "open") : o.correct ? "correct" : i === pick ? "incorrect" : "other"}
-          why={answered && o.correct ? q.why : undefined}
-          pressed={picks && !answered ? sel === i : undefined}
-          onClick={() => handleOptionClick(i)}
-          onPoint={(on) => previews && !answered && setHover(on ? i : null)}
-        />
-      ))}
+      {/* After the answer, only the correct answer and your incorrect pick stay, with their
+          numbers: the others fold away, so the two fit beside a wide screen's arena. */}
+      {opts.map((o, i) =>
+        answered && !o.correct && i !== pick ? null : (
+          <AnswerButton
+            key={o.t}
+            ref={o.correct ? correct : i === pick ? picked : undefined}
+            n={i + 1}
+            text={o.t}
+            state={!answered ? (picks && sel === i ? "picked" : "open") : o.correct ? "correct" : "incorrect"}
+            why={answered && o.correct ? q.why : undefined}
+            pressed={picks && !answered ? sel === i : undefined}
+            onClick={() => choose(i)}
+            onPoint={(on) => previews && !answered && setHover(on ? i : null)}
+          />
+        ),
+      )}
     </fieldset>
   );
   /** After the answer: the rule and the source. */
@@ -276,7 +285,7 @@ export function QuestionCard({
   }
 
   const picture = arena ? (
-    <figure>
+    <figure ref={figure}>
       <ArenaFrame>{arena}</ArenaFrame>
       {note && <figcaption className="mt-2 text-sm text-muted-foreground">{note}</figcaption>}
     </figure>
@@ -298,9 +307,10 @@ export function QuestionCard({
           fig ? "md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]" : row !== null && "md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]",
         )}
       >
-        {/* The picture sits beside the answers, on the right. On a phone it goes above them. */}
-        {picture && <div className="md:order-last">{picture}</div>}
+        {/* The picture sits beside the answers, on the right. On a phone it goes under them, so
+            the question and every answer are on the screen when the card opens. */}
         {answers}
+        {picture}
       </div>
     </div>
   );
