@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { useFitsScreen } from "../../hooks/useFitsScreen";
 import { useFitToScreen } from "../../hooks/useFitToScreen";
 import { ARENA_ASPECT, FLOOR_LEFT_FROM_RIGHT, FLOOR_RIGHT, FLOOR_SIDE, FLOOR_TOP, sideColumnHeight } from "../../lib/arenaView";
 import { StickyBar } from "../StickyBar";
@@ -12,6 +13,10 @@ const ARENA_MIN = 360;
 /** The room left at the bottom of the screen under an arena, in pixels: the page's bottom padding
     (py-6 on every page), so an arena at the end of the page does not make it scroll. */
 const SCREEN_MARGIN = 24;
+/** Below lg, the room in pixels that the prompt bar and the arena, stuck together at the top of the
+    screen, leave under them for what scrolls up behind them (the bar, the list, the mechanic). With
+    less room, only the prompt bar sticks. The app's choice: about five lines of text. */
+const UNDER_ROOM = 120;
 
 export interface ArenaFrameProps {
   children: ReactNode;
@@ -23,7 +28,8 @@ export interface ArenaFrameProps {
   /** What sits directly over the picture, as wide as the floor. */
   over?: ReactNode;
   /** The prompt bar, over `over`, as wide as the floor. Below lg it sticks to the top of the screen
-      until the frame has scrolled past, so it stays in view over the arena and what is under it. */
+      until the frame has scrolled past, with `over` and the arena under it when they fit the screen
+      (UNDER_ROOM), so the question and the whole arena stay in view while what is under them scrolls. */
   bar?: ReactNode;
   /** The arena fills its column, up to ARENA_MAX, however tall the screen is: the page scrolls to
       it, as on a phone. */
@@ -61,6 +67,28 @@ export function ArenaFrame({
 }: ArenaFrameProps) {
   const [ref, height] = useFitToScreen<HTMLDivElement>(below + SCREEN_MARGIN);
   const sideHeight = sideColumnHeight(tallSides ? height : undefined);
+  const [blockRef, blockFits] = useFitsScreen<HTMLDivElement>(UNDER_ROOM);
+  const overBox = over && <div style={{ marginInline: FLOOR_SIDE }}>{over}</div>;
+  const picture = (
+    <div className="relative">
+      {children}
+      {/* The side columns are placed by the floor's edges in the picture, as shares of the frame,
+          so they fit at any size. */}
+      {before && (
+        <div
+          className="absolute flex justify-end"
+          style={{ right: `calc(${FLOOR_LEFT_FROM_RIGHT} + 0.5rem)`, top: FLOOR_TOP, height: sideHeight }}
+        >
+          {before}
+        </div>
+      )}
+      {beside && (
+        <div className="absolute flex" style={{ left: `calc(${FLOOR_RIGHT} + 0.5rem)`, top: FLOOR_TOP, height: sideHeight }}>
+          {beside}
+        </div>
+      )}
+    </div>
+  );
   return (
     <div
       ref={ref}
@@ -72,31 +100,24 @@ export function ArenaFrame({
         minHeight: tallSides ? height : undefined,
       }}
     >
-      {/* The bar sticks inside the whole frame: a sticky box stays only inside its parent. */}
-      {bar && (
-        <StickyBar className="mb-1" style={{ marginInline: FLOOR_SIDE }}>
-          {bar}
+      {bar ? (
+        // Below lg the prompt bar sticks to the top of the screen, and the arena sticks under it when
+        // both fit the screen with room to spare: the arena never slides under the bar, and what is
+        // under the arena scrolls up behind them. When they do not fit (a phone on its side), only
+        // the bar sticks, so the whole arena can still be scrolled into view.
+        <StickyBar ref={blockRef} stick={blockFits}>
+          <StickyBar stick={!blockFits} className="mb-1" style={{ marginInline: FLOOR_SIDE }}>
+            {bar}
+          </StickyBar>
+          {overBox}
+          {picture}
         </StickyBar>
+      ) : (
+        <>
+          {overBox}
+          {picture}
+        </>
       )}
-      {over && <div style={{ marginInline: FLOOR_SIDE }}>{over}</div>}
-      <div className="relative">
-        {children}
-        {/* The side columns are placed by the floor's edges in the picture, as shares of the frame,
-          so they fit at any size. */}
-        {before && (
-          <div
-            className="absolute flex justify-end"
-            style={{ right: `calc(${FLOOR_LEFT_FROM_RIGHT} + 0.5rem)`, top: FLOOR_TOP, height: sideHeight }}
-          >
-            {before}
-          </div>
-        )}
-        {beside && (
-          <div className="absolute flex" style={{ left: `calc(${FLOOR_RIGHT} + 0.5rem)`, top: FLOOR_TOP, height: sideHeight }}>
-            {beside}
-          </div>
-        )}
-      </div>
       {under && <div style={{ marginInline: FLOOR_SIDE, marginTop: `calc(0.5rem - ${FLOOR_SIDE})` }}>{under}</div>}
     </div>
   );

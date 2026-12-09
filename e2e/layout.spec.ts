@@ -1,6 +1,6 @@
 // What only the browser's real CSS shows: the prompt bar sticks to the top of a phone's screen and
-// not a wide one's, a row of chips that does not fit fades its edge, Learn's Rule box leaves
-// your answer in view, and the Cheat Sheet's timeline fits the screen.
+// not a wide one's, and never covers the arena's floor, a row of chips that does not fit fades its
+// edge, Learn's Rule box leaves your answer in view, and the Cheat Sheet's timeline fits the screen.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
 /** True when the element, or a box around it, sticks to the top of the screen. */
@@ -23,6 +23,69 @@ test("on a wide screen, Practice's prompt bar stays in its column", async ({ pag
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/practice/m-void/K7Q2");
   expect(await sticks(page.getByRole("button", { name: "Show Me" }))).toBe(false);
+});
+
+/** The parts of the arena's floor on the screen that something else covers: points along its top
+    and bottom edges, and across its middle, where the topmost element is not the arena itself. */
+const coveredFloor = (page: Page): Promise<string[]> =>
+  page.locator("svg.arena").evaluate((svg) => {
+    const box = svg.getBoundingClientRect();
+    // The floor is the 100 by 100 square in the picture's viewBox (-4 -6 108 110).
+    const left = box.left + (box.width * 4) / 108;
+    const width = (box.width * 100) / 108;
+    const top = box.top + (box.height * 6) / 110;
+    const height = (box.height * 100) / 110;
+    const covered: string[] = [];
+    for (const fy of [0.01, 0.5, 0.99])
+      for (const fx of [0.05, 0.25, 0.5, 0.75, 0.95]) {
+        const x = left + width * fx;
+        const y = top + height * fy;
+        if (y < 0 || y >= window.innerHeight) continue;
+        const el = document.elementFromPoint(x, y);
+        if (!el || !svg.contains(el)) covered.push(`(${Math.round(x)}, ${Math.round(y)}) under ${el?.textContent?.slice(0, 40)}`);
+      }
+    return covered;
+  });
+
+/** Checks the floor at the top of the page, with the arena's top at the top of the screen, and at
+    the end of the page. */
+async function expectFloorInViewAsYouScroll(page: Page): Promise<void> {
+  const arena = page.locator("svg.arena");
+  await expect(arena).toBeVisible();
+  const places: [string, () => Promise<void>][] = [
+    ["at the top of the page", () => page.evaluate(() => window.scrollTo(0, 0))],
+    ["with the arena at the top of the screen", () => arena.evaluate((svg) => window.scrollBy(0, svg.getBoundingClientRect().top))],
+    ["at the end of the page", () => page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))],
+  ];
+  for (const [where, scroll] of places) {
+    await scroll();
+    await expect.poll(() => coveredFloor(page), where).toEqual([]);
+  }
+}
+
+test.describe("on a phone, nothing covers the arena's floor, however far you scroll", () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+  });
+
+  test("in Practice", async ({ page }) => {
+    await page.goto("/practice/m-void/K7Q2");
+    await expectFloorInViewAsYouScroll(page);
+  });
+
+  test("in the run, started from the end of the Challenge page", async ({ page }) => {
+    await page.goto("/challenge");
+    // The run keeps the scroll of the page you started it from.
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await page.getByRole("button", { name: "Start the Run" }).click();
+    await expect.poll(() => coveredFloor(page)).toEqual([]);
+    await expectFloorInViewAsYouScroll(page);
+  });
+
+  test("in Watch", async ({ page }) => {
+    await page.goto("/watch/K7Q2?t=0.1");
+    await expectFloorInViewAsYouScroll(page);
+  });
 });
 
 /** The chip row on a phone's Learn page, at its left end: the first chip is the current one. */

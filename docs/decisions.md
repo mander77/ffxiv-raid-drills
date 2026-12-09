@@ -663,6 +663,14 @@ Do not propose these again unless the owner brings them up.
   - On a wide screen it sits at the top of the column beside the arena, where Practice had its bar.
     On a narrow screen it sits over the picture and sticks to the top of the screen while you
     scroll (`StickyBar`; the header scrolls away there). The run's prompt sticks the same way.
+  - In Practice and the run, the arena sticks under the prompt bar on a narrow screen, as one
+    block (`ArenaFrame`'s `bar`), and the bar, the list and the mechanic scroll up behind it (issue
+    435). Before, the bar stuck alone and covered the floor's top whenever the page scrolled past
+    the arena's top: up to 65 px of it at 375 x 812, where a north spot or a tower can be. The run
+    keeps the scroll of the Challenge page you started it from, so it could start that way. The
+    block sticks only when it leaves 120 px of the screen under it (`UNDER_ROOM`); on a phone on
+    its side it does not fit, and only the bar sticks, so the whole arena can still be scrolled
+    into view. Watch has no sticky bar. `e2e/layout.spec.ts` checks the floor at 375 x 812.
   - After the answer the bar turns green or red with a check or a cross and says how it went
     ("Correct.", "Not this one.", "Froze: the time ran out."), where the eye already is. The bar,
     the rule and the correct answer glow once in celery (`animate-attention`; not with reduced
