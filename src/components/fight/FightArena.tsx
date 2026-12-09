@@ -4,7 +4,7 @@ import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { useFight } from "../../hooks/useFight";
 import { useFightFrame } from "../../hooks/useFightFrame";
 import { setAttr, setFaded, setShown } from "../../lib/dom";
-import { HALO_R } from "../../lib/drawSizes";
+import { YOU_HALF } from "../../lib/drawSizes";
 import { coversFacing, type FacingBoss, facingAsked } from "../../lib/facing";
 import type { FightView } from "../../lib/fight";
 import { partyRoutesOf, playerAt, promptOf, takeTethersShown, tethersResolved, youAt } from "../../lib/fight";
@@ -27,6 +27,7 @@ import { PortalEdge } from "../arena/PortalEdge";
 import { Shape } from "../arena/Shape";
 import { TakenTether } from "../arena/TakenTether";
 import { Tether } from "../arena/Tether";
+import { YouMark } from "../arena/YouMark";
 
 /** A hit to show over the arena: `n` counts the hits, so each one draws (and animates) anew. */
 export interface ShownHit {
@@ -383,7 +384,7 @@ function Runner({ you: role, portal, fixed = false, head, bait, facing, ease }: 
       y = at[1].toFixed(2);
     if (me.current) {
       setAttr(me.current, "transform", `translate(${x} ${y})`);
-      setFaded(me.current, facing !== null && coversFacing(at, facing, ring, HALO_R));
+      setFaded(me.current, facing !== null && coversFacing(at, facing, ring, YOU_HALF));
     }
     if (portal && tetherEl.current) moveTether(tetherEl.current, portal, at, stretch, fixed, tethersResolved(s));
     if (portal && edgeEl.current) {
@@ -420,8 +421,7 @@ function Runner({ you: role, portal, fixed = false, head, bait, facing, ease }: 
       <circle ref={next} className="runnext" r="2.6" style={{ display: "none" }} />
       <g ref={me}>
         {bait != null && <circle className="bait" r={bait} />}
-        <circle className="runhalo" r={HALO_R} />
-        <Shape overlay={{ t: "mark", x: 0, y: 0, label: role, jobType: markJobType(partyOf(role).jobType) }} />
+        <YouMark you={role} x={0} y={0} />
         {head && <HeadMarker marker={head.marker} x={0} y={0} n={head.n} />}
       </g>
     </g>

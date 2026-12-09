@@ -340,14 +340,21 @@ export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
 /** Where the other players stand on these answer pictures, for the pictures that do not get it
     from their drill step (fromDrill). */
 export const VOID_PARTY: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>>> = {
-  "k-void": (s) => around(s, PUDDLES[2]),
+  // You stand with the others, at the third puddle.
+  "k-void": (s) => ({ ...around(s, PUDDLES[2]), [s]: PUDDLES[2] }),
   "k-void-spread": (s) => sceneParty(voidAgain(s, true, BOSS), 3, PARTY_SIZES),
   "k-void-sprint": (s) => sceneParty(voidAgain(s, true, BOSS), 3, PARTY_SIZES),
   "k-void-2": (s) => sceneParty(voidAgain(s, true, VOID_2_BOSS), 3, PARTY_SIZES),
-  "k-void-2-start": (s) => sceneParty(voidAgain(s, true, VOID_2_BOSS), 0, PARTY_SIZES),
+  // You on your first drop, where the drill's first step puts you.
+  "k-void-2-start": (s) => {
+    const sc = voidAgain(s, true, VOID_2_BOSS),
+      first = sc.steps[0];
+    return { ...sceneParty(sc, 0, PARTY_SIZES), ...(first.zone ? { [s]: first.stand ?? zoneCenter(first.zone) } : {}) };
+  },
   "k-orbital": (s) => around(s, orbitalSide(s)),
   "k-orbital-move": (s) => {
     const z = withSeed("HECT", buildOrbital).steps[0].zone;
-    return z ? around(s, zoneCenter(z)) : {};
+    // You at the start, the others around you.
+    return z ? { ...around(s, zoneCenter(z)), [s]: zoneCenter(z) } : {};
   },
 };

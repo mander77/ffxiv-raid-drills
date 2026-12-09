@@ -3,8 +3,11 @@
 // src/lib/picture.ts; what one mechanic alone uses is in its own pictures.ts.
 
 import { angOf, CENTER } from "../../../../lib/geometry";
-import { drillPicture, type PartySizes, spotsOf } from "../../../../lib/picture";
-import type { Overlay, Picture, Point, Role, Zone } from "../../../../types";
+import { ROLE_NAMES } from "../../../../lib/party";
+import { drillPicture, type PartySizes, pictureSeed, spotsOf } from "../../../../lib/picture";
+import { withSeed } from "../../../../lib/random";
+import { restSpot } from "../../../../lib/rest";
+import type { Boss, Overlay, Picture, Point, Role, Zone } from "../../../../types";
 import { ATTACK, COMET_R, inYalms, proteanCone, REACH, raidwide, SPREAD_R, spreadHit } from "../attacks";
 import { drillById } from "../drills";
 import { atAngle, type JumpWeapon, type JumpWeaponType } from "../mechanics/weapons";
@@ -58,6 +61,20 @@ export const PARTY_SIZES: PartySizes = { reach: REACH, rockR: COMET_R };
 /** The drills whose pictures still draw the players the drill drew before (see drillPicture):
     from the start, and for some after the answer too. */
 const LEGACY_MARKS: Record<string, { after: boolean }> = { "m-raw-axe": { after: true }, "m-raw-scythe": { after: true } };
+
+/** Your own mark on a drill picture's answer (drillPicture draws it in `after`), for a picture
+    that draws the rest itself. */
+export const yourMark = (d: Picture, s: Role): Overlay[] => (d.after ?? []).filter((o) => o.t === "mark" && o.label === s);
+
+/** Every player in the rest formation around the boss, you too: the party of a picture about an
+    order or a time, with no one moment of a drill. */
+export const restParty = (boss: Boss): Partial<Record<Role, Point>> =>
+  Object.fromEntries(ROLE_NAMES.map((x) => [x, restSpot(x, boss, REACH)]));
+
+/** Step k of the M11S drill `id` as a picture, built under the seed its other players use
+    (pictureSeed), so your spot on it is the same every time and fits theirs. */
+export const seededDrill = (id: string, s: Role, v: string | null = null, k = 0): Picture & { zone: Zone; hits: Overlay[] } =>
+  withSeed(pictureSeed(id), () => fromDrill(id, s, v, k));
 
 /** Step k of the M11S drill `id` as a picture (drillPicture in lib/picture.ts). */
 export function fromDrill(id: string, s: Role, v: string | null = null, k = 0): Picture & { zone: Zone; hits: Overlay[] } {

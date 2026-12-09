@@ -4,13 +4,14 @@ import { pastEndsOf, pieceLayers } from "../../lib/layers";
 import { markJobType, partyOf } from "../../lib/party";
 import { withoutChangedRocks } from "../../lib/rocks";
 import { splitViewOf } from "../../lib/splitFraming";
-import type { Picture, Point, Preview, Role } from "../../types";
+import type { Overlay, Picture, Point, Preview, Role } from "../../types";
 import { Arena } from "./Arena";
 import { BossMark } from "./BossMark";
 import { Pieces } from "./Pieces";
 import { Shape } from "./Shape";
 import { TakenTether } from "./TakenTether";
 import { Tether } from "./Tether";
+import { YouMark } from "./YouMark";
 import { ZoneArea } from "./ZoneArea";
 
 export interface LearnPictureProps {
@@ -34,10 +35,17 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
   const sizes = useArenaSizes();
   const extra = answered ? (f.after ?? []) : preview ? preview.pieces : (f.before ?? []);
   const pieces = [...f.overlays, ...extra];
-  // The other players on the answer picture, but not those the picture draws itself.
+  // The players on the answer picture, but not those the picture draws itself.
   const drawn = new Set(pieces.flatMap((o) => (o.t === "mark" ? [o.label] : [])));
   // TS note: Object.entries gives [key, value] pairs with string keys; `as` names them as roles.
-  const party = answered ? (Object.entries(f.party ?? {}) as [Role, [number, number]][]).filter(([who]) => !drawn.has(who)) : [];
+  const players = answered ? (Object.entries(f.party ?? {}) as [Role, [number, number]][]).filter(([who]) => !drawn.has(who)) : [];
+  const party = players.filter(([who]) => who !== you);
+  // Your own mark, wherever the picture puts it, drawn in its glow (YouMark) instead.
+  const isYours = (o: Overlay): boolean => o.t === "mark" && o.label === you;
+  const yours: Point[] = [
+    ...pieces.flatMap((o): Point[] => (o.t === "mark" && isYours(o) ? [[o.x, o.y]] : [])),
+    ...players.flatMap(([who, at]) => (who === you ? [at] : [])),
+  ];
   const zones = answered
     ? // biome-ignore lint/suspicious/noArrayIndexKey: the zones of a picture never change order.
       (f.answer ?? []).map((z, i) => <ZoneArea key={i} zone={z} look="correct" />)
@@ -49,16 +57,13 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
   // correct area all stay in view.
   const keep: Point[] =
     you && answered
-      ? [
-          ...pieces.flatMap((o): Point[] => (o.t === "mark" && o.label === you ? [[o.x, o.y]] : o.t === "knockback" ? [[o.x2, o.y2]] : [])),
-          ...(f.answer ?? []).flatMap(zoneCorners),
-        ]
+      ? [...yours, ...pieces.flatMap((o): Point[] => (o.t === "knockback" ? [[o.x2, o.y2]] : [])), ...(f.answer ?? []).flatMap(zoneCorners)]
       : [];
   const layers = pieceLayers(withoutChangedRocks(pieces, pieces));
   // A tether a player takes runs to its player once the picture has them on its line: their mark,
   // or on the answer their spot.
   const placed = new Map<string, Point>([
-    ...party,
+    ...players,
     ...pieces.flatMap((o): [string, Point][] => (o.t === "mark" ? [[o.label, [o.x, o.y]]] : [])),
   ]);
   return (
@@ -73,7 +78,16 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
         weapons: <Pieces pieces={layers.weapons} />,
         pushes: <Pieces pieces={layers.pushes} />,
         labels: <Pieces pieces={layers.labels} />,
-        marks: <Pieces pieces={layers.marks} />,
+        // The other players' marks, then yours over them, then the head markers on top.
+        marks: (
+          <>
+            <Pieces pieces={layers.marks.filter((o) => o.t === "mark" && !isYours(o))} />
+            {you &&
+              // biome-ignore lint/suspicious/noArrayIndexKey: a picture's marks never change order.
+              yours.map(([x, y], i) => <YouMark key={i} you={you} x={x} y={y} />)}
+            <Pieces pieces={layers.marks.filter((o) => o.t !== "mark")} />
+          </>
+        ),
         tethers: (
           <>
             <Pieces pieces={layers.tethers} />

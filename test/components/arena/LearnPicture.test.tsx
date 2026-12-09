@@ -87,3 +87,39 @@ test("on a split arena the question shows the whole split, and the answer frames
   asked.rerender(<LearnPicture fig={fig} answered you="H1" label="x" />);
   assert.notEqual(transformOf(asked.container), whole, "answered: your platform");
 });
+
+/** The roles drawn as your own mark, in its glow (YouMark), in a picture. */
+const glowing = (c: HTMLElement): string[] => [...c.querySelectorAll("g.you .mk text")].map((t) => t.textContent ?? "");
+
+test("your mark has its glow, whether the picture draws it or stands you with the party", () => {
+  const fig: Picture = {
+    overlays: [{ t: "mark", x: 25, y: 60, label: "H1", jobType: "H" }],
+    party: { MT: [25, 20] },
+  };
+  assert.deepEqual(glowing(render(<LearnPicture fig={fig} answered you="H1" label="x" />).container), ["H1"]);
+  // In the party: your spot on the answer, drawn once, in its glow.
+  const inParty: Picture = { overlays: [], party: { MT: [25, 20], H1: [40, 40] } };
+  const { container } = render(<LearnPicture fig={inParty} answered you="H1" label="y" />);
+  assert.deepEqual(glowing(container), ["H1"]);
+  assert.lengthOf(
+    [...container.querySelectorAll(".mk text")].filter((t) => t.textContent === "H1"),
+    1,
+  );
+});
+
+test("with no role given, every mark is drawn alike, with no glow", () => {
+  const fig: Picture = { overlays: [{ t: "mark", x: 25, y: 60, label: "H1", jobType: "H" }] };
+  assert.deepEqual(glowing(render(<LearnPicture fig={fig} answered label="x" />).container), []);
+});
+
+test("a head marker on you shows over your glow", () => {
+  const fig: Picture = {
+    overlays: [
+      { t: "meteorMark", x: 25, y: 60 },
+      { t: "mark", x: 25, y: 60, label: "H1", jobType: "H" },
+    ],
+  };
+  const marks = render(<LearnPicture fig={fig} answered you="H1" label="x" />).container.querySelector('[data-layer="marks"]');
+  const order = [...(marks?.querySelectorAll("g.you, g.meteormk") ?? [])].map((e) => e.getAttribute("class"));
+  assert.deepEqual(order, ["you", "meteormk"], "your mark, then the meteor marker over it");
+});

@@ -1159,6 +1159,14 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
   run they go to a step's spot only once you answered it.
 - The party draws in its own layer, under the labels and over the boss and weapons. Your own mark
   stays on top.
+- Issue #462 (December 8): your own mark has a white glow with a thin dark edge on every arena: the
+  live arena, the fight clock and every still picture (Learn, the Cheat Sheet, Home), through one
+  piece, `YouMark` (owner's choice: a glow that hugs the square, in place of #436's round white
+  disc with a dark ring). Every answer picture shows all eight players, you too: a card about an
+  order or a time stands you in the rest formation with the others, and the other pictures stand
+  you where their own party gathers or on your drill's spot. On the two Void Stardust pictures you
+  stand on a puddle and hide its order number (3 the first time, 1 the second): the owner chose to
+  keep it so.
 
 ## Sources, guide videos and strat notes
 

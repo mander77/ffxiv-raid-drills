@@ -7,10 +7,7 @@
 // picture is built from that drill, so the two always agree. Each mechanic's pictures are in its
 // folder (mechanics/<area>/pictures.ts); others.ts holds those of a mechanic with no folder.
 
-import { ROLE_NAMES } from "../../../../lib/party";
-import { restSpot } from "../../../../lib/rest";
 import type { Picture, Point, Role } from "../../../../types";
-import { REACH } from "../attacks";
 import { DANCE_PARTY, DANCE_PICTURES } from "../mechanics/dance/pictures";
 import { ECLIPTIC_PARTY, ECLIPTIC_PICTURES } from "../mechanics/ecliptic/pictures";
 import { METEORAIN_PARTY, METEORAIN_PICTURES } from "../mechanics/meteorain/pictures";
@@ -19,6 +16,7 @@ import { SPLIT_PARTY, SPLIT_PICTURES } from "../mechanics/split/pictures";
 import { VOID_PARTY, VOID_PICTURES } from "../mechanics/void/pictures";
 import { WALL_PICTURES } from "../mechanics/wall/pictures";
 import { WEAPONS_PARTY, WEAPONS_PICTURES } from "../mechanics/weapons/pictures";
+import { restParty } from "./helpers";
 import { OTHER_PICTURES } from "./others";
 
 /** One picture per Mechanics question, by question id. The tests check that every question has
@@ -36,7 +34,7 @@ const PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
   ...ECLIPTIC_PICTURES,
 };
 
-/* Where the other players stand on each answer picture, for the pictures that do not get it from
+/* Where the players stand on each answer picture (you too, where it does not draw you), for the pictures that do not get it from
    their drill step (fromDrill). */
 const PARTY_OF: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>>> = {
   ...WEAPONS_PARTY,
@@ -47,9 +45,9 @@ const PARTY_OF: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>
   ...ECLIPTIC_PARTY,
 };
 
-/** One picture per Mechanics question, by question id, each with the other players on its answer
-    picture: from its drill step, from PARTY_OF, or else in the rest formation around the boss
-    (a card about an order or a time, with no one moment of the drill). */
+/** One picture per Mechanics question, by question id, each with the players on its answer
+    picture: from its drill step, from PARTY_OF, or else everyone, you too, in the rest formation
+    around the boss (a card about an order or a time, with no one moment of the drill). */
 // TS note: Object.fromEntries builds the same kind of map back from [id, function] pairs.
 export const LEARN_PICTURES: Partial<Record<string, (s: Role) => Picture>> = Object.fromEntries(
   Object.entries(PICTURES).flatMap(([id, fn]) => {
@@ -57,8 +55,7 @@ export const LEARN_PICTURES: Partial<Record<string, (s: Role) => Picture>> = Obj
     const withParty = (s: Role): Picture => {
       const f = fn(s),
         own = PARTY_OF[id];
-      const rest = f.split ? {} : Object.fromEntries(ROLE_NAMES.filter((x) => x !== s).map((x) => [x, restSpot(x, f.boss ?? BOSS, REACH)]));
-      return { ...f, party: own ? own(s) : (f.party ?? rest) };
+      return { ...f, party: own ? own(s) : (f.party ?? (f.split ? {} : restParty(f.boss ?? BOSS))) };
     };
     return [[id, withParty]];
   }),

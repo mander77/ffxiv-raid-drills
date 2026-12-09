@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { FACE_HALF, FACE_IN, FACE_OUT, HALO_R, MARK_HALF } from "../../src/lib/drawSizes";
+import { FACE_HALF, FACE_IN, FACE_OUT, MARK_HALF, YOU_HALF } from "../../src/lib/drawSizes";
 import { coversFacing, FACE_CLEAR, type FacingBoss, facingArrow, facingAsked } from "../../src/lib/facing";
 import type { Point, Step } from "../../src/types";
 
@@ -35,8 +35,8 @@ test("a mark on the arrow, or close to it, hides it; a mark clear of it does not
   assert.isFalse(coversFacing([50 + RING, 50 + 12], EAST, RING), "at his side");
 });
 
-test("your mark counts with its halo, which reaches farther than a mark", () => {
-  const at: Point = [50 + RING + FACE_OUT + MARK_HALF + FACE_CLEAR + 1, 50];
+test("your mark counts with its glow, which reaches past a plain mark", () => {
+  const at: Point = [50 + RING + FACE_OUT + MARK_HALF + FACE_CLEAR + (YOU_HALF - MARK_HALF) / 2, 50];
   assert.isFalse(coversFacing(at, EAST, RING));
-  assert.isTrue(coversFacing(at, EAST, RING, HALO_R));
+  assert.isTrue(coversFacing(at, EAST, RING, YOU_HALF));
 });

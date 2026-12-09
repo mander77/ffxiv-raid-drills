@@ -181,6 +181,7 @@ src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, click
                      Split it frames your platform), Shape (one
                      attack, weapon or mark), Pieces (a list of overlays, one layer), Weapon (a boss weapon: its icon on the line it rests along; its
                      own overlay type, WeaponOverlay, which Overlay includes), BossMark, ZoneArea (a zone's coloured area), HeadMarker (a stack, spread or meteor marker on a player),
+                     YouMark (your own mark, in a white glow with a thin dark edge, on every arena),
                      ArenaLabel (a name tag), ZoneLabel (a label placed over a zone), LearnPicture
                      (a Learn picture), LiveArena (the live arena, in Practice
                      and, with its `clock` prop, in the full fight), ArenaFrame (the one size rule for
