@@ -252,6 +252,23 @@ for (const screen of SCREENS) {
   });
 }
 
+// Practice's bar over the list of mechanics: its buttons stay inside its box, at any width.
+for (const screen of SCREENS) {
+  test(`on ${screen.name}, Practice's bar holds its buttons inside its box`, async ({ page }) => {
+    await page.setViewportSize({ width: screen.width, height: screen.height });
+    await page.goto("/practice/m-void/K7Q2");
+    const bar = page.getByText(/^Mechanic \d+ of \d+$/).locator("..");
+    const box = await bar.boundingBox();
+    for (const name of ["Watch in the Fight", "New Pattern"]) {
+      const button = await bar.getByRole("button", { name }).boundingBox();
+      expect(box && button, name).toBeTruthy();
+      if (!box || !button) continue;
+      expect(button.x, `${name}: its left edge`).toBeGreaterThanOrEqual(box.x);
+      expect(button.x + button.width, `${name}: its right edge`).toBeLessThanOrEqual(box.x + box.width);
+    }
+  });
+}
+
 // The Cheat Sheet's timeline: on a phone "What you do" sits under the mechanic, on a wide screen
 // in its own column. Either way each row's list is in full width view, and nothing scrolls sideways.
 for (const screen of SCREENS) {
