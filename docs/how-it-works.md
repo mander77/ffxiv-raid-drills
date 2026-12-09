@@ -185,12 +185,14 @@ Zustand keeps the state that more than one page needs, saved in the browser
 
 [src/App.tsx](../src/App.tsx) holds the routes (React Router). Every fight page sits under
 `/:fight?`, inside `FightGate`: `watch/:code?/:picks?`, `learn/:card?`, `practice/:drill?/:code?`,
-`challenge` and `sheet`. `scopeOf` ([src/lib/fightScope.ts](../src/lib/fightScope.ts))
+`challenge/:mode?` and `sheet`. `scopeOf` ([src/lib/fightScope.ts](../src/lib/fightScope.ts))
 reads the fight from the address. The tabs are listed in [src/lib/tabs.ts](../src/lib/tabs.ts).
 
 - The player's address holds its fight: `/watch/<code>[/<picks>][?t=<seconds>]`. `playerLink`
   ([src/lib/watch.ts](../src/lib/watch.ts)) writes it, and `/watch` alone opens a new fight with
   your saved picks. Paused, the player writes the moment in `?t=`, so a copied link opens there.
+- Challenge's quick round is `/challenge/quick` and its run `/challenge/run`, so Back goes to
+  the start and a reload starts a new one. The run's fight is the page's state, not the address.
 - Practice's Watch in the Fight calls `mechanicLink` ([src/lib/watch.ts](../src/lib/watch.ts)):
   it builds fights until one has the mechanic (your picks first, then one pick changed at a
   time), and opens the player paused where the mechanic starts (`FightSeg.from`).

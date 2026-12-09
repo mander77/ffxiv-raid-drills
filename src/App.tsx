@@ -58,7 +58,7 @@ export function App() {
                       <Route path="watch/:code?/:picks?" element={<WatchPage />} />
                       <Route path="learn/:card?" element={<LearnPage />} />
                       <Route path="practice/:drill?/:code?" element={<PracticePage />} />
-                      <Route path="challenge" element={<ChallengePage />} />
+                      <Route path="challenge/:mode?" element={<ChallengePage />} />
                       <Route path="sheet" element={<CheatSheetPage />} />
                     </Route>
                     <Route path="*" element={<Navigate to="/" replace />} />

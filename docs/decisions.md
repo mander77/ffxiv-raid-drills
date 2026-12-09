@@ -776,6 +776,19 @@ These were the Timeline tab until December 8 (issue #442).
   - The answer card sits under the chips, over the rule, so the step you review and its answer
     are together.
 
+### Challenge: the addresses
+
+- The quick round and the run each have their own address, `/challenge/quick` and
+  `/challenge/run` (owner, December 8, issue #439). Before, both stayed on `/challenge`: a
+  reload dropped you on the start, and Back left Challenge.
+- Back, during either, goes to Challenge's start. Quit does the same (the run's Quit shows the
+  score so far, when you answered).
+- A reload starts a new round of the same kind: the answers so far are lost, since both are
+  scored. The address holds no fight code (owner's choice): the run's fight lives in the page.
+  A run that Watch's "Run This Fight" opened starts the same fight again, until Run Again.
+- The run's score is on `/challenge/run` too. Its "Watch the Correct Moves" takes the score's
+  place in the history, so Back from Watch goes to Challenge's start, not to a new run.
+
 ### Challenge: the quick round
 
 - 12 timed questions from Learn, its mechanic and timeline cards. One click per answer, no
@@ -806,6 +819,8 @@ These were the Timeline tab until December 8 (issue #442).
   the player at once on a new fight with your saved picks, playing: no start card (owner's
   decision). Its address is `/watch/<code>[/<picks>][?t=<seconds>]`. Old `/pressure/...` and
   `/timeline/...` links open Home (owner: no redirects while the app is in active development).
+- Watch has no Quit or Back of its own (owner, December 8, issue #439): it is a tab, so you leave
+  it by the tabs, and its controls stay as they are.
 - Challenge's start has no Watch button (owner's choice). The run's score screen keeps "Watch the
   Correct Moves", which opens the fight you just ran on Watch, and Watch's end screen keeps "Run
   This Fight", which opens it as a run on Challenge (in the router's state, `RunRequest`).

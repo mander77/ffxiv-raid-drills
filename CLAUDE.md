@@ -61,7 +61,7 @@ before you act on it.
 | Watch | `/watch`, `/watch/<code>[/<picks>][?t=<s>]` | Watch the Correct Moves, the player: the whole fight played correctly for your role. `/watch` opens a new fight with your saved picks, playing. The address names its fight, its picks and, paused, its moment. The place to start. |
 | Learn | `/learn/<card>` | Quiz cards: the mechanic cards with arena pictures, and between them by time the timeline cards (which mechanic comes next, with a cactbot-style list). Pick an answer, then Lock In. Back, Next and one chip per mechanic. |
 | Practice | `/practice/<mechanic>/<code>` | Click where you stand, one mechanic at a time. Show Me, Reset, New Pattern, and Watch in the Fight (the mechanic on Watch, paused, in a fight that has it). The code names the pattern. |
-| Challenge | `/challenge` | A quick round of 12 timed cards, or the run: the full fight on the clock, where you click. |
+| Challenge | `/challenge`, `/challenge/quick`, `/challenge/run` | A quick round of 12 timed cards, or the run: the full fight on the clock, where you click. Back from either goes to the start; a reload starts a new one. |
 | Cheat Sheet | `/sheet` | Every mechanic in fight order with its picture, rules, your own answer and links to train it, the timeline for your role, sources and your progress. |
 
 The footer, at the bottom of every page, links to the pages that are not tabs. The styles page,

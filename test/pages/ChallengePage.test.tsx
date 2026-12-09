@@ -18,7 +18,7 @@ beforeEach(() => {
 });
 const open = (path: InitialEntry) =>
   openRoute(path, {
-    "/challenge": <ChallengePage />,
+    "/challenge/:mode?": <ChallengePage />,
   });
 
 test("the start screen offers the quick round and the full fight", () => {
@@ -54,33 +54,54 @@ test("a quick round asks the fight's timed cards, at most 12, and an answer coun
   assert.ok(screen.getByText(/Card 2 of 2/));
 });
 
-test("Quit ends a quick round and goes back to the start", async () => {
+test("the quick round has its own address, and Quit goes back to the start", async () => {
   open("/challenge");
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Start" }));
+  assert.equal(where(), "/challenge/quick");
   await user.click(screen.getByRole("button", { name: "Quit" }));
+  assert.equal(where(), "/challenge");
   assert.ok(screen.getByText("Timed Questions"));
   assert.equal(screen.queryByText(/Card 1 of/), null);
 });
 
-test("Start the run opens the run on /challenge, and Quit with no answer goes back", async () => {
+test("Start the run opens the run on /challenge/run, and Quit with no answer goes back", async () => {
   open("/challenge");
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Start the Run" }));
-  assert.equal(where(), "/challenge");
+  assert.equal(where(), "/challenge/run");
   assert.ok(await screen.findByText(/Mechanic 1 of \d+/), "the first frame shows your progress");
   assert.ok(screen.getByRole("region", { name: "Casts coming up" }), "the casts coming up, as in the player");
   await user.click(screen.getByRole("button", { name: "Quit" }));
+  assert.equal(where(), "/challenge");
   assert.ok(screen.getByText("Timed Questions"));
 });
 
-test("Watch's Run This Fight opens the run of that fight, and the address keeps no run", async () => {
-  open({ pathname: "/challenge", state: { run: { code: "K7Q2", choices: {} } } });
+// A reload, or a link: the address alone starts a new one, and Quit puts the start in its place.
+test.each([
+  ["/challenge/quick", /Card 1 of 2/],
+  ["/challenge/run", /Mechanic 1 of \d+/],
+])("%s opens a new one, and Quit goes to the start", async (path, first) => {
+  open(path);
+  assert.ok(await screen.findByText(first));
+  await userEvent.setup().click(screen.getByRole("button", { name: "Quit" }));
+  assert.equal(where(), "/challenge");
+  assert.ok(screen.getByText("Timed Questions"));
+});
+
+test("an address that is not a quick round or a run opens the start", () => {
+  open("/challenge/pressure");
+  assert.equal(where(), "/challenge");
+  assert.ok(screen.getByText("Timed Questions"));
+});
+
+test("Watch's Run This Fight opens the run of that fight", async () => {
+  open({ pathname: "/challenge/run", state: { run: { code: "K7Q2", choices: {} } } });
   assert.ok(await screen.findByText(/Mechanic 1 of \d+/), "the run, not the start screen");
   assert.equal(screen.queryByText("Timed Questions"), null);
 });
 
-test("a state that is not a run opens the start screen", () => {
-  open({ pathname: "/challenge", state: { run: "K7Q2" } });
-  assert.ok(screen.getByText("Timed Questions"));
+test("a state that is not a run starts a new run", async () => {
+  open({ pathname: "/challenge/run", state: { run: "K7Q2" } });
+  assert.ok(await screen.findByText(/Mechanic 1 of \d+/));
 });
