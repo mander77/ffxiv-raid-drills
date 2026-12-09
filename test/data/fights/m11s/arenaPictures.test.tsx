@@ -77,6 +77,23 @@ describe("Arena", () => {
       assert.equal(transformOf(any.container), WHOLE);
     });
 
+    test("every Arena Split card shows the whole split until it is answered, for every role", () => {
+      // The question asks about both platforms or a portal across: a framed platform shows the
+      // other one as a strip at the edge.
+      const split = Object.entries(LEARN_PICTURES).filter(([, build]) => build?.("H1").split);
+      assert.isAtLeast(split.length, 6, "the Arena Split cards");
+      for (const [id, build] of split)
+        for (const role of ROLE_NAMES) {
+          const fig = build?.(role);
+          if (!fig) throw new Error(`no ${id}`);
+          for (const preview of [undefined, ...(fig.options ?? [])]) {
+            const { container, unmount } = render(<LearnPicture fig={fig} answered={false} preview={preview} you={role} label="x" />);
+            assert.equal(transformOf(container), WHOLE, `${id} as ${role}`);
+            unmount();
+          }
+        }
+    });
+
     /** A framed west platform drawn smaller, so the portals 12.5 units past its north or south
       wall fit the floor's height. */
     const WEST_ENDS = "translate(23.18px, 12px) scale(0.76)";
