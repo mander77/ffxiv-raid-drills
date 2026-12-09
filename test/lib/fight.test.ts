@@ -355,21 +355,36 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       expect(c.fill).toBeGreaterThan(0);
     });
 
-    test("the run: while a step is asked, the prompt alone counts, the seconds left to click", () => {
+    test("the run: while a step is asked, the cast bar alone counts, and ends when the time to click does", () => {
       const s = newFightState("run", fight());
       let asked = 0;
       for (const [si, seg] of s.fight.segs.entries()) {
-        seek(s, askTime(s.fight, seg, 0) + 0.01);
-        if (segOpenToClick(s) !== si) continue;
-        asked++;
-        const p = promptOf(s);
-        expect(p.toClick, seg.title).toBe(true);
-        expect(p.count).toBe(`${(seg.due[0] - s.t).toFixed(1)} s`);
-        expect(castOf(s).left, `${seg.title}: the cast bar shows no seconds`).toBe("");
+        seg.due.forEach((due, j) => {
+          seek(s, askTime(s.fight, seg, j) + 0.01);
+          if (segOpenToClick(s) !== si || s.results[si].length !== j) return;
+          asked++;
+          const c = castOf(s);
+          expect(c.left, `${seg.title}, step ${j + 1}`).toBe(`${(due - s.t).toFixed(1)} s to click`);
+          expect(c.casting).toBe(true);
+          // The bar fills with the ring, and is full at the step's hit.
+          expect(c.fill).toBeCloseTo(promptOf(s).ring?.empty ?? -1, 5);
+          const hits = s.lines.filter((e) => Math.abs(e.t - due) < 0.05).map((e) => e.name);
+          if (hits.length > 0) expect(hits).toContain(c.name);
+          expect(promptOf(s).count, "the prompt shows no time").toBe("");
+          // Answer it correctly, so the next step is asked.
+          answerFightStep(s, si, null);
+        });
       }
       expect(asked).toBeGreaterThan(0);
+    });
+
+    test("the run, paused on a step: the prompt says which step, and the cast bar keeps the time to click", () => {
+      const s = newFightState("run", fight());
+      const seg = s.fight.segs[0];
+      seek(s, askTime(s.fight, seg, 0) + 0.01);
       s.paused = true;
-      expect(promptOf(s).toClick, "paused, the badge is the step, not a clock").toBe(false);
+      expect(promptOf(s).count).toBe(`1/${seg.due.length}`);
+      expect(castOf(s).left).toMatch(/ s to click$/);
     });
 
     test("the run, between mechanics: the next cast and the next mechanic are named apart, with no seconds", () => {
