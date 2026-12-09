@@ -640,7 +640,15 @@ Do not propose these again unless the owner brings them up.
 - On a wide screen a card with an arena picture has Practice's layout (owner's choice): the
   question and the answers in a 20rem column against the arena's floor, lined up with its top, so
   the arena takes the height the question took above it. The column scrolls when a long rule does
-  not fit. A phone, and a timeline card, keep the question above and the picture beside or above.
+  not fit.
+- Below that, the question comes first and the picture beside the answers (md and up), or under
+  them on a phone, a timeline card's list too (owner's choice, December 8, issue #437). This
+  replaces "the picture beside or above": with the picture above, a phone (375 x 812) opened a
+  card with every answer below the screen. Now the question and every answer are on the screen
+  when a card opens (the tallest card, Void Stardust's sprint, ends at y 792).
+  - On a phone a pick that shows on the picture scrolls the picture into view, only as far as it
+    needs (owner's choice, over a page that stays still): the prompt bar with Lock In, every
+    answer and the whole picture with the pick fit on the screen together.
 - The deck holds the mechanic cards and the timeline cards together (owner's choice, December 8,
   issue #442, over a switch between two decks and over timeline chips at the end): the mechanic
   cards in fight order, and each timeline card between them by its time, after the mechanic cards
@@ -653,6 +661,10 @@ Do not propose these again unless the owner brings them up.
   Enter). The preview also draws the attack that the answer assumes, because the quiz tests what
   the boss does, not only where you stand.
 - After an answer, the correct answer holds its explanation, and an incorrect pick gets a "Your pick" tag.
+  The other answers fold away, with the numbers of the two that stay (owner's choice, December 8,
+  issue #432, over scrolling to the correct answer instead of your pick and over keeping them
+  faded): beside a wide screen's arena the quick round's column can be under 200 px tall, and
+  with all four answers the correct answer's name was hidden on 5 of 12 cards.
 - Cards whose answer is your own spot show your role marker on the answer picture.
 - Back, Next and one chip per mechanic (`LEARN_GROUPS`, built in `src/data/fights/m11s/cards/learn/index.ts`
   from the area files, so each card is in exactly one chip; a test checks it too).
@@ -676,9 +688,12 @@ Do not propose these again unless the owner brings them up.
     the rule and the correct answer glow once in celery (`animate-attention`; not with reduced
     motion).
   - The rule comes right under the bar on a wide screen and just over the answers on a narrow
-    one, and scrolls into view; on a wide screen the correct answer, with its explanation, scrolls
-    into view in the column. Before, the rule came after the answers and was often off the
-    screen, so players did not know it was there (owner's report).
+    one. After the answer the rule, then the correct answer with its explanation, then an
+    incorrect pick scroll into view, each only as far as it needs, in the column on a wide
+    screen and in the page on a narrow one. Your pick stays in full view with its tag; the
+    correct answer shows as much as still fits, at least its name and "Correct answer.".
+    Before, the rule came after the answers and was often off the screen, so players did not
+    know it was there (owner's report).
   - This replaced the bar fixed to the bottom of a phone screen (Lock In and Next), which moved
     the button from the top on a wide screen to the bottom on a phone. Lock In is now "Lock In".
 
@@ -815,7 +830,8 @@ These were the Timeline tab until December 8 (issue #442).
 - When the time runs out, you froze: the card says "Froze: the time ran out.", as the setup and
   the counts say. The run keeps "Too slow" for a hit you did not answer in time.
 - On a phone the answers come before the picture, so all of them are on screen at the start of
-  the timer.
+  the timer. The quick round uses Learn's card, so it shares Learn's layout and its scrolls
+  after the answer (issues #432 and #437).
 
 ### Challenge: the run (scored)
 
