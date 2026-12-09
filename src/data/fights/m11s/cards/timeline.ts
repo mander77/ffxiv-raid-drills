@@ -32,7 +32,7 @@ const POINTS_BACK: Record<string, string> = {
 };
 /** Whether row e can be an incorrect answer on the card for row i: anything, except a name that
     points back to a row that has not happened yet. */
-const canOffer = (e: TimelineRow, i: number): boolean => {
+export const canOffer = (e: TimelineRow, i: number): boolean => {
   const first = POINTS_BACK[e.n];
   return first === undefined || TIMELINE.findIndex((x) => x.n === first) <= i;
 };

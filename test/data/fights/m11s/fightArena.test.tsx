@@ -13,9 +13,8 @@ import { YOU_HALF } from "../../../../src/lib/drawSizes";
 import { coversFacing, facingAsked } from "../../../../src/lib/facing";
 import { type FightMode, newFightState, partyRoutesOf, playerAt, seek, tickFight, viewOf } from "../../../../src/lib/fight";
 import { ROLE_NAMES } from "../../../../src/lib/party";
-import { newCode } from "../../../../src/lib/random";
 import type { TakeTether } from "../../../../src/types";
-import { CODES } from "../../../codes";
+import { CODES, everyPattern } from "../../../codes";
 import { buildFight } from "../../../m11s";
 import { render as renderIn, renderOnClock as renderOnClockIn } from "../../../render";
 
@@ -75,8 +74,10 @@ test("Assault Evolved: from his turn until you answer, the marks over his arrow 
 
 test("Massive Meteor: the stack marker is on its player until the stack, on your marker when it is yours", () => {
   const seen = new Set<boolean>();
-  for (let i = 0; i < 200 && seen.size < 2; i++) {
-    const s = newFightState("watch", buildFight("H1", newCode()), { paused: true });
+  const massive = (code: string) => buildFight("H1", code).segs.find((x) => x.title === "Massive Meteor");
+  // One fight with the marker on you, and one with it on another player.
+  for (const code of everyPattern(2, (c) => massive(c)?.scene.headMark?.you)) {
+    const s = newFightState("watch", buildFight("H1", code), { paused: true });
     const seg = s.fight.segs.find((x) => x.title === "Massive Meteor");
     const head = seg?.scene.headMark;
     if (!seg || !head) throw new Error("Massive Meteor has no stack marker");

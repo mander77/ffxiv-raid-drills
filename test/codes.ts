@@ -56,15 +56,16 @@ export const fixedCodes = (n: number): string[] => {
 };
 
 /** One code for each pattern that build can make, inside withSeed(code): the first code, in a
-    fixed order, that builds it. Two patterns are the same when their JSON is the same. It fails
+    fixed order, that builds it. build gets the code too, for a builder that seeds itself
+    (buildFight(role, code)), and may return only the part of a pattern a test checks. Two patterns are the same when their JSON is the same. It fails
     unless it finds all `count` patterns, so a list that once reached every pattern cannot quietly
     lose one; test/data/fights/m11s/codes.test.ts checks that there are no more than `count`. */
-export function everyPattern(count: number, build: () => unknown): string[] {
+export function everyPattern(count: number, build: (code: string) => unknown): string[] {
   const seen = new Set<string>(),
     codes: string[] = [];
   for (let i = 0; i < CODES_TRIED && codes.length < count; i++) {
     const code = codeAt(i),
-      key = JSON.stringify(withSeed(code, build));
+      key = JSON.stringify(withSeed(code, () => build(code)));
     if (seen.has(key)) continue;
     seen.add(key);
     codes.push(code);

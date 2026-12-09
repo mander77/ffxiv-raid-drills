@@ -30,8 +30,8 @@ import { WAYMARKS } from "../../../../../src/lib/arenaView";
 import { attackHits, inZone, stepZone, zoneCenter } from "../../../../../src/lib/geometry";
 import { partyOf, READY_ROLES } from "../../../../../src/lib/party";
 import { answerStep, buildPattern } from "../../../../../src/lib/practice";
-import { withSeed } from "../../../../../src/lib/random";
 import type { Point, Role, StepResult } from "../../../../../src/types";
+import { eachOf, everyPattern } from "../../../../codes";
 import { MANY_FIGHTS_TIMEOUT } from "../../../../fights";
 import { assertLines } from "../../../../lines";
 import { zoneOf } from "../../../../zones";
@@ -421,14 +421,20 @@ test("each Arena Split tower step shows the four towers going off and your knock
 test("Practice puts your tether's portal at a tower in the half away from where you land, as the full fight does", () => {
   for (const id of ["m-split-tower", "m-split-towers2"]) {
     const d = drillById(id);
-    for (let i = 0; i < 40; i++) {
-      const sc = withSeed(`T${i}`, () => d.build("H1", "tether")),
+    const build = () => d.build("H1", "tether");
+    // One code for each place of your portal and your tower (4 in the first towers, 8 in the second).
+    const codes = everyPattern(id === "m-split-tower" ? 4 : 8, () => {
+      const sc = build();
+      return [sc.tethers?.you?.portal, sc.steps[0].knock?.from];
+    });
+    eachOf(codes, () => {
+      const sc = build(),
         portal = sc.tethers?.you?.portal,
         step = sc.steps[0];
       if (!portal || !step.knock) throw new Error(`${id}: no tether or knockback`);
       const to = landing(step.knock.from, zoneCenter(zoneOf(stepZone(step, []))));
-      assert.ok(atEnd(portal, to[1] < 50 ? "south" : "north"), `${id} T${i}: the portal is in the other half`);
-    }
+      assert.ok(atEnd(portal, to[1] < 50 ? "south" : "north"), `${id}: the portal is in the other half`);
+    });
   }
 });
 
@@ -503,13 +509,19 @@ test("Arcadion Avalanche: the slam covers your platform but its far outer corner
 test("Arena Split round 1: a tower pair with no tethers ends at both ends, and each role learns both ways", () => {
   for (const s of READY_ROLES) {
     const seen = new Set<boolean>();
-    for (let i = 0; i < 200; i++) {
-      const { plans } = withSeed(`pair${i}`, () => randomSplit(s, false));
+    /** The tower pair a round 1 gives you, if any, and the ends you and your partner take. */
+    const pairOf = () => {
+      const { plans } = randomSplit(s, false);
       const pair = roundPair(s, plans);
-      if (!pair) continue;
+      return pair && { walk: pair.walk, mine: plans.r1[s].end, theirs: plans.r1[pair.who].end, who: pair.who };
+    };
+    // One code each: no pair, a pair you stay in, a pair you walk to.
+    eachOf(everyPattern(3, pairOf), () => {
+      const pair = pairOf();
+      if (!pair) return;
       seen.add(pair.walk);
-      assert.notEqual(plans.r1[s].end, plans.r1[pair.who].end, `${s} and ${pair.who} take one end each`);
-    }
+      assert.notEqual(pair.mine, pair.theirs, `${s} and ${pair.who} take one end each`);
+    });
     assert.deepEqual([...seen].sort(), [false, true], `${s} sometimes stays and sometimes walks`);
   }
 });
