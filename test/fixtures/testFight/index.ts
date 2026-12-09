@@ -179,7 +179,8 @@ const splitScene = (s: Role): Scene => ({
 });
 
 /** The second mechanic on the split arena, right after the first: each light party stacks on its
-    platform, then everyone goes back to their start. */
+    platform, then everyone goes back to their start. Practice marks where you ended the first;
+    the full fight leaves that mark out (finishFight). */
 const splitStackScene = (s: Role): Scene => {
   const lp = partyOf(s).lp;
   const middle = platformMiddle(s);
@@ -188,7 +189,7 @@ const splitStackScene = (s: Role): Scene => {
     rule: ["Stack in the middle of your platform."],
     boss: BOSS,
     platforms: {},
-    overlays: [],
+    overlays: [markAt(s, PLATFORM_SPOT[s])],
     party: { role: s },
     steps: [
       {
@@ -320,8 +321,10 @@ function build(s: Role, code: string): Fight {
   return finishFight(
     {
       // The first two stretches let the engine tests skip from one mechanic to the next, the
-      // second with two steps. The others carry the optional parts.
+      // second with two steps. The others carry the optional parts. The tank buster comes first
+      // in this list, out of time order: finishFight sorts the segments.
       segs: [
+        ...(isTank(s) ? [buster] : []),
         { title: "Test Spread", drills: [SPREAD_DRILL.id], scene: spreadScene(s), quarterTurns: 0, from: 5, due: [10] },
         { title: "Test Spread", drills: [SPREAD_DRILL.id], scene: spreadScene(s, true), quarterTurns: 0, from: 20, due: [25, 30] },
         {
@@ -337,7 +340,6 @@ function build(s: Role, code: string): Fight {
         },
         { title: "Test Split", drills: [SPLIT_DRILL.id], scene: splitScene(s), quarterTurns: 0, from: 63, due: [68], pre: SPLIT_START[s] },
         { title: "Test Split Stack", drills: [SPLIT_STACK_DRILL.id], scene: splitStackScene(s), quarterTurns: 0, from: 71, due: [75, 79] },
-        ...(isTank(s) ? [buster] : []),
       ],
       crowd: isTank(s) ? [] : [buster],
       lines: [
@@ -361,7 +363,7 @@ function build(s: Role, code: string): Fight {
       choices: {},
     },
     s,
-    { abilities: ABILITIES, reach: REACH, rockR: ROCK_R, turnAfter: 1 },
+    TEST_FIGHT,
   );
 }
 
@@ -395,6 +397,7 @@ export const TEST_FIGHT: FightData = {
     help: "The test fight has no picks.",
     clean: () => ({}),
     build,
+    turnAfter: 1,
     busterPieces: () => [],
     floorAttacks: () => [],
   },

@@ -39,6 +39,13 @@ test("the test fight has rocks, a split arena with two mechanics in a row on it,
   expect(build("MT").crowd).toEqual([]);
 });
 
+test("the test fight gives its mechanics out of time order, and a Practice scene with your own mark", () => {
+  // The tank buster is first in the build's list, and last in time: test/lib/fightBuild.test.ts
+  // checks that finishFight sorts it.
+  expect(build("MT").segs.map((seg) => seg.title)).toContain("Test Buster");
+  expect(TEST_FIGHT.drills.some((d) => d.build("MT", null).overlays.some((o) => o.t === "mark" && o.label === "MT"))).toBe(true);
+});
+
 test("the test fight has a mechanic whose kind differs for one job type", () => {
   expect(TEST_FIGHT.drills.some((d) => d.kindFor)).toBe(true);
 });

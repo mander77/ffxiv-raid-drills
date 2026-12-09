@@ -111,6 +111,7 @@ export interface RockChange {
 /** The parts of a full fight that the fight's own build gives and the engine keeps as they are.
     `code` rebuilds the same fight. `choices` is what the player asked for, so a link can carry it. */
 export interface FightCore {
+  /** The mechanics, in time order (finishFight sorts them): activeSeg needs them so. */
   segs: FightSeg[];
   /** Mechanics you do not play, which the other players still do (Great Wall of Fire, for a
       player who is not a tank): only their party spots are read, to move the others. */

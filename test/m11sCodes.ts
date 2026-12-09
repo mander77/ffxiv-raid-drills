@@ -6,6 +6,7 @@ import { drillById } from "../src/data/fights/m11s/drills";
 import { buildFight, CHOICE_ROWS, type M11sBuild, type M11sChoices, RANDOM } from "../src/data/fights/m11s/fight";
 import { buildOrbital } from "../src/data/fights/m11s/mechanics/void";
 import { buildAssault, buildUltimate } from "../src/data/fights/m11s/mechanics/weapons";
+import { clockSegs } from "../src/lib/fightBuild";
 import type { Role } from "../src/types";
 import { CODES, everyPattern, fixedCodes } from "./codes";
 import { builtOnce, type FightCase, type FightsOf } from "./fights";
@@ -73,12 +74,19 @@ const FIGHT_CASES: readonly M11sCase[] = [
     which costs more than the build. */
 export const FEW_FIGHT_CASES: readonly M11sCase[] = [...FIGHT_CASES.slice(0, CODES.length), ...FIGHT_CASES.slice(RANDOM_FIGHTS)];
 
+/** One M11S full fight as M11S's own builder (buildFight) gives it, with its picks, and its
+    segments as the clock reads them (clockSegs: in time order, with no mark of your own). */
+export const m11sFight = (role: Role, code: string, choices?: M11sChoices): M11sBuild => {
+  const f = buildFight(role, code, choices);
+  return { ...f, segs: clockSegs(f.segs, role) };
+};
+
 /** A Vitest test with a `fights` fixture: fights(role) gives FIGHT_CASES built for that role by
-    M11S's own builder (buildFight). A file builds each role's fights once (scope "file"), when a
+    m11sFight. A file builds each role's fights once (scope "file"), when a
     test first asks for them, so that test needs room for the build (MANY_FIGHTS_TIMEOUT). */
 // TS note: test.extend returns a new `test` whose tests also get a `fights` argument.
 export const fightTest = test.extend(
   "fights",
   { scope: "file" },
-  (): FightsOf<M11sBuild, M11sChoices> => builtOnce(FIGHT_CASES, CHOICE_ROWS, (s, c) => buildFight(s, c.code, c.choices)),
+  (): FightsOf<M11sBuild, M11sChoices> => builtOnce(FIGHT_CASES, CHOICE_ROWS, (s, c) => m11sFight(s, c.code, c.choices)),
 );
