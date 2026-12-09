@@ -291,6 +291,22 @@ test("Challenge: a quick round asks timed cards", async ({ page }) => {
   await expect(page.getByText("Card 2 of 12")).toBeVisible();
 });
 
+test("Challenge: the quick round and the run have their own address, so Back and a reload stay on Challenge", async ({ page }) => {
+  await page.goto("/challenge");
+  await page.getByRole("button", { name: "Start the Run" }).click();
+  await expect(page).toHaveURL(/\/challenge\/run$/);
+  await expect(page.getByText(/Mechanic 1 of \d+/)).toBeVisible();
+  // Back: the start of Challenge.
+  await page.goBack();
+  await expect(page).toHaveURL(/\/challenge$/);
+  await expect(page.getByRole("button", { name: "Start the Run" })).toBeVisible();
+  // A reload of the quick round starts a new one.
+  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(page).toHaveURL(/\/challenge\/quick$/);
+  await page.reload();
+  await expect(page.getByText("Card 1 of 12")).toBeVisible();
+});
+
 test("Watch: a shared link opens the player paused at its moment, and Space plays it", async ({ page }) => {
   await page.goto("/watch/K7Q2?t=46");
   await expect(page.getByRole("heading", { name: "Assault Evolved" })).toBeVisible();

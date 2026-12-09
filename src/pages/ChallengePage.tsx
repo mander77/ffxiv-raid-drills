@@ -1,8 +1,9 @@
-// The Challenge page (/challenge): the same questions, fast. A quick round of timed questions, or
-// the run: the full fight on the clock, where you click your spots. Watch the Correct Moves, the
-// player, is the Watch tab (WatchPage).
+// The Challenge page (/challenge): the same questions, fast. A quick round of timed questions
+// (/challenge/quick), or the run: the full fight on the clock, where you click your spots
+// (/challenge/run). Each has its own address, so Back goes to the start and a reload starts a new
+// one. Watch the Correct Moves, the player, is the Watch tab (WatchPage).
 import { type ReactNode, useMemo, useState } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { ChallengeStart } from "../components/fight/ChallengeStart";
 import { FightScreen } from "../components/fight/FightScreen";
 import { QuickRound } from "../components/fight/QuickRound";
@@ -18,30 +19,29 @@ import { useRoleStore } from "../stores/role";
 import { choicesOf, useSettingsStore } from "../stores/settings";
 import type { Choices, Fight, RunRequest, StepResult } from "../types";
 
-/** What the page shows at /challenge. */
-// TS note: a union of object types with a `kind` field is a discriminated union. After a check
-// such as `screen.kind === "run"`, TypeScript knows that `screen.code` exists.
-type Screen =
-  | { kind: "start" }
-  | { kind: "quick" }
-  | { kind: "run"; code: string; choices: Choices; n: number }
+/** The run at /challenge/run: the fight on the clock, then its score.
+    TS note: a union of object types with a `kind` field is a discriminated union. After a check
+    such as `run.kind === "score"`, TypeScript knows that `run.results` exists. */
+type RunScreen =
+  | { kind: "run"; code: string; choices: Choices }
   | { kind: "score"; fight: Fight; results: StepResult[][]; stopped: boolean };
 
-/** What each screen adds to the page's title. The start screen is the tab itself. */
-const SCREEN_TITLE: Record<Screen["kind"], string | undefined> = {
-  start: undefined,
-  quick: "Quick Round",
-  run: "The Run",
-  score: "Run Score",
-};
+/** What the router's state may hold at /challenge/quick and /challenge/run. */
+interface ChallengeState {
+  /** Opened from Challenge's start, so Quit goes back to that page in the history. */
+  fromStart?: boolean;
+  /** The fight Watch's "Run This Fight" asks for. */
+  run?: RunRequest;
+}
 
 /** The run that Watch's "Run This Fight" asks for, in the router's state, if any. */
 function runRequestOf(state: unknown): RunRequest | undefined {
-  const run = (state as { run?: RunRequest } | null)?.run;
+  const run = (state as ChallengeState | null)?.run;
   return run && typeof run.code === "string" && typeof run.choices === "object" ? run : undefined;
 }
 
 export function ChallengePage() {
+  const { mode } = useParams();
   const navigate = useNavigate();
   const location = useLocation();
   const role = useRoleStore((s) => s.role);
@@ -50,38 +50,66 @@ export function ChallengePage() {
   const saved = useSettingsStore((s) => s.choices[fight.id]);
   const choices = useMemo(() => choicesOf(saved, fight), [saved, fight]);
   const pauseAtMechanics = useSettingsStore((s) => s.pauseAtMechanics);
-  // Challenge opens on its start, or on the run Watch sent.
-  const [screen, setScreen] = useState<Screen>(() => {
-    const run = runRequestOf(location.state);
-    return run ? { kind: "run", code: run.code, choices: run.choices, n: 0 } : { kind: "start" };
+  // The run Watch sent, or a new one: a reload of /challenge/run starts a new fight.
+  const [run, setRun] = useState<RunScreen>(() => {
+    const asked = runRequestOf(location.state);
+    return { kind: "run", code: asked?.code ?? newCode(), choices: asked?.choices ?? choices };
   });
+  const fromStart = (location.state as ChallengeState | null)?.fromStart === true;
 
-  function startRun(c: string, ch: Choices): void {
-    setScreen((was) => ({ kind: "run", code: c, choices: ch, n: was.kind === "run" ? was.n + 1 : 0 }));
-    // The address carries no run, so a reload does not start Watch's run again.
-    navigate(link("/challenge"), { replace: true });
+  /** Opens the quick round or a new run from the start, as a new page in the history. */
+  function open(next: "quick" | "run"): void {
+    if (next === "run") setRun({ kind: "run", code: newCode(), choices });
+    navigate(link(`/challenge/${next}`), { state: { fromStart: true } satisfies ChallengeState });
+  }
+  /** A new run after the score, on the same page in the history. The address keeps no run of
+      Watch's, so a reload starts a new fight. */
+  function runAgain(): void {
+    setRun({ kind: "run", code: newCode(), choices });
+    navigate(link("/challenge/run"), { replace: true, state: { fromStart } satisfies ChallengeState });
+  }
+  /** Back to Challenge's start: the page before, when you came from it; else in its place. */
+  function leave(): void {
+    if (fromStart) navigate(-1);
+    else navigate(link("/challenge"), { replace: true });
   }
 
   let body: ReactNode;
-  if (screen.kind === "quick") body = <QuickRound onBack={() => setScreen({ kind: "start" })} />;
-  else if (screen.kind === "run")
-    body = <Run key={`${screen.n}-${role}`} screen={screen} pauseAtMechanics={pauseAtMechanics} onEnd={setScreen} />;
-  else if (screen.kind === "score")
+  let title: string | undefined;
+  if (mode === "quick") {
+    title = "Quick Round";
+    body = <QuickRound onBack={leave} />;
+  } else if (run.kind === "score" && mode === "run") {
+    title = "Run Score";
     body = (
       <RunScore
-        fight={screen.fight}
-        results={screen.results}
-        stopped={screen.stopped}
-        onAgain={() => startRun(newCode(), choices)}
-        // The same fight on Watch, so you see the correct moves for the patterns you just had.
-        onWatch={() => navigate(link(playerLink(fight, screen.fight.code, screen.fight.choices)))}
+        fight={run.fight}
+        results={run.results}
+        stopped={run.stopped}
+        onAgain={runAgain}
+        // The same fight on Watch, so you see the correct moves for the patterns you just had. It
+        // takes the score's place in the history: Back from Watch goes to Challenge's start.
+        onWatch={() => navigate(link(playerLink(fight, run.fight.code, run.fight.choices)), { replace: true })}
       />
     );
-  else body = <ChallengeStart onQuick={() => setScreen({ kind: "quick" })} onRun={() => startRun(newCode(), choices)} />;
+  } else if (run.kind === "run" && mode === "run") {
+    title = "The Run";
+    body = (
+      <Run
+        key={`${run.code}-${role}`}
+        code={run.code}
+        choices={run.choices}
+        pauseAtMechanics={pauseAtMechanics}
+        onEnd={setRun}
+        onLeave={leave}
+      />
+    );
+  } else if (mode === undefined) body = <ChallengeStart onQuick={() => open("quick")} onRun={() => open("run")} />;
+  else return <Navigate to={link("/challenge")} replace />;
 
   return (
     <main>
-      <PageTitle detail={SCREEN_TITLE[screen.kind]} />
+      <PageTitle detail={title} />
       <PageContainer className="space-y-6 py-6">
         <p className="text-muted-foreground">{tabOf("/challenge")?.lede}</p>
         {body}
@@ -91,16 +119,20 @@ export function ChallengePage() {
 }
 
 interface RunProps {
-  screen: Extract<Screen, { kind: "run" }>;
+  code: string;
+  choices: Choices;
   pauseAtMechanics: boolean;
-  onEnd: (next: Screen) => void;
+  /** The run is over: its score. */
+  onEnd: (score: RunScreen) => void;
+  /** Quit before any answer: back to the start. */
+  onLeave: () => void;
 }
 
 /** The run: every mechanic in fight order at real speed. Click your spot before each hit lands. */
-function Run({ screen, pauseAtMechanics, onEnd }: RunProps) {
+function Run({ code, choices, pauseAtMechanics, onEnd, onLeave }: RunProps) {
   const role = useRoleStore((s) => s.role);
   const { build } = useFight().fullFight;
-  const fight = useMemo(() => build(role, screen.code, screen.choices), [build, role, screen.code, screen.choices]);
+  const fight = useMemo(() => build(role, code, choices), [build, role, code, choices]);
   return (
     <FightScreen
       mode="run"
@@ -110,11 +142,7 @@ function Run({ screen, pauseAtMechanics, onEnd }: RunProps) {
       onDone={(s) => onEnd({ kind: "score", fight, results: s.results.map((r) => [...r]), stopped: false })}
       // Quit: your score so far, or the start screen when you answered nothing.
       onQuit={(s) =>
-        onEnd(
-          s.results.some((r) => r.length)
-            ? { kind: "score", fight, results: s.results.map((r) => [...r]), stopped: true }
-            : { kind: "start" },
-        )
+        s.results.some((r) => r.length) ? onEnd({ kind: "score", fight, results: s.results.map((r) => [...r]), stopped: true }) : onLeave()
       }
     />
   );

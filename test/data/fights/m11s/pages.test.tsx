@@ -181,7 +181,7 @@ describe("ChallengePage", () => {
     resetStores();
     useSettingsStore.setState({ secs: 6, pauseAtMechanics: false, choices: {}, speed: 1 });
   });
-  const open = (path: string) => openRoute(path, { "/challenge": <ChallengePage /> }, M11S);
+  const open = (path: string) => openRoute(path, { "/challenge/:mode?": <ChallengePage /> }, M11S);
 
   test("a quick round asks 12 timed cards, and an answer counts in its score only", async () => {
     open("/challenge");
