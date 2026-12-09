@@ -1,7 +1,7 @@
 // The shared build steps from a fight's data to what the site uses, on every fight and on the
 // made-up test fight. M11S's own lines and picks are in test/data/fights/m11s/fightBuild.test.ts.
 import { describe, expect, test } from "vitest";
-import { buildHits, categoriesAt, cleanChoices, timelineCategories, tlAbilities } from "../../src/lib/fightBuild";
+import { buildHits, categoriesAt, cleanChoices, phaseNear, timelineCategories, tlAbilities } from "../../src/lib/fightBuild";
 import { ENGINE_FIGHTS } from "../fights";
 
 describe.each(ENGINE_FIGHTS)("$id", (data) => {
@@ -21,6 +21,12 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       const raidHit = f.hits.some((h) => h.kind === "raid" && h.name === e.name && Math.abs(h.t - e.t) < 0.05);
       expect(e.raidwide, e.name).toBe(e.cats.includes("enrage") || raidHit);
     }
+  });
+
+  test("a moment's phase is the phase of the ability nearest to it, and every timeline card has its phase", () => {
+    for (const a of data.abilities) expect(phaseNear(data.abilities, a.t)).toBe(a.phase);
+    const phases = data.phases.map((p) => p.name);
+    for (const card of data.timelineCards) expect(phases, card.id).toContain(card.phase);
   });
 
   test("cleanChoices keeps each value its row lists, and nothing else", () => {

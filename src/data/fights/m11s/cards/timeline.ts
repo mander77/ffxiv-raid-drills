@@ -1,8 +1,8 @@
 // The Timeline cards, made from the timeline: what comes next, and which raidwide comes next.
 
-import { tlAbilities } from "../../../../lib/fightBuild";
+import { phaseNear, tlAbilities } from "../../../../lib/fightBuild";
 import { shuffle } from "../../../../lib/random";
-import { nearClock } from "../../../../lib/time";
+import { nearClock, sec } from "../../../../lib/time";
 import type { Ability, QuizItem, TimelineRow } from "../../../../types";
 import { ABILITIES } from "../abilities";
 import { TIMELINE } from "../timeline";
@@ -42,7 +42,7 @@ function raidwideCard(id: string, order: number, i: number, after: string, time:
   return {
     id,
     order,
-    phase: "Timeline",
+    phase: phaseNear(ABILITIES, sec(time)),
     time,
     build: (s) => {
       const correct = TIMELINE[j],
@@ -78,7 +78,7 @@ TIMELINE.slice(0, -1).forEach((ev, i) => {
   TIMELINE_CARDS.push({
     id: "n-" + i,
     order: i,
-    phase: "Timeline",
+    phase: phaseNear(ABILITIES, sec(ev.t)),
     time: ev.t,
     build: (s) => {
       const correct = TIMELINE[i + 1];

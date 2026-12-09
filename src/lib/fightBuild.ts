@@ -3,7 +3,20 @@
 // picks from saved settings or a link. Every fight calls these with its own ability list.
 
 import { CATEGORIES } from "../data/categories";
-import type { Ability, Category, ChoiceRow, Choices, Fight, FightBuild, Hit, Reach, Role, TimelineLine, TimelineRow } from "../types";
+import type {
+  Ability,
+  Category,
+  ChoiceRow,
+  Choices,
+  Fight,
+  FightBuild,
+  Hit,
+  Phase,
+  Reach,
+  Role,
+  TimelineLine,
+  TimelineRow,
+} from "../types";
 import { withoutClockRocks } from "./rocks";
 import { sec } from "./time";
 
@@ -14,6 +27,13 @@ const SAME = 0.05;
 export const categoriesAt = (abilities: readonly Ability[], t: number): Category[] => [
   ...new Set(abilities.filter((a) => Math.abs(a.t - t) < SAME).flatMap((a) => a.cats)),
 ];
+
+/** The phase of the ability nearest to t seconds: a timeline card's phase. Timeline times are
+    rounded to the second, so a row at the start of a phase can sit a fraction before the phase's
+    exact first time; comparing it with the phase bounds would put it in the phase before. */
+export function phaseNear(abilities: readonly (Ability & { phase: Phase })[], t: number): Phase {
+  return abilities.reduce((best, a) => (Math.abs(a.t - t) < Math.abs(best.t - t) ? a : best)).phase;
+}
 
 /** The abilities that row i of the Cheat Sheet's timeline covers: from its time to the next
     row's time. The rows' times are rounded cast starts, so each bound is a second early. */

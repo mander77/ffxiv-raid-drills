@@ -6,6 +6,7 @@ import { cn } from "@/lib/utils";
 import { useFight } from "../../hooks/useFight";
 import { useIsWide } from "../../hooks/useIsWide";
 import { useWindowKeydown } from "../../hooks/useWindowKeydown";
+import { ARENA_ASPECT, FLOOR_SIDE, FLOOR_TOP } from "../../lib/arenaView";
 import { isPageKey } from "../../lib/dom";
 import { timerOf } from "../../lib/quickRound";
 import { shuffle } from "../../lib/random";
@@ -249,12 +250,15 @@ export function QuestionCard({
     </div>
   );
 
-  // A wide screen, with an arena picture: a column against the arena's floor, lined up with its
-  // top, as on Practice, running on to the bottom of a tall screen. The prompt bar sits at its
-  // top, where Practice has its bar, and after the answer the rule sits under it, so both are
-  // always in view; the answers scroll under them. The arena gets the height the question took
-  // above it.
-  if (wide && arena) {
+  const timeline = row !== null && <TimelinePicture row={row} time={item.time} answered={answered} correctName={correctName} />;
+
+  // A wide screen: a column against the arena's floor, lined up with its top, as on Practice,
+  // running on to the bottom of a tall screen. The prompt bar sits at its top, where Practice has
+  // its bar, and after the answer the rule sits under it, so both are always in view; the answers
+  // scroll under them. The arena gets the height the question took above it. A timeline card
+  // puts its list where the floor is, in a box the arena's size, so the question, the answers
+  // and Lock In stand in the same place on both kinds of card.
+  if (wide && (arena || timeline)) {
     return (
       <div className="space-y-4">
         {top}
@@ -277,7 +281,7 @@ export function QuestionCard({
             tallSides
             className="mx-0 ml-80 min-w-0 flex-1"
           >
-            <figure>{arena}</figure>
+            {arena ? <figure>{arena}</figure> : <FloorBox>{timeline}</FloorBox>}
           </ArenaFrame>
         </div>
       </div>
@@ -289,9 +293,9 @@ export function QuestionCard({
       <ArenaFrame>{arena}</ArenaFrame>
       {note && <figcaption className="mt-2 text-sm text-muted-foreground">{note}</figcaption>}
     </figure>
-  ) : row !== null ? (
-    <TimelinePicture row={row} time={item.time} answered={answered} correctName={correctName} />
-  ) : null;
+  ) : (
+    timeline
+  );
 
   // The card's box holds the whole card, so the prompt bar sticks to the top of the screen until
   // you have scrolled past all of it.
@@ -300,17 +304,29 @@ export function QuestionCard({
       {top}
       {timer && <TimerBar timer={timer} stopped={answered} onTimeout={handleTimeout} />}
       <StickyBar>{bar}</StickyBar>
-      {/* A mechanic card's arena picture gets the wide column; a timeline card's picture the narrow one. */}
-      <div
-        className={cn(
-          "grid gap-6",
-          fig ? "md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]" : row !== null && "md:grid-cols-[minmax(0,1fr)_minmax(0,24rem)]",
-        )}
-      >
+      {/* The same columns on both kinds of card, so the answers stand in the same place. */}
+      <div className={cn("grid gap-6", picture && "md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]")}>
         {/* The picture sits beside the answers, on the right. On a phone it goes under them, so
             the question and every answer are on the screen when the card opens. */}
         {answers}
         {picture}
+      </div>
+    </div>
+  );
+}
+
+interface FloorBoxProps {
+  children: ReactNode;
+}
+
+/** A box the size of the arena picture, with its children where the arena's floor is: a timeline
+    card's list, on a wide screen, so the column beside it lines up as it does beside an arena.
+    The list scrolls if it is taller than the floor. */
+function FloorBox({ children }: FloorBoxProps) {
+  return (
+    <div className="relative" style={{ aspectRatio: ARENA_ASPECT }}>
+      <div className="absolute bottom-0 overflow-y-auto" style={{ top: FLOOR_TOP, left: FLOOR_SIDE, right: FLOOR_SIDE }}>
+        {children}
       </div>
     </div>
   );

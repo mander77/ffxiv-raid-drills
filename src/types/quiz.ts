@@ -49,8 +49,8 @@ export interface Question {
 export interface QuizItem {
   id: string;
   order: number;
-  /** The phase of a Learn card, or "Timeline" on every Timeline card. */
-  phase: Phase | "Timeline";
+  /** The card's phase. A timeline card's is the phase of the ability nearest its time. */
+  phase: Phase;
   time: string;
   build: (s: Role) => Question;
 }

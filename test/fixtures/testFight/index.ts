@@ -279,7 +279,7 @@ const LEARN: QuizItem = {
 const TIMELINE_CARD: QuizItem = {
   id: "n-0",
   order: 1,
-  phase: "Timeline",
+  phase: PHASE,
   time: "0:10",
   build: () => ({
     prompt: "Test Spread just happened. What comes next?",
