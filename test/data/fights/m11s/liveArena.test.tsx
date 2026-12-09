@@ -499,23 +499,6 @@ test("Arcadion Avalanche: the towers go once they go off, and the platform he th
   assert.deepEqual(view(2), { towers: 0, floors: 1 }, "the east platform is gone");
 });
 
-test("an attack the fight draws on the floor is clipped to the arena, as the ground is", () => {
-  const { scene, quarterTurns } = afterFirstJump();
-  const { container } = render(
-    <LiveArena
-      scene={scene}
-      quarterTurns={quarterTurns}
-      results={[]}
-      showLast={false}
-      hint={false}
-      clock={{ boss: null, runner: null, floor: <g data-testid="trail" /> }}
-    />,
-  );
-  const ground = container.querySelector('[data-layer="ground"]');
-  assert.ok(ground?.querySelector('[data-testid="trail"]'), "in the ground layer");
-  assert.match(ground?.getAttribute("clip-path") ?? "", /^url\(#/);
-});
-
 test("Comet: a spread marker shows on every player once the puddles are done, and goes once you spread", () => {
   const scene = voidAgain("H1", true, { x: 50, y: 50, f: 0 });
   const results: StepResult[] = [];

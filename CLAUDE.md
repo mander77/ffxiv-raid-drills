@@ -359,7 +359,8 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      picks and pictures on the screens) are in test/data/fights/<id>/, with its
                      sources: M11S's cases of the components and pages are in liveArena,
                      arenaPictures, fightArena, components and pages there, each engine test's
-                     first lines name the file. The BossMod abilities of every fight's sources
+                     first lines name the file. Its drills are in mechanics/ there, one test
+                     file per mechanic folder (mechanics/split.test.ts). The BossMod abilities of every fight's sources
                      are in test/data/fights/attacks.test.ts. The
                      tests of scripts/ in test/scripts/, the check of docs/how-it-works.md in test/docs/. The helpers stay in test/ itself.
                      test/roles.ts gives
@@ -386,7 +387,8 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      fixed pattern codes (CODES), codesOf (a fight's codes: CODES, and a code for
                      each variant they miss), everyPattern (one code for each pattern a
                      random part can make) and eachOf (a loop over codes that names the code
-                     when a test fails). test/m11sCodes.ts holds M11S's lists that reach every
+                     when a test fails). test/zones.ts checks a step's zone (zoneOf,
+                     drawnMatchesRule). test/m11sCodes.ts holds M11S's lists that reach every
                      pattern (ASSAULT_CODES, ULTIMATE_CODES, ORBITAL_CODES, VOID_CODES), the
                      full fights the tests build (FIGHT_CASES: every value of every pick, and
                      FEW_FIGHT_CASES, M11S's engineCasesOf) and fightTest, whose `fights`

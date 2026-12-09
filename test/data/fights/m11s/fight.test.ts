@@ -5,10 +5,10 @@ import { DRILLS, drillById } from "../../../../src/data/fights/m11s/drills";
 import { buildFight, CHOICE_ROWS, RANDOM } from "../../../../src/data/fights/m11s/fight";
 import { bossmod, cactbot, castStart, type LineName } from "../../../../src/data/fights/m11s/sources";
 import { buildHits } from "../../../../src/lib/fightBuild";
-import { angOf, inZone, rotZone, zoneCenter } from "../../../../src/lib/geometry";
+import { angOf } from "../../../../src/lib/geometry";
 import { partyOf, READY_ROLES } from "../../../../src/lib/party";
 import { clock, sec } from "../../../../src/lib/time";
-import type { Point, StepResult, TankSpots } from "../../../../src/types";
+import type { Point, TankSpots } from "../../../../src/types";
 import { eachFight, MANY_FIGHTS_TIMEOUT } from "../../../fights";
 import { fightTest as test } from "../../../m11sCodes";
 
@@ -155,23 +155,6 @@ test("Raw Steel Trophy: the casts list each weapon's tank hit, and the hits mark
     assert.lengthOf(tank, 2, `${raw} first: both Raw Steel rows`);
     for (const h of tank) assert.equal(h.cat, "tank");
   }
-});
-
-test("Watch the Correct Moves: the spot it clicks is correct for every step", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of READY_ROLES)
-    eachFight(fights(s), (f) => {
-      for (const seg of f.segs) {
-        const results: StepResult[] = [];
-        seg.scene.steps.forEach((st, j) => {
-          const base = st.zoneFrom ? st.zoneFrom(results) : st.zone;
-          if (!base) throw new Error(`${seg.title}: step ${j + 1} has no zone`);
-          const zone = rotZone(base, seg.quarterTurns),
-            p = zoneCenter(zone);
-          assert.ok(inZone(p, zone), `${seg.title}: step ${j + 1}`);
-          results.push({ spot: p, correct: true, zone, drop: st.drop ? p : null });
-        });
-      }
-    });
 });
 
 test("no two mechanics run at once: each one's last click is due before the next one starts", { timeout: MANY_FIGHTS_TIMEOUT }, ({
