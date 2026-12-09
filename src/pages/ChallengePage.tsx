@@ -2,10 +2,9 @@
 // (/challenge/quick), or the run: the full fight on the clock, where you click your spots
 // (/challenge/run). Each has its own address, so Back goes to the start and a reload starts a new
 // one. Watch the Correct Moves, the player, is the Watch tab (WatchPage).
-import { type ReactNode, useMemo, useState } from "react";
+import { lazy, type ReactNode, useMemo, useState } from "react";
 import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { ChallengeStart } from "../components/fight/ChallengeStart";
-import { FightScreen } from "../components/fight/FightScreen";
 import { QuickRound } from "../components/fight/QuickRound";
 import { RunScore } from "../components/fight/RunScore";
 import { PageContainer } from "../components/PageContainer";
@@ -18,6 +17,10 @@ import { playerLink } from "../lib/watch";
 import { useRoleStore } from "../stores/role";
 import { choicesOf, useSettingsStore } from "../stores/settings";
 import type { Choices, Fight, RunRequest, StepResult } from "../types";
+
+/** The fight on the clock loads only when a run starts, so the start screen and the quick round
+    do not wait for it. App's Suspense shows an empty page meanwhile. */
+const FightScreen = lazy(() => import("../components/fight/FightScreen").then((m) => ({ default: m.FightScreen })));
 
 /** The run at /challenge/run: the fight on the clock, then its score.
     TS note: a union of object types with a `kind` field is a discriminated union. After a check

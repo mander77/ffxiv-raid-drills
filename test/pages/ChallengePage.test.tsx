@@ -69,8 +69,9 @@ test("Start the run opens the run on /challenge/run, and Quit with no answer goe
   open("/challenge");
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Start the Run" }));
-  assert.equal(where(), "/challenge/run");
+  // The fight on the clock loads from its own file, so wait for its first frame.
   assert.ok(await screen.findByText(/Mechanic 1 of \d+/), "the first frame shows your progress");
+  assert.equal(where(), "/challenge/run");
   assert.ok(screen.getByRole("region", { name: "Casts coming up" }), "the casts coming up, as in the player");
   await user.click(screen.getByRole("button", { name: "Quit" }));
   assert.equal(where(), "/challenge");
