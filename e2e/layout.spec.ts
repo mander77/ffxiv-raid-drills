@@ -389,16 +389,30 @@ for (const screen of [
   });
 }
 
-test("your own mark sits on a white disc with a dark ring, unlike the others", async ({ page }) => {
+test("your own mark has a white glow with a thin dark edge, unlike the others", async ({ page }) => {
   await page.goto("/practice/m-raw-axe/WMSH");
-  // The arena's pieces have no role: your mark's group is the one with its disc under it.
-  const disc = page.locator("svg.arena .start circle").first();
-  const look = await disc.evaluate((el) => {
-    const s = getComputedStyle(el);
-    return { fill: s.fill, stroke: s.stroke, width: Number.parseFloat(s.strokeWidth), opacity: Number(s.opacity) };
-  });
-  expect(look.fill).toMatch(/rgb\(255, 255, 255\)|oklch\(1 0 0\)/);
-  expect(look.stroke).not.toBe("none");
-  expect(look.width).toBeGreaterThan(0);
-  expect(look.opacity).toBe(1);
+  // The arena's pieces have no role: your mark is the one with its glow under it.
+  const looks = await page
+    .locator("svg.arena .start")
+    .first()
+    .evaluate((g) =>
+      [".youedge", ".youglow"].map((c) => {
+        const el = g.querySelector(c);
+        if (!el) return null;
+        const s = getComputedStyle(el);
+        return { fill: s.fill, stroke: s.stroke, width: Number.parseFloat(s.strokeWidth), opacity: Number(s.opacity) };
+      }),
+    );
+  const [edge, glow] = looks;
+  if (!edge || !glow) throw new Error("no glow on your mark");
+  const white = /rgb\(255, 255, 255\)|oklch\(1 0 0\)/;
+  expect(glow.stroke).toMatch(white);
+  expect(edge.stroke).not.toMatch(white);
+  expect(edge.stroke).not.toBe("none");
+  // The edge is wider than the glow, so a thin dark line shows past it.
+  expect(edge.width).toBeGreaterThan(glow.width);
+  for (const look of looks) {
+    expect(look?.fill).toBe("none");
+    expect(look?.opacity).toBe(1);
+  }
 });

@@ -25,8 +25,8 @@ export interface Picture {
   answer?: ZoneShape[];
   options?: Preview[];
   note?: string;
-  /** Where the other players stand on the answer picture. A player the picture draws itself keeps
-      their own mark. */
+  /** Where the players stand on the answer picture, you among them when the picture does not draw
+      you itself. A player the picture draws itself keeps their own mark. */
   party?: Partial<Record<Role, Point>>;
   /** For a picture with tethers. `party`: the other players' tethers on the answer picture, each
       tethered player's portal; each runs to where that player stands in `party`, lighter than

@@ -4,7 +4,7 @@ import { assert, test } from "vitest";
 import { M11S } from "../../../../src/data/fights/m11s";
 import { DRILLS } from "../../../../src/data/fights/m11s/drills";
 import { arenaPieces } from "../../../../src/lib/arenaPieces";
-import { HALO_R } from "../../../../src/lib/drawSizes";
+import { YOU_HALF } from "../../../../src/lib/drawSizes";
 import { coversFacing, facingAsked } from "../../../../src/lib/facing";
 import { inZone, rotZone, stepZone, zoneCenter } from "../../../../src/lib/geometry";
 import { partyOf } from "../../../../src/lib/party";
@@ -92,7 +92,7 @@ test("Assault Evolved: on every pattern, the marks over the boss's arrow fade wh
       const a = arenaPieces({ scene, quarterTurns, results: [], showLast: false, hint: false, sizes: M11S.arena });
       const boss = facingAsked(scene.steps[0], a.boss);
       if (!boss) throw new Error("the first weapon's step does not ask about his facing");
-      const marks: [Role, Point, number?][] = [...a.others, ...(a.myStart ? [[role, a.myStart, HALO_R] as [Role, Point, number]] : [])];
+      const marks: [Role, Point, number?][] = [...a.others, ...(a.myStart ? [[role, a.myStart, YOU_HALF] as [Role, Point, number]] : [])];
       const hiding = marks.filter(([, at, half]) => coversFacing(at, boss, ring, half)).map(([who]) => who);
       // The tanks rest in front of him, where his arrow points: without the fade it is hidden.
       assert.includeMembers(hiding, ["MT", "OT"], `${role}: the tanks stand over the arrow`);

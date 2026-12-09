@@ -1,7 +1,7 @@
 // What the live arena draws: the scene's pieces, your answers, the party, the tethers and the
 // frame, as data. LiveArena draws it; Practice and the fight clock both use it.
 import type { ArenaSizes, Boss, Overlay, Point, Role, Scene, Step, StepResult, TakeTether, Zone } from "../types";
-import { HALO_R, tagBox } from "./drawSizes";
+import { tagBox, YOU_HALF } from "./drawSizes";
 import { coversFacing, facingAsked } from "./facing";
 import { rot, rotOverlay, rotTakeTether, rotZone, stepZone, takeTetherEnd, thrownTo, unit, zoneCenter, zoneCorners } from "./geometry";
 import { type PieceLayer, pastEndsOf, pieceLayers } from "./layers";
@@ -104,7 +104,7 @@ export interface ArenaPieces {
   /** Your mark before your first click (Practice), when the scene does not draw it. */
   myStart: Point | null;
   /** The players whose marks fade (Practice): while a step asks about the boss's facing, they
-      stand over the arrow on his ring. Your own start counts with its halo. */
+      stand over the arrow on his ring. Your own start counts with its glow. */
   faded: ReadonlySet<Role>;
   /** The name tags on the arena, which a zone's label keeps clear of. */
   tags: ReturnType<typeof tagBox>[];
@@ -152,7 +152,7 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
   const faded = new Set<Role>();
   if (facing) {
     for (const [who, at] of others) if (coversFacing(at, facing, sizes.hitbox)) faded.add(who);
-    if (myStart && sc.party && coversFacing(myStart, facing, sizes.hitbox, HALO_R)) faded.add(sc.party.role);
+    if (myStart && sc.party && coversFacing(myStart, facing, sizes.hitbox, YOU_HALF)) faded.add(sc.party.role);
   }
 
   // Show me: the correct area of the step asked.

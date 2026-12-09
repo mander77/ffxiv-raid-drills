@@ -18,6 +18,7 @@ import {
   you,
   youAt,
   youIn,
+  yourSpot,
 } from "../../../../../lib/picture";
 import { withSeed } from "../../../../../lib/random";
 import { assertEveryKey, byJobType, byLp } from "../../../../../lib/roles";
@@ -34,7 +35,7 @@ import {
   twoWayFireball,
 } from "../../attacks";
 import { drillById } from "../../drills";
-import { FAKE, fakeCircle, fromDrill, PARTY_SIZES, RAIDWIDE, stackHit } from "../../pictures/helpers";
+import { FAKE, fakeCircle, fromDrill, PARTY_SIZES, RAIDWIDE, restParty, seededDrill, stackHit } from "../../pictures/helpers";
 import { BOSS } from "../shared";
 import { otherHealer } from "../void";
 import { CORNER_STAND, ECL_PORTAL, ECL_START, ECL_TOWER_AT, towerEdge, wallSpots } from "./plan";
@@ -546,8 +547,14 @@ export const ECLIPTIC_PICTURES: Partial<Record<string, (s: Role) => Picture>> = 
 /** Where the other players stand on these answer pictures, for the pictures that do not get it
     from their drill step (fromDrill). */
 export const ECLIPTIC_PARTY: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>>> = {
-  "k-ecl-adjust": (s) =>
-    fromDrill(byJobType(s, { Healer: "m-ecl-start", Ranged: "m-ecl-start", Melee: "m-ecl-towers", Tank: "m-ecl-towers" }), s).party ?? {},
+  // A tank or a melee is not one of the pair the picture draws: they stand on their drill's spot.
+  "k-ecl-adjust": (s) => {
+    const d = seededDrill(byJobType(s, { Healer: "m-ecl-start", Ranged: "m-ecl-start", Melee: "m-ecl-towers", Tank: "m-ecl-towers" }), s);
+    return { ...d.party, [s]: yourSpot(d.after ?? [], s) };
+  },
+  // The picture draws the tanks; the others rest around the boss, and you stand out of the tower,
+  // on the drill's spot.
+  "k-hb": (s) => ({ ...restParty(BOSS), [s]: yourSpot(seededDrill("m-hb", s, "tanks").after ?? [], s) }),
   "k-ecl-prio": (s) => eclExample(s, "towers"),
   "k-ecl-center": (s) => eclExample(s, "towers"),
   "k-ecl-tether": (s) => eclExample(s, "tethers"),

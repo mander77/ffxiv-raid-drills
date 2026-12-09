@@ -115,6 +115,7 @@ export function HomePage() {
               <div className="overflow-hidden rounded-md max-sm:h-28">
                 <LearnPicture
                   fig={fig}
+                  you={role}
                   answered
                   label={fight.hero.label}
                   // On a phone: the picture is 108 units wide, with 4 units of room each side of the

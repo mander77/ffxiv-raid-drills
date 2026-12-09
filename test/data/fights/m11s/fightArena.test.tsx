@@ -9,7 +9,7 @@ import { FightArena } from "../../../../src/components/fight/FightArena";
 import { M11S } from "../../../../src/data/fights/m11s";
 import { TOWER_R } from "../../../../src/data/fights/m11s/attacks";
 import { cactbot } from "../../../../src/data/fights/m11s/sources";
-import { HALO_R } from "../../../../src/lib/drawSizes";
+import { YOU_HALF } from "../../../../src/lib/drawSizes";
 import { coversFacing, facingAsked } from "../../../../src/lib/facing";
 import { type FightMode, newFightState, partyRoutesOf, playerAt, seek, tickFight, viewOf } from "../../../../src/lib/fight";
 import { ROLE_NAMES } from "../../../../src/lib/party";
@@ -60,9 +60,9 @@ test("Assault Evolved: from his turn until you answer, the marks over his arrow 
           const boss = facingAsked(seg.scene.steps[s.results[si].length], view.boss);
           const routes = partyRoutesOf(s);
           for (const who of ROLE_NAMES) {
-            const hides = boss !== null && coversFacing(playerAt(s, who, routes), boss, ring, who === role ? HALO_R : undefined);
-            // The mark's wrapper moves with the clock, and fades.
-            const mark = [...document.querySelectorAll(who === role ? ".runner .mk" : ".party .mk")].find((m) => m.textContent === who);
+            const hides = boss !== null && coversFacing(playerAt(s, who, routes), boss, ring, who === role ? YOU_HALF : undefined);
+            // The mark's wrapper moves with the clock, and fades: your own wraps your mark on its disc.
+            const mark = [...document.querySelectorAll(who === role ? ".runner .you" : ".party .mk")].find((m) => m.textContent === who);
             assert.equal(mark?.parentElement?.hasAttribute("data-faded"), hides, `${mode}, ${role}, code ${code}, at ${t}: ${who}`);
             if (hides) fadedSeen[mode]++;
           }

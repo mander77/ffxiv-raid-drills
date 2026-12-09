@@ -5,14 +5,14 @@ import { assert, describe, expect, test } from "vitest";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
 import { WAYMARKS } from "../../../src/lib/arenaView";
 import { DOT_R } from "../../../src/lib/drawSizes";
-import type { FightData, Overlay, Picture, Preview } from "../../../src/types";
+import type { FightData, Overlay, Picture, Preview, Role } from "../../../src/types";
 import { FIGHT_DATA } from "../../fights";
 import { staticMarkup } from "../../render";
 import { rolesOf } from "../../roles";
 
-/** A Learn picture of a fight as SVG text. */
-const figSVG = (fight: FightData, f: Picture, answered: boolean, label: string, preview?: Preview): string =>
-  staticMarkup(<LearnPicture fig={f} answered={answered} label={label} preview={preview} />, fight);
+/** A Learn picture of a fight as SVG text, drawn for `you` when given. */
+const figSVG = (fight: FightData, f: Picture, answered: boolean, label: string, preview?: Preview, you?: Role): string =>
+  staticMarkup(<LearnPicture fig={f} answered={answered} label={label} preview={preview} you={you} />, fight);
 
 /* Labels (tags and player marks) as boxes, in arena units: [left, top, right, bottom]. */
 type Box = [number, number, number, number];
@@ -129,18 +129,28 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
       }
   });
 
-  test("every answer picture shows the other seven players, and no one is added before you answer", () => {
+  test("every answer picture shows all eight players, you once in your glow, and no one is added before you answer", () => {
     for (const item of LEARN_CARDS)
       for (const s of rolesOf(fight, item.id)) {
         const f = LEARN_PICTURES[item.id]?.(s);
         if (!f) continue;
-        const names = (answered: boolean): Set<string> =>
-          new Set([...figSVG(fight, f, answered, item.id).matchAll(/<g class="mk [THD]">.*?<text[^>]*>(\w+)<\/text>/g)].map((m) => m[1]));
-        const before = staticMarkup(<LearnPicture fig={f} answered={false} label={item.id} />, fight);
+        const before = staticMarkup(<LearnPicture fig={f} answered={false} label={item.id} you={s} />, fight);
         assert.notInclude(before.match(/data-layer="party">(.*?)<\/g><g data-layer="labels"/)?.[1] ?? "", "mk", `${item.id} ${s}: before`);
-        const after = names(true);
-        for (const who of ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"].filter((x) => x !== s))
-          assert.isTrue(after.has(who), `${item.id} ${s}: ${who} on the answer picture`);
+        const after = figSVG(fight, f, true, item.id, undefined, s);
+        const names = new Set([...after.matchAll(/<g class="mk [THD]">.*?<text[^>]*>(\w+)<\/text>/g)].map((m) => m[1]));
+        for (const who of ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"])
+          assert.isTrue(names.has(who), `${item.id} ${s}: ${who} on the answer picture`);
+        // Your mark is in its glow, with the glow's dark edge (YouMark), and only yours.
+        const yours = [
+          ...after.matchAll(
+            /<g class="you"[^>]*><rect class="youedge"[^>]*><\/rect><rect class="youglow"[^>]*><\/rect><g class="mk [THD]">.*?<text[^>]*>(\w+)<\/text>/g,
+          ),
+        ];
+        assert.deepEqual(
+          yours.map((m) => m[1]),
+          [s],
+          `${item.id} ${s}: your mark, once, in its glow`,
+        );
       }
   });
 
@@ -150,8 +160,8 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
     for (const item of LEARN_CARDS) {
       const f = LEARN_PICTURES[item.id]?.("H1");
       if (!f) continue;
-      expect(figSVG(fight, f, false, item.id)).toMatchSnapshot(`${item.id} before`);
-      expect(figSVG(fight, f, true, item.id)).toMatchSnapshot(`${item.id} after`);
+      expect(figSVG(fight, f, false, item.id, undefined, "H1")).toMatchSnapshot(`${item.id} before`);
+      expect(figSVG(fight, f, true, item.id, undefined, "H1")).toMatchSnapshot(`${item.id} after`);
     }
   });
 });

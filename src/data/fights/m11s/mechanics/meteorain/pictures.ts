@@ -20,12 +20,13 @@ import {
   you,
   youAt,
   youIn,
+  yourSpot,
 } from "../../../../../lib/picture";
 import { withSeed } from "../../../../../lib/random";
 import { byJobType, byRole } from "../../../../../lib/roles";
 import type { Overlay, Picture, Point, Preview, Role, Zone } from "../../../../../types";
 import { lineStack, meteorHit } from "../../attacks";
-import { FAKE, fakeCircle, fakeDonut, fakeLine, fromDrill, spreadHits, stackHit } from "../../pictures/helpers";
+import { FAKE, fakeCircle, fakeDonut, fakeLine, fromDrill, seededDrill, spreadHits, stackHit } from "../../pictures/helpers";
 import { BOSS } from "../shared";
 import { otherHealer } from "../void";
 import { BEHIND_ROCK, FIRST_STACK_TANKS, METEOR_ROCKS } from "./plan";
@@ -275,7 +276,11 @@ export const METEORAIN_PICTURES: Partial<Record<string, (s: Role) => Picture>> =
 /** Where the other players stand on these answer pictures, for the pictures that do not get it
     from their drill step (fromDrill). */
 export const METEORAIN_PARTY: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>>> = {
-  "k-meteor-stack": (s) => fromDrill("m-meteor-2", s, null, byJobType(s, { Healer: 1, Melee: 0, Ranged: 0, Tank: 0 })).party ?? {},
+  // The healers' second step, the others' first, with you on your spot of it.
+  "k-meteor-stack": (s) => {
+    const d = seededDrill("m-meteor-2", s, null, byJobType(s, { Healer: 1, Melee: 0, Ranged: 0, Tank: 0 }));
+    return { ...d.party, [s]: yourSpot(d.after ?? [], s) };
+  },
   // The tanks stand in front for the first Line Stack, under the boss (wtfdig).
   "k-meteor-order": () => FIRST_STACK_TANKS,
 };

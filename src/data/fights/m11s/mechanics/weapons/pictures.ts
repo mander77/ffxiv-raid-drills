@@ -27,7 +27,7 @@ import {
 import { byJobType, byLp, byRole } from "../../../../../lib/roles";
 import type { Overlay, Picture, Point, Role } from "../../../../../types";
 import { axeHit, gust, rawSteelBuster, rawSteelImpact, sharedCone, swordCross, tankCone } from "../../attacks";
-import { FAKE, fakeCircle, fakeDonut, fromDrill, proteans, spreadHits, stackHit, weapons } from "../../pictures/helpers";
+import { FAKE, fakeCircle, fakeDonut, fromDrill, proteans, spreadHits, stackHit, weapons, yourMark } from "../../pictures/helpers";
 import { AXE_SPREAD_SPOTS, AXE_TANKS, atAngle, CLOCK, faceApproach, type JumpWeapon, type JumpWeaponType, TORNADO_BAITS } from "./plan";
 import { buildJumpSet, HELD_TAG, heldWeapon, SCYTHE_CLEAVES } from "./scenes";
 
@@ -174,7 +174,13 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
     return {
       overlays: heldWeapon("scythe"),
       boss: d.boss,
-      after: [...d.overlays.filter((o) => o.t === "mark"), ...d.hits, ...cluster([50, 66], NONTANK, 3)],
+      // A tank's own mark is the drill's, on their spot; the cluster draws the others.
+      after: [
+        ...d.overlays.filter((o) => o.t === "mark"),
+        ...d.hits,
+        ...cluster([50, 66], NONTANK, 3),
+        ...(isTank(s) ? yourMark(d, s) : []),
+      ],
       answer: d.answer,
       options: [
         show([...SCYTHE_CLEAVES, ...TANKS_APART, ...cluster([50, 66], NONTANK, 3)]),
@@ -191,7 +197,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       overlays: [tag(50, 8, "0:18 WAS AXE")],
       boss: d.boss,
       before: [tag(...HELD_TAG, "?")],
-      after: [...d.overlays, ...d.hits, ...cluster([50, 66], NONTANK, 3)],
+      after: [...d.overlays, ...d.hits, ...cluster([50, 66], NONTANK, 3), ...(isTank(s) ? yourMark(d, s) : [])],
       answer: d.answer,
       options: [
         show([...SCYTHE_CLEAVES, ...heldWeapon("scythe"), ...TANKS_APART]),

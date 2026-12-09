@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { arenaPieces, type ClockFacts } from "../../lib/arenaPieces";
-import { HALO_R } from "../../lib/drawSizes";
 import { round2 } from "../../lib/geometry";
 import { markJobType, partyOf } from "../../lib/party";
 import { portalEdgeOf, type SplitEase, type SplitView, shownX, splitFramingOf } from "../../lib/splitFraming";
@@ -15,6 +14,7 @@ import { Shape } from "./Shape";
 import { TakenTether } from "./TakenTether";
 import { Tether } from "./Tether";
 import { TurningBoss } from "./TurningBoss";
+import { YouMark } from "./YouMark";
 import { ZoneArea } from "./ZoneArea";
 import { ZoneLabel } from "./ZoneLabel";
 
@@ -216,8 +216,7 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
                 transform={`translate(${round2(a.myStart[0])} ${round2(a.myStart[1])})`}
                 data-faded={a.faded.has(sc.party.role) || undefined}
               >
-                <circle className="runhalo" r={HALO_R} />
-                <Shape overlay={{ t: "mark", x: 0, y: 0, label: sc.party.role, jobType: markJobType(partyOf(sc.party.role).jobType) }} />
+                <YouMark you={sc.party.role} x={0} y={0} />
               </g>
             )}
             {last && !last.result.missed && (

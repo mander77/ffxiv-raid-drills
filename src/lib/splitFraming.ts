@@ -87,7 +87,7 @@ export type SplitSizes = NonNullable<ArenaSizes["split"]>;
     way), with a little room. The app's choice. */
 const PORTAL_ROOM = 3;
 /** How far in from the picture's edge your spots must stay for a framed platform: a mark and
-    its halo, with a little room. The app's choice. */
+    its glow, with a little room. The app's choice. */
 const MARK_ROOM = 5;
 
 /** What a split arena's picture shows: one platform ("west" or "east"), framed at the square
