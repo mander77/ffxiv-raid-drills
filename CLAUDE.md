@@ -247,7 +247,8 @@ src/hooks/           custom hooks: useTimeout, useScrollToTopOnNewTab, useCastTi
                      casts coming up, or the list of mechanics), useFightFrame (run code on
                      each frame of the fight clock), useFightKeys (the fight's keys: Space, the arrows, Enter),
                      useWindowKeydown (a page's keys, on the window), useMediaQuery, useIsWide (Tailwind's lg
-                     breakpoint), useFitToScreen, useTheme, useSectionInView (the section you have scrolled to)
+                     breakpoint), useFitToScreen, useFitsScreen (an element no taller than the screen),
+                     useTheme, useSectionInView (the section you have scrolled to)
 src/lib/             cn() for class names; dom.ts: isPageKey (a key belongs to the page, not to a
                      button, an input, a dialog or a menu) and prefersLessMotion; reloadOnce.ts:
                      reloads the page once per visit when a file of an old build is gone
