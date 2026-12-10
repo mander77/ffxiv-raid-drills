@@ -161,7 +161,9 @@ export function HomePage() {
                       ) : (
                         <Badge variant="secondary">Reference</Badge>
                       )}
-                      <CardTitle className="font-display text-xl tracking-wide">{c.name}</CardTitle>
+                      <CardTitle className="font-display text-xl tracking-wide">
+                        <h3>{c.name}</h3>
+                      </CardTitle>
                       <CardDescription>{c.about}</CardDescription>
                     </CardHeader>
                   </Card>

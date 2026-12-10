@@ -34,7 +34,9 @@ export function RunScore({ fight, results, stopped, onAgain, onWatch }: RunScore
       <CardHeader>
         <CardDescription>Full fight · {stopped ? `Stopped at mechanic ${reached} of ${fight.segs.length}` : "Done"}</CardDescription>
         <CardTitle className="font-display text-2xl tracking-wide">
-          {correct} of {all.length} spots correct
+          <h2>
+            {correct} of {all.length} spots correct
+          </h2>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">

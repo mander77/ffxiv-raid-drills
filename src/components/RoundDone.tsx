@@ -15,7 +15,9 @@ export function RoundDone({ correct, done, onAgain }: RoundDoneProps) {
       <CardHeader>
         <CardDescription>Round done</CardDescription>
         <CardTitle className="font-display text-2xl tracking-wide">
-          {correct} of {done} correct ({pct}%)
+          <h2>
+            {correct} of {done} correct ({pct}%)
+          </h2>
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">

@@ -39,7 +39,7 @@ test("a quick round asks the fight's timed cards, at most 12, and an answer coun
   // The test fight has two cards: one Learn card and one Timeline card.
   open("/challenge");
   const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: "Start" }));
+  await user.click(screen.getByRole("button", { name: "Start the Quick Round" }));
   assert.ok(screen.getByText(/Card 1 of 2/));
   assert.ok(screen.getByText("Read"), "the timer starts with the time to read");
   const answers = within(screen.getByRole("group", { name: "Answers" })).getAllByRole("button");
@@ -57,7 +57,7 @@ test("a quick round asks the fight's timed cards, at most 12, and an answer coun
 test("the quick round has its own address, and Quit goes back to the start", async () => {
   open("/challenge");
   const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: "Start" }));
+  await user.click(screen.getByRole("button", { name: "Start the Quick Round" }));
   assert.equal(where(), "/challenge/quick");
   await user.click(screen.getByRole("button", { name: "Quit" }));
   assert.equal(where(), "/challenge");

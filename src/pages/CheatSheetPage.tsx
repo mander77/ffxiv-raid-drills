@@ -71,9 +71,11 @@ function MechanicCard({ entry, you: role }: MechanicCardProps) {
   return (
     <Card className="gap-3 py-4">
       <CardHeader className="px-4">
-        <CardTitle className="flex items-baseline gap-2">
-          <span className="font-mono text-sm text-muted-foreground tabular-nums">{card.time}</span>
-          <span className="font-display text-lg tracking-wide">{entry.name}</span>
+        <CardTitle>
+          <h4 className="flex items-baseline gap-2">
+            <span className="font-mono text-sm text-muted-foreground tabular-nums">{card.time}</span>
+            <span className="font-display text-lg tracking-wide">{entry.name}</span>
+          </h4>
         </CardTitle>
       </CardHeader>
       {/* From tablet width the text sits beside the picture; on a phone, under it. */}
@@ -255,7 +257,9 @@ function Section({ id, title, children }: SectionProps) {
   return (
     <Card id={id} className="scroll-mt-32">
       <CardHeader>
-        <CardTitle className="font-display text-lg tracking-wide">{title}</CardTitle>
+        <CardTitle className="font-display text-lg tracking-wide">
+          <h2>{title}</h2>
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">{children}</CardContent>
     </Card>

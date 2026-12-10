@@ -143,6 +143,8 @@ function FightTimeSlider({ end, onSeek }: FightTimeSliderProps) {
   return (
     <Slider
       aria-label="Fight time"
+      // A screen reader reads the time as the clock shows it, "1:23 of 10:45", not "83.4".
+      aria-valuetext={`${clock(t)} of ${clock(end)}`}
       min={0}
       max={end}
       step={0.1}

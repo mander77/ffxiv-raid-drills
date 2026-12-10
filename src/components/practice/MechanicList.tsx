@@ -9,6 +9,7 @@ import { drillsFor, kindsOf, soakOf } from "../../lib/practice";
 import { useRoleStore } from "../../stores/role";
 import type { Drill, Role } from "../../types";
 import { CastSquare } from "../CastSquare";
+import { Button } from "../ui/button";
 
 /** The mechanics, given in fight order, under their phases. */
 // TS note: reduce builds the list of phases, each with its mechanics, in fight order.
@@ -241,19 +242,17 @@ function PhaseButtons({ phases, inView, onPick }: PhaseButtonsProps) {
   return (
     <nav aria-label="Phases" className="flex gap-1">
       {phases.map((name, i) => (
-        <button
+        <Button
           key={name}
-          type="button"
+          variant={i === inView ? "current" : "outline"}
+          size="sm"
           title={name}
           aria-current={i === inView ? "location" : undefined}
           onClick={() => onPick(i)}
-          className={cn(
-            "h-7 flex-1 rounded-md border bg-card text-xs font-semibold outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
-            "aria-[current=location]:bg-highlight aria-[current=location]:text-highlight-foreground",
-          )}
+          className="flex-1"
         >
           {name.split(":")[0].replace("Phase ", "P")}
-        </button>
+        </Button>
       ))}
     </nav>
   );
@@ -278,12 +277,12 @@ function Row({ drill: d, you, axis, current, onRef, onClick }: RowProps) {
     <Link
       ref={current ? onRef : undefined}
       to={link(`/practice/${d.id}`)}
-      aria-current={current ? "step" : undefined}
+      aria-current={current ? "page" : undefined}
       draggable={false}
       onClick={(e) => onClick(e, d.id)}
       className={cn(
-        "rounded-md outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
-        "aria-[current=step]:bg-highlight aria-[current=step]:font-semibold aria-[current=step]:text-highlight-foreground",
+        "group rounded-md outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring",
+        "aria-[current=page]:bg-highlight aria-[current=page]:font-semibold aria-[current=page]:text-highlight-foreground",
         look.row,
       )}
     >
@@ -294,7 +293,11 @@ function Row({ drill: d, you, axis, current, onRef, onClick }: RowProps) {
         ))}
       </span>
       <span className={look.name}>
-        {axis === "y" && <span className="block font-mono text-2xs text-muted-foreground">{d.time}</span>}
+        {axis === "y" && (
+          <span className="block font-mono text-2xs text-muted-foreground group-aria-[current=page]:text-highlight-foreground">
+            {d.time}
+          </span>
+        )}
         {d.title}
       </span>
     </Link>

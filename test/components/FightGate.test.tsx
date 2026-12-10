@@ -34,7 +34,7 @@ test("every tab of the test fight opens from its own address, with its links ins
   assert.ok(await screen.findByRole("link", { name: "Test guide" }));
   cleanup();
   await renderAppAt("/test/challenge");
-  assert.ok(await screen.findByRole("button", { name: "Start" }));
+  assert.ok(await screen.findByRole("button", { name: "Start the Quick Round" }));
 });
 
 test("an unknown fight opens the fight list", async () => {

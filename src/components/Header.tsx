@@ -29,8 +29,9 @@ export function Header() {
       <PageContainer className="grid grid-cols-[1fr_auto] items-center gap-x-6 gap-y-2 pt-3">
         {/* The first row spans the whole width, so the strats fit beside the name. */}
         <div className="col-span-2 flex flex-wrap items-center gap-x-4 gap-y-2">
-          {/* The site name is a link to Home, as on most sites. */}
-          <h1 className="font-display text-2xl tracking-wide">
+          {/* The site name is a link to Home, as on most sites. It is not a heading: each page
+              draws its own <h1>. */}
+          <p className="font-display text-2xl tracking-wide">
             <Link
               to={link("/")}
               className="inline-flex items-center gap-2 rounded-md hover:opacity-90 focus-visible:ring-3 focus-visible:ring-highlight focus-visible:outline-hidden"
@@ -38,7 +39,7 @@ export function Header() {
               <TitleIcon />
               FFXIV Raid Drills
             </Link>
-          </h1>
+          </p>
           {/* Light/dark and Share: on the name's line on a phone, at the far right on a wide screen. */}
           <div className="ml-auto flex items-center self-start lg:order-last">
             <ModeToggle />

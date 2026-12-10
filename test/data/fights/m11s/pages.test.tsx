@@ -186,7 +186,7 @@ describe("ChallengePage", () => {
   test("a quick round asks 12 timed cards, and an answer counts in its score only", async () => {
     open("/challenge");
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Start" }));
+    await user.click(screen.getByRole("button", { name: "Start the Quick Round" }));
     assert.ok(screen.getByText(/Card 1 of 12/));
     assert.ok(screen.getByText("Read"), "the timer starts with the time to read");
     const answers = within(screen.getByRole("group", { name: "Answers" })).getAllByRole("button");

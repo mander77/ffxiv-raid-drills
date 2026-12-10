@@ -24,6 +24,9 @@ const buttonVariants = cva(
         // A button on the header's slate band: its light text, and a faint light fill under the
         // pointer in both modes, where ghost's dark: hover would win.
         header: "text-header-foreground hover:bg-header-hover hover:text-header-foreground",
+        // The place you are on, such as the phase in view, in the celery highlight in both modes,
+        // where outline's dark: fill would hide it.
+        current: "border border-highlight bg-highlight text-highlight-foreground shadow-xs hover:bg-highlight/90",
       },
       size: {
         default: "h-9 px-4 py-2 has-[>svg]:px-3",

@@ -60,7 +60,7 @@ for (const [axis, along] of [
     // Each mechanic's square names what you do in it, for a pointer that rests on it.
     assert.ok(within(within(nav).getByRole("link", { name: /Test Spread$/ })).getByTitle("Spread"));
     assert.deepEqual(
-      links.filter((a) => a.getAttribute("aria-current") === "step").map((a) => a.getAttribute("href")),
+      links.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.getAttribute("href")),
       [`/practice/${IN_ORDER[IN_ORDER.length - 1].id}`],
     );
     // One heading per phase.
