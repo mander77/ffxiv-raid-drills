@@ -11,22 +11,25 @@ import { ROLE_NAMES } from "./party";
 import { restSpot } from "./rest";
 import { sceneRocksAt } from "./rocks";
 import { type Stop, showOf } from "./route";
+import { SPREAD_APART } from "./spreadMarks";
 
-/** How far from the middle of a stack another player stands, so every mark shows.
-    The app's choice: a mark is 4.8 units across. */
-const WITH_YOU = 6;
+/** How far from the middle of a stack another player stands. The app's choice (owner, issue
+    #486): a tight cluster that reads as a stack, the same as marks fanned out on one point
+    (spreadMarks). On this ring the eight roles' neighbours stand SPREAD_APART apart, so the
+    drawing leaves them where they are. */
+const WITH_YOU = 4;
 
 /** Where player `who` stands in a stack at `spot` (with you, or with another player there): on a
     small ring around it, each role at its own angle, so the marks do not cover each other or the
     player in the middle. */
 export const stackedAt = (who: Role, spot: Point): Point => polar(22.5 + 45 * ROLE_NAMES.indexOf(who), WITH_YOU, spot);
 
-/** How far apart two players in a stack stand, at least: as far as on the ring of stackedAt. */
-const APART = 4.6;
+/** How far apart two players in a stack stand, at least: as far as the drawing keeps two marks. */
+const APART = SPREAD_APART;
 /** How close two players in a tight area may stand: their marks overlap a little, and both show. */
 const TIGHT = 2.6;
 /** The rings tried around a stack, in arena units, and the step between the spots on each, in degrees. */
-const RINGS = [TIGHT, APART, WITH_YOU, 9, 12, 15, 18],
+const RINGS = [TIGHT, APART, WITH_YOU, 6, 9, 12, 15, 18],
   ARC = 15;
 
 /** Where the players `who` stand in a stack at `spot`: each on the free spot nearest to it, at

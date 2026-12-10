@@ -23,7 +23,7 @@ import { restSpot } from "../../../../src/lib/rest";
 import type { StepResult } from "../../../../src/types";
 import { CODES, eachOf, variantOf } from "../../../codes";
 import { MANY_FIGHTS_TIMEOUT } from "../../../fights";
-import { nearDrawn } from "../../../points";
+import { near, nearDrawn } from "../../../points";
 import { render as renderIn } from "../../../render";
 import { rolesOf } from "../../../roles";
 
@@ -551,7 +551,8 @@ test("Void Stardust into the weapons: after Comet, no tank or melee mark stays o
   const fixed = spreadMarks().flatMap((o) => (o.t === "mark" ? [[o.label, [round2(o.x), round2(o.y)]] as const] : []));
   // Comet is asked (step 4): the tanks and melee are already on their spots.
   const asked = marksAfter(4);
-  for (const [l, p] of fixed) assert.deepEqual(asked.get(l), p, `${l} on its spread spot while Comet is asked`);
+  // The drawing may nudge a mark a little off its spot, away from a mark close to it (spreadMarks).
+  for (const [l, p] of fixed) assert.ok(near(asked.get(l), p, 0.5), `${l} on its spread spot while Comet is asked`);
   // Comet and the first weapon are answered: they have moved on to the weapon.
   const later = marksAfter(6);
   for (const [l, p] of fixed) assert.notDeepEqual(later.get(l), p, `${l} left its spread spot`);

@@ -8,16 +8,17 @@ import { packAround, partyRoutes, partyStart, partyWent, stackedAt, withYourSpot
 import { restOf } from "../../src/lib/rest";
 import { sceneRocksAt } from "../../src/lib/rocks";
 import { correctRoute, runnerAt } from "../../src/lib/route";
+import { SPREAD_APART } from "../../src/lib/spreadMarks";
 import type { Point, Role } from "../../src/types";
 import { CODES } from "../codes";
 import { ENGINE_FIGHTS } from "../fights";
 import { knownOf } from "../known";
 import { correctResults, drillsWithParty, fightOf, partyAfter, scenesOf } from "../party";
-import { nearDrawn } from "../points";
+import { HALF_MARK, nearDrawn } from "../points";
 
-/** How close two marks may stand: closer, one hides the other. A mark is 4.8 units across; in a
-    tight area (a rock's shadow, a puddle spot) the players stand 2.6 apart, and both marks show. */
-const APART = 2.5;
+/** How close two players may stand: half a mark (HALF_MARK), so they never share one spot. The
+    drawing spreads marks closer than SPREAD_APART a little more (spreadMarks), so each shows. */
+const APART = HALF_MARK;
 
 describe.each(ENGINE_FIGHTS)("$id", (data) => {
   const reach = { hitbox: data.arena.hitbox, melee: data.arena.melee },
@@ -209,7 +210,7 @@ test("packAround: with no area, or room in it, each player stands on their own r
 });
 
 test("packAround: in a tight area every player stays inside it, apart enough that each mark shows", () => {
-  // A strip 6 units wide: the plain ring (6 units out) does not fit in it.
+  // A strip 6 units wide: the plain ring (4 units out) does not fit in it.
   const strip = (p: Point): boolean => Math.abs(p[1] - STACK[1]) <= 3;
   const spots = [...packAround(SIX, STACK, strip).values()];
   assert.lengthOf(spots, SIX.length);
@@ -223,13 +224,13 @@ test("packAround: a player leaves the clear part of the area only when it has no
     west = (p: Point): boolean => p[0] <= STACK[0];
   const spots = [...packAround(SIX, STACK, area, west).values()];
   for (const p of spots) assert.isTrue(west(p) && area(p), `${p} is west, in the area`);
-  assert.isAtLeast(closest(spots), 4.6 - 1e-9, "as far apart as on the ring");
+  assert.isAtLeast(closest(spots), SPREAD_APART - 1e-9, "as far apart as the drawing keeps marks");
 });
 
 test("packAround: an area with no room at all still gives each player a spot of their own", () => {
   const spots = [...packAround(SIX, STACK, () => false).values()];
   assert.lengthOf(spots, SIX.length);
-  assert.isAtLeast(closest(spots), 4.6 - 1e-9, "every mark shows");
+  assert.isAtLeast(closest(spots), SPREAD_APART - 1e-9, "every mark shows");
   // The same stack looks the same every time.
   assert.deepEqual(
     packAround(SIX, STACK, () => false),
