@@ -1,7 +1,11 @@
 // The HUD: the prompt above the arena, and the boss's cast bar.
 
-import { activeSeg, askFrom, type FightState, lookHold, showingResult, upcoming } from "./clock";
+import { activeSeg, askFrom, crowdAt, type FightState, lookHold, showingResult, upcoming } from "./clock";
 import { CAST_MAX, TIMELINE_KEEP, URGENT } from "./times";
+
+/** What the prompt and Watch's panel say while a crowd mechanic is on: one you do not play
+    (Fight.crowd), so you have nothing to do. The owner's wording. */
+export const CROWD_LINE = "You do not resolve this mechanic.";
 
 /** The prompt above the arena: its tone (its colours), the badge on its left, and its text, plus the countdown
     ring around the boss (null to hide it). */
@@ -73,6 +77,7 @@ export function promptOf(s: FightState): Prompt {
       ring: s.paused ? null : { empty: 1 - Math.min(1, left / Math.max(0.1, seg.due[j] - start)), urgent: left <= URGENT && !watch },
     };
   }
+  if (!seg && crowdAt(f, s.t)) return { tone: "idle", count: "", text: CROWD_LINE, ring: null };
   // Between mechanics: the next mechanic, named apart from the cast bar's next cast. No seconds:
   // the run's 3-2-1 over the arena counts them.
   const upNext = upcoming(f, s.t);

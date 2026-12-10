@@ -3,7 +3,7 @@ import type { CastControls } from "../../hooks/useCastTimeline";
 import { useFightClock } from "../../hooks/useFightClock";
 import { FightFrameContext } from "../../hooks/useFightFrame";
 import { useFightKeys } from "../../hooks/useFightKeys";
-import { activeSeg, askTime, CAST_GO_LEAD, nextSeg, pauseClock, stepGoTime } from "../../lib/fight";
+import { activeSeg, askTime, CAST_GO_LEAD, crowdAt, nextMechanic, pauseClock, stepGoTime } from "../../lib/fight";
 import type { Speed } from "../../stores/settings";
 import type { Fight, FightSeg, Role } from "../../types";
 import { PlayLayout } from "../PlayLayout";
@@ -52,12 +52,15 @@ export function WatchScreen({ fight, you: role, startTime, speed, onSpeed, onDon
   function goToSeg(seg: FightSeg): void {
     seekTo(clockRef.current.paused ? askTime(clockRef.current.fight, seg, 0) : seg.from);
   }
-  /** Paused at the end of a mechanic: go to the next one. Returns whether it went. */
+  /** Paused at the end of a mechanic, or on a crowd mechanic (nothing to watch you do): go to the
+      next one, the crowd ones too. Returns whether it went. */
   function goToNextSeg(): boolean {
     const s = clockRef.current;
+    if (!s.paused) return false;
     const si = activeSeg(s.fight, s.t);
-    const upNext = si >= 0 ? nextSeg(s.fight, si) : null;
-    if (!s.paused || !upNext || s.results[si].length < s.fight.segs[si].due.length) return false;
+    const on = si >= 0 ? s.fight.segs[si] : crowdAt(s.fight, s.t);
+    const upNext = on ? nextMechanic(s.fight, on) : null;
+    if (!upNext || (si >= 0 && s.results[si].length < s.fight.segs[si].due.length)) return false;
     goToSeg(upNext);
     return true;
   }

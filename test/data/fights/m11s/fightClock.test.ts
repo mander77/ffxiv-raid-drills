@@ -7,9 +7,15 @@ import {
   activeSeg,
   answerFightStep,
   askFrom,
+  CROWD_LINE,
   castsAhead,
   hitsGoneOff,
+  mechanicAt,
+  mechanicsOf,
   newFightState,
+  nextMechanic,
+  previousMechanic,
+  promptOf,
   seek,
   takeTethersShown,
   tethersResolved,
@@ -44,6 +50,41 @@ describe("where the fight is", () => {
     ]);
     expect(activeSeg(f, cactbot("Heartbreak Kick 3", 3) + 0.3)).toBe(si);
     expect(activeSeg(f, cactbot("Heartbreak Kick 7") + 3)).toBe(si);
+  });
+});
+
+describe("Great Wall of Fire, which a healer does not play", () => {
+  // Seen on the live site as H1 with the code EMKW: Next went from the tornadoes to Orbital Omen.
+  const h1 = () => buildFight("H1", "EMKW");
+
+  test("Watch's mechanic row stops at both, between the mechanics around them", () => {
+    const f = h1();
+    const walls = mechanicsOf(f).filter((seg) => seg.title === "Great Wall of Fire");
+    expect(walls.map((seg) => seg.from)).toEqual([1, 2].map((n) => castStart("GreatWallOfFireCast", "Great Wall of Fire (castbar)", n)));
+    for (const wall of walls) {
+      expect(f.segs).not.toContain(wall);
+      const before = previousMechanic(f, wall.from);
+      expect(before && nextMechanic(f, before)).toBe(wall);
+      expect(mechanicAt(f, wall.from + 1)).toBe(wall);
+    }
+    expect(nextMechanic(f, walls[0])?.title).toBe("Orbital Omen");
+  });
+
+  test("the prompt says you do not resolve it, and asks nothing", () => {
+    const s = newFightState("watch", h1(), { paused: true });
+    const wall = mechanicsOf(s.fight).find((seg) => seg.title === "Great Wall of Fire");
+    seek(s, (wall?.from ?? 0) + 1);
+    expect(activeSeg(s.fight, s.t)).toBe(-1);
+    expect(promptOf(s).text).toBe(CROWD_LINE);
+  });
+
+  test("a tank plays it, and the OT's first one shows once, as the one they play", () => {
+    for (const role of ["MT", "OT"] as const) {
+      const f = buildFight(role, "EMKW");
+      const walls = mechanicsOf(f).filter((seg) => seg.title === "Great Wall of Fire");
+      expect(walls.length, role).toBe(2);
+      for (const wall of walls) expect(f.segs, role).toContain(wall);
+    }
   });
 });
 

@@ -667,7 +667,8 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   The **rest formation** is where everyone, you too, stands between mechanics (`restSpot`): the
   tanks in front of the boss, the six others on his back in max melee. The **crowd** is the
   mechanics you do not play that the others still do (`Fight.crowd`: Great Wall of Fire for a
-  player who is not a tank); only their party spots are read. A **pre-position** is a spot a player
+  player who is not a tank); only their party spots are read, and the clock lists them among
+  the mechanics (`mechanicsOf`), with nothing to answer. A **pre-position** is a spot a player
   goes to before a mechanic shows, when its first move is known in advance (`FightSeg.pre`,
   `FightSeg.partyPre`, `Stop.pre`).
 - **Stack marker**: the marker on the player a stack goes on (`{t:"stackMark"}`). A scene's

@@ -36,3 +36,28 @@ test("Space plays and pauses, and tells the address the moment it paused at", as
   assert.isNumber(onPause.mock.calls.at(-1)?.[0], "paused at a moment");
   assert.ok(screen.getByText("Paused"));
 });
+
+test("paused at the end of a mechanic, Enter goes on to a crowd mechanic you do not play", async () => {
+  const last = FIGHT.segs[FIGHT.segs.length - 1];
+  const buster = FIGHT.crowd?.[0];
+  const onPause = vi.fn();
+  render(
+    <WatchScreen
+      fight={FIGHT}
+      you="H1"
+      startTime={last.due[last.due.length - 1] + 1}
+      speed={1}
+      onSpeed={noop}
+      onDone={noop}
+      onPause={onPause}
+      onNewFight={noop}
+    />,
+    { wrapper: TooltipProvider },
+  );
+  // The first frame gives the correct moves the clock opened past.
+  assert.ok(await screen.findByRole("button", { name: `Next: ${buster?.title}` }));
+  await userEvent.setup().keyboard("{Enter}");
+  assert.deepEqual(onPause.mock.calls.at(-1), [buster?.from]);
+  assert.ok(await screen.findByRole("heading", { name: buster?.title }));
+  assert.ok(screen.getByText("You do not resolve this mechanic."));
+});
