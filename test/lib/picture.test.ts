@@ -142,8 +142,8 @@ test("drillPicture fails on a step whose zone depends on earlier answers", () =>
   const drill: Drill = {
     ...TEST_FIGHT.drills[0],
     id: "t-no-zone",
-    build: (s, v) => {
-      const sc = TEST_FIGHT.drills[0].build(s, v);
+    build: (role, v) => {
+      const sc = TEST_FIGHT.drills[0].build(role, v);
       return { ...sc, steps: [{ ...sc.steps[0], zone: undefined, zoneFrom: () => ({ c: [50, 80], r: 10 }) }] };
     },
   };

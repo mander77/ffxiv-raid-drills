@@ -44,7 +44,7 @@ function raidwideCard(id: string, order: number, i: number, after: string, time:
     order,
     phase: phaseNear(ABILITIES, sec(time)),
     time,
-    build: (s) => {
+    build: (role) => {
       const correct = TIMELINE[j],
         between = TIMELINE.slice(i + 1, j);
       const others = shuffle(RAIDWIDE_NAMES.filter((n) => n !== correct.n)).slice(0, 3);
@@ -67,7 +67,7 @@ function raidwideCard(id: string, order: number, i: number, after: string, time:
       return {
         prompt: "It is just after " + after + " (" + time + "). Which raidwide comes next, so you can plan a mitigation for it?",
         options: [{ t: correct.n + (j > i && correct.n === after ? " again" : ""), correct: true }, ...others.map((n) => ({ t: n }))],
-        why: [...when, ...correct.job(s)],
+        why: [...when, ...correct.job(role)],
         rule: ["Know the next raidwide and whether it is soon, so your mitigation is ready."],
       };
     },
@@ -80,7 +80,7 @@ TIMELINE.slice(0, -1).forEach((ev, i) => {
     order: i,
     phase: phaseNear(ABILITIES, sec(ev.t)),
     time: ev.t,
-    build: (s) => {
+    build: (role) => {
       const correct = TIMELINE[i + 1];
       const names = new Set([correct.n, ev.n]);
       const picks: TimelineRow[] = [];
@@ -93,7 +93,7 @@ TIMELINE.slice(0, -1).forEach((ev, i) => {
       return {
         prompt: ev.n + " (" + ev.t + ") just happened. What comes next?",
         options: [{ t: correct.n, correct: true }, ...picks.map((p) => ({ t: p.n }))],
-        why: ["Next is " + correct.n + " at " + correct.t + ".", ...correct.job(s)],
+        why: ["Next is " + correct.n + " at " + correct.t + ".", ...correct.job(role)],
         rule: ["Know the next thing, and you know how long you have."],
       };
     },

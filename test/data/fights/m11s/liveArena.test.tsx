@@ -283,13 +283,13 @@ test.each(["m-split-tower", "m-split-fire", "m-split-towers2"])(
     const drill = practiceDrill(M11S, id);
     // Three codes of each variant: with your tether and without. Drawing every code is too slow.
     const codes = (drill.variants ?? []).flatMap((v) => CODES.filter((c) => variantOf(drill, c) === v).slice(0, 3));
-    for (const s of rolesOf(M11S, id))
+    for (const role of rolesOf(M11S, id))
       eachOf(codes, (code) => {
-        const { scene } = buildPattern(drill, s, code),
+        const { scene } = buildPattern(drill, role, code),
           others = scene.tethers?.party ?? {},
           portals = scene.overlays.flatMap((o) => (o.t === "portal" && !o.vert ? [[o.x, o.y]] : []));
         // Four tethers in a round: yours when you have one, and each other tethered player's.
-        assert.equal(Object.keys(others).length + (scene.tethers?.you ? 1 : 0), 4, `${s}: four tethered players`);
+        assert.equal(Object.keys(others).length + (scene.tethers?.you ? 1 : 0), 4, `${role}: four tethered players`);
         const results: StepResult[] = [];
         const { container, rerender, unmount } = render(
           <LiveArena scene={scene} quarterTurns={0} results={[]} showLast={false} hint={false} />,
@@ -301,16 +301,16 @@ test.each(["m-split-tower", "m-split-fire", "m-split-towers2"])(
           for (const [who, portal] of Object.entries(others)) {
             assert.ok(
               portals.some((p) => samePoint(p, portal)),
-              `${s}: ${who}'s portal is on the arena`,
+              `${role}: ${who}'s portal is on the arena`,
             );
             const at = marks.get(who);
-            assert.ok(at, `${s}: ${who} is drawn`);
+            assert.ok(at, `${role}: ${who} is drawn`);
             assert.ok(
               cords.some((c) => samePoint(c.from, portal) && samePoint(c.to, at) && c.other),
-              `${s} after ${results.length} answers: ${who}'s lighter tether runs from their portal to their mark`,
+              `${role} after ${results.length} answers: ${who}'s lighter tether runs from their portal to their mark`,
             );
           }
-          assert.equal(new Set(cords.map((c) => c.from.join())).size, cords.length, `${s}: one tether to each portal`);
+          assert.equal(new Set(cords.map((c) => c.from.join())).size, cords.length, `${role}: one tether to each portal`);
           const st = scene.steps[results.length];
           if (!st) break;
           const z = stepZone(st, results);

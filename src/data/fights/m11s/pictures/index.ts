@@ -23,7 +23,7 @@ import { OTHER_PICTURES } from "./others";
     one, and that `options` has one preview for each of its answers, in the question's order. */
 // TS note: Partial<Record<string, ...>> says any key may be missing, so a lookup returns
 // the function or undefined, and the caller must check before it calls it.
-const PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
+const PICTURES: Partial<Record<string, (role: Role) => Picture>> = {
   ...WEAPONS_PICTURES,
   ...VOID_PICTURES,
   ...DANCE_PICTURES,
@@ -36,7 +36,7 @@ const PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
 
 /* Where the players stand on each answer picture (you too, where it does not draw you), for the pictures that do not get it from
    their drill step (fromDrill). */
-const PARTY_OF: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>>> = {
+const PARTY_OF: Partial<Record<string, (role: Role) => Partial<Record<Role, Point>>>> = {
   ...WEAPONS_PARTY,
   ...VOID_PARTY,
   ...DANCE_PARTY,
@@ -49,13 +49,13 @@ const PARTY_OF: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>
     picture: from its drill step, from PARTY_OF, or else everyone, you too, in the rest formation
     around the boss (a card about an order or a time, with no one moment of the drill). */
 // TS note: Object.fromEntries builds the same kind of map back from [id, function] pairs.
-export const LEARN_PICTURES: Partial<Record<string, (s: Role) => Picture>> = Object.fromEntries(
+export const LEARN_PICTURES: Partial<Record<string, (role: Role) => Picture>> = Object.fromEntries(
   Object.entries(PICTURES).flatMap(([id, fn]) => {
     if (!fn) return [];
-    const withParty = (s: Role): Picture => {
-      const f = fn(s),
+    const withParty = (role: Role): Picture => {
+      const f = fn(role),
         own = PARTY_OF[id];
-      return { ...f, party: own ? own(s) : (f.party ?? (f.split ? {} : restParty(f.boss ?? BOSS))) };
+      return { ...f, party: own ? own(role) : (f.party ?? (f.split ? {} : restParty(f.boss ?? BOSS))) };
     };
     return [[id, withParty]];
   }),

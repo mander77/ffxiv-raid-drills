@@ -254,5 +254,5 @@ export interface Drill {
   follows?: { variant?: string; pick?: string };
   // TS note: a drill's build function may take fewer parameters than this type lists.
   // `s => ({...})` still fits `(s, v, pick) => Scene`, just as JavaScript ignores extra arguments.
-  build: (s: Role, v: string | null, pick?: string) => Scene;
+  build: (role: Role, v: string | null, pick?: string) => Scene;
 }

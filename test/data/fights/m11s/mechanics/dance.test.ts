@@ -22,15 +22,15 @@ test("Dance of Domination: every pair spot is clear of the 10-yalm Hurricane Exp
   // tank's spot, with a smaller circle: that spot is close to two lines.
   const drill = drillById("m-dance");
   const SUPPORT_OF: Partial<Record<Role, Role>> = { M1: "MT", M2: "OT", R1: "H1", R2: "H2" };
-  for (const s of READY_ROLES) {
-    const z = zoneOf(drill.build(s, null).steps[0].zone);
+  for (const role of READY_ROLES) {
+    const z = zoneOf(drill.build(role, null).steps[0].zone);
     if (!("c" in z)) throw new Error("a pair spot is a circle");
-    assert.deepEqual(z.c, DANCE_PAIRS[SUPPORT_OF[s] ?? s], s);
-    if (partyOf(s).jobType === "Healer" || partyOf(s).jobType === "Ranged") assert.equal(z.r, 5, s);
-    else assert.isAtLeast(z.r, 2.5, s);
+    assert.deepEqual(z.c, DANCE_PAIRS[SUPPORT_OF[role] ?? role], role);
+    if (partyOf(role).jobType === "Healer" || partyOf(role).jobType === "Ranged") assert.equal(z.r, 5, role);
+    else assert.isAtLeast(z.r, 2.5, role);
   }
   // The pair shares the 6-yalm Eye of the Hurricane stack where it stands.
   const at: Point = [30, 90];
-  for (const s of READY_ROLES)
-    assert.deepEqual(drill.build(s, null).steps[0].revealOnSpot?.(at), [ATTACK.circle(at, bossmod("EyeOfTheHurricane").range)]);
+  for (const role of READY_ROLES)
+    assert.deepEqual(drill.build(role, null).steps[0].revealOnSpot?.(at), [ATTACK.circle(at, bossmod("EyeOfTheHurricane").range)]);
 });

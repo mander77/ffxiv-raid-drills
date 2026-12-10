@@ -32,7 +32,7 @@ const GRID = 0.5;
 type Worst = Map<string, { bad: number; total: number; example: Point; attack: string; roles: Set<Role> }>;
 
 /** Answers each step of a scene with its correct spot, and samples each step's whole area. */
-function sweep(s: Role, where: string, scene: Scene, worst: Worst): void {
+function sweep(role: Role, where: string, scene: Scene, worst: Worst): void {
   const floor = scene.overlays.filter((o) => o.t === "puddle");
   const results: StepResult[] = [];
   scene.steps.forEach((step, i) => {
@@ -60,8 +60,8 @@ function sweep(s: Role, where: string, scene: Scene, worst: Worst): void {
       const key = `${where}, step ${i + 1}`;
       const prev = worst.get(key);
       if (bad && (!prev || bad / total > prev.bad / prev.total))
-        worst.set(key, { bad, total, example, attack, roles: new Set([...(prev?.roles ?? []), s]) });
-      else if (bad && prev) prev.roles.add(s);
+        worst.set(key, { bad, total, example, attack, roles: new Set([...(prev?.roles ?? []), role]) });
+      else if (bad && prev) prev.roles.add(role);
     }
     const p = step.stand ?? zoneCenter(zone);
     results.push({ spot: p, correct: true, zone, drop: step.drop ? p : null });
@@ -70,20 +70,20 @@ function sweep(s: Role, where: string, scene: Scene, worst: Worst): void {
 
 test(`every point of each correct area in ${fight.id} is out of its step's attacks`, () => {
   const worst: Worst = new Map();
-  for (const s of ROLES)
+  for (const role of ROLES)
     for (const code of CODES) {
-      for (const drill of fight.drills.filter((d) => drillFor(d, s)))
-        sweep(s, `Practice ${drill.id}`, buildPattern(drill, s, code).scene, worst);
-      for (const seg of fight.fullFight.build(s, code, fight.fullFight.random).segs)
-        sweep(s, `Full fight "${seg.title}"`, seg.scene, worst);
+      for (const drill of fight.drills.filter((d) => drillFor(d, role)))
+        sweep(role, `Practice ${drill.id}`, buildPattern(drill, role, code).scene, worst);
+      for (const seg of fight.fullFight.build(role, code, fight.fullFight.random).segs)
+        sweep(role, `Full fight "${seg.title}"`, seg.scene, worst);
     }
   // Every value of every pick, so a pattern that random codes rarely build is checked too.
-  for (const s of ROLES)
+  for (const role of ROLES)
     for (const row of fight.fullFight.rows)
       for (const [value] of row.options)
         for (const code of CODES.slice(0, 3))
-          for (const seg of fight.fullFight.build(s, code, { ...fight.fullFight.random, [row.key]: value }).segs)
-            sweep(s, `Full fight "${seg.title}"`, seg.scene, worst);
+          for (const seg of fight.fullFight.build(role, code, { ...fight.fullFight.random, [row.key]: value }).segs)
+            sweep(role, `Full fight "${seg.title}"`, seg.scene, worst);
   const found = [...worst]
     .sort(([a], [b]) => a.localeCompare(b))
     .map(

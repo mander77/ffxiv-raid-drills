@@ -51,35 +51,35 @@ const PARTS = Object.fromEntries(
 export const ROLE_NAMES: readonly Role[] = Object.keys(PARTS) as Role[];
 
 /** The two parts of a role: "H2" is Healer in light party 2. */
-export const partyOf = (s: Role): RoleParts => PARTS[s];
+export const partyOf = (role: Role): RoleParts => PARTS[role];
 
 /** The same job type in the other light party: "H1" gives "H2". */
-export const otherLightParty = (s: Role): Role => {
-  const { lp, jobType } = partyOf(s);
+export const otherLightParty = (role: Role): Role => {
+  const { lp, jobType } = partyOf(role);
   return roleName({ lp: lp === 1 ? 2 : 1, jobType });
 };
 
 /** True for a tank. */
-// TS note: `s is "MT" | "OT"` makes this a type guard, like isReadyRole below. Where it returns
-// true, the compiler knows s is "MT" or "OT", so `isTank(s) ? spots[s] : ...` can read a
+// TS note: `role is "MT" | "OT"` makes this a type guard, like isReadyRole below. Where it returns
+// true, the compiler knows role is "MT" or "OT", so `isTank(role) ? spots[role] : ...` can read a
 // Record<"MT" | "OT", Point> with no cast.
-export const isTank = (s: Role): s is "MT" | "OT" => s === "MT" || s === "OT";
+export const isTank = (role: Role): role is "MT" | "OT" => role === "MT" || role === "OT";
 
 /** The other tank. */
-export const otherTank = (s: Role): "MT" | "OT" => (s === "MT" ? "OT" : "MT");
+export const otherTank = (role: Role): "MT" | "OT" => (role === "MT" ? "OT" : "MT");
 
 /** Every other player, each at the spot `at` gives them. */
-export const partyBy = (s: Role, at: (x: Role) => PartySpot): PartySpots =>
-  Object.fromEntries(ROLE_NAMES.filter((x) => x !== s).map((x): [Role, PartySpot] => [x, at(x)]));
+export const partyBy = (role: Role, at: (x: Role) => PartySpot): PartySpots =>
+  Object.fromEntries(ROLE_NAMES.filter((x) => x !== role).map((x): [Role, PartySpot] => [x, at(x)]));
 
 /** True for a support: a tank or a healer. */
-export const isSupport = (s: Role): boolean => partyOf(s).jobType === "Tank" || partyOf(s).jobType === "Healer";
+export const isSupport = (role: Role): boolean => partyOf(role).jobType === "Tank" || partyOf(role).jobType === "Healer";
 
 /** True when a value is the name of a role you can pick. A saved setting can hold any value, so
     the role store checks it with this. */
-// TS note: the return type `s is ReadyRole` makes this a type guard. Where it returns true, the
-// compiler treats `s` as a ReadyRole, like `if (x is ReadyRole s)` in C#.
-export const isReadyRole = (s: unknown): s is ReadyRole => READY_ROLES.some((n) => n === s);
+// TS note: the return type `value is ReadyRole` makes this a type guard. Where it returns true, the
+// compiler treats `value` as a ReadyRole, like `if (x is ReadyRole value)` in C#.
+export const isReadyRole = (value: unknown): value is ReadyRole => READY_ROLES.some((n) => n === value);
 
 /** The colour of a job type's player mark. */
 export const markJobType = (jobType: JobType): MarkJobType => (jobType === "Tank" ? "T" : jobType === "Healer" ? "H" : "D");

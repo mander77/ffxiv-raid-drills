@@ -4,7 +4,7 @@ import { BOSS } from "../mechanics/shared";
 import { FAKE, fakeCircle } from "./helpers";
 
 /** These Learn pictures, by card id. */
-export const OTHER_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
+export const OTHER_PICTURES: Partial<Record<string, (role: Role) => Picture>> = {
   "k-charyb": () => {
     const mt = at(22.5, 20);
     return {

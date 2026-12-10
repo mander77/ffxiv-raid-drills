@@ -67,14 +67,14 @@ export const VOID_2_START_RULE: Lines = [
 
 export const AVALANCHE_RULE: Lines = ["Get knocked to the platform he does not face.", "Go to its far outer corner, away from his turn."];
 
-export const massiveRule = (s: Role): Lines => [
+export const massiveRule = (role: Role): Lines => [
   "Massive Meteor: all four stack.",
-  byJobType(s, { Healer: "Mitigate and heal.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
+  byJobType(role, { Healer: "Mitigate and heal.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
 ];
 
-export const kickRule = (s: Role): Lines => [
+export const kickRule = (role: Role): Lines => [
   "The tanks soak it with invulns, or the party soaks it.",
-  byJobType(s, {
+  byJobType(role, {
     Healer: "Heal between the hits.",
     Melee: "Tanks invuln it? Stay in max melee.",
     Ranged: "Tanks invuln it? Stay out of the tower.",

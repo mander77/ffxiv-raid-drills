@@ -44,32 +44,32 @@ export const RAW_STEEL: LearnGroup = {
       rule: RAW_STEEL_RULE,
     })),
     // A tank gets its own card, so the empty tank values in the spread card below never show.
-    mq("k-raw-axe", 1.1, P1, "0:18", (s) =>
-      isTank(s)
+    mq("k-raw-axe", 1.1, P1, "0:18", (role) =>
+      isTank(role)
         ? RAW_AXE_TANK
         : {
             prompt: "Raw Steel Trophy: the boss pulls out an axe. Where do you go?",
             options: [
               {
-                t: `Spread ${axeSpreadOf(s)}.`,
+                t: `Spread ${axeSpreadOf(role)}.`,
                 correct: true,
               },
               // The other light party's spot: the mirror image.
-              { t: `Spread ${axeSpreadOf(otherLightParty(s))}.` },
+              { t: `Spread ${axeSpreadOf(otherLightParty(role))}.` },
               { t: "Stack south behind the boss with the party." },
               { t: "Stack with the tanks in front of the boss." },
             ],
             why: [
               "The two tanks stack in front for a Shared Tank Buster.",
               "The other six each get an AoE, so they spread.",
-              byJobType(s, {
+              byJobType(role, {
                 Healer: `The healers take the far south spots: ${axeDirsOf(["H1", "H2"])}.`,
                 Melee: `The melee stay in max melee: ${axeDirsOf(["M1", "M2"])}.`,
                 Ranged: `The ranged take the walls: ${axeDirsOf(["R1", "R2"])}.`,
                 Tank: "",
               }),
             ],
-            rule: [`Axe: your spread spot is ${axeSpreadOf(s)}.`],
+            rule: [`Axe: your spread spot is ${axeSpreadOf(role)}.`],
           },
     ),
     mq("k-raw-second", 9, P1, "2:36", () => ({
@@ -111,11 +111,11 @@ export const WEAPONS: LearnGroup = {
       why: ["During the Assault Evolved cast, he faces his first weapon.", "After it, he goes clockwise through the other two."],
       rule: FIRST_WEAPON_RULE,
     })),
-    mq("k-sword", 3.1, P1, "0:50 to 1:45", (s) => ({
+    mq("k-sword", 3.1, P1, "0:50 to 1:45", (role) => ({
       prompt: "The boss jumps to the SWORD. Where do you go?",
       options: [
         {
-          t: byRole(s, {
+          t: byRole(role, {
             H1: "The pocket behind him on his left, on the side he jumped from. Light party 1 stacks on you.",
             H2: "The pocket behind him on his right, on the side he jumped from. Light party 2 stacks on you.",
             M1: "The pocket behind him on his left, on the side he jumped from. Stack with H1.",
@@ -128,7 +128,7 @@ export const WEAPONS: LearnGroup = {
           correct: true,
         },
         {
-          t: byRole(s, {
+          t: byRole(role, {
             H1: "The pocket behind him on his right. Your light party stacks on you.",
             H2: "The pocket behind him on his left. Your light party stacks on you.",
             M1: "The pocket behind him on his right. Stack with your healer.",
@@ -146,7 +146,7 @@ export const WEAPONS: LearnGroup = {
         "The sword's cross lines up with the way he jumped.",
         "Two safe pockets are on the side he came from.",
         "Light party 1 takes the left one, light party 2 the right one.",
-        byJobType(s, {
+        byJobType(role, {
           Healer: "Each pocket has a Light Party Stack on its healer, so your light party follows you.",
           Melee: "Each pocket has a Light Party Stack on its healer, so stack with yours.",
           Ranged: "Each pocket has a Light Party Stack on its healer, so stack with yours.",
@@ -156,7 +156,7 @@ export const WEAPONS: LearnGroup = {
       rule: [
         "Sword: look where he jumped from.",
         "Light party 1: left pocket. Light party 2: right pocket.",
-        byJobType(s, {
+        byJobType(role, {
           Healer: "Stand a few steps in from the inner corner. You are the stack.",
           Melee: "Stand a few steps in from the inner corner, with your healer.",
           Ranged: "Stand a few steps in from the inner corner, with your healer.",
@@ -179,11 +179,11 @@ export const WEAPONS: LearnGroup = {
       ],
       rule: [AXE_JUMP_RULE, "Stay out of the axe AoE."],
     })),
-    mq("k-scythe", 3.3, P1, "0:50 to 1:45", (s) => ({
+    mq("k-scythe", 3.3, P1, "0:50 to 1:45", (role) => ({
       prompt: "The boss jumps to the SCYTHE. Where do you go?",
       options: [
         {
-          t: byRole(s, {
+          t: byRole(role, {
             H1: "Close in, at the butt (handle end) of the scythe.",
             H2: "Close in, at the point (blade end) of the scythe.",
             M1: "Close in, relative SW: between the butt and directly behind the boss.",
@@ -196,7 +196,7 @@ export const WEAPONS: LearnGroup = {
           correct: true,
         },
         {
-          t: byRole(s, {
+          t: byRole(role, {
             H1: "Close in, at the point (blade end) of the scythe.",
             H2: "Close in, at the butt (handle end) of the scythe.",
             M1: "Close in, relative SE: between the point and directly behind the boss.",
@@ -214,7 +214,7 @@ export const WEAPONS: LearnGroup = {
         "The scythe puts a protean cone on every player.",
         "Every player takes their own clock spot close around him.",
         "Look Ahead: read the scythe on the floor before he lands.",
-        byJobType(s, {
+        byJobType(role, {
           Healer: "H1 takes the butt end, H2 takes the point end.",
           Melee: "M1 relative SW, by the butt. M2 relative SE, by the point.",
           Ranged: "R1 relative NW, by the butt. R2 relative NE, by the point.",
@@ -223,7 +223,7 @@ export const WEAPONS: LearnGroup = {
         "You do not need to work out his jump.",
       ],
       rule: [
-        byJobType(s, {
+        byJobType(role, {
           Healer: "Scythe: H1 at the butt, H2 at the point, close in.",
           Melee: "Scythe, close in: M1 relative SW, by the butt. M2 relative SE, by the point.",
           Ranged: "Scythe, close in: R1 relative NW, by the butt. R2 relative NE, by the point.",
@@ -269,11 +269,11 @@ export const ULTIMATE: LearnGroup = {
       ],
       rule: ["First spawn slightly west = clockwise.", "Slightly east = counterclockwise.", "The last weapon is always north."],
     })),
-    mq("k-ult-tornado", 12, P1, "3:46", (s) => ({
+    mq("k-ult-tornado", 12, P1, "3:46", (role) => ({
       prompt: "The tornadoes are up after the last weapon. Which one do you bait?",
       options: [
         {
-          t: byRole(s, {
+          t: byRole(role, {
             H1: "The west tornado (D), on its north side.",
             H2: "The east tornado (B), on its south side.",
             M1: "The west tornado (D), on its south side.",
@@ -286,7 +286,7 @@ export const ULTIMATE: LearnGroup = {
           correct: true,
         },
         {
-          t: byRole(s, {
+          t: byRole(role, {
             H1: "The east tornado (B), on its south side.",
             H2: "The west tornado (D), on its north side.",
             M1: "The south tornado (C), on its east side.",
@@ -298,7 +298,7 @@ export const ULTIMATE: LearnGroup = {
           }),
         },
         {
-          t: byJobType(s, {
+          t: byJobType(role, {
             Healer: "The north tornado (A), on its west side.",
             Melee: "The north tornado (A), on its west side.",
             Ranged: "The south tornado (C), on its west side.",

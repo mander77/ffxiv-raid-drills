@@ -13,9 +13,9 @@ import { DANCE_PAIRS } from "./plan";
 const pairDrawn = (p: Point): Point => (p[1] === 50 && p[0] < 30 ? [p[0] + 4.5, p[1]] : p[1] === 50 && p[0] > 70 ? [p[0] - 4.5, p[1]] : p);
 
 /** These Learn pictures, by card id. */
-export const DANCE_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
-  "k-dance": (s) => {
-    const d = fromDrill("m-dance", s),
+export const DANCE_PICTURES: Partial<Record<string, (role: Role) => Picture>> = {
+  "k-dance": (role) => {
+    const d = fromDrill("m-dance", role),
       pairs = [cluster(DANCE_PAIRS.H1, PAIRED.slice(4, 6), 2), cluster(DANCE_PAIRS.H2, PAIRED.slice(6, 8), 2)];
     const tankPairs = [eyeOfTheHurricane(DANCE_PAIRS.MT), eyeOfTheHurricane(DANCE_PAIRS.OT)];
     return {
@@ -24,7 +24,7 @@ export const DANCE_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       after: [
         RAIDWIDE,
         ...d.overlays,
-        ...byRole(s, {
+        ...byRole(role, {
           H1: pairs[0],
           H2: pairs[1],
           M1: cluster(pairDrawn(DANCE_PAIRS.MT), PAIRED.slice(0, 2), 1),
@@ -53,8 +53,8 @@ export const DANCE_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
     };
   },
   // The lines are turned so the open side is east. Then "new north" lands on a different side for each answer.
-  "k-dance-north": (s) => {
-    const lines = fromDrill("m-dance", s).overlays.map((o) => rotOverlay(o, 3)),
+  "k-dance-north": (role) => {
+    const lines = fromDrill("m-dance", role).overlays.map((o) => rotOverlay(o, 3)),
       open = rect(88, 12, 100, 88);
     const north = (p: Point): Overlay => tag(p[0], p[1], "NEW NORTH"),
       south = (p: Point): Overlay => tag(p[0], p[1], "NEW SOUTH");
@@ -71,10 +71,10 @@ export const DANCE_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       ],
     };
   },
-  "k-dance-pair": (s) => {
-    const d = fromDrill("m-dance", s),
-      d2 = fromDrill("m-dance", otherLightParty(s));
-    const partner = byRole<Role>(s, {
+  "k-dance-pair": (role) => {
+    const d = fromDrill("m-dance", role),
+      d2 = fromDrill("m-dance", otherLightParty(role));
+    const partner = byRole<Role>(role, {
       H1: "R1",
       H2: "R2",
       M1: "MT",
@@ -87,7 +87,7 @@ export const DANCE_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
     /** You and your pair partner at spot p, with the pair stack on you both. */
     const pair = (p: Point, z: ZoneShape, who: Role = partner): Preview => {
       const q = pairDrawn(p),
-        two = cluster(q, [s, who], q === p ? 2 : 1);
+        two = cluster(q, [role, who], q === p ? 2 : 1);
       return show([stackHit(two), ...two], [z]);
     };
     const own = zoneCenter(d.zone),
@@ -95,7 +95,7 @@ export const DANCE_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       all = ring(ALL, 9, 0, 45);
     // The third answer: a healer's goes to the tank's spot, a melee's to the healer's outer spot, a
     // ranged's to the tank's inner spot.
-    const third = byRole<[Point, Role]>(s, {
+    const third = byRole<[Point, Role]>(role, {
       H1: [[62, 50], "MT"],
       H2: [[62, 50], "MT"],
       M1: [DANCE_PAIRS.H1, "R1"],
@@ -107,7 +107,7 @@ export const DANCE_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
     });
     return {
       ...d,
-      after: [...d.hits, you(s, pairDrawn(own))],
+      after: [...d.hits, you(role, pairDrawn(own))],
       options: [
         pair(own, d.zone),
         pair(oth, d2.zone),
@@ -120,6 +120,6 @@ export const DANCE_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
 
 /** Where the other players stand on these answer pictures, for the pictures that do not get it
     from their drill step (fromDrill). */
-export const DANCE_PARTY: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>>> = {
-  "k-dance": (s) => fromDrill("m-dance", s).party ?? {},
+export const DANCE_PARTY: Partial<Record<string, (role: Role) => Partial<Record<Role, Point>>>> = {
+  "k-dance": (role) => fromDrill("m-dance", role).party ?? {},
 };

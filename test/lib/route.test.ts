@@ -36,8 +36,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   const fight = (code: string): Fight => data.fullFight.build("H1", code, data.fullFight.random);
 
   test("the correct route has one stop for every step of the fight, in time order", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-    for (const s of READY_ROLES)
-      eachFight(fights(data, s), (f) => {
+    for (const role of READY_ROLES)
+      eachFight(fights(data, role), (f) => {
         const route = routeOf(f);
         assert.equal(
           route.length,
@@ -52,8 +52,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   test("every spot of the correct route is a correct answer, so the watched run scores all correct", {
     timeout: MANY_FIGHTS_TIMEOUT,
   }, ({ fights }) => {
-    for (const s of READY_ROLES)
-      eachFight(fights(data, s), (f) => {
+    for (const role of READY_ROLES)
+      eachFight(fights(data, role), (f) => {
         const route = routeOf(f);
         f.segs.forEach((seg, si) => {
           const res: StepResult[] = [];
@@ -78,8 +78,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     const late: string[] = [];
     // Spots the runner reaches a little late, kept in the fight's known.ts for the owner to decide.
     const known = knownOf(data.id).late ?? [];
-    for (const s of READY_ROLES)
-      eachFight(fights(data, s), (f) => {
+    for (const role of READY_ROLES)
+      eachFight(fights(data, role), (f) => {
         const route = routeOf(f);
         // A look-ahead stop is never reached on purpose, so it does not count.
         for (const st of route.filter((x) => !x.lookAhead)) {
@@ -87,8 +87,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           // How far short the runner is at the hit, in seconds of running. A dropped puddle
           // counts when it drops, before it goes off, so the runner leaves it then.
           const short = dist(runnerAt(route, st.hitTime, restOf(f, f.role)).at, st.spot) / MOVEMENT_SPEED;
-          if (short > 0.5 && !known.some((k) => k.role === s && seg.title === k.title && short <= k.max))
-            late.push(`${s} ${seg.title} step ${st.j + 1}: ${short.toFixed(2)} s`);
+          if (short > 0.5 && !known.some((k) => k.role === role && seg.title === k.title && short <= k.max))
+            late.push(`${role} ${seg.title} step ${st.j + 1}: ${short.toFixed(2)} s`);
         }
       });
     // The route runs to the middle of each spot, so a few tight spots are reached a little after
@@ -97,8 +97,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   });
 
   test("a step with a spot to stand on (a sword's pocket) sends the route to that spot", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-    for (const s of READY_ROLES)
-      eachFight(fights(data, s), (f) => {
+    for (const role of READY_ROLES)
+      eachFight(fights(data, role), (f) => {
         for (const st of routeOf(f)) {
           const stand = f.segs[st.si].scene.steps[st.j].stand;
           if (stand) assert.isTrue(near(st.spot, stand), `${f.segs[st.si].title} step ${st.j + 1}`);
@@ -107,8 +107,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   });
 
   test("in a quiet stretch the runner pre-positions for the next mechanic", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-    for (const s of READY_ROLES)
-      eachFight(fights(data, s), (f) => {
+    for (const role of READY_ROLES)
+      eachFight(fights(data, role), (f) => {
         const route = routeOf(f),
           moves = route.filter((st) => !st.lookAhead);
         moves.forEach((st, k) => {
@@ -123,8 +123,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   });
 
   test("the watched run shows no weapon spot before the boss turns to the first weapon", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-    for (const s of READY_ROLES)
-      eachFight(fights(data, s), (f) => {
+    for (const role of READY_ROLES)
+      eachFight(fights(data, role), (f) => {
         const route = routeOf(f);
         f.segs.forEach((seg, si) => {
           if (!seg.turn) return;

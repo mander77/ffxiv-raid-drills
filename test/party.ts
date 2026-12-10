@@ -24,10 +24,10 @@ export function scenesOf(fight: FightData, d: Drill): BuiltScene[] {
   const key = `${fight.id} ${d.id}`;
   const built =
     scenes.get(key) ??
-    rolesOf(fight, d.id).flatMap((s) =>
+    rolesOf(fight, d.id).flatMap((role) =>
       (canChange(d) ? CODES : CODES.slice(0, 1)).map((code) => {
-        const { scene, quarterTurns } = buildPattern(d, s, code);
-        return { sc: scene, k: quarterTurns, s, code };
+        const { scene, quarterTurns } = buildPattern(d, role, code);
+        return { sc: scene, k: quarterTurns, s: role, code };
       }),
     );
   scenes.set(key, built);
@@ -40,10 +40,10 @@ export const drillsWithParty = (fight: FightData): Drill[] =>
 
 /** Each full fight, built once for the whole file. */
 const fights = new Map<string, Fight>();
-/** A fight's full fight for role s and a code, with Random picks. */
-export const fightOf = (data: FightData, s: Role, code: string): Fight => {
-  const key = `${data.id} ${s} ${code}`;
-  const f = fights.get(key) ?? data.fullFight.build(s, code, data.fullFight.random);
+/** A fight's full fight for a role and a code, with Random picks. */
+export const fightOf = (data: FightData, role: Role, code: string): Fight => {
+  const key = `${data.id} ${role} ${code}`;
+  const f = fights.get(key) ?? data.fullFight.build(role, code, data.fullFight.random);
   fights.set(key, f);
   return f;
 };

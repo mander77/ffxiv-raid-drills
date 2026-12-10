@@ -21,8 +21,8 @@ const CHARYB_DPS: Question = {
 export const CHARYBDISTOPIA: LearnGroup = {
   name: "Charybdistopia",
   cards: [
-    mq("k-charyb", 10, P1, "2:59", (s) =>
-      byJobType<Question>(s, {
+    mq("k-charyb", 10, P1, "2:59", (role) =>
+      byJobType<Question>(role, {
         Healer: {
           prompt: "Charybdistopia goes off at 2:59. What does it do, and what is your job?",
           options: [

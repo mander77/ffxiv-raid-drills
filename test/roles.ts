@@ -8,5 +8,5 @@ import type { FightData, Role } from "../src/types";
     does not play the drill with this id (Drill.jobTypes). A card or a Timeline row is for every role. */
 export const rolesOf = (fight: FightData, id: string): readonly Role[] => {
   const drill = fight.drills.find((d) => d.id === id);
-  return drill ? READY_ROLES.filter((s) => drillFor(drill, s)) : READY_ROLES;
+  return drill ? READY_ROLES.filter((role) => drillFor(drill, role)) : READY_ROLES;
 };

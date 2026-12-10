@@ -395,11 +395,11 @@ describe("LearnPicture", () => {
   test.each(["k-split-kb", "k-split-fb", "k-split-corner", "k-split-towers23"])(
     "%s: after the answer, each other tethered player has a lighter tether from their portal to their mark",
     (id) => {
-      for (const s of ROLE_NAMES) {
-        const f = LEARN_PICTURES[id]?.(s);
+      for (const role of ROLE_NAMES) {
+        const f = LEARN_PICTURES[id]?.(role);
         if (!f) throw new Error(`no picture ${id}`);
         const tethered = Object.entries(f.tethers?.party ?? {});
-        assert.isAtLeast(tethered.length, 3, `${s}: the others' tethers`);
+        assert.isAtLeast(tethered.length, 3, `${role}: the others' tethers`);
         const { container, unmount } = render(<LearnPicture fig={f} answered label={id} />, { fight: M11S });
         const marks = new Map(
           [...container.querySelectorAll(".mk text")].map((t) => [
@@ -412,16 +412,16 @@ describe("LearnPicture", () => {
         );
         for (const [who, portal] of tethered) {
           const at = marks.get(who);
-          assert.ok(at, `${s}: ${who} is drawn`);
+          assert.ok(at, `${role}: ${who} is drawn`);
           assert.ok(
             cords.some((c) => Math.abs(c[0] - portal[0]) < 0.01 && Math.abs(c[1] - portal[1]) < 0.01 && c[2] === at[0] && c[3] === at[1]),
-            `${s}: ${who}'s tether runs from their portal to their mark`,
+            `${role}: ${who}'s tether runs from their portal to their mark`,
           );
         }
         unmount();
         // Before the answer the other players are not drawn, so neither are their tethers.
         const before = render(<LearnPicture fig={f} answered={false} label={id} />, { fight: M11S });
-        assert.isNull(before.container.querySelector("g.tether.other"), `${s}: none before the answer`);
+        assert.isNull(before.container.querySelector("g.tether.other"), `${role}: none before the answer`);
         before.unmount();
       }
     },

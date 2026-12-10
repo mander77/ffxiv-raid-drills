@@ -20,7 +20,7 @@ test("a role's short name comes from its light party and its job type", () => {
 });
 
 test("every role turns into its two parts and back", () => {
-  for (const s of ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"] as Role[]) assert.equal(roleName(partyOf(s)), s);
+  for (const role of ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"] as Role[]) assert.equal(roleName(partyOf(role)), role);
   assert.deepEqual(partyOf("OT"), { lp: 2, jobType: "Tank" });
   assert.deepEqual(partyOf("H1"), { lp: 1, jobType: "Healer" });
 });
@@ -50,14 +50,14 @@ test("each job type's player mark has its colour", () => {
 
 test("the supports are the tanks and the healers", () => {
   assert.deepEqual(
-    READY_ROLES.filter((s) => isSupport(s)),
+    READY_ROLES.filter((role) => isSupport(role)),
     ["MT", "OT", "H1", "H2"],
   );
 });
 
 test("the tanks are MT and OT, and each one's other tank is the other", () => {
   assert.deepEqual(
-    READY_ROLES.filter((s) => isTank(s)),
+    READY_ROLES.filter((role) => isTank(role)),
     ["MT", "OT"],
   );
   assert.equal(otherTank("MT"), "OT");

@@ -14,8 +14,8 @@ import { WALL_STEP_OFF } from "./zones";
 
 /** The second Great Wall of Fire: the tanks share each hit, with no invuln, so it is back for
     Heartbreak Kick (the owner, 2026-12-04). */
-function wallOfFireScene(s: Role): Scene {
-  const other = otherTank(s),
+function wallOfFireScene(role: Role): Scene {
+  const other = otherTank(role),
     spot = (j: number, x: Role): Point => (isTank(x) ? WALL_TANKS[j][x] : restSpot(x, BOSS, REACH));
   return {
     setup: [
@@ -27,40 +27,40 @@ function wallOfFireScene(s: Role): Scene {
     ordered: true,
     boss: BOSS,
     overlays: [],
-    party: { role: s },
+    party: { role },
     steps: [
       // The radius is the app's choice: well inside the line, clear of the boss's hitbox.
       {
         question: "The first Shared Tank Buster. Where do you stand?",
-        zone: { c: spot(0, s), r: 4 },
-        answer: byTank(s, {
+        zone: { c: spot(0, role), r: 4 },
+        answer: byTank(role, {
           MT: ["North of the boss, in front on the line.", "OT stands behind you: you share the hit."],
           OT: ["North of the boss, behind MT on the line.", "You share the hit with MT."],
         }),
         reveal: [wallOfFire(CENTER, 0)],
         hits: [],
-        party: partyBy(s, (x) => spot(0, x)),
+        party: partyBy(role, (x) => spot(0, x)),
       },
       {
         question: "The second one turns 45 degrees clockwise. Where now?",
-        zone: { c: spot(1, s), r: 4 },
-        answer: byTank(s, {
+        zone: { c: spot(1, role), r: 4 },
+        answer: byTank(role, {
           OT: ["NE of the boss, in front on the line.", "MT stands behind you.", "Stay out of the first fire trail."],
           MT: ["NE of the boss, behind OT on the line.", "Stay out of the first fire trail."],
         }),
         // The first line's fire trail goes off just after the second hit: it must miss you.
         reveal: [wallOfFire(CENTER, WALL_SECOND_FACING), wallTrail(CENTER, 0)],
         hits: [wallTrail(CENTER, 0)],
-        party: partyBy(s, (x) => spot(1, x)),
+        party: partyBy(role, (x) => spot(1, x)),
       },
       {
         question: "The second fire trail goes off on your line. Where do you go?",
         zone: WALL_STEP_OFF,
-        stand: spot(2, s),
+        stand: spot(2, role),
         answer: ["Step out of the line, back to his front.", "Its fire trail goes off a few seconds after the hit."],
         reveal: [wallTrail(CENTER, WALL_SECOND_FACING)],
         hits: [wallTrail(CENTER, WALL_SECOND_FACING)],
-        party: partyBy(s, (x) => (x === other ? spot(2, x) : restSpot(x, BOSS, REACH))),
+        party: partyBy(role, (x) => (x === other ? spot(2, x) : restSpot(x, BOSS, REACH))),
       },
     ],
     rule: WALL_SHARED_RULE,
@@ -69,8 +69,8 @@ function wallOfFireScene(s: Role): Scene {
 
 /** The first Great Wall of Fire: the MT takes both hits alone with an invuln, and the OT waits off
     the lines (the owner, 2026-12-04). The MT answers each hit; the OT has one spot to find. */
-function wallOfFireInvulnScene(s: Role): Scene {
-  return byTank(s, { MT: invulnMtScene, OT: invulnOtScene })();
+function wallOfFireInvulnScene(role: Role): Scene {
+  return byTank(role, { MT: invulnMtScene, OT: invulnOtScene })();
 }
 
 /** Where player x stands at step j of the first Great Wall of Fire. */
@@ -84,39 +84,39 @@ const INVULN_SETUP = [
 ];
 
 function invulnMtScene(): Scene {
-  const s: Role = "MT";
+  const role: Role = "MT";
   return {
     setup: INVULN_SETUP,
     ordered: true,
     boss: BOSS,
     overlays: [],
-    party: { role: s },
+    party: { role },
     steps: [
       // The radius is the app's choice, as in the shared version.
       {
         question: "The first Tank Buster. Where do you stand?",
-        zone: { c: invulnSpot(0, s), r: 4 },
+        zone: { c: invulnSpot(0, role), r: 4 },
         answer: ["North of the boss, in front on the line.", "Invuln: you take both hits alone."],
         reveal: [wallOfFire(CENTER, 0)],
         hits: [],
-        party: partyBy(s, (x) => invulnSpot(0, x)),
+        party: partyBy(role, (x) => invulnSpot(0, x)),
       },
       {
         question: "The second one turns 45 degrees clockwise. Where now?",
-        zone: { c: invulnSpot(1, s), r: 4 },
+        zone: { c: invulnSpot(1, role), r: 4 },
         answer: ["NE of the boss, in front on the line.", "Your invuln still covers this hit.", "Stay out of the first fire trail."],
         reveal: [wallOfFire(CENTER, WALL_SECOND_FACING), wallTrail(CENTER, 0)],
         hits: [wallTrail(CENTER, 0)],
-        party: partyBy(s, (x) => invulnSpot(1, x)),
+        party: partyBy(role, (x) => invulnSpot(1, x)),
       },
       {
         question: "The second fire trail goes off on your line. Where do you go?",
         zone: WALL_STEP_OFF,
-        stand: invulnSpot(2, s),
+        stand: invulnSpot(2, role),
         answer: ["Step out of the line, back to his front.", "Its fire trail goes off a few seconds after the hit."],
         reveal: [wallTrail(CENTER, WALL_SECOND_FACING)],
         hits: [wallTrail(CENTER, WALL_SECOND_FACING)],
-        party: partyBy(s, (x) => invulnSpot(2, x)),
+        party: partyBy(role, (x) => invulnSpot(2, x)),
       },
     ],
     rule: WALL_INVULN_RULE,
@@ -124,24 +124,24 @@ function invulnMtScene(): Scene {
 }
 
 function invulnOtScene(): Scene {
-  const s: Role = "OT";
+  const role: Role = "OT";
   const all = [wallOfFire(CENTER, 0), wallOfFire(CENTER, WALL_SECOND_FACING), wallTrail(CENTER, 0), wallTrail(CENTER, WALL_SECOND_FACING)];
   return {
     setup: INVULN_SETUP,
     ordered: true,
     boss: BOSS,
     overlays: [],
-    party: { role: s },
+    party: { role },
     steps: [
       // One step, due as the last fire trail goes off: the OT waits there for the whole mechanic.
       // The MT is shown where it ends, stepped off the second line, as the full fight has it then.
       {
         question: "MT invulns both hits. Where do you wait?",
-        zone: { c: invulnSpot(0, s), r: 4 },
+        zone: { c: invulnSpot(0, role), r: 4 },
         answer: ["NW of the boss, in max melee, off both lines.", "Stay out of both fire trails too."],
         reveal: all,
         hits: all,
-        party: partyBy(s, (x) => invulnSpot(2, x)),
+        party: partyBy(role, (x) => invulnSpot(2, x)),
       },
     ],
     rule: WALL_INVULN_RULE,
@@ -152,17 +152,17 @@ function invulnOtScene(): Scene {
     moves the party with it (Fight.crowd). The tanks take the line busters at their spots, and the
     rest of the party stays in the rest formation. The first time (`invuln`) the MT takes both hits
     alone and the OT waits off the lines; the second time the tanks share each hit. */
-export function wallOfFireCrowd(s: Role, invuln: boolean): Scene {
+export function wallOfFireCrowd(role: Role, invuln: boolean): Scene {
   const tanks = invuln ? invulnMtScene() : wallOfFireScene("MT"),
     spots = invuln ? WALL_INVULN_TANKS : WALL_TANKS;
   return {
     ...tanks,
-    party: { role: s },
-    steps: tanks.steps.map((st, j) => ({ ...st, party: partyBy(s, (x) => (isTank(x) ? spots[j][x] : restSpot(x, BOSS, REACH))) })),
+    party: { role },
+    steps: tanks.steps.map((st, j) => ({ ...st, party: partyBy(role, (x) => (isTank(x) ? spots[j][x] : restSpot(x, BOSS, REACH))) })),
   };
 }
 
 /** Practice's first Great Wall of Fire, with the MT's invuln (m-gwof-invuln). */
-export const wallOfFireInvulnDrill: Drill["build"] = (s) => wallOfFireInvulnScene(s);
+export const wallOfFireInvulnDrill: Drill["build"] = (role) => wallOfFireInvulnScene(role);
 /** Practice's second Great Wall of Fire, shared (m-gwof). */
-export const wallOfFireDrill: Drill["build"] = (s) => wallOfFireScene(s);
+export const wallOfFireDrill: Drill["build"] = (role) => wallOfFireScene(role);

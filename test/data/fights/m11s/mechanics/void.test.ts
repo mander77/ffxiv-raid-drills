@@ -57,9 +57,9 @@ test("Void Stardust spread: any open spot, drawn as four slices around the boss"
 test("Void Stardust into the second weapons: every correct spot is inside its zone", () => {
   const drill = drillById("m-void");
   eachOf(VOID_CODES, () => {
-    for (const s of READY_ROLES)
+    for (const role of READY_ROLES)
       for (const v of ["stack", "spread"]) {
-        const sc = drill.build(s, v);
+        const sc = drill.build(role, v);
         assert.equal(sc.steps.length, 8, "pick, three puddles, stack or spread, then all three weapons");
         assert.deepEqual(
           sc.steps.slice(6).map((st) => st.question),
@@ -108,9 +108,9 @@ test("Orbital Omen: the sets other than #2 come in any order, as in Hector's vid
 
 test("Void Stardust into the weapons: the puddles are gone when the weapons start", () => {
   const drill = drillById("m-void");
-  for (const s of READY_ROLES)
+  for (const role of READY_ROLES)
     for (const v of ["stack", "spread"]) {
-      const steps = drill.build(s, v).steps,
+      const steps = drill.build(role, v).steps,
         first = steps.findIndex((st) => st.clearDrops);
       // Only the first of the three weapons clears them. All puddles drop before it, none after.
       assert.equal(steps.filter((st) => st.clearDrops).length, 1);
@@ -144,9 +144,9 @@ test("Void Stardust stack: one more step clockwise, just past the third puddle, 
 
 test("Void Stardust: every puddle and the stack are in max melee", () => {
   const drill = drillById("m-void");
-  for (const s of READY_ROLES)
+  for (const role of READY_ROLES)
     for (const v of ["stack", "spread"]) {
-      const sc = drill.build(s, v);
+      const sc = drill.build(role, v);
       const results: StepResult[] = [VOID_RESULTS[0]];
       for (const st of sc.steps.slice(1, v === "stack" ? 5 : 4)) {
         const z = st.zone ?? st.zoneFrom?.(results);

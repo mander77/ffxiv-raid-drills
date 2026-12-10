@@ -69,10 +69,10 @@ test("the drills that draw the party are the ones this slice built", () => {
 
 test("the Ecliptic fireballs start you where the towers and tethers left you, not at the rest formation", () => {
   for (const d of DRILLS.filter((x) => x.id === "m-ecl-two" || x.id === "m-ecl-four"))
-    for (const { sc, k, s, code } of scenesOf(M11S, d)) {
-      const where = `${d.id} ${s} ${code}`;
+    for (const { sc, k, s: role, code } of scenesOf(M11S, d)) {
+      const where = `${d.id} ${role} ${code}`;
       const you = youStart(sc, k, REACH),
-        given = sc.party?.start?.[s];
+        given = sc.party?.start?.[role];
       assert.isTrue(!!you && !!given && near(you, rot(given, k)), `${where}: you start at ${you}, not at your own end`);
       if (!you) continue;
       const text = sc.setup.join(" ");
@@ -104,24 +104,24 @@ test("each Meteorain set starts you where the set before left you, not at the re
     const before = sets[i - 1],
       drill = sets[i];
     if (!before || !drill) throw new Error("a Meteorain set is missing");
-    for (const s of rolesOf(M11S, drill.id))
+    for (const role of rolesOf(M11S, drill.id))
       for (const code of CODES) {
-        const next = buildPattern(drill, s, code),
+        const next = buildPattern(drill, role, code),
           you = youStart(next.scene, next.quarterTurns, REACH),
-          where = `${drill.id} ${s} ${code}: you start at ${you}`;
-        assert.isTrue(!!you && !!next.scene.party?.start?.[s], `${where}, not at a start of your own`);
+          where = `${drill.id} ${role} ${code}: you start at ${you}`;
+        assert.isTrue(!!you && !!next.scene.party?.start?.[role], `${where}, not at a start of your own`);
         if (!you) continue;
         // A tank's tether before was random: the drill rolls its own, so you start on its line.
         // After the third tether, a tank waits in max melee for the last one (LAST_TETHER_WAIT).
-        if ((s === "MT" || s === "OT") && i === 3) {
-          assert.deepEqual(you, LAST_TETHER_WAIT[s], `${where}, not where a tank waits for the last tether`);
+        if ((role === "MT" || role === "OT") && i === 3) {
+          assert.deepEqual(you, LAST_TETHER_WAIT[role], `${where}, not where a tank waits for the last tether`);
           continue;
         }
-        if ((s === "MT" || s === "OT") && i > 1) {
-          assert.isTrue(onTether(you, tetherRock[2][s]), `${where}, not on your tether of ${before.id}`);
+        if ((role === "MT" || role === "OT") && i > 1) {
+          assert.isTrue(onTether(you, tetherRock[2][role]), `${where}, not on your tether of ${before.id}`);
           continue;
         }
-        const last = buildPattern(before, s, code),
+        const last = buildPattern(before, role, code),
           results = correctResults(last.scene);
         assert.isTrue(
           inZone(you, rotZone(results[results.length - 1].zone, last.quarterTurns)),
@@ -134,16 +134,16 @@ test("each Meteorain set starts you where the set before left you, not at the re
 test("on the split arena everyone starts on a platform, you on the one your setup names", () => {
   const onPlatform = (p: Point): boolean => inZone(p, platformZone("west")) || inZone(p, platformZone("east"));
   for (const d of DRILLS)
-    for (const { sc, k, s, code } of scenesOf(M11S, d)) {
+    for (const { sc, k, s: role, code } of scenesOf(M11S, d)) {
       // A scene that splits the arena on a later step (Flatliner) starts on the whole arena.
       if (!sc.platforms || sc.platforms.splitAfter != null) continue;
-      const where = `${d.id} ${s} ${code}`;
+      const where = `${d.id} ${role} ${code}`;
       const you = youStart(sc, k, REACH);
       if (!you) {
         assert.fail(`${where}: the scene draws the party`);
         continue;
       }
-      for (const [who, p] of [...partyStart(sc, k, REACH), [s, you] as const])
+      for (const [who, p] of [...partyStart(sc, k, REACH), [role, you] as const])
         assert.isTrue(onPlatform(p), `${where}: ${who} starts at ${p}, off both platforms`);
       // Where the scene draws your mark itself, your start is that mark.
       const drawn = drawnYou(sc);
@@ -224,8 +224,8 @@ test("after each weapon, nobody stands in the sword's cross, the axe's hit or th
 });
 
 test("the full fight: in Ecliptic Stampede's puddles, the others take their corners only once you answer", () => {
-  for (const s of ["H1", "H2"] as const) {
-    const fights = CODES.map((code) => fightOf(M11S, s, code));
+  for (const role of ["H1", "H2"] as const) {
+    const fights = CODES.map((code) => fightOf(M11S, role, code));
     const f = fights.find((x) => x.segs.some((seg) => seg.drills[0] === "m-ecl-start"));
     if (!f) throw new Error("no fight with Ecliptic Stampede's puddles");
     const si = f.segs.findIndex((seg) => seg.drills[0] === "m-ecl-start");
@@ -234,9 +234,9 @@ test("the full fight: in Ecliptic Stampede's puddles, the others take their corn
     // In the run you have answered every mechanic before this one, and not its first step yet.
     const answeredTime = (i: number, j: number): number | undefined => (i < si ? f.segs[i].due[j] : undefined);
     const routes = partyRoutes(f, (i, j) => correct.find((x) => x.si === i && x.j === j) ?? null, answeredTime);
-    for (const who of (["H1", "H2", "R1", "R2"] as const).filter((x) => x !== s)) {
+    for (const who of (["H1", "H2", "R1", "R2"] as const).filter((x) => x !== role)) {
       const at = runnerAt(routes.get(who) ?? [], seg.due[0] + 5, restOf(f, who)).at;
-      assert.isAbove(dist(at, rot(ECL_START[who], seg.quarterTurns)), 9, `${s}: ${who} waits off their corner`);
+      assert.isAbove(dist(at, rot(ECL_START[who], seg.quarterTurns)), 9, `${role}: ${who} waits off their corner`);
     }
   }
 });

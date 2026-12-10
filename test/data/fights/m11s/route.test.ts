@@ -23,8 +23,8 @@ const routeOf = (f: Fight): Stop[] => {
 };
 
 test("the spread after the puddles goes to the middle of the nearest open gap", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of READY_ROLES)
-    eachFight(fights(M11S, s), (f) => {
+  for (const role of READY_ROLES)
+    eachFight(fights(M11S, role), (f) => {
       const route = routeOf(f);
       f.segs.forEach((seg, si) => {
         const steps = seg.scene.steps,
@@ -41,8 +41,8 @@ test("the spread after the puddles goes to the middle of the nearest open gap", 
 
 test("on a sword the route goes to the pocket's best spot, next to the boss", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
   let swords = 0;
-  for (const s of READY_ROLES)
-    eachFight(fights(M11S, s), (f) => {
+  for (const role of READY_ROLES)
+    eachFight(fights(M11S, role), (f) => {
       for (const st of routeOf(f)) {
         const stand = f.segs[st.si].scene.steps[st.j].stand;
         if (!stand) continue;
@@ -56,8 +56,8 @@ test("on a sword the route goes to the pocket's best spot, next to the boss", { 
 test("the fight has quiet stretches, and only Void Stardust, Massive Meteor and a tank's last tethers pre-position", {
   timeout: MANY_FIGHTS_TIMEOUT,
 }, ({ fights }) => {
-  for (const s of READY_ROLES)
-    eachFight(fights(M11S, s), (f) => {
+  for (const role of READY_ROLES)
+    eachFight(fights(M11S, role), (f) => {
       const moves = routeOf(f).filter((st) => !st.lookAhead);
       const quiet = moves.filter((st, k) => !k || st.showTime - moves[k - 1].hitTime >= REST_GAP).length;
       assert.isAbove(quiet, 2, "the fight has quiet stretches");
@@ -69,15 +69,15 @@ test("the fight has quiet stretches, and only Void Stardust, Massive Meteor and 
         const title = f.segs[st.si].title,
           first = moves.find((m) => m.si === st.si);
         if (title.startsWith("Void Stardust") || title === "Massive Meteor") assert.deepEqual(st.pre, first?.spot, title);
-        else if (title === "Meteorain: Last Line Stack" && isTank(s)) assert.deepEqual(st.pre, LAST_TETHER_WAIT[s], title);
+        else if (title === "Meteorain: Last Line Stack" && isTank(role)) assert.deepEqual(st.pre, LAST_TETHER_WAIT[role], title);
         else assert.isUndefined(st.pre, title);
       }
     });
 });
 
 test("a look-ahead step has an answer, but the runner does not go there", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of READY_ROLES)
-    eachFight(fights(M11S, s), (f) => {
+  for (const role of READY_ROLES)
+    eachFight(fights(M11S, role), (f) => {
       const route = routeOf(f),
         si = f.segs.findIndex((seg) => seg.drills.includes("m-void"));
       const pick = route.find((st) => st.si === si && st.j === 0),
@@ -98,14 +98,14 @@ test("a look-ahead step has an answer, but the runner does not go there", { time
 test("in the full fight, Flatliner and every Arena Split tower throw the runner onto a platform", { timeout: MANY_FIGHTS_TIMEOUT }, ({
   fights,
 }) => {
-  for (const s of READY_ROLES)
-    eachFight(fights(M11S, s), (f) => {
+  for (const role of READY_ROLES)
+    eachFight(fights(M11S, role), (f) => {
       const knocks = routeOf(f).filter((st) => st.knock);
-      assert.equal(knocks.length, 4, `${s}: Flatliner, the first towers, the second towers and Arcadion Avalanche`);
+      assert.equal(knocks.length, 4, `${role}: Flatliner, the first towers, the second towers and Arcadion Avalanche`);
       for (const st of knocks) {
         const at = runnerAt(routeOf(f), st.hitTime + THROW_TIME + 0.01, restOf(f, f.role)).at,
           onPlatform = at[1] >= 0 && at[1] <= 100 && (at[0] <= 35 ? at[0] >= -15 : at[0] >= 65 && at[0] <= 115);
-        assert.ok(onPlatform, `${s}: lands on a platform at (${at.map((v) => v.toFixed(1))})`);
+        assert.ok(onPlatform, `${role}: lands on a platform at (${at.map((v) => v.toFixed(1))})`);
       }
     });
 });
@@ -117,12 +117,12 @@ test("Arena Split: every other player's knockback lands on a platform, at Flatli
   const MARGIN = 2.5;
   const onPlatform = ([x, y]: Point): boolean =>
     y >= MARGIN && y <= 100 - MARGIN && [PLATFORM_X.west, PLATFORM_X.east].some(([x0, x1]) => x >= x0 + MARGIN && x <= x1 - MARGIN);
-  for (const s of READY_ROLES)
-    eachFight(fights(M11S, s), (f) => {
+  for (const role of READY_ROLES)
+    eachFight(fights(M11S, role), (f) => {
       for (const [who, route] of partyRoutesOf(newFightState("watch", f)))
         for (const st of route.filter((x) => x.knock)) {
           const land = st.knock ? thrownTo(st.knock.from, st.knock.dist, st.spot) : st.spot;
-          assert.ok(onPlatform(land), `${s}: ${f.segs[st.si].title} throws ${who} to (${land.map((v) => v.toFixed(1))})`);
+          assert.ok(onPlatform(land), `${role}: ${f.segs[st.si].title} throws ${who} to (${land.map((v) => v.toFixed(1))})`);
         }
     });
 });
@@ -130,8 +130,8 @@ test("Arena Split: every other player's knockback lands on a platform, at Flatli
 test("after each tower's throw, the next round's puddles go toward your end: where you landed, or where you walked", {
   timeout: MANY_FIGHTS_TIMEOUT,
 }, ({ fights }) => {
-  for (const s of READY_ROLES)
-    eachFight(fights(M11S, s), (f) => {
+  for (const role of READY_ROLES)
+    eachFight(fights(M11S, role), (f) => {
       const route = routeOf(f),
         rounds = f.segs.filter((seg) => seg.drills[0] === "m-split-fire"),
         throws = route.filter((st) => st.knock && f.segs[st.si].drills[0] !== "m-split-line").slice(0, 2);
@@ -144,19 +144,19 @@ test("after each tower's throw, the next round's puddles go toward your end: whe
           first = route.find((x) => x.si === f.segs.indexOf(rounds[r]) && x.j === k),
           second = route.find((x) => x.si === f.segs.indexOf(rounds[r]) && x.j === k + 1);
         if (!first || !second) throw new Error("no puddles");
-        assert.equal(at[0] < 50 ? "west" : "east", side, `${s} round ${r + 1}: thrown onto the round's platform`);
+        assert.equal(at[0] < 50 ? "west" : "east", side, `${role} round ${r + 1}: thrown onto the round's platform`);
         // With no tether for you and your tower mate, one of you walks back to the other end.
         const walked = /so you walk to the/.test(setup),
           landedNorth = at[1] < 50,
           puddlesNorth = second.spot[1] < first.spot[1];
-        assert.equal(puddlesNorth, walked ? !landedNorth : landedNorth, `${s} round ${r + 1}: the puddles go toward your end`);
+        assert.equal(puddlesNorth, walked ? !landedNorth : landedNorth, `${role} round ${r + 1}: the puddles go toward your end`);
       });
     });
 });
 
 test("the watched run shows no Ultimate Trophy Weapons spot before its weapon spawns", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of READY_ROLES)
-    eachFight(fights(M11S, s), (f) => {
+  for (const role of READY_ROLES)
+    eachFight(fights(M11S, role), (f) => {
       const route = routeOf(f);
       const si = f.segs.findIndex((seg) => seg.title === "Ultimate Trophy Weapons");
       const spawns = f.segs[si].spawns ?? [];
@@ -170,19 +170,19 @@ test("the watched run shows no Ultimate Trophy Weapons spot before its weapon sp
 test("Watch the Correct Moves stands on your side before Flatliner, and it throws you to your lineup spot", {
   timeout: MANY_FIGHTS_TIMEOUT,
 }, ({ fights }) => {
-  for (const s of READY_ROLES)
-    eachFight(fights(M11S, s), (f) => {
+  for (const role of READY_ROLES)
+    eachFight(fights(M11S, role), (f) => {
       const si = f.segs.findIndex((seg) => seg.drills[0] === "m-split-line"),
         seg = f.segs[si],
         route = routeOf(f),
         [flatliner, lineup] = [0, 1].map((j) => seg.scene.steps[j].zone),
-        west = partyOf(s).lp === 1;
+        west = partyOf(role).lp === 1;
       if (!flatliner || !lineup) throw new Error("the lineup steps have no zone");
       const before = runnerAt(route, seg.due[0] - 0.01, restOf(f, f.role)).at,
         after = runnerAt(route, seg.due[0] + THROW_TIME + 0.01, restOf(f, f.role)).at;
-      assert.ok(inZone(before, flatliner), `${s}: before Flatliner at (${before.map((v) => v.toFixed(1))})`);
-      assert.equal(before[0] < 50, west, `${s}: on your own side of the boss`);
-      assert.ok(inZone(after, lineup), `${s}: thrown to the lineup spot, at (${after.map((v) => v.toFixed(1))})`);
+      assert.ok(inZone(before, flatliner), `${role}: before Flatliner at (${before.map((v) => v.toFixed(1))})`);
+      assert.equal(before[0] < 50, west, `${role}: on your own side of the boss`);
+      assert.ok(inZone(after, lineup), `${role}: thrown to the lineup spot, at (${after.map((v) => v.toFixed(1))})`);
     });
 });
 
@@ -192,9 +192,9 @@ test("Watch the Correct Moves is clear of the NE rock when it explodes after the
   // The broken NE rock explodes at cactbot's first Meteorain "Explosion" (BossMod ExplosionComet).
   const at = cactbot("Explosion", 3),
     blast = rockExplosion(METEOR_ROCKS.ne);
-  for (const s of READY_ROLES)
-    eachFight(fights(M11S, s), (f) => {
+  for (const role of READY_ROLES)
+    eachFight(fights(M11S, role), (f) => {
       const p = runnerAt(routeOf(f), at, restOf(f, f.role)).at;
-      assert.isFalse(attackHits(blast, p), `${s}: at (${p.map((v) => v.toFixed(1))}) as the NE rock explodes`);
+      assert.isFalse(attackHits(blast, p), `${role}: at (${p.map((v) => v.toFixed(1))}) as the NE rock explodes`);
     });
 });

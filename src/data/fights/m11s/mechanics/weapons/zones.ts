@@ -36,10 +36,10 @@ export function scytheSpot(P: Point, spot: Point): Zone {
 const AXE_SPOT_REACH = 10;
 /* Your axe spread area: near your spot, but a spread (6 yalms) away from the other five spread
    spots, so your AoE misses them and theirs misses you. */
-export function axeSpread(s: Role): Zone {
-  const c = AXE_SPREAD_SPOTS[s];
+export function axeSpread(role: Role): Zone {
+  const c = AXE_SPREAD_SPOTS[role];
   const holes = Object.entries(AXE_SPREAD_SPOTS)
-    .filter(([l]) => l !== s)
+    .filter(([l]) => l !== role)
     .map(([, q]) => ({ q, r: SPREAD_R }));
   const fn = (p: Point): boolean => dist(p, c) <= AXE_SPOT_REACH && holes.every((h) => far(p, h.q, h.r));
   const part = (deg: number): Stretch | null => cutOut([[0, AXE_SPOT_REACH]], c, deg, holes)[0] ?? null;

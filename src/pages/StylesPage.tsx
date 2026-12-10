@@ -41,7 +41,6 @@ import {
 const rowsWith = (fights: readonly FightData[], cat: Category): number =>
   fights.flatMap((f) => f.abilities).filter((a) => a.cats.includes(cat)).length;
 
-const ROLES = READY_ROLES;
 const CODES = ["STYL", "2345", "ZZZZ", "K7QM"];
 
 /** The piece a marker on a player draws, as the arena draws a head marker. */
@@ -76,7 +75,9 @@ function piecesOf(scene: Scene): Overlay[] {
 /** True when a drill draws a piece that `test` picks, in any variant, role or tried pattern. */
 function drillDraws(d: Drill, test: (o: Overlay) => boolean): boolean {
   return (d.variants ?? [null]).some((v) =>
-    ROLES.filter((s) => drillFor(d, s)).some((s) => CODES.some((code) => withSeed(code, () => piecesOf(d.build(s, v)).some(test)))),
+    READY_ROLES.filter((role) => drillFor(d, role)).some((role) =>
+      CODES.some((code) => withSeed(code, () => piecesOf(d.build(role, v)).some(test))),
+    ),
   );
 }
 

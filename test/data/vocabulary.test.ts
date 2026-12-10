@@ -55,30 +55,30 @@ function playerText(fight: FightData): [string, string][] {
     for (const line of lines) out.push([where, line]);
   };
   const { fullFight } = fight;
-  for (const s of READY_ROLES)
+  for (const role of READY_ROLES)
     for (const code of CODES)
       withSeed(code, () => {
-        for (const m of fight.drills.filter((d) => rolesOf(fight, d.id).includes(s))) {
+        for (const m of fight.drills.filter((d) => rolesOf(fight, d.id).includes(role))) {
           add(m.id, m.title);
           for (const v of m.variants ?? [null]) {
-            const sc = m.build(s, v);
+            const sc = m.build(role, v);
             add(`${m.id} setup`, ...sc.setup);
             add(`${m.id} rule`, ...sc.rule);
             for (const st of sc.steps) add(`${m.id} step`, st.question, ...st.answer);
           }
         }
-        for (const c of [...fight.learnCards, ...fight.timelineCards].filter((x) => rolesOf(fight, x.id).includes(s))) {
-          const q = c.build(s);
+        for (const c of [...fight.learnCards, ...fight.timelineCards].filter((x) => rolesOf(fight, x.id).includes(role))) {
+          const q = c.build(role);
           add(c.id, q.prompt, ...q.options.map((o) => o.t), ...q.why, ...q.rule);
-          const pic = fight.pictures[c.id]?.(s);
+          const pic = fight.pictures[c.id]?.(role);
           if (pic?.note) add(`${c.id} picture`, pic.note);
           for (const o of [...(pic?.overlays ?? []), ...(pic?.before ?? []), ...(pic?.after ?? [])])
             if (o.t === "tag") add(`${c.id} tag`, o.text);
         }
-        const f = fullFight.build(s, code, fullFight.random);
+        const f = fullFight.build(role, code, fullFight.random);
         add("fight", f.summary, ...f.segs.map((seg) => seg.title));
       });
-  for (const row of fight.timeline) for (const s of rolesOf(fight, row.n)) add(`timeline ${row.t}`, row.n, ...row.job(s));
+  for (const row of fight.timeline) for (const role of rolesOf(fight, row.n)) add(`timeline ${row.t}`, row.n, ...row.job(role));
   for (const a of fight.abilities) add(`ability ${a.name}`, a.name, a.note);
   for (const k of Object.values(KINDS)) add(`kind ${k.name}`, k.name, k.meaning);
   for (const r of fullFight.rows) add("settings", r.label, ...r.options.map(([, text]) => text));

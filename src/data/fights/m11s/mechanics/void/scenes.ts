@@ -126,13 +126,13 @@ interface VoidStepsOptions {
 }
 // TS note: the options object is taken apart in the parameter list, each part with its default,
 // like C# named arguments with default values: voidSteps(s, { spread }) leaves the rest as they are.
-function voidSteps(s: Role, { spread, c = CENTER, start = NORTH_START, f = 0, spreadMore = [] }: VoidStepsOptions): Step[] {
+function voidSteps(role: Role, { spread, c = CENTER, start = NORTH_START, f = 0, spreadMore = [] }: VoidStepsOptions): Step[] {
   const next = puddleAfter(c);
   const fixed = fixedAround(c, f),
     tankMeleeSpreads = fixed.map((m) => spreadHit(m.p)),
-    mine = fixed.find((m) => m.l === s);
+    mine = fixed.find((m) => m.l === role);
   // The whole party drops its puddles together and stacks together (the owner, 2026-11-27).
-  const withYou = Object.fromEntries(ROLE_NAMES.filter((x) => x !== s).map((x): [Role, PartySpot] => [x, "you"]));
+  const withYou = Object.fromEntries(ROLE_NAMES.filter((x) => x !== role).map((x): [Role, PartySpot] => [x, "you"]));
   return [
     // Until the first puddle drops, a puddle-sized circle is on every player (BossMod VoidStardustBait).
     {
@@ -158,15 +158,15 @@ function voidSteps(s: Role, { spread, c = CENTER, start = NORTH_START, f = 0, sp
       party: withYou,
     },
     spread && mine
-      ? fixedCometStep(s, mine, c, f, spreadMore)
+      ? fixedCometStep(role, mine, c, f, spreadMore)
       : spread
         ? {
             question: "Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?",
-            zoneFrom: cometSpread(s, c, f),
+            zoneFrom: cometSpread(role, c, f),
             puddlesOff: true,
             // The tanks and melee go to their fixed spots as soon as Comet is asked: those spots
             // give nothing away. The others spread once you have.
-            party: cometParty(s, c, f),
+            party: cometParty(role, c, f),
             early: ["MT", "OT", "M1", "M2"],
             // Comet's spread circles: yours, and the tanks' and melee's on their fixed spots, which must miss you.
             revealOnSpot: (p) => [spreadHit(p), ...tankMeleeSpreads],
@@ -189,8 +189,8 @@ function voidSteps(s: Role, { spread, c = CENTER, start = NORTH_START, f = 0, sp
 
 /** Comet for a tank or a melee: your fixed spot (MT NW, OT NE, M1 SW, M2 SE, turned with the boss),
     with the others on theirs. Every other player's spread must miss you. */
-function fixedCometStep(s: Role, mine: { p: Point; dir: string }, c: Point, f: number, spreadMore: Lines): Step {
-  const party = cometParty(s, c, f);
+function fixedCometStep(role: Role, mine: { p: Point; dir: string }, c: Point, f: number, spreadMore: Lines): Step {
+  const party = cometParty(role, c, f);
   const spots = Object.values(party).flatMap((p) => (p === undefined || p === "you" ? [] : [p])),
     others = spots.map(spreadHit);
   // Near your spot, on the arena, and a spread away from every other player.
@@ -209,7 +209,7 @@ function fixedCometStep(s: Role, mine: { p: Point; dir: string }, c: Point, f: n
     },
     puddlesOff: true,
     party,
-    early: (["MT", "OT", "M1", "M2"] as const).filter((x) => x !== s),
+    early: (["MT", "OT", "M1", "M2"] as const).filter((x) => x !== role),
     revealOnSpot: (p) => [spreadHit(p), ...others],
     hits: others,
     answer: [
@@ -222,15 +222,15 @@ function fixedCometStep(s: Role, mine: { p: Point; dir: string }, c: Point, f: n
 
 /** Crushing Comet's stack marker on the healer `on`, from the stack step (`stepIndex`) until the party
     stacks. The party drops its puddles together, so the healer stands with you. */
-function cometMark(s: Role, on: Role, stepIndex: number): Scene["headMark"] {
-  return { on: { t: "mark", x: 50, y: 50, label: on }, you: on === s, n: 1, stepIndex, follow: true };
+function cometMark(role: Role, on: Role, stepIndex: number): Scene["headMark"] {
+  return { on: { t: "mark", x: 50, y: 50, label: on }, you: on === role, n: 1, stepIndex, follow: true };
 }
 
 /** Comet's spread marker on you, from the spread step (`stepIndex`) until you spread. It shows on your
     last spot (cactbot's head marker 008B: a spread marker on every player). */
-function spreadMarker(s: Role, stepIndex: number): Scene["headMark"] {
+function spreadMarker(role: Role, stepIndex: number): Scene["headMark"] {
   return {
-    on: { t: "mark", x: 50, y: 50, label: s },
+    on: { t: "mark", x: 50, y: 50, label: role },
     you: true,
     stepIndex,
     follow: true,
@@ -243,7 +243,7 @@ function spreadMarker(s: Role, stepIndex: number): Scene["headMark"] {
    out, so the party finds the first one early, to know how far the run is after the stack or
    spread. Then the scene goes on through all three weapons of this second set, so one drill
    covers the whole stretch. */
-export function voidIntoWeapons(s: Role, spread: boolean, A: JumpSet, stackOn: Role = s): Scene {
+export function voidIntoWeapons(role: Role, spread: boolean, A: JumpSet, stackOn: Role = role): Scene {
   const first = A.W[0],
     where = WHERE[Math.round(first.a / 45) % 8];
   const steps: Step[] = [
@@ -255,7 +255,7 @@ export function voidIntoWeapons(s: Role, spread: boolean, A: JumpSet, stackOn: R
       lookAhead: true,
       answer: ["The " + first.type + ", " + where + ": its flat side is square to the boss.", FAR_WEAPON_RULE],
     },
-    ...voidSteps(s, { spread }),
+    ...voidSteps(role, { spread }),
     // The weapons start here, and the puddles are gone.
     {
       ...A.steps[0],
@@ -278,9 +278,9 @@ export function voidIntoWeapons(s: Role, spread: boolean, A: JumpSet, stackOn: R
     // The boss stays in the middle for the pick, the puddles and the stack or spread (5 steps).
     // Then his cast starts and he faces the first weapon, as the fight shows from 1:26.7.
     bossByStep: (n) => (n === 5 ? { ...A.states[0], f: first.a } : A.states[Math.max(0, Math.min(n - 5, A.states.length - 1))]),
-    headMark: spread ? spreadMarker(s, 4) : cometMark(s, stackOn, 4),
+    headMark: spread ? spreadMarker(role, 4) : cometMark(role, stackOn, 4),
     steps,
-    party: { role: s },
+    party: { role },
     rule: [
       "Look Ahead: find the first weapon before the puddles.",
       "Its flat side is square to the boss.",
@@ -292,7 +292,7 @@ export function voidIntoWeapons(s: Role, spread: boolean, A: JumpSet, stackOn: R
   };
 }
 
-export function voidAgain(s: Role, spread: boolean, boss: Boss, stackOn: Role = s): Scene {
+export function voidAgain(role: Role, spread: boolean, boss: Boss, stackOn: Role = role): Scene {
   const c: Point = [boss.x, boss.y],
     butt = behind(boss);
   return {
@@ -306,15 +306,15 @@ export function voidAgain(s: Role, spread: boolean, boss: Boss, stackOn: Role = 
     ordered: true,
     boss,
     overlays: [],
-    steps: voidSteps(s, {
+    steps: voidSteps(role, {
       spread,
       c,
       start: { p: butt, a: ["Directly behind the boss, in max melee."] },
       f: boss.f ?? 0,
       spreadMore: VOID_2_SPREAD_RULE,
     }),
-    headMark: spread ? spreadMarker(s, 3) : cometMark(s, stackOn, 3),
-    party: { role: s },
+    headMark: spread ? spreadMarker(role, 3) : cometMark(role, stackOn, 3),
+    party: { role },
     rule: [
       ...VOID_2_START_RULE,
       "Each one just outside the last, clockwise around him.",
@@ -325,15 +325,15 @@ export function voidAgain(s: Role, spread: boolean, boss: Boss, stackOn: Role = 
 }
 
 /** Practice's Void Stardust into the Second Weapons (m-void). */
-export const voidDrill: Drill["build"] = (s, v, pick) =>
-  voidIntoWeapons(s, v === "spread", buildAssault2(s, orderFrom(pick)), randomStackHealer(s));
+export const voidDrill: Drill["build"] = (role, v, pick) =>
+  voidIntoWeapons(role, v === "spread", buildAssault2(role, orderFrom(pick)), randomStackHealer(role));
 /** Practice's Void Stardust (Second Time) (m-void-2). */
-export const voidAgainDrill: Drill["build"] = (s, v, pick) => {
-  const A = buildAssault2(s, orderFrom(pick));
-  return voidAgain(s, v === "spread", A.states[A.states.length - 1], randomStackHealer(s));
+export const voidAgainDrill: Drill["build"] = (role, v, pick) => {
+  const A = buildAssault2(role, orderFrom(pick));
+  return voidAgain(role, v === "spread", A.states[A.states.length - 1], randomStackHealer(role));
 };
 /** Practice's Orbital Omen (m-orbital). */
-export const orbitalDrill: Drill["build"] = (s) => {
+export const orbitalDrill: Drill["build"] = (role) => {
   const O = buildOrbital();
   return {
     setup: [
@@ -350,10 +350,10 @@ export const orbitalDrill: Drill["build"] = (s) => {
     overlays: O.overlays,
     steps: O.steps.map((st, i) => ({
       ...st,
-      party: partyBy(s, () => "you"),
-      ...(i === 0 && s === "MT" ? { answer: [...st.answer, "Keep the boss facing north while you dodge."] } : {}),
+      party: partyBy(role, () => "you"),
+      ...(i === 0 && role === "MT" ? { answer: [...st.answer, "Keep the boss facing north while you dodge."] } : {}),
     })),
-    party: { role: s },
+    party: { role },
     rule: ORBITAL_RULE,
   };
 };

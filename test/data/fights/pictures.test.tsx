@@ -53,8 +53,8 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
     for (const item of LEARN_CARDS) {
       const make = LEARN_PICTURES[item.id];
       if (!make) throw new Error(`${item.id} has no picture`);
-      for (const s of rolesOf(fight, item.id)) {
-        const f = make(s),
+      for (const role of rolesOf(fight, item.id)) {
+        const f = make(role),
           before = figSVG(fight, f, false, ""),
           after = figSVG(fight, f, true, "");
         assert.include(before, "<svg", item.id);
@@ -66,12 +66,12 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
 
   test("every answer has a preview, and no preview looks like the correct answer", () => {
     for (const item of LEARN_CARDS)
-      for (const s of rolesOf(fight, item.id)) {
+      for (const role of rolesOf(fight, item.id)) {
         const make = LEARN_PICTURES[item.id];
         if (!make) continue;
-        const f = make(s),
-          answers = item.build(s).options;
-        assert.equal(f.options?.length, answers.length, `${item.id} ${s}: one preview for each answer`);
+        const f = make(role),
+          answers = item.build(role).options;
+        assert.equal(f.options?.length, answers.length, `${item.id} ${role}: one preview for each answer`);
         f.options?.forEach((p, k) => {
           const svg = figSVG(fight, f, false, "", p);
           assert.notInclude(svg, 'class="zone correct"', `${item.id} answer ${k + 1}: a preview shows the green answer zone`);
@@ -86,10 +86,10 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
     // A split arena's platforms reach past 0 and 100.
     const half = fight.arena.split?.halfWidth;
     for (const item of LEARN_CARDS)
-      for (const s of rolesOf(fight, item.id)) {
+      for (const role of rolesOf(fight, item.id)) {
         const make = LEARN_PICTURES[item.id];
         if (!make) continue;
-        const f = make(s);
+        const f = make(role);
         const views: Array<[string, Overlay[]]> = [
           ["setup", [...f.overlays, ...(f.before ?? [])]],
           ["after", [...f.overlays, ...(f.after ?? [])]],
@@ -101,10 +101,10 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
             const b = boxOf(o);
             return b ? [b] : [];
           });
-          const where = `${item.id} ${s} ${view}`;
+          const where = `${item.id} ${role} ${view}`;
           boxes.forEach((b, i) => {
             if (WAYMARK_BOXES.some((w) => overlap(b, w, 0.2))) problems.push(`${where}: a label under a waymark`);
-            if (f.boss && onDot(b, f.boss, 0.2) && !UNDER_BOSS.has(`${fight.id} ${item.id} ${s}`))
+            if (f.boss && onDot(b, f.boss, 0.2) && !UNDER_BOSS.has(`${fight.id} ${item.id} ${role}`))
               problems.push(`${where}: a label on the boss's dot`);
             if (f.split && half == null) problems.push(`${where}: a split picture in a fight with no split arena`);
             const [left, right] = f.split && half != null ? [50 - half, 50 + half] : [0, 100];
@@ -123,23 +123,27 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
 
   test("the pictures are the same every time, so the answer cannot move after you pick", () => {
     for (const item of LEARN_CARDS)
-      for (const s of rolesOf(fight, item.id)) {
+      for (const role of rolesOf(fight, item.id)) {
         const make = LEARN_PICTURES[item.id];
-        if (make) assert.equal(figSVG(fight, make(s), true, ""), figSVG(fight, make(s), true, ""), item.id);
+        if (make) assert.equal(figSVG(fight, make(role), true, ""), figSVG(fight, make(role), true, ""), item.id);
       }
   });
 
   test("every answer picture shows all eight players, you once in your glow, and no one is added before you answer", () => {
     for (const item of LEARN_CARDS)
-      for (const s of rolesOf(fight, item.id)) {
-        const f = LEARN_PICTURES[item.id]?.(s);
+      for (const role of rolesOf(fight, item.id)) {
+        const f = LEARN_PICTURES[item.id]?.(role);
         if (!f) continue;
-        const before = staticMarkup(<LearnPicture fig={f} answered={false} label={item.id} you={s} />, fight);
-        assert.notInclude(before.match(/data-layer="party">(.*?)<\/g><g data-layer="labels"/)?.[1] ?? "", "mk", `${item.id} ${s}: before`);
-        const after = figSVG(fight, f, true, item.id, undefined, s);
+        const before = staticMarkup(<LearnPicture fig={f} answered={false} label={item.id} you={role} />, fight);
+        assert.notInclude(
+          before.match(/data-layer="party">(.*?)<\/g><g data-layer="labels"/)?.[1] ?? "",
+          "mk",
+          `${item.id} ${role}: before`,
+        );
+        const after = figSVG(fight, f, true, item.id, undefined, role);
         const names = new Set([...after.matchAll(/<g class="mk [THD]">.*?<text[^>]*>(\w+)<\/text>/g)].map((m) => m[1]));
         for (const who of ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"])
-          assert.isTrue(names.has(who), `${item.id} ${s}: ${who} on the answer picture`);
+          assert.isTrue(names.has(who), `${item.id} ${role}: ${who} on the answer picture`);
         // Your mark is in its glow, with the glow's dark edge (YouMark), and only yours.
         const yours = [
           ...after.matchAll(
@@ -148,8 +152,8 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
         ];
         assert.deepEqual(
           yours.map((m) => m[1]),
-          [s],
-          `${item.id} ${s}: your mark, once, in its glow`,
+          [role],
+          `${item.id} ${role}: your mark, once, in its glow`,
         );
       }
   });

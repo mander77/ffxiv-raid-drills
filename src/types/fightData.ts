@@ -78,7 +78,7 @@ export interface FullFightData {
   clean: (x: unknown) => Choices;
   /** One fight. The same code and choices always build the same fight. A fight builds its own
       parts (FightBuild), then passes them to finishFight (lib/fightBuild.ts). */
-  build: (s: Role, code: string, choices: Choices) => Fight;
+  build: (role: Role, code: string, choices: Choices) => Fight;
   /** How long after a hit the boss turns to face his next spot, in seconds (Fight.turnAfter).
       The fight's own choice: no source gives it. */
   turnAfter: number;
@@ -108,7 +108,7 @@ export interface FightData {
   /** The Learn card whose answer picture Home shows, and the picture's name for a screen reader. */
   hero: { card: string; label: string };
   /** Learn's pictures, by card id. */
-  pictures: Partial<Record<string, (s: Role) => Picture>>;
+  pictures: Partial<Record<string, (role: Role) => Picture>>;
   /** Timeline: the cards, and the rows of the cheat-sheet timeline. */
   timelineCards: readonly QuizItem[];
   timeline: readonly TimelineRow[];

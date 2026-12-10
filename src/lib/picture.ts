@@ -83,25 +83,25 @@ export const spotsOf = (os: Overlay[]): Point[] => os.flatMap((o): Point[] => (o
 /** A meteor marker on each player in a list of pieces. */
 export const meteorMarks = (os: Overlay[]): Overlay[] => spotsOf(os).map(([x, y]): Overlay => ({ t: "meteorMark", x, y }));
 /** Where your mark stands in a scene: the drill draws it for you. */
-export function yourSpot(os: Overlay[], s: Role): Point {
-  const m = os.find((o) => o.t === "mark" && o.label === s);
-  if (m?.t !== "mark") throw new Error(`the scene has no mark for ${s}`);
+export function yourSpot(os: Overlay[], role: Role): Point {
+  const m = os.find((o) => o.t === "mark" && o.label === role);
+  if (m?.t !== "mark") throw new Error(`the scene has no mark for ${role}`);
   return [m.x, m.y];
 }
 /** Everyone else stacked with you at p. */
-export const around = (s: Role, p: Point): Partial<Record<Role, Point>> =>
-  Object.fromEntries(ROLE_NAMES.filter((x) => x !== s).map((x) => [x, stackedAt(x, p)]));
+export const around = (role: Role, p: Point): Partial<Record<Role, Point>> =>
+  Object.fromEntries(ROLE_NAMES.filter((x) => x !== role).map((x) => [x, stackedAt(x, p)]));
 
 /* ---------- answer previews ---------- */
 export const show = (pieces: Overlay[], zones: ZoneShape[] = []): Preview => ({ pieces, zones });
 /** A preview with the attack it assumes drawn under it. */
 export const hit = (p: Preview, attack: Overlay[]): Preview => ({ pieces: [...attack, ...p.pieces], zones: p.zones });
 /** Your own mark. */
-export const you = (s: Role, p: Point): Overlay => mark(p[0], p[1], s);
+export const you = (role: Role, p: Point): Overlay => mark(p[0], p[1], role);
 /** You at p, with that spot circled. */
-export const youAt = (s: Role, p: Point, r = 5, more: Overlay[] = []): Preview => show([you(s, p), ...more], [circle(p, r)]);
+export const youAt = (role: Role, p: Point, r = 5, more: Overlay[] = []): Preview => show([you(role, p), ...more], [circle(p, r)]);
 /** You in zone z: at `p` when the zone has a best spot (see Step.stand), else at its shown spot. */
-export const youIn = (s: Role, z: Zone, p?: Point): Preview => show([you(s, p ?? zoneCenter(z))], [z]);
+export const youIn = (role: Role, z: Zone, p?: Point): Preview => show([you(role, p ?? zoneCenter(z))], [z]);
 
 /* ---------- a picture from a drill ---------- */
 /** The fight's sizes the other players' routes need: the boss's reach, and the radius of a rock
@@ -126,12 +126,12 @@ export interface DrillPictureOptions extends PartySizes {
     answer zone, with you on your spot (on top of the boss's ring, which can cover a close spot). */
 export function drillPicture(
   drill: Drill,
-  s: Role,
+  role: Role,
   v: string | null,
   k: number,
   opts: DrillPictureOptions,
 ): Picture & { zone: Zone; hits: Overlay[] } {
-  const sc = drill.build(s, v),
+  const sc = drill.build(role, v),
     st = sc.steps[k];
   if (!st.zone) throw new Error(`${drill.id} step ${k} has no fixed zone`);
   // `hits` is what the step hits, without you, for previews that draw their own players.
@@ -148,7 +148,7 @@ export function drillPicture(
       );
   // The other players after the step, from a build of its own with a fixed seed, so the picture is
   // the same every time. A drill's random parts move only the others.
-  const seeded = withSeed(pictureSeed(drill.id), () => drill.build(s, v));
+  const seeded = withSeed(pictureSeed(drill.id), () => drill.build(role, v));
   const party = sceneParty(seeded, k, opts);
   // The tethers a player takes, from their step until the hit that resolves them, from the same
   // build as the other players, so each one's player stands on its line.
@@ -159,7 +159,7 @@ export function drillPicture(
     overlays: [...sc.overlays, ...start],
     boss: sc.boss ?? sc.bossByStep?.(k),
     split: sc.platforms !== undefined,
-    after: [...hits, ...placed, you(s, st.stand ?? zoneCenter(st.zone))],
+    after: [...hits, ...placed, you(role, st.stand ?? zoneCenter(st.zone))],
     answer: [st.zone],
     zone: st.zone,
     hits,

@@ -21,8 +21,8 @@ const WITH_PREVIEWS: FightData = {
   ...TEST_FIGHT,
   pictures: {
     ...TEST_FIGHT.pictures,
-    [LEARN.id]: (s) => {
-      const fig = TEST_FIGHT.pictures[LEARN.id]?.(s);
+    [LEARN.id]: (role) => {
+      const fig = TEST_FIGHT.pictures[LEARN.id]?.(role);
       if (!fig) throw new Error("no test picture");
       return { ...fig, options: [{ pieces: [] }, { pieces: [] }] };
     },

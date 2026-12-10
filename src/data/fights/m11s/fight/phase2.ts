@@ -28,11 +28,15 @@ const wallSeg = (n: number, scene: Scene): FightSeg => {
   };
 };
 /** The nth Great Wall of Fire, for a tank. */
-export const wallOfFire = (n: number, s: Role): FightSeg[] => (isTank(s) ? [wallSeg(n, drill(wallDrill(n), s))] : []);
+export const wallOfFire = (n: number, role: Role): FightSeg[] => (isTank(role) ? [wallSeg(n, drill(wallDrill(n), role))] : []);
 /** The Great Walls of Fire a player does not play, which only move the tanks: both for a player
     who is not a tank, and the first for the OT, whose one step leaves the MT's moves to this. */
-export const wallOfFireCrowds = (s: Role): FightSeg[] =>
-  s === "OT" ? [wallSeg(1, wallOfFireCrowd(s, true))] : isTank(s) ? [] : [1, 2].map((n) => wallSeg(n, wallOfFireCrowd(s, n === 1)));
+export const wallOfFireCrowds = (role: Role): FightSeg[] =>
+  role === "OT"
+    ? [wallSeg(1, wallOfFireCrowd(role, true))]
+    : isTank(role)
+      ? []
+      : [1, 2].map((n) => wallSeg(n, wallOfFireCrowd(role, n === 1)));
 
 /** How long the last rock of the SW row stays after the third Shockwave cracks it, in seconds. The
     app's choice (no source says; the owner, 2026-12-02): as long as that segment runs on after its
@@ -76,16 +80,16 @@ export const meteorRocks = (): RockChange[] => {
    Fury. The last spot stays safe through #3 and #4.
    The meteor you bait in Meteorain is due when it lands (Cosmic Kiss). Triple Tyrannhilation's
    three steps are due at its three Shockwaves, so the hiding spot must stay safe through all three. */
-export function phase2(s: Role): FightSeg[] {
-  const melee = partyOf(s).jobType === "Melee",
-    ranged = partyOf(s).jobType === "Ranged",
-    tank = isTank(s);
+export function phase2(role: Role): FightSeg[] {
+  const melee = partyOf(role).jobType === "Melee",
+    ranged = partyOf(role).jobType === "Ranged",
+    tank = isTank(role);
   return [
-    ...wallOfFire(1, s),
+    ...wallOfFire(1, role),
     {
       title: "Orbital Omen",
       drills: ["m-orbital"],
-      scene: drill("m-orbital", s),
+      scene: drill("m-orbital", role),
       quarterTurns: 0,
       from: cactbot("Orbital Omen (castbar)"),
       due: [cactbot("Orbital Omen 1"), cactbot("Orbital Omen 2"), cactbot("Orbital Omen 3"), cactbot("Orbital Omen 4")],
@@ -96,7 +100,7 @@ export function phase2(s: Role): FightSeg[] {
     {
       title: "Meteorain: First Set",
       drills: ["m-meteor-1"],
-      scene: drill("m-meteor-1", s),
+      scene: drill("m-meteor-1", role),
       quarterTurns: 0,
       // A melee starts at the Meteorain cast bar, so they have time to go under the boss for the
       // markers. The others start as it goes off: their scene shows the melee's meteor markers
@@ -107,7 +111,7 @@ export function phase2(s: Role): FightSeg[] {
     {
       title: "Meteorain: Second Set",
       drills: ["m-meteor-2"],
-      scene: drill("m-meteor-2", s),
+      scene: drill("m-meteor-2", role),
       quarterTurns: 0,
       from: tank ? cactbot("--tethers--") : cactbot("Cosmic Kiss"),
       // A tank takes the tether to its rock, due as it hits (Foregone Fatality).
@@ -129,7 +133,7 @@ export function phase2(s: Role): FightSeg[] {
       drills: ["m-meteor-3"],
       // A tank plays the scene alone: Practice's drill also rolls the tether before, where the
       // fight already put them (onEarlierTether).
-      scene: tank ? tankTetherScene(s, 3) : drill("m-meteor-3", s),
+      scene: tank ? tankTetherScene(role, 3) : drill("m-meteor-3", role),
       quarterTurns: 0,
       from: melee || ranged ? cactbot("Fearsome Fireball", 2) : cactbot("--tethers--", 2),
       due: ranged
@@ -142,14 +146,14 @@ export function phase2(s: Role): FightSeg[] {
     {
       title: "Meteorain: Last Line Stack",
       drills: ["m-meteor-4"],
-      scene: drill("m-meteor-4", s),
+      scene: drill("m-meteor-4", role),
       quarterTurns: 0,
       // The last tethers have no cactbot line: they show as the NW rock explodes (the owner,
       // 2026-11-29) and hit at the third Foregone Fatality. Both tanks leave their third tether as
       // it hits and wait in max melee until then, so every last tether is in reach
       // (LAST_TETHER_WAIT; the owner, 2026-12-05). The others see the tanks do the same.
       from: tank ? cactbot("Explosion", 4) : cactbot("Cosmic Kiss", 3),
-      ...(isTank(s) ? { pre: LAST_TETHER_WAIT[s] } : {}),
+      ...(isTank(role) ? { pre: LAST_TETHER_WAIT[role] } : {}),
       partyPre: ["MT", "OT"],
       tethers: tank ? undefined : { from: cactbot("Explosion", 4), until: cactbot("Foregone Fatality", 3) },
       due: [

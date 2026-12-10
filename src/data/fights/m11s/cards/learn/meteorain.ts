@@ -14,7 +14,7 @@ const dropIt = (spot: string): string => "Drop it " + spot + ".";
 export const METEORAIN: LearnGroup = {
   name: "Meteorain",
   cards: [
-    mq("k-meteor-order", 16, P2, "4:52", (s) => ({
+    mq("k-meteor-order", 16, P2, "4:52", (role) => ({
       prompt: "Meteorain: who baits each set of meteors?",
       options: [
         { t: "Melee, then healers, then ranged.", correct: true },
@@ -25,7 +25,7 @@ export const METEORAIN: LearnGroup = {
       why: [
         "The two players closest to the boss get the meteor markers.",
         "Each role steps in for its own set.",
-        byJobType(s, {
+        byJobType(role, {
           Healer: "You bait the second set.",
           Melee: "You bait the first set.",
           Ranged: "You bait the third set.",
@@ -34,8 +34,8 @@ export const METEORAIN: LearnGroup = {
       ],
       rule: METEOR_ORDER_RULE,
     })),
-    mq("k-meteor-bait", 16.05, P2, "4:53 to 5:13", (s) => {
-      if (isTank(s))
+    mq("k-meteor-bait", 16.05, P2, "4:53 to 5:13", (role) => {
+      if (isTank(role))
         return {
           prompt: "Meteorain: the meteor markers go on the two players closest to the boss. Do you take one?",
           options: [
@@ -47,11 +47,11 @@ export const METEORAIN: LearnGroup = {
           why: ["Tanks bait no meteors: you take the tethers.", "For the first set, stand in front for the Line Stack."],
           rule: METEOR_ORDER_RULE,
         };
-      const set = byJobType(s, { Melee: "first", Healer: "second", Ranged: "third", Tank: "" });
+      const set = byJobType(role, { Melee: "first", Healer: "second", Ranged: "third", Tank: "" });
       return {
         prompt: `Meteorain, ${set} set: you bait the meteors. Where do you go to get the marker?`,
         options: [
-          { t: partyOf(s).jobType === "Ranged" ? "Under the boss, away from the NE rock." : "Under the boss.", correct: true },
+          { t: partyOf(role).jobType === "Ranged" ? "Under the boss, away from the NE rock." : "Under the boss.", correct: true },
           { t: "Max melee, where you drop the meteor." },
           { t: "Far out, at the edge of the arena." },
           { t: "In the Line Stack with the others." },
@@ -59,18 +59,18 @@ export const METEORAIN: LearnGroup = {
         why: [
           "The markers go on the two players closest to the boss.",
           "Go under the boss before they come, then drop the meteor.",
-          ...(partyOf(s).jobType === "Ranged" ? ["The broken NE rock explodes as the markers come: stay out of it."] : []),
+          ...(partyOf(role).jobType === "Ranged" ? ["The broken NE rock explodes as the markers come: stay out of it."] : []),
         ],
         rule: ["Your set: go under the boss for the marker.", "The two closest players get it."],
       };
     }),
-    mq("k-meteor-drop", 16.1, P2, "5:01 to 5:21", (s) =>
-      byJobType<() => Question>(s, {
+    mq("k-meteor-drop", 16.1, P2, "5:01 to 5:21", (role) =>
+      byJobType<() => Question>(role, {
         Melee: () => ({
           prompt: "Meteorain, first set: you have a meteor marker. Where do you drop it?",
           options: [
-            { t: dropIt(meteorDropOf(s)), correct: true },
-            { t: dropIt(spotOf(METEOR_DROP, otherLightParty(s))) },
+            { t: dropIt(meteorDropOf(role)), correct: true },
+            { t: dropIt(spotOf(METEOR_DROP, otherLightParty(role))) },
             { t: "Drop it NW, in max melee." },
             { t: "Drop it on the Party Stack." },
           ],
@@ -84,8 +84,8 @@ export const METEORAIN: LearnGroup = {
         Healer: () => ({
           prompt: "Meteorain, second set: you have a meteor marker. Where do you drop it?",
           options: [
-            { t: dropIt(meteorDropOf(s)), correct: true },
-            { t: dropIt(spotOf(METEOR_DROP, otherLightParty(s))) },
+            { t: dropIt(meteorDropOf(role)), correct: true },
+            { t: dropIt(spotOf(METEOR_DROP, otherLightParty(role))) },
             { t: "Drop it NE, next to the first rock." },
             { t: "Drop it on the Party Stack." },
           ],
@@ -100,8 +100,8 @@ export const METEORAIN: LearnGroup = {
         Ranged: () => ({
           prompt: "Meteorain, third set: you have a meteor marker. Where do you drop it?",
           options: [
-            { t: dropIt(meteorDropOf(s)), correct: true },
-            { t: dropIt(spotOf(METEOR_DROP, otherLightParty(s))) },
+            { t: dropIt(meteorDropOf(role)), correct: true },
+            { t: dropIt(spotOf(METEOR_DROP, otherLightParty(role))) },
             { t: "Drop it NW, in max melee." },
             { t: "Drop it on the Party Stack." },
           ],
@@ -116,10 +116,13 @@ export const METEORAIN: LearnGroup = {
           prompt: "Meteorain: two portals tether the two newest rocks. Which tether do you take?",
           options: [
             {
-              t: s === "MT" ? "The tether to the northern rock. Stand on its line." : "The tether to the southern rock. Stand on its line.",
+              t:
+                role === "MT"
+                  ? "The tether to the northern rock. Stand on its line."
+                  : "The tether to the southern rock. Stand on its line.",
               correct: true,
             },
-            { t: s === "MT" ? "The tether to the southern rock." : "The tether to the northern rock." },
+            { t: role === "MT" ? "The tether to the southern rock." : "The tether to the northern rock." },
             { t: "Neither: stack with the party." },
             { t: "Stand on the rock itself." },
           ],

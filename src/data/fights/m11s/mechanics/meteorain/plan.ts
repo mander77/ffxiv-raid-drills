@@ -110,7 +110,7 @@ export const LAST_TETHER_WAIT: Record<"MT" | "OT", Point> = { MT: polar(90, TANK
     Hector's video, 10:41: "everyone else is going to take the line stack in the northeast"). */
 export const NE_STACK_AT = (x: Role): Point => stackedAt(x, stackBehind(45));
 /** The two healers' meteors, for the one who is not you. */
-export const otherHealerRock = (s: Role): Point => byHealer(s, { H1: METEOR_ROCKS.sw2, H2: METEOR_ROCKS.nw });
+export const otherHealerRock = (role: Role): Point => byHealer(role, { H1: METEOR_ROCKS.sw2, H2: METEOR_ROCKS.nw });
 /** Where the party stands for a Line Stack behind the rock at angle `deg`, and the line through it. */
 export const stackBehind = (deg: number): Point => polar(deg, BEHIND_ROCK);
 /** How far from the boss's middle the melee bait the first meteors: closer than the tanks in
@@ -121,13 +121,13 @@ export const FIRST_STACK: Point = polar(315, MELEE_R);
 /** A player's spot in a stack at `spot`: you in its middle, where you answered, and the others
     around you (stackedAt). */
 const inStack =
-  (s: Role, spot: Point) =>
+  (role: Role, spot: Point) =>
   (x: Role): Point =>
-    x === s ? spot : stackedAt(x, spot);
+    x === role ? spot : stackedAt(x, spot);
 /** Where the first set leaves everyone, you too: the tanks in front, the melee on the rocks they
     dropped, and the rest in the NW Line Stack. The second set starts there. */
-export const firstSetEnds = (s: Role): Record<Role, Point> => {
-  const stack = inStack(s, FIRST_STACK);
+export const firstSetEnds = (role: Role): Record<Role, Point> => {
+  const stack = inStack(role, FIRST_STACK);
   return {
     ...FIRST_STACK_TANKS,
     M1: METEOR_ROCKS.ne,
@@ -141,13 +141,13 @@ export const firstSetEnds = (s: Role): Record<Role, Point> => {
 /** Where the second set leaves everyone but the tanks, you too: the healers by the rocks they
     dropped, the melee and ranged in the NE Line Stack. The tanks' tethers are random each set, so
     the third set puts them on its own tethers. */
-export const secondSetEnds = (s: Role): Record<Exclude<Role, "MT" | "OT">, Point> => {
-  const stack = inStack(s, stackBehind(45));
+export const secondSetEnds = (role: Role): Record<Exclude<Role, "MT" | "OT">, Point> => {
+  const stack = inStack(role, stackBehind(45));
   return { H1: METEOR_ROCKS.nw, H2: METEOR_ROCKS.sw2, M1: stack("M1"), M2: stack("M2"), R1: stack("R1"), R2: stack("R2") };
 };
 /** Where the third set leaves everyone but the tanks, you too: the ranged by the rocks they
     dropped, the healers and melee in the NW Line Stack. */
-export const thirdSetEnds = (s: Role): Record<Exclude<Role, "MT" | "OT">, Point> => {
-  const stack = inStack(s, stackBehind(315));
+export const thirdSetEnds = (role: Role): Record<Exclude<Role, "MT" | "OT">, Point> => {
+  const stack = inStack(role, stackBehind(315));
   return { H1: stack("H1"), H2: stack("H2"), M1: stack("M1"), M2: stack("M2"), R1: METEOR_ROCKS.sw3, R2: METEOR_ROCKS.ne2 };
 };

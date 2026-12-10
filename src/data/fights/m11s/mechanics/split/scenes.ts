@@ -125,11 +125,11 @@ function towerReveal(side: SplitSide, end: SplitEnd, knock: Knock): Pick<Step, "
 const quadrant = (side: SplitSide, end: SplitEnd): string => (end === "north" ? "N" : "S") + (side === "west" ? "W" : "E");
 /** Your mark on the arena, where you stood at the end of the last tethers and markers: the outer
     corner at that end of the platform, clear of its tower and of the tower's label. */
-const lastSpot = (s: Role, side: SplitSide, end: SplitEnd): MarkOverlay => ({
+const lastSpot = (role: Role, side: SplitSide, end: SplitEnd): MarkOverlay => ({
   t: "mark",
   x: side === "west" ? PLATFORM_X.west[0] + 5 : PLATFORM_X.east[1] - 5,
   y: end === "north" ? 5 : 95,
-  label: s,
+  label: role,
 });
 /** The four tether portals, as the arena draws them. */
 export const portalsOf = (endsSide: SplitSide): Overlay[] =>
@@ -144,14 +144,18 @@ const TOWER_APART = 4;
 /** Where each player soaks their tower, on the side that knocks them to `to`: across to the other
     platform, or along to the other end. Two in one tower with the same knock stand side by side,
     both inside the part of the tower that throws them there (towerHalf), as your click must be. */
-function towerParty(s: Role, towers: Record<Role, Quad>, to: (x: Role) => Quad): { party: PartySpots; from: Partial<Record<Role, Point>> } {
-  const mine = towers[s],
-    myTo = to(s),
+function towerParty(
+  role: Role,
+  towers: Record<Role, Quad>,
+  to: (x: Role) => Quad,
+): { party: PartySpots; from: Partial<Record<Role, Point>> } {
+  const mine = towers[role],
+    myTo = to(role),
     myZone = towerHalf(mine.side, mine.end, myTo.side !== mine.side ? "across" : "along");
   const party: PartySpots = {},
     from: Partial<Record<Role, Point>> = {},
     used: Point[] = ["fn" in myZone ? myZone.label : zoneCenter(myZone)];
-  for (const x of ROLE_NAMES.filter((y) => y !== s)) {
+  for (const x of ROLE_NAMES.filter((y) => y !== role)) {
     const t = towers[x],
       d = to(x),
       knock: Knock = d.side !== t.side ? "across" : "along";
@@ -311,7 +315,7 @@ function lineupWhyNot(r: SplitRound, portal: Point | null): (p: Point, results: 
    spot each stands, so every mark shows, is the app's choice. `knocked` is the end the towers
    threw you to, and `mate` with you: your tower mate, when neither of you has a tether (roundPair). */
 function roundParty(
-  s: Role,
+  role: Role,
   r: SplitRound,
   knocked: SplitEnd,
   mate?: Role,
@@ -323,9 +327,9 @@ function roundParty(
   puddle: (k: number) => PartySpots;
   lineup: PartySpots;
 } {
-  const others = ROLE_NAMES.filter((x) => x !== s),
-    mine = r.plan[s];
-  const thrown = (x: Role): SplitEnd => (x === s || x === mate ? knocked : r.plan[x].end);
+  const others = ROLE_NAMES.filter((x) => x !== role),
+    mine = r.plan[role];
+  const thrown = (x: Role): SplitEnd => (x === role || x === mate ? knocked : r.plan[x].end);
   /** Where the towers threw a player: in their quadrant, toward its end. */
   const landed = (x: Role): Point => inPair(x, [platformMid(r.plan[x].side), thrown(x) === "north" ? 20 : 80]);
   const pair = (x: Role): boolean => r.plan[x].side === mine.side && r.plan[x].end === mine.end;
@@ -339,7 +343,7 @@ function roundParty(
     ...markersWho(r).flatMap((m) => (m.who ? [[m.who, m.p] as const] : [])),
   ]);
   return {
-    you: landed(s),
+    you: landed(role),
     start: Object.fromEntries(others.map((x) => [x, landed(x)])),
     wait: by((x) => [zoneCenter(r.plan[x].tether ? SPLIT_BACK[r.plan[x].side] : SPLIT_INNER[r.plan[x].side])[0], y(r.plan[x].end)]),
     first: by((x) => (r.plan[x].side === mine.side ? "you" : stackedAt(x, zoneCenter(SPLIT_INNER[r.plan[x].side])))),
@@ -353,7 +357,7 @@ function roundParty(
 
 /** One round of tethers and Fire Breath markers, on your platform, ending at your end. Without a
     tether you bait Fire Breath and get a marker. */
-export function splitRound(s: Role, r: SplitRound): Scene {
+export function splitRound(role: Role, r: SplitRound): Scene {
   const { tether, side, end, covered } = r,
     wm = WAYMARK[side][end],
     next = splitPuddleAfter(side, end);
@@ -372,12 +376,12 @@ export function splitRound(s: Role, r: SplitRound): Scene {
         : `${pair.who} walked to the other end.`
       : "Your end is where you got knocked.";
   // Before your first answer you stand where the towers threw you, like the others.
-  const party = roundParty(s, r, knocked, pair?.who);
+  const party = roundParty(role, r, knocked, pair?.who);
   const you: MarkOverlay = {
     t: "mark",
     x: party.you[0],
     y: party.you[1],
-    label: s,
+    label: role,
   };
   const sc: Scene = {
     setup: [
@@ -401,8 +405,8 @@ export function splitRound(s: Role, r: SplitRound): Scene {
     platforms: {},
     boss: BOSS,
     overlays: portalsOf(r.endsSide),
-    tethers: { ...(tether ? { you: { portal, you } } : {}), party: partyPortals(s, r.plan, r.endsSide) },
-    party: { role: s, start: { ...party.start, [s]: party.you } },
+    tethers: { ...(tether ? { you: { portal, you } } : {}), party: partyPortals(role, r.plan, r.endsSide) },
+    party: { role, start: { ...party.start, [role]: party.you } },
     steps: [
       ...(tether
         ? [
@@ -521,16 +525,16 @@ const TOWER_RULE: Lines = [
     tether, it runs from its portal to you from the start, so you see before the knockback which
     way to go. In the full fight the tethers come with the towers (cactbot's "--tethers--"), so the
     other tethered players show theirs too. `endsSide` is the side whose portals are near the ends. */
-export function firstTowersScene(s: Role, tether: { portal: Point } | null, endsSide: SplitSide, plans?: SplitPlans): Scene {
-  const home = homeSide(s),
-    end = firstTowerEnd(s),
+export function firstTowersScene(role: Role, tether: { portal: Point } | null, endsSide: SplitSide, plans?: SplitPlans): Scene {
+  const home = homeSide(role),
+    end = firstTowerEnd(role),
     at = SPLIT_TOWER[home][end],
     knock = knockFor(home, tether?.portal ?? null);
-  const mark: MarkOverlay = { t: "mark", x: at[0], y: at[1], label: s };
+  const mark: MarkOverlay = { t: "mark", x: at[0], y: at[1], label: role };
   // Everyone soaks their first tower and lands where they resolve the first round.
   const you1: Quad = knock === "across" ? { side: otherSide(home), end } : { side: home, end: otherEnd(end) };
-  const r1 = (plans ?? splitPlans(s, tether !== null, you1, randomPath(s, tether !== null).you2)).r1;
-  const towers = towerParty(s, firstTowers(), (x) => (x === s ? you1 : r1[x]));
+  const r1 = (plans ?? splitPlans(role, tether !== null, you1, randomPath(role, tether !== null).you2)).r1;
+  const towers = towerParty(role, firstTowers(), (x) => (x === role ? you1 : r1[x]));
   return {
     setup: [
       "Four towers appear: two on each platform.",
@@ -540,10 +544,10 @@ export function firstTowersScene(s: Role, tether: { portal: Point } | null, ends
     platforms: {},
     boss: BOSS,
     overlays: [...SPLIT_TOWERS, ...portalsOf(endsSide)],
-    tethers: { ...(tether ? { you: { portal: tether.portal, you: mark } } : {}), party: partyPortals(s, r1, endsSide) },
+    tethers: { ...(tether ? { you: { portal: tether.portal, you: mark } } : {}), party: partyPortals(role, r1, endsSide) },
     // Each player starts at their tower, as the lineup left them (Hector's video, 12:53). You start
     // in its middle, your tether's end, which is in neither half: your lineup spot can be in the answer.
-    party: { role: s, start: { ...Object.fromEntries(ROLE_NAMES.filter((x) => x !== s).map((x) => [x, lineupSpot(x)])), [s]: at } },
+    party: { role, start: { ...Object.fromEntries(ROLE_NAMES.filter((x) => x !== role).map((x) => [x, lineupSpot(x)])), [role]: at } },
     steps: [
       {
         question: "Where in your tower do you stand?",
@@ -554,7 +558,7 @@ export function firstTowersScene(s: Role, tether: { portal: Point } | null, ends
         partyKnock: towers.from,
         answer: [
           ...towerAnswer(home, end, knock, tether !== null),
-          byRole(s, {
+          byRole(role, {
             H1: "Your tower is the SW one, with M1.",
             H2: "Your tower is the SE one, with M2.",
             M1: "Your tower is the SW one, with H1.",
@@ -583,22 +587,22 @@ export interface SplitTowersOptions {
   plans?: SplitPlans;
 }
 
-export function splitTowers(s: Role, { side, end, tether, endsSide, plans }: SplitTowersOptions): Scene {
-  const mark = lastSpot(s, side, end),
+export function splitTowers(role: Role, { side, end, tether, endsSide, plans }: SplitTowersOptions): Scene {
+  const mark = lastSpot(role, side, end),
     knock = knockFor(side, tether?.portal ?? null);
   const mine = tether && mark.t === "mark" ? { portal: tether.portal, you: mark } : undefined;
   // Everyone soaks the tower where they ended the first round, and lands where they resolve the second.
   const you2: Quad = knock === "across" ? { side: otherSide(side), end } : { side, end: otherEnd(end) };
-  const { r1, r2 } = plans ?? splitPlans(s, tether === null, { side, end }, you2);
-  const towers = towerParty(s, r1, (x) => (x === s ? you2 : r2[x]));
+  const { r1, r2 } = plans ?? splitPlans(role, tether === null, { side, end }, you2);
+  const towers = towerParty(role, r1, (x) => (x === role ? you2 : r2[x]));
   return {
     setup: ["Four towers again, one in each quadrant.", tether ? "You have a tether this time." : "No tether this time."],
     platforms: {},
     boss: BOSS,
     // With a tether, your mark is the tether's end, drawn with it.
     overlays: [...SPLIT_TOWERS, ...portalsOf(endsSide), ...(mine ? [] : [mark])],
-    tethers: { ...(mine ? { you: mine } : {}), party: partyPortals(s, r2, endsSide) },
-    party: { role: s, start: { ...cornersAfter(s, r1), [s]: [mark.x, mark.y] } },
+    tethers: { ...(mine ? { you: mine } : {}), party: partyPortals(role, r2, endsSide) },
+    party: { role, start: { ...cornersAfter(role, r1), [role]: [mark.x, mark.y] } },
     steps: [
       {
         question: "Which tower, and which side of it?",
@@ -620,11 +624,11 @@ const MASSIVE_HITS = 5;
     The stack goes on one player of each platform and hits five times. Before it, the player with
     the marker stands near the outer corner of one end, where the last towers left them, with
     room for the marker's arrows: the app's choice. */
-export function massiveScene(s: Role, side: SplitSide, w: StackWearer, plan: SplitPlan): Scene {
-  const you = w.who === s,
+export function massiveScene(role: Role, side: SplitSide, w: StackWearer, plan: SplitPlan): Scene {
+  const you = w.who === role,
     IN = 8;
   // The four on each platform stack in close at its inner edge (Hector's video, 16:40).
-  const party = partyBy(s, (x) => (plan[x].side === side ? "you" : stackedAt(x, zoneCenter(SPLIT_INNER[plan[x].side]))));
+  const party = partyBy(role, (x) => (plan[x].side === side ? "you" : stackedAt(x, zoneCenter(SPLIT_INNER[plan[x].side]))));
   const on: MarkOverlay = {
     t: "mark",
     x: side === "west" ? PLATFORM_X.west[0] + IN : PLATFORM_X.east[1] - IN,
@@ -642,7 +646,7 @@ export function massiveScene(s: Role, side: SplitSide, w: StackWearer, plan: Spl
     boss: BOSS,
     overlays: [],
     headMark: { on, you, n: MASSIVE_HITS },
-    party: { role: s, start: { ...cornersAfter(s, plan), [s]: you ? [on.x, on.y] : quadCorner(plan[s], plan[s].tether) } },
+    party: { role, start: { ...cornersAfter(role, plan), [role]: you ? [on.x, on.y] : quadCorner(plan[role], plan[role].tether) } },
     steps: [
       {
         question: "Where do you stack?",
@@ -651,7 +655,7 @@ export function massiveScene(s: Role, side: SplitSide, w: StackWearer, plan: Spl
         answer: [
           "In close, at the middle of the platform's inner edge.",
           "All four on the platform stack, so the melee can hit the boss.",
-          ...byJobType(s, { Healer: ["Both healers may end on one platform: stay near the middle."], Melee: [], Ranged: [], Tank: [] }),
+          ...byJobType(role, { Healer: ["Both healers may end on one platform: stay near the middle."], Melee: [], Ranged: [], Tank: [] }),
         ],
         // You take the stack on purpose, so it is not an attack you must miss. The player with the
         // marker came to the stack with the others, and it goes off on them.
@@ -662,7 +666,7 @@ export function massiveScene(s: Role, side: SplitSide, w: StackWearer, plan: Spl
         hits: [],
       },
     ],
-    rule: massiveRule(s),
+    rule: massiveRule(role),
   };
 }
 
@@ -687,21 +691,21 @@ export interface AvalancheOptions {
   plan?: SplitPlan;
 }
 
-export function avalancheScene(s: Role, { side, end, face, swing, plan }: AvalancheOptions): Scene {
+export function avalancheScene(role: Role, { side, end, face, swing, plan }: AvalancheOptions): Scene {
   const back = otherSide(face),
     safe = otherEnd(swing),
     wm = WAYMARK[back][safe],
-    mine = lastSpot(s, side, end);
+    mine = lastSpot(role, side, end);
   // Everyone soaks the tower of their quadrant and lands on the back platform (Hector's video, 17:00).
   let r2 = plan;
   if (!r2) {
     // Rolled one per line, in this order, so the codes keep their patterns.
     const t1 = random() < 0.5;
     const pathT1 = random() < 0.5;
-    r2 = splitPlans(s, t1, randomPath(s, pathT1).you1, { side, end }).r2;
+    r2 = splitPlans(role, t1, randomPath(role, pathT1).you1, { side, end }).r2;
   }
   const land = (q: Quad): Quad => (q.side === back ? { side: back, end: otherEnd(q.end) } : { side: back, end: q.end });
-  const towers = towerParty(s, { ...r2, [s]: { side, end, tether: false } }, (x) => land(x === s ? { side, end } : r2[x]));
+  const towers = towerParty(role, { ...r2, [role]: { side, end, tether: false } }, (x) => land(x === role ? { side, end } : r2[x]));
   const f = face === "west" ? 270 : 90,
     dir = (f === 270) === (swing === "north") ? 1 : -1;
   // His turn: half a circle around him, 17 units out, with an arrowhead at its end. The app's choice.
@@ -745,7 +749,7 @@ export function avalancheScene(s: Role, { side, end, face, swing, plan }: Avalan
     platforms: { gone: { side: face, after: 1 } },
     boss: { x: 50, y: 50, f },
     overlays: [...SPLIT_TOWERS.map((o) => ({ ...o, until: 0 })), mine],
-    party: { role: s, start: { ...cornersAfter(s, r2), [s]: [mine.x, mine.y] } },
+    party: { role, start: { ...cornersAfter(role, r2), [role]: [mine.x, mine.y] } },
     steps: [
       {
         question: "Which tower, and which side of it?",
@@ -780,7 +784,7 @@ export function avalancheScene(s: Role, { side, end, face, swing, plan }: Avalan
         ],
         reveal: [slam],
         hits: [slam],
-        party: partyBy(s, () => "you"),
+        party: partyBy(role, () => "you"),
       },
     ],
     rule: AVALANCHE_RULE,
@@ -788,18 +792,18 @@ export function avalancheScene(s: Role, { side, end, face, swing, plan }: Avalan
 }
 
 /** Practice's Arena Split: Lineup (m-split-line). */
-export const lineupDrill: Drill["build"] = (s) => {
-  const home = homeSide(s),
-    end = firstTower(s).end;
+export const lineupDrill: Drill["build"] = (role) => {
+  const home = homeSide(role),
+    end = firstTower(role).end;
   // Your lineup pair: healer and melee, or tank and ranged (Hector No Buddies).
-  const pair = byRole<Role>(s, { H1: "M1", H2: "M2", M1: "H1", M2: "H2", R1: "MT", R2: "OT", MT: "R1", OT: "R2" });
+  const pair = byRole<Role>(role, { H1: "M1", H2: "M2", M1: "H1", M2: "H2", R1: "MT", R2: "OT", MT: "R1", OT: "R2" });
   return {
     setup: ["Flatliner knocks the party back from the middle.", "It splits the arena into two platforms."],
     ordered: true,
     platforms: { splitAfter: 0 },
     boss: BOSS,
     overlays: [],
-    party: { role: s },
+    party: { role },
     steps: [
       // Light party 1 goes west and light party 2 east; your melee goes with you (Hector's video, 12:05).
       {
@@ -807,8 +811,8 @@ export const lineupDrill: Drill["build"] = (s) => {
         zone: flatlinerSpot(home, end),
         knock: { from: CENTER, dist: FLATLINER_KNOCKBACK },
         revealOnSpot: flatlinerThrow,
-        party: partyBy(s, (x) => (x === pair ? "you" : flatlinerSpotOf(x))),
-        answer: byRole(s, {
+        party: partyBy(role, (x) => (x === pair ? "you" : flatlinerSpotOf(x))),
+        answer: byRole(role, {
           H1: FLATLINER_WEST,
           H2: FLATLINER_EAST,
           M1: FLATLINER_WEST,
@@ -822,8 +826,8 @@ export const lineupDrill: Drill["build"] = (s) => {
       {
         question: "Click your lineup spot.",
         zone: lineupZone(home, end),
-        party: partyBy(s, (x) => (x === pair ? "you" : lineupSpot(x))),
-        answer: byRole(s, {
+        party: partyBy(role, (x) => (x === pair ? "you" : lineupSpot(x))),
+        answer: byRole(role, {
           H1: LINEUP_WEST,
           H2: LINEUP_EAST,
           M1: LINEUP_WEST,
@@ -840,25 +844,25 @@ export const lineupDrill: Drill["build"] = (s) => {
 };
 /** Practice's Arena Split: First Towers (m-split-tower). */
 // A tether's portal is on either side, so the tether may need the knockback across or not.
-export const firstTowersDrill: Drill["build"] = (s, v) => {
+export const firstTowersDrill: Drill["build"] = (role, v) => {
   const t = v === "tether",
-    { you1, plans } = randomSplit(s, t),
-    home = homeSide(s),
+    { you1, plans } = randomSplit(role, t),
+    home = homeSide(role),
     // Drawn after the round, where a tether's portal drew it, so the codes keep their patterns.
     endsSide = randomSide();
   // Your portal: on your side to send you across, across to keep you on your platform.
   return firstTowersScene(
-    s,
-    t ? { portal: towerPortal(home, firstTowerEnd(s), you1.side === home ? otherSide(home) : home, endsSide) } : null,
+    role,
+    t ? { portal: towerPortal(home, firstTowerEnd(role), you1.side === home ? otherSide(home) : home, endsSide) } : null,
     endsSide,
     plans,
   );
 };
 /** Practice's Arena Split: Fire Breath (m-split-fire). */
-export const fireBreathDrill: Drill["build"] = (s, v) => {
+export const fireBreathDrill: Drill["build"] = (role, v) => {
   const tether = v === "tether";
-  const { you1, plans } = randomSplit(s, tether);
-  return splitRound(s, {
+  const { you1, plans } = randomSplit(role, tether);
+  return splitRound(role, {
     tether,
     side: you1.side,
     end: you1.end,
@@ -866,17 +870,17 @@ export const fireBreathDrill: Drill["build"] = (s, v) => {
     endsSide: randomSide(),
     plan: plans.r1,
     lineEnd: randomEnd(),
-    pair: roundPair(s, plans),
+    pair: roundPair(role, plans),
   });
 };
 /** Practice's Arena Split: Second Towers (m-split-towers2). */
-export const secondTowersDrill: Drill["build"] = (s, v) => {
+export const secondTowersDrill: Drill["build"] = (role, v) => {
   const t2 = v === "tether",
-    { you1, you2, plans } = randomSplit(s, !t2),
+    { you1, you2, plans } = randomSplit(role, !t2),
     { side, end } = you1,
     // Drawn after the round, where a tether's portal drew it, so the codes keep their patterns.
     endsSide = randomSide();
-  return splitTowers(s, {
+  return splitTowers(role, {
     side,
     end,
     tether: t2 ? { portal: towerPortal(side, end, you2.side !== side ? side : otherSide(side), endsSide) } : null,
@@ -885,18 +889,18 @@ export const secondTowersDrill: Drill["build"] = (s, v) => {
   });
 };
 /** Practice's Massive Meteor (m-massive). */
-export const massiveDrill: Drill["build"] = (s) => {
+export const massiveDrill: Drill["build"] = (role) => {
   const t1 = random() < 0.5;
-  const { you2, plans } = randomSplit(s, t1);
-  return massiveScene(s, you2.side, randomStackWearer(s, plans.r2), plans.r2);
+  const { you2, plans } = randomSplit(role, t1);
+  return massiveScene(role, you2.side, randomStackWearer(role, plans.r2), plans.r2);
 };
 /** Practice's Arcadion Avalanche (m-avalanche). */
 // Your platform is random, as it is after the two rounds of tethers. It is drawn last, so the
 // codes from before keep their tower end, facing and turn.
-export const avalancheDrill: Drill["build"] = (s) => {
+export const avalancheDrill: Drill["build"] = (role) => {
   const face = randomSide(),
     swing = randomEnd(),
     t1 = random() < 0.5,
-    { you2, plans } = randomSplit(s, t1);
-  return avalancheScene(s, { side: you2.side, end: you2.end, face, swing, plan: plans.r2 });
+    { you2, plans } = randomSplit(role, t1);
+  return avalancheScene(role, { side: you2.side, end: you2.end, face, swing, plan: plans.r2 });
 };

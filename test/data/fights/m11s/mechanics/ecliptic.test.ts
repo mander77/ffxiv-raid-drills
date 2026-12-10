@@ -25,19 +25,19 @@ import { drawnMatchesRule, zoneOf } from "../../../../zones";
 test("Ecliptic with no puddles: the tether goes opposite the portal, then clockwise", () => {
   const PORTAL = { sw: "north", nw: "east", ne: "south", se: "west" } as const;
   for (const corner of ECL_CORNERS)
-    for (const s of ["H1", "H2"] as const) {
-      const sc = withSeed("ECL1", () => eclipticFreeScene(s, corner, "nw-se"));
+    for (const role of ["H1", "H2"] as const) {
+      const sc = withSeed("ECL1", () => eclipticFreeScene(role, corner, "nw-se"));
       const tether = sc.steps[3];
-      assert.include(tether.question, `the ${PORTAL[corner]} portal`, `${s} ${corner}: the portal`);
+      assert.include(tether.question, `the ${PORTAL[corner]} portal`, `${role} ${corner}: the portal`);
       assert.equal(tether.answer[0], `The ${corner.toUpperCase()} corner.`);
       assert.ok(tether.stand && inZone(tether.stand, tether.zone ?? { c: [0, 0], r: 0 }), `${corner}: the corner spot is correct`);
       const east = corner === "ne" || corner === "se";
       assert.ok(
-        eclTwoWayScene(corner, "nw-se", eclPlanFor(s, corner, "nw-se")).steps[0].answer[0].startsWith(
+        eclTwoWayScene(corner, "nw-se", eclPlanFor(role, corner, "nw-se")).steps[0].answer[0].startsWith(
           east ? "The east Line Stack" : "The west Line Stack",
         ),
       );
-      assert.ok(eclFourWayScene(corner, "nw-se", eclPlanFor(s, corner, "nw-se")).steps[0].answer[0].startsWith(corner.toUpperCase()));
+      assert.ok(eclFourWayScene(corner, "nw-se", eclPlanFor(role, corner, "nw-se")).steps[0].answer[0].startsWith(corner.toUpperCase()));
     }
 });
 
@@ -48,28 +48,28 @@ test("Ecliptic: a healer marked with a ranged goes south; with both healers, the
     "nw-se": { H1: { H2: "south", R1: "south", R2: "south" }, H2: { H1: "north", R1: "south", R2: "south" } },
     "ne-sw": { H1: { H2: "north", R1: "south", R2: "south" }, H2: { H1: "south", R1: "south", R2: "south" } },
   } as const;
-  for (const s of ["H1", "H2"] as const) {
-    const starts = eclStarts(s);
+  for (const role of ["H1", "H2"] as const) {
+    const starts = eclStarts(role);
     assert.equal(starts.length, 12);
-    assert.equal(starts.filter((e) => eclWallOf(s, e) === "none").length, 6, `${s}: marked in half the starts`);
+    assert.equal(starts.filter((e) => eclWallOf(role, e) === "none").length, 6, `${role}: marked in half the starts`);
     for (const e of starts)
       if (e.partner) {
-        const want: unknown = Reflect.get(WALL[e.meteors][s], e.partner);
-        assert.equal(eclWallOf(s, e), want, `${s} with ${e.partner}, proximity AoEs ${e.meteors}`);
+        const want: unknown = Reflect.get(WALL[e.meteors][role], e.partner);
+        assert.equal(eclWallOf(role, e), want, `${role} with ${e.partner}, proximity AoEs ${e.meteors}`);
       }
   }
 });
 
 test("Ecliptic: the puddles start at the safe corner's end of the wall and walk away from it", () => {
-  for (const [meteors, partner, s, line, west] of [
+  for (const [meteors, partner, role, line, west] of [
     ["nw-se", "H1", "H2", "The north wall, in line with B.", true],
     ["nw-se", "R1", "H1", "The south wall, in line with D.", false],
     ["ne-sw", "H2", "H1", "The north wall, in line with D.", false],
     ["ne-sw", "R2", "H2", "The south wall, in line with B.", true],
   ] as const) {
-    const sc = eclipticScene(s, { meteors, partner });
+    const sc = eclipticScene(role, { meteors, partner });
     const first = sc.steps[1];
-    assert.equal(first.answer[0], line, `${s} with ${partner}, ${meteors}`);
+    assert.equal(first.answer[0], line, `${role} with ${partner}, ${meteors}`);
     assert.include(first.question, meteors === "nw-se" ? "NW and SE" : "NE and SW");
     const xs = sc.steps.slice(1, 5).map((st) => st.stand?.[0] ?? Number.NaN);
     for (let i = 1; i < xs.length; i++) assert.ok(west ? xs[i] < xs[i - 1] : xs[i] > xs[i - 1], `${line}: walks ${west ? "west" : "east"}`);
@@ -156,7 +156,7 @@ test("Heartbreak Kick with the tanks: out of the tower is one ring with the towe
 test("only the healers and ranged play Ecliptic Stampede's puddles", () => {
   const puddles = drillById("m-ecl-start");
   assert.deepEqual(
-    (["MT", "H1", "M1", "M2", "R1"] as const).filter((s) => drillFor(puddles, s)),
+    (["MT", "H1", "M1", "M2", "R1"] as const).filter((role) => drillFor(puddles, role)),
     ["H1", "R1"],
   );
   for (const d of DRILLS.filter((x) => !x.jobTypes)) assert.isTrue(drillFor(d, "M1"), d.id);

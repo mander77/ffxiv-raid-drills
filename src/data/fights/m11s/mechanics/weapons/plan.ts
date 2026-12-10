@@ -41,14 +41,14 @@ export const SCYTHE_CLOCK_R = 9.5;
    proteans put each player on their clock spot (CLOCK) around him, from his front (`front`,
    degrees clockwise from north). */
 export function weaponParty(
-  s: Role,
+  role: Role,
   type: JumpWeaponType,
   P: Point,
   front: number,
   pocket: Point,
   inPocket: (p: Point) => boolean,
 ): PartySpots {
-  const mine = partyOf(s).lp;
+  const mine = partyOf(role).lp;
   // The other light party stacks on its healer, inside their pocket.
   const theirs =
     type === "sword"
@@ -59,7 +59,7 @@ export function weaponParty(
         )
       : new Map<Role, Point>();
   return Object.fromEntries(
-    ROLE_NAMES.filter((x) => x !== s).map((x): [Role, PartySpot] => [
+    ROLE_NAMES.filter((x) => x !== role).map((x): [Role, PartySpot] => [
       x,
       type === "axe"
         ? "you"
@@ -126,14 +126,14 @@ export const AXE_TANK_SPOTS: Record<"MT" | "OT", Point> = { MT: [AXE_TANKS[0] - 
 /** The tanks' spots for the scythe's two tank cones, NW and NE (wtfdig). */
 export const SCYTHE_TANK_SPOTS: Record<"MT" | "OT", Point> = { MT: [37, 36], OT: [63, 36] };
 /** Where the others go for the axe: the tanks together in front, the other six on their spread spots. */
-export const axeParty = (s: Role): PartySpots => ({
+export const axeParty = (role: Role): PartySpots => ({
   ...AXE_TANK_SPOTS,
-  ...Object.fromEntries(Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== s)),
+  ...Object.fromEntries(Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== role)),
 });
 /** Where the others go for the scythe: the tanks on their cones, the other five stacked with you. */
-export const scytheParty = (s: Role): PartySpots => ({
+export const scytheParty = (role: Role): PartySpots => ({
   ...SCYTHE_TANK_SPOTS,
-  ...Object.fromEntries(ROLE_NAMES.filter((x) => x !== s && !isTank(x)).map((x): [Role, PartySpot] => [x, "you"])),
+  ...Object.fromEntries(ROLE_NAMES.filter((x) => x !== role && !isTank(x)).map((x): [Role, PartySpot] => [x, "you"])),
 });
 /* Ultimate Trophy Weapons: the four tornadoes on the cardinals, and each one's two baits. Facing
    in from the tornado, the support stands on its left and the DPS on its right, at its edge. */

@@ -78,7 +78,7 @@ for (const [screen, width] of [
   for (const role of ["MT", "H1", "M2", "R2"] as const) {
     for (const drill of ["m-split-line", "m-split-tower", "m-split-fire", "m-split-towers2"] as const) {
       test(`Arena Split on ${screen}: nothing draws past the arena, and your portals show (${role}, ${drill})`, async ({ page }) => {
-        await page.addInitScript((s) => localStorage.setItem("raid-drills-role", JSON.stringify({ state: { role: s }, version: 1 })), role);
+        await page.addInitScript((role) => localStorage.setItem("raid-drills-role", JSON.stringify({ state: { role }, version: 1 })), role);
         await page.setViewportSize({ width, height: 900 });
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.goto(`/practice/${drill}/R4DZ`);

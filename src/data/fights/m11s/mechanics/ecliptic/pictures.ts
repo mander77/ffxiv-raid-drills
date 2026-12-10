@@ -52,61 +52,67 @@ const eclTether = (portal: Point, p: Point): Overlay => ({
 
 /* ---------- Ecliptic Stampede: the pictures of the healers and ranged, and the melee's ---------- */
 /** The other two who bait the markers: the ranged for a healer, the healers for a ranged. */
-const otherBaiters = (s: Role): readonly ("H1" | "H2" | "R1" | "R2")[] => (partyOf(s).jobType === "Healer" ? ["R1", "R2"] : ["H1", "H2"]);
+const otherBaiters = (role: Role): readonly ("H1" | "H2" | "R1" | "R2")[] =>
+  partyOf(role).jobType === "Healer" ? ["R1", "R2"] : ["H1", "H2"];
 
-function eclStartPic(s: Role): Picture {
-  const base = fromDrill("m-ecl-start", s);
+function eclStartPic(role: Role): Picture {
+  const base = fromDrill("m-ecl-start", role);
   // The other two baiters stand in their corners, so the question is which of your two corners is yours.
-  const others = otherBaiters(s).map((r) => mark(ECL_START[r][0], ECL_START[r][1], r));
+  const others = otherBaiters(role).map((r) => mark(ECL_START[r][0], ECL_START[r][1], r));
   const d = { ...base, overlays: [...base.overlays, ...others], after: base.after?.slice(base.hits.length), hits: [] },
-    d2 = fromDrill("m-ecl-start", otherLightParty(s)),
+    d2 = fromDrill("m-ecl-start", otherLightParty(role)),
     marked = (z: Zone): Overlay => target(zoneCenter(z));
   const under = ring(["MT", "OT", "M1", "M2"], 9, 45, 90);
   // The last answer: with the other two, in their corners.
-  const [a, b] = otherBaiters(s).map((r) => ECL_START[r]),
+  const [a, b] = otherBaiters(role).map((r) => ECL_START[r]),
     wrong: Point = [38, a[1] < 50 ? 22 : 78];
   return {
     ...d,
     options: [
-      hit(youIn(s, d.zone), [marked(d.zone)]),
-      hit(youIn(s, d2.zone), [marked(d2.zone)]),
-      show([stackHit([...under, you(s, [50, 59])]), ...under, you(s, [50, 59])], [circle(CENTER, 12)]),
-      hit(youAt(s, wrong), [target(wrong), target(a), target(b)]),
+      hit(youIn(role, d.zone), [marked(d.zone)]),
+      hit(youIn(role, d2.zone), [marked(d2.zone)]),
+      show([stackHit([...under, you(role, [50, 59])]), ...under, you(role, [50, 59])], [circle(CENTER, 12)]),
+      hit(youAt(role, wrong), [target(wrong), target(a), target(b)]),
     ],
   };
 }
 
-function eclPrioPic(s: Role): Picture {
+function eclPrioPic(role: Role): Picture {
   const { ne: NE, se: SE, sw: SW, nw: NW } = ECL_TOWER_AT;
   const ring = (c: Point): Zone => ({ c, r: TOWER_R }),
     cw = ring(SW),
     ccw = ring(NW);
   // The example: the other two baiters have puddles, so light party 1 goes clockwise (SW), light party 2 counterclockwise (NW).
-  const lp1 = partyOf(s).lp === 1,
+  const lp1 = partyOf(role).lp === 1,
     mine = lp1 ? SW : NW,
     partner = lp1 ? NW : SW,
-    other = otherLightParty(s);
-  const marked = otherBaiters(s).join(" AND ");
+    other = otherLightParty(role);
+  const marked = otherBaiters(role).join(" AND ");
   const everyone = [
     mark(...NE, "MT"),
     mark(...SE, "OT"),
     mark(...towerEdge(SW), "M1"),
     mark(...towerEdge(NW), "M2"),
     mark(...partner, other),
-    you(s, mine),
+    you(role, mine),
   ];
   return {
     overlays: [soloTower(NE), soloTower(SE), pairTower(SW), pairTower(NW), say(marked + " HAVE PUDDLES", 94)],
     boss: BOSS,
     after: everyone,
     answer: [lp1 ? cw : ccw],
-    note: "Example: " + otherBaiters(s).join(" and ") + " have puddles. T towers are tank towers; dots are two-player towers.",
-    options: [youIn(s, cw, SW), youIn(s, ccw, NW), youIn(s, ring(NE), NE), show([you(s, [50, 94 - 8]), say("YOU STAY OUT", 8)])],
+    note: "Example: " + otherBaiters(role).join(" and ") + " have puddles. T towers are tank towers; dots are two-player towers.",
+    options: [
+      youIn(role, cw, SW),
+      youIn(role, ccw, NW),
+      youIn(role, ring(NE), NE),
+      show([you(role, [50, 94 - 8]), say("YOU STAY OUT", 8)]),
+    ],
   };
 }
 
-function eclCenterPic(s: Role): Picture {
-  const lp1 = partyOf(s).lp === 1,
+function eclCenterPic(role: Role): Picture {
+  const lp1 = partyOf(role).lp === 1,
     c = lp1 ? ECL_TOWER_AT.sw : ECL_TOWER_AT.nw,
     turn = (d: number): number => (lp1 ? 180 - d : d);
   const edgeWho = lp1 ? "M1" : "M2",
@@ -116,36 +122,36 @@ function eclCenterPic(s: Role): Picture {
   return {
     overlays: [...eclPortals(), pairTower(c), mark(...m1, edgeWho)],
     boss: BOSS,
-    after: [tether(c), you(s, c)],
+    after: [tether(c), you(role, c)],
     answer: [circle(c, 3.5)],
     options: [
-      hit(youAt(s, c, 3.5), [tether(c)]),
-      hit(youAt(s, inside, 3.5), [tether(inside)]),
-      hit(youAt(s, at(turn(225), TOWER_R * 1.45, c), 3.5), [tether(m1)]),
-      hit(youAt(s, at(turn(225), TOWER_R, c), 3.5), [tether(m1)]),
+      hit(youAt(role, c, 3.5), [tether(c)]),
+      hit(youAt(role, inside, 3.5), [tether(inside)]),
+      hit(youAt(role, at(turn(225), TOWER_R * 1.45, c), 3.5), [tether(m1)]),
+      hit(youAt(role, at(turn(225), TOWER_R, c), 3.5), [tether(m1)]),
     ],
   };
 }
 
-function eclTetherPic(s: Role): Picture {
-  const tank = isTank(s),
-    tower = ECL_TOWER_AT[tank ? byLp(s, "ne", "se") : byLp(s, "sw", "nw")],
+function eclTetherPic(role: Role): Picture {
+  const tank = isTank(role),
+    tower = ECL_TOWER_AT[tank ? byLp(role, "ne", "se") : byLp(role, "sw", "nw")],
     portal = ECL_PORTAL.north,
     wall: Point = [tower[0], CORNER_STAND.sw[1]];
   const sw = rect(0, 85, 15, 100),
     se = rect(85, 85, 100, 100),
-    walk = (to: Point): Overlay[] => [guide(tower, wall), guide(wall, to), you(s, to)];
+    walk = (to: Point): Overlay[] => [guide(tower, wall), guide(wall, to), you(role, to)];
   return {
     overlays: [...eclPortals(), tank ? soloTower(tower) : pairTower(tower)],
     boss: BOSS,
-    before: [eclTether(portal, tower), you(s, tower)],
+    before: [eclTether(portal, tower), you(role, tower)],
     after: walk(CORNER_STAND.sw),
     answer: [sw],
     note: "Example: your tether comes from the north portal. South wall, then clockwise to SW.",
     options: [
       show(walk(CORNER_STAND.sw), [sw]),
-      youAt(s, tower, 6),
-      show([guide(tower, CENTER), you(s, [50, 60])], [circle(CENTER, 10)]),
+      youAt(role, tower, 6),
+      show([guide(tower, CENTER), you(role, [50, 60])], [circle(CENTER, 10)]),
       show(walk(CORNER_STAND.se), [se]),
     ],
   };
@@ -213,18 +219,22 @@ function rangedAdjustPic(): Picture {
 }
 
 /** Ecliptic Stampede starts: a melee goes under the boss with the tanks. */
-function meleeEclStartPic(s: Role): Picture {
-  const d = withSeed("k-ecl-start", () => fromDrill("m-ecl-towers", s));
+function meleeEclStartPic(role: Role): Picture {
+  const d = withSeed("k-ecl-start", () => fromDrill("m-ecl-towers", role));
   // The markers that come next stay off: an answer shows only where you stand.
   // Your mark stands a little south of his middle, so it does not cover the boss.
   const me: Point = [50, 59];
-  return { ...d, after: [you(s, me)], options: [youIn(s, d.zone, me), youAt(s, [25, 74], 9), youAt(s, [75, 74], 9), youAt(s, [38, 22])] };
+  return {
+    ...d,
+    after: [you(role, me)],
+    options: [youIn(role, d.zone, me), youAt(role, [25, 74], 9), youAt(role, [75, 74], 9), youAt(role, [38, 22])],
+  };
 }
 
 /** The example's towers for a melee: M1 on the edge of the SW tower (clockwise from A), M2 of the NW one. */
-function meleeEclPrioPic(s: Role): Picture {
+function meleeEclPrioPic(role: Role): Picture {
   const { ne: NE, se: SE, sw: SW, nw: NW } = ECL_TOWER_AT;
-  const lp1 = partyOf(s).lp === 1;
+  const lp1 = partyOf(role).lp === 1;
   const mine = towerEdge(lp1 ? SW : NW),
     other = towerEdge(lp1 ? NW : SW);
   const everyone = [
@@ -232,8 +242,8 @@ function meleeEclPrioPic(s: Role): Picture {
     mark(...SE, "OT"),
     mark(...SW, "H1"),
     mark(...NW, "H2"),
-    mark(...other, otherLightParty(s)),
-    you(s, mine),
+    mark(...other, otherLightParty(role)),
+    you(role, mine),
   ];
   return {
     overlays: [soloTower(NE), soloTower(SE), pairTower(SW), pairTower(NW), say("R1 AND R2 HAVE PUDDLES", 94)],
@@ -242,19 +252,19 @@ function meleeEclPrioPic(s: Role): Picture {
     answer: [circle(mine, 3.5)],
     note: "Example: R1 and R2 have puddles. T towers are tank towers; dots are two-player towers.",
     options: [
-      youAt(s, towerEdge(SW), 3.5),
-      youAt(s, towerEdge(NW), 3.5),
-      youAt(s, NE, TOWER_R),
-      show([you(s, [50, 59]), say("YOU STAY UNDER THE BOSS", 8)]),
+      youAt(role, towerEdge(SW), 3.5),
+      youAt(role, towerEdge(NW), 3.5),
+      youAt(role, NE, TOWER_R),
+      show([you(role, [50, 59]), say("YOU STAY UNDER THE BOSS", 8)]),
     ],
   };
 }
 
 /** The example's towers for a tank: tank towers NE and SE. MT takes NE (the first clockwise from A),
     OT takes SE (the first counterclockwise). */
-function tankEclPrioPic(s: Role): Picture {
+function tankEclPrioPic(role: Role): Picture {
   const { ne: NE, se: SE, sw: SW, nw: NW } = ECL_TOWER_AT;
-  const mt = s === "MT";
+  const mt = role === "MT";
   const mine = mt ? NE : SE,
     other = mt ? SE : NE;
   const everyone = [
@@ -263,7 +273,7 @@ function tankEclPrioPic(s: Role): Picture {
     mark(...towerEdge(SW), "M1"),
     mark(...towerEdge(NW), "M2"),
     mark(...other, mt ? "OT" : "MT"),
-    you(s, mine),
+    you(role, mine),
   ];
   return {
     overlays: [soloTower(NE), soloTower(SE), pairTower(SW), pairTower(NW), say("R1 AND R2 HAVE PUDDLES", 94)],
@@ -272,73 +282,73 @@ function tankEclPrioPic(s: Role): Picture {
     answer: [circle(mine, TANK_TOWER_R)],
     note: "Example: tank towers NE and SE. T towers are tank towers; dots are two-player towers.",
     options: [
-      youAt(s, NE, TANK_TOWER_R),
-      youAt(s, SE, TANK_TOWER_R),
-      youAt(s, towerEdge(SW), 3.5),
-      show([you(s, [50, 59]), say("YOU STAY UNDER THE BOSS", 8)]),
+      youAt(role, NE, TANK_TOWER_R),
+      youAt(role, SE, TANK_TOWER_R),
+      youAt(role, towerEdge(SW), 3.5),
+      show([you(role, [50, 59]), say("YOU STAY UNDER THE BOSS", 8)]),
     ],
   };
 }
 
 /** Where in a tank tower a tank stands: dead center, alone. */
-function tankEclCenterPic(s: Role): Picture {
-  const c = s === "MT" ? ECL_TOWER_AT.ne : ECL_TOWER_AT.se,
+function tankEclCenterPic(role: Role): Picture {
+  const c = role === "MT" ? ECL_TOWER_AT.ne : ECL_TOWER_AT.se,
     tether = (q: Point): Overlay => eclTether(ECL_PORTAL.north, q);
   return {
     overlays: [...eclPortals(), soloTower(c), pairTower(ECL_TOWER_AT.sw), mark(...towerEdge(ECL_TOWER_AT.sw), "M1")],
     boss: BOSS,
-    after: [tether(c), you(s, c)],
+    after: [tether(c), you(role, c)],
     answer: [circle(c, TANK_TOWER_R)],
     options: [
-      hit(youAt(s, c, TANK_TOWER_R), [tether(c)]),
-      youAt(s, at(angOf([c[0] - CENTER[0], c[1] - CENTER[1]]), TOWER_R * 1.45, c), 3.5),
-      youAt(s, [24, 76], 3.5),
-      youAt(s, [50, 59], 6),
+      hit(youAt(role, c, TANK_TOWER_R), [tether(c)]),
+      youAt(role, at(angOf([c[0] - CENTER[0], c[1] - CENTER[1]]), TOWER_R * 1.45, c), 3.5),
+      youAt(role, [24, 76], 3.5),
+      youAt(role, [50, 59], 6),
     ],
   };
 }
 
 /** Where in the tower a melee stands: on its edge by the boss, while its healer takes the tether dead center. */
-function meleeEclCenterPic(s: Role): Picture {
-  const lp1 = partyOf(s).lp === 1,
+function meleeEclCenterPic(role: Role): Picture {
+  const lp1 = partyOf(role).lp === 1,
     c = lp1 ? ECL_TOWER_AT.sw : ECL_TOWER_AT.nw,
     turn = (d: number): number => (lp1 ? 180 - d : d);
   // On the edge by the boss, where the drill has it.
   const edge = towerEdge(c),
     tether = (q: Point): Overlay => eclTether(ECL_PORTAL.north, q),
-    healer = roleName({ lp: partyOf(s).lp, jobType: "Healer" });
+    healer = roleName({ lp: partyOf(role).lp, jobType: "Healer" });
   return {
     overlays: [...eclPortals(), pairTower(c)],
     boss: BOSS,
-    after: [tether(c), mark(...c, healer), you(s, edge)],
+    after: [tether(c), mark(...c, healer), you(role, edge)],
     answer: [circle(edge, 3.5)],
     options: [
-      show([tether(c), mark(...c, healer), you(s, edge)], [circle(edge, 3.5)]),
-      hit(youAt(s, c, 3.5), [tether(c)]),
-      youAt(s, at(turn(225), TOWER_R * 1.45, c), 3.5),
-      youAt(s, at(turn(225), TOWER_R, c), 3.5),
+      show([tether(c), mark(...c, healer), you(role, edge)], [circle(edge, 3.5)]),
+      hit(youAt(role, c, 3.5), [tether(c)]),
+      youAt(role, at(turn(225), TOWER_R * 1.45, c), 3.5),
+      youAt(role, at(turn(225), TOWER_R, c), 3.5),
     ],
   };
 }
 
 /** Where a melee waits while the others take the tethers: by the boss, M1 SW and M2 SE. */
-function meleeEclTetherPic(s: Role): Picture {
+function meleeEclTetherPic(role: Role): Picture {
   // The wait spots are under the boss: the marks stand on them and cover part of his dot.
-  const d = withSeed("k-ecl-tether", () => fromDrill("m-ecl-towers", s, null, 3)),
-    lp1 = partyOf(s).lp === 1,
+  const d = withSeed("k-ecl-tether", () => fromDrill("m-ecl-towers", role, null, 3)),
+    lp1 = partyOf(role).lp === 1,
     me = at(lp1 ? 225 : 135, 5),
     otherWait = at(lp1 ? 135 : 225, 5);
   return {
     ...d,
-    after: [...(d.after ?? []).filter((o) => !(o.t === "mark" && o.label === s)), you(s, me)],
-    options: [youIn(s, d.zone, me), youAt(s, otherWait, 3.5), youAt(s, CORNER_STAND.sw, 6), youAt(s, [50, 94], 6)],
+    after: [...(d.after ?? []).filter((o) => !(o.t === "mark" && o.label === role)), you(role, me)],
+    options: [youIn(role, d.zone, me), youAt(role, otherWait, 3.5), youAt(role, CORNER_STAND.sw, 6), youAt(role, [50, 94], 6)],
   };
 }
 
 /** The other players of a fireball card, from the same seeded build as its picture: the card's
     seed, not the fixed one fromDrill gives its own party, so they stand where your pattern puts them. */
-function fireballParty(seed: string, id: string, s: Role, v: string): Partial<Record<Role, Point>> {
-  return withSeed(seed, () => sceneParty(drillById(id).build(s, v), 0, PARTY_SIZES));
+function fireballParty(seed: string, id: string, role: Role, v: string): Partial<Record<Role, Point>> {
+  return withSeed(seed, () => sceneParty(drillById(id).build(role, v), 0, PARTY_SIZES));
 }
 
 /* The Ecliptic example of k-ecl-prio, k-ecl-center and k-ecl-tether: proximity AoEs NW and SE,
@@ -347,8 +357,8 @@ function fireballParty(seed: string, id: string, s: Role, v: string): Partial<Re
    NE, OT SE, H1 and M1 SW, H2 and M2 NW, each melee on the edge (decisions); R1 and R2 by their
    last puddles. At the tethers: the tethered in the corners (yours SW, from the north portal; the
    others' portals are the example's), the others in a square inside the hitbox (Hector's video). */
-function eclExample(s: Role, when: "towers" | "tethers"): Partial<Record<Role, Point>> {
-  if (partyOf(s).jobType === "Ranged") return rangedEclExample(s, when);
+function eclExample(role: Role, when: "towers" | "tethers"): Partial<Record<Role, Point>> {
+  if (partyOf(role).jobType === "Ranged") return rangedEclExample(role, when);
   const towers: Record<Role, Point> = {
     MT: ECL_TOWER_AT.ne,
     OT: ECL_TOWER_AT.se,
@@ -362,12 +372,12 @@ function eclExample(s: Role, when: "towers" | "tethers"): Partial<Record<Role, P
   // A healer tethers SW and the other healer NW; with you a melee, H1 SW and H2 NW.
   // A healer tethers SW and the other healer NW; with you a melee, H1 SW and H2 NW; with you a tank,
   // you take SW and H1 the corner your tank tower's tether would have had.
-  const jobType = partyOf(s).jobType;
+  const jobType = partyOf(role).jobType;
   const healers =
     jobType === "Healer"
-      ? { [s]: CORNER_STAND.sw, [otherHealer(s)]: CORNER_STAND.nw }
+      ? { [role]: CORNER_STAND.sw, [otherHealer(role)]: CORNER_STAND.nw }
       : jobType === "Tank"
-        ? { [s]: CORNER_STAND.sw, H1: s === "MT" ? CORNER_STAND.ne : CORNER_STAND.se, H2: CORNER_STAND.nw }
+        ? { [role]: CORNER_STAND.sw, H1: role === "MT" ? CORNER_STAND.ne : CORNER_STAND.se, H2: CORNER_STAND.nw }
         : { H1: CORNER_STAND.sw, H2: CORNER_STAND.nw };
   const tethers: Partial<Record<Role, Point>> = {
     ...healers,
@@ -380,14 +390,14 @@ function eclExample(s: Role, when: "towers" | "tethers"): Partial<Record<Role, P
   };
   assertEveryKey(ROLE_NAMES, tethers);
   const spots = when === "towers" ? towers : tethers;
-  return Object.fromEntries(ROLE_NAMES.filter((x) => x !== s).map((x) => [x, spots[x]]));
+  return Object.fromEntries(ROLE_NAMES.filter((x) => x !== role).map((x) => [x, spots[x]]));
 }
 
 /* The ranged's Ecliptic example: the same, with H1 and H2 marked. H2 starts SE, where an AoE lands,
    so H2 crosses to the north wall and H1 takes the south wall (wtfdig). R1 soaks the SW tower with
    M1 (R1 first of the two in the middle, so clockwise from A), R2 the NW one with M2. At the
    tethers: you SW, from the north portal, and the other ranged NW. */
-function rangedEclExample(s: Role, when: "towers" | "tethers"): Partial<Record<Role, Point>> {
+function rangedEclExample(role: Role, when: "towers" | "tethers"): Partial<Record<Role, Point>> {
   const towers: Record<Role, Point> = {
     MT: ECL_TOWER_AT.ne,
     OT: ECL_TOWER_AT.se,
@@ -399,8 +409,8 @@ function rangedEclExample(s: Role, when: "towers" | "tethers"): Partial<Record<R
     H1: wallSpots("south", "nw-se")[5],
   };
   const tethers: Partial<Record<Role, Point>> = {
-    [s]: CORNER_STAND.sw,
-    [otherLightParty(s)]: CORNER_STAND.nw,
+    [role]: CORNER_STAND.sw,
+    [otherLightParty(role)]: CORNER_STAND.nw,
     MT: CORNER_STAND.ne,
     OT: CORNER_STAND.se,
     H2: at(315, 5),
@@ -410,107 +420,109 @@ function rangedEclExample(s: Role, when: "towers" | "tethers"): Partial<Record<R
   };
   assertEveryKey(ROLE_NAMES, tethers);
   const spots = when === "towers" ? towers : tethers;
-  return Object.fromEntries(ROLE_NAMES.filter((x) => x !== s).map((x) => [x, spots[x]]));
+  return Object.fromEntries(ROLE_NAMES.filter((x) => x !== role).map((x) => [x, spots[x]]));
 }
 
 /** These Learn pictures, by card id. */
-export const ECLIPTIC_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
+export const ECLIPTIC_PICTURES: Partial<Record<string, (role: Role) => Picture>> = {
   // The markers go on the players outside, so each answer draws a marker on you where you stand.
   // The drill's first step reveals the markers that come next, and it draws your
   // co-healer at their spot; this card leaves them out, as an answer puts you there.
-  "k-ecl-start": (s) =>
-    byJobType(s, {
-      Healer: () => eclStartPic(s),
-      Ranged: () => eclStartPic(s),
-      Melee: () => meleeEclStartPic(s),
-      Tank: () => meleeEclStartPic(s),
+  "k-ecl-start": (role) =>
+    byJobType(role, {
+      Healer: () => eclStartPic(role),
+      Ranged: () => eclStartPic(role),
+      Melee: () => meleeEclStartPic(role),
+      Tank: () => meleeEclStartPic(role),
     })(),
   // Each job type learns the pair of its own kind: the ranged both ranged, the others both healers.
-  "k-ecl-adjust": (s) => (partyOf(s).jobType === "Ranged" ? rangedAdjustPic() : healerAdjustPic()),
+  "k-ecl-adjust": (role) => (partyOf(role).jobType === "Ranged" ? rangedAdjustPic() : healerAdjustPic()),
   // Hector's Fixed Stampede example: tank towers NE and SE, two-player towers NW and SW, and R1 and
   // R2 marked for the puddles. The tower spots are the app's example; they change from pull to pull.
   // Clockwise from A, the first two-player tower is SW (with M1, and H1 first in H1 > H2 > R1 > R2);
   // counterclockwise, it is NW (with M2 and H2). In each, the melee stands on the edge nearest the
   // boss and the healer dead center.
-  "k-ecl-prio": (s) =>
-    byJobType(s, {
-      Healer: () => eclPrioPic(s),
-      Ranged: () => eclPrioPic(s),
-      Melee: () => meleeEclPrioPic(s),
-      Tank: () => tankEclPrioPic(s),
+  "k-ecl-prio": (role) =>
+    byJobType(role, {
+      Healer: () => eclPrioPic(role),
+      Ranged: () => eclPrioPic(role),
+      Melee: () => meleeEclPrioPic(role),
+      Tank: () => tankEclPrioPic(role),
     })(),
   // The tether goes to the player in the middle of the tower, so it draws from its portal (here
   // the north one) to whoever the answer puts there. M1 stands on the tower's edge. The answers put
   // you in the middle, just inside the edge, outside the tower, and on the edge.
   // The shared Ecliptic example: H1 soaks the SW tower with M1 (both clockwise from A), H2 the NW
   // one with M2 (both counterclockwise). The angles are NW's, turned for SW.
-  "k-ecl-center": (s) =>
-    byJobType(s, {
-      Healer: () => eclCenterPic(s),
-      Ranged: () => eclCenterPic(s),
-      Melee: () => meleeEclCenterPic(s),
-      Tank: () => tankEclCenterPic(s),
+  "k-ecl-center": (role) =>
+    byJobType(role, {
+      Healer: () => eclCenterPic(role),
+      Ranged: () => eclCenterPic(role),
+      Melee: () => meleeEclCenterPic(role),
+      Tank: () => tankEclCenterPic(role),
     })(),
   // The drill's no-puddle pattern: a portal in the middle of each wall, your tower on an
   // intercard. Your tether comes from the north portal, so you go to the south wall, then
   // clockwise into the SW corner. Going by your tower (NW) would send you to SE instead.
-  "k-ecl-tether": (s) =>
-    byJobType(s, {
-      Healer: () => eclTetherPic(s),
-      Ranged: () => eclTetherPic(s),
-      Melee: () => meleeEclTetherPic(s),
-      Tank: () => eclTetherPic(s),
+  "k-ecl-tether": (role) =>
+    byJobType(role, {
+      Healer: () => eclTetherPic(role),
+      Ranged: () => eclTetherPic(role),
+      Melee: () => meleeEclTetherPic(role),
+      Tank: () => eclTetherPic(role),
     })(),
   // Two-way Fireball is two line stacks from the boss, east and west. Four-way is four line stacks
   // of two players each, NW, NE, SW and SE. Both are 6 yalms wide (BossMod).
   // A fireball drill rolls where the proximity AoEs left the puddles; the seed keeps each picture the same.
-  "k-ecl-two": (s) => {
-    const d = withSeed("k-ecl-two", () => fromDrill("m-ecl-two", s, "north"));
+  "k-ecl-two": (role) => {
+    const d = withSeed("k-ecl-two", () => fromDrill("m-ecl-two", role, "north"));
     // The east Line Stack, mirrored from your spot in the west one.
     // A tethered tank's best spot is by waymark B or D, so its mark stands farther out in its Line Stack.
     const c = zoneCenter(d.zone),
-      me: Point = isTank(s) ? [c[0] > 50 ? 82 : 18, 50] : c,
+      me: Point = isTank(role) ? [c[0] > 50 ? 82 : 18, 50] : c,
       mirror: Point = [100 - me[0], me[1]];
     return {
       ...d,
-      after: [...d.hits, you(s, me)],
+      after: [...d.hits, you(role, me)],
       options: [
-        show([twoWayFireball(CENTER, [0, 50]), you(s, me)], [d.zone]),
-        show([twoWayFireball(CENTER, [100, 50]), you(s, mirror)], [circle(mirror, 5)]),
-        hit(youAt(s, [43, 43], 5.5), [twoWayFireball(CENTER, [43, 43])]),
-        show([fakeCircle(CENTER, FAKE.smallCircle), you(s, [50, 58])], [circle(CENTER, 9)]),
+        show([twoWayFireball(CENTER, [0, 50]), you(role, me)], [d.zone]),
+        show([twoWayFireball(CENTER, [100, 50]), you(role, mirror)], [circle(mirror, 5)]),
+        hit(youAt(role, [43, 43], 5.5), [twoWayFireball(CENTER, [43, 43])]),
+        show([fakeCircle(CENTER, FAKE.smallCircle), you(role, [50, 58])], [circle(CENTER, 9)]),
       ],
     };
   },
-  "k-ecl-four": (s) => {
-    const d = withSeed("k-ecl-four", () => fromDrill("m-ecl-four", s, "south"));
+  "k-ecl-four": (role) => {
+    const d = withSeed("k-ecl-four", () => fromDrill("m-ecl-four", role, "south"));
     return {
       ...d,
       options: [
-        hit(youIn(s, d.zone), [fourWayFireball(CENTER, zoneCenter(d.zone))]),
-        hit(youAt(s, [43, 43], 5.5), [fourWayFireball(CENTER, [43, 43])]),
-        show([fourWayFireball(CENTER, [100, 50]), you(s, [68, 50])], [rect(60, 43, 84, 57)]),
+        hit(youIn(role, d.zone), [fourWayFireball(CENTER, zoneCenter(d.zone))]),
+        hit(youAt(role, [43, 43], 5.5), [fourWayFireball(CENTER, [43, 43])]),
+        show([fourWayFireball(CENTER, [100, 50]), you(role, [68, 50])], [rect(60, 43, 84, 57)]),
         // A tethered tank's own Pair Stack can run to the SW corner, so its last answer is the middle.
-        isTank(s)
+        isTank(role)
           ? hit(
-              youAt(s, [50, 58], 5),
+              youAt(role, [50, 58], 5),
               [315, 45, 225, 135].map((a) => fourWayFireball(CENTER, polar(a, 10))),
             )
-          : hit(youAt(s, [6, 94], 6), [fourWayFireball(CENTER, [6, 94])]),
+          : hit(youAt(role, [6, 94], 6), [fourWayFireball(CENTER, [6, 94])]),
       ],
     };
   },
   /* The tower is under the boss, in the middle of the arena (BossMod). The tanks stand in it, south
      of his center. In this example the tanks soak it, so your green area is out of the tower,
      the drill's "tanks" way. */
-  "k-hb": (s) => {
-    const tank = isTank(s),
+  "k-hb": (role) => {
+    const tank = isTank(role),
       all = [mark(46, 58.5, "MT"), mark(54, 58.5, "OT")],
       tower = CENTER,
-      out = fromDrill("m-hb", s, "tanks").zone;
+      out = fromDrill("m-hb", role, "tanks").zone;
     // As a tank you are one of the two in the tower: your mark shows only with the answer.
-    const tanks = tank ? [...all.filter((o) => !(o.t === "mark" && o.label === s)), you(s, s === "MT" ? [46, 58.5] : [54, 58.5])] : all,
-      before = tank ? all.filter((o) => !(o.t === "mark" && o.label === s)) : all;
+    const tanks = tank
+        ? [...all.filter((o) => !(o.t === "mark" && o.label === role)), you(role, role === "MT" ? [46, 58.5] : [54, 58.5])]
+        : all,
+      before = tank ? all.filter((o) => !(o.t === "mark" && o.label === role)) : all;
     return {
       overlays: [kickTower(tower)],
       boss: BOSS,
@@ -523,8 +535,8 @@ export const ECLIPTIC_PICTURES: Partial<Record<string, (s: Role) => Picture>> = 
       options: [
         show([towerHit(tower), ...tanks, say("5, THEN 6, THEN 7 HITS", 8)], [out]),
         tank
-          ? show([towerHit(tower), ...before, you(s, [50, 92]), say("YOU STAY OUT", 8)], [circle([50, 92], 6)])
-          : show([towerHit(tower), you(s, [50, 58.5]), say("YOU SOAK IT ALONE", 8)], [circle(tower, TOWER_R)]),
+          ? show([towerHit(tower), ...before, you(role, [50, 92]), say("YOU STAY OUT", 8)], [circle([50, 92], 6)])
+          : show([towerHit(tower), you(role, [50, 58.5]), say("YOU SOAK IT ALONE", 8)], [circle(tower, TOWER_R)]),
         show([...tanks, say("RAISE THE PARTY", 8)]),
         show([RAIDWIDE, ...tanks, say("IT IS THE ENRAGE", 8)]),
       ],
@@ -534,19 +546,22 @@ export const ECLIPTIC_PICTURES: Partial<Record<string, (s: Role) => Picture>> = 
 
 /** Where the other players stand on these answer pictures, for the pictures that do not get it
     from their drill step (fromDrill). */
-export const ECLIPTIC_PARTY: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>>> = {
+export const ECLIPTIC_PARTY: Partial<Record<string, (role: Role) => Partial<Record<Role, Point>>>> = {
   // A tank or a melee is not one of the pair the picture draws: they stand on their drill's spot.
-  "k-ecl-adjust": (s) => {
-    const d = seededDrill(byJobType(s, { Healer: "m-ecl-start", Ranged: "m-ecl-start", Melee: "m-ecl-towers", Tank: "m-ecl-towers" }), s);
-    return { ...d.party, [s]: yourSpot(d.after ?? [], s) };
+  "k-ecl-adjust": (role) => {
+    const d = seededDrill(
+      byJobType(role, { Healer: "m-ecl-start", Ranged: "m-ecl-start", Melee: "m-ecl-towers", Tank: "m-ecl-towers" }),
+      role,
+    );
+    return { ...d.party, [role]: yourSpot(d.after ?? [], role) };
   },
   // The picture draws the tanks; the others rest around the boss, and you stand out of the tower,
   // on the drill's spot.
-  "k-hb": (s) => ({ ...restParty(BOSS), [s]: yourSpot(seededDrill("m-hb", s, "tanks").after ?? [], s) }),
-  "k-ecl-prio": (s) => eclExample(s, "towers"),
-  "k-ecl-center": (s) => eclExample(s, "towers"),
-  "k-ecl-tether": (s) => eclExample(s, "tethers"),
+  "k-hb": (role) => ({ ...restParty(BOSS), [role]: yourSpot(seededDrill("m-hb", role, "tanks").after ?? [], role) }),
+  "k-ecl-prio": (role) => eclExample(role, "towers"),
+  "k-ecl-center": (role) => eclExample(role, "towers"),
+  "k-ecl-tether": (role) => eclExample(role, "tethers"),
   // The same seeded build as the picture, so the others stand where your pattern puts them.
-  "k-ecl-two": (s) => fireballParty("k-ecl-two", "m-ecl-two", s, "north"),
-  "k-ecl-four": (s) => fireballParty("k-ecl-four", "m-ecl-four", s, "south"),
+  "k-ecl-two": (role) => fireballParty("k-ecl-two", "m-ecl-two", role, "north"),
+  "k-ecl-four": (role) => fireballParty("k-ecl-four", "m-ecl-four", role, "south"),
 };

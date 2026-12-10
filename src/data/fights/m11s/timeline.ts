@@ -31,17 +31,17 @@ export const [P1, P2, P3, P4] = PHASE_NAMES;
 const at = (name: LineName, n = 1): string => nearClock(cactbot(name, n));
 /** Where you spread for Raw Steel Trophy's axe, and the scythe's stack. A tank has its own lines,
     so its values here are never shown. */
-const SPREAD_JOB = (s: Role): Lines => [
-  `Axe: tanks stack, you spread ${isTank(s) ? "in front" : axeSpreadOf(s)}.`,
+const SPREAD_JOB = (role: Role): Lines => [
+  `Axe: tanks stack, you spread ${isTank(role) ? "in front" : axeSpreadOf(role)}.`,
   "Scythe: tanks spread, party stacks south.",
 ];
 /** Where you spread for Comet: a tank's or melee's fixed spot, or any open spot. */
-const cometJob = (s: Role): string => {
-  const spot = cometFixed(s);
+const cometJob = (role: Role): string => {
+  const spot = cometFixed(role);
   return spot ? "Spread: your fixed spot, " + spot + ", in max melee." : "Spread: any open spot. Tanks and melee own NW, NE, SW, SE.";
 };
 /** Where you drop your meteor in Meteorain. */
-const dropYours = (s: Role): string => "Drop yours " + meteorDropOf(s) + ".";
+const dropYours = (role: Role): string => "Drop yours " + meteorDropOf(role) + ".";
 /** What a healer or a ranged does in Ecliptic Stampede, after their start spot. */
 const ECL_BAITER_JOB = [
   `Marked: puddles ${at("Atomic Impact 1")} to ${at("Atomic Impact 6")}, along your wall.`,
@@ -54,45 +54,45 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Crown of Arcadia"),
     n: "Crown of Arcadia",
-    job: (s) => [
+    job: (role) => [
       "Physical raidwide.",
-      byJobType(s, { Healer: "Mitigate it, then heal the party.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
+      byJobType(role, { Healer: "Mitigate it, then heal the party.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
     ],
   },
   {
     t: at("Raw Steel Trophy (Scythe/Axe)"),
     n: "Raw Steel Trophy (Axe or Scythe)",
-    job: (s) => [
+    job: (role) => [
       `Hits land at ${at("Raw Steel (Axe)")} to ${at("Heavy Hitter (Scythe)/Impact x6 (Axe)")}.`,
-      ...byJobType(s, {
+      ...byJobType(role, {
         Tank: [
           "Axe: stack with the other tank in front, for the Shared Tank Buster.",
-          "Scythe: your tank cone, " + (s === "MT" ? "MT NW" : "OT NE") + ". The party stacks south.",
+          "Scythe: your tank cone, " + (role === "MT" ? "MT NW" : "OT NE") + ". The party stacks south.",
         ],
-        Healer: SPREAD_JOB(s),
-        Melee: SPREAD_JOB(s),
-        Ranged: SPREAD_JOB(s),
+        Healer: SPREAD_JOB(role),
+        Melee: SPREAD_JOB(role),
+        Ranged: SPREAD_JOB(role),
       }),
     ],
   },
   {
     t: at("Trophy Weapons"),
     n: "Trophy Weapons, Then Assault Evolved",
-    job: (s) => [
+    job: (role) => [
       `Weapon hits at ${at("Assault Evolved 1")}, ${at("Assault Evolved 2")} and ${at("Assault Evolved 3")}.`,
       "The weapon he faces goes first, then clockwise.",
       AXE_JUMP_RULE,
-      ...byJobType(s, { Healer: ["Three hits in a row, so keep healing."], Melee: [], Ranged: [], Tank: [] }),
+      ...byJobType(role, { Healer: ["Three hits in a row, so keep healing."], Melee: [], Ranged: [], Tank: [] }),
     ],
   },
   {
     t: at("Trophy Weapons", 2),
     n: "Trophy Weapons and Void Stardust",
-    job: (s) => [
+    job: (role) => [
       "Bait 3 puddles from north, each just outside the last, clockwise, in max melee.",
       `At ${at("Comet/Crushing Comet?")}: a spread (Comet) or a Party Stack on a healer (Crushing Comet).`,
       VOID_STACK_RULE,
-      cometJob(s),
+      cometJob(role),
       "Look Ahead: find the first weapon of the next set.",
       FAR_WEAPON_RULE,
     ],
@@ -118,9 +118,9 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Crown of Arcadia", 2),
     n: "Crown of Arcadia",
-    job: (s) => [
+    job: (role) => [
       "Raidwide.",
-      byJobType(s, {
+      byJobType(role, {
         Healer: "Heal the party fast. Dance of Domination is next.",
         Melee: "Mitigate it. Dance of Domination is next.",
         Ranged: "Mitigate it. Dance of Domination is next.",
@@ -131,10 +131,10 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Dance of Domination Trophy"),
     n: "Dance of Domination Trophy",
-    job: (s) => [
+    job: (role) => [
       `Seven raidwide hits from ${at("Dance of Domination 1")} to ${at("Dance of Domination 7")}. The last one is the biggest.`,
       `Pair Stacks at ${at("Eye of the Hurricane")}: you go relative ` +
-        byRole(s, {
+        byRole(role, {
           H1: "SW with R1",
           H2: "SE with R2",
           M1: "west with MT",
@@ -150,18 +150,18 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Raw Steel Trophy Axe", 2),
     n: "Raw Steel Trophy (Second Time)",
-    job: (s) => [
+    job: (role) => [
       "The opposite of the first one.",
       "Mitigate it.",
-      ...byJobType(s, { Healer: ["You do not need to heal after it: Charybdistopia sets HP to 1."], Melee: [], Ranged: [], Tank: [] }),
+      ...byJobType(role, { Healer: ["You do not need to heal after it: Charybdistopia sets HP to 1."], Melee: [], Ranged: [], Tank: [] }),
     ],
   },
   {
     t: at("Charybdistopia"),
     n: "Charybdistopia",
-    job: (s) => [
+    job: (role) => [
       "Every player goes to 1 HP.",
-      byJobType(s, {
+      byJobType(role, {
         Healer: "Heal the party immediately, yourself too.",
         Melee: "Take no damage until the healers heal you.",
         Ranged: "Take no damage until the healers heal you.",
@@ -172,17 +172,17 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Ultimate Trophy Weapons"),
     n: "Ultimate Trophy Weapons",
-    job: (s) => [
+    job: (role) => [
       `Six weapons from ${at("Assault Evolved 1", 3)} to ${at("Assault Evolved 6")}.`,
-      ...byJobType(s, { Healer: ["Use strong heals here."], Melee: [], Ranged: [], Tank: [] }),
+      ...byJobType(role, { Healer: ["Use strong heals here."], Melee: [], Ranged: [], Tank: [] }),
     ],
   },
   {
     t: at("Powerful Gust"),
     n: "Powerful Gust (Tornadoes)",
-    job: (s) => [
+    job: (role) => [
       "Bait your tornado: " +
-        byRole(s, {
+        byRole(role, {
           H1: "west tornado, north side",
           H2: "east tornado, south side",
           M1: "west tornado, south side",
@@ -199,9 +199,9 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Great Wall of Fire (castbar)"),
     n: "Great Wall of Fire",
-    job: (s) => [
+    job: (role) => [
       "Two Tank Busters. MT takes both with an invuln.",
-      ...byJobType(s, { Healer: ["Shield and heal the MT."], Melee: [], Ranged: [], Tank: WALL_INVULN_RULE }),
+      ...byJobType(role, { Healer: ["Shield and heal the MT."], Melee: [], Ranged: [], Tank: WALL_INVULN_RULE }),
       "Stay out of each fire trail.",
       `It goes off about ${TRAIL_DELAY} seconds later.`,
     ],
@@ -209,8 +209,8 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Orbital Omen (castbar)"),
     n: "Orbital Omen and Fire and Fury",
-    job: (s) => [
-      s === "MT" ? "Keep the boss facing north." : "The boss faces north.",
+    job: (role) => [
+      role === "MT" ? "Keep the boss facing north." : "The boss faces north.",
       "Hector's dodge: stay under the boss, at his side.",
       "Cross under the boss to the middle square the next lines miss.",
     ],
@@ -218,15 +218,15 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Meteorain"),
     n: "Meteorain",
-    job: (s) => [
+    job: (role) => [
       `Line Stacks at ${at("Fearsome Fireball")}, ${at("Fearsome Fireball", 2)}, ${at("Fearsome Fireball", 3)} and ${at("Fearsome Fireball", 4)}.`,
-      ...byJobType(s, {
-        Healer: () => ["Healers bait the second meteors.", dropYours(s)],
-        Melee: () => ["The melee bait the first meteors.", dropYours(s)],
-        Ranged: () => ["The ranged bait the third meteors.", dropYours(s)],
+      ...byJobType(role, {
+        Healer: () => ["Healers bait the second meteors.", dropYours(role)],
+        Melee: () => ["The melee bait the first meteors.", dropYours(role)],
+        Ranged: () => ["The ranged bait the third meteors.", dropYours(role)],
         Tank: () => [
           "Stand in front of the first Line Stack, NW.",
-          `Then your tether, ${s === "MT" ? "to the northern rock" : "to the southern rock"}, three times.`,
+          `Then your tether, ${role === "MT" ? "to the northern rock" : "to the southern rock"}, three times.`,
           ...LAST_TETHER_RULE,
         ],
       })(),
@@ -236,11 +236,11 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Flatliner (split)"),
     n: "Flatliner",
-    job: (s) => [
+    job: (role) => [
       "Raidwide that splits the arena.",
       "Mitigate it.",
       "Go " +
-        byRole(s, {
+        byRole(role, {
           H1: "west (light party 1), south end",
           H2: "east (light party 2), south end",
           M1: "west (light party 1), south end",
@@ -256,21 +256,21 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Majestic Meteor"),
     n: "Majestic Meteor",
-    job: (s) => [
+    job: (role) => [
       `Towers at ${at("Explosion", 6)} and ${at("Explosion", 7)}.`,
       `Fire Breath at ${at("Majestic Meteowrath/Majestic Meteorain/Fire Breath")} and ${at("Majestic Meteowrath/Majestic Meteorain/Fire Breath", 2)}.`,
       "Tether: stretch it across, to the end away from your portal.",
       "The tethers swap for the second set.",
-      ...byJobType(s, { Healer: ["Heal the party in the middle between sets."], Melee: [], Ranged: [], Tank: [] }),
+      ...byJobType(role, { Healer: ["Heal the party in the middle between sets."], Melee: [], Ranged: [], Tank: [] }),
     ],
   },
   {
     t: at("Massive Meteor (castbar)"),
     n: "Massive Meteor",
-    job: (s) => [
+    job: (role) => [
       "A five-hit stack on each platform.",
       "All four players stack.",
-      byJobType(s, { Healer: "Mitigate and heal.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
+      byJobType(role, { Healer: "Mitigate and heal.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
     ],
   },
   {
@@ -290,9 +290,9 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Great Wall of Fire (castbar)", 2),
     n: "Great Wall of Fire (Second Time)",
-    job: (s) => [
+    job: (role) => [
       "Two Shared Tank Busters. Tanks share them with smaller cooldowns.",
-      ...byJobType(s, { Healer: ["Heal them."], Melee: [], Ranged: [], Tank: WALL_SHARED_RULE }),
+      ...byJobType(role, { Healer: ["Heal them."], Melee: [], Ranged: [], Tank: WALL_SHARED_RULE }),
       "Stay out of each fire trail.",
     ],
   },
@@ -300,9 +300,9 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Crown of Arcadia", 4),
     n: "Crown of Arcadia",
-    job: (s) => [
+    job: (role) => [
       "Raidwide.",
-      byJobType(s, {
+      byJobType(role, {
         Healer: "Heal the party before Ecliptic Stampede.",
         Melee: "Mitigate it. Ecliptic Stampede is next.",
         Ranged: "Mitigate it. Ecliptic Stampede is next.",
@@ -313,20 +313,24 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Ecliptic Stampede"),
     n: "Ecliptic Stampede",
-    job: (s) => [
-      "Start " + ECL_START_AT[s] + ".",
-      ...byJobType(s, {
+    job: (role) => [
+      "Start " + ECL_START_AT[role] + ".",
+      ...byJobType(role, {
         Healer: () => ECL_BAITER_JOB,
         Ranged: () => ECL_BAITER_JOB,
         Tank: () => [
-          "Tower: the first tank tower " + spotOf(ECL_TOWER_WAY, s) + " from A.",
+          "Tower: the first tank tower " + spotOf(ECL_TOWER_WAY, role) + " from A.",
           "Then your tether: the wall opposite your portal, then clockwise to the corner.",
           "Two-way: your corner's side. Four-way: your corner's intercardinal. Behind the players by the boss.",
         ],
         Melee: () => [
-          "Tower: the first two-player one " + spotOf(ECL_TOWER_WAY, s) + " from A, on its edge.",
-          "Then wait " + spotOf(ECL_MELEE_WAIT, s) + ", under the boss.",
-          "Fireball: bait " + spotOf(TWO_WAY_MELEE_SIDE, s) + " (Two-way) or " + spotOf(ECL_MELEE_WAIT, s) + " (Four-way), under the boss.",
+          "Tower: the first two-player one " + spotOf(ECL_TOWER_WAY, role) + " from A, on its edge.",
+          "Then wait " + spotOf(ECL_MELEE_WAIT, role) + ", under the boss.",
+          "Fireball: bait " +
+            spotOf(TWO_WAY_MELEE_SIDE, role) +
+            " (Two-way) or " +
+            spotOf(ECL_MELEE_WAIT, role) +
+            " (Four-way), under the boss.",
         ],
       })(),
       `Towers ${at("Cosmic Kiss", 4)}.`,
@@ -338,9 +342,9 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Heartbreak Kick"),
     n: "Heartbreak Kick (Three Towers)",
-    job: (s) => [
+    job: (role) => [
       `The tower hits 5, then 6, then 7 times (${at("Heartbreak Kick")}, ${at("Heartbreak Kick", 2)}, ${at("Heartbreak Kick", 3)}).`,
-      ...kickRule(s),
+      ...kickRule(role),
     ],
   },
   { t: at("Heartbreaker (Enrage)"), n: "Heartbreaker (Enrage)", job: () => ["The boss must be dead before this."] },

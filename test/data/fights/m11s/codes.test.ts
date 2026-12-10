@@ -45,7 +45,7 @@ test("different codes give different patterns", () => {
 });
 
 // Each list of M11S codes, with the patterns it must reach and how a pattern is built.
-const PATTERN_LISTS: Array<[string, readonly string[], number, (s: Role) => unknown]> = [
+const PATTERN_LISTS: Array<[string, readonly string[], number, (role: Role) => unknown]> = [
   ["Assault Evolved", ASSAULT_CODES, ASSAULT_PATTERNS, assaultPattern],
   ["Ultimate Trophy Weapons", ULTIMATE_CODES, ULTIMATE_PATTERNS, ultimatePattern],
   ["Orbital Omen", ORBITAL_CODES, ORBITAL_PATTERNS, orbitalPattern],
@@ -55,7 +55,8 @@ const PATTERN_LISTS: Array<[string, readonly string[], number, (s: Role) => unkn
 describe.each(PATTERN_LISTS)("the %s codes", (_name, codes, count, pattern) => {
   test("are codes the app accepts, and reach every pattern for every role", () => {
     for (const c of codes) assert.ok(isCode(c), c);
-    for (const s of READY_ROLES) expect(new Set(codes.map((c) => JSON.stringify(withSeed(c, () => pattern(s))))).size, s).toBe(count);
+    for (const role of READY_ROLES)
+      expect(new Set(codes.map((c) => JSON.stringify(withSeed(c, () => pattern(role))))).size, role).toBe(count);
   });
 
   test("leave no pattern out: many more codes find no other", () => {

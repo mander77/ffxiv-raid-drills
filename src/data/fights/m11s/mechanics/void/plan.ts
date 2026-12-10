@@ -80,12 +80,12 @@ function nearOpen(t: Point, fn: (p: Point) => boolean): Point | null {
     2026-11-27). */
 /** The other healer, for a healer's answer. A melee's answer needs its own value here before its
     job type is ready (byRole makes that a type error). */
-export const otherHealer = (s: Role): Role => byHealer<Role>(s, { H1: "H2", H2: "H1" });
+export const otherHealer = (role: Role): Role => byHealer<Role>(role, { H1: "H2", H2: "H1" });
 
-export function cometParty(s: Role, c: Point, f: number): PartySpots {
+export function cometParty(role: Role, c: Point, f: number): PartySpots {
   const spots: PartySpots = { ...openSpots(c, f) };
-  delete spots[s];
-  for (const m of fixedAround(c, f)) if (m.l !== s) spots[m.l] = m.p;
+  delete spots[role];
+  for (const m of fixedAround(c, f)) if (m.l !== role) spots[m.l] = m.p;
   return spots;
 }
 /** The players who spread to the open gaps, in the order they pick one. */
@@ -124,16 +124,16 @@ const MARK_APART = 5;
     H2 on his right, R1 the one in front of him, R2 behind him (owner, 2026-11-27). */
 const OPEN_GAPS = { H1: [3, 1, 0, 2], H2: [1, 3, 0, 2], R1: [0, 2, 3, 1], R2: [2, 0, 1, 3] } as const;
 /** Your role as one who spreads in the gaps for Comet: a healer or a ranged. */
-export const openSpotter = (s: Role): "H1" | "H2" | "R1" | "R2" => {
-  if (s !== "H1" && s !== "H2" && s !== "R1" && s !== "R2") throw new Error(`${s} has a fixed Comet spot`);
-  return s;
+export const openSpotter = (role: Role): "H1" | "H2" | "R1" | "R2" => {
+  if (role !== "H1" && role !== "H2" && role !== "R1" && role !== "R2") throw new Error(`${role} has a fixed Comet spot`);
+  return role;
 };
 
 /** Who has Crushing Comet's stack marker: one of the two healers, at random (cactbot's
     stackMarkerOn; the owner: always a healer). */
-export const randomStackHealer = (s: Role): Role => {
+export const randomStackHealer = (role: Role): Role => {
   const yours = random() < 0.5;
-  if (partyOf(s).jobType === "Healer") return yours ? s : otherHealer(s);
+  if (partyOf(role).jobType === "Healer") return yours ? role : otherHealer(role);
   return yours ? "H1" : "H2";
 };
 
