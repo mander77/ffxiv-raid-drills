@@ -6,7 +6,17 @@ import { partyBy, ROLE_NAMES } from "../../../../../lib/party";
 import { shuffle } from "../../../../../lib/random";
 import type { Boss, Drill, Lines, Overlay, PartySpot, Point, RectZone, Role, Scene, Step, Zone } from "../../../../../types";
 import { crushingComet, fireAndFury, ORBITAL_LANE, SPREAD_R, spreadHit, VOID_PUDDLE } from "../../attacks";
-import { FAR_WEAPON_RULE, ORBITAL_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE, VOID_OPPOSITE, VOID_STACK_RULE } from "../../rules";
+import {
+  FAR_WEAPON_RULE,
+  ORBITAL_CROSS,
+  ORBITAL_DODGE,
+  ORBITAL_RULE,
+  VOID_2_SPREAD_RULE,
+  VOID_2_START_RULE,
+  VOID_LOOK_AHEAD,
+  VOID_OPPOSITE,
+  VOID_STACK_RULE,
+} from "../../rules";
 import { COMET_FIXED_LIST } from "../../spots";
 import { BOSS } from "../shared";
 import { buildAssault2, type JumpSet, orderFrom, WHERE } from "../weapons";
@@ -282,7 +292,7 @@ export function voidIntoWeapons(role: Role, spread: boolean, A: JumpSet, stackOn
     steps,
     party: { role },
     rule: [
-      "Look Ahead: find the first weapon before the puddles.",
+      VOID_LOOK_AHEAD,
       "Its flat side is square to the boss.",
       "Puddles: start north. Each one just outside the last, clockwise, in max melee.",
       spread ? `Comet spread fixed spots: ${COMET_FIXED_LIST}.` : VOID_STACK_RULE,
@@ -341,8 +351,8 @@ export const orbitalDrill: Drill["build"] = (role) => {
       "Portals on the north and east edges fire lines across the arena.",
       "They fire in the order shown, 1 to 4.",
       "Fire and Fury cleaves his front and back just after the #1 lines.",
-      "Hector's dodge: stay under the boss, at his side.",
-      "Cross under the boss to the middle square the next lines miss.",
+      ORBITAL_DODGE,
+      ORBITAL_CROSS,
     ],
     // The whole party does the dodge together (Hector's video, 8:00: "everyone's going to go into the same quadrant").
     // The MT does the same dodge, and keeps the boss facing north (the owner, 2026-11-29; Hector's video, 8:15).

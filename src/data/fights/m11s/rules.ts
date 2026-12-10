@@ -2,7 +2,7 @@
 // once so they stay the same.
 import { byJobType } from "../../../lib/roles";
 import type { Lines, Role } from "../../../types";
-import { ECL_TOWER_WAY, METEOR_DROP } from "./spots";
+import { ECL_MELEE_WAIT, ECL_TOWER_WAY, METEOR_DROP } from "./spots";
 
 export const RAW_STEEL_RULE: Lines = [
   "Raw Steel Trophy: he holds the weapon.",
@@ -10,8 +10,14 @@ export const RAW_STEEL_RULE: Lines = [
   "Scythe: tanks spread, party stacks.",
 ];
 
+/** Orbital Omen: Hector's dodge, in the drill's setup, its rule and the timeline. */
+export const ORBITAL_DODGE = "Hector's dodge: stay under the boss, at his side.";
+
+/** Orbital Omen: the move before each set of lines, in the drill's setup and the timeline. */
+export const ORBITAL_CROSS = "Cross under the boss to the middle square the next lines miss.";
+
 export const ORBITAL_RULE: Lines = [
-  "Hector's dodge: stay under the boss, at his side.",
+  ORBITAL_DODGE,
   "Start at his side, where the #2 lines cross.",
   "After #1 and Fire and Fury: cross to the opposite middle square.",
   "After #2: cross back and stay.",
@@ -24,6 +30,10 @@ export const FIRST_WEAPON_RULE: Lines = ["First: the weapon he faces. Then clock
 export const AXE_JUMP_RULE = "Axe: Party Stack in the middle, not a spread like Raw Steel Trophy.";
 
 export const DANCE_NORTH_RULE: Lines = ["Open side = new south."];
+
+/** Dance of Domination's pairs for the healers and ranged, and for the tanks and melee (wtfdig). */
+export const DANCE_SUPPORT_RULE: Lines = ["H1 and R1: relative SW.", "H2 and R2: relative SE."];
+export const DANCE_MELEE_RULE: Lines = ["MT and M1: relative west, the inner spot.", "OT and M2: relative east, the inner spot."];
 
 export const FLATLINER_RULE: Lines = ["Light party 1 west, light party 2 east.", "Tanks and ranged north, healers and melee south."];
 
@@ -86,6 +96,9 @@ export const kickRule = (role: Role): Lines => [
     after a spread (the owner's wording, 2026-12-06). */
 export const VOID_OPPOSITE = "The second Void Stardust is always the opposite of the first.";
 
+/** Void Stardust (Second Time): the weapons are out before the puddles. */
+export const VOID_LOOK_AHEAD = "Look Ahead: find the first weapon before the puddles.";
+
 /** Where the party stacks when Void Stardust ends with a stack. */
 export const VOID_STACK_RULE = "Stack one more step clockwise, just past the third puddle.";
 
@@ -122,3 +135,16 @@ export const ECL_TANK_TOWER_RULE = `Tank towers: MT ${ECL_TOWER_WAY.MT}, OT ${EC
 
 /** The Ecliptic two-player towers: which way from A each melee counts. */
 export const ECL_PAIR_TOWER_RULE = `Two-player towers: M1 ${ECL_TOWER_WAY.M1}, M2 ${ECL_TOWER_WAY.M2}.`;
+
+/** The Ecliptic tethers: where each one goes, by its portal (the owner's wording, 2026-12-10). */
+export const ECL_TETHER_RULE = "Tether: go to the wall opposite your portal, then clockwise to the corner.";
+
+/** The Ecliptic two-player towers for the healers and ranged with no puddles (the owner's
+    wording, 2026-12-10). */
+export const ECL_PRIO_RULE = "Two-player tower: first in H1 > H2 > R1 > R2 goes clockwise from A.";
+
+/** Where the healers and ranged stand in a two-player tower. */
+export const ECL_CENTER_RULE = "Healers and ranged: dead center of the tower.";
+
+/** Where the melee wait while the others take the tethers. */
+export const ECL_MELEE_WAIT_RULE = `Melee: wait under the boss. M1 ${ECL_MELEE_WAIT.M1}, M2 ${ECL_MELEE_WAIT.M2}.`;

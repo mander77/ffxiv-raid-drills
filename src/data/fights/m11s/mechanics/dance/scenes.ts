@@ -3,14 +3,10 @@
 import { byJobType } from "../../../../../lib/roles";
 import type { Drill, Overlay } from "../../../../../types";
 import { eyeOfTheHurricane, hurricaneLine } from "../../attacks";
-import { DANCE_NORTH_RULE } from "../../rules";
+import { DANCE_MELEE_RULE, DANCE_NORTH_RULE, DANCE_SUPPORT_RULE } from "../../rules";
 import { asLine, dancePairOf } from "../../spots";
 import { DANCE_LINES, DANCE_PAIRS, danceParty, danceSupport } from "./plan";
 import { dancePairZone } from "./zones";
-
-/** Dance of Domination's rule: the pairs of your job type's kind (wtfdig). */
-const DANCE_SUPPORT_RULE = ["H1 and R1: relative SW.", "H2 and R2: relative SE."];
-const DANCE_MELEE_RULE = ["MT and M1: relative west, the inner spot.", "OT and M2: relative east, the inner spot."];
 
 /** Practice's Dance of Domination: Pairs (m-dance). */
 export const danceDrill: Drill["build"] = (role) => ({
