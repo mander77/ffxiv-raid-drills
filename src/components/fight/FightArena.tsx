@@ -6,6 +6,7 @@ import { useFightFrame } from "../../hooks/useFightFrame";
 import { setAttr, setFaded, setShown } from "../../lib/dom";
 import { YOU_HALF } from "../../lib/drawSizes";
 import { coversFacing, type FacingBoss, facingAsked } from "../../lib/facing";
+import { fanMarks } from "../../lib/fanMarks";
 import type { FightView } from "../../lib/fight";
 import { partyRoutesOf, playerAt, promptOf, takeTethersShown, tethersResolved, youAt } from "../../lib/fight";
 import { CENTER, dist, rotTakeTether, takeTetherEnd } from "../../lib/geometry";
@@ -20,7 +21,6 @@ import {
   shownX,
   splitViewOf,
 } from "../../lib/splitFraming";
-import { spreadMarks } from "../../lib/spreadMarks";
 import type { Hit, Marker, Overlay, Point, Role, Scene, TakeTether, TankSpots } from "../../types";
 import { HeadMarker } from "../arena/HeadMarker";
 import { LiveArena } from "../arena/LiveArena";
@@ -173,8 +173,8 @@ function PartyRunners({ you: role, marker, tethers, takes, facing }: PartyRunner
     for (const who of others) where.set(who, playerAt(s, who, routes));
     // The marks are drawn a little apart where players stand on top of each other; yours stays put.
     const players = [...where];
-    const spread = spreadMarks(players.map(([who, at]) => ({ who, at, fixed: who === role })));
-    const drawnAt = new Map(players.map(([who], i) => [who, spread[i]]));
+    const fanned = fanMarks(players.map(([who, at]) => ({ who, at, fixed: who === role })));
+    const drawnAt = new Map(players.map(([who], i) => [who, fanned[i]]));
     for (const [who, at] of players) {
       const drawn = drawnAt.get(who) ?? at;
       if (who === role) continue;

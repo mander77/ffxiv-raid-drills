@@ -1206,15 +1206,15 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
     nobody goes to rest until the arena joins again; they wait where the last mechanic left them.
 - Players who stack with you stand on a ring 4 units around your spot, each role at its own angle,
   so every mark shows (`stackSpot`). Neighbours on it stand 3 units apart, as far as
-  the drawing keeps marks (`SPREAD_APART`), so a stack is a tight cluster that reads as a stack,
+  the drawing keeps marks (`FAN_APART`), so a stack is a tight cluster that reads as a stack,
   the same as the party on one spot (owner, December 10, issue #486). It was 6 units: a neat ring
   that read as "stand around them", and at the start of Void Stardust the party walked out from
   its wait on one spot to that ring.
 - Marks on top of each other fan out (owner, December 10, issue #486). Before Void Stardust the
   whole party waits on the first puddle (`FightSeg.pre`), and your mark hid the other seven. Now
-  any two player marks closer than 3 units (`SPREAD_APART`, more than about half a mark's overlap) are drawn
+  any two player marks closer than 3 units (`FAN_APART`, more than about half a mark's overlap) are drawn
   a little apart, each away from the other, and on one point each role its own way, at most 4
-  units from where the player stands (`spreadMarks` in `src/lib/spreadMarks.ts`). Your own mark
+  units from where the player stands (`fanMarks` in `src/lib/fanMarks.ts`). Your own mark
   never moves. Drawing only: spots, zones, scores and the party's routes keep the true points; a
   tether runs to its player's mark but stretches by where they stand. One rule for every arena:
   the fight clock, Practice and the still pictures. The owner chose this over one mark with a

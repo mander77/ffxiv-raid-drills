@@ -7,7 +7,7 @@ interface TetherProps {
   portal: Point;
   /** The player end: the player's mark. */
   to: Point;
-  /** Where the player stands, when their mark is drawn a little off it (spreadMarks): the
+  /** Where the player stands, when their mark is drawn a little off it (fanMarks): the
       tether stretches by it. `to` by default. */
   stands?: Point;
   /** Whether the tether is stretched. By default, from its length and the fight's stretch distance. */

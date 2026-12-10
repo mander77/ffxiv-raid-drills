@@ -3,13 +3,13 @@
 import type { ArenaSizes, Boss, MarkOverlay, Overlay, Point, Role, Scene, Step, StepResult, TakeTether, Zone } from "../types";
 import { tagBox, YOU_HALF } from "./drawSizes";
 import { coversFacing, facingAsked } from "./facing";
+import { fanMarks } from "./fanMarks";
 import { rot, rotOverlay, rotTakeTether, rotZone, stepZone, takeTetherEnd, thrownTo, unit, zoneCenter, zoneCorners } from "./geometry";
 import { type PieceLayer, pastEndsOf, pieceLayers } from "./layers";
 import { partyNow, youStart } from "./partyRoute";
 import { bossFor } from "./practice";
 import { latestRocks } from "./rocks";
 import { type SplitView, splitViewOf } from "./splitFraming";
-import { spreadMarks } from "./spreadMarks";
 
 /** How far in from a spawn group's piece, toward the arena center, its order number goes, so it
     stays clear of the piece's name on the outer side. The app's choice. */
@@ -154,7 +154,7 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
   // The others' marks, drawn a little apart where they stand on top of each other or on you.
   // Drawing only: their tethers still run to where they stand.
   const list = [...others];
-  const drawnAt = spreadMarks([
+  const drawnAt = fanMarks([
     ...list.map(([who, at]) => ({ who, at })),
     ...(sc.party && here ? [{ who: sc.party.role, at: here, fixed: true }] : []),
   ]);
