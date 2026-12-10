@@ -33,8 +33,9 @@ test("the spread after the puddles goes to the middle of the nearest open gap", 
         const spread = route.find((st) => st.si === si && st.j === j),
           last = route.find((st) => st.si === si && st.j === j - 1);
         if (!spread || !last) throw new Error("missing stops");
-        // The spread spot is at most as far from the last puddle as the farthest gap (no long detour).
-        assert.isBelow(dist(spread.spot, last.spot), 50, `${seg.title}: the spread spot is far from the last puddle`);
+        // No long detour: at most as far from the last puddle as the farthest gap, or, for R2 next to
+        // a wall, the open spot a spread past another player's gap (up to 24 yalms).
+        assert.isBelow(dist(spread.spot, last.spot), 60, `${seg.title}: the spread spot is far from the last puddle`);
       });
     });
 });

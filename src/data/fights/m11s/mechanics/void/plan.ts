@@ -93,7 +93,7 @@ const OPEN_ROLES = ["H1", "H2", "R1", "R2"] as const;
 /** The Comet spots of the healers and ranged around a boss at c facing f: each in their first open
     gap that nobody before them took (H1, H2, R1, then R2), or the open spot nearest it. Next to a
     wall a gap can be off the arena, so two players could fall back to one gap: each takes a spot
-    of their own, and a player's drill shows the same spot the others see them on. A gap next to a
+    a spread away from the others, and a player's drill shows the same spot the others see them on. A gap next to a
     wall takes a search, so each pattern is found once. */
 export function openSpots(c: Point, f: number): Record<"H1" | "H2" | "R1" | "R2", Point> {
   const key = [c[0], c[1], f].join(),
@@ -102,11 +102,12 @@ export function openSpots(c: Point, f: number): Record<"H1" | "H2" | "R1" | "R2"
   const open = cometOpen(c, f),
     gaps = gapsAround(c, f),
     spots: Partial<Record<"H1" | "H2" | "R1" | "R2", Point>> = {};
-  // A mark a little in from the wall, so all of it shows: the app's choice.
+  // A mark a little in from the wall, so all of it shows (the app's choice), and a spread away
+  // from every player who picked before, so no spread hits another player.
   const free = (p: Point): boolean =>
     open(p) &&
     Math.min(p[0], p[1], 100 - p[0], 100 - p[1]) >= MARK_APART / 2 &&
-    Object.values(spots).every((q) => !q || dist(p, q) >= MARK_APART);
+    Object.values(spots).every((q) => !q || dist(p, q) >= SPREAD_R);
   for (const x of OPEN_ROLES) {
     const pref = OPEN_GAPS[x].map((i) => gaps[i]);
     spots[x] = pref.find(free) ?? nearOpen(pref[0], free) ?? pref[0];
@@ -117,8 +118,8 @@ export function openSpots(c: Point, f: number): Record<"H1" | "H2" | "R1" | "R2"
 }
 const OPEN_SPOTS = new Map<string, Record<"H1" | "H2" | "R1" | "R2", Point>>();
 
-/** How far apart two players' Comet spots are at least, so both marks show: a mark is 4.8 units
-    across. The app's choice. */
+/** How far in from the wall a Comet spot is at least, twice over, so all of its mark shows: a mark
+    is 4.8 units across. The app's choice. */
 const MARK_APART = 5;
 /** The gaps each healer and ranged prefers for Comet, first choice first: H1 the one on his left,
     H2 on his right, R1 the one in front of him, R2 behind him (owner, 2026-11-27). */

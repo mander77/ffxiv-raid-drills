@@ -1,15 +1,15 @@
 // M11S drills of mechanics/void/: Void Stardust and Orbital Omen.
 import { assert, test } from "vitest";
-import { ATTACK } from "../../../../../src/data/fights/m11s/attacks";
+import { ATTACK, SPREAD_R } from "../../../../../src/data/fights/m11s/attacks";
 import { drillById } from "../../../../../src/data/fights/m11s/drills";
 import { buildOrbital, cometSpread, nextPuddle, voidAgain, voidIntoWeapons } from "../../../../../src/data/fights/m11s/mechanics/void";
 import { buildAssault2 } from "../../../../../src/data/fights/m11s/mechanics/weapons";
 import { bossmod } from "../../../../../src/data/fights/m11s/sources";
 import { angOf, dist, inZone, stepZone, zoneCenter } from "../../../../../src/lib/geometry";
 import { READY_ROLES } from "../../../../../src/lib/party";
-import type { Point, StepResult } from "../../../../../src/types";
+import type { Boss, Point, Scene, StepResult } from "../../../../../src/types";
 import { eachOf } from "../../../../codes";
-import { ORBITAL_CODES, VOID_CODES } from "../../../../m11sCodes";
+import { ASSAULT_CODES, ORBITAL_CODES, VOID_CODES } from "../../../../m11sCodes";
 import { drawnMatchesRule, zoneOf } from "../../../../zones";
 
 test("Void Stardust: the next puddle goes just outside the last one, clockwise", () => {
@@ -211,4 +211,34 @@ test("Void Stardust into the second weapons: at the first weapon step the boss f
     sc = voidIntoWeapons("H1", true, A);
   assert.isNull(sc.bossByStep?.(4).f ?? null, "no facing during the puddles and the spread");
   assert.deepInclude(sc.bossByStep?.(5), { x: 50, y: 50, f: A.W[0].a });
+});
+
+/** Where every player stands for Comet in a scene: the party's spots, and your shown spot. */
+function cometSpots(sc: Scene, stepIndex: number): Point[] {
+  const st = sc.steps[stepIndex],
+    z = st.zone ?? st.zoneFrom?.(VOID_RESULTS);
+  if (!z) throw new Error("missing zone");
+  const party = Object.values(st.party ?? {}).flatMap((p) => (Array.isArray(p) ? [p as Point] : []));
+  return [zoneCenter(z), ...party];
+}
+/** Fails when two players stand closer than a spread (6 yalms), so one is hit by the other's. */
+function assertSpreadApart(spots: Point[], what: string): void {
+  assert.equal(spots.length, 8, `${what}: every player has a spot`);
+  for (let i = 0; i < spots.length; i++)
+    for (let j = i + 1; j < spots.length; j++)
+      assert.isAtLeast(dist(spots[i], spots[j]), SPREAD_R - 1e-9, `${what}: ${spots[i]} and ${spots[j]} are a spread apart`);
+}
+test("Comet: no two players stand inside each other's spread, in every pattern of both Void Stardusts", () => {
+  // The first Void Stardust: the boss in the middle, as if facing north.
+  for (const role of READY_ROLES) assertSpreadApart(cometSpots(voidIntoWeapons(role, true, buildAssault2(role)), 4), `first, ${role}`);
+  // The second: the boss on the third weapon of the second set, in every pattern of that set.
+  const bosses = new Map<string, Boss>();
+  eachOf(ASSAULT_CODES, () => {
+    const A = buildAssault2("H1"),
+      b = A.states[A.states.length - 1];
+    bosses.set(JSON.stringify(b), b);
+  });
+  for (const b of bosses.values())
+    for (const role of READY_ROLES)
+      assertSpreadApart(cometSpots(voidAgain(role, true, b), 3), `second, ${role}, boss ${JSON.stringify(b)}`);
 });
