@@ -69,6 +69,27 @@ test("the player asks without telling you to click", () => {
 describe.each(ENGINE_FIGHTS)("$id", (data) => {
   const fight = () => data.fullFight.build("H1", "K7Q2", data.fullFight.random);
 
+  test(
+    "the boss faces a way at every moment of the clock, in the run and on the player, for every role",
+    () => {
+      for (const role of READY_ROLES) {
+        const f = data.fullFight.build(role, "K7Q2", data.fullFight.random);
+        // On the player each frame fills in the correct moves; the run's view does not wait on them.
+        const watch = newFightState("watch", f);
+        const run = newFightState("run", f, { paused: true });
+        for (let t = 0; t <= f.end; t += 0.25) {
+          tickFight(watch, t - watch.t, 1);
+          seek(run, t);
+          for (const s of [watch, run]) {
+            const boss = viewOf(s).boss;
+            expect(boss?.f, `${role} ${s.mode} at ${t}`).toBeTypeOf("number");
+          }
+        }
+      }
+    },
+    MANY_FIGHTS_TIMEOUT,
+  );
+
   describe("where the fight is", () => {
     test("a mechanic is on the arena from its start until 3 seconds after its last hit", () => {
       const f = fight();
@@ -555,6 +576,15 @@ describe("a crowd mechanic", () => {
     const tank = TEST_FIGHT.fullFight.build("MT", "K7Q2", TEST_FIGHT.fullFight.random);
     expect(crowdAt(tank, buster.from)).toBeNull();
     expect(mechanicsOf(tank)).toEqual(tank.segs);
+  });
+
+  test("the boss stands and faces as its scene has him, as he does for the tank who plays it", () => {
+    const f = healer();
+    const buster = busterOf(f);
+    if (!buster?.scene.boss) throw new Error("The test fight's crowd buster has no boss");
+    const s = newFightState("watch", f, { paused: true });
+    seek(s, buster.from + 1);
+    expect(viewOf(s).boss).toEqual(buster.scene.boss);
   });
 
   test("Previous and Next stop at it", () => {

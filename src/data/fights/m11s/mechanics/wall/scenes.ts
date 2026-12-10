@@ -1,16 +1,23 @@
 // Great Wall of Fire: the scenes, with their text and what they draw, for the tanks who play it
 // and for the party who only watches it.
 
-import { CENTER } from "../../../../../lib/geometry";
+import { addVec, angOf, CENTER } from "../../../../../lib/geometry";
 import { isTank, otherTank, partyBy } from "../../../../../lib/party";
 import { restSpot } from "../../../../../lib/rest";
 import { byTank } from "../../../../../lib/roles";
-import type { Drill, Point, Role, Scene } from "../../../../../types";
+import type { Boss, Drill, Point, Role, Scene } from "../../../../../types";
 import { REACH, WALL_SECOND_FACING, wallOfFire, wallTrail } from "../../attacks";
 import { WALL_INVULN_RULE, WALL_NO_INVULN, WALL_OT_WAITS, WALL_SHARED_RULE } from "../../rules";
 import { BOSS } from "../shared";
 import { WALL_INVULN_TANKS, WALL_TANKS } from "./plan";
 import { WALL_STEP_OFF } from "./zones";
+
+/** The boss once n steps are done: he follows the MT (the owner, 2026-12-10), so he faces the MT's
+    spot of the next step, or of the last one once they are all done. `spots` are the tanks' spots
+    at each step. */
+const followsMt =
+  (spots: ReadonlyArray<Record<"MT" | "OT", Point>>) =>
+  (n: number): Boss => ({ ...BOSS, f: angOf(addVec(spots[Math.min(n, spots.length - 1)].MT, [BOSS.x, BOSS.y], -1)) });
 
 /** The second Great Wall of Fire: the tanks share each hit, with no invuln, so it is back for
     Heartbreak Kick (the owner, 2026-12-04). */
@@ -26,6 +33,7 @@ function wallOfFireScene(role: Role): Scene {
     ],
     ordered: true,
     boss: BOSS,
+    bossByStep: followsMt(WALL_TANKS),
     overlays: [],
     party: { role },
     steps: [
@@ -89,6 +97,7 @@ function invulnMtScene(): Scene {
     setup: INVULN_SETUP,
     ordered: true,
     boss: BOSS,
+    bossByStep: followsMt(WALL_INVULN_TANKS),
     overlays: [],
     party: { role },
     steps: [
