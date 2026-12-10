@@ -5,6 +5,7 @@
 // the Cheat Sheet's timeline fits the screen, the header's Role box is easy to tap on a phone, and
 // your own mark stands out on the arena.
 import { expect, type Locator, type Page, test } from "@playwright/test";
+import { arenaOf } from "./arena";
 
 /** True when the element, or a box around it, sticks to the top of the screen. */
 const sticks = (el: Locator): Promise<boolean> =>
@@ -31,7 +32,7 @@ test("on a wide screen, Practice's prompt bar stays in its column", async ({ pag
 /** The parts of the arena's floor on the screen that something else covers: points along its top
     and bottom edges, and across its middle, where the topmost element is not the arena itself. */
 const coveredFloor = (page: Page): Promise<string[]> =>
-  page.locator("svg.arena").evaluate((svg) => {
+  arenaOf(page).evaluate((svg) => {
     const box = svg.getBoundingClientRect();
     // The floor is the 100 by 100 square in the picture's viewBox (-4 -6 108 110).
     const left = box.left + (box.width * 4) / 108;
@@ -53,7 +54,7 @@ const coveredFloor = (page: Page): Promise<string[]> =>
 /** Checks the floor at the top of the page, with the arena's top at the top of the screen, and at
     the end of the page. */
 async function expectFloorInViewAsYouScroll(page: Page): Promise<void> {
-  const arena = page.locator("svg.arena");
+  const arena = arenaOf(page);
   await expect(arena).toBeVisible();
   const places: [string, () => Promise<void>][] = [
     ["at the top of the page", () => page.evaluate(() => window.scrollTo(0, 0))],
@@ -377,8 +378,11 @@ for (const screen of [
     }
 
     // The tabs: links on a wide screen, one button on a narrow one.
-    const links = page.getByRole("navigation", { name: "Tabs" });
-    const tabs = (await links.isVisible()) ? links : page.getByRole("button", { name: /^Tabs\./ });
+    const tabs = page
+      .getByRole("navigation", { name: "Tabs" })
+      .or(page.getByRole("button", { name: /^Tabs\./ }))
+      .filter({ visible: true });
+    await expect(tabs).toBeVisible();
     const [role, tab] = [await box.boundingBox(), await tabs.boundingBox()];
     if (!role || !tab) throw new Error("no Role box or tabs");
     // On one row: each one's top is above the other's bottom.
@@ -392,8 +396,8 @@ for (const screen of [
 test("your own mark has a white glow with a thin dark edge, unlike the others", async ({ page }) => {
   await page.goto("/practice/m-raw-axe/WMSH");
   // The arena's pieces have no role: your mark is the one with its glow under it.
-  const looks = await page
-    .locator("svg.arena .start")
+  const looks = await arenaOf(page)
+    .locator(".start")
     .first()
     .evaluate((g) =>
       [".youedge", ".youglow"].map((c) => {

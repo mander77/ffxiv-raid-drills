@@ -2,10 +2,8 @@
 // see the correct area, with nothing drawn past its edge and every portal of yours in view (or, for
 // a portal across, its mark at the edge), and a click where the correct area is drawn counts as
 // correct.
-import { expect, type Locator, type Page, test } from "@playwright/test";
-
-/** The arena you play on: a picture named "Arena map...". */
-const arenaOf = (page: Page): Locator => page.getByRole("img", { name: /^Arena map/ });
+import { expect, type Page, test } from "@playwright/test";
+import { arenaOf } from "./arena";
 
 /** A point inside the correct area Show Me draws, in page pixels: of the points inside its
     shape, the one nearest its middle. Also its drawn width and height. */

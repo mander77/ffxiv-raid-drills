@@ -417,7 +417,8 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      The .tsx tests, test/stores, test/lib/dom.test.ts, test/lib/share.test.ts and test/lib/reloadOnce.test.ts run in happy-dom (the
                      "dom" project in vite.config.ts), the rest in Node.js
 e2e/                 Playwright browser tests. layout.spec.ts checks what only the real CSS shows
-                     (the prompt bar that sticks on a phone, a chip row's fade)
+                     (the prompt bar that sticks on a phone, a chip row's fade). arena.ts gives
+                     arenaOf, the arena you play on, found by its name as a player would
 ```
 
 ## How to work with the owner
