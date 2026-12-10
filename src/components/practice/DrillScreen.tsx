@@ -177,8 +177,9 @@ export function DrillScreen({
   /** After the try, the step the chips show (its place and your answer), or null for the result. */
   const seen = done && stepIndex !== null ? { stepIndex, r: results[stepIndex] } : null;
   /** What the prompt bar shows in each state: `state` names it, then its tone, text and buttons. */
-  const prompt: PromptState = seen
-    ? {
+  function promptState(): PromptState {
+    if (seen)
+      return {
         state: "review",
         tone: seen.r.correct ? "correct" : "incorrect",
         // Short, beside three buttons: the step's answer shows in full under the chips.
@@ -199,57 +200,59 @@ export function DrillScreen({
             {reset}
           </>
         ),
-      }
-    : done
-      ? {
-          state: "done",
-          tone: allCorrect ? "correct" : "incorrect",
-          text: (
-            <p className="font-semibold">
-              {allCorrect ? (multi ? "All steps correct" : "Correct") : multi ? `${correct} of ${sc.steps.length} correct` : "Not there"}
-            </p>
-          ),
-          actions: (
-            <>
-              {nextMechanic}
-              {reset}
-            </>
-          ),
-        }
-      : status === "incorrect" && last
-        ? {
-            state: "step",
-            tone: "incorrect",
-            text: (
-              <p>
-                <span className="font-semibold">Not there.</span> {last.why ?? sc.steps[n - 1].answer[0]}
-              </p>
-            ),
-            actions: (
-              <>
-                <Button size="sm" onClick={nextStep}>
-                  Next Step
-                </Button>
-                {reset}
-              </>
-            ),
-          }
-        : {
-            // Show me: the correct spot for this step, and its answer in place of the question. Your
-            // next click still answers.
-            state: "ask",
-            tone: "ask",
-            count: `${n + 1}/${sc.steps.length}`,
-            text: <p className="font-medium">{shown ? sc.steps[n].answer[0] : sc.steps[n].question}</p>,
-            actions: (
-              <>
-                <Button size="sm" variant="outline" aria-pressed={shown} onClick={handleShowMe}>
-                  {shown ? "Hide" : "Show Me"}
-                </Button>
-                {reset}
-              </>
-            ),
-          };
+      };
+    if (done)
+      return {
+        state: "done",
+        tone: allCorrect ? "correct" : "incorrect",
+        text: (
+          <p className="font-semibold">
+            {allCorrect ? (multi ? "All steps correct" : "Correct") : multi ? `${correct} of ${sc.steps.length} correct` : "Not there"}
+          </p>
+        ),
+        actions: (
+          <>
+            {nextMechanic}
+            {reset}
+          </>
+        ),
+      };
+    if (status === "incorrect" && last)
+      return {
+        state: "step",
+        tone: "incorrect",
+        text: (
+          <p>
+            <span className="font-semibold">Not there.</span> {last.why ?? sc.steps[n - 1].answer[0]}
+          </p>
+        ),
+        actions: (
+          <>
+            <Button size="sm" onClick={nextStep}>
+              Next Step
+            </Button>
+            {reset}
+          </>
+        ),
+      };
+    // Show me: the correct spot for this step, and its answer in place of the question. Your next
+    // click still answers.
+    return {
+      state: "ask",
+      tone: "ask",
+      count: `${n + 1}/${sc.steps.length}`,
+      text: <p className="font-medium">{shown ? sc.steps[n].answer[0] : sc.steps[n].question}</p>,
+      actions: (
+        <>
+          <Button size="sm" variant="outline" aria-pressed={shown} onClick={handleShowMe}>
+            {shown ? "Hide" : "Show Me"}
+          </Button>
+          {reset}
+        </>
+      ),
+    };
+  }
+  const prompt = promptState();
   // One prompt bar stays on screen through every state, so a screen reader reads each new text in
   // its live region. Only its buttons are drawn new when the state changes: the Reset you just
   // clicked is a new button then, and its tooltip does not stay open over the arena.

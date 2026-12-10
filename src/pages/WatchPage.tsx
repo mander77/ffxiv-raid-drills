@@ -4,9 +4,9 @@
 // picks, ready to play.
 import { useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router";
-import { FightScreen } from "../components/fight/FightScreen";
 import { FightSettings } from "../components/fight/FightSettings";
 import { WatchDone } from "../components/fight/WatchDone";
+import { WatchScreen } from "../components/fight/WatchScreen";
 import { PageTitle } from "../components/PageTitle";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
@@ -84,8 +84,7 @@ function Player({ code, picks }: PlayerProps) {
       />
     );
   return (
-    <FightScreen
-      mode="watch"
+    <WatchScreen
       fight={fight}
       you={role}
       startTime={startTime}

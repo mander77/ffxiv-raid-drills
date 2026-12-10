@@ -126,9 +126,11 @@ fullFight.build ──► Fight ──newFightState──► FightState (clockRe
   ([src/types/fight.ts](../src/types/fight.ts)).
 - **The state.** `newFightState` ([src/lib/fight/clock.ts](../src/lib/fight/clock.ts)) makes a
   `FightState`: the time `t`, the answers of each segment (`results`), your clicks, and the
-  `route` your marker runs. It is a plain object that changes on every frame, so
-  [src/components/fight/FightScreen.tsx](../src/components/fight/FightScreen.tsx) keeps it
-  in a ref, `clockRef`, outside React state.
+  `route` your marker runs. It is a plain object that changes on every frame, so the hook
+  [src/hooks/useFightClock.ts](../src/hooks/useFightClock.ts) keeps it in a ref, `clockRef`,
+  outside React state. Two screens call that hook: the run's
+  [src/components/fight/RunScreen.tsx](../src/components/fight/RunScreen.tsx) and Watch's
+  [src/components/fight/WatchScreen.tsx](../src/components/fight/WatchScreen.tsx).
 - **Each frame.** The frame loop (`requestAnimationFrame`) calls `tickFight`. It moves the clock,
   skips quiet stretches in the run, and answers steps: in watch mode at the step's time, in the
   run as too slow when its hit came with no click.
@@ -213,12 +215,12 @@ stops it and 2x speeds it up.
   ([src/components/fight/FightArena.tsx](../src/components/fight/FightArena.tsx)) draws a
   `LiveArena` with its `clock` prop: the boss where the clock puts him, your moving marker
   (`Runner`), the other players (`PartyRunners`) and the effects below.
-- **Paused frames do nothing.** The frame loop in `FightScreen` still runs while paused, but a
+- **Paused frames do nothing.** The frame loop in `useFightClock` still runs while paused, but a
   frame where the clock stands still (no time passed, no hit, no answer) is skipped, unless a
   part of the screen asked for one with `invalidate` (`dirty` in
   [src/hooks/useFightFrame.ts](../src/hooks/useFightFrame.ts)): a part that just drew new
   elements, or a box that changed size. A seek, an answer or a click calls `refresh` itself.
-- **Hit flashes.** When a frame passes hits, `FightScreen` keeps the last one with `setHit`, with
+- **Hit flashes.** When a frame passes hits, `useFightClock` keeps the last one with `setHit`, with
   where the boss stands and where the tanks are (`tanksAt`). `HitEffect` in `FightArena` flashes
   the floor in the hit's category colour, or draws a tank buster on the tanks where they stand.
   `HitLabel` names the hit over the arena, and in the run `RunResult` shows your result; each
@@ -281,26 +283,26 @@ In the run:
    run's arena is `FightArena`, which draws a `LiveArena` with its `clock` prop.
    `LiveArena` passes the point on as `onPointClick`, as in Practice, and `FightArena` gives it
    to the fight screen.
-3. [src/components/fight/FightScreen.tsx](../src/components/fight/FightScreen.tsx):
-   `FightArena` is drawn by the fight screen, which owns the clock.
-4. `FightScreen`: `handlePointClick` asks `segOpenToClick` which segment can take a click now.
+3. [src/components/fight/RunScreen.tsx](../src/components/fight/RunScreen.tsx):
+   `FightArena` is drawn by the run's screen, which owns the clock through `useFightClock`.
+4. `RunScreen`: `handlePointClick` asks `segOpenToClick` which segment can take a click now.
 5. [src/lib/fight/clock.ts](../src/lib/fight/clock.ts): `answerFightStep` calls `scoreClick`,
    adds the result to the state, saves the click, and builds the route again with `clickRoute`.
    At a segment's last step it returns `scored`.
-6. `FightScreen`: `showAnswer` shows the result, and calls `score` in
+6. `RunScreen`: `showAnswer` shows the result, and calls `score` in
    [src/stores/progress.ts](../src/stores/progress.ts) when a segment is done. `refresh` draws.
 
 ## Traced: the clock moves the players in Watch the Correct Moves
 
-1. [src/components/fight/FightScreen.tsx](../src/components/fight/FightScreen.tsx): the
+1. [src/hooks/useFightClock.ts](../src/hooks/useFightClock.ts), called by `WatchScreen`: the
    first draw calls `newFightState` with mode `"watch"`. It builds the route with
    `correctRoute` ([src/lib/route.ts](../src/lib/route.ts)).
-2. `FightScreen`: an effect starts the `requestAnimationFrame` loop. Each frame calls `onFrame`,
+2. `useFightClock`: an effect starts the `requestAnimationFrame` loop. Each frame calls `onFrame`,
    with the seconds since the last frame.
 3. [src/lib/fight/clock.ts](../src/lib/fight/clock.ts): `tickFight` moves `t` on (times the
    speed). At each step's time (`watchTime`) it calls `answerFightStep` with that step's spot on
    the route.
-4. `FightScreen`: `refresh` calls `viewOf` ([src/lib/fight/view.ts](../src/lib/fight/view.ts))
+4. `useFightClock`: `refresh` calls `viewOf` ([src/lib/fight/view.ts](../src/lib/fight/view.ts))
    and `setView` when the key changed, then `FightFrames.run`
    ([src/hooks/useFightFrame.ts](../src/hooks/useFightFrame.ts)).
 5. [src/components/fight/FightArena.tsx](../src/components/fight/FightArena.tsx): the

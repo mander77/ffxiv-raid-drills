@@ -16,6 +16,7 @@ import {
   LEAD,
   newFightState,
   partyRoutesOf,
+  pauseClock,
   playerAt,
   previousSeg,
   promptOf,
@@ -182,6 +183,17 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       expect(s.paused).toBe(true);
       expect(s.waitingForGo).toBe(true);
       expect(viewOf(s).waitingForGo).toBe(true);
+    });
+
+    test("Go plays on, and a pause no longer waits for Go", () => {
+      const s = newFightState("run", fight(), { pauseAtMechanics: true });
+      tickFight(s, LEAD + 0.01, 1);
+      pauseClock(s, false);
+      expect(s.paused).toBe(false);
+      expect(s.waitingForGo).toBe(false);
+      pauseClock(s, true);
+      expect(s.paused).toBe(true);
+      expect(s.waitingForGo).toBe(false);
     });
   });
 

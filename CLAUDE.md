@@ -211,13 +211,14 @@ src/lib/scoring.ts   the one rule that scores a click (scoreClick) and a step's 
                      (askedZone): Practice, the run and the correct route all call it
 src/components/fight/  the full fight on the clock (the run and Watch), and Challenge's start:
                      ChallengeStart, QuickRound,
-                     FightScreen (the run and the player:
-                     frame loop, clicks, keys), FightArena, CastBar, FightPrompt, FightHud (the
+                     RunScreen (the run: your clicks, the score, Pause and Quit) and
+                     WatchScreen (the player: the play bar, the panel, the keys), each
+                     around useFightClock, FightArena, CastBar, FightPrompt, FightHud (the
                      two together, in the run), CastList (the casts coming up, WoW-style squares
                      rising to a now mark, down the box or sideways), CastKey (its key) and
                      CastButton (a cast you click to go to it, in the player), FightPanel, FightPlayBar, FightSettings (the Settings button
                      and its sheet of pattern picks), over the arena: HitLabel (a hit's name), and the
-                     run's RunResult, Countdown (3-2-1) and RunProgress,
+                     run's RunOverlay (RunResult, Countdown (3-2-1), Resume and Go) and RunProgress,
                      RunScore and WatchDone (the end screens)
 src/lib/fight/       the fight clock's rules as plain functions; index.ts re-exports them all:
   times.ts           the clock's times, in seconds, each the app's choice (LEAD, RESULT_HOLD,
@@ -250,6 +251,7 @@ src/components/quiz/ the question cards: QuizDeck (Back, Next, chips, the round)
 src/hooks/           custom hooks: useTimeout, useScrollToTopOnNewTab, useCastTimeline (the casts coming up, moving with the fight clock), useLineDrag (drag the
                      casts coming up, or the list of mechanics), useFightFrame (run code on
                      each frame of the fight clock), useFightKeys (the fight's keys: Space, the arrows, Enter),
+                     useFightClock (the fight clock: its frame loop, play, pause and seek),
                      useWindowKeydown (a page's keys, on the window), useMediaQuery, useIsWide (Tailwind's lg
                      breakpoint), useFitToScreen, useFitsScreen (an element no taller than the screen),
                      useTheme, useSectionInView (the section you have scrolled to)
@@ -709,14 +711,14 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   (`/m11s/...`). Its **entry** in the catalogue (`FightEntry`, `FIGHTS`) has only its id, its
   names and how to load it. `useFight` gives the data of the one you are on. Progress and the pattern picks are
   kept for each one. Not the same as **Fight**, the full fight on the clock.
-- **Fight**: the full fight on the clock (`Fight`, `FightScreen`), in two modes (`FightMode`):
+- **Fight**: the full fight on the clock (`Fight`, `useFightClock`), in two modes (`FightMode`):
   **the run** (`"run"`, on Challenge), where you click your spots and get a score ("run" means only this), and **Watch the Correct Moves**
   (`"watch"`), the player, on the Watch tab. The **clock** is the fight on the clock in either mode: say "clock",
   not "run", for both. A **frame** is one step of the fight clock (`tickFight`,
-  `useFightFrame`; `onFrame` on the fight screen); how the Arena Split frames a platform is its **framing** (`SplitFraming`). The **split view** is what
+  `useFightFrame`; `onFrame` in `useFightClock`); how the Arena Split frames a platform is its **framing** (`SplitFraming`). The **split view** is what
   a split arena's picture frames: one platform or the whole split (`SplitView`, `splitViewOf`;
-  `splitView` on the live arena, apart from `FightView`, the fight screen's `view`). The
-  **ease** is the move from one framing to the next over the fight clock (`SplitEase`). The clock's state is a `FightState`, held in `clockRef` on the fight screen;
+  `splitView` on the live arena, apart from `FightView`, `useFightClock`'s `view`). The
+  **ease** is the move from one framing to the next over the fight clock (`SplitEase`). The clock's state is a `FightState`, held in `clockRef` by `useFightClock`;
   `seek` moves it to a time. A fight's builder of the full fight is `FightData.fullFight`.
 - **Timeline line**: one line of the fight's cactbot timeline on the clock (`TimelineLine`;
   a fight's are `Fight.lines`). A **timeline row** is one row of the fight's timeline (a
