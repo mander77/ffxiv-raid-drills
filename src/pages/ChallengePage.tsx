@@ -18,12 +18,12 @@ import type { Choices, Fight, RunRequest, StepResult } from "../types";
 
 /** The fight on the clock loads only when a run starts, so the start screen and the quick round
     do not wait for it. App's Suspense shows an empty page meanwhile. */
-const FightScreen = lazy(() => import("../components/fight/FightScreen").then((m) => ({ default: m.FightScreen })));
+const RunScreen = lazy(() => import("../components/fight/RunScreen").then((m) => ({ default: m.RunScreen })));
 
 /** The run at /challenge/run: the fight on the clock, then its score.
     TS note: a union of object types with a `kind` field is a discriminated union. After a check
     such as `run.kind === "score"`, TypeScript knows that `run.results` exists. */
-type RunScreen =
+type RunOrScore =
   | { kind: "run"; code: string; choices: Choices }
   | { kind: "score"; fight: Fight; results: StepResult[][]; stopped: boolean };
 
@@ -52,7 +52,7 @@ export function ChallengePage() {
   const choices = useMemo(() => choicesOf(saved, fight), [saved, fight]);
   const pauseAtMechanics = useSettingsStore((s) => s.pauseAtMechanics);
   // The run Watch sent, or a new one: a reload of /challenge/run starts a new fight.
-  const [run, setRun] = useState<RunScreen>(() => {
+  const [run, setRun] = useState<RunOrScore>(() => {
     const asked = runRequestOf(location.state);
     return { kind: "run", code: asked?.code ?? newCode(), choices: asked?.choices ?? choices };
   });
@@ -121,7 +121,7 @@ interface RunProps {
   choices: Choices;
   pauseAtMechanics: boolean;
   /** The run is over: its score. */
-  onEnd: (score: RunScreen) => void;
+  onEnd: (score: RunOrScore) => void;
   /** Quit before any answer: back to the start. */
   onLeave: () => void;
 }
@@ -132,8 +132,7 @@ function Run({ code, choices, pauseAtMechanics, onEnd, onLeave }: RunProps) {
   const { build } = useFight().fullFight;
   const fight = useMemo(() => build(role, code, choices), [build, role, code, choices]);
   return (
-    <FightScreen
-      mode="run"
+    <RunScreen
       fight={fight}
       you={role}
       pauseAtMechanics={pauseAtMechanics}

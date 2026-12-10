@@ -81,6 +81,13 @@ export function newFightState(mode: FightMode, fight: Fight, opts: { paused?: bo
   };
 }
 
+/** Pause the clock or play it. Either way it no longer waits for Go: Go, after a stop at a new
+    mechanic, plays it like any other play. */
+export function pauseClock(s: FightState, paused: boolean): void {
+  s.paused = paused;
+  s.waitingForGo = false;
+}
+
 /* ---------- where the fight is ---------- */
 
 /** The mechanic on the arena at time t, or -1 between mechanics. A mechanic stays SEG_STAYS seconds
