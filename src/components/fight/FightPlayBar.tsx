@@ -11,7 +11,7 @@ import { Slider } from "@/components/ui/slider";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { useFightFrame } from "../../hooks/useFightFrame";
-import { activeSeg, previousSeg, upcoming } from "../../lib/fight";
+import { mechanicAt, mechanicsOf, previousMechanic, upcoming } from "../../lib/fight";
 import { clock } from "../../lib/time";
 import { SPEEDS, type Speed } from "../../stores/settings";
 import type { Fight, FightSeg } from "../../types";
@@ -24,7 +24,8 @@ import { NewFightIcon, NextMechanicIcon, OpenMenuIcon, PauseIcon, PlayIcon, Prev
 const THUMB = 16;
 
 export interface FightPlayBarProps {
-  /** The fight on the clock: its end, and its mechanics for the ticks and the mechanic's row. */
+  /** The fight on the clock: its end, and its mechanics for the ticks and the mechanic's row,
+      the crowd mechanics you do not play too. */
   fight: Fight;
   paused: boolean;
   speed: Speed;
@@ -71,7 +72,7 @@ export function FightPlayBar({
       <FightTimeSlider end={end} onSeek={onSeek} />
       {/* The ticks' row is as tall as a tick's target, which is wider than the line it draws. */}
       <div className="relative h-4">
-        {fight.segs.map((seg) => (
+        {mechanicsOf(fight).map((seg) => (
           <Tick key={seg.from} seg={seg} left={`calc(${THUMB / 2}px + (100% - ${THUMB}px) * ${seg.from / end})`} onSeek={onSeek} />
         ))}
       </div>
@@ -176,15 +177,15 @@ interface MechanicRowProps {
   onGoTo: (seg: FightSeg) => void;
 }
 
-/** Where the clock is among the mechanics: the one on the arena (-1 between mechanics), the one
-    before it and the one after it. */
+/** Where the clock is among the mechanics, the crowd ones too: the one on the arena (null between
+    mechanics), the one before it and the one after it. */
 interface MechanicPlace {
-  si: number;
+  on: FightSeg | null;
   before?: FightSeg;
   after?: FightSeg;
 }
 
-const placeAt = (f: Fight, t: number): MechanicPlace => ({ si: activeSeg(f, t), before: previousSeg(f, t), after: upcoming(f, t) });
+const placeAt = (f: Fight, t: number): MechanicPlace => ({ on: mechanicAt(f, t), before: previousMechanic(f, t), after: upcoming(f, t) });
 
 /** The mechanic's row: the name of the mechanic on the arena, between a button to the mechanic
     before and one to the mechanic after. A tick's name shows only to a pointer, and close ticks
@@ -194,17 +195,17 @@ function MechanicRow({ fight, onGoTo }: MechanicRowProps) {
   // The row draws again only when the clock reaches another mechanic, not every frame.
   useFightFrame((s) => {
     const next = placeAt(s.fight, s.t);
-    setPlace((was) => (was.si === next.si && was.before === next.before && was.after === next.after ? was : next));
+    setPlace((was) => (was.on === next.on && was.before === next.before && was.after === next.after ? was : next));
   });
-  const { si, before, after } = place;
+  const { on, before, after } = place;
   return (
     <div className="flex items-center gap-1">
       <IconButton label="Previous Mechanic" disabled={!before} onClick={() => before && onGoTo(before)}>
         <PreviousMechanicIcon aria-hidden="true" />
       </IconButton>
       {/* Two lines at most, so a long name keeps the row's height. */}
-      <p className={cn("line-clamp-2 min-w-0 flex-1 text-center text-sm leading-4", si >= 0 ? "font-medium" : "text-muted-foreground")}>
-        {si >= 0 ? fight.segs[si].title : "Between mechanics"}
+      <p className={cn("line-clamp-2 min-w-0 flex-1 text-center text-sm leading-4", on ? "font-medium" : "text-muted-foreground")}>
+        {on ? on.title : "Between mechanics"}
       </p>
       <IconButton label="Next Mechanic" disabled={!after} onClick={() => after && onGoTo(after)}>
         <NextMechanicIcon aria-hidden="true" />

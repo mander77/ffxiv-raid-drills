@@ -33,3 +33,26 @@ test("between mechanics it names the next one, and its button goes there", async
   await userEvent.setup().click(screen.getByRole("button", { name: "Jump to Next Mechanic" }));
   assert.deepEqual(onGoTo.mock.calls, [[next]]);
 });
+
+test("during a crowd mechanic you do not play, it names it, says you do nothing, and asks no step", async () => {
+  const buster = FIGHT.crowd?.[0];
+  if (!buster) throw new Error("The test fight has no crowd mechanic for H1");
+  panelAt(buster.from + 1);
+  assert.ok(screen.getByRole("heading", { name: buster.title }));
+  assert.ok(screen.getByText("You do not resolve this mechanic."));
+  assert.notOk(screen.queryByText(/^Step \d/));
+  assert.notOk(screen.queryByText("Correct move:"));
+});
+
+test("at the end of the mechanic before a crowd mechanic, Next goes to the crowd mechanic", async () => {
+  const buster = FIGHT.crowd?.[0];
+  const last = FIGHT.segs[FIGHT.segs.length - 1];
+  const s = newFightState("watch", FIGHT, { paused: true });
+  s.t = last.due[last.due.length - 1] + 1;
+  s.results[FIGHT.segs.length - 1] = last.due.map(() => ({ spot: [0, 0], correct: true, zone: { c: [0, 0], r: 1 }, drop: null }));
+  const onGoTo = vi.fn();
+  const frame = renderOnClock(<FightPanel view={viewOf(s)} fight={FIGHT} onGoTo={onGoTo} onGoToStep={() => {}} onSpawns={() => {}} />);
+  frame(s);
+  await userEvent.setup().click(screen.getByRole("button", { name: `Next: ${buster?.title}` }));
+  assert.deepEqual(onGoTo.mock.calls, [[buster]]);
+});

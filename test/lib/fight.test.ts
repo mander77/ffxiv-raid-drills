@@ -7,18 +7,23 @@ import {
   CAST_GO_LEAD,
   CASTS_AHEAD,
   CASTS_PAST,
+  CROWD_LINE,
   castFade,
   castOf,
   castPositions,
   castsAhead,
   countdownOf,
+  crowdAt,
   type FightState,
   LEAD,
+  mechanicAt,
+  mechanicsOf,
   newFightState,
+  nextMechanic,
   partyRoutesOf,
   pauseClock,
   playerAt,
-  previousSeg,
+  previousMechanic,
   promptOf,
   RESULT_HOLD,
   seek,
@@ -28,6 +33,7 @@ import {
   takeTethersShown,
   tethersResolved,
   tickFight,
+  upcoming,
   viewOf,
   watchQuestion,
   watchTime,
@@ -40,6 +46,7 @@ import { correctRoute, MOVEMENT_SPEED, REACT, runnerAt, SHOW_DELAY, type Stop, T
 import { choicesText } from "../../src/lib/watch";
 import type { Choices, FightData, Point, Role } from "../../src/types";
 import { ENGINE_FIGHTS, everyPickOf, MANY_FIGHTS_TIMEOUT } from "../fights";
+import { TEST_FIGHT } from "../fixtures/testFight";
 
 /** Every value of every pick, the others Random; Random alone for a fight with no picks. */
 const everyPick = (data: FightData): Choices[] => {
@@ -74,12 +81,27 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
 
     test("the mechanic before: none before the first, the one before during a mechanic, the last one between", () => {
       const f = fight();
-      const [first, second] = f.segs;
-      expect(previousSeg(f, 0)).toBeUndefined();
-      expect(previousSeg(f, first.from)).toBeUndefined();
-      expect(previousSeg(f, second.from)).toBe(first);
-      const last = f.segs[f.segs.length - 1];
-      expect(previousSeg(f, last.due[last.due.length - 1] + 3.1)).toBe(last);
+      const list = mechanicsOf(f);
+      const [first, second] = list;
+      expect(previousMechanic(f, 0)).toBeUndefined();
+      expect(previousMechanic(f, first.from)).toBeUndefined();
+      expect(previousMechanic(f, second.from)).toBe(first);
+      const last = list[list.length - 1];
+      expect(previousMechanic(f, last.due[last.due.length - 1] + 3.1)).toBe(last);
+    });
+
+    test("every mechanic on the clock, in time order: the ones you play and the crowd ones apart from them", () => {
+      for (const role of READY_ROLES) {
+        const f = data.fullFight.build(role, "K7Q2", data.fullFight.random);
+        const list = mechanicsOf(f);
+        expect(
+          list.map((x) => x.from),
+          role,
+        ).toEqual([...list].map((x) => x.from).sort((a, b) => a - b));
+        for (const seg of f.segs) expect(list, `${role} ${seg.title}`).toContain(seg);
+        // Each mechanic is on the arena alone: none starts before the one before it has gone.
+        for (let i = 1; i < list.length; i++) expect(mechanicAt(f, list[i].from), `${role} ${list[i].title}`).toBe(list[i]);
+      }
     });
 
     test("a step is asked before its hit", () => {
@@ -512,5 +534,68 @@ describe("the HUD", () => {
     expect(castFade(1)).toBe(1);
     expect(castFade(-0.5)).toBe(0.75);
     expect(castFade(-3)).toBe(0);
+  });
+});
+
+// A crowd mechanic, on the test fight: its tank buster, which only the tanks play.
+describe("a crowd mechanic", () => {
+  const healer = () => TEST_FIGHT.fullFight.build("H1", "K7Q2", TEST_FIGHT.fullFight.random);
+  const busterOf = (f: ReturnType<typeof healer>) => f.crowd?.find((x) => x.title === "Test Buster");
+
+  test("is one of the mechanics on the clock, with no step to answer", () => {
+    const f = healer();
+    const buster = busterOf(f);
+    if (!buster) throw new Error("The test fight has no crowd buster");
+    expect(f.segs).not.toContain(buster);
+    expect(mechanicsOf(f).at(-1)).toBe(buster);
+    expect(mechanicAt(f, buster.from)).toBe(buster);
+    expect(crowdAt(f, buster.from)).toBe(buster);
+    expect(activeSeg(f, buster.from)).toBe(-1);
+    // A tank plays it, so it is no crowd mechanic for them.
+    const tank = TEST_FIGHT.fullFight.build("MT", "K7Q2", TEST_FIGHT.fullFight.random);
+    expect(crowdAt(tank, buster.from)).toBeNull();
+    expect(mechanicsOf(tank)).toEqual(tank.segs);
+  });
+
+  test("Previous and Next stop at it", () => {
+    const f = healer();
+    const buster = busterOf(f);
+    const before = f.segs[f.segs.length - 1];
+    expect(nextMechanic(f, before)).toBe(buster);
+    expect(upcoming(f, before.from)).toBe(buster);
+    expect(previousMechanic(f, (buster?.from ?? 0) + 1)).toBe(before);
+    expect(previousMechanic(f, 100)).toBe(buster);
+  });
+
+  test("the prompt says you do not resolve it, in the run and on the player", () => {
+    for (const mode of ["run", "watch"] as const) {
+      const s = newFightState(mode, healer(), { paused: true });
+      const buster = busterOf(s.fight);
+      seek(s, (buster?.from ?? 0) - 1);
+      expect(promptOf(s).text, mode).toBe("Next mechanic: Test Buster");
+      seek(s, (buster?.from ?? 0) + 1);
+      expect(promptOf(s).text, mode).toBe(CROWD_LINE);
+    }
+  });
+
+  test("the run plays it out, with a 3-2-1, then ends", () => {
+    const s = newFightState("run", healer());
+    const buster = busterOf(s.fight);
+    if (!buster) throw new Error("The test fight has no crowd buster");
+    const before = s.fight.segs[s.fight.segs.length - 1];
+    const si = s.fight.segs.length - 1;
+    s.results[si] = before.due.map(() => ({ spot: [0, 0], correct: true, zone: { c: [0, 0], r: 1 }, drop: null }));
+    s.t = before.due[before.due.length - 1] + RESULT_HOLD + 0.1;
+    tickFight(s, 0.016, 1);
+    expect(s.t).toBeCloseTo(buster.from - LEAD, 1);
+    expect(countdownOf(s)).toEqual({ n: 3, name: "Test Buster" });
+    // On the crowd mechanic the run does not skip it.
+    s.t = buster.from + 1;
+    const was = s.t;
+    expect(tickFight(s, 0.5, 1).done).toBe(false);
+    expect(s.t).toBeCloseTo(was + 0.5);
+    // Once it has gone, nothing is left: the run ends.
+    s.t = buster.due[0] + 3.5;
+    expect(tickFight(s, 0.016, 1).done).toBe(true);
   });
 });

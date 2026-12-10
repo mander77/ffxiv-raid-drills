@@ -4,7 +4,7 @@ import { Kbd } from "@/components/ui/kbd";
 import { useFight } from "../../hooks/useFight";
 import { useFightFrame } from "../../hooks/useFightFrame";
 import { categoryNames } from "../../lib/categoryStyle";
-import { activeSeg, type FightView, nextSeg, upcoming, watchQuestion } from "../../lib/fight";
+import { activeSeg, CROWD_LINE, crowdAt, type FightView, nextMechanic, upcoming, watchQuestion } from "../../lib/fight";
 import { clock } from "../../lib/time";
 import type { Fight, FightSeg } from "../../types";
 import { CategoryIcons } from "../CategoryIcons";
@@ -26,8 +26,8 @@ export interface FightPanelProps {
 }
 
 /** The mechanic on the arena, in the player. Its setup shows in full, the steps show as
-    chips, and at the end the rule shows with the way on to the next mechanic. Between mechanics:
-    the next mechanic and the next ability. */
+    chips, and at the end the rule shows with the way on to the next mechanic. Between mechanics,
+    or during a crowd mechanic you do not play: the next mechanic and the next ability. */
 export function FightPanel({ view: v, fight, onGoTo, onGoToStep, onSpawns }: FightPanelProps) {
   const seg = v.si >= 0 ? fight.segs[v.si] : null;
   return (
@@ -35,7 +35,7 @@ export function FightPanel({ view: v, fight, onGoTo, onGoToStep, onSpawns }: Fig
       {seg ? (
         <Mechanic view={v} fight={fight} seg={seg} onGoTo={onGoTo} onGoToStep={onGoToStep} onSpawns={onSpawns} />
       ) : (
-        <Between paused={v.paused} fight={fight} onGoTo={onGoTo} />
+        <Between paused={v.paused} onGoTo={onGoTo} />
       )}
     </section>
   );
@@ -57,7 +57,7 @@ function Mechanic({ view: v, fight, seg, onGoTo, onGoToStep, onSpawns }: Mechani
   const j = res.length;
   const n = seg.due.length;
   const done = j >= n;
-  const upNext = nextSeg(fight, v.si);
+  const upNext = nextMechanic(fight, seg);
   return (
     <div className="space-y-3">
       <h2 className="font-display text-xl tracking-wide">{seg.title}</h2>
@@ -128,33 +128,49 @@ function DueIn() {
 
 interface BetweenProps {
   paused: boolean;
-  fight: Fight;
   onGoTo: (seg: FightSeg) => void;
 }
 
-/** Between mechanics: the next mechanic, with a button to go there, and the next ability. */
-function Between({ paused, fight, onGoTo }: BetweenProps) {
-  // Both change as the clock runs, so a frame function keeps them current.
-  const [next, setNext] = useState<{ seg: number; ability: number }>({ seg: -1, ability: -1 });
+/** What Between shows: the crowd mechanic on the arena (one you do not play), the next mechanic,
+    and the next ability's place in the ability list (-1 when none is left). */
+interface BetweenNow {
+  crowd: FightSeg | null;
+  upNext: FightSeg | null;
+  ability: number;
+}
+
+/** Between mechanics, or during a crowd mechanic you do not play: the next mechanic, with a button
+    to go there, and the next ability. A crowd mechanic shows its name and that you do nothing. */
+function Between({ paused, onGoTo }: BetweenProps) {
+  // They change as the clock runs, so a frame function keeps them current.
+  const [now, setNow] = useState<BetweenNow>({ crowd: null, upNext: null, ability: -1 });
   const { abilities } = useFight();
   useFightFrame((s) => {
-    const upNext = upcoming(s.fight, s.t);
-    const seg = upNext ? s.fight.segs.indexOf(upNext) : -1;
+    const crowd = crowdAt(s.fight, s.t);
+    const upNext = upcoming(s.fight, s.t) ?? null;
     const ability = abilities.findIndex((x) => x.t >= s.t);
-    setNext((was) => (was.seg === seg && was.ability === ability ? was : { seg, ability }));
+    setNow((was) => (was.crowd === crowd && was.upNext === upNext && was.ability === ability ? was : { crowd, upNext, ability }));
   });
-  const upNext = next.seg >= 0 ? fight.segs[next.seg] : null;
-  const a = next.ability >= 0 ? abilities[next.ability] : null;
+  const { crowd, upNext } = now;
+  const a = now.ability >= 0 ? abilities[now.ability] : null;
   return (
     <div className="space-y-3">
-      <h2 className="font-display text-xl tracking-wide">Between mechanics</h2>
+      <h2 className="font-display text-xl tracking-wide">{crowd ? crowd.title : "Between mechanics"}</h2>
+      {crowd && <p className="text-sm font-medium">{CROWD_LINE}</p>}
       {upNext && (
         <>
           <p className="text-sm">
             Next mechanic: {upNext.title} at {clock(upNext.from)}.
           </p>
           {/* The line above names the mechanic, so the button stays short. */}
-          <Button onClick={() => onGoTo(upNext)}>Jump to Next Mechanic</Button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Button onClick={() => onGoTo(upNext)}>Jump to Next Mechanic</Button>
+            {crowd && paused && (
+              <span className="text-sm text-muted-foreground pointer-coarse:hidden">
+                <Kbd>Enter</Kbd> next
+              </span>
+            )}
+          </div>
         </>
       )}
       {a && (

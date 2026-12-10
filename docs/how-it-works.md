@@ -253,7 +253,10 @@ stops it and 2x speeds it up.
   ([src/lib/dom.ts](../src/lib/dom.ts)) as the markers move. The arena's CSS draws the fade.
 - **The crowd.** `Fight.crowd` holds the mechanics you do not play that the others still do
   (Great Wall of Fire for a player who is not a tank). `partyRoutes` reads only their party
-  spots, so the others move while you stand.
+  spots, so the others move while you stand. `mechanicsOf`
+  ([src/lib/fight/clock.ts](../src/lib/fight/clock.ts)) puts them among `Fight.segs` in time
+  order, so Watch's ticks and mechanic row, and the prompt's next mechanic, stop at them;
+  `crowdAt` says one is on, and the prompt and panel say you do not resolve it.
 - **Tethers.** `Scene.tethers` ([src/types/drills.ts](../src/types/drills.ts)) holds your tether
   (`you`, drawn by `Runner`, which follows you) and the other players' (`party`, drawn by
   `PartyRunners`). `Tether` ([src/components/arena/Tether.tsx](../src/components/arena/Tether.tsx))

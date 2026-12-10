@@ -90,25 +90,57 @@ export function pauseClock(s: FightState, paused: boolean): void {
 
 /* ---------- where the fight is ---------- */
 
-/** The mechanic on the arena at time t, or -1 between mechanics. A mechanic stays SEG_STAYS seconds
-    after its last hit. */
-export function activeSeg(f: Fight, t: number): number {
-  for (let i = f.segs.length - 1; i >= 0; i--) {
-    const seg = f.segs[i];
+/** The mechanic of `segs` (in time order) on the arena at time t, or -1 between them. A mechanic
+    stays SEG_STAYS seconds after its last hit. */
+function onAt(segs: readonly FightSeg[], t: number): number {
+  for (let i = segs.length - 1; i >= 0; i--) {
+    const seg = segs[i];
     if (t >= seg.from) return t <= seg.due[seg.due.length - 1] + SEG_STAYS ? i : -1;
   }
   return -1;
 }
-/** The mechanic after mechanic si, or null after the last one. */
-export const nextSeg = (f: Fight, si: number): FightSeg | null => f.segs[si + 1] ?? null;
-/** The first mechanic that starts after time t. */
-export const upcoming = (f: Fight, t: number): FightSeg | undefined => f.segs.find((x) => x.from > t);
-/** The mechanic before the one at time t: during a mechanic, the one before it; between
-    mechanics, the last one that started. */
-export function previousSeg(f: Fight, t: number): FightSeg | undefined {
-  const si = activeSeg(f, t);
-  if (si >= 0) return f.segs[si - 1];
-  for (let i = f.segs.length - 1; i >= 0; i--) if (f.segs[i].from <= t) return f.segs[i];
+/** The mechanic you play on the arena at time t (its place in Fight.segs), or -1 when none is. */
+export const activeSeg = (f: Fight, t: number): number => onAt(f.segs, t);
+
+/** Each fight's mechanics, built once: Fight.segs and Fight.crowd do not change. */
+const mechanicLists = new WeakMap<Fight, readonly FightSeg[]>();
+/** Every mechanic on the clock, in time order: the ones you play (Fight.segs) and the crowd
+    mechanics you do not play (Fight.crowd). A crowd mechanic that runs at the same time as one you
+    play is left out: the one you play stands for it (the OT's first Great Wall of Fire in M11S). */
+export function mechanicsOf(f: Fight): readonly FightSeg[] {
+  let list = mechanicLists.get(f);
+  if (!list) {
+    const end = (seg: FightSeg) => seg.due[seg.due.length - 1] + SEG_STAYS;
+    const apart = (f.crowd ?? []).filter((c) => !f.segs.some((seg) => c.from <= end(seg) && seg.from <= end(c)));
+    list = [...f.segs, ...apart].sort((a, b) => a.from - b.from);
+    mechanicLists.set(f, list);
+  }
+  return list;
+}
+/** The mechanic on the arena at time t, one you play or a crowd one, or null between mechanics. */
+export function mechanicAt(f: Fight, t: number): FightSeg | null {
+  const list = mechanicsOf(f);
+  return list[onAt(list, t)] ?? null;
+}
+/** The crowd mechanic on the arena at time t, which you do not play, or null. */
+export function crowdAt(f: Fight, t: number): FightSeg | null {
+  const seg = mechanicAt(f, t);
+  return seg && !f.segs.includes(seg) ? seg : null;
+}
+/** The mechanic after `seg`, one you play or a crowd one, or null after the last one. */
+export function nextMechanic(f: Fight, seg: FightSeg): FightSeg | null {
+  const list = mechanicsOf(f);
+  return list[list.indexOf(seg) + 1] ?? null;
+}
+/** The first mechanic that starts after time t, one you play or a crowd one. */
+export const upcoming = (f: Fight, t: number): FightSeg | undefined => mechanicsOf(f).find((x) => x.from > t);
+/** The mechanic before the one at time t, one you play or a crowd one: during a mechanic, the one
+    before it; between mechanics, the last one that started. */
+export function previousMechanic(f: Fight, t: number): FightSeg | undefined {
+  const list = mechanicsOf(f);
+  const i = onAt(list, t);
+  if (i >= 0) return list[i - 1];
+  for (let j = list.length - 1; j >= 0; j--) if (list[j].from <= t) return list[j];
   return undefined;
 }
 /** The index of the first hit after time t, or hits.length when none is left. */
@@ -259,7 +291,8 @@ export interface Tick {
 /** Move the clock on by dt seconds of real time and apply the rules:
     - The skip: in the run, after your last click on a mechanic its last hit lands at once; once
       its result has shown for RESULT_HOLD seconds, or with nothing on the floor, the run goes on
-      to LEAD seconds before the next mechanic, and it ends after the last one.
+      to LEAD seconds before the next mechanic, and it ends after the last one. A crowd mechanic
+      counts as a mechanic here: the run plays it, with nothing to answer.
     - Watch the correct moves answers each step at its hit (a look-ahead step LOOK_SHOW seconds
       early), with the spot the marker ran to. In the run, a step not answered by its hit is too
       slow.
@@ -274,7 +307,8 @@ export function tickFight(s: FightState, dt: number, speed: number): Tick {
     const last = seg ? seg.due[seg.due.length - 1] : 0;
     const done = seg != null && s.results[si].length >= seg.due.length;
     if (done && s.t < last - JUST_BEFORE) setClock(s, last - JUST_BEFORE);
-    else if (!seg || (done && s.t >= last + RESULT_HOLD)) {
+    // A crowd mechanic plays out: you answer nothing in it, but you see that you do nothing.
+    else if ((!seg && !crowdAt(f, s.t)) || (done && s.t >= last + RESULT_HOLD)) {
       const upNext = upcoming(f, s.t);
       if (!upNext) return { ...out, done: true };
       if (upNext.from - s.t > LEAD) setClock(s, upNext.from - LEAD);

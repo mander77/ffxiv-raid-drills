@@ -62,6 +62,30 @@ test("during a mechanic, the row names it and its buttons go to the mechanics ar
   assert.deepEqual(on.onGoTo.mock.calls, [[first], [after]]);
 });
 
+/** The test fight's crowd mechanic for H1: the tank buster, which only the tanks play. */
+const crowdBuster = () => {
+  const buster = FIGHT.crowd?.[0];
+  if (!buster) throw new Error("The test fight has no crowd mechanic for H1");
+  return buster;
+};
+
+test("a crowd mechanic you do not play has a tick, and Next Mechanic stops at it", async () => {
+  const buster = crowdBuster();
+  const on = drawBar({}, askTime(FIGHT, FIGHT.segs[FIGHT.segs.length - 1], 0));
+  assert.ok(screen.getByRole("button", { name: `Jump to ${buster.title}` }));
+  await userEvent.setup().click(screen.getByRole("button", { name: "Next Mechanic" }));
+  assert.deepEqual(on.onGoTo.mock.calls, [[buster]]);
+});
+
+test("during a crowd mechanic, the row names it, and Previous Mechanic goes to the one before", async () => {
+  const buster = crowdBuster();
+  const on = drawBar({}, buster.from + 1);
+  assert.ok(screen.getByText(buster.title, { selector: "p" }));
+  assert.ok(screen.getByRole("button", { name: "Next Mechanic" }).hasAttribute("disabled"));
+  await userEvent.setup().click(screen.getByRole("button", { name: "Previous Mechanic" }));
+  assert.deepEqual(on.onGoTo.mock.calls, [[FIGHT.segs[FIGHT.segs.length - 1]]]);
+});
+
 test("after the last mechanic, Next Mechanic is off", () => {
   drawBar({}, FIGHT.end);
   assert.ok(screen.getByRole("button", { name: "Next Mechanic" }).hasAttribute("disabled"));

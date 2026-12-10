@@ -909,6 +909,13 @@ These were the Timeline tab until December 8 (issue #442).
   each side, like Learn's Back and Next. A tick's name shows only to a pointer, and close ticks
   leave 2 to 5 px of each to click, so the row names and reaches every mechanic, by touch too.
   Turned down: ticks that merge into one target with a chooser of names.
+- A crowd mechanic (one you do not play, `Fight.crowd`) is a mechanic on the clock too (owner,
+  issue 487): it has a tick, the mechanic's row and Enter stop at it, and the panel and the prompt
+  name it and say "You do not resolve this mechanic." (the owner's wording), with no step. The
+  run plays it out and its prompt names it as the next mechanic, since a player needs to know
+  that they do nothing there; it scores nothing. `mechanicsOf` in `src/lib/fight/clock.ts` lists
+  them; a crowd mechanic at the same time as one you play is left out (the OT's first Great
+  Wall of Fire).
 - Click the map, or press Space, to pause or play. A "Paused" badge shows above the map.
 - The play bar (play, slider, speeds, Settings) sticks to the bottom of the screen while the arena
   is in view. Settings holds only the fight pattern picks.
