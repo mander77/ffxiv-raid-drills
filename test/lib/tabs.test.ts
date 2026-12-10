@@ -1,6 +1,6 @@
 // The tabs of the site, and the tab of an address.
 import { assert, test } from "vitest";
-import { pageTitle, SITE_NAME, TABS, tabOf } from "../../src/lib/tabs";
+import { pageTitle, SITE_NAME, TABS, tabAt, tabOf } from "../../src/lib/tabs";
 
 test("the tabs come in the order a player learns the fight", () => {
   assert.deepEqual(
@@ -25,4 +25,14 @@ test("a page title runs from the most specific part to the site name, and skips 
   assert.equal(pageTitle("Dance", "Learn", "M11S"), "Dance – Learn – M11S – FFXIV Raid Drills");
   assert.equal(pageTitle(undefined, "Home", undefined), "Home – FFXIV Raid Drills");
   assert.equal(pageTitle(), SITE_NAME);
+});
+
+test("each tab is found by its address, and every tab but Home has its route", () => {
+  for (const t of TABS) assert.equal(tabAt(t.path), t);
+  assert.deepEqual(
+    TABS.map((t) => ("route" in t ? t.route : undefined)),
+    [undefined, "watch/:code?/:picks?", "learn/:card?", "practice/:drill?/:code?", "challenge/:mode?", "sheet"],
+  );
+  // Each route starts with its tab's address, so tabOf finds the tab of any address it matches.
+  for (const t of TABS) if ("route" in t) assert.isTrue(t.route.startsWith(t.path.slice(1)), t.path);
 });

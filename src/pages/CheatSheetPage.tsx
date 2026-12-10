@@ -11,7 +11,6 @@ import { LearnPicture } from "../components/arena/LearnPicture";
 import { CategoryIcons } from "../components/CategoryIcons";
 import { CategoryKey } from "../components/CategoryKey";
 import { LineList } from "../components/LineList";
-import { PageContainer } from "../components/PageContainer";
 import { PageTitle } from "../components/PageTitle";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
@@ -21,7 +20,6 @@ import { categoryNames } from "../lib/categoryStyle";
 import { prefersLessMotion } from "../lib/dom";
 import { drillFor } from "../lib/practice";
 import { learnCard, practiceDrill, referenceByPhase, roleAnswer } from "../lib/reference";
-import { tabOf } from "../lib/tabs";
 import { scoresOf, useProgressStore } from "../stores/progress";
 import { useRoleStore } from "../stores/role";
 import type { FightData, ReferenceEntry, Role } from "../types";
@@ -304,80 +302,77 @@ export function CheatSheetPage() {
   const phases = useMemo(() => referenceByPhase(fight), [fight]);
   const sections = useMemo(() => sectionsOf(phases), [phases]);
   return (
-    <main>
+    <>
       <PageTitle />
-      <PageContainer className="space-y-6 py-6">
-        <p className="text-muted-foreground">{tabOf("/sheet")?.lede}</p>
-        <SectionChips sections={sections} />
+      <SectionChips sections={sections} />
 
-        <Mechanics phases={phases} you={role} />
+      <Mechanics phases={phases} you={role} />
 
-        <Section id="panic-reset" title="Panic Reset">
-          <ol className="list-decimal space-y-2 pl-6">
-            <li>Feet: go to your spot for the next mechanic.</li>
-            <li>Self: if you are low, heal or shield yourself.</li>
-            <li>Team: a hit soon? Heal the party.</li>
-          </ol>
-          <p>Say it in your head: feet, self, team. If you are not sure, any of these beats standing still.</p>
-        </Section>
+      <Section id="panic-reset" title="Panic Reset">
+        <ol className="list-decimal space-y-2 pl-6">
+          <li>Feet: go to your spot for the next mechanic.</li>
+          <li>Self: if you are low, heal or shield yourself.</li>
+          <li>Team: a hit soon? Heal the party.</li>
+        </ol>
+        <p>Say it in your head: feet, self, team. If you are not sure, any of these beats standing still.</p>
+      </Section>
 
-        <Section id="timeline" title={`Your Timeline as ${role}`}>
-          <CategoryKey />
-          {/* On a phone the table has two columns and "What you do" sits under the mechanic, so
+      <Section id="timeline" title={`Your Timeline as ${role}`}>
+        <CategoryKey />
+        {/* On a phone the table has two columns and "What you do" sits under the mechanic, so
               it fits the screen; from sm up it has its own column. Only one of the two copies
               shows: the hidden one is display: none, so a screen reader skips it too. */}
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Time</TableHead>
-                <TableHead>Mechanic</TableHead>
-                <TableHead className="hidden sm:table-cell">What you do</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {/* Each row shows the ability list's category icons for what it covers, with the same key. */}
-              {fight.timeline.map((e, i) => {
-                const cats = fight.timelineCategories(i);
-                return (
-                  <TableRow key={e.t + e.n}>
-                    <TableCell className="align-top font-mono tabular-nums">{e.t}</TableCell>
-                    <TableCell className="align-top font-medium whitespace-normal sm:min-w-44">
-                      {e.n}
-                      <div className="mt-1 flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
-                        <CategoryIcons cats={cats} />
-                        {categoryNames(cats)}
-                      </div>
-                      <LineList lines={e.job(role)} className="mt-2 font-normal sm:hidden" />
-                    </TableCell>
-                    <TableCell className="hidden align-top whitespace-normal sm:table-cell">
-                      <LineList lines={e.job(role)} />
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-          <p className="text-sm text-muted-foreground">{fight.timelineNote}</p>
-        </Section>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Time</TableHead>
+              <TableHead>Mechanic</TableHead>
+              <TableHead className="hidden sm:table-cell">What you do</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {/* Each row shows the ability list's category icons for what it covers, with the same key. */}
+            {fight.timeline.map((e, i) => {
+              const cats = fight.timelineCategories(i);
+              return (
+                <TableRow key={e.t + e.n}>
+                  <TableCell className="align-top font-mono tabular-nums">{e.t}</TableCell>
+                  <TableCell className="align-top font-medium whitespace-normal sm:min-w-44">
+                    {e.n}
+                    <div className="mt-1 flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
+                      <CategoryIcons cats={cats} />
+                      {categoryNames(cats)}
+                    </div>
+                    <LineList lines={e.job(role)} className="mt-2 font-normal sm:hidden" />
+                  </TableCell>
+                  <TableCell className="hidden align-top whitespace-normal sm:table-cell">
+                    <LineList lines={e.job(role)} />
+                  </TableCell>
+                </TableRow>
+              );
+            })}
+          </TableBody>
+        </Table>
+        <p className="text-sm text-muted-foreground">{fight.timelineNote}</p>
+      </Section>
 
-        <Section id="sources" title="Sources">
-          <ul className="space-y-1.5">
-            {fight.sources.map((src) => (
-              <li key={src.href}>
-                <a className="text-primary underline underline-offset-4" href={src.href} target="_blank" rel="noopener">
-                  {src.label}
-                </a>
-                {/* TS note: `note && <span>` shows the span only when there is a note. JSX skips false and undefined. */}
-                {src.note && <span className="text-sm text-muted-foreground"> {src.note}</span>}
-              </li>
-            ))}
-          </ul>
-        </Section>
-        <Section id="progress" title="Your Progress">
-          <YourProgress you={role} />
-        </Section>
-        <SectionButtons sections={sections} />
-      </PageContainer>
-    </main>
+      <Section id="sources" title="Sources">
+        <ul className="space-y-1.5">
+          {fight.sources.map((src) => (
+            <li key={src.href}>
+              <a className="text-primary underline underline-offset-4" href={src.href} target="_blank" rel="noopener">
+                {src.label}
+              </a>
+              {/* TS note: `note && <span>` shows the span only when there is a note. JSX skips false and undefined. */}
+              {src.note && <span className="text-sm text-muted-foreground"> {src.note}</span>}
+            </li>
+          ))}
+        </ul>
+      </Section>
+      <Section id="progress" title="Your Progress">
+        <YourProgress you={role} />
+      </Section>
+      <SectionButtons sections={sections} />
+    </>
   );
 }

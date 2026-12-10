@@ -8,12 +8,14 @@ import { type InitialEntry, MemoryRouter, Route, Routes, useLocation } from "rea
 import { vi } from "vitest";
 import { CastSquare } from "../src/components/CastSquare";
 import type { LucideIcon } from "../src/components/icons";
+import { TabLayout } from "../src/components/TabLayout";
 import { TooltipProvider } from "../src/components/ui/tooltip";
 import { FIGHTS } from "../src/data/fights";
 import { FightFrameContext, FightFrames } from "../src/hooks/useFightFrame";
 import type { FightState } from "../src/lib/fight";
 import { FightDataContext } from "../src/lib/fightScope";
 import { KINDS } from "../src/lib/kinds";
+import { TABS, type TabPath } from "../src/lib/tabs";
 import { useProgressStore } from "../src/stores/progress";
 import { useRoleStore } from "../src/stores/role";
 import type { DrillKind, FightData, Role } from "../src/types";
@@ -54,15 +56,18 @@ export const renderAt = (path: InitialEntry, ui: ReactNode, options?: FightRende
 /** The address the router is at now, from renderAt's probe. */
 export const where = (): string => screen.getByTestId("where").textContent ?? "";
 
-/** Draws pages at path, each at its route pattern ("/learn/:card?"), with the address probe and
-    the TooltipProvider the app puts around every page, in `fight` (the test fight when left out). */
-export const openRoute = (path: InitialEntry, pages: Record<string, ReactNode>, fight?: FightData): RenderResult =>
+/** Draws pages at path, each at its tab's route (lib/tabs.ts) in the tabs' layout, as App does,
+    with the address probe and the TooltipProvider the app puts around every page, in `fight` (the
+    test fight when left out). */
+export const openRoute = (path: InitialEntry, pages: Partial<Record<TabPath, ReactNode>>, fight?: FightData): RenderResult =>
   renderAt(
     path,
     <Routes>
-      {Object.entries(pages).map(([route, page]) => (
-        <Route key={route} path={route} element={page} />
-      ))}
+      <Route element={<TabLayout />}>
+        {TABS.map(
+          (t) => "route" in t && pages[t.path] !== undefined && <Route key={t.path} path={`/${t.route}`} element={pages[t.path]} />,
+        )}
+      </Route>
     </Routes>,
     { wrapper: TooltipProvider, fight },
   );

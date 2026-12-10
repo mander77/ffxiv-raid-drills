@@ -7,12 +7,10 @@ import { Navigate, useNavigate, useParams, useSearchParams } from "react-router"
 import { FightScreen } from "../components/fight/FightScreen";
 import { FightSettings } from "../components/fight/FightSettings";
 import { WatchDone } from "../components/fight/WatchDone";
-import { PageContainer } from "../components/PageContainer";
 import { PageTitle } from "../components/PageTitle";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
 import { isCode, newCode } from "../lib/random";
-import { tabOf } from "../lib/tabs";
 import { parseChoices, playerLink } from "../lib/watch";
 import { useRoleStore } from "../stores/role";
 import { choicesOf, useSettingsStore } from "../stores/settings";
@@ -29,13 +27,10 @@ export function WatchPage() {
   // /watch alone, or a code that is not one: a new fight with your saved picks.
   if (code === undefined || !isCode(code)) return <Navigate to={link(playerLink(fight, fresh, choicesOf(saved, fight)))} replace />;
   return (
-    <main>
+    <>
       <PageTitle />
-      <PageContainer className="space-y-6 py-6">
-        <p className="text-muted-foreground">{tabOf("/watch")?.lede}</p>
-        <Player key={code.toUpperCase()} code={code.toUpperCase()} picks={picks} />
-      </PageContainer>
-    </main>
+      <Player key={code.toUpperCase()} code={code.toUpperCase()} picks={picks} />
+    </>
   );
 }
 

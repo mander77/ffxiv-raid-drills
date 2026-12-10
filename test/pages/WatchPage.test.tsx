@@ -14,7 +14,7 @@ beforeEach(() => {
 });
 const open = (path: string) =>
   openRoute(path, {
-    "/watch/:code?/:picks?": <WatchPage />,
+    "/watch": <WatchPage />,
   });
 
 test("the Watch tab opens the player at once, on a new fight with your saved picks", () => {

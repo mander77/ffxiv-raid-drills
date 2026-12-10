@@ -146,7 +146,8 @@ src/App.tsx          the header and the routes (React Router): one page per path
 src/app.css          Tailwind and the shadcn/ui theme colours, light and dark (ink, slate header,
                      celery highlight; success, danger, warning and later answers; the blue hint),
                      the fonts, the ability category colours
-src/lib/tabs.ts      the tabs: path, label and one-line intro; tabOf
+src/lib/tabs.ts      the tabs: path, label, one-line intro and route pattern (App.tsx and the
+                     tests' openRoute read it); TabPath, tabAt and tabOf
 src/lib/share.ts     sharing the address of the page
 src/stores/role.ts   your role (one you can pick: a ReadyRole), a Zustand store kept in the browser
 src/stores/progress.ts  your scores (kept in the browser) and the round of Learn and Practice
@@ -161,7 +162,9 @@ src/components/      React components: Header, Footer (links to the pages that a
                      PageContainer, PageErrorBoundary (around the routes: a page that
                      did not load shows Reload, not a blank page), PageTitle (a tab page's
                      <title>: its card or mechanic, the tab, the fight, the site; Share sends
-                     it), RoleSwitch, ShareButton (a toast
+                     it), TabLayout (the layout route every tab's page but Home draws in: its
+                     <main>, its <h1>, the width and the tab's intro, then the page in its
+                     <Outlet>), RoleSwitch, ShareButton (a toast
                      says the link was copied), Toasts (the Toaster, drawn from the first toast on), TabNav, TabMenu (the tabs as one button below lg), ThemeProvider and ModeToggle (light and
                      dark mode),
                      CategoryIcons and CategoryKey (the ability category icons, in their colours), icons (every icon
