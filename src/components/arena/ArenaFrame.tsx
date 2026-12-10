@@ -43,6 +43,11 @@ export interface ArenaFrameProps {
   /** The `before` and `beside` columns run on below the floor, down to the bottom of the screen,
       when the screen is taller than the arena. They are never shorter than the floor. */
   tallSides?: boolean;
+  /** The `before` and `beside` columns grow with what they hold, past the floor and the bottom of
+      the screen, and the page grows with them: nothing in them scrolls inside itself (Learn). They
+      are never shorter than the floor. Without it a column is cut to its height, and what it holds
+      scrolls inside it (Practice's mechanic). */
+  growSides?: boolean;
   className?: string;
 }
 
@@ -63,27 +68,39 @@ export function ArenaFrame({
   before,
   fill = false,
   tallSides = false,
+  growSides = false,
   className,
 }: ArenaFrameProps) {
   const [ref, height] = useFitToScreen<HTMLDivElement>(below + SCREEN_MARGIN);
   const sideHeight = sideColumnHeight(tallSides ? height : undefined);
   const [blockRef, blockFits] = useFitsScreen<HTMLDivElement>(UNDER_ROOM);
   const overBox = over && <div style={{ marginInline: FLOOR_SIDE }}>{over}</div>;
+  const sideStyle = growSides ? { marginTop: FLOOR_TOP, minHeight: sideHeight } : { marginTop: FLOOR_TOP, height: sideHeight };
+  // The picture and its side columns share one grid cell, so a column that runs on below the
+  // picture makes the frame taller, and what comes after it on the page starts below it. The
+  // columns are placed by the floor's edges in the picture: across as shares of its width, down in
+  // container units, so they hold at any size and whatever the picture's height. Each column is
+  // `relative`, so it is drawn over the picture where they meet. The picture is a container only
+  // when it has a side column: in WebKit a container changes which element the page keeps still
+  // when the page's height changes, and on a phone the arena must stay still under a growing panel.
   const picture = (
-    <div className="relative">
-      {children}
-      {/* The side columns are placed by the floor's edges in the picture, as shares of the frame,
-          so they fit at any size. */}
+    <div className={cn("grid grid-cols-1", (before || beside) && "@container")}>
+      {/* self-start: the arena's box keeps its own height, so what is drawn over it in absolute
+          positions covers the arena only. */}
+      <div className="relative col-start-1 row-start-1 self-start">{children}</div>
       {before && (
         <div
-          className="absolute flex justify-end"
-          style={{ right: `calc(${FLOOR_LEFT_FROM_RIGHT} + 0.5rem)`, top: FLOOR_TOP, height: sideHeight }}
+          className="relative col-start-1 row-start-1 flex justify-end self-start justify-self-end"
+          style={{ ...sideStyle, marginRight: `calc(${FLOOR_LEFT_FROM_RIGHT} + 0.5rem)` }}
         >
           {before}
         </div>
       )}
       {beside && (
-        <div className="absolute flex" style={{ left: `calc(${FLOOR_RIGHT} + 0.5rem)`, top: FLOOR_TOP, height: sideHeight }}>
+        <div
+          className="relative col-start-1 row-start-1 flex self-start justify-self-start"
+          style={{ ...sideStyle, marginLeft: `calc(${FLOOR_RIGHT} + 0.5rem)` }}
+        >
           {beside}
         </div>
       )}
@@ -95,9 +112,6 @@ export function ArenaFrame({
       className={cn("relative mx-auto w-full", className)}
       style={{
         maxWidth: fill || height === undefined ? ARENA_MAX : Math.max(ARENA_MIN, Math.min(ARENA_MAX, height * ARENA_ASPECT)),
-        // Tall side columns hang below the picture; the frame keeps their room, so what comes
-        // after it on the page (the footer) starts below them.
-        minHeight: tallSides ? height : undefined,
       }}
     >
       {bar ? (

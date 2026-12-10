@@ -1,7 +1,6 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/kbd";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { useFight } from "../../hooks/useFight";
 import { useIsWide } from "../../hooks/useIsWide";
@@ -123,10 +122,9 @@ export function QuestionCard({
 
   // After the answer, Next takes the focus, so Enter goes on, and what changed scrolls into view,
   // in order: the rule, then the correct answer with its explanation, then an incorrect pick. Each
-  // scrolls only as far as it needs, so an incorrect pick stays in view with its tag, and the
-  // others show as much as still fits. Beside a wide screen's arena the rule sits under the prompt
-  // bar, always in view, and the answers scroll in their own column; elsewhere the rule sits over
-  // the answers, under the sticky bar, and the page scrolls.
+  // scrolls the page only as far as it needs, so an incorrect pick stays in view with its tag, and
+  // the others show as much as still fits. Beside a wide screen's arena the rule sits under the
+  // prompt bar; elsewhere it sits over the answers, under the sticky bar.
   useEffect(() => {
     if (!answered) return;
     next.current?.focus({ preventScroll: true });
@@ -252,12 +250,12 @@ export function QuestionCard({
 
   const timeline = row !== null && <TimelinePicture row={row} time={item.time} answered={answered} correctName={correctName} />;
 
-  // A wide screen: a column against the arena's floor, lined up with its top, as on Practice,
-  // running on to the bottom of a tall screen. The prompt bar sits at its top, where Practice has
-  // its bar, and after the answer the rule sits under it, so both are always in view; the answers
-  // scroll under them. The arena gets the height the question took above it. A timeline card
-  // puts its list where the floor is, in a box the arena's size, so the question, the answers
-  // and Lock In stand in the same place on both kinds of card.
+  // A wide screen: a column against the arena's floor, lined up with its top, as on Practice. The
+  // prompt bar sits at its top, where Practice has its bar, and after the answer the rule sits
+  // under it. The arena gets the height the question took above it. A timeline card puts its list
+  // where the floor is, in a box the arena's size, so the question, the answers and Lock In stand
+  // in the same place on both kinds of card. Nothing scrolls inside the card: a long column or a
+  // long list grows down the page, and the page scrolls.
   if (wide && (arena || timeline)) {
     return (
       <div className="space-y-4">
@@ -269,16 +267,12 @@ export function QuestionCard({
               <div className="flex w-80 flex-col gap-4">
                 {bar}
                 {feedback}
-                <ScrollArea className="min-h-0 flex-1">
-                  <div className="space-y-4">
-                    {choices}
-                    {keys}
-                    {note && <p className="text-sm text-muted-foreground">{note}</p>}
-                  </div>
-                </ScrollArea>
+                {choices}
+                {keys}
+                {note && <p className="text-sm text-muted-foreground">{note}</p>}
               </div>
             }
-            tallSides
+            growSides
             className="mx-0 ml-80 min-w-0 flex-1"
           >
             {arena ? <figure>{arena}</figure> : <FloorBox>{timeline}</FloorBox>}
@@ -321,15 +315,11 @@ interface FloorBoxProps {
 
 /** A box the size of the arena picture, with its children where the arena's floor is: a timeline
     card's list, on a wide screen, so the column beside it lines up as it does beside an arena.
-    The list scrolls if it is taller than the floor. */
+    A list taller than the floor makes the box taller (an aspect ratio is only the least height),
+    and the page scrolls. It sits in `ArenaFrame`'s picture, so FLOOR_TOP, in container units,
+    holds whatever its height. */
 function FloorBox({ children }: FloorBoxProps) {
-  return (
-    <div className="relative" style={{ aspectRatio: ARENA_ASPECT }}>
-      <div className="absolute bottom-0 overflow-y-auto" style={{ top: FLOOR_TOP, left: FLOOR_SIDE, right: FLOOR_SIDE }}>
-        {children}
-      </div>
-    </div>
-  );
+  return <div style={{ aspectRatio: ARENA_ASPECT, paddingTop: FLOOR_TOP, paddingInline: FLOOR_SIDE }}>{children}</div>;
 }
 
 interface KeyHintProps {
