@@ -67,8 +67,8 @@ test("a paused moment goes in the address, so a copied link opens it", async () 
 });
 
 test("between mechanics, Jump to next mechanic goes to the mechanic named above it", async () => {
-  // Test Spread's second time ends at 0:30; Test Look Ahead starts at 0:40.
-  open("/watch/K7Q2?t=35");
+  // Test Stack hits at 0:35 and stays on the arena until 0:38; Test Look Ahead starts at 0:40.
+  open("/watch/K7Q2?t=39");
   // The panel fills in the next mechanic on the first frame of the fight clock.
   assert.ok(await screen.findByText(/Next mechanic: Test Look Ahead/));
   await userEvent.setup().click(screen.getByRole("button", { name: "Jump to Next Mechanic" }));

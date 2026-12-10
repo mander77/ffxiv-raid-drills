@@ -112,6 +112,25 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       }
   });
 
+  test("the full fight: at a pre-position the players who go with you wait in a stack, each on their stack spot", () => {
+    let seen = 0;
+    for (const code of CODES) {
+      const f = fightOf(data, "H1", code);
+      const correct = correctRoute(f);
+      const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null);
+      for (const [who, route] of routes)
+        for (const stop of route) {
+          const pre = f.segs[stop.si]?.pre;
+          if (!stop.pre || !pre || stop.j < 0) continue;
+          // On one point the marks fan out, then step back to their stack spots when the
+          // mechanic starts: the stack pulses. On their own stack spot, nobody moves.
+          assert.deepEqual(stop.pre, stackSpot(who, pre), `${code} ${f.segs[stop.si].title}: ${who}`);
+          seen++;
+        }
+    }
+    assert.isAbove(seen, 0, "some player goes to a pre-position with you");
+  });
+
   test("the full fight: nobody takes a mechanic's start spot before the mechanic appears", () => {
     for (const code of CODES) {
       const f = fightOf(data, "H1", code);

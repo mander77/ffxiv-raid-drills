@@ -93,6 +93,23 @@ const spreadScene = (role: Role, twice = false): Scene => {
   };
 };
 
+/** A party stack the whole party waits for with you, at its pre-position (FightSeg.pre). */
+const stackScene = (role: Role): Scene => ({
+  setup: ["The boss casts a test stack."],
+  rule: ["Stack north."],
+  boss: BOSS,
+  overlays: [],
+  party: { role },
+  steps: [
+    {
+      question: "Click where the party stacks.",
+      zone: { c: [50, 30], r: 10 },
+      answer: ["North."],
+      party: partyBy(role, () => "you"),
+    },
+  ],
+});
+
 /** The player who takes the tether to the rock: never you, so your spots stay the same. */
 const takerOf = (role: Role): Role => (role === "OT" ? "MT" : "OT");
 
@@ -340,6 +357,8 @@ function build(role: Role, code: string): Fight {
         ...(isTank(role) ? [buster] : []),
         { title: "Test Spread", drills: [SPREAD_DRILL.id], scene: spreadScene(role), quarterTurns: 0, from: 5, due: [10] },
         { title: "Test Spread", drills: [SPREAD_DRILL.id], scene: spreadScene(role, true), quarterTurns: 0, from: 20, due: [25, 30] },
+        // The party waits for it with you, in a stack, at its pre-position.
+        { title: "Test Stack", drills: [], scene: stackScene(role), quarterTurns: 0, from: 33, due: [35], pre: [50, 30] },
         {
           title: "Test Look Ahead",
           drills: [LOOK_DRILL.id],
@@ -374,6 +393,7 @@ function build(role: Role, code: string): Fight {
         { t: 10, name: "Test Spread" },
         { t: 25, name: "Test Stack" },
         { t: 30, name: "Test Spread 2" },
+        { t: 35, name: "Test Stack 3" },
         { t: 46, name: "Test Raidwide" },
         { t: 52, name: "Test Bait" },
         { t: 58, name: "Test Stack 2" },

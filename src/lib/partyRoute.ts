@@ -235,8 +235,10 @@ function segStops(seg: FightSeg, si: number, who: Role, { stackAt, answeredTime,
     // In the run a player goes only once you answered the step; until then they wait.
     const answered = answeredTime && !early ? (answeredTime(si, j) ?? Number.POSITIVE_INFINITY) : undefined;
     const click = answered != null ? notBefore(answered) : undefined;
-    // The pre-position of the whole party, known in advance, when they go with you first.
-    const pre = out.length === 0 && spot === "you" ? seg.pre : undefined;
+    // The pre-position of the whole party, known in advance, when they go with you first. They
+    // wait there in a stack with you, each on their own stack spot, as they stand once the
+    // mechanic starts: so the stack moves as one, and nobody steps out when it starts.
+    const pre = out.length === 0 && spot === "you" && seg.pre ? stackSpot(who, seg.pre) : undefined;
     // A knockback throws them too, from the step's source or from their own (each tower its soakers).
     const knock = st.knock ? { knock: { from: rot(st.partyKnock?.[who] ?? st.knock.from, seg.quarterTurns), dist: st.knock.dist } } : {};
     out.push({
