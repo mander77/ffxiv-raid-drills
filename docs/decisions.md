@@ -1225,9 +1225,24 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
   a little apart, each away from the other, and on one point each role its own way, at most 4
   units from where the player stands (`fanMarks` in `src/lib/fanMarks.ts`). Your own mark
   never moves. Drawing only: spots, zones, scores and the party's routes keep the true points; a
-  tether runs to its player's mark but stretches by where they stand. One rule for every arena:
-  the fight clock, Practice and the still pictures. The owner chose this over one mark with a
-  count ("+7"), which hides who stands there.
+  tether runs to its player's mark but stretches by where they stand. The owner chose this over
+  one mark with a count ("+7"), which hides who stands there. It draws Practice and the still
+  pictures only (issue #493, below).
+- A player who stands still never moves on the fight clock (owner, December 10, issue #493): once
+  in place, a player stays there until a mechanic moves them or they go to rest. The fan moved
+  still players whenever someone walked past or ran into their stack (the run into the axe
+  stack), which looked like part of the mechanic. So the fight clock (Watch and the run) draws
+  each mark where its player stands, with no fan; two marks may overlap for a moment while a
+  player walks past, as in game. Instead the routes keep still players apart:
+  - A stack, a light party stack and a pre-position put each player on their own stack spot
+    (`stackSpot`).
+  - Your marker on Watch never stops on another player who stands still at that step: when the
+    correct area has room, it takes the free point nearest its middle, 5 units off them (`clearOf` in
+    `src/lib/route.ts`), still in the area, so still correct. Heartbreak Kick with the tanks'
+    invulns sent it onto H2's rest spot.
+  - `test/data/fights/standing.test.ts` fails, for every fight, when two players who stand still
+    on Watch are closer than 2.5 units. Fix the routes or the spots (with the owner), never the
+    drawing.
 - In the full fight each player runs a route like yours. On the player they move with the clock. In the
   run they go to a step's spot only once you answered it.
 - The party draws in its own layer, under the labels and over the boss and weapons. Your own mark

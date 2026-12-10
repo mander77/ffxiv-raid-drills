@@ -6,7 +6,6 @@ import { useFightFrame } from "../../hooks/useFightFrame";
 import { setAttr, setFaded, setShown } from "../../lib/dom";
 import { YOU_HALF } from "../../lib/drawSizes";
 import { coversFacing, type FacingBoss, facingAsked } from "../../lib/facing";
-import { fanMarks } from "../../lib/fanMarks";
 import type { FightView } from "../../lib/fight";
 import { partyRoutesOf, playerAt, promptOf, takeTethersShown, tethersResolved, youAt } from "../../lib/fight";
 import { CENTER, dist, rotTakeTether, takeTetherEnd } from "../../lib/geometry";
@@ -170,32 +169,24 @@ function PartyRunners({ you: role, marker, tethers, takes, facing }: PartyRunner
     const resolved = tethersResolved(s);
     const takesShown = takeTethersShown(s);
     const where = new Map<Role, Point>([[role, youAt(s).at]]);
-    for (const who of others) where.set(who, playerAt(s, who, routes));
-    // The marks are drawn a little apart where players stand on top of each other; yours stays put.
-    const players = [...where];
-    const fanned = fanMarks(players.map(([who, at]) => ({ who, at, fixed: who === role })));
-    const drawnAt = new Map(players.map(([who], i) => [who, fanned[i]]));
-    for (const [who, at] of players) {
-      const drawn = drawnAt.get(who) ?? at;
-      if (who === role) continue;
+    // Each mark where its player stands, so a player who stands still never moves.
+    for (const who of others) {
+      const at = playerAt(s, who, routes);
+      where.set(who, at);
       const mark = marks.current.get(who);
       if (mark) {
-        setAttr(mark, "transform", `translate(${drawn[0].toFixed(2)} ${drawn[1].toFixed(2)})`);
-        setFaded(mark, facing !== null && coversFacing(drawn, facing, ring));
+        setAttr(mark, "transform", `translate(${at[0].toFixed(2)} ${at[1].toFixed(2)})`);
+        setFaded(mark, facing !== null && coversFacing(at, facing, ring));
       }
-      // A tether runs to the player's mark, but stretches by where they stand.
       const tetherEl = tetherEls.current.get(who);
       const portal = tethers?.[who];
-      if (tetherEl && portal) moveTether(tetherEl, portal, at, stretch, false, resolved, drawn);
+      if (tetherEl && portal) moveTether(tetherEl, portal, at, stretch, false, resolved);
     }
     for (const t of takes ?? []) {
       const el = takenTetherEls.current.get(t.by);
       if (!el) continue;
       setShown(el, takesShown);
-      const at = where.get(t.by),
-        end = takeTetherEnd(t, at);
-      // Taken, it runs to the player's mark.
-      const [x, y] = (end === at ? (drawnAt.get(t.by) ?? end) : end).map((v) => v.toFixed(2));
+      const [x, y] = takeTetherEnd(t, where.get(t.by)).map((v) => v.toFixed(2));
       for (const line of el.lastElementChild?.querySelectorAll("line") ?? []) {
         setAttr(line, "x2", x);
         setAttr(line, "y2", y);
@@ -463,14 +454,13 @@ function ClockTether({ portal, fixed = false, other = false, ref }: ClockTetherP
   );
 }
 
-/** Moves a ClockTether's player end to `end` (the player's mark, `at` by default), and shows its
-    red or its stretched tether, by where the player stands (`at`), or neither once the tethers
-    have resolved. */
-function moveTether(el: SVGGElement, portal: Point, at: Point, stretch: number, fixed: boolean, resolved: boolean, end: Point = at): void {
+/** Moves a ClockTether's player end to `at`, and shows its red or its stretched tether, or
+    neither once the tethers have resolved. */
+function moveTether(el: SVGGElement, portal: Point, at: Point, stretch: number, fixed: boolean, resolved: boolean): void {
   const stretched = !fixed && dist(portal, at) >= stretch;
   const [short, long] = el.children;
-  const x = end[0].toFixed(2),
-    y = end[1].toFixed(2);
+  const x = at[0].toFixed(2),
+    y = at[1].toFixed(2);
   for (const [g, show] of [
     [short, !resolved && !stretched],
     [long, !resolved && stretched],

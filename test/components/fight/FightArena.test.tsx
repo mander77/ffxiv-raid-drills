@@ -3,22 +3,11 @@
 import { cleanup, screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { FightArena } from "../../../src/components/fight/FightArena";
-import {
-  type FightMode,
-  type FightState,
-  newFightState,
-  partyRoutesOf,
-  playerAt,
-  seek,
-  tickFight,
-  viewOf,
-  youAt,
-} from "../../../src/lib/fight";
-import { dist } from "../../../src/lib/geometry";
+import { type FightMode, type FightState, newFightState, partyRoutesOf, playerAt, seek, tickFight, viewOf } from "../../../src/lib/fight";
 import { ROLE_NAMES } from "../../../src/lib/party";
-import type { FightSeg, Hit, Point, Role, TakeTether } from "../../../src/types";
+import type { FightSeg, Hit, Role, TakeTether } from "../../../src/types";
 import { TEST_FIGHT } from "../../fixtures/testFight";
-import { closestApart, HALF_MARK, nearDrawn } from "../../points";
+import { nearDrawn } from "../../points";
 import { render, renderOnClock } from "../../render";
 
 /** The test fight on the clock for a role, paused. */
@@ -258,19 +247,13 @@ test("in the run, another player's taken tether runs to its rock until you answe
   }
 });
 
-test("players on top of each other: every mark still shows, and yours stays on your spot", () => {
-  let piled = 0;
+test("each other player's mark is drawn where they stand, so a player who stands still never moves", () => {
   for (const role of ROLE_NAMES) {
     const s = clockOf("watch", role);
     for (let t = 0; t < s.fight.end; t += 0.5) {
       const body = arenaAt(s, t, role);
       const routes = partyRoutesOf(s);
-      const where = ROLE_NAMES.map((who) => playerAt(s, who, routes));
-      if (where.some((p, i) => where.some((q, k) => k > i && dist(p, q) < HALF_MARK))) piled++;
-      const drawn = [youAt(s).at, ...[...partyMarks(body).values()].map((p): Point => [p[0], p[1]])];
-      assert.lengthOf(drawn, 8, `${role} at ${t}: every player is drawn`);
-      assert.isAtLeast(closestApart(drawn), HALF_MARK, `${role} at ${t}: two marks hide each other`);
+      for (const [who, p] of partyMarks(body)) assert.isTrue(nearDrawn(p, playerAt(s, who as Role, routes)), `${role} at ${t}: ${who}`);
     }
   }
-  assert.isAbove(piled, 0, "some players stand on top of each other on the test fight");
 }, 60_000);

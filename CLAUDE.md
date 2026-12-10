@@ -342,8 +342,9 @@ src/lib/facing.ts    the arrow on the boss's ring (facingArrow), the step that a
                      (facingAsked) and the marks that hide it (coversFacing), which fade then
 src/lib/rest.ts      the rest formation between mechanics, for every player (restSpot), and where
                      each one rests on the fight clock, around the boss where he stands (restOf)
-src/lib/fanMarks.ts  where the player marks are drawn when players stand on top of each other
-                     (fanMarks): a little apart, yours never moved. Drawing only
+src/lib/fanMarks.ts  where the player marks are drawn in Practice and the still pictures when
+                     players stand on top of each other (fanMarks): a little apart, yours never
+                     moved. Drawing only; the fight clock draws each mark where its player stands
 src/lib/splitFraming.ts  how an arena picture is framed (SplitFraming: moved and scaled), what a split
                      arena frames (splitViewOf, splitFramingOf), and SplitEase, which eases the
                      Arena Split to a new framing over the fight clock
@@ -357,7 +358,8 @@ src/data/vocabulary.ts  the conversion table and the Checklist searches of docs/
 test/                Vitest tests, in folders that mirror src/: the test of src/lib/route.ts is
                      test/lib/route.test.ts, of src/components/fight/CastBar.tsx is
                      test/components/fight/CastBar.test.tsx. The safety tests every fight must
-                     pass are in test/data/fights/ itself (reveal, answers, spread, cards, pictures, codes)
+                     pass are in test/data/fights/ itself (reveal, answers, spread, standing, cards,
+                     pictures, codes)
                      and in test/data/vocabulary.test.ts: each loops over FIGHT_DATA with
                      describe.each, so a fight added to FIGHTS runs through them with no test
                      change. Their checks are in test/safety.ts. The engine tests in test/lib/
@@ -598,6 +600,10 @@ rebase, run CI or approve a preview again when `main` moves.
   player's spread as a spread step (`Step.spread`) hits. Mark every spread step with it. Place
   the players who spread with no set spot with `spreadSpots`. Never move a set spot to make it
   pass: ask the owner.
+- `test/data/fights/standing.test.ts` fails, for every fight, when two players who stand still
+  on Watch stand closer than 2.5 units: the fight clock draws each mark where its player stands,
+  so one would hide the other. Fix the routes (a stack spot, `stackSpot`) or ask the owner about
+  a spot. Never fan the marks out on the clock: a player who stands still never moves.
 - `test/data/fights/reveal.test.ts` fails, for every fight, when anything a step shows on the click (its `reveal`, `revealOnSpot`
   or `hits`) is already on the arena while the step is asked: in the scene's `overlays` or in a
   `cue` of that step or an earlier one. Draw it in `reveal`, never as a cue.
@@ -675,7 +681,8 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   `Scene.party`). They go to a step's spot once you answer it; `early` players go when it is asked.
   A player in a **stack** stands on their **stack spot** (`stackSpot`): one function for every
   stack, a fixed one in a fight's data or the players who stand with you. Not "pack". Marks
-  closer than `FAN_APART` **fan out** a little when drawn (`fanMarks`): drawing only. Not
+  closer than `FAN_APART` **fan out** a little when drawn in Practice and the still pictures
+  (`fanMarks`): drawing only. On the fight clock a player who stands still never moves. Not
   "spread", which is the mechanic (`Step.spread`, `spreadSpots`).
   The **rest formation** is where everyone, you too, stands between mechanics (`restSpot`): the
   tanks in front of the boss, the six others on his back in max melee. The **crowd** is the
