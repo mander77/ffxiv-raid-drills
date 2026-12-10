@@ -332,8 +332,10 @@ make sure that each one still matches the code before you start it.
     chose to format the other files kept from the old site too (`party.ts`, `util.ts`,
     `geometry.ts`, `types.ts`). Later (December 2026) the owner chose one standard for the whole
     code: Biome formats M11S's data files too.
-  - The bundle is 129 kB (gzip), from 61.5 kB for the old site with every tab. React DOM is about
-    65 kB of that, and Radix and floating-ui, behind the tooltip and the toggles, about 35 kB.
+  - The entry bundle is 155 kB (gzip), from 61.5 kB for the old site with every tab. React DOM is
+    about 65 kB of that, and Radix and floating-ui, behind the tooltip and the toggles, about
+    35 kB. Since Vite 8.4.0 the entry also holds the chunks that several pages share, so it grew
+    from 129 kB, but each page loads less in total.
   - Every page but Home loads only when you first open it (issue 257): `React.lazy` in `App.tsx`,
     under one `Suspense` around the routes. React Router's route `lazy` works only with a data
     router (`createBrowserRouter`), and the site uses the declarative `BrowserRouter`. The router

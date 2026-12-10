@@ -216,6 +216,11 @@ function beforeMechanic(r: Runner, stop: Stop, rest: RestAt, lastHit: number, t:
   return { done: r };
 }
 
+/** The marker's next stop at time t: the first one on the route that has shown and not hit yet,
+    skipping look-ahead stops, or null. */
+export const nextStop = (route: readonly Stop[], t: number): Stop | null =>
+  movesOf(route).find((stop) => stop.hitTime > t && stop.showTime <= t) ?? null;
+
 /** Where the runner is at time t, and its target: the stop for the next hit, once that mechanic is
     on the arena (null before it shows, and at the end).
     - It starts at its rest spot. `rest` gives the rest spot at a time, or is one fixed spot.
@@ -226,11 +231,6 @@ function beforeMechanic(r: Runner, stop: Stop, rest: RestAt, lastHit: number, t:
     - It runs straight to each spot at MOVEMENT_SPEED, and waits there until the spot's hit.
     - A knockback throws it at the hit to where it lands; it moves on from there.
     - Look-ahead stops are skipped: the player does not move for them. */
-/** The marker's next stop at time t: the first one on the route that has shown and not hit yet,
-    skipping look-ahead stops, or null. */
-export const nextStop = (route: readonly Stop[], t: number): Stop | null =>
-  movesOf(route).find((stop) => stop.hitTime > t && stop.showTime <= t) ?? null;
-
 // TS note: `Point | RestAt` is a union: either a point or a function. Array.isArray tells them
 // apart at run time, and TypeScript narrows the type inside each branch.
 export function runnerAt(route: Stop[], t: number, rest: Point | RestAt): { at: Point; target: Stop | null } {

@@ -14,9 +14,10 @@ export function askedZone(step: Step, results: readonly StepResult[], quarterTur
 
 /** Score a click at p on a step: correct when p is in the step's zone. An incorrect click keeps
     the reason, when the step can give one. A puddle drops where you clicked, or in the middle of
-    the zone after an incorrect click. `p` null is the middle of the zone, the spot Watch the
-    Correct Moves answers with. A `missed` step (you were too slow) is incorrect wherever p is,
-    with no reason. Null when the step has no zone. */
+    the zone after an incorrect click. `p` null means no click: the middle of the zone. Only a
+    step missed in the run gives it (Watch the Correct Moves answers with the correct route's
+    spot). A `missed` step (you were too slow) is incorrect wherever p is, with no reason. Null
+    when the step has no zone. */
 export function scoreClick(
   step: Step,
   results: readonly StepResult[],

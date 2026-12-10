@@ -111,7 +111,7 @@ test(`coverage of ${fight.id}: every cast, ability and state is on the site and 
         f.segs.some((seg) => seg.due.length && t >= seg.from - NEAR && t <= seg.due[seg.due.length - 1] + NEAR),
     );
 
-  // 1. cactbot lines with no row on the ability list (the Timeline tab and the Cheat Sheet) and
+  // 1. cactbot lines with no row on the ability list (the timeline cards and the Cheat Sheet) and
   //    no hit on the full fight's clock, in any build.
   const noRow = lines.filter(
     (l) => !fight.abilities.some((a) => near(a.t, l.t)) && !builds.some((f) => f.hits.some((h) => near(h.t, l.t))),

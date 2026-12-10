@@ -76,8 +76,8 @@ on none.
    click. `missed` marks a step of the run that you were too slow for: `scoreClick` gets
    `missed` true, and the step is incorrect wherever the spot is.
 
-`scoreClick` with no point (`null`) answers at the middle of the zone. The correct route uses
-that for Watch the Correct Moves.
+`scoreClick` with no point (`null`) answers at the middle of the zone. Only a step missed in the
+run has no point. Watch the Correct Moves answers each step with its spot on the correct route.
 
 ## 4. The Practice loop
 

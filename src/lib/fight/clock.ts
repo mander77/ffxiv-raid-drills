@@ -214,8 +214,9 @@ export interface Answered {
   scored: { drill: string; allCorrect: boolean } | null;
 }
 
-/** Answer the next step of mechanic si: a click at p, the correct spot (p null), or a step you were
-    too slow for. In the run, your marker runs to each spot you click. */
+/** Answer the next step of mechanic si: a click at p (in Watch, the correct route's spot), or, with
+    p null, a step you were too slow for in the run. In the run, your marker runs to each spot you
+    click. */
 export function answerFightStep(s: FightState, si: number, p: Point | null, missed = false): Answered | null {
   const seg = s.fight.segs[si];
   const res = s.results[si];
