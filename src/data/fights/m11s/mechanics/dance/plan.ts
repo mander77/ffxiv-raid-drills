@@ -1,7 +1,7 @@
 // Dance of Domination: the cuts in the floor, the pair spots, and where everyone stands.
 
 import { isSupport, partyBy } from "../../../../../lib/party";
-import { stackedAt } from "../../../../../lib/partyRoute";
+import { stackSpot } from "../../../../../lib/partyRoute";
 import type { PartySpots, Point, Role } from "../../../../../types";
 
 /* Dance of Domination, with the open side south: the cuts in the floor, and the four pair spots
@@ -26,6 +26,6 @@ export function danceParty(role: Role): PartySpots {
   return partyBy(role, (x) => {
     if (DANCE_PARTNER[x] === role) return "you";
     const support = danceSupport(x);
-    return support === x ? DANCE_PAIRS[x] : stackedAt(x, DANCE_PAIRS[support]);
+    return support === x ? DANCE_PAIRS[x] : stackSpot(x, DANCE_PAIRS[support]);
   });
 }

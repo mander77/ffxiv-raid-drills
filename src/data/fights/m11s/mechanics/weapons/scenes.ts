@@ -3,7 +3,7 @@
 
 import { addVec, angOf, CENTER, dist, inArena, leftOf, polar, unit } from "../../../../../lib/geometry";
 import { isTank, otherTank, partyBy, ROLE_NAMES } from "../../../../../lib/party";
-import { stackedAt } from "../../../../../lib/partyRoute";
+import { stackSpot } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
 import { byJobType, byLp, byRole, byTank } from "../../../../../lib/roles";
 import type { Boss, Drill, Lines, Overlay, Point, Role, Scene, Spread, Step, Zone } from "../../../../../types";
@@ -488,7 +488,7 @@ function tankRawScythe(role: Role): Scene {
         ],
         reveal: SCYTHE_CLEAVES,
         hits: SCYTHE_CLEAVES.filter((_c, i) => i !== mine),
-        party: partyBy(role, (x) => (x === other ? byTank(other, SCYTHE_TANK_SPOTS) : stackedAt(x, SCYTHE_STACK_AT))),
+        party: partyBy(role, (x) => (x === other ? byTank(other, SCYTHE_TANK_SPOTS) : stackSpot(x, SCYTHE_STACK_AT))),
       },
     ],
     rule: SCYTHE_RULE,

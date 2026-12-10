@@ -21,7 +21,7 @@ import type {
 import { TARGET_R } from "./drawSizes";
 import { CENTER, polar, stepZone, zoneCenter } from "./geometry";
 import { partyOf, ROLE_NAMES } from "./party";
-import { partyNow, stackedAt } from "./partyRoute";
+import { partyNow, stackSpot } from "./partyRoute";
 import { withSeed } from "./random";
 
 /* ---------- pieces ---------- */
@@ -88,7 +88,7 @@ export function yourSpot(os: Overlay[], role: Role): Point {
 }
 /** Everyone else stacked with you at p. */
 export const around = (role: Role, p: Point): Partial<Record<Role, Point>> =>
-  Object.fromEntries(ROLE_NAMES.filter((x) => x !== role).map((x) => [x, stackedAt(x, p)]));
+  Object.fromEntries(ROLE_NAMES.filter((x) => x !== role).map((x) => [x, stackSpot(x, p)]));
 
 /* ---------- answer previews ---------- */
 export const show = (pieces: Overlay[], zones: ZoneShape[] = []): Preview => ({ pieces, zones });

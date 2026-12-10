@@ -3,7 +3,7 @@
 
 import { CENTER, dist, polar, unit } from "../../../../../lib/geometry";
 import { isTank, partyOf, ROLE_NAMES } from "../../../../../lib/party";
-import { packAround } from "../../../../../lib/partyRoute";
+import { stackSpot } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
 import type { Boss, Overlay, PartySpot, PartySpots, Point, Role, Step } from "../../../../../types";
 
@@ -49,15 +49,11 @@ export function weaponParty(
   inPocket: (p: Point) => boolean,
 ): PartySpots {
   const mine = partyOf(role).lp;
-  // The other light party stacks on its healer, inside their pocket.
-  const theirs =
-    type === "sword"
-      ? packAround(
-          ROLE_NAMES.filter((x) => partyOf(x).lp !== mine && partyOf(x).jobType !== "Healer"),
-          pocket,
-          inPocket,
-        )
-      : new Map<Role, Point>();
+  // The other light party stacks on its healer, inside their pocket, each player in turn.
+  const theirs = new Map<Role, Point>();
+  if (type === "sword")
+    for (const x of ROLE_NAMES.filter((x) => partyOf(x).lp !== mine && partyOf(x).jobType !== "Healer"))
+      theirs.set(x, stackSpot(x, pocket, { inside: inPocket, taken: [...theirs.values()] }));
   return Object.fromEntries(
     ROLE_NAMES.filter((x) => x !== role).map((x): [Role, PartySpot] => [
       x,

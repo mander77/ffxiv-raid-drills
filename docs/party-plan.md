@@ -12,7 +12,7 @@ Sources, short:
 - **D**: already in the drill code. **O**: an owner decision (`src/data/fights/m11s/decisions.md`,
   `docs/decisions.md`, or below).
 - **App**: the app's choice: where in a spot each player stands, so every mark shows.
-- **you**: stands with you, on a small ring around your spot (`stackedAt`).
+- **you**: stands with you, on a small ring around your spot (`stackSpot`).
 
 ## The rules (owner, 2026-11-27)
 

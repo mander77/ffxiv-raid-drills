@@ -17,18 +17,18 @@ export interface MarkSpot {
 
 /** Two marks closer than this slide apart, in arena units. The app's choice (owner, issue #486:
     marks that overlap by more than about half): a mark is 4.8 units across, so marks this far
-    apart both show their names. Tight stacks (packAround) barely move, and the rest formation
+    apart both show their names. Tight stacks (stackSpot) barely move, and the rest formation
     never does. */
 export const SPREAD_APART = 3;
 /** How far one mark may slide, in arena units. The app's choice: the radius of a stack's ring
-    (stackedAt), so the whole party on one point looks the same as a stack, and does not step in
+    (stackSpot), so the whole party on one point looks the same as a stack, and does not step in
     or out when one turns into the other. */
 export const SPREAD_MAX = 4;
 /** How much each role's own way counts when two marks are close: on one point it alone says
     which way each mark goes, so the same pile always spreads the same way. */
 const TIE = 0.5;
 
-/** Each role's own way out, the same angles as a stack's ring (stackedAt). */
+/** Each role's own way out, the same angles as a stack's ring (stackSpot). */
 const wayOf = (who: Role): Point => polar(22.5 + 45 * ROLE_NAMES.indexOf(who), 1, [0, 0]);
 
 /** How many times the marks make room: a mark that slides into a third one moves on from it in

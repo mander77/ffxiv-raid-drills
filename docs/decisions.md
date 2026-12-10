@@ -1205,7 +1205,7 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
   - While the arena is split, the formation would stand in the gap between the platforms, so
     nobody goes to rest until the arena joins again; they wait where the last mechanic left them.
 - Players who stack with you stand on a ring 4 units around your spot, each role at its own angle,
-  so every mark shows (`stackedAt`, `packAround`). Neighbours on it stand 3 units apart, as far as
+  so every mark shows (`stackSpot`). Neighbours on it stand 3 units apart, as far as
   the drawing keeps marks (`SPREAD_APART`), so a stack is a tight cluster that reads as a stack,
   the same as the party on one spot (owner, December 10, issue #486). It was 6 units: a neat ring
   that read as "stand around them", and at the start of Void Stardust the party walked out from

@@ -673,6 +673,8 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   role's job type's.
 - **Party**: the other seven players on the arena, each at their spot (`Step.party`,
   `Scene.party`). They go to a step's spot once you answer it; `early` players go when it is asked.
+  A player in a **stack** stands on their **stack spot** (`stackSpot`): one function for every
+  stack, a fixed one in a fight's data or the players who stand with you. Not "pack".
   The **rest formation** is where everyone, you too, stands between mechanics (`restSpot`): the
   tanks in front of the boss, the six others on his back in max melee. The **crowd** is the
   mechanics you do not play that the others still do (`Fight.crowd`: Great Wall of Fire for a

@@ -5,7 +5,7 @@ import { crossCircle, fullCircle, MIN_STRETCH, ray, rayArea, type Stretch, shown
 import type { Band } from "../../../../../lib/attacks";
 import { addVec, CENTER, dist, inZone, polar, thrownTo, unit, zoneCenter } from "../../../../../lib/geometry";
 import { isSupport } from "../../../../../lib/party";
-import { packAround, stackedAt } from "../../../../../lib/partyRoute";
+import { stackSpot } from "../../../../../lib/partyRoute";
 import type { Point, RectZone, Role, RuleZone, StepResult, Zone } from "../../../../../types";
 import {
   FLATLINER_KNOCKBACK,
@@ -316,7 +316,7 @@ export const lineupZone = (side: SplitSide, end: SplitEnd = "south"): RectZone =
 export const lineupSpot = (x: Role): Point => {
   const q = firstTower(x),
     c = zoneCenter(lineupZone(q.side, q.end));
-  return isSupport(x) ? c : stackedAt(x, c);
+  return isSupport(x) ? c : stackSpot(x, c);
 };
 /** Where a player stands before Flatliner, so it throws them to their lineup spot: the support
     on the best spot, and the DPS beside them, inside the spots that throw them there too. */
@@ -324,7 +324,7 @@ export const flatlinerSpotOf = (x: Role): Point => {
   const q = firstTower(x),
     z = flatlinerSpot(q.side, q.end),
     c = "fn" in z ? z.label : zoneCenter(z);
-  return isSupport(x) ? c : (packAround([x], c, (p) => inZone(p, z)).get(x) ?? c);
+  return isSupport(x) ? c : stackSpot(x, c, { inside: (p) => inZone(p, z) });
 };
 /** Before Flatliner: the spots up to max melee from which its knockback, straight out from the
     arena's center, lands you in your lineup spot. The best one lands you in its middle. */
