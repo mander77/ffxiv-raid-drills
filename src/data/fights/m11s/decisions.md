@@ -365,6 +365,12 @@ static wins.
 - Comet (Void Stardust): the healers and ranged take open gaps in the order H1, H2, R1, R2, each
   in the first gap nobody before them took, so no two share a spot when a gap is off the arena
   (the boss on a weapon spot). Before this, H1 and H2 could be drawn on one spot.
+- Comet (Void Stardust), December 10 (issue #485): each healer and ranged spot is a spread
+  (`SPREAD_R`) away from every other player, not only from the tanks and melee. Before, a player
+  who fell back from a gap off the arena kept only 5 units (`MARK_APART`) from the others. In
+  every pattern of the second Void Stardust, R2 stood inside another player's spread. Now R2
+  moves on to the nearest open spot a spread away. H1, H2 and R1 keep their spots, and the first
+  Void Stardust does not change. Every pattern has room for a full spread.
 
 ### Tank spots (issue #224)
 
