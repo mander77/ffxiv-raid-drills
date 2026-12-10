@@ -1,6 +1,6 @@
 // The Learn pictures of Ecliptic Stampede and Heartbreak Kick.
 import { angOf, CENTER, polar, zoneCenter } from "../../../../../lib/geometry";
-import { isTank, markJobType, otherLightParty, partyOf, ROLE_NAMES, roleName } from "../../../../../lib/party";
+import { isTank, otherLightParty, partyOf, ROLE_NAMES, roleName } from "../../../../../lib/party";
 import {
   at,
   circle,
@@ -14,7 +14,6 @@ import {
   show,
   tag,
   target,
-  type Who,
   you,
   youAt,
   youIn,
@@ -58,21 +57,11 @@ const otherBaiters = (s: Role): readonly ("H1" | "H2" | "R1" | "R2")[] => (party
 function eclStartPic(s: Role): Picture {
   const base = fromDrill("m-ecl-start", s);
   // The other two baiters stand in their corners, so the question is which of your two corners is yours.
-  const others = otherBaiters(s).map((r) => mark(ECL_START[r][0], ECL_START[r][1], r, markJobType(partyOf(r).jobType)));
+  const others = otherBaiters(s).map((r) => mark(ECL_START[r][0], ECL_START[r][1], r));
   const d = { ...base, overlays: [...base.overlays, ...others], after: base.after?.slice(base.hits.length), hits: [] },
     d2 = fromDrill("m-ecl-start", otherLightParty(s)),
     marked = (z: Zone): Overlay => target(zoneCenter(z));
-  const under = ring(
-    [
-      ["MT", "T"],
-      ["OT", "T"],
-      ["M1", "D"],
-      ["M2", "D"],
-    ],
-    9,
-    45,
-    90,
-  );
+  const under = ring(["MT", "OT", "M1", "M2"], 9, 45, 90);
   // The last answer: with the other two, in their corners.
   const [a, b] = otherBaiters(s).map((r) => ECL_START[r]),
     wrong: Point = [38, a[1] < 50 ? 22 : 78];
@@ -96,15 +85,14 @@ function eclPrioPic(s: Role): Picture {
   const lp1 = partyOf(s).lp === 1,
     mine = lp1 ? SW : NW,
     partner = lp1 ? NW : SW,
-    mate = otherLightParty(s),
-    other: Who = [mate, markJobType(partyOf(mate).jobType)];
+    other = otherLightParty(s);
   const marked = otherBaiters(s).join(" AND ");
   const everyone = [
-    mark(...NE, "MT", "T"),
-    mark(...SE, "OT", "T"),
-    mark(...towerEdge(SW), "M1", "D"),
-    mark(...towerEdge(NW), "M2", "D"),
-    mark(...partner, ...other),
+    mark(...NE, "MT"),
+    mark(...SE, "OT"),
+    mark(...towerEdge(SW), "M1"),
+    mark(...towerEdge(NW), "M2"),
+    mark(...partner, other),
     you(s, mine),
   ];
   return {
@@ -126,7 +114,7 @@ function eclCenterPic(s: Role): Picture {
     inside = at(turn(225), TOWER_R * 0.8, c),
     tether = (p: Point): Overlay => eclTether(ECL_PORTAL.north, p);
   return {
-    overlays: [...eclPortals(), pairTower(c), mark(...m1, edgeWho, "D")],
+    overlays: [...eclPortals(), pairTower(c), mark(...m1, edgeWho)],
     boss: BOSS,
     after: [tether(c), you(s, c)],
     answer: [circle(c, 3.5)],
@@ -171,12 +159,12 @@ function healerAdjustPic(): Picture {
   const up = (x: number): Overlay => guide([x, 74], [x, 6]);
   return {
     overlays: [
-      mark(25, 25, "R1", "D"),
-      mark(75, 25, "R2", "D"),
+      mark(25, 25, "R1"),
+      mark(75, 25, "R2"),
       target([25, 74]),
       target([75, 74]),
-      mark(25, 74, "H1", "H"),
-      mark(75, 74, "H2", "H"),
+      mark(25, 74, "H1"),
+      mark(75, 74, "H2"),
       proximityDot([12, 12]),
       tag(18, 5, "PROXIMITY"),
       proximityDot([88, 88]),
@@ -200,12 +188,12 @@ function rangedAdjustPic(): Picture {
   const down = (x: number): Overlay => guide([x, 26], [x, 94]);
   return {
     overlays: [
-      mark(25, 74, "H1", "H"),
-      mark(75, 74, "H2", "H"),
+      mark(25, 74, "H1"),
+      mark(75, 74, "H2"),
       target([25, 25]),
       target([75, 25]),
-      mark(25, 25, "R1", "D"),
-      mark(75, 25, "R2", "D"),
+      mark(25, 25, "R1"),
+      mark(75, 25, "R2"),
       proximityDot([12, 12]),
       tag(18, 5, "PROXIMITY"),
       proximityDot([88, 88]),
@@ -240,11 +228,11 @@ function meleeEclPrioPic(s: Role): Picture {
   const mine = towerEdge(lp1 ? SW : NW),
     other = towerEdge(lp1 ? NW : SW);
   const everyone = [
-    mark(...NE, "MT", "T"),
-    mark(...SE, "OT", "T"),
-    mark(...SW, "H1", "H"),
-    mark(...NW, "H2", "H"),
-    mark(...other, otherLightParty(s), "D"),
+    mark(...NE, "MT"),
+    mark(...SE, "OT"),
+    mark(...SW, "H1"),
+    mark(...NW, "H2"),
+    mark(...other, otherLightParty(s)),
     you(s, mine),
   ];
   return {
@@ -270,11 +258,11 @@ function tankEclPrioPic(s: Role): Picture {
   const mine = mt ? NE : SE,
     other = mt ? SE : NE;
   const everyone = [
-    mark(...SW, "H1", "H"),
-    mark(...NW, "H2", "H"),
-    mark(...towerEdge(SW), "M1", "D"),
-    mark(...towerEdge(NW), "M2", "D"),
-    mark(...other, mt ? "OT" : "MT", "T"),
+    mark(...SW, "H1"),
+    mark(...NW, "H2"),
+    mark(...towerEdge(SW), "M1"),
+    mark(...towerEdge(NW), "M2"),
+    mark(...other, mt ? "OT" : "MT"),
     you(s, mine),
   ];
   return {
@@ -297,7 +285,7 @@ function tankEclCenterPic(s: Role): Picture {
   const c = s === "MT" ? ECL_TOWER_AT.ne : ECL_TOWER_AT.se,
     tether = (q: Point): Overlay => eclTether(ECL_PORTAL.north, q);
   return {
-    overlays: [...eclPortals(), soloTower(c), pairTower(ECL_TOWER_AT.sw), mark(...towerEdge(ECL_TOWER_AT.sw), "M1", "D")],
+    overlays: [...eclPortals(), soloTower(c), pairTower(ECL_TOWER_AT.sw), mark(...towerEdge(ECL_TOWER_AT.sw), "M1")],
     boss: BOSS,
     after: [tether(c), you(s, c)],
     answer: [circle(c, TANK_TOWER_R)],
@@ -322,10 +310,10 @@ function meleeEclCenterPic(s: Role): Picture {
   return {
     overlays: [...eclPortals(), pairTower(c)],
     boss: BOSS,
-    after: [tether(c), mark(...c, healer, "H"), you(s, edge)],
+    after: [tether(c), mark(...c, healer), you(s, edge)],
     answer: [circle(edge, 3.5)],
     options: [
-      show([tether(c), mark(...c, healer, "H"), you(s, edge)], [circle(edge, 3.5)]),
+      show([tether(c), mark(...c, healer), you(s, edge)], [circle(edge, 3.5)]),
       hit(youAt(s, c, 3.5), [tether(c)]),
       youAt(s, at(turn(225), TOWER_R * 1.45, c), 3.5),
       youAt(s, at(turn(225), TOWER_R, c), 3.5),
@@ -517,7 +505,7 @@ export const ECLIPTIC_PICTURES: Partial<Record<string, (s: Role) => Picture>> = 
      the drill's "tanks" way. */
   "k-hb": (s) => {
     const tank = isTank(s),
-      all = [mark(46, 58.5, "MT", "T"), mark(54, 58.5, "OT", "T")],
+      all = [mark(46, 58.5, "MT"), mark(54, 58.5, "OT")],
       tower = CENTER,
       out = fromDrill("m-hb", s, "tanks").zone;
     // As a tank you are one of the two in the tower: your mark shows only with the answer.

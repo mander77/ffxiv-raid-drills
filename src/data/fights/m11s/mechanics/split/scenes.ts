@@ -1,11 +1,24 @@
 // Arena Split, Massive Meteor and Arcadion Avalanche: the scenes, with their text and what they draw.
 
 import { addVec, attackHits, CENTER, dist, inZone, zoneCenter } from "../../../../../lib/geometry";
-import { markJobType, partyBy, partyOf, ROLE_NAMES } from "../../../../../lib/party";
+import { partyBy, ROLE_NAMES } from "../../../../../lib/party";
 import { packAround, stackedAt } from "../../../../../lib/partyRoute";
 import { random } from "../../../../../lib/random";
 import { byJobType, byRole } from "../../../../../lib/roles";
-import type { Drill, Lines, Overlay, PartySpot, PartySpots, Point, Role, Scene, Step, StepResult, Zone } from "../../../../../types";
+import type {
+  Drill,
+  Lines,
+  MarkOverlay,
+  Overlay,
+  PartySpot,
+  PartySpots,
+  Point,
+  Role,
+  Scene,
+  Step,
+  StepResult,
+  Zone,
+} from "../../../../../types";
 import {
   FLATLINER_KNOCKBACK,
   fireBreath,
@@ -112,12 +125,11 @@ function towerReveal(side: SplitSide, end: SplitEnd, knock: Knock): Pick<Step, "
 const quadrant = (side: SplitSide, end: SplitEnd): string => (end === "north" ? "N" : "S") + (side === "west" ? "W" : "E");
 /** Your mark on the arena, where you stood at the end of the last tethers and markers: the outer
     corner at that end of the platform, clear of its tower and of the tower's label. */
-const lastSpot = (s: Role, side: SplitSide, end: SplitEnd): Extract<Overlay, { t: "mark" }> => ({
+const lastSpot = (s: Role, side: SplitSide, end: SplitEnd): MarkOverlay => ({
   t: "mark",
   x: side === "west" ? PLATFORM_X.west[0] + 5 : PLATFORM_X.east[1] - 5,
   y: end === "north" ? 5 : 95,
   label: s,
-  jobType: markJobType(partyOf(s).jobType),
 });
 /** The four tether portals, as the arena draws them. */
 export const portalsOf = (endsSide: SplitSide): Overlay[] =>
@@ -361,12 +373,11 @@ export function splitRound(s: Role, r: SplitRound): Scene {
       : "Your end is where you got knocked.";
   // Before your first answer you stand where the towers threw you, like the others.
   const party = roundParty(s, r, knocked, pair?.who);
-  const you: Extract<Overlay, { t: "mark" }> = {
+  const you: MarkOverlay = {
     t: "mark",
     x: party.you[0],
     y: party.you[1],
     label: s,
-    jobType: markJobType(partyOf(s).jobType),
   };
   const sc: Scene = {
     setup: [
@@ -515,7 +526,7 @@ export function firstTowersScene(s: Role, tether: { portal: Point } | null, ends
     end = firstTowerEnd(s),
     at = SPLIT_TOWER[home][end],
     knock = knockFor(home, tether?.portal ?? null);
-  const mark: Extract<Overlay, { t: "mark" }> = { t: "mark", x: at[0], y: at[1], label: s, jobType: markJobType(partyOf(s).jobType) };
+  const mark: MarkOverlay = { t: "mark", x: at[0], y: at[1], label: s };
   // Everyone soaks their first tower and lands where they resolve the first round.
   const you1: Quad = knock === "across" ? { side: otherSide(home), end } : { side: home, end: otherEnd(end) };
   const r1 = (plans ?? splitPlans(s, tether !== null, you1, randomPath(s, tether !== null).you2)).r1;
@@ -614,12 +625,11 @@ export function massiveScene(s: Role, side: SplitSide, w: StackWearer, plan: Spl
     IN = 8;
   // The four on each platform stack in close at its inner edge (Hector's video, 16:40).
   const party = partyBy(s, (x) => (plan[x].side === side ? "you" : stackedAt(x, zoneCenter(SPLIT_INNER[plan[x].side]))));
-  const on: Extract<Overlay, { t: "mark" }> = {
+  const on: MarkOverlay = {
     t: "mark",
     x: side === "west" ? PLATFORM_X.west[0] + IN : PLATFORM_X.east[1] - IN,
     y: w.end === "north" ? IN : 100 - IN,
     label: w.who,
-    jobType: markJobType(partyOf(w.who).jobType),
   };
   return {
     setup: [

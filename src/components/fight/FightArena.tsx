@@ -9,7 +9,7 @@ import { coversFacing, type FacingBoss, facingAsked } from "../../lib/facing";
 import type { FightView } from "../../lib/fight";
 import { partyRoutesOf, playerAt, promptOf, takeTethersShown, tethersResolved, youAt } from "../../lib/fight";
 import { CENTER, dist, rotTakeTether, takeTetherEnd } from "../../lib/geometry";
-import { markJobType, partyOf, ROLE_NAMES } from "../../lib/party";
+import { ROLE_NAMES } from "../../lib/party";
 import {
   portalEdgeOf,
   portalHalf,
@@ -237,7 +237,7 @@ function PartyRunners({ you: role, marker, tethers, takes, facing }: PartyRunner
             };
           }}
         >
-          <Shape overlay={{ t: "mark", x: 0, y: 0, label: who, jobType: markJobType(partyOf(who).jobType) }} />
+          <Shape overlay={{ t: "mark", x: 0, y: 0, label: who }} />
           {marker && (marker.on === null || marker.on.includes(who)) && <HeadMarker marker={marker.marker} x={0} y={0} n={marker.n} />}
         </g>
       ))}

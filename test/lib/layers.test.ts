@@ -15,7 +15,7 @@ test("isWeapon is true for the boss's three weapons only", () => {
 });
 
 test("hitsFirst puts the attacks under the other pieces, each in its order", () => {
-  const ring: Overlay = { t: "mark", x: 40, y: 40, label: "H1", jobType: "H" };
+  const ring: Overlay = { t: "mark", x: 40, y: 40, label: "H1" };
   const a: Overlay = { t: "aoe", x: 50, y: 50, r: 10 };
   const b: Overlay = { t: "aoe", x: 20, y: 20, r: 5 };
   assert.deepEqual(hitsFirst([ring, a, b]), [a, b, ring]);
@@ -25,7 +25,7 @@ test("pieceLayers sorts pieces into their layers", () => {
   const sword: Overlay = { t: "sword", x: 30, y: 30 };
   const aoe: Overlay = { t: "aoe", x: 50, y: 50, r: 10 };
   const tag: Overlay = { t: "tag", x: 20, y: 20, text: "SWORD" };
-  const mark: Overlay = { t: "mark", x: 40, y: 40, label: "H1", jobType: "H" };
+  const mark: Overlay = { t: "mark", x: 40, y: 40, label: "H1" };
   const portal: Overlay = { t: "portal", x: -5, y: 20, vert: false };
   const tether: Overlay = { t: "tether", x: -5, y: 20, x2: 30, y2: 50 };
   assert.deepEqual(pieceLayers([sword, aoe, tag, mark, portal, tether]), {

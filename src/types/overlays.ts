@@ -1,7 +1,7 @@
 // The things drawn on the arena: attacks, weapons, tags and player marks, and the boss.
 
 import type { WeaponOverlay } from "../components/arena/Weapon";
-import type { MarkJobType } from "./party";
+import type { Role } from "./party";
 import type { Point, RectBox } from "./zones";
 
 interface At {
@@ -68,13 +68,15 @@ type OverlayShape =
   /** An order number: a small numbered badge at (x, y), beside a piece, that says when it goes off
       (1 first). "?" is an order the picture does not know. */
   | ({ t: "order"; n: number | "?" } & At)
-  | ({ t: "mark"; label: string; jobType: MarkJobType } & At)
+  | MarkOverlay
   /** `n` numbers Orbital Omen's portals; the Arena Split's tether portals have none. */
   | ({ t: "portal"; vert: boolean; n?: number } & At)
   | { t: "lane"; rect: RectBox; soft?: boolean }
   | { t: "poly"; pts: Point[] }
   // A safe ring, drawn as a green outline: the inner edge of a donut, such as the scythe's.
   | ({ t: "safe"; r: number } & At);
+/** A player's mark: the role it shows, which also gives its colour (its job type's). */
+export type MarkOverlay = { t: "mark"; label: Role } & At;
 /** `spawn` groups the pieces that come in together (a weapon with its name tag), so the map can
     fade or animate them together. `until`: drawn only until step `until` is answered, when it
     goes off (a tower, a tether). */

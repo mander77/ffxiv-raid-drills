@@ -16,7 +16,6 @@ import {
   show,
   TANKS,
   target,
-  type Who,
   you,
   youAt,
   youIn,
@@ -32,7 +31,7 @@ import { otherHealer } from "../void";
 import { BEHIND_ROCK, FIRST_STACK_TANKS, METEOR_ROCKS } from "./plan";
 
 /** Everyone but the healers, who are busy with their own markers. */
-const NO_HEALERS: Who[] = ALL.filter(([l]) => l[0] !== "H");
+const NO_HEALERS: Role[] = ALL.filter((l) => partyOf(l).jobType !== "Healer");
 /** Where the party stacks behind the NE rock to break it (the second and fourth Line Stacks). */
 const NE_STACK: Point = polar(45, BEHIND_ROCK);
 let healerMeteors: Point[] | undefined;
@@ -49,7 +48,7 @@ function healerMeteorDrop(s: Role): Picture {
   const drop = fromDrill("m-meteor-2", s, null, 1),
     d = { ...drop, after: (drop.after ?? []).filter((o) => !(o.t === "band" && o.stack)) },
     d2 = fromDrill("m-meteor-2", otherHealer(s), null, 1),
-    stack = cluster(NE_STACK, NO_HEALERS.concat([[s, "H"]]));
+    stack = cluster(NE_STACK, [...NO_HEALERS, s]);
   const meteor = (z: Zone): Overlay => meteorHit(zoneCenter(z)),
     byRock = polar(70, 20);
   return {
@@ -89,7 +88,7 @@ function rangedMeteorDrop(s: Role): Picture {
     stackAt = polar(315, BEHIND_ROCK),
     stack = cluster(
       stackAt,
-      NONTANK.filter(([l]) => l[0] !== "R"),
+      NONTANK.filter((l) => partyOf(l).jobType !== "Ranged"),
       3,
     );
   const meteor = (z: Zone): Overlay => meteorHit(zoneCenter(z)),
@@ -113,7 +112,7 @@ function tankTetherPic(s: Role): Picture {
   const seed = pictureSeed("m-meteor-2"),
     d = withSeed(seed, () => fromDrill("m-meteor-2", s)),
     d2 = withSeed(seed, () => fromDrill("m-meteor-2", otherTank(s))),
-    stack = cluster(NE_STACK, [...NO_HEALERS.filter(([, r]) => r !== "T"), [s, "T"]], 3);
+    stack = cluster(NE_STACK, [...NO_HEALERS.filter((l) => !isTank(l)), s], 3);
   return {
     ...d,
     options: [youIn(s, d.zone), youIn(s, d2.zone), show([stackHit(stack), ...stack], [circle(NE_STACK, 9)]), youAt(s, METEOR_ROCKS.ne, 4)],
@@ -130,10 +129,10 @@ function meteorBaitPic(s: Role): Picture {
     // front of him for the Line Stack, farther out.
     const m = fromDrill("m-meteor-1", "M1", null, 0),
       at = isTank(s) ? FIRST_STACK_TANKS[s] : CENTER,
-      melee = [mark(...polar(270, 5), "M1", "D"), mark(...polar(90, 5), "M2", "D")];
+      melee = [mark(...polar(270, 5), "M1"), mark(...polar(90, 5), "M2")];
     const close = polar(0, 9),
-      mt = [mark(...close, "MT", "T")],
-      tanks = [mark(...polar(330, 9), "MT", "T"), mark(...polar(30, 9), "OT", "T")];
+      mt = [mark(...close, "MT")],
+      tanks = [mark(...polar(330, 9), "MT"), mark(...polar(30, 9), "OT")];
     return {
       overlays: m.overlays,
       boss: m.boss,
@@ -185,22 +184,13 @@ export const METEORAIN_PICTURES: Partial<Record<string, (s: Role) => Picture>> =
     // R2 a little north of its own, each still in its drill's area, so the two marks do not cover each
     // other (the app's choice).
     const SETS: Point[][] = [[polar(55, 20), METEOR_ROCKS.sw], healerMeteorsOf(), [METEOR_ROCKS.sw3, polar(35, 18)]];
-    const M: Who[] = [
-        ["M1", "D"],
-        ["M2", "D"],
-      ],
-      H: Who[] = [
-        ["H1", "H"],
-        ["H2", "H"],
-      ],
-      R: Who[] = [
-        ["R1", "D"],
-        ["R2", "D"],
-      ];
+    const M: Role[] = ["M1", "M2"],
+      H: Role[] = ["H1", "H2"],
+      R: Role[] = ["R1", "R2"];
     /** The marks when the groups bait the three sets in this order, a meteor marker on each, and your spot circled. */
-    const order = (groups: Who[][], text?: string): Preview => {
-      const pieces = groups.flatMap((g, i) => g.map(([l, r], j) => mark(...SETS[i][j], l, r)));
-      const mine = groups.flatMap((g, i) => g.map(([l], j) => (l === s ? SETS[i][j] : null))).find((p) => p != null);
+    const order = (groups: Role[][], text?: string): Preview => {
+      const pieces = groups.flatMap((g, i) => g.map((l, j) => mark(...SETS[i][j], l)));
+      const mine = groups.flatMap((g, i) => g.map((l, j) => (l === s ? SETS[i][j] : null))).find((p) => p != null);
       return show([...pieces, ...meteorMarks(pieces), ...(text ? [say(text, 8)] : [])], mine ? [circle(mine, 6)] : []);
     };
     // Each meteor's set number beside its circle, before and after Lock In: the sets land in this order.

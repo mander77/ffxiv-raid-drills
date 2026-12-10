@@ -1,6 +1,6 @@
 // What the live arena draws: the scene's pieces, your answers, the party, the tethers and the
 // frame, as data. LiveArena draws it; Practice and the fight clock both use it.
-import type { ArenaSizes, Boss, Overlay, Point, Role, Scene, Step, StepResult, TakeTether, Zone } from "../types";
+import type { ArenaSizes, Boss, MarkOverlay, Overlay, Point, Role, Scene, Step, StepResult, TakeTether, Zone } from "../types";
 import { tagBox, YOU_HALF } from "./drawSizes";
 import { coversFacing, facingAsked } from "./facing";
 import { rot, rotOverlay, rotTakeTether, rotZone, stepZone, takeTetherEnd, thrownTo, unit, zoneCenter, zoneCorners } from "./geometry";
@@ -90,7 +90,7 @@ export interface ArenaPieces {
   /** Your tether, from its portal to where you stand (Practice). */
   yourTether?: { portal: Point; to: Point; fixed?: boolean };
   /** Your mark at your tether's end before your first click. */
-  tetherMark?: Extract<Overlay, { t: "mark" }>;
+  tetherMark?: MarkOverlay;
   /** The other players and where they stand (Practice). */
   others: [Role, Point][];
   /** The other players' tethers (Practice). */
@@ -98,7 +98,7 @@ export interface ArenaPieces {
   /** The tethers players take, each to its player or its rock (Practice). */
   taken: { line: TakeTether; to: Point }[];
   /** The head marker the arena draws on its mark, and the marker. */
-  head?: { mark: Extract<Overlay, { t: "mark" }>; marker: NonNullable<Scene["headMark"]> };
+  head?: { mark: MarkOverlay; marker: NonNullable<Scene["headMark"]> };
   /** The other players with a head marker while its step is asked (Practice). */
   marked: [Role, Point][];
   /** Your mark before your first click (Practice), when the scene does not draw it. */
@@ -120,7 +120,7 @@ export interface ArenaPieces {
   splitView: SplitView;
 }
 
-type Mark = Extract<Overlay, { t: "mark" }>;
+type Mark = MarkOverlay;
 type HeadMark = NonNullable<ArenaPieces["head"]>;
 
 /** What the live arena draws for a scene and your answers, in Practice or on the fight clock. */

@@ -5,14 +5,14 @@
 // are the tests' own choice, not a real fight.
 import type { FightEntry } from "../../../src/data/fights";
 import { finishFight, timelineCategories } from "../../../src/lib/fightBuild";
-import { isTank, markJobType, partyBy, partyOf } from "../../../src/lib/party";
+import { isTank, partyBy, partyOf } from "../../../src/lib/party";
 import type {
   Ability,
   Drill,
   Fight,
   FightData,
   FightSeg,
-  Overlay,
+  MarkOverlay,
   Point,
   QuizItem,
   RockChange,
@@ -39,12 +39,11 @@ const SPLIT: [number, number] = [62, 85];
 const PLATFORM_X = { west: [10, 40], east: [60, 90] } as const;
 
 /** A player's mark at p. */
-const markAt = (s: Role, [x, y]: Point): Extract<Overlay, { t: "mark" }> => ({
+const markAt = (s: Role, [x, y]: Point): MarkOverlay => ({
   t: "mark",
   x,
   y,
   label: s,
-  jobType: markJobType(partyOf(s).jobType),
 });
 
 /** Where each player goes in the test spread when it is not you: you go south. */

@@ -1,6 +1,5 @@
 import { MARK_HALF, YOU_EDGE, YOU_GLOW } from "../../lib/drawSizes";
 import { round2 } from "../../lib/geometry";
-import { markJobType, partyOf } from "../../lib/party";
 import type { Role } from "../../types";
 import { Shape } from "./Shape";
 
@@ -23,7 +22,7 @@ export function YouMark({ you, x, y }: YouMarkProps) {
     <g className="you" transform={`translate(${round2(x)} ${round2(y)})`}>
       <rect className="youedge" {...SQUARE} strokeWidth={(YOU_GLOW + YOU_EDGE) * 2} />
       <rect className="youglow" {...SQUARE} strokeWidth={YOU_GLOW * 2} />
-      <Shape overlay={{ t: "mark", x: 0, y: 0, label: you, jobType: markJobType(partyOf(you).jobType) }} />
+      <Shape overlay={{ t: "mark", x: 0, y: 0, label: you }} />
     </g>
   );
 }

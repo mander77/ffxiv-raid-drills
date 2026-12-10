@@ -1,7 +1,7 @@
 // The Learn pictures of Dance of Domination.
 import { CENTER, rotOverlay, zoneCenter } from "../../../../../lib/geometry";
-import { markJobType, otherLightParty, partyOf } from "../../../../../lib/party";
-import { ALL, circle, cluster, mark, PAIRED, rect, ring, show, tag, target, type Who, you } from "../../../../../lib/picture";
+import { otherLightParty } from "../../../../../lib/party";
+import { ALL, circle, cluster, mark, PAIRED, rect, ring, show, tag, target, you } from "../../../../../lib/picture";
 import { byRole } from "../../../../../lib/roles";
 import type { Overlay, Picture, Point, Preview, Role, ZoneShape } from "../../../../../types";
 import { eyeOfTheHurricane } from "../../attacks";
@@ -46,7 +46,7 @@ export const DANCE_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
           ...pairs.flat(),
           tag(50, 16, "7 RAIDWIDES, THEN PAIRS"),
         ]),
-        show([fakeCircle([50, 36], FAKE.buster), mark(50, 36, "MT", "T"), target([50, 36]), tag(50, 16, "ONE TANK BUSTER")]),
+        show([fakeCircle([50, 36], FAKE.buster), mark(50, 36, "MT"), target([50, 36]), tag(50, 16, "ONE TANK BUSTER")]),
         show([RAIDWIDE, tag(50, 16, "PARTY TO 1 HP")]),
         show([...d.overlays, tag(50, 16, "NO DAMAGE")]),
       ],
@@ -74,20 +74,20 @@ export const DANCE_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
   "k-dance-pair": (s) => {
     const d = fromDrill("m-dance", s),
       d2 = fromDrill("m-dance", otherLightParty(s));
-    const partner: Who = byRole<Who>(s, {
-      H1: ["R1", "D"],
-      H2: ["R2", "D"],
-      M1: ["MT", "T"],
-      M2: ["OT", "T"],
-      R1: ["H1", "H"],
-      R2: ["H2", "H"],
-      MT: ["M1", "D"],
-      OT: ["M2", "D"],
+    const partner = byRole<Role>(s, {
+      H1: "R1",
+      H2: "R2",
+      M1: "MT",
+      M2: "OT",
+      R1: "H1",
+      R2: "H2",
+      MT: "M1",
+      OT: "M2",
     });
     /** You and your pair partner at spot p, with the pair stack on you both. */
-    const pair = (p: Point, z: ZoneShape, who: Who = partner): Preview => {
+    const pair = (p: Point, z: ZoneShape, who: Role = partner): Preview => {
       const q = pairDrawn(p),
-        two = cluster(q, [[s, markJobType(partyOf(s).jobType)], who], q === p ? 2 : 1);
+        two = cluster(q, [s, who], q === p ? 2 : 1);
       return show([stackHit(two), ...two], [z]);
     };
     const own = zoneCenter(d.zone),
@@ -95,21 +95,15 @@ export const DANCE_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       all = ring(ALL, 9, 0, 45);
     // The third answer: a healer's goes to the tank's spot, a melee's to the healer's outer spot, a
     // ranged's to the tank's inner spot.
-    const third = byRole<[Point, Who]>(s, {
-      H1: [
-        [62, 50],
-        ["MT", "T"],
-      ],
-      H2: [
-        [62, 50],
-        ["MT", "T"],
-      ],
-      M1: [DANCE_PAIRS.H1, ["R1", "D"]],
-      M2: [DANCE_PAIRS.H2, ["R2", "D"]],
-      R1: [DANCE_PAIRS.MT, ["MT", "T"]],
-      R2: [DANCE_PAIRS.OT, ["OT", "T"]],
-      MT: [DANCE_PAIRS.H1, ["H1", "H"]],
-      OT: [DANCE_PAIRS.H2, ["H2", "H"]],
+    const third = byRole<[Point, Role]>(s, {
+      H1: [[62, 50], "MT"],
+      H2: [[62, 50], "MT"],
+      M1: [DANCE_PAIRS.H1, "R1"],
+      M2: [DANCE_PAIRS.H2, "R2"],
+      R1: [DANCE_PAIRS.MT, "MT"],
+      R2: [DANCE_PAIRS.OT, "OT"],
+      MT: [DANCE_PAIRS.H1, "H1"],
+      OT: [DANCE_PAIRS.H2, "H2"],
     });
     return {
       ...d,

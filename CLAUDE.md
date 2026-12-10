@@ -644,7 +644,8 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Overlay**: a piece drawn on the arena (an attack, a weapon, a tag, a player mark); `Shape`
   draws one.
 - **Mark**: a player's mark on the arena, or the boss (`BossMark`). A player mark
-  (`{t:"mark"}`) has its `label` (the role name it shows) and its `jobType` (its colour).
+  (`{t:"mark"}`, `MarkOverlay`) has its `label`, the role it shows; its colour is that
+  role's job type's.
 - **Party**: the other seven players on the arena, each at their spot (`Step.party`,
   `Scene.party`). They go to a step's spot once you answer it; `early` players go when it is asked.
   The **rest formation** is where everyone, you too, stands between mechanics (`restSpot`): the

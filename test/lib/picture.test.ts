@@ -1,6 +1,7 @@
 import { assert, test } from "vitest";
 import { TARGET_R } from "../../src/lib/drawSizes";
 import { dist, polar } from "../../src/lib/geometry";
+import { partyOf } from "../../src/lib/party";
 import {
   ALL,
   around,
@@ -35,21 +36,13 @@ import { TEST_FIGHT } from "../fixtures/testFight";
 /** The test fight's sizes, for the other players' routes. */
 const SIZES: PartySizes = { reach: { hitbox: 10, melee: 18 }, rockR: 5 };
 
-test("the party lists hold every role once, each with its job type colour", () => {
-  assert.deepEqual(
-    ALL.map(([l]) => l),
-    ["MT", "OT", "M1", "M2", "H1", "H2", "R1", "R2"],
-  );
+test("the party lists hold every role once, and each light party list is that light party", () => {
+  assert.deepEqual(ALL, ["MT", "OT", "M1", "M2", "H1", "H2", "R1", "R2"]);
   assert.deepEqual([...TANKS, ...NONTANK], ALL);
-  assert.sameMembers(
-    [...G1, ...G2].map(([l]) => l),
-    ALL.map(([l]) => l),
-  );
-  assert.sameMembers(
-    PAIRED.map(([l]) => l),
-    ALL.map(([l]) => l),
-  );
-  for (const [l, r] of ALL) assert.equal(r, l === "MT" || l === "OT" ? "T" : l[0] === "H" ? "H" : "D");
+  assert.sameMembers([...G1, ...G2], [...ALL]);
+  for (const x of G1) assert.equal(partyOf(x).lp, 1);
+  for (const x of G2) assert.equal(partyOf(x).lp, 2);
+  assert.sameMembers([...PAIRED], [...ALL]);
 });
 
 test("a cluster packs its marks around its middle, and a ring puts them all at one distance", () => {
@@ -70,7 +63,7 @@ test("a cluster packs its marks around its middle, and a ring puts them all at o
 });
 
 test("spotsOf and meteorMarks read only the player marks", () => {
-  const os: Overlay[] = [tag(50, 8, "A TAG"), mark(30, 40, "H1", "H"), target([1, 2]), mark(70, 40, "H2", "H")];
+  const os: Overlay[] = [tag(50, 8, "A TAG"), mark(30, 40, "H1"), target([1, 2]), mark(70, 40, "H2")];
   assert.deepEqual(spotsOf(os), [
     [30, 40],
     [70, 40],
@@ -92,7 +85,7 @@ test("an order number on a target sits down and to the right, on the target's ed
 });
 
 test("yourSpot finds your mark, and fails when the scene draws none", () => {
-  assert.deepEqual(yourSpot([mark(20, 30, "R1", "D")], "R1"), [20, 30]);
+  assert.deepEqual(yourSpot([mark(20, 30, "R1")], "R1"), [20, 30]);
   assert.throws(() => yourSpot([], "R1"), "no mark for R1");
 });
 
@@ -104,7 +97,7 @@ test("around stacks every other player with you", () => {
 });
 
 test("a preview draws you in your job type's colour, with the attack it assumes under you", () => {
-  assert.deepEqual(you("OT", [1, 2]), { t: "mark", x: 1, y: 2, label: "OT", jobType: "T" });
+  assert.deepEqual(you("OT", [1, 2]), { t: "mark", x: 1, y: 2, label: "OT" });
   assert.deepEqual(youAt("H1", [10, 20]).zones, [{ c: [10, 20], r: 5 }]);
   assert.deepEqual(youIn("H1", { c: [30, 30], r: 4 }).pieces, [you("H1", [30, 30])]);
   const attack = target([5, 5]);
@@ -140,9 +133,9 @@ test("drillPicture draws a legacy drill's own players: the start ones, and with 
     start = drillPicture(drill, "H1", null, 0, { ...SIZES, legacy: { after: false } }),
     after = drillPicture(drill, "H1", null, 0, { ...SIZES, legacy: { after: true } });
   assert.deepEqual(plain.overlays, []);
-  assert.deepEqual(start.overlays, [mark(50, 30, "MT", "T")]);
+  assert.deepEqual(start.overlays, [mark(50, 30, "MT")]);
   assert.deepEqual(start.after, plain.after);
-  assert.deepEqual(after.after, [mark(60, 30, "OT", "T"), you("H1", [50, 80])]);
+  assert.deepEqual(after.after, [mark(60, 30, "OT"), you("H1", [50, 80])]);
 });
 
 test("drillPicture fails on a step whose zone depends on earlier answers", () => {

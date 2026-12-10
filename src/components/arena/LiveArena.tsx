@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { arenaPieces, type ClockFacts } from "../../lib/arenaPieces";
 import { round2 } from "../../lib/geometry";
-import { markJobType, partyOf } from "../../lib/party";
 import { portalEdgeOf, type SplitEase, type SplitView, shownX, splitFramingOf } from "../../lib/splitFraming";
 import { cn } from "../../lib/utils";
 import type { Point, Scene, StepResult, Zone } from "../../types";
@@ -169,7 +168,7 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
             {a.others.map(([who, [x, y]]) => (
               // A mark over the boss's facing arrow fades while a step asks about his facing (arena.css).
               <g key={who} data-faded={a.faded.has(who) || undefined}>
-                <Shape overlay={{ t: "mark", x, y, label: who, jobType: markJobType(partyOf(who).jobType) }} />
+                <Shape overlay={{ t: "mark", x, y, label: who }} />
               </g>
             ))}
             {a.marked.map(([who, [x, y]]) => (

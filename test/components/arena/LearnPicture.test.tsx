@@ -22,7 +22,7 @@ test("the correct area shows in green only after the answer", () => {
 test("after the answer, each other tethered player has a lighter tether from their portal to their mark", () => {
   // H1 with a mark of its own; three others stand at their spots, two of them tethered.
   const fig: Picture = {
-    overlays: [{ t: "mark", x: 25, y: 60, label: "H1", jobType: "H" }],
+    overlays: [{ t: "mark", x: 25, y: 60, label: "H1" }],
     answer: [{ c: [25, 60], r: 5 }],
     party: { MT: [25, 20], M1: [30, 40], R1: [25, 80] },
     tethers: { party: { MT: [5, 20], R1: [5, 80] } },
@@ -74,7 +74,7 @@ test("on a split arena the question shows the whole split, and the answer frames
     (container.querySelector("rect.floor")?.parentElement as HTMLElement | null)?.style.transform ?? "";
   // H1 on the west platform, with an answer there too.
   const fig: Picture = {
-    overlays: [{ t: "mark", x: 25, y: 60, label: "H1", jobType: "H" }],
+    overlays: [{ t: "mark", x: 25, y: 60, label: "H1" }],
     split: true,
     answer: [{ c: [25, 40], r: 5 }],
     options: [{ pieces: [], zones: [{ c: [25, 40], r: 5 }] }],
@@ -93,7 +93,7 @@ const glowing = (c: HTMLElement): string[] => [...c.querySelectorAll("g.you .mk 
 
 test("your mark has its glow, whether the picture draws it or stands you with the party", () => {
   const fig: Picture = {
-    overlays: [{ t: "mark", x: 25, y: 60, label: "H1", jobType: "H" }],
+    overlays: [{ t: "mark", x: 25, y: 60, label: "H1" }],
     party: { MT: [25, 20] },
   };
   assert.deepEqual(glowing(render(<LearnPicture fig={fig} answered you="H1" label="x" />).container), ["H1"]);
@@ -108,7 +108,7 @@ test("your mark has its glow, whether the picture draws it or stands you with th
 });
 
 test("with no role given, every mark is drawn alike, with no glow", () => {
-  const fig: Picture = { overlays: [{ t: "mark", x: 25, y: 60, label: "H1", jobType: "H" }] };
+  const fig: Picture = { overlays: [{ t: "mark", x: 25, y: 60, label: "H1" }] };
   assert.deepEqual(glowing(render(<LearnPicture fig={fig} answered label="x" />).container), []);
 });
 
@@ -116,7 +116,7 @@ test("a head marker on you shows over your glow", () => {
   const fig: Picture = {
     overlays: [
       { t: "meteorMark", x: 25, y: 60 },
-      { t: "mark", x: 25, y: 60, label: "H1", jobType: "H" },
+      { t: "mark", x: 25, y: 60, label: "H1" },
     ],
   };
   const marks = render(<LearnPicture fig={fig} answered you="H1" label="x" />).container.querySelector('[data-layer="marks"]');

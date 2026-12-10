@@ -19,7 +19,7 @@ export const WALL_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       ot = WALL_INVULN_TANKS[0].OT,
       stack = cluster([30, 66], NONTANK, 3);
     const spread = ring(NONTANK, 26, 60, 48),
-      tankMarks = [mark(mt[0], mt[1], "MT", "T"), mark(ot[0], ot[1], "OT", "T")];
+      tankMarks = [mark(mt[0], mt[1], "MT"), mark(ot[0], ot[1], "OT")];
     return {
       overlays: tankMarks,
       boss: BOSS,
