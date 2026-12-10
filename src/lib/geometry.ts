@@ -1,5 +1,5 @@
 // Arena geometry. The arena is 100 x 100 units, north is up, y grows south.
-import type { Overlay, Point, Step, StepResult, TakeTether, Zone, ZoneShape } from "../types";
+import type { CircleZone, Overlay, Point, PolyShape, RectZone, Step, StepResult, TakeTether, Zone, ZoneShape } from "../types";
 
 /** Turn a point a quarter turn clockwise about the arena center, `quarterTurns` times. */
 export function rot(p: Point, quarterTurns: number): Point {
@@ -14,17 +14,37 @@ export function rot(p: Point, quarterTurns: number): Point {
   return [x, y];
 }
 
-/** A zone turned a quarter turn `quarterTurns` times. A rule zone (`fn`) is not turned: its rule
-    reads turned points itself. */
+/** A circle, a rectangle or a polygon turned a quarter turn `quarterTurns` times, keeping its look. */
+function rotShape<S extends CircleZone | RectZone | PolyShape>(sh: S, quarterTurns: number): S {
+  if ("c" in sh) return { ...sh, c: rot(sh.c, quarterTurns) };
+  if ("poly" in sh)
+    return {
+      ...sh,
+      poly: sh.poly.map((p) => rot(p, quarterTurns)),
+      ...(sh.hole ? { hole: sh.hole.map((p) => rot(p, quarterTurns)) } : {}),
+    };
+  const a = rot([sh.rect[0], sh.rect[1]], quarterTurns),
+    b = rot([sh.rect[2], sh.rect[3]], quarterTurns);
+  return { ...sh, rect: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])] };
+}
+
+/** A zone turned a quarter turn `quarterTurns` times. A rule zone turns its shapes, its holes and
+    its label, and its rule reads a turned point by turning it back first. */
 export function rotZone(z: Zone, quarterTurns: number): Zone {
+  if (!quarterTurns) return z;
   // TS note: `"fn" in z` checks for a field at run time. TypeScript also uses it to narrow
-  // the type: after this line, z is a CircleZone or a RectZone, never a RuleZone.
+  // the type: inside this branch z is a RuleZone, after it a CircleZone or a RectZone.
   // It plays the same role as `if (z is RuleZone r)` pattern matching in C#.
-  if ("fn" in z || !quarterTurns) return z;
-  if ("c" in z) return { c: rot(z.c, quarterTurns), r: z.r };
-  const a = rot([z.rect[0], z.rect[1]], quarterTurns),
-    b = rot([z.rect[2], z.rect[3]], quarterTurns);
-  return { rect: [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[0], b[0]), Math.max(a[1], b[1])] };
+  if ("fn" in z) {
+    const back = (4 - (quarterTurns % 4)) % 4;
+    return {
+      fn: (p) => z.fn(rot(p, back)),
+      label: rot(z.label, quarterTurns),
+      show: z.show.map((sh) => rotShape(sh, quarterTurns)),
+      ...(z.holes ? { holes: z.holes.map((h) => rotShape(h, quarterTurns)) } : {}),
+    };
+  }
+  return rotShape(z, quarterTurns);
 }
 
 /** Turn anything with x/y (and x2/y2, or a facing f) a quarter turn `quarterTurns` times. */
@@ -133,8 +153,34 @@ export const rotTakeTether = (t: TakeTether, quarterTurns: number): TakeTether =
   portal: rotOverlay(t.portal, quarterTurns),
   rock: rot(t.rock, quarterTurns),
 });
-/** The zone a step asks for: its fixed zone, or the zone built from the answers so far. */
-export const stepZone = (step: Step, results: StepResult[]): Zone | undefined => (step.zoneFrom ? step.zoneFrom(results) : step.zone);
+/** The zone a step asks for: its fixed zone, or the zone built from the answers so far. A
+    free-for-all spread (`Step.spread.freeForAll`) also cuts out a spread around every other player
+    with a spot in the step's `party`. */
+export function stepZone(step: Step, results: StepResult[]): Zone | undefined {
+  const z = step.zoneFrom ? step.zoneFrom(results) : step.zone;
+  return z && step.spread?.freeForAll ? clearOfOthers(z, step) : z;
+}
+/** Zone z with a circle of the step's spread radius cut out around each other player's spot. */
+function clearOfOthers(z: Zone, step: Step): Zone {
+  const r = step.spread?.r ?? 0;
+  const holes: CircleZone[] = Object.values(step.party ?? {}).flatMap((p) => (Array.isArray(p) ? [{ c: p, r }] : []));
+  if (!holes.length) return z;
+  const fn = (p: Point): boolean => inZone(p, z) && holes.every((h) => dist(p, h.c) >= r);
+  const center = zoneCenter(z),
+    label = fn(center) ? center : (openNear(center, fn) ?? center);
+  return "fn" in z ? { ...z, fn, label, holes: [...(z.holes ?? []), ...holes] } : { fn, label, show: [z], holes };
+}
+/** A spot near t where fn holds: the first one on rings going out from t, half a unit apart, each
+    tried every 10 degrees from north. Null when there is none within 60 units. Quicker than
+    nearestTo, for a spot that need not be the exact nearest. */
+export function openNear(t: Point, fn: (p: Point) => boolean): Point | null {
+  for (let r = 0.5; r <= 60; r += 0.5)
+    for (let a = 0; a < 360; a += 10) {
+      const p = polar(a, r, t);
+      if (fn(p)) return p;
+    }
+  return null;
+}
 export const inArena = (p: Point): boolean => p[0] >= 0 && p[0] <= 100 && p[1] >= 0 && p[1] <= 100;
 
 /** True for an overlay that hurts the players inside it. A soft lane only shows where something

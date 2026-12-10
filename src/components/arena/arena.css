@@ -551,6 +551,10 @@
   .arena .zone.edge {
     fill: none;
   }
+  /* A hole's edge, where a free-for-all spread cuts a player's spread out of the area: no fill. */
+  .arena .zone.cut {
+    fill: none;
+  }
   .arena .zone.missedCorrect {
     fill: oklch(0.496 0.108 156.526 / 0.16);
     stroke: var(--arena-green);

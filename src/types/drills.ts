@@ -99,6 +99,24 @@ export interface Step {
   /** Where each other player's knockback comes from at this step's hit, when it is not
       `knock.from`: each Arena Split tower knocks its own soakers. */
   partyKnock?: Partial<Record<Role, Point>>;
+  /** This step is a spread: when it hits, a circle goes off on each spreader. No player may stand
+      in another one's circle: the site places the players that way (spreadSpots), and the safety
+      tests check it for every fight. */
+  spread?: Spread;
+}
+
+/** A spread: the radius of each player's circle, who carries one, and whether your correct area
+    must stay clear of the others. */
+export interface Spread {
+  /** The circle's radius, in arena units: the fight's attack size. */
+  r: number;
+  /** The players who carry a circle. Left out: every player. The others (the tanks who share a
+      buster while the rest spread) may stand together, but out of every circle. */
+  on?: readonly Role[];
+  /** A free-for-all spread, with no set spots: a spot is correct when it is in the step's zone and
+      `r` away from every other player who has a spot in `party`. The engine cuts those circles out
+      of the zone (stepZone). Left out, the step's own zone decides alone. */
+  freeForAll?: boolean;
 }
 
 /** Where another player stands: a spot in the scene's own units, or "you": with you, where the

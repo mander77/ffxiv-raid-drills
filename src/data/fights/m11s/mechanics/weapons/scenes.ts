@@ -2,12 +2,13 @@
 // Weapons scenes, the held weapon, the cleaves and gusts, and Raw Steel Trophy for a tank.
 
 import { addVec, angOf, CENTER, dist, inArena, leftOf, polar, unit } from "../../../../../lib/geometry";
-import { isTank, otherTank, partyBy } from "../../../../../lib/party";
+import { isTank, otherTank, partyBy, ROLE_NAMES } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
 import { byJobType, byLp, byRole, byTank } from "../../../../../lib/roles";
-import type { Boss, Drill, Lines, Overlay, Point, Role, Scene, Step, Zone } from "../../../../../types";
+import type { Boss, Drill, Lines, Overlay, Point, Role, Scene, Spread, Step, Zone } from "../../../../../types";
 import {
+  AXE_SPREAD_R,
   axeHit,
   axeStack,
   gust,
@@ -412,6 +413,8 @@ function axeHits(role: Role): { reveal: Overlay[]; hits: Overlay[] } {
   const hits = [rawSteelBuster(AXE_TANKS), ...others.map(([, p]) => rawSteelImpact(p))];
   return { reveal: [...hits, rawSteelImpact(AXE_SPREAD_SPOTS[role])], hits };
 }
+/** The axe's spread: a circle on each of the six who are not tanks. The tanks stack, out of every circle. */
+const AXE_SPREAD: Spread = { r: AXE_SPREAD_R, on: ROLE_NAMES.filter((x) => !isTank(x)) };
 /* Raw Steel Trophy, scythe: three cleaves. A 90-degree cone on each tank (MT at 317 degrees, OT
    at 43), and a 45-degree cone behind him that the rest of the party shares. The party's spot is
    inside that shared cone, outside his hitbox. */
@@ -448,6 +451,7 @@ function tankRawAxe(role: Role): Scene {
         reveal: [rawSteelBuster(AXE_TANKS), ...spreads],
         hits: spreads,
         party: { [other]: byTank(other, AXE_TANK_SPOTS), ...AXE_SPREAD_SPOTS },
+        spread: AXE_SPREAD,
       },
     ],
     rule: RAW_STEEL_RULE,
@@ -515,6 +519,7 @@ export const rawAxeDrill: Drill["build"] = (role) =>
             answer: [isTank(role) ? `In front of the boss, stacked with ${otherTank(role)}.` : asLine(axeSpreadOf(role))],
             ...axeHits(role),
             party: axeParty(role),
+            spread: AXE_SPREAD,
           },
         ],
         rule: RAW_STEEL_RULE,

@@ -1,7 +1,7 @@
 // A second, made-up fight for the tests: the smallest FightData that fills every tab and gives the
 // engine every optional part it reads (a pre-position, a boss turn and a step whose tell is his
-// facing, a Look Ahead step, a bait, a head marker, a rock on the clock, tethers, a split arena and
-// a crowd mechanic), in its own folder, with no change to the shared code. Its names and numbers
+// facing, a Look Ahead step, a bait, a head marker, a free-for-all spread, a rock on the clock,
+// tethers, a split arena and a crowd mechanic), in its own folder, with no change to the shared code. Its names and numbers
 // are the tests' own choice, not a real fight.
 import type { FightEntry } from "../../../src/data/fights";
 import { finishFight, timelineCategories } from "../../../src/lib/fightBuild";
@@ -59,12 +59,22 @@ const SPREAD: Record<Role, Point> = {
   R2: [50, 65],
 };
 
-/** The test spread for a role, with the party: you go south, the others to their own spots. With
+/** The test spread's radius: the tests' own choice. */
+const SPREAD_R = 12;
+
+/** The test spread for a role, with the party: a free-for-all, so you go south, clear of the
+    others' spreads (R2's cuts the top of your area), and the others go to their own spots. With
     `twice`, a second step stacks everyone with you southeast, for the engine tests of a mechanic
     with more than one step. */
 const spreadScene = (role: Role, twice = false): Scene => {
   const steps: Step[] = [
-    { question: "Click your test spot.", zone: { c: [50, 80], r: 10 }, answer: ["South."], party: partyBy(role, (who) => SPREAD[who]) },
+    {
+      question: "Click your test spot.",
+      zone: { c: [50, 80], r: 10 },
+      answer: ["South."],
+      party: partyBy(role, (who) => SPREAD[who]),
+      spread: { r: SPREAD_R, freeForAll: true },
+    },
   ];
   if (twice)
     steps.push({

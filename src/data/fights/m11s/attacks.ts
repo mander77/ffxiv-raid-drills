@@ -38,6 +38,9 @@ export const ORBITAL_LANE = yalms(bossmod("OrbitalOmenRect").width);
 /** Every spread and stack: Raw Steel, Comet, Crushing Comet, Eye of the Hurricane and Massive
     Meteor ("range 6 circle": CometSpread, the same size as the others). */
 export const SPREAD_R = yalms(bossmod("CometSpread").range);
+/** Raw Steel Trophy, axe: the spread on each of the six who are not tanks (RawSteelAxeImpact,
+    "range 6 circle"). */
+export const AXE_SPREAD_R = yalms(bossmod("RawSteelAxeImpact").range);
 /** A Void Stardust puddle (Cometite, "range 6 circle"). */
 export const PUDDLE_R = yalms(bossmod("Cometite").range);
 /** A Void Stardust puddle as it drops. It stays on the floor for its cast (Cometite, 3.0 s),

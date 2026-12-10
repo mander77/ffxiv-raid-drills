@@ -9,8 +9,7 @@ import { DANCE_LINES } from "./plan";
 const DANCE_PAIR_R = 5;
 /** A pair spot's correct area: a circle around it, as big as DANCE_PAIR_R allows while it stays
     clear of every Hurricane Explosion line. The inner spots (MT and M1, OT and M2) sit close to
-    two lines, so theirs is smaller. A circle turns with the drill, as an area made of a rule
-    would not. */
+    two lines, so theirs is smaller. */
 export function dancePairZone(c: Point): CircleZone {
   const lines = DANCE_LINES.map((l) => hurricaneLine([l.x, l.y], [l.x2, l.y2]));
   const clear = (r: number): boolean =>

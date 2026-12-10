@@ -2,10 +2,11 @@
 // marker, and the random rolls.
 
 import { far } from "../../../../../lib/areas";
-import { addVec, DEG, dist, inArena, polar } from "../../../../../lib/geometry";
+import { addVec, DEG, inArena } from "../../../../../lib/geometry";
 import { partyOf } from "../../../../../lib/party";
 import { random } from "../../../../../lib/random";
-import { assertEveryKey, byHealer } from "../../../../../lib/roles";
+import { byHealer } from "../../../../../lib/roles";
+import { spreadSpots } from "../../../../../lib/spread";
 import type { Boss, PartySpots, Point, Role } from "../../../../../types";
 import { HITBOX, SPREAD_R } from "../../attacks";
 import { COMET_FIXED } from "../../spots";
@@ -65,16 +66,6 @@ export const cometOpen = (c: Point, f: number): ((p: Point) => boolean) => {
   const fixed = fixedAround(c, f);
   return (p) => inArena(p) && far(p, c, HITBOX + 2.5) && fixed.every((m) => far(p, m.p, SPREAD_R));
 };
-/** An open spot near t: the first one on rings going out from it, half a unit apart. Quicker than
-    nearestTo, for the other players' spots, which need no exact nearest. */
-function nearOpen(t: Point, fn: (p: Point) => boolean): Point | null {
-  for (let r = 0.5; r <= 60; r += 0.5)
-    for (let a = 0; a < 360; a += 10) {
-      const p = polar(a, r, t);
-      if (fn(p)) return p;
-    }
-  return null;
-}
 /** Where the other players spread for Comet: the tanks and melee on their fixed spots, each
     healer in their own gap, R1 in the gap in front of him and R2 in the gap behind him (owner,
     2026-11-27). */
@@ -90,42 +81,30 @@ export function cometParty(role: Role, c: Point, f: number): PartySpots {
 }
 /** The players who spread to the open gaps, in the order they pick one. */
 const OPEN_ROLES = ["H1", "H2", "R1", "R2"] as const;
-/** The Comet spots of the healers and ranged around a boss at c facing f: each in their first open
-    gap that nobody before them took (H1, H2, R1, then R2), or the open spot nearest it. Next to a
-    wall a gap can be off the arena, so two players could fall back to one gap: each takes a spot
-    a spread away from the others, and a player's drill shows the same spot the others see them on. A gap next to a
-    wall takes a search, so each pattern is found once. */
-export function openSpots(c: Point, f: number): Record<"H1" | "H2" | "R1" | "R2", Point> {
+type OpenRole = (typeof OPEN_ROLES)[number];
+/** The Comet spots of the healers and ranged around a boss at c facing f (spreadSpots): each in
+    their first open gap that nobody before them took (H1, H2, R1, then R2), or the open spot
+    nearest it, a spread away from the others. Next to a wall a gap can be off the arena, so two
+    players could fall back to one gap. A player's drill shows the same spot the others see them
+    on. A gap next to a wall takes a search, so each pattern is found once. */
+export function openSpots(c: Point, f: number): Record<OpenRole, Point> {
   const key = [c[0], c[1], f].join(),
     known = OPEN_SPOTS.get(key);
   if (known) return known;
-  const open = cometOpen(c, f),
-    gaps = gapsAround(c, f),
-    spots: Partial<Record<"H1" | "H2" | "R1" | "R2", Point>> = {};
-  // A mark a little in from the wall, so all of it shows (the app's choice), and a spread away
-  // from every player who picked before, so no spread hits another player.
-  const free = (p: Point): boolean =>
-    open(p) &&
-    Math.min(p[0], p[1], 100 - p[0], 100 - p[1]) >= MARK_APART / 2 &&
-    Object.values(spots).every((q) => !q || dist(p, q) >= SPREAD_R);
-  for (const x of OPEN_ROLES) {
-    const pref = OPEN_GAPS[x].map((i) => gaps[i]);
-    spots[x] = pref.find(free) ?? nearOpen(pref[0], free) ?? pref[0];
-  }
-  assertEveryKey(OPEN_ROLES, spots);
+  const gaps = gapsAround(c, f),
+    gapsOf = (x: OpenRole): Point[] => OPEN_GAPS[x].map((i) => gaps[i]);
+  const prefs = { H1: gapsOf("H1"), H2: gapsOf("H2"), R1: gapsOf("R1"), R2: gapsOf("R2") };
+  const spots = spreadSpots(OPEN_ROLES, prefs, cometOpen(c, f), SPREAD_R);
   OPEN_SPOTS.set(key, spots);
   return spots;
 }
-const OPEN_SPOTS = new Map<string, Record<"H1" | "H2" | "R1" | "R2", Point>>();
+const OPEN_SPOTS = new Map<string, Record<OpenRole, Point>>();
 
-/** How far in from the wall a Comet spot is at least, twice over, so all of its mark shows: a mark
-    is 4.8 units across. The app's choice. */
-const MARK_APART = 5;
 /** The gaps each healer and ranged prefers for Comet, first choice first: H1 the one on his left,
     H2 on his right, R1 the one in front of him, R2 behind him (owner, 2026-11-27). */
 const OPEN_GAPS = { H1: [3, 1, 0, 2], H2: [1, 3, 0, 2], R1: [0, 2, 3, 1], R2: [2, 0, 1, 3] } as const;
 /** Your role as one who spreads in the gaps for Comet: a healer or a ranged. */
-export const openSpotter = (role: Role): "H1" | "H2" | "R1" | "R2" => {
+export const openSpotter = (role: Role): OpenRole => {
   if (role !== "H1" && role !== "H2" && role !== "R1" && role !== "R2") throw new Error(`${role} has a fixed Comet spot`);
   return role;
 };

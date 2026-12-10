@@ -24,17 +24,16 @@ export function drawnMatchesRule(z: Zone): void {
   if (!("fn" in z)) throw new Error("a rule zone");
   const polys = z.show.flatMap((sh) => ("poly" in sh ? [sh] : []));
   assert.isAbove(polys.length, 0, "the area is drawn");
-  // A ring's hole is not part of its area.
+  // A ring's hole is not part of its area, and neither is a hole the zone cuts out (RuleZone.holes).
   const near = (pt: Point, sh: PolyShape): boolean => nearEdge(pt, sh.poly, 0.8) || Boolean(sh.hole && nearEdge(pt, sh.hole, 0.8));
   const inside = (pt: Point, sh: PolyShape): boolean => inPoly(pt, sh.poly) && !(sh.hole && inPoly(pt, sh.hole));
+  const holes = z.holes ?? [];
+  const nearHole = (pt: Point): boolean => holes.some((h) => Math.abs(dist(pt, h.c) - h.r) < 0.8);
+  const inHole = (pt: Point): boolean => holes.some((h) => dist(pt, h.c) < h.r);
   for (let x = 0; x <= 100; x++)
     for (let y = 0; y <= 100; y++) {
       const pt: Point = [x, y];
-      if (polys.some((sh) => near(pt, sh))) continue;
-      assert.equal(
-        polys.some((sh) => inside(pt, sh)),
-        inZone(pt, z),
-        `drawn area and rule disagree at ${pt}`,
-      );
+      if (polys.some((sh) => near(pt, sh)) || nearHole(pt)) continue;
+      assert.equal(polys.some((sh) => inside(pt, sh)) && !inHole(pt), inZone(pt, z), `drawn area and rule disagree at ${pt}`);
     }
 }
