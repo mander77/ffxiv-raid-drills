@@ -5,7 +5,8 @@ test("the picture holds the 100 by 100 floor, with room around it", () => {
   assert.isBelow(ARENA_VIEW.x, 0);
   assert.isAbove(ARENA_VIEW.x + ARENA_VIEW.width, 100);
   assert.equal(ARENA_ASPECT, ARENA_VIEW.width / ARENA_VIEW.height);
-  assert.equal(FLOOR_TOP, `${(6 / 110) * 100}%`);
+  // The floor's top is in container units, a share of the picture's width: 6 of 108 units.
+  assert.equal(FLOOR_TOP, `${(6 / 108) * 100}cqw`);
   assert.equal(FLOOR_SIDE, `${(4 / 108) * 100}%`);
 });
 
@@ -21,8 +22,9 @@ test("eight waymarks, A to D round and 1 to 4 square, all on the floor", () => {
 });
 
 test("a side column is never shorter than the floor", () => {
-  // happy-dom drops a max() style, so the rule is checked as text.
-  const top = `${(6 / 110) * 100}%`;
-  assert.equal(sideColumnHeight(576), `max(calc(100% - ${top} - ${(4 / 110) * 100}%), calc(576px - ${top}))`);
-  assert.equal(sideColumnHeight(undefined), `calc(100% - ${top} - ${(4 / 110) * 100}%)`);
+  // happy-dom drops a max() style, so the rule is checked as text. The floor is 100 of the
+  // picture's 108 units across, and as tall as it is wide.
+  const floor = `${(100 / 108) * 100}cqw`;
+  assert.equal(sideColumnHeight(576), `max(${floor}, calc(576px - ${(6 / 108) * 100}cqw))`);
+  assert.equal(sideColumnHeight(undefined), floor);
 });

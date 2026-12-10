@@ -34,9 +34,17 @@ function pct(part: number, whole: number): string {
   return `${(part / whole) * 100}%`;
 }
 
-/** The floor's top and bottom in the picture, as shares of the frame, for the side columns. */
-export const FLOOR_TOP = pct(-ARENA_VIEW.y, ARENA_VIEW.height);
-const FLOOR_BOTTOM = pct(ARENA_VIEW.height + ARENA_VIEW.y - 100, ARENA_VIEW.height);
+/** A share of the picture's width, in container units: `ArenaFrame`'s picture is a size container
+    (`@container`), so 100cqw is its width inside it. A length in cqw holds when what the picture
+    holds (a long side column, a timeline card's list) makes it taller than the arena. */
+function cqw(part: number): string {
+  return `${(part / ARENA_VIEW.width) * 100}cqw`;
+}
+
+/** The floor's top in the picture, in container units, for what sits against the floor inside it. */
+export const FLOOR_TOP = cqw(-ARENA_VIEW.y);
+/** The floor's height, in container units. */
+const FLOOR_HEIGHT = cqw(100);
 /** How far the floor's right edge is from the frame's left, and its left edge from the frame's right. */
 export const FLOOR_RIGHT = pct(-ARENA_VIEW.x + 100, ARENA_VIEW.width);
 export const FLOOR_LEFT_FROM_RIGHT = pct(ARENA_VIEW.width + ARENA_VIEW.x, ARENA_VIEW.width);
@@ -46,9 +54,7 @@ export const FLOOR_LEFT_FROM_RIGHT = pct(ARENA_VIEW.width + ARENA_VIEW.x, ARENA_
 export const FLOOR_SIDE = pct(-ARENA_VIEW.x, ARENA_VIEW.width);
 
 /** The CSS height of a side column. It starts at the floor's top and ends at the floor's bottom, or,
-    given the room from the frame's top to the bottom of the screen, there when that is lower.
-    Percentages are shares of the picture's height, as the column's `top` is. */
+    given the room from the frame's top to the bottom of the screen, there when that is lower. */
 export function sideColumnHeight(room: number | undefined): string {
-  const floor = `calc(100% - ${FLOOR_TOP} - ${FLOOR_BOTTOM})`;
-  return room === undefined ? floor : `max(${floor}, calc(${room}px - ${FLOOR_TOP}))`;
+  return room === undefined ? FLOOR_HEIGHT : `max(${FLOOR_HEIGHT}, calc(${room}px - ${FLOOR_TOP}))`;
 }

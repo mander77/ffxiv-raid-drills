@@ -7,6 +7,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
+/** The frame around the arena: it holds the picture grid, which holds the arena's box. */
+const frameOf = (arena: HTMLElement): HTMLElement => arena.parentElement?.parentElement?.parentElement as HTMLElement;
+
 /** A frame that starts `top` pixels down a screen `screen` pixels tall. */
 function frameAt(top: number, screenHeight: number, below = 0): HTMLElement {
   vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, top, 100, 100));
@@ -16,8 +19,7 @@ function frameAt(top: number, screenHeight: number, below = 0): HTMLElement {
       <p>arena</p>
     </ArenaFrame>,
   );
-  // The frame holds the picture box, which holds the arena.
-  return screen.getByText("arena").parentElement?.parentElement as HTMLElement;
+  return frameOf(screen.getByText("arena"));
 }
 
 test("the arena is as tall as the room down to the bottom of the screen", () => {
@@ -35,31 +37,21 @@ test("it never gets larger than 720 or smaller than 360 pixels", () => {
   assert.equal(frameAt(600, 700).style.maxWidth, "360px");
 });
 
-test("a column beside the arena sits against the floor's right edge, as tall as the floor", () => {
+// happy-dom drops a margin-top or a height in container units (cqw), so the column's top and its
+// fixed height are checked in the browser (e2e/layout.spec.ts: Learn's two kinds of card line up).
+/** The floor's height: 100 of the picture's 108 units across, in container units. */
+const FLOOR_HEIGHT = `${(100 / 108) * 100}cqw`;
+
+test("a column beside the arena sits against the floor's right edge", () => {
   render(
     <ArenaFrame beside={<p>controls</p>}>
       <p>arena</p>
     </ArenaFrame>,
   );
   const column = screen.getByText("controls").parentElement as HTMLElement;
-  // The floor ends at 104 of the picture's 108 units across, and runs from 6 to 106 of 110 down.
-  assert.equal(column.style.left, `calc(${(104 / 108) * 100}% + 0.5rem)`);
-  assert.equal(column.style.top, `${(6 / 110) * 100}%`);
-  assert.include(column.getAttribute("style"), `calc(100% - ${(6 / 110) * 100}% - ${(4 / 110) * 100}%)`);
-  assert.notInclude(column.getAttribute("style"), "max(");
-});
-
-test("tall side columns run on to the bottom of the screen, and the frame keeps their room", () => {
-  vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(new DOMRect(0, 200, 100, 100));
-  Object.defineProperty(window, "innerHeight", { configurable: true, value: 800 });
-  render(
-    <ArenaFrame tallSides beside={<p>list</p>}>
-      <p>arena</p>
-    </ArenaFrame>,
-  );
-  // 800 - 200 - 24 (the margin) = 576 pixels of room, which the frame keeps for the column.
-  const frame = screen.getByText("arena").parentElement?.parentElement as HTMLElement;
-  assert.equal(frame.style.minHeight, "576px");
+  // The floor ends at 104 of the picture's 108 units across.
+  assert.equal(column.style.marginLeft, `calc(${(104 / 108) * 100}% + 0.5rem)`);
+  assert.notInclude(column.getAttribute("style"), "min-height");
 });
 
 test("a column before the arena sits against the floor's left edge", () => {
@@ -70,8 +62,18 @@ test("a column before the arena sits against the floor's left edge", () => {
   );
   const column = screen.getByText("mechanic").parentElement as HTMLElement;
   // The floor starts at 4 of the picture's 108 units across: 104 units from the frame's right.
-  assert.equal(column.style.right, `calc(${(104 / 108) * 100}% + 0.5rem)`);
-  assert.equal(column.style.top, `${(6 / 110) * 100}%`);
+  assert.equal(column.style.marginRight, `calc(${(104 / 108) * 100}% + 0.5rem)`);
+});
+
+test("growing side columns are only never shorter than the floor, so they grow with what they hold", () => {
+  render(
+    <ArenaFrame growSides before={<p>answers</p>}>
+      <p>arena</p>
+    </ArenaFrame>,
+  );
+  const style = (screen.getByText("answers").parentElement as HTMLElement).getAttribute("style");
+  assert.include(style, `min-height: ${FLOOR_HEIGHT}`);
+  assert.notMatch(style ?? "", /(^|[^-])height:/);
 });
 
 test("what sits under the arena lines up with the floor's sides", () => {
@@ -92,7 +94,7 @@ test("a filling arena keeps its full size, however short the screen", () => {
       <p>arena</p>
     </ArenaFrame>,
   );
-  const frame = screen.getByText("arena").parentElement?.parentElement as HTMLElement;
+  const frame = frameOf(screen.getByText("arena"));
   assert.equal(frame.style.maxWidth, "720px");
   // What sits over it lines up with the floor's sides.
   assert.equal((screen.getByText("mechanic").parentElement as HTMLElement).style.marginInline, `${(4 / 108) * 100}%`);

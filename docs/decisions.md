@@ -508,7 +508,9 @@ make sure that each one still matches the code before you start it.
   - On a screen taller than the arena, the side columns of Practice, the full fight and Learn start at
     the floor's top and run on down to the bottom of the screen, so a list or an answer is not cut
     off at the floor (owner's choice, November 23; `tallSides` on `ArenaFrame`). They are never
-    shorter than the floor.
+    shorter than the floor. Learn's column grows with what it holds instead (`growSides`). The
+    columns share the picture's grid cell, so a column longer than the picture makes the page
+    longer, and they are placed in container units (cqw), so they stay put however tall it gets.
   - The player has two layouts, never a mix (owner's choice: the columns sit either both beside the
     arena or above and below it). Wide (lg, 1024 px and up): the mechanic against the floor on the
     left, the play bar over the casts coming up on the right. Narrower: one column, the cast bar
@@ -647,9 +649,16 @@ Do not propose these again unless the owner brings them up.
   question sat 32 px lower. `e2e/layout.spec.ts` checks both kinds at both sizes.
   - On a wide screen every card has Practice's layout (owner's choice): the question and the
     answers in a 20rem column against the arena's floor, lined up with its top, so the arena takes
-    the height the question took above it. The column scrolls when a long rule does not fit. A
-    timeline card puts its list where the floor is, in a box the arena's size (owner's choice
-    over giving mechanic cards the timeline card's full-width bar).
+    the height the question took above it. A timeline card puts its list where the floor is, in a
+    box the arena's size (owner's choice over giving mechanic cards the timeline card's full-width
+    bar).
+  - Nothing in a Learn card scrolls inside itself (owner's choice, December 10, issue #466). A long
+    column (the rule, the correct answer with its explanation, your pick) or a long timeline list
+    grows down the page, and the page scrolls. Only the bottom grows: the question, the first
+    answer and Lock In stay where #463 put them. Before, the column sat in a box cut off at the
+    bottom of the screen and scrolled inside it: at 1280 x 800, 75 of 102 cards did after Lock In
+    (r-24: 510 px of content in a 242 px box). `ArenaFrame`'s `growSides` makes its side columns
+    grow, and `e2e/layout.spec.ts` checks the longest timeline and mechanic cards at both sizes.
   - The line over the card ("Phase 1: Trophy Weapons · 0:18 · Card 4 of 102") has its own row
     below lg, over Back and Next, so a long phase name does not push the card down. A timeline
     card shows its phase, the phase of the ability nearest its time (`phaseNear`), not
@@ -709,8 +718,7 @@ Do not propose these again unless the owner brings them up.
     motion).
   - The rule comes right under the bar on a wide screen and just over the answers on a narrow
     one. After the answer the rule, then the correct answer with its explanation, then an
-    incorrect pick scroll into view, each only as far as it needs, in the column on a wide
-    screen and in the page on a narrow one. Your pick stays in full view with its tag; the
+    incorrect pick scroll the page into view, each only as far as it needs. Your pick stays in full view with its tag; the
     correct answer shows as much as still fits, at least its name and "Correct answer.".
     Before, the rule came after the answers and was often off the screen, so players did not
     know it was there (owner's report).

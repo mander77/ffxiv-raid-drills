@@ -2,7 +2,7 @@
 // not a wide one's, and never covers the arena's floor, a row of chips that does not fit fades its
 // edge, Learn's Rule box leaves your answer in view, Learn and the quick round keep their answers
 // on the screen, Learn's two kinds of card put the question and the answers in the same place,
-// the Cheat Sheet's timeline fits the screen, the header's Role box is easy to tap on a phone, and
+// a long Learn card grows down the page with nothing scrolling inside it, the Cheat Sheet's timeline fits the screen, the header's Role box is easy to tap on a phone, and
 // your own mark stands out on the arena.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { arenaOf } from "./arena";
@@ -147,8 +147,7 @@ test("a sideways scroll of the row of chips stays where the player put it", asyn
   expect(await row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 });
 
-// Learn after Lock In: the Rule box shows over the answers, and on a wide screen the answers
-// scroll in their own column under it. The answer you picked must stay in full view, its tag too,
+// Learn after Lock In: the Rule box shows over the answers, and the page scrolls. The answer you picked must stay in full view, its tag too,
 // with the Rule box over none of it, at each place in the list. Math.random is fixed at 0, so the
 // shuffle always gives the same order: as H2 on Raw Steel's axe card, the correct answer comes
 // last and is the tallest, with its explanation, so an incorrect pick in 1st place is the hardest
@@ -245,6 +244,40 @@ for (const screen of SCREENS) {
   });
 }
 
+/** The boxes in the page's main part that scroll up and down inside themselves: their content is
+    taller than the box (scrollHeight over clientHeight). */
+const innerScrolls = (page: Page): Promise<string[]> =>
+  page
+    .locator("main")
+    .evaluate((main) =>
+      [...main.querySelectorAll("*")]
+        .filter((el) => /auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight)
+        .map((el) => `${el.tagName} ${el.textContent?.slice(0, 40)}: ${el.scrollHeight} over ${el.clientHeight}`),
+    );
+
+// Learn's longest cards, with the most to show after Lock In: a timeline card (r-24, Ecliptic
+// Stampede's raidwide) and a mechanic card (Void Stardust's sprint). Nothing in the card scrolls
+// inside itself, before or after Lock In: a long column or list grows down the page.
+for (const screen of SCREENS) {
+  for (const card of ["r-24", "k-void-sprint"]) {
+    test(`on ${screen.name}, Learn's ${card} card grows down the page, with no box that scrolls inside it`, async ({ page }) => {
+      await fixedAsH2(page, screen.width, screen.height);
+      await page.goto(`/learn/${card}`);
+      const answers = page.getByRole("group", { name: "Answers" }).getByRole("button");
+      await expect(answers.first()).toBeVisible();
+      expect(await innerScrolls(page), "before Lock In").toEqual([]);
+      await answers.first().click();
+      await page.getByRole("button", { name: "Lock In" }).click();
+      await expect(page.getByRole("note")).toBeVisible();
+      expect(await innerScrolls(page), "after Lock In").toEqual([]);
+      // The page scrolls instead: the card is taller than the screen, and the footer comes after it.
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBeGreaterThan(screen.height);
+      const [last, footer] = [await answers.last().boundingBox(), await page.getByRole("contentinfo").boundingBox()];
+      expect(last && footer && last.y + last.height <= footer.y).toBe(true);
+    });
+  }
+}
+
 test("on a phone, a Learn pick scrolls the picture into view, with the answers and Lock In still on the screen", async ({ page }) => {
   await fixedAsH2(page, 375, 812);
   await page.goto("/learn/k-raw-axe");
@@ -262,9 +295,9 @@ test("on a phone, a Learn pick scrolls the picture into view, with the answers a
 // The quick round: after each answer, the other answers fold away, and the correct answer and
 // your pick are in view. On a phone both are in full view, the correct answer with its
 // explanation, and every answer is on the screen when a card opens, before the picture. Beside a
-// wide screen's arena the answers scroll in a column that can be shorter than both together:
-// your pick stays in full view, and the correct answer shows at least its name and "Correct
-// answer."; the rest of its explanation is one scroll away in the column. Math.random is fixed at
+// wide screen's arena the column can run past the bottom of the screen: your pick stays in full
+// view, and the correct answer shows at least its name and "Correct answer."; the rest of its
+// explanation is one scroll of the page away. Math.random is fixed at
 // 0, so each card puts the correct answer last, and the test picks the first: the two are as far
 // apart as they can be. It answers all 12 cards, mechanic and timeline cards, at each screen.
 for (const screen of SCREENS) {
