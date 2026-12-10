@@ -6,7 +6,6 @@
 // players go as soon as it is asked.
 
 import type { Fight, FightSeg, PartySpot, Point, Reach, Role, Scene, Step, StepResult, Zone } from "../types";
-import { FAN_APART } from "./fanMarks";
 import { dist, inArena, inZone, polar, rot, zoneCenter } from "./geometry";
 import { ROLE_NAMES } from "./party";
 import { restSpot } from "./rest";
@@ -14,13 +13,14 @@ import { sceneRocksAt } from "./rocks";
 import { type Stop, showOf } from "./route";
 
 /** How far from the middle of a stack another player stands. The app's choice (owner, issue
-    #486): a tight cluster that reads as a stack, the same as marks fanned out on one point
-    (fanMarks). On this ring the eight roles' neighbours stand FAN_APART apart, so the
-    drawing leaves them where they are. */
+    #486): a tight cluster that reads as a stack. On this ring the eight roles' neighbours stand
+    STACK_APART apart. */
 const WITH_YOU = 4;
 
-/** How far apart two players in a stack stand, at least: as far as the drawing keeps two marks. */
-const APART = FAN_APART;
+/** How far apart two players in a stack stand, at least, in arena units. The app's choice: a mark
+    is 4.8 units across, so at this distance both names show. */
+export const STACK_APART = 3;
+const APART = STACK_APART;
 /** How close two players in a tight area may stand: their marks overlap a little, and both show. */
 const TIGHT = 2.6;
 /** The rings tried around a stack, in arena units, and the step between the spots on each, in degrees. */

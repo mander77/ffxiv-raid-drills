@@ -18,8 +18,9 @@ import type {
   Zone,
   ZoneShape,
 } from "../types";
+import { clearOf, setSpotsOf } from "./areas";
 import { TARGET_R } from "./drawSizes";
-import { CENTER, polar, stepZone, zoneCenter } from "./geometry";
+import { CENTER, inZone, polar, stepZone, zoneCenter } from "./geometry";
 import { partyOf, ROLE_NAMES } from "./party";
 import { partyNow, stackSpot } from "./partyRoute";
 import { withSeed } from "./random";
@@ -147,7 +148,10 @@ export function drillPicture(
   // The other players after the step, from a build of its own with a fixed seed, so the picture is
   // the same every time. A drill's random parts move only the others.
   const seeded = withSeed(pictureSeed(drill.id), () => drill.build(role, v));
-  const party = sceneParty(seeded, k, opts);
+  // You stand in the middle of the correct area, or off the other players who stand there.
+  const stz = st.zone;
+  const mine = st.stand ?? clearOf(zoneCenter(stz), (q) => inZone(q, stz), setSpotsOf(seeded.steps[k]));
+  const party = sceneParty(seeded, k, opts, mine);
   // The tethers a player takes, from their step until the hit that resolves them, from the same
   // build as the other players, so each one's player stands on its line.
   const takes = seeded.tethers?.take,
@@ -157,7 +161,7 @@ export function drillPicture(
     overlays: [...sc.overlays, ...start],
     boss: sc.boss ?? sc.bossByStep?.(k),
     split: sc.platforms !== undefined,
-    after: [...hits, ...placed, you(role, st.stand ?? zoneCenter(st.zone))],
+    after: [...hits, ...placed, you(role, mine)],
     answer: [st.zone],
     zone: st.zone,
     hits,

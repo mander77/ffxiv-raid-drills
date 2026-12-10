@@ -1214,35 +1214,37 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
   - While the arena is split, the formation would stand in the gap between the platforms, so
     nobody goes to rest until the arena joins again; they wait where the last mechanic left them.
 - Players who stack with you stand on a ring 4 units around your spot, each role at its own angle,
-  so every mark shows (`stackSpot`). Neighbours on it stand 3 units apart, as far as
-  the drawing keeps marks (`FAN_APART`), so a stack is a tight cluster that reads as a stack,
-  the same as the party on one spot (owner, December 10, issue #486). It was 6 units: a neat ring
-  that read as "stand around them", and at the start of Void Stardust the party walked out from
-  its wait on one spot to that ring.
-- Marks on top of each other fan out (owner, December 10, issue #486). Before Void Stardust the
-  whole party waits on the first puddle (`FightSeg.pre`), and your mark hid the other seven. Now
-  any two player marks closer than 3 units (`FAN_APART`, more than about half a mark's overlap) are drawn
-  a little apart, each away from the other, and on one point each role its own way, at most 4
-  units from where the player stands (`fanMarks` in `src/lib/fanMarks.ts`). Your own mark
-  never moves. Drawing only: spots, zones, scores and the party's routes keep the true points; a
-  tether runs to its player's mark but stretches by where they stand. The owner chose this over
-  one mark with a count ("+7"), which hides who stands there. It draws Practice and the still
-  pictures only (issue #493, below).
-- A player who stands still never moves on the fight clock (owner, December 10, issue #493): once
-  in place, a player stays there until a mechanic moves them or they go to rest. The fan moved
-  still players whenever someone walked past or ran into their stack (the run into the axe
-  stack), which looked like part of the mechanic. So the fight clock (Watch and the run) draws
-  each mark where its player stands, with no fan; two marks may overlap for a moment while a
-  player walks past, as in game. Instead the routes keep still players apart:
-  - A stack, a light party stack and a pre-position put each player on their own stack spot
-    (`stackSpot`).
-  - Your marker on Watch never stops on another player who stands still at that step: when the
-    correct area has room, it takes the free point nearest its middle, 5 units off them (`clearOf` in
-    `src/lib/route.ts`), still in the area, so still correct. Heartbreak Kick with the tanks'
-    invulns sent it onto H2's rest spot.
-  - `test/data/fights/standing.test.ts` fails, for every fight, when two players who stand still
-    on Watch are closer than 2.5 units. Fix the routes or the spots (with the owner), never the
-    drawing.
+  so every mark shows (`stackSpot`). Neighbours on it stand 3 units apart (`STACK_APART`), so a
+  stack is a tight cluster that reads as a stack (owner, December 10, issue #486). It was 6 units:
+  a neat ring that read as "stand around them". A light party stack is a stack too.
+- Every arena draws each mark where its player stands (owner, December 10, issues #486 and #493):
+  Watch, the run, Practice and the Learn pictures, the same everywhere. A player who stands still
+  never moves: once in place, they stay until a mechanic moves them or they go to rest. Two marks
+  may overlap for a moment while a player walks past, as in game.
+  - Rejected: fanning marks out when they overlap (a drawing rule, `fanMarks`, in #486). It hid the
+    cause, players sent to one point, and on the fight clock it nudged still players whenever
+    someone walked past or ran into their stack (the run into the axe stack), which looked like
+    part of the mechanic. Also rejected in #486: one mark with a count ("+7"), which hides who
+    stands there.
+  - Instead the positions keep players apart. A stack, a light party stack and a pre-position put
+    each player on their own stack spot (`stackSpot`): before Void Stardust the whole party used to
+    wait on one point (`FightSeg.pre`), and your mark hid the other seven.
+  - Your spot never lands on another player who stands still (`clearOf` in `src/lib/areas.ts`):
+    when the correct area has room, it takes the free point nearest its middle, 5 units off them
+    (`OFF_OTHERS`), still in the area, so still correct. Watch's correct route and the Learn
+    pictures (`drillPicture`) use it. Heartbreak Kick with the tanks' invulns sent you onto H2's
+    rest spot.
+  - In Practice, before your first click, another player who starts on your mark (closer than 3
+    units) moves to the nearest point 5 units off it, within 7 units of their own start
+    (`offYou` in `arenaPieces`). Your mark stays where the scene puts it: it can be your tether's
+    end, a clue, as in the first Arena Split towers (OT and R2). A player who takes a tether never
+    moves: whether they stand on its line is a clue too.
+  - A click is scored as before (`scoreClick`): anywhere in the correct area is correct. The stack
+    spots come after it, around where you clicked.
+  - `test/data/fights/standing.test.ts` fails, for every fight, when two marks stand closer than
+    half a mark (2.4 units): players who stand still on Watch, and Practice before and after each
+    answer. `test/data/fights/pictures.test.tsx` checks every Learn picture the same way. Fix the
+    positions (with the owner), never the drawing.
 - In the full fight each player runs a route like yours. On the player they move with the clock. In the
   run they go to a step's spot only once you answered it.
 - The party draws in its own layer, under the labels and over the boss and weapons. Your own mark

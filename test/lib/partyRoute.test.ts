@@ -2,10 +2,9 @@
 // each one's route on the fight clock, on every fight and on the made-up test fight. M11S's own
 // cases are in test/data/fights/m11s/partyRoute.test.ts.
 import { assert, describe, test } from "vitest";
-import { FAN_APART } from "../../src/lib/fanMarks";
 import { dist, inZone, rot } from "../../src/lib/geometry";
 import { ROLE_NAMES } from "../../src/lib/party";
-import { partyRoutes, partyStart, partyWent, type StackOptions, stackSpot, withYourSpot } from "../../src/lib/partyRoute";
+import { partyRoutes, partyStart, partyWent, STACK_APART, type StackOptions, stackSpot, withYourSpot } from "../../src/lib/partyRoute";
 import { restOf } from "../../src/lib/rest";
 import { sceneRocksAt } from "../../src/lib/rocks";
 import { correctRoute, runnerAt } from "../../src/lib/route";
@@ -16,8 +15,8 @@ import { knownOf } from "../known";
 import { correctResults, drillsWithParty, fightOf, partyAfter, scenesOf } from "../party";
 import { HALF_MARK, nearDrawn } from "../points";
 
-/** How close two players may stand: half a mark (HALF_MARK), so they never share one spot. The
-    drawing fans out marks closer than FAN_APART a little more (fanMarks), so each shows. */
+/** How close two players may stand: half a mark (HALF_MARK). The arena draws each mark where its
+    player stands, so closer than this one would hide the other. */
 const APART = HALF_MARK;
 
 describe.each(ENGINE_FIGHTS)("$id", (data) => {
@@ -227,7 +226,7 @@ function stackOf(options: Omit<StackOptions, "taken"> = {}): Point[] {
 
 test("stackSpot: with no area, or room in it, each player stands on their own ring spot", () => {
   const ring = SIX.map((x) => stackSpot(x, STACK));
-  assert.isAtLeast(closest(ring), FAN_APART - 1e-9, "the ring keeps every mark apart");
+  assert.isAtLeast(closest(ring), STACK_APART - 1e-9, "the ring keeps every mark apart");
   assert.deepEqual(stackOf({ inside: (p) => dist(p, STACK) < 20 }), ring);
 });
 
@@ -246,13 +245,13 @@ test("stackSpot: a player leaves the clear part of the area only when it has no 
     west = (p: Point): boolean => p[0] <= STACK[0];
   const spots = stackOf({ inside: area, clear: west });
   for (const p of spots) assert.isTrue(west(p) && area(p), `${p} is west, in the area`);
-  assert.isAtLeast(closest(spots), FAN_APART - 1e-9, "as far apart as the drawing keeps marks");
+  assert.isAtLeast(closest(spots), STACK_APART - 1e-9, "as far apart as a stack");
 });
 
 test("stackSpot: an area with no room at all still gives each player a spot of their own", () => {
   const spots = stackOf({ inside: () => false });
   assert.lengthOf(spots, SIX.length);
-  assert.isAtLeast(closest(spots), FAN_APART - 1e-9, "every mark shows");
+  assert.isAtLeast(closest(spots), STACK_APART - 1e-9, "every mark shows");
   // The same stack looks the same every time.
   assert.deepEqual(stackOf({ inside: () => false }), stackOf({ inside: () => false }));
 });

@@ -5,7 +5,6 @@ import { assert, test } from "vitest";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
 import type { Overlay, Picture } from "../../../src/types";
 import { TEST_FIGHT } from "../../fixtures/testFight";
-import { closestApart, HALF_MARK } from "../../points";
 import { render, staticMarkup } from "../../render";
 
 /** The test fight's Learn picture, which has a correct area to show after the answer. */
@@ -123,17 +122,4 @@ test("a head marker on you shows over your glow", () => {
   const marks = render(<LearnPicture fig={fig} answered you="H1" label="x" />).container.querySelector('[data-layer="marks"]');
   const order = [...(marks?.querySelectorAll("g.you, g.meteormk") ?? [])].map((e) => e.getAttribute("class"));
   assert.deepEqual(order, ["you", "meteormk"], "your mark, then the meteor marker over it");
-});
-
-test("players on one spot are drawn a little apart, each mark showing, yours on the spot", () => {
-  const spot: [number, number] = [50, 33];
-  const fig: Picture = { overlays: [], party: { MT: spot, OT: spot, H1: spot, H2: spot, M1: spot, M2: spot, R1: spot, R2: spot } };
-  const { container } = render(<LearnPicture fig={fig} answered label="x" you="H1" />);
-  const others = [...container.querySelectorAll(".mk text")]
-    .filter((t) => !t.closest(".you"))
-    .map((t): [number, number] => [Number(t.getAttribute("x")), Number(t.getAttribute("y"))]);
-  assert.lengthOf(others, 7, "the seven others");
-  assert.equal(container.querySelector(".you")?.getAttribute("transform"), "translate(50 33)", "your mark stays on the spot");
-  const marks = [spot, ...others];
-  assert.isAtLeast(closestApart(marks), HALF_MARK, "every mark shows");
 });

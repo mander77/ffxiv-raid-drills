@@ -11,9 +11,7 @@ import { TOWER_R } from "../../../../src/data/fights/m11s/attacks";
 import { cactbot } from "../../../../src/data/fights/m11s/sources";
 import { YOU_HALF } from "../../../../src/lib/drawSizes";
 import { coversFacing, facingAsked } from "../../../../src/lib/facing";
-import { FAN_MAX } from "../../../../src/lib/fanMarks";
 import { type FightMode, newFightState, partyRoutesOf, playerAt, seek, tickFight, viewOf, youAt } from "../../../../src/lib/fight";
-import { dist } from "../../../../src/lib/geometry";
 import { ROLE_NAMES } from "../../../../src/lib/party";
 import { stackSpot } from "../../../../src/lib/partyRoute";
 import type { Point, TakeTether } from "../../../../src/types";
@@ -403,7 +401,6 @@ test("before Void Stardust the whole party waits on the first puddle in a stack 
     assert.lengthOf(others, 7, `${role}: the seven others`);
     const marks = [spot, ...others];
     assert.isAtLeast(closestApart(marks), HALF_MARK, `${role}: two marks hide each other`);
-    for (const p of others) assert.isAtMost(dist(p, spot), FAN_MAX + 0.01, `${role}: near the spot they share`);
     cleanup();
   }
 });
