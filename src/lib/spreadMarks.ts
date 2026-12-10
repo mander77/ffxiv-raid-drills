@@ -20,9 +20,10 @@ export interface MarkSpot {
     apart both show their names. Tight stacks (packAround) barely move, and the rest formation
     never does. */
 export const SPREAD_APART = 3;
-/** How far one mark may slide, in arena units. The app's choice: the whole party on one point
-    makes a ring this wide around it, and every mark shows. */
-export const SPREAD_MAX = 5;
+/** How far one mark may slide, in arena units. The app's choice: the radius of a stack's ring
+    (stackedAt), so the whole party on one point looks the same as a stack, and does not step in
+    or out when one turns into the other. */
+export const SPREAD_MAX = 4;
 /** How much each role's own way counts when two marks are close: on one point it alone says
     which way each mark goes, so the same pile always spreads the same way. */
 const TIE = 0.5;
