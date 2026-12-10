@@ -82,13 +82,16 @@ export const massiveRule = (role: Role): Lines => [
   byJobType(role, { Healer: "Mitigate and heal.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
 ];
 
+/** Heartbreak Kick: who soaks each set of hits (the owner's static, 2026-12-10). */
 export const kickRule = (role: Role): Lines => [
-  "The tanks soak it with invulns, or the party soaks it.",
+  "5 hits: the MT soaks it alone, with an invuln.",
+  "6 hits: the OT soaks it alone, with an invuln.",
+  "7 hits: the party soaks it.",
   byJobType(role, {
-    Healer: "Heal between the hits.",
-    Melee: "Tanks invuln it? Stay in max melee.",
-    Ranged: "Tanks invuln it? Stay out of the tower.",
-    Tank: "Invulns? You and your co-tank decide who soaks each set.",
+    Healer: "When a tank soaks: stay out of the tower and heal them.",
+    Melee: "When a tank soaks: stay in max melee, out of the tower.",
+    Ranged: "When a tank soaks: stay anywhere out of the tower.",
+    Tank: "When your co-tank soaks: stay in max melee, out of the tower.",
   }),
 ];
 

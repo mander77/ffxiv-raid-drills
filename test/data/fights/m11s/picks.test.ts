@@ -69,10 +69,6 @@ const SHOWS: { [K in keyof Picks]: (f: M11sBuild, v: string) => boolean } = {
             .find((seg) => /^m-ecl-(two|four)$/.test(seg.drills[0]))
             ?.scene.setup.some((line) => line.includes(`${v.toUpperCase()} wall`)),
         ) && segTitled(f, "Ecliptic Stampede: Puddles").scene.steps[1].answer[0].includes(`${v} wall`),
-  // With the party, the answer is in the tower; with the tanks, out of it.
-  kick: (f, v) =>
-    segTitled(f, "Heartbreak Kick").scene.steps[0].answer[0] ===
-    (v === "party" ? "In the tower, with the party." : "Anywhere out of the tower."),
 };
 
 test("each choice gives the chosen pattern, and the arena shows every pick, in every fight", { timeout: MANY_FIGHTS_TIMEOUT }, ({
@@ -191,6 +187,22 @@ test("a fight link carries the choices", () => {
   assert.deepEqual(parseChoices(M11S, "raw=hammer,ult=cw,bogus=1"), { ...RANDOM, ult: "cw" });
   // An order must hold each weapon once.
   assert.deepEqual(parseChoices(M11S, "set1=axe-axe-sword,set2=sword"), RANDOM);
+});
+
+test("a saved setting or an old Watch link with the removed Heartbreak Kick pick still opens, without it", () => {
+  // The pick was "kick": "party" or "tanks". It is no row any more, so cleaning drops it.
+  assert.notInclude(
+    CHOICE_ROWS.map((r) => r.key),
+    "kick",
+  );
+  assert.deepEqual(parseChoices(M11S, "raw=axe,kick=tanks"), { ...RANDOM, raw: "axe" });
+  // A saved setting is cleaned the same way when it is read (choicesOf in stores/settings.ts).
+  assert.deepEqual(M11S.fullFight.clean({ ...RANDOM, ult: "cw", kick: "party" }), { ...RANDOM, ult: "cw" });
+  assert.deepEqual(m11sChoices({ kick: "tanks" }), RANDOM);
+  // The fight builds from the cleaned picks, and the link it gives back no longer names the pick.
+  const c = parseChoices(M11S, "kick=party");
+  assert.notInclude(choicesText(CHOICE_ROWS, c), "kick");
+  assert.ok(buildFight("H1", "K7Q2", m11sChoices(c)).segs.some((seg) => seg.title === "Heartbreak Kick"));
 });
 
 test("saved or linked picks keep only values their row lists", () => {

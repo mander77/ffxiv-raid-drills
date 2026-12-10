@@ -1,7 +1,7 @@
 // M11S's own moments on the fight clock, read from its cactbot timeline and BossMod casts. The
 // clock's rules for every fight are in test/lib/fight.test.ts.
 import { describe, expect, test } from "vitest";
-import { CROWN_STRIPS, WALL_SECOND_FACING } from "../../../../src/data/fights/m11s/attacks";
+import { CROWN_STRIPS, TOWER_R, WALL_SECOND_FACING } from "../../../../src/data/fights/m11s/attacks";
 import { WALL_INVULN_TANKS, WALL_TANKS } from "../../../../src/data/fights/m11s/mechanics/wall/plan";
 import { cactbot, castStart } from "../../../../src/data/fights/m11s/sources";
 import {
@@ -24,10 +24,13 @@ import {
   tickFight,
   viewOf,
 } from "../../../../src/lib/fight";
-import { addVec, angOf, CENTER } from "../../../../src/lib/geometry";
-import { ROLE_NAMES } from "../../../../src/lib/party";
+import { addVec, angOf, CENTER, dist } from "../../../../src/lib/geometry";
+import { otherTank, ROLE_NAMES } from "../../../../src/lib/party";
+import { partyRoutes } from "../../../../src/lib/partyRoute";
+import { restOf } from "../../../../src/lib/rest";
+import { correctRoute, runnerAt, showOf } from "../../../../src/lib/route";
 import { FACING_TANKS, LANDED_FACING } from "../../../../src/lib/scene";
-import type { Point } from "../../../../src/types";
+import type { Point, Role } from "../../../../src/types";
 import { buildFight } from "../../../m11s";
 
 const fight = () => buildFight("H1", "K7Q2");
@@ -41,19 +44,42 @@ test("the knockbacks are Flatliner and the towers of the Arena Split (twice) and
 });
 
 describe("where the fight is", () => {
-  test("Heartbreak Kick asks at each set's first and last hit, and its tower stays until hit 7", () => {
+  test("Heartbreak Kick asks once per set, at its first hit, and its tower stays until hit 7", () => {
     const f = fight();
     const si = f.segs.findIndex((seg) => seg.title === "Heartbreak Kick");
-    expect(f.segs[si].due).toEqual([
-      cactbot("Heartbreak Kick 1"),
-      cactbot("Heartbreak Kick 5"),
-      cactbot("Heartbreak Kick 1", 2),
-      cactbot("Heartbreak Kick 6"),
-      cactbot("Heartbreak Kick 1", 3),
-      cactbot("Heartbreak Kick 7"),
-    ]);
+    const seg = f.segs[si];
+    expect(seg.due).toEqual([cactbot("Heartbreak Kick 1"), cactbot("Heartbreak Kick 1", 2), cactbot("Heartbreak Kick 1", 3)]);
+    expect(seg.scene.steps).toHaveLength(3);
+    expect(seg.lastHits).toEqual([cactbot("Heartbreak Kick 5"), cactbot("Heartbreak Kick 6"), cactbot("Heartbreak Kick 7")]);
+    // The next set shows only after the last hit of the one before.
+    expect(showOf(seg, 1)).toBe(cactbot("Heartbreak Kick 5"));
+    expect(showOf(seg, 2)).toBe(cactbot("Heartbreak Kick 6"));
     expect(activeSeg(f, cactbot("Heartbreak Kick 3", 3) + 0.3)).toBe(si);
     expect(activeSeg(f, cactbot("Heartbreak Kick 7") + 3)).toBe(si);
+  });
+
+  test("Heartbreak Kick on the clock: each tank holds the tower until the last hit of their set", () => {
+    for (const role of ["MT", "OT", "H1"] as const) {
+      const f = buildFight(role, "K7Q2");
+      const si = f.segs.findIndex((seg) => seg.title === "Heartbreak Kick");
+      const correct = correctRoute(f);
+      const routes = partyRoutes(f, (i, j) => correct.find((x) => x.si === i && x.j === j) ?? null);
+      const at = (who: Role, t: number): Point =>
+        who === role ? runnerAt(correct, t, restOf(f, role)).at : runnerAt(routes.get(who) ?? [], t, restOf(f, who)).at;
+      const inTower = (who: Role, t: number) => dist(at(who, t), CENTER) <= TOWER_R;
+      for (const [set, tank] of (["MT", "OT"] as const).entries()) {
+        const first = f.segs[si].due[set],
+          last = f.segs[si].lastHits?.[set] ?? first;
+        for (const t of [first, (first + last) / 2, last]) {
+          expect(inTower(tank, t), `${role}: the ${tank} at ${t}`).toBe(true);
+          expect(inTower(otherTank(tank), t), `${role}: the other tank at ${t}`).toBe(false);
+          expect(inTower("H2", t), `${role}: H2 at ${t}`).toBe(false);
+        }
+      }
+      // The last set: everyone in the tower until hit 7.
+      const last = f.segs[si].lastHits?.[2] ?? 0;
+      for (const who of ROLE_NAMES) expect(inTower(who, last), `${role}: ${who} at hit 7`).toBe(true);
+    }
   });
 });
 

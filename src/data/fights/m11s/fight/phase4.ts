@@ -3,7 +3,7 @@
 
 import { isTank, partyOf } from "../../../../lib/party";
 import { random } from "../../../../lib/random";
-import type { FightSeg, Role, Scene } from "../../../../types";
+import type { FightSeg, Role } from "../../../../types";
 import {
   ECL_CORNERS,
   type EclBaiter,
@@ -127,33 +127,23 @@ export function phase4(role: Role, e: EclipticRolls) {
 export type Phase4 = ReturnType<typeof phase4>;
 
 /* Heartbreak Kick, last so the random parts above keep their codes. Its tower is hit 5, then 6,
-   then 7 times. Each set asks twice, at its first hit and at its last, so you hold your spot
-   for the whole set, and the tower stays until the last hit. Either the party soaks it, or the
-   tanks do with invulns (your pick). It shows from the start of its 5-second cast: from its end,
-   the first hit comes 1.1 seconds later, too soon to walk in from the rest formation. */
-export function heartbreakKick(role: Role, c: M11sChoices) {
-  const kick = choose(c.kick, random() < 0.5 ? "party" : "tanks");
-  const kickDrill = drill("m-hb", role, kick);
-  const kickScene: Scene = {
-    ...kickDrill,
-    steps: kickDrill.steps.flatMap((st) => [st, { ...st, question: "Heartbreak Kick: the last hit of this set. Where do you stand?" }]),
-  };
-  const seg: FightSeg = {
+   then 7 times: the MT soaks the first set, the OT the second, the party the third. Each set asks
+   once, at its first hit (the owner, 2026-12-10). You hold your spot until the set's last hit
+   (lastHits), so the next set shows only then, and the tower stays until hit 7. It
+   shows from the start of its 5-second cast: from its end, the first hit comes 1.1 seconds
+   later, too soon to walk in from the rest formation. */
+export function heartbreakKick(role: Role): FightSeg {
+  // A roll that no pick reads: it stays, so the random parts built after it keep their codes.
+  random();
+  return {
     title: "Heartbreak Kick",
     drills: ["m-hb"],
-    scene: kickScene,
+    scene: drill("m-hb", role),
     quarterTurns: 0,
     from: castStart("HeartbreakKickBoss", "Heartbreak Kick"),
-    due: [
-      cactbot("Heartbreak Kick 1"),
-      cactbot("Heartbreak Kick 5"),
-      cactbot("Heartbreak Kick 1", 2),
-      cactbot("Heartbreak Kick 6"),
-      cactbot("Heartbreak Kick 1", 3),
-      cactbot("Heartbreak Kick 7"),
-    ],
+    due: [cactbot("Heartbreak Kick 1"), cactbot("Heartbreak Kick 1", 2), cactbot("Heartbreak Kick 1", 3)],
+    lastHits: [cactbot("Heartbreak Kick 5"), cactbot("Heartbreak Kick 6"), cactbot("Heartbreak Kick 7")],
   };
-  return { seg, kick };
 }
 
 /* Ecliptic Stampede with no puddles rolls its own random parts (the tank towers, the other player

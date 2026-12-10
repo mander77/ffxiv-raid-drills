@@ -99,16 +99,16 @@ path as the fight already builds it (V 12:04 to 16:58, W):
 - **Two-way Fireball**: M1 west and M2 east on the hitbox (W), the north wall's player behind M1
   and the south wall's behind M2 (W), the tethered ones farther out on their corner's side (W).
   Where in a Line Stack each stands is App.
-- **Heartbreak Kick**: the party soaks with you, or the tanks stand in the tower and the others
-  wait on their rest spots (App: no source shows where, owner to check). Those rest spots stand
-  out of the tower.
+- **Heartbreak Kick**: the MT stands in the tower for the first set and the OT for the second,
+  and the others wait on their rest spots (App: no source shows where, owner to check). Those
+  rest spots stand out of the tower. The party soaks the third set with you.
 
 ## Owner to check in the preview
 
 1. The rest formation. Done: the owner chose it in issue #223 (see docs/decisions.md).
 2. The tornado pairs (read from the video frame).
 3. The square inside the hitbox for the Ecliptic tethers, and the melee's spots there.
-4. Where the others wait in Heartbreak Kick when the tanks soak it.
+4. Where the others wait in Heartbreak Kick while a tank soaks it.
 5. The Arena Split tethers: two in each light party in the first round.
 6. Learn, the Ecliptic examples (k-ecl-prio, k-ecl-center, k-ecl-tether): proximity AoEs NW and
    SE, R1 and R2 marked, so R1 crosses to the south wall and R2 takes the north wall. k-ecl-center

@@ -1,5 +1,6 @@
 import { describe, expect, test } from "vitest";
 import {
+  ASK_BEFORE_HIT,
   activeSeg,
   answerFightStep,
   askFrom,
@@ -26,7 +27,9 @@ import {
   previousMechanic,
   promptOf,
   RESULT_HOLD,
+  SEG_STAYS,
   seek,
+  segEnd,
   segOpenToClick,
   stepGoTime,
   TELL_HOLD,
@@ -42,9 +45,9 @@ import {
 import { dist } from "../../src/lib/geometry";
 import { READY_ROLES, ROLE_NAMES } from "../../src/lib/party";
 import { restOf } from "../../src/lib/rest";
-import { correctRoute, MOVEMENT_SPEED, REACT, runnerAt, SHOW_DELAY, type Stop, THROW_TIME } from "../../src/lib/route";
+import { correctRoute, MOVEMENT_SPEED, REACT, runnerAt, SHOW_DELAY, type Stop, showOf, THROW_TIME } from "../../src/lib/route";
 import { choicesText } from "../../src/lib/watch";
-import type { Choices, FightData, Point, Role } from "../../src/types";
+import type { Choices, Fight, FightData, Point, Role } from "../../src/types";
 import { ENGINE_FIGHTS, everyPickOf, MANY_FIGHTS_TIMEOUT } from "../fights";
 import { TEST_FIGHT } from "../fixtures/testFight";
 
@@ -108,7 +111,29 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       expect(previousMechanic(f, first.from)).toBeUndefined();
       expect(previousMechanic(f, second.from)).toBe(first);
       const last = list[list.length - 1];
-      expect(previousMechanic(f, last.due[last.due.length - 1] + 3.1)).toBe(last);
+      expect(previousMechanic(f, segEnd(last) + 0.1)).toBe(last);
+    });
+
+    test("a step whose attack goes on hitting holds its spot: the next step shows after it, and the mechanic stays", () => {
+      const f = fight();
+      const si = f.segs.reduce((a, seg, i) => (seg.from > f.segs[a].from ? i : a), 0);
+      const seg = f.segs[si],
+        lastDue = seg.due[seg.due.length - 1];
+      const plain: Fight = { ...f, segs: f.segs.map((x, i) => (i === si ? { ...x, lastHits: undefined } : x)) };
+      expect(activeSeg(plain, lastDue + SEG_STAYS)).toBe(si);
+      expect(activeSeg(plain, lastDue + SEG_STAYS + 0.1)).toBe(-1);
+      // Each step's attack hits on for 10 more seconds.
+      const lastHits = seg.due.map((d) => d + 10);
+      const held = { ...seg, lastHits };
+      const longer: Fight = { ...f, segs: f.segs.map((x, i) => (i === si ? held : x)) };
+      expect(segEnd(held)).toBe(lastDue + 10 + SEG_STAYS);
+      expect(activeSeg(longer, lastDue + 10 + SEG_STAYS)).toBe(si);
+      expect(activeSeg(longer, lastDue + 10 + SEG_STAYS + 0.1)).toBe(-1);
+      expect(mechanicAt(longer, lastDue + 10)).toBe(held);
+      for (let j = 1; j < seg.due.length; j++) {
+        expect(showOf(held, j)).toBeGreaterThanOrEqual(lastHits[j - 1]);
+        expect(askTime(longer, held, j)).toBeGreaterThanOrEqual(Math.min(lastHits[j - 1], held.due[j] - ASK_BEFORE_HIT));
+      }
     });
 
     test("every mechanic on the clock, in time order: the ones you play and the crowd ones apart from them", () => {

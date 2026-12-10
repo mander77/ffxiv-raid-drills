@@ -51,6 +51,11 @@ export interface FightSeg {
   /** The first hit of an attack that hits several times until the last due (Massive Meteor's
       five): Watch the Correct Moves shows the last answer from then, while the attack goes off. */
   firstHit?: number;
+  /** The last hit of each step's attack, for an attack that goes on hitting after the step's due
+      (Heartbreak Kick's sets of 5, 6 and 7 hits): `lastHits[i]` for step i. You hold the step's
+      spot until then: the next step shows no earlier, and the stretch stays on the arena until
+      the last one. Left out, each step ends at its due. */
+  lastHits?: readonly number[];
   /** When the scene's tethers a player takes (Scene.tethers.take) show on the fight clock: from
       `from` until `until`, the hit that resolves them. For a scene with no step due at that hit
       (Meteorain's sets, for the job types that do not take a tether). Left out, they show from their
