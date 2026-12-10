@@ -370,7 +370,11 @@ static wins.
   who fell back from a gap off the arena kept only 5 units (`MARK_APART`) from the others. In
   every pattern of the second Void Stardust, R2 stood inside another player's spread. Now R2
   moves on to the nearest open spot a spread away. H1, H2 and R1 keep their spots, and the first
-  Void Stardust does not change. Every pattern has room for a full spread.
+  Void Stardust does not change. Every pattern has room for a full spread. The search is the
+  engine's `spreadSpots` now, and both Comet steps and Raw Steel's axe mark their spread
+  (`Step.spread`), so the safety test checks them (the engine rule is in `docs/decisions.md`).
+  Comet is not a free-for-all: any open spot away from the tanks and melee stays correct (owner,
+  2026-12-10). R2's run from the last puddle is up to 24 yalms in some wall patterns.
 
 ### Tank spots (issue #224)
 

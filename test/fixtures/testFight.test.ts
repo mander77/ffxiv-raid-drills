@@ -15,6 +15,7 @@ const PARTS: readonly [string, (seg: FightSeg) => unknown][] = [
   ["a Look Ahead step", (seg) => seg.scene.steps.some((st) => st.lookAhead)],
   ["a step whose tell is the boss's facing", (seg) => seg.scene.steps.some((st) => st.facing)],
   ["a bait", (seg) => seg.scene.steps.some((st) => st.bait)],
+  ["a free-for-all spread", (seg) => seg.scene.steps.some((st) => st.spread?.freeForAll)],
   ["a head marker", (seg) => seg.scene.headMark],
   ["your tether", (seg) => seg.scene.tethers?.you],
   ["a tether a player takes", (seg) => seg.scene.tethers?.take],

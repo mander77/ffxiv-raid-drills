@@ -2,7 +2,7 @@ import { assert, describe, test } from "vitest";
 import { arenaPieces } from "../../src/lib/arenaPieces";
 import { rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { answerStep, bossFor, buildPattern } from "../../src/lib/practice";
-import type { Boss, Role, Scene, StepResult } from "../../src/types";
+import type { Boss, Role, Scene, StepResult, Zone } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 import { rolesOf } from "../roles";
 
@@ -73,7 +73,9 @@ describe.each(ENGINE_FIGHTS)("$id", (fight) => {
       const base = stepZone(scene.steps[0], []);
       const a = arenaPieces({ scene, quarterTurns, results: [], showLast: false, hint: true, sizes: fight.arena });
       if (!base) continue;
-      assert.deepEqual(a.hint?.zone, rotZone(base, quarterTurns), m.id);
+      // A rule zone's rule is a new function each time it turns, so only its drawn parts compare.
+      const drawn = (z: Zone | undefined) => (z && "fn" in z ? { ...z, fn: null } : z);
+      assert.deepEqual(drawn(a.hint?.zone), drawn(rotZone(base, quarterTurns)), m.id);
       assert.equal(a.hint?.step, scene.steps[0], m.id);
     }
   });

@@ -1,5 +1,6 @@
+import { useId } from "react";
 import { round2 } from "../../lib/geometry";
-import type { Point, ZoneLook, ZoneShape } from "../../types";
+import type { CircleZone, Point, PolyShape, RectZone, ZoneLook, ZoneShape } from "../../types";
 
 /** A closed outline as SVG path data. */
 const outline = (pts: readonly Point[]): string => `M${pts.map((p) => `${round2(p[0])},${round2(p[1])}`).join("L")}Z`;
@@ -14,18 +15,53 @@ export interface ZoneAreaProps {
 }
 
 /** A zone's area on the arena: a circle, a rectangle or a polygon, in its colour. A zone decided by
-    a rule draws its `show` shapes, each in its own look if it has one. */
+    a rule draws its `show` shapes, each in its own look if it has one, with its `holes` cut out:
+    each hole's edge is drawn where it crosses the area. */
 export function ZoneArea({ zone: z, look, edge = false }: ZoneAreaProps) {
-  if ("fn" in z)
-    return (
-      <>
-        {z.show.map((sh, i) => (
-          // biome-ignore lint/suspicious/noArrayIndexKey: the shapes of a zone never change order.
-          <ZoneArea key={i} zone={sh} look={sh.look ?? look} edge={edge} />
+  const id = useId();
+  if (!("fn" in z)) return <ShapeOf shape={z} className={edge ? `zone ${look} edge` : `zone ${look}`} />;
+  const shapes = z.show.map((sh, i) => (
+    // biome-ignore lint/suspicious/noArrayIndexKey: the shapes of a zone never change order.
+    <ZoneArea key={i} zone={sh} look={sh.look ?? look} edge={edge} />
+  ));
+  if (!z.holes?.length) return <>{shapes}</>;
+  return (
+    <>
+      <defs>
+        {/* What stays of the area: all of it but the holes. */}
+        <mask id={`${id}-holes`} maskUnits="userSpaceOnUse" x={-50} y={-50} width={200} height={200}>
+          <rect x={-50} y={-50} width={200} height={200} fill="white" />
+          {z.holes.map((h, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the holes of a zone never change order.
+            <circle key={i} cx={round2(h.c[0])} cy={round2(h.c[1])} r={h.r} fill="black" />
+          ))}
+        </mask>
+        {/* The area itself, so a hole's edge shows only where the hole cuts it. */}
+        <clipPath id={`${id}-area`}>
+          {z.show.map((sh, i) => (
+            // biome-ignore lint/suspicious/noArrayIndexKey: the shapes of a zone never change order.
+            <ShapeOf key={i} shape={sh} />
+          ))}
+        </clipPath>
+      </defs>
+      <g mask={`url(#${id}-holes)`}>{shapes}</g>
+      <g clipPath={`url(#${id}-area)`}>
+        {z.holes.map((h, i) => (
+          // biome-ignore lint/suspicious/noArrayIndexKey: the holes of a zone never change order.
+          <ShapeOf key={i} shape={h} className={edge ? `zone ${look} edge` : `zone ${look} cut`} />
         ))}
-      </>
-    );
-  const className = edge ? `zone ${look} edge` : `zone ${look}`;
+      </g>
+    </>
+  );
+}
+
+interface ShapeOfProps {
+  shape: CircleZone | RectZone | PolyShape;
+  className?: string;
+}
+
+/** One shape as its SVG element. */
+function ShapeOf({ shape: z, className }: ShapeOfProps) {
   // A ring: the outer edge and the hole in one path. The even-odd rule leaves the hole empty.
   if ("poly" in z && z.hole) return <path className={className} d={`${outline(z.poly)} ${outline(z.hole)}`} fillRule="evenodd" />;
   if ("poly" in z) return <polygon className={className} points={z.poly.map((p) => `${round2(p[0])},${round2(p[1])}`).join(" ")} />;

@@ -293,6 +293,8 @@ src/lib/roles.ts     answers by role, job type or light party (byRole, byJobType
 src/lib/random.ts    seeded random (random, withSeed), pattern codes (newCode, isCode), shuffle
 src/lib/geometry.ts  arena geometry: the arena's CENTER, zones, rotation, inZone, thrownTo (where a
                      knockback lands)
+src/lib/spread.ts    spreads: spreadSpots, where the players who spread with no set spot stand, each
+                     a spread from the others (a free-for-all's correct area is cut in stepZone)
 src/lib/areas.ts     correct areas drawn one ray at a time (rayArea, cutOut, crossCircle, toEdge,
                      fullCircle: the 361 rays once round, MIN_STRETCH: the shortest stretch kept),
                      nearestTo (the nearest correct point) and shownSpot (a zone's shown spot:
@@ -353,7 +355,7 @@ src/data/vocabulary.ts  the conversion table and the Checklist searches of docs/
 test/                Vitest tests, in folders that mirror src/: the test of src/lib/route.ts is
                      test/lib/route.test.ts, of src/components/fight/CastBar.tsx is
                      test/components/fight/CastBar.test.tsx. The safety tests every fight must
-                     pass are in test/data/fights/ itself (reveal, answers, cards, pictures, codes)
+                     pass are in test/data/fights/ itself (reveal, answers, spread, cards, pictures, codes)
                      and in test/data/vocabulary.test.ts: each loops over FIGHT_DATA with
                      describe.each, so a fight added to FIGHTS runs through them with no test
                      change. Their checks are in test/safety.ts. The engine tests in test/lib/
@@ -377,7 +379,8 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      M11S fight the way the engine reads it, and gives a card's correct answer
                      (correctAnswer); test/fixtures/testFight is a made-up
                      second fight, small, with every optional part the engine reads (a
-                     pre-position, a boss turn, a facing step, Look Ahead, a bait, a head marker, rocks,
+                     pre-position, a boss turn, a facing step, Look Ahead, a bait, a head marker,
+                     a free-for-all spread, rocks,
                      tethers, a split arena and a crowd mechanic), so no engine test checks a
                      part on M11S alone; test/fixtures/testFight.test.ts fails when one is
                      missing; its TEST_ENTRY is its catalogue entry, for a component that reads
@@ -589,6 +592,10 @@ rebase, run CI or approve a preview again when `main` moves.
   in a dropped puddle still on the floor. When `reveal` shows an attack the player takes (a
   stack, a bait, their own cone), set `Step.hits` to the attacks that must miss them. Never
   move a spot to make it pass: ask the owner, and list the case in its `KNOWN` until they answer.
+- `test/data/fights/spread.test.ts` fails, for every fight, when a player stands in another
+  player's spread as a spread step (`Step.spread`) hits. Mark every spread step with it. Place
+  the players who spread with no set spot with `spreadSpots`. Never move a set spot to make it
+  pass: ask the owner.
 - `test/data/fights/reveal.test.ts` fails, for every fight, when anything a step shows on the click (its `reveal`, `revealOnSpot`
   or `hits`) is already on the arena while the step is asked: in the scene's `overlays` or in a
   `cue` of that step or an earlier one. Draw it in `reveal`, never as a cue.
@@ -674,6 +681,11 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Stack marker**: the marker on the player a stack goes on (`{t:"stackMark"}`). A scene's
   `headMark` is on its player until the step is answered; when it is yours, the full fight puts it
   on your moving marker.
+- **Spread**: a step whose hit puts a circle on each spreader (`Step.spread`: its radius `r`,
+  who carries one, `on`, and `freeForAll`). No player may stand in another one's circle.
+  `spreadSpots` places the players who spread with no set spot. A **free-for-all** spread has
+  no set spots: your correct area also leaves out a spread around every other player, drawn as
+  **holes** (`RuleZone.holes`).
 - **Spread marker**: the marker on every player for a spread, drawn as a target circle
   (`{t:"target"}`). A scene's `headMark` with `marker: "spread"` puts yours on you until you
   spread.

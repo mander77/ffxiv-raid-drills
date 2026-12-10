@@ -68,7 +68,8 @@ Practice, the run and Watch the Correct Moves all call it, so a spot is correct 
 on none.
 
 1. `askedZone` gets the step's zone: `stepZone` (the fixed `zone`, or `zoneFrom` of the answers so far),
-   then `rotZone` turns it with the arena.
+   then `rotZone` turns it with the arena. A free-for-all spread (`Step.spread` with
+   `freeForAll`) also cuts a spread around every other player out of the zone, as `holes`.
 2. `inZone` tests the click against it ([src/lib/geometry.ts](../src/lib/geometry.ts)).
 3. An incorrect click gets a reason from `whyNotAt`, when the step has `whyNot`.
 4. The result is a `StepResult` ([src/types/drills.ts](../src/types/drills.ts)): the `spot`,

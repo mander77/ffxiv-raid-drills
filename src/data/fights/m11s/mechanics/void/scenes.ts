@@ -4,7 +4,7 @@ import { cutOut, far, fullCircle, MIN_STRETCH, rayArea, type Stretch, toEdge } f
 import { CENTER, dist, inArena } from "../../../../../lib/geometry";
 import { partyBy, ROLE_NAMES } from "../../../../../lib/party";
 import { shuffle } from "../../../../../lib/random";
-import type { Boss, Drill, Lines, Overlay, PartySpot, Point, RectZone, Role, Scene, Step, Zone } from "../../../../../types";
+import type { Boss, Drill, Lines, Overlay, PartySpot, Point, RectZone, Role, Scene, Spread, Step, Zone } from "../../../../../types";
 import { crushingComet, fireAndFury, ORBITAL_LANE, SPREAD_R, spreadHit, VOID_PUDDLE } from "../../attacks";
 import {
   FAR_WEAPON_RULE,
@@ -126,6 +126,10 @@ export function buildOrbital(): { overlays: Overlay[]; steps: Step[] } {
    spot clockwise, where a fourth puddle would go, so it is clear of the third puddle. `c` is
    where the boss stands, `start` is the first puddle spot with its answer, and `f` is his
    facing, which turns the spread spots. `spreadMore` adds lines to the spread answer. */
+/** Comet: a spread on every player. Any open spot is correct, so it is not a free-for-all: the
+    healers and ranged are placed apart (openSpots), but your area leaves out only the tank and
+    melee spots (owner, 2026-12-10). */
+const COMET_SPREAD: Spread = { r: SPREAD_R };
 const NORTH_START = { p: FIRST_PUDDLE, a: ["North of the boss, in max melee."] };
 interface VoidStepsOptions {
   spread: boolean;
@@ -178,6 +182,7 @@ function voidSteps(role: Role, { spread, c = CENTER, start = NORTH_START, f = 0,
             // give nothing away. The others spread once you have.
             party: cometParty(role, c, f),
             early: ["MT", "OT", "M1", "M2"],
+            spread: COMET_SPREAD,
             // Comet's spread circles: yours, and the tanks' and melee's on their fixed spots, which must miss you.
             revealOnSpot: (p) => [spreadHit(p), ...tankMeleeSpreads],
             hits: tankMeleeSpreads,
@@ -220,6 +225,7 @@ function fixedCometStep(role: Role, mine: { p: Point; dir: string }, c: Point, f
     puddlesOff: true,
     party,
     early: (["MT", "OT", "M1", "M2"] as const).filter((x) => x !== role),
+    spread: COMET_SPREAD,
     revealOnSpot: (p) => [spreadHit(p), ...others],
     hits: others,
     answer: [

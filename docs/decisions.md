@@ -1106,6 +1106,22 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
   lineup answer, the other players' tether lines and Fire Breath lines are drawn faint
   (`faint` on a band); yours stay as before. The owner found the label fix enough for every
   step: no step got a new arrow or line.
+- Spreads (owner, 2026-12-10, issue #485): when a spread hits, no player stands in another
+  player's circle. This is one rule for every fight, in the engine, not in each fight's code:
+  - A spread step says so with `Step.spread`: the circle's radius, who carries one (`on`;
+    everyone when left out) and whether it is a free-for-all.
+  - The players who spread with no set spot are placed by `spreadSpots` (`src/lib/spread.ts`):
+    each in their first preferred spot that is open and a spread from every player placed
+    before them, else the open spot nearest it. M11S's Comet uses it.
+  - A free-for-all spread (`freeForAll`) has no set spots: your correct area also leaves out a
+    spread around every other player, and the map draws those circles as holes (`stepZone`,
+    `RuleZone.holes`). The owner asked for it as a setting that any spread can turn on. Comet
+    leaves it off: any open spot away from the tanks and melee stays correct.
+  - `test/data/fights/spread.test.ts` checks every spread step of every fight, for every role
+    and pattern code. A player who carries no circle (the tanks on Raw Steel's axe, who stack)
+    may stand with another such player, but out of every circle.
+  - A rule zone now turns with the arena (`rotZone`), so a free-for-all spread works on a turned
+    mechanic too.
 
 ### The moving marker (lib/route.ts)
 

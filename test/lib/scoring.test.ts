@@ -3,7 +3,7 @@
 // only call scoreClick, so the last test checks, on every fight, that each one passes its click through.
 import { describe, expect, test, vi } from "vitest";
 import { answerFightStep, newFightState } from "../../src/lib/fight";
-import { whyNotAt } from "../../src/lib/geometry";
+import { inZone, whyNotAt, zoneCenter } from "../../src/lib/geometry";
 import { answerStep } from "../../src/lib/practice";
 import { askedZone, scoreClick } from "../../src/lib/scoring";
 import type { Point, Scene, Step, StepResult } from "../../src/types";
@@ -56,9 +56,13 @@ test("the zone turns with the arena and can depend on earlier answers; a step wi
   const earlier: StepResult[] = [{ spot: [30, 70], correct: true, zone: { c: [30, 70], r: 5 }, drop: null }];
   const follow: Step = { question: "Again?", answer: ["Same spot."], zoneFrom: (res) => ({ c: res[res.length - 1].spot, r: 3 }) };
   expect(askedZone(follow, earlier, 0)).toEqual({ c: [30, 70], r: 3 });
-  // A rule zone is drawn as it is: turning it is the rule's own job.
+  // A rule zone turns too: its label and shapes, and its rule reads the turned point turned back.
   const rule = { fn: (p: Point) => p[0] < 50, label: [25, 50] as Point, show: [] };
-  expect(askedZone({ question: "West?", answer: ["West."], zone: rule }, [], 1)).toBe(rule);
+  const turned = askedZone({ question: "West?", answer: ["West."], zone: rule }, [], 1);
+  if (!turned) throw new Error("the rule zone");
+  expect(zoneCenter(turned)).toEqual([50, 25]);
+  expect(inZone([50, 20], turned)).toBe(true);
+  expect(inZone([50, 80], turned)).toBe(false);
   const none: Step = { question: "Nothing?", answer: ["Nothing."] };
   expect(askedZone(none, [], 0)).toBeUndefined();
   expect(scoreClick(none, [], 0, [50, 50])).toBeNull();
@@ -105,4 +109,19 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     expect(s.results[0][1]).toEqual({ ...(calls[0][5] as StepResult), missed: true });
     vi.mocked(scoreClick).mockRestore();
   });
+});
+
+test("a free-for-all spread scores a click in another player's spread as incorrect, on a turned arena too", () => {
+  const step: Step = {
+    question: "Spread?",
+    answer: ["Anywhere clear."],
+    zone: { c: [50, 50], r: 20 },
+    party: { MT: [50, 35] },
+    spread: { r: 10, freeForAll: true },
+  };
+  expect(scoreClick(step, [], 0, [50, 40])?.correct).toBe(false);
+  expect(scoreClick(step, [], 0, [50, 60])?.correct).toBe(true);
+  // A quarter turn moves MT's spread from north to east of the middle.
+  expect(scoreClick(step, [], 1, [60, 50])?.correct).toBe(false);
+  expect(scoreClick(step, [], 1, [40, 50])?.correct).toBe(true);
 });

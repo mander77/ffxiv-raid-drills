@@ -1,9 +1,9 @@
-// The checks the safety tests run on every drill of every fight (test/data/fights/reveal.test.ts
-// and answers.test.ts). A fight's own tests use them too, to show that a broken drill fails.
+// The checks the safety tests run on every drill of every fight (test/data/fights/reveal.test.ts,
+// answers.test.ts and spread.test.ts). A fight's own tests use them too, to show that a broken drill fails.
 
-import { attacksOf, attackHits as hits, inZone, stepZone, zoneCenter } from "../src/lib/geometry";
+import { attacksOf, dist, attackHits as hits, inZone, stepZone, zoneCenter } from "../src/lib/geometry";
 import { partyOf, ROLE_NAMES } from "../src/lib/party";
-import { partyStart } from "../src/lib/partyRoute";
+import { partyNow, partyStart } from "../src/lib/partyRoute";
 import { buildPattern } from "../src/lib/practice";
 import type { Drill, FightData, Overlay, Point, Role, Step, StepResult } from "../src/types";
 import { variantOf } from "./codes";
@@ -171,4 +171,35 @@ export function moved(drill: Drill, n: number, p: Point): Drill {
       return { ...sc, steps: sc.steps.map((st, i) => (i === n - 1 ? { ...st, stand: p } : st)) };
     },
   };
+}
+
+// Every spread: when a spread step hits, no player stands in another player's circle. Each step
+// is answered with its correct spot; the others stand where the engine puts them then (partyNow).
+// A player who carries no circle (Spread.on) may stand with another such player, but out of
+// every circle.
+
+/** Each pair of players too close when a spread step of one pattern hits, as a message. */
+export function spreadProblems(fight: FightData, drill: Drill, role: Role, code: string): string[] {
+  const { scene } = buildPattern(drill, role, code);
+  const variant = variantOf(drill, code);
+  const results: StepResult[] = [];
+  const found: string[] = [];
+  scene.steps.forEach((step, i) => {
+    const zone = stepZone(step, results);
+    if (!zone) throw new Error(`${drill.id} step ${i + 1} has no zone`);
+    const p = step.stand ?? zoneCenter(zone);
+    results.push({ spot: p, correct: true, zone, drop: step.drop ? p : null });
+    const spread = step.spread;
+    if (!spread) return;
+    const at = partyNow(scene, 0, results, fight.arena, fight.arena.rockR ?? 0);
+    at.set(role, p);
+    const spreaders = spread.on ?? ROLE_NAMES;
+    for (const [a, pa] of at)
+      for (const [b, pb] of at)
+        if (a !== b && spreaders.includes(a) && dist(pa, pb) < spread.r - 1e-9)
+          found.push(
+            `${drill.id}${variant ? ` (${variant})` : ""}, ${role}, code ${code}, step ${i + 1}: ${b} stands ${dist(pa, pb).toFixed(1)} from ${a}, in their spread (${spread.r.toFixed(1)})`,
+          );
+  });
+  return found;
 }

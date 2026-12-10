@@ -66,3 +66,37 @@ test("attacksOf: a step's named hits, or else the attacks it reveals and cues", 
   assert.deepEqual(attacksOf({ ...base, reveal: [circle, tag], cue: [lane] }), [circle], "a tag and a soft lane hurt nobody");
   assert.deepEqual(attacksOf({ ...base, reveal: [circle], hits: [] }), [], "hits, when named, replace what it reveals");
 });
+
+test("a free-for-all spread cuts a spread around every other player out of the zone", () => {
+  const step: Step = {
+    question: "",
+    answer: [],
+    zone: { c: [50, 50], r: 20 },
+    party: { MT: [50, 35], OT: "you" },
+    spread: { r: 10, freeForAll: true },
+  };
+  const z = stepZone(step, []);
+  if (!z || !("fn" in z)) throw new Error("a rule zone");
+  assert.isTrue(inZone([50, 60], z), "in the area, away from MT");
+  assert.isFalse(inZone([50, 40], z), "in MT's spread");
+  assert.isFalse(inZone([50, 75], z), "out of the area");
+  assert.deepEqual(z.holes, [{ c: [50, 35], r: 10 }], "only MT has a spot");
+  assert.deepEqual(z.show, [{ c: [50, 50], r: 20 }]);
+  // The shown spot moves out of a hole to the nearest clear spot.
+  const onMt = stepZone({ ...step, party: { MT: [50, 50] } }, []);
+  if (!onMt || !("fn" in onMt)) throw new Error("a rule zone");
+  assert.isAtLeast(dist(onMt.label, [50, 50]), 10);
+  assert.isTrue(inZone(onMt.label, onMt));
+  // Not a free-for-all: the zone is the step's own.
+  assert.deepEqual(stepZone({ ...step, spread: { r: 10 } }, []), { c: [50, 50], r: 20 });
+});
+
+test("rotZone turns a rule zone: its label, shapes and holes, and its rule", () => {
+  const z = rotZone({ fn: (p) => p[1] < 50, label: [50, 25], show: [{ rect: [0, 0, 100, 50] }], holes: [{ c: [50, 10], r: 5 }] }, 1);
+  if (!("fn" in z)) throw new Error("a rule zone");
+  assert.deepEqual(z.label, [75, 50]);
+  assert.deepEqual(z.show, [{ rect: [50, 0, 100, 100] }]);
+  assert.deepEqual(z.holes, [{ c: [90, 50], r: 5 }]);
+  assert.isTrue(inZone([80, 50], z), "north turned to east");
+  assert.isFalse(inZone([20, 50], z));
+});
