@@ -9,31 +9,31 @@ import { zoneOf } from "../../../../zones";
 
 test("Meteorain: both healers go under the boss for the markers first", () => {
   const drill = drillById("m-meteor-2");
-  for (const s of ["H1", "H2"] as const) {
-    const z = zoneOf(drill.build(s, null).steps[0].zone);
-    assert.ok(inZone([50, 50], z), `${s}: under the boss`);
-    assert.notOk(inZone(METEOR_ROCKS.nw, z), `${s}: max melee is too far out`);
+  for (const role of ["H1", "H2"] as const) {
+    const z = zoneOf(drill.build(role, null).steps[0].zone);
+    assert.ok(inZone([50, 50], z), `${role}: under the boss`);
+    assert.notOk(inZone(METEOR_ROCKS.nw, z), `${role}: max melee is too far out`);
   }
 });
 
 test("Meteorain: your meteor marker comes once you are under the boss, and the other healer has one too", () => {
   const drill = drillById("m-meteor-2");
-  for (const s of ["H1", "H2"] as const) {
-    const sc = drill.build(s, null);
+  for (const role of ["H1", "H2"] as const) {
+    const sc = drill.build(role, null);
     assert.deepInclude(sc.headMark, { you: true, stepIndex: 1, follow: true, marker: "meteor" });
-    assert.equal(sc.headMark?.on.label, s);
-    assert.deepEqual(sc.headMark?.also, [s === "H1" ? "H2" : "H1"], `${s}: the other healer has one too`);
+    assert.equal(sc.headMark?.on.label, role);
+    assert.deepEqual(sc.headMark?.also, [role === "H1" ? "H2" : "H1"], `${role}: the other healer has one too`);
   }
 });
 
 test("Meteorain: the second Line Stack shows only once you dropped your meteor", () => {
   const drill = drillById("m-meteor-2");
   const isLineStack = (o: Overlay): boolean => o.t === "band" && Boolean(o.stack);
-  for (const s of ["H1", "H2"] as const) {
-    const drop = drill.build(s, null).steps[1];
+  for (const role of ["H1", "H2"] as const) {
+    const drop = drill.build(role, null).steps[1];
     // Drawn while the question shows, it would give away where the Line Stacks go.
-    assert.notOk(drop.cue?.some(isLineStack), `${s}: not while you choose your drop`);
-    assert.ok(drop.reveal?.some(isLineStack), `${s}: after the drop`);
+    assert.notOk(drop.cue?.some(isLineStack), `${role}: not while you choose your drop`);
+    assert.ok(drop.reveal?.some(isLineStack), `${role}: after the drop`);
   }
 });
 
@@ -63,14 +63,14 @@ test("Meteorain: H1 drops NW in max melee, H2 farther out on the SW line", () =>
 
 test("Meteorain: no healer's drop spot is too close to a rock already down", () => {
   const drill = drillById("m-meteor-2");
-  for (const s of ["H1", "H2"] as const) {
-    const z = zoneOf(drill.build(s, null).steps[1].zone);
+  for (const role of ["H1", "H2"] as const) {
+    const z = zoneOf(drill.build(role, null).steps[1].zone);
     // Every accepted spot on a fine grid over the arena.
     for (let x = 0; x <= 100; x += 0.5)
       for (let y = 0; y <= 100; y += 0.5) {
         if (!inZone([x, y], z)) continue;
         for (const rock of [METEOR_ROCKS.ne, METEOR_ROCKS.sw])
-          assert.ok(Math.hypot(x - rock[0], y - rock[1]) >= ROCK_GAP, `${s}: ${x},${y} is too close to ${rock}`);
+          assert.ok(Math.hypot(x - rock[0], y - rock[1]) >= ROCK_GAP, `${role}: ${x},${y} is too close to ${rock}`);
       }
   }
 });
@@ -102,7 +102,7 @@ test("Meteorain: the rocks near the boss are in max melee, and each stack spot i
 
 test("Meteorain: every correct melee drop is 6 yalms from every correct healer drop, so no two rocks explode", () => {
   // The drop is the second step of each set's drill: the melee's in the first, the healers' in the second.
-  const dropZone = (id: string, s: Role): Zone => zoneOf(drillById(id).build(s, null).steps[1].zone);
+  const dropZone = (id: string, role: Role): Zone => zoneOf(drillById(id).build(role, null).steps[1].zone);
   const points = (z: Zone): Point[] => {
     const out: Point[] = [];
     for (let x = 0; x <= 100; x += 0.5) for (let y = 0; y <= 100; y += 0.5) if (inZone([x, y], z)) out.push([x, y]);

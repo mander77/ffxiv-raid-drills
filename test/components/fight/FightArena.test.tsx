@@ -9,9 +9,9 @@ import type { FightSeg, Hit, Role, TakeTether } from "../../../src/types";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render, renderOnClock } from "../../render";
 
-/** The test fight on the clock for role s, paused. */
-const clockOf = (mode: FightMode, s: Role = "H1"): FightState =>
-  newFightState(mode, TEST_FIGHT.fullFight.build(s, "K7Q2", {}), { paused: true });
+/** The test fight on the clock for a role, paused. */
+const clockOf = (mode: FightMode, role: Role = "H1"): FightState =>
+  newFightState(mode, TEST_FIGHT.fullFight.build(role, "K7Q2", {}), { paused: true });
 
 /** The full fight a moment into its first mechanic. */
 function firstMechanic(mode: FightMode) {

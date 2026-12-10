@@ -69,13 +69,13 @@ const wallOf = (t: TakeTether): string => (t.portal.y < 20 ? "N" : t.portal.y > 
 /** The pairs of walls a tank's third and last tethers can come from: four each. */
 const WALL_PAIRS = 16;
 /** A tank's own tether in one mechanic of the fight. */
-const tetherIn = (f: Fight, title: string, s: Role): TakeTether | undefined =>
-  f.segs.find((seg) => seg.title === title)?.scene.tethers?.take?.lines.find((l) => l.by === s);
+const tetherIn = (f: Fight, title: string, role: Role): TakeTether | undefined =>
+  f.segs.find((seg) => seg.title === title)?.scene.tethers?.take?.lines.find((l) => l.by === role);
 /** The walls of a tank's third and last tethers in the fight from code. */
-const wallsOf = (s: Role, code: string): string => {
-  const f = buildFight(s, code),
-    was = tetherIn(f, "Meteorain: Third Set", s),
-    last = tetherIn(f, "Meteorain: Last Line Stack", s);
+const wallsOf = (role: Role, code: string): string => {
+  const f = buildFight(role, code),
+    was = tetherIn(f, "Meteorain: Third Set", role),
+    last = tetherIn(f, "Meteorain: Last Line Stack", role);
   if (!was || !last) throw new Error("missing tethers");
   return `${wallOf(was)} ${wallOf(last)}`;
 };
@@ -84,19 +84,19 @@ test("between the third and last tethers each tank waits in max melee, and takes
   const third = cactbot("Foregone Fatality", 2),
     shows = cactbot("Explosion", 4),
     hit = cactbot("Foregone Fatality", 3);
-  for (const s of ["MT", "OT"] as const) {
-    const other = s === "MT" ? "OT" : "MT";
+  for (const role of ["MT", "OT"] as const) {
+    const other = role === "MT" ? "OT" : "MT";
     // One fight for each pair of walls; everyPattern fails unless it finds all of them.
-    for (const code of everyPattern(WALL_PAIRS, (c) => wallsOf(s, c))) {
-      const f = buildFight(s, code),
+    for (const code of everyPattern(WALL_PAIRS, (c) => wallsOf(role, c))) {
+      const f = buildFight(role, code),
         tethersOf = (title: string) => f.segs.find((seg) => seg.title === title)?.scene.tethers?.take?.lines ?? [];
-      const name = `${s} ${code}, third tether and last: ${wallsOf(s, code)}`;
+      const name = `${role} ${code}, third tether and last: ${wallsOf(role, code)}`;
       const state = newFightState("watch", f, { paused: true }),
         you = correctRoute(f),
         them = partyRoutesOf(state).get(other) ?? [],
         at = (who: "MT" | "OT", t: number): Point =>
-          who === s ? runnerAt(you, t, restOf(f, s)).at : runnerAt(them, t, restOf(f, other)).at;
-      for (const who of [s, other] as const) {
+          who === role ? runnerAt(you, t, restOf(f, role)).at : runnerAt(them, t, restOf(f, other)).at;
+      for (const who of [role, other] as const) {
         // Each tank is still on its third tether as it hits, then waits by the boss until the last
         // tethers show, out of the NW rock, which explodes then.
         const third3 = tethersOf("Meteorain: Third Set").find((l) => l.by === who);

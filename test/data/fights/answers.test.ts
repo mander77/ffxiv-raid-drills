@@ -23,14 +23,14 @@ describe.each(FIGHT_DATA)("$id: no correct answer stands in an attack", (fight) 
   const known = KNOWN.filter((k) => k.fight === fight.id);
 
   test.each(fight.drills.map((d) => [d.id, d] as const))("%s", (_id, drill) => {
-    const found = rolesOf(fight, drill.id).flatMap((s) => codes.flatMap((c) => problemsIn(fight, drill, s, c)));
+    const found = rolesOf(fight, drill.id).flatMap((role) => codes.flatMap((c) => problemsIn(fight, drill, role, c)));
     expect(found.filter((p) => !known.some((k) => matches(k, fight.id, p))).map(message)).toEqual([]);
   });
 
   test("each known case still happens, so the list stays true", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
     // With no known case there is nothing to look for, and building every pattern takes seconds.
     if (known.length === 0) return;
-    const all = fight.drills.flatMap((d) => rolesOf(fight, d.id).flatMap((s) => codes.flatMap((c) => problemsIn(fight, d, s, c))));
+    const all = fight.drills.flatMap((d) => rolesOf(fight, d.id).flatMap((role) => codes.flatMap((c) => problemsIn(fight, d, role, c))));
     for (const k of known)
       expect(
         all.some((p) => matches(k, fight.id, p)),

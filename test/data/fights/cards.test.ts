@@ -13,8 +13,8 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
 
   test("every question has one correct answer and no repeated options", () => {
     for (const item of ALL)
-      for (const s of rolesOf(fight, item.id)) {
-        const q = item.build(s);
+      for (const role of rolesOf(fight, item.id)) {
+        const q = item.build(role);
         assert.equal(q.options.filter((o) => o.correct).length, 1, item.id);
         assert.equal(new Set(q.options.map((o) => o.t)).size, q.options.length, item.id);
         assert.ok(q.prompt, item.id);
@@ -25,10 +25,10 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
 
   test("every question can be read in the quick round's time: 30 seconds at most", () => {
     for (const item of ALL)
-      for (const s of rolesOf(fight, item.id)) {
-        const q = item.build(s),
+      for (const role of rolesOf(fight, item.id)) {
+        const q = item.build(role),
           ms = readingMs([q.prompt, ...q.options.map((o) => o.t)]);
-        assert.isAtMost(ms, 30000, `${item.id} ${s} takes ${ms} ms to read`);
+        assert.isAtMost(ms, 30000, `${item.id} ${role} takes ${ms} ms to read`);
       }
   });
 

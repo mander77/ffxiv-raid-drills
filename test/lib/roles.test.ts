@@ -20,7 +20,7 @@ test("byJobType gives your job type's value, and fails for a job type with none 
 
 test("byLp gives your light party's value", () => {
   assert.deepEqual(
-    (["MT", "H1", "M1", "R1", "OT", "H2", "M2", "R2"] as const).map((s) => byLp(s, "west", "east")),
+    (["MT", "H1", "M1", "R1", "OT", "H2", "M2", "R2"] as const).map((role) => byLp(role, "west", "east")),
     ["west", "west", "west", "west", "east", "east", "east", "east"],
   );
 });

@@ -45,7 +45,7 @@ export function firstPuddle(start: Point, c: Point): Zone {
 
 /** How far from a fixed Comet spot a click still counts: the app's choice. */
 export const COMET_SPOT_R = 6;
-export function cometSpread(s: Role, c: Point = CENTER, f = 0): (results: StepResult[]) => RuleZone {
+export function cometSpread(role: Role, c: Point = CENTER, f = 0): (results: StepResult[]) => RuleZone {
   const fixed = fixedAround(c, f);
   const fn = cometOpen(c, f);
   const holes = fixed.map((m) => ({ q: m.p, r: SPREAD_R }));
@@ -58,7 +58,7 @@ export function cometSpread(s: Role, c: Point = CENTER, f = 0): (results: StepRe
     ),
   );
   // Your shown spot: the one the others see you on (openSpots).
-  const label = openSpots(c, f)[openSpotter(s)];
+  const label = openSpots(c, f)[openSpotter(role)];
   const zone: RuleZone = { fn, label, show: slices };
   return () => zone;
 }

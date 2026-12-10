@@ -63,14 +63,14 @@ test("Arena Split: the platforms and the portal lines are BossMod's", () => {
 });
 
 test("Arena Split: a round puts you in close, then at your end, out of the portal lines", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
-  for (const s of READY_ROLES)
+  for (const role of READY_ROLES)
     for (const side of SIDES)
       for (const end of ENDS)
         for (const covered of HALVES)
           for (const tether of [true, false])
             for (const endsSide of SIDES) {
-              const sc = splitRound(s, { tether, side, end, covered, endsSide, plan: lineupPlan(s, tether, { side, end }) }),
-                what = `${s} ${side} ${end} ${covered} ${tether ? "tether" : "marker"} ${endsSide}`;
+              const sc = splitRound(role, { tether, side, end, covered, endsSide, plan: lineupPlan(role, tether, { side, end }) }),
+                what = `${role} ${side} ${end} ${covered} ${tether ? "tether" : "marker"} ${endsSide}`;
               // Answer each step at its shown spot, as the moving marker does.
               const results: StepResult[] = [];
               for (const st of sc.steps) {
@@ -166,7 +166,7 @@ test("Arena Split: a round puts you in close, then at your end, out of the porta
                 assert.ok(atEnd(t.portal, end === "north" ? "south" : "north"), `${what}: the portal's half`);
               } else assert.isUndefined(sc.tethers?.you, what);
               // At the lineup, every other tether is stretched: two on each platform, one at each end.
-              const plan = lineupPlan(s, tether, { side, end }),
+              const plan = lineupPlan(role, tether, { side, end }),
                 lineupParty = sc.steps[k + 3].party ?? {},
                 cords = Object.entries(sc.tethers?.party ?? {}).map(([l, portal]) => {
                   const p = lineupParty[l as Role];
@@ -176,7 +176,7 @@ test("Arena Split: a round puts you in close, then at your end, out of the porta
               assert.equal(cords.length, tether ? 3 : 4, `${what}: the other tethers`);
               assert.sameMembers(
                 Object.keys(sc.tethers?.party ?? {}),
-                Object.keys(plan).filter((l) => l !== s && plan[l as Role].tether),
+                Object.keys(plan).filter((l) => l !== role && plan[l as Role].tether),
                 `${what}: each is a tethered player's`,
               );
               const ends = [...cords.map((c) => c.p), ...(tether ? [lineup] : [])];
@@ -247,19 +247,19 @@ test("Arena Split: to cross from the SW tower, stand about due east: its SE edge
 });
 
 test("Arena Split: the first towers are your light party's, at your job type's end, and send you the way you need", () => {
-  for (const s of READY_ROLES)
+  for (const role of READY_ROLES)
     for (const portalSide of [...SIDES, null]) {
       const portal = portalSide ? portalAt(portalSide, "north", "west") : null,
-        sc = firstTowersScene(s, portal ? { portal } : null, "west"),
+        sc = firstTowersScene(role, portal ? { portal } : null, "west"),
         p = zoneCenter(zoneOf(stepZone(sc.steps[0], []))),
-        home: SplitSide = partyOf(s).lp === 1 ? "west" : "east",
+        home: SplitSide = partyOf(role).lp === 1 ? "west" : "east",
         // Tanks and ranged north, healers and melee south (Hector No Buddies).
-        end = partyOf(s).jobType === "Tank" || partyOf(s).jobType === "Ranged" ? "north" : "south",
+        end = partyOf(role).jobType === "Tank" || partyOf(role).jobType === "Ranged" ? "north" : "south",
         to = landing(SPLIT_TOWER[home][end], p),
         goal: SplitSide = portalSide ? (portalSide === "west" ? "east" : "west") : home;
-      assert.ok(onSide(p, home) && atEnd(p, end), `${s}: your tower`);
-      assert.ok(onFloor(to) && onSide(to, goal), `${s} portal ${portalSide}: lands on the ${goal} platform`);
-      if (!portal) assert.ok(atEnd(to, end === "north" ? "south" : "north"), `${s}: no tether, land at the other end`);
+      assert.ok(onSide(p, home) && atEnd(p, end), `${role}: your tower`);
+      assert.ok(onFloor(to) && onSide(to, goal), `${role} portal ${portalSide}: lands on the ${goal} platform`);
+      if (!portal) assert.ok(atEnd(to, end === "north" ? "south" : "north"), `${role}: no tether, land at the other end`);
     }
 });
 
@@ -507,21 +507,21 @@ test("Arcadion Avalanche: the slam covers your platform but its far outer corner
 });
 
 test("Arena Split round 1: a tower pair with no tethers ends at both ends, and each role learns both ways", () => {
-  for (const s of READY_ROLES) {
+  for (const role of READY_ROLES) {
     const seen = new Set<boolean>();
     /** The tower pair a round 1 gives you, if any, and the ends you and your partner take. */
     const pairOf = () => {
-      const { plans } = randomSplit(s, false);
-      const pair = roundPair(s, plans);
-      return pair && { walk: pair.walk, mine: plans.r1[s].end, theirs: plans.r1[pair.who].end, who: pair.who };
+      const { plans } = randomSplit(role, false);
+      const pair = roundPair(role, plans);
+      return pair && { walk: pair.walk, mine: plans.r1[role].end, theirs: plans.r1[pair.who].end, who: pair.who };
     };
     // One code each: no pair, a pair you stay in, a pair you walk to.
     eachOf(everyPattern(3, pairOf), () => {
       const pair = pairOf();
       if (!pair) return;
       seen.add(pair.walk);
-      assert.notEqual(pair.mine, pair.theirs, `${s} and ${pair.who} take one end each`);
+      assert.notEqual(pair.mine, pair.theirs, `${role} and ${pair.who} take one end each`);
     });
-    assert.deepEqual([...seen].sort(), [false, true], `${s} sometimes stays and sometimes walks`);
+    assert.deepEqual([...seen].sort(), [false, true], `${role} sometimes stays and sometimes walks`);
   }
 });

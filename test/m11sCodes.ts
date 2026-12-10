@@ -19,14 +19,14 @@ export const ASSAULT_PATTERNS = 8 * 3 * 6;
 /** A first-set pattern, for everyPattern. Every role draws the same random numbers, so the codes
     found for H1 reach every pattern for each role (test/data/fights/m11s/codes.test.ts checks it). The second set
     (buildAssault2) draws its weapons the same way, so the same codes reach all of its patterns. */
-export const assaultPattern = (s: Role): string => weaponsOf(buildAssault(s));
+export const assaultPattern = (role: Role): string => weaponsOf(buildAssault(role));
 /** A code for each Assault Evolved pattern. */
 export const ASSAULT_CODES = everyPattern(ASSAULT_PATTERNS, () => assaultPattern("H1"));
 
 /** Every Ultimate Trophy Weapons pattern: 2 directions, and 6 orders for each group of three weapons. */
 export const ULTIMATE_PATTERNS = 2 * 6 * 6;
-export const ultimatePattern = (s: Role): string => {
-  const U = buildUltimate(s);
+export const ultimatePattern = (role: Role): string => {
+  const U = buildUltimate(role);
   return `${U.cw ? "cw" : "ccw"}: ${weaponsOf(U)}`;
 };
 /** A code for each Ultimate Trophy Weapons pattern: all 72 weapon orders. */
@@ -42,9 +42,9 @@ export const ORBITAL_CODES = everyPattern(ORBITAL_PATTERNS, orbitalPattern);
 /** Every pattern of Void Stardust into the Second Weapons: each second set of weapons, and either
     healer marked for the stack. */
 export const VOID_PATTERNS = ASSAULT_PATTERNS * 2;
-export const voidPattern = (s: Role): unknown => {
+export const voidPattern = (role: Role): unknown => {
   const drill = drillById("m-void");
-  return drill.build(s, "stack");
+  return drill.build(role, "stack");
 };
 /** A code for each pattern of Void Stardust into the Second Weapons. */
 export const VOID_CODES = everyPattern(VOID_PATTERNS, () => voidPattern("H1"));
@@ -88,5 +88,5 @@ export const m11sFight = (role: Role, code: string, choices?: M11sChoices): M11s
 export const fightTest = test.extend(
   "fights",
   { scope: "file" },
-  (): FightsOf<M11sBuild, M11sChoices> => builtOnce(FIGHT_CASES, CHOICE_ROWS, (s, c) => m11sFight(s, c.code, c.choices)),
+  (): FightsOf<M11sBuild, M11sChoices> => builtOnce(FIGHT_CASES, CHOICE_ROWS, (role, c) => m11sFight(role, c.code, c.choices)),
 );

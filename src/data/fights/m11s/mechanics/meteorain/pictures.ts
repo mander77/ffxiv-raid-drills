@@ -44,47 +44,47 @@ function healerMeteorsOf(): Point[] {
 
 /** Meteorain, second set: a healer drops their meteor. The drill reveals the second Line Stack
     after the drop. The next card asks where it goes, so this answer leaves it out. */
-function healerMeteorDrop(s: Role): Picture {
-  const drop = fromDrill("m-meteor-2", s, null, 1),
+function healerMeteorDrop(role: Role): Picture {
+  const drop = fromDrill("m-meteor-2", role, null, 1),
     d = { ...drop, after: (drop.after ?? []).filter((o) => !(o.t === "band" && o.stack)) },
-    d2 = fromDrill("m-meteor-2", otherHealer(s), null, 1),
-    stack = cluster(NE_STACK, [...NO_HEALERS, s]);
+    d2 = fromDrill("m-meteor-2", otherHealer(role), null, 1),
+    stack = cluster(NE_STACK, [...NO_HEALERS, role]);
   const meteor = (z: Zone): Overlay => meteorHit(zoneCenter(z)),
     byRock = polar(70, 20);
   return {
     ...d,
     options: [
-      hit(youIn(s, d.zone), [meteor(d.zone)]),
-      hit(youIn(s, d2.zone), [meteor(d2.zone)]),
-      hit(youAt(s, byRock), [meteorHit(byRock)]),
+      hit(youIn(role, d.zone), [meteor(d.zone)]),
+      hit(youIn(role, d2.zone), [meteor(d2.zone)]),
+      hit(youAt(role, byRock), [meteorHit(byRock)]),
       show([stackHit(stack), meteorHit(NE_STACK), ...stack], [circle(NE_STACK, 10)]),
     ],
   };
 }
 
 /** Meteorain, first set: a melee drops their meteor, NE (M1) or SW (M2). */
-function meleeMeteorDrop(s: Role): Picture {
-  const d = fromDrill("m-meteor-1", s, null, 1),
-    d2 = fromDrill("m-meteor-1", otherLightParty(s), null, 1),
+function meleeMeteorDrop(role: Role): Picture {
+  const d = fromDrill("m-meteor-1", role, null, 1),
+    d2 = fromDrill("m-meteor-1", otherLightParty(role), null, 1),
     stack = cluster(polar(315, 21), NONTANK, 3);
   const meteor = (z: Zone): Overlay => meteorHit(zoneCenter(z)),
     nw = polar(315, 18);
   return {
     ...d,
     options: [
-      hit(youIn(s, d.zone), [meteor(d.zone)]),
-      hit(youIn(s, d2.zone), [meteor(d2.zone)]),
-      hit(youAt(s, nw), [meteorHit(nw)]),
+      hit(youIn(role, d.zone), [meteor(d.zone)]),
+      hit(youIn(role, d2.zone), [meteor(d2.zone)]),
+      hit(youAt(role, nw), [meteorHit(nw)]),
       show([stackHit(stack), meteorHit(polar(315, 21)), ...stack], [circle(polar(315, 21), 10)]),
     ],
   };
 }
 
 /** Meteorain, third set: a ranged drops their meteor, far SW (R1) or NE (R2). */
-function rangedMeteorDrop(s: Role): Picture {
+function rangedMeteorDrop(role: Role): Picture {
   // The drill rolls the tank tethers; the seed keeps the picture the same every time.
-  const d = withSeed("k-meteor-drop", () => fromDrill("m-meteor-3", s, null, 1)),
-    d2 = withSeed("k-meteor-drop", () => fromDrill("m-meteor-3", otherLightParty(s), null, 1)),
+  const d = withSeed("k-meteor-drop", () => fromDrill("m-meteor-3", role, null, 1)),
+    d2 = withSeed("k-meteor-drop", () => fromDrill("m-meteor-3", otherLightParty(role), null, 1)),
     stackAt = polar(315, BEHIND_ROCK),
     stack = cluster(
       stackAt,
@@ -98,9 +98,9 @@ function rangedMeteorDrop(s: Role): Picture {
     ...d,
     overlays: d.overlays.filter((o) => o.until === undefined),
     options: [
-      hit(youIn(s, d.zone), [meteor(d.zone)]),
-      hit(youIn(s, d2.zone), [meteor(d2.zone)]),
-      hit(youAt(s, nw), [meteorHit(nw)]),
+      hit(youIn(role, d.zone), [meteor(d.zone)]),
+      hit(youIn(role, d2.zone), [meteor(d2.zone)]),
+      hit(youAt(role, nw), [meteorHit(nw)]),
       show([stackHit(stack), meteorHit(stackAt), ...stack], [circle(stackAt, 10)]),
     ],
   };
@@ -108,27 +108,32 @@ function rangedMeteorDrop(s: Role): Picture {
 
 /** Meteorain, a tank's tether: the drill's second set, your tether to your rock. Built under the
     picture's own seed, so you stand on the tether it draws. */
-function tankTetherPic(s: Role): Picture {
+function tankTetherPic(role: Role): Picture {
   const seed = pictureSeed("m-meteor-2"),
-    d = withSeed(seed, () => fromDrill("m-meteor-2", s)),
-    d2 = withSeed(seed, () => fromDrill("m-meteor-2", otherTank(s))),
-    stack = cluster(NE_STACK, [...NO_HEALERS.filter((l) => !isTank(l)), s], 3);
+    d = withSeed(seed, () => fromDrill("m-meteor-2", role)),
+    d2 = withSeed(seed, () => fromDrill("m-meteor-2", otherTank(role))),
+    stack = cluster(NE_STACK, [...NO_HEALERS.filter((l) => !isTank(l)), role], 3);
   return {
     ...d,
-    options: [youIn(s, d.zone), youIn(s, d2.zone), show([stackHit(stack), ...stack], [circle(NE_STACK, 9)]), youAt(s, METEOR_ROCKS.ne, 4)],
+    options: [
+      youIn(role, d.zone),
+      youIn(role, d2.zone),
+      show([stackHit(stack), ...stack], [circle(NE_STACK, 9)]),
+      youAt(role, METEOR_ROCKS.ne, 4),
+    ],
   };
 }
 
 /** Meteorain: where you go for the meteor marker. A melee, healer or ranged goes under the boss
     in their own set (the bait step of their drill); a tank stands in front for the first Line
     Stack, farther out than the melee. */
-function meteorBaitPic(s: Role): Picture {
-  const jobType = partyOf(s).jobType;
+function meteorBaitPic(role: Role): Picture {
+  const jobType = partyOf(role).jobType;
   if (jobType === "Tank") {
     // The first set as the markers come: the melee under the boss, each with a marker, and you in
     // front of him for the Line Stack, farther out.
     const m = fromDrill("m-meteor-1", "M1", null, 0),
-      at = isTank(s) ? FIRST_STACK_TANKS[s] : CENTER,
+      at = isTank(role) ? FIRST_STACK_TANKS[role] : CENTER,
       melee = [mark(...polar(270, 5), "M1"), mark(...polar(90, 5), "M2")];
     const close = polar(0, 9),
       mt = [mark(...close, "MT")],
@@ -136,31 +141,31 @@ function meteorBaitPic(s: Role): Picture {
     return {
       overlays: m.overlays,
       boss: m.boss,
-      after: [you(s, at), ...melee, ...meteorMarks(melee)],
+      after: [you(role, at), ...melee, ...meteorMarks(melee)],
       answer: [circle(at, 5)],
       party: m.party,
       options: [
-        youAt(s, at),
-        youAt(s, close, 5, meteorMarks([you(s, close)])),
+        youAt(role, at),
+        youAt(role, close, 5, meteorMarks([you(role, close)])),
         show([...mt, ...meteorMarks(mt)]),
         show([...tanks, ...meteorMarks(tanks)]),
       ],
     };
   }
-  const id = byJobType(s, { Melee: "m-meteor-1", Healer: "m-meteor-2", Ranged: "m-meteor-3", Tank: "m-meteor-1" });
+  const id = byJobType(role, { Melee: "m-meteor-1", Healer: "m-meteor-2", Ranged: "m-meteor-3", Tank: "m-meteor-1" });
   // The drills roll the tank tethers; the seed keeps the picture the same every time.
-  const d = withSeed("k-meteor-bait", () => fromDrill(id, s, null, 0));
+  const d = withSeed("k-meteor-bait", () => fromDrill(id, role, null, 0));
   // The two baiters under the boss, each with a meteor marker: light party 1 west of his middle,
   // light party 2 east (the app's choice, so the two marks do not cover each other). A ranged keeps
   // to the south, out of the NE rock's explosion. The melee's bait area is smaller than his hitbox.
-  const other = otherLightParty(s),
+  const other = otherLightParty(role),
     out = jobType === "Melee" ? 5 : 8.5,
-    lp1 = partyOf(s).lp === 1,
+    lp1 = partyOf(role).lp === 1,
     spotOf = (x: Role): Point =>
-      jobType === "Ranged" ? polar((x === s) === lp1 ? 200 : 160, out) : polar((x === s) === lp1 ? 270 : 90, out),
-    under = spotOf(s),
-    baiters = [you(s, under), you(other, spotOf(other))];
-  const drop = zoneCenter(withSeed("k-meteor-bait", () => fromDrill(id, s, null, 1)).zone),
+      jobType === "Ranged" ? polar((x === role) === lp1 ? 200 : 160, out) : polar((x === role) === lp1 ? 270 : 90, out),
+    under = spotOf(role),
+    baiters = [you(role, under), you(other, spotOf(other))];
+  const drop = zoneCenter(withSeed("k-meteor-bait", () => fromDrill(id, role, null, 1)).zone),
     stackDeg = jobType === "Healer" ? 45 : 315,
     edge = polar(stackDeg + 180, 40);
   return {
@@ -168,17 +173,17 @@ function meteorBaitPic(s: Role): Picture {
     party: { ...d.party, [other]: spotOf(other) },
     after: [...d.hits, baiters[0], ...meteorMarks(baiters)],
     options: [
-      youIn(s, d.zone, under),
-      youAt(s, drop),
-      youAt(s, edge),
-      youAt(s, polar(stackDeg, BEHIND_ROCK), 6, [lineStack(CENTER, polar(stackDeg, BEHIND_ROCK))]),
+      youIn(role, d.zone, under),
+      youAt(role, drop),
+      youAt(role, edge),
+      youAt(role, polar(stackDeg, BEHIND_ROCK), 6, [lineStack(CENTER, polar(stackDeg, BEHIND_ROCK))]),
     ],
   };
 }
 
 /** These Learn pictures, by card id. */
-export const METEORAIN_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
-  "k-meteor-order": (s) => {
+export const METEORAIN_PICTURES: Partial<Record<string, (role: Role) => Picture>> = {
+  "k-meteor-order": (role) => {
     // Each set where its drill drops it: the melee NE and SW, the healers NW and SW, the ranged far SW
     // and NE. R2's rock lands about where M1's was, so here M1 stands a little east of its rock spot and
     // R2 a little north of its own, each still in its drill's area, so the two marks do not cover each
@@ -190,7 +195,7 @@ export const METEORAIN_PICTURES: Partial<Record<string, (s: Role) => Picture>> =
     /** The marks when the groups bait the three sets in this order, a meteor marker on each, and your spot circled. */
     const order = (groups: Role[][], text?: string): Preview => {
       const pieces = groups.flatMap((g, i) => g.map((l, j) => mark(...SETS[i][j], l)));
-      const mine = groups.flatMap((g, i) => g.map((l, j) => (l === s ? SETS[i][j] : null))).find((p) => p != null);
+      const mine = groups.flatMap((g, i) => g.map((l, j) => (l === role ? SETS[i][j] : null))).find((p) => p != null);
       return show([...pieces, ...meteorMarks(pieces), ...(text ? [say(text, 8)] : [])], mine ? [circle(mine, 6)] : []);
     };
     // Each meteor's set number beside its circle, before and after Lock In: the sets land in this order.
@@ -200,11 +205,11 @@ export const METEORAIN_PICTURES: Partial<Record<string, (s: Role) => Picture>> =
       boss: BOSS,
       after: [...order([M, H, R]).pieces, say("MELEE > HEALERS > RANGED", 8)],
       // A tank baits no meteor, so the answer circles the three sets.
-      answer: isTank(s)
+      answer: isTank(role)
         ? SETS.flat().map((p) => circle(p, 6))
         : [
             circle(
-              byRole(s, {
+              byRole(role, {
                 H1: SETS[1][0],
                 H2: SETS[1][1],
                 M1: SETS[0][0],
@@ -221,12 +226,12 @@ export const METEORAIN_PICTURES: Partial<Record<string, (s: Role) => Picture>> =
     };
   },
   "k-meteor-bait": meteorBaitPic,
-  "k-meteor-drop": (s) =>
-    byJobType(s, {
-      Healer: () => healerMeteorDrop(s),
-      Melee: () => meleeMeteorDrop(s),
-      Ranged: () => rangedMeteorDrop(s),
-      Tank: () => tankTetherPic(s),
+  "k-meteor-drop": (role) =>
+    byJobType(role, {
+      Healer: () => healerMeteorDrop(role),
+      Melee: () => meleeMeteorDrop(role),
+      Ranged: () => rangedMeteorDrop(role),
+      Tank: () => tankTetherPic(role),
     })(),
   "k-meteor-stack": () => {
     const ne = cluster(NE_STACK, NO_HEALERS, 3),
@@ -247,16 +252,16 @@ export const METEORAIN_PICTURES: Partial<Record<string, (s: Role) => Picture>> =
     };
   },
   // The correct answer draws no attack: the rocks block every Shockwave there.
-  "k-triple": (s) => {
-    const d = fromDrill("m-meteor-4", s, null, 1),
+  "k-triple": (role) => {
+    const d = fromDrill("m-meteor-4", role, null, 1),
       spread = ring(ALL, 44, 22.5, 45);
     return {
       ...d,
       overlays: d.overlays.filter((o) => o.t === "rock"),
       options: [
-        youAt(s, [6, 94], 6),
-        hit(youAt(s, [50, 58], 9), [fakeDonut(CENTER, FAKE.tripleDonut)]),
-        hit(youAt(s, [67, 33], 6), [fakeLine([67, 33])]),
+        youAt(role, [6, 94], 6),
+        hit(youAt(role, [50, 58], 9), [fakeDonut(CENTER, FAKE.tripleDonut)]),
+        hit(youAt(role, [67, 33], 6), [fakeLine([67, 33])]),
         show([fakeCircle(CENTER, FAKE.bigCircle), ...spread]),
       ],
     };
@@ -265,11 +270,11 @@ export const METEORAIN_PICTURES: Partial<Record<string, (s: Role) => Picture>> =
 
 /** Where the other players stand on these answer pictures, for the pictures that do not get it
     from their drill step (fromDrill). */
-export const METEORAIN_PARTY: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>>> = {
+export const METEORAIN_PARTY: Partial<Record<string, (role: Role) => Partial<Record<Role, Point>>>> = {
   // The healers' second step, the others' first, with you on your spot of it.
-  "k-meteor-stack": (s) => {
-    const d = seededDrill("m-meteor-2", s, null, byJobType(s, { Healer: 1, Melee: 0, Ranged: 0, Tank: 0 }));
-    return { ...d.party, [s]: yourSpot(d.after ?? [], s) };
+  "k-meteor-stack": (role) => {
+    const d = seededDrill("m-meteor-2", role, null, byJobType(role, { Healer: 1, Melee: 0, Ranged: 0, Tank: 0 }));
+    return { ...d.party, [role]: yourSpot(d.after ?? [], role) };
   },
   // The tanks stand in front for the first Line Stack, under the boss (wtfdig).
   "k-meteor-order": () => FIRST_STACK_TANKS,

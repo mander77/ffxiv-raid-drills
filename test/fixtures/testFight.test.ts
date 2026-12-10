@@ -5,7 +5,7 @@ import { expect, test } from "vitest";
 import type { Fight, FightSeg } from "../../src/types";
 import { TEST_FIGHT } from "./testFight";
 
-const build = (s: "H1" | "MT"): Fight => TEST_FIGHT.fullFight.build(s, "K7Q2", TEST_FIGHT.fullFight.random);
+const build = (role: "H1" | "MT"): Fight => TEST_FIGHT.fullFight.build(role, "K7Q2", TEST_FIGHT.fullFight.random);
 
 /** Each optional part of a mechanic, and how to find it on a segment. */
 const PARTS: readonly [string, (seg: FightSeg) => unknown][] = [

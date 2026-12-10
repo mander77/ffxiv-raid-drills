@@ -28,9 +28,9 @@ export function timelineCard(fight: FightData, id: string): QuizItem {
     the other light party.
     Otherwise undefined: the card's rule already says it for everyone. */
 export function roleAnswer(fight: FightData, id: string, role: Role): string | undefined {
-  const answerFor = (s: Role): string | undefined =>
+  const answerFor = (role: Role): string | undefined =>
     learnCard(fight, id)
-      .build(s)
+      .build(role)
       .options.find((o) => o.correct)?.t;
   const mine = answerFor(role);
   return mine !== answerFor(otherLightParty(role)) ? mine : undefined;

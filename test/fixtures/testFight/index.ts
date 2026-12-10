@@ -39,11 +39,11 @@ const SPLIT: [number, number] = [62, 85];
 const PLATFORM_X = { west: [10, 40], east: [60, 90] } as const;
 
 /** A player's mark at p. */
-const markAt = (s: Role, [x, y]: Point): MarkOverlay => ({
+const markAt = (role: Role, [x, y]: Point): MarkOverlay => ({
   t: "mark",
   x,
   y,
-  label: s,
+  label: role,
 });
 
 /** Where each player goes in the test spread when it is not you: you go south. */
@@ -58,47 +58,49 @@ const SPREAD: Record<Role, Point> = {
   R2: [50, 65],
 };
 
-/** The test spread for role s, with the party: you go south, the others to their own spots. With
+/** The test spread for a role, with the party: you go south, the others to their own spots. With
     `twice`, a second step stacks everyone with you southeast, for the engine tests of a mechanic
     with more than one step. */
-const spreadScene = (s: Role, twice = false): Scene => {
+const spreadScene = (role: Role, twice = false): Scene => {
   const steps: Step[] = [
-    { question: "Click your test spot.", zone: { c: [50, 80], r: 10 }, answer: ["South."], party: partyBy(s, (who) => SPREAD[who]) },
+    { question: "Click your test spot.", zone: { c: [50, 80], r: 10 }, answer: ["South."], party: partyBy(role, (who) => SPREAD[who]) },
   ];
   if (twice)
     steps.push({
       question: "Click where the party stacks.",
       zone: { c: [80, 80], r: 10 },
       answer: ["Southeast."],
-      party: partyBy(s, () => "you"),
+      party: partyBy(role, () => "you"),
     });
   return {
     setup: ["The boss casts a test spread."],
     rule: ["Spread out."],
     boss: BOSS,
     overlays: [],
-    party: { role: s },
+    party: { role },
     steps,
   };
 };
 
 /** The player who takes the tether to the rock: never you, so your spots stay the same. */
-const takerOf = (s: Role): Role => (s === "OT" ? "MT" : "OT");
+const takerOf = (role: Role): Role => (role === "OT" ? "MT" : "OT");
 
 /** A Look Ahead step, a bait with a spread marker on you, and a stack that shows only once the
     boss turns: its tell is his facing. A rock sits on the floor, and another player takes a tether to it. You have a
     tether of your own. */
-const lookScene = (s: Role): Scene => ({
+const lookScene = (role: Role): Scene => ({
   setup: ["The boss marks a side, then baits, then turns and stacks."],
   rule: ["Look Ahead: note the side.", "Bait south.", "Stack west."],
   boss: BOSS,
   overlays: [{ t: "rock", x: ROCK[0], y: ROCK[1] }],
-  party: { role: s },
-  headMark: { on: markAt(s, [50, 70]), you: true, marker: "spread", stepIndex: 1 },
+  party: { role },
+  headMark: { on: markAt(role, [50, 70]), you: true, marker: "spread", stepIndex: 1 },
   tethers: {
-    you: { portal: [50, 98], you: markAt(s, [50, 70]), fixed: true },
+    you: { portal: [50, 98], you: markAt(role, [50, 70]), fixed: true },
     take: {
-      lines: [{ portal: { t: "portal", x: TAKE_PORTAL[0], y: TAKE_PORTAL[1], vert: false }, rock: ROCK, by: takerOf(s), onLineWithin: 3 }],
+      lines: [
+        { portal: { t: "portal", x: TAKE_PORTAL[0], y: TAKE_PORTAL[1], vert: false }, rock: ROCK, by: takerOf(role), onLineWithin: 3 },
+      ],
     },
   },
   steps: [
@@ -113,13 +115,13 @@ const lookScene = (s: Role): Scene => ({
       zone: { c: [50, 85], r: 10 },
       answer: ["South."],
       bait: 8,
-      party: partyBy(s, (who) => (who === takerOf(s) ? TAKE_SPOT : SPREAD[who])),
+      party: partyBy(role, (who) => (who === takerOf(role) ? TAKE_SPOT : SPREAD[who])),
     },
     {
       question: "Click where the party stacks.",
       zone: { c: [22, 50], r: 10 },
       answer: ["West."],
-      party: partyBy(s, () => "you"),
+      party: partyBy(role, () => "you"),
       facing: true,
     },
   ],
@@ -150,30 +152,30 @@ const PLATFORM_SPOT: Record<Role, Point> = {
 /** Where a player stands around their platform's middle when their light party stacks there. */
 const AROUND: Record<string, Point> = { Tank: [0, -6], Melee: [6, 0], Healer: [0, 6], Ranged: [-6, 0] };
 /** The middle of a role's platform. */
-const platformMiddle = (s: Role): Point => (partyOf(s).lp === 1 ? [25, 50] : [75, 50]);
+const platformMiddle = (role: Role): Point => (partyOf(role).lp === 1 ? [25, 50] : [75, 50]);
 /** A role's tether portal, outside its platform's outer wall. */
-const portalOf = (s: Role): Point => [partyOf(s).lp === 1 ? 5 : 95, SPLIT_START[s][1]];
+const portalOf = (role: Role): Point => [partyOf(role).lp === 1 ? 5 : 95, SPLIT_START[role][1]];
 
 /** The first mechanic on the split arena: everyone starts on their platform, tethered to a portal
     past its outer wall, and goes to their own spot. */
-const splitScene = (s: Role): Scene => ({
+const splitScene = (role: Role): Scene => ({
   setup: ["The arena splits. Each light party has a platform."],
   rule: ["Go to your platform spot."],
   boss: BOSS,
   platforms: {},
   overlays: [],
-  party: { role: s, start: SPLIT_START },
+  party: { role, start: SPLIT_START },
   tethers: {
-    you: { portal: portalOf(s), you: markAt(s, SPLIT_START[s]) },
-    party: Object.fromEntries(Object.keys(SPLIT_START).flatMap((who) => (who === s ? [] : [[who, portalOf(who as Role)]]))),
+    you: { portal: portalOf(role), you: markAt(role, SPLIT_START[role]) },
+    party: Object.fromEntries(Object.keys(SPLIT_START).flatMap((who) => (who === role ? [] : [[who, portalOf(who as Role)]]))),
     resolve: 0,
   },
   steps: [
     {
       question: "Click your platform spot.",
-      zone: { c: PLATFORM_SPOT[s], r: 5 },
+      zone: { c: PLATFORM_SPOT[role], r: 5 },
       answer: ["Your platform spot."],
-      party: partyBy(s, (who) => PLATFORM_SPOT[who]),
+      party: partyBy(role, (who) => PLATFORM_SPOT[who]),
     },
   ],
 });
@@ -181,22 +183,22 @@ const splitScene = (s: Role): Scene => ({
 /** The second mechanic on the split arena, right after the first: each light party stacks on its
     platform, then everyone goes back to their start. Practice marks where you ended the first;
     the full fight leaves that mark out (finishFight). */
-const splitStackScene = (s: Role): Scene => {
-  const lp = partyOf(s).lp;
-  const middle = platformMiddle(s);
+const splitStackScene = (role: Role): Scene => {
+  const lp = partyOf(role).lp;
+  const middle = platformMiddle(role);
   return {
     setup: ["Each light party stacks on its platform."],
     rule: ["Stack in the middle of your platform."],
     boss: BOSS,
     platforms: {},
-    overlays: [markAt(s, PLATFORM_SPOT[s])],
-    party: { role: s },
+    overlays: [markAt(role, PLATFORM_SPOT[role])],
+    party: { role },
     steps: [
       {
         question: "Click where your light party stacks.",
         zone: { c: middle, r: 8 },
         answer: ["The middle of your platform."],
-        party: partyBy(s, (who) => {
+        party: partyBy(role, (who) => {
           if (partyOf(who).lp === lp) return "you";
           const [cx, cy] = platformMiddle(who),
             [dx, dy] = AROUND[partyOf(who).jobType];
@@ -205,9 +207,9 @@ const splitStackScene = (s: Role): Scene => {
       },
       {
         question: "Click your start spot.",
-        zone: { c: SPLIT_START[s], r: 5 },
+        zone: { c: SPLIT_START[role], r: 5 },
         answer: ["Your start spot."],
-        party: partyBy(s, (who) => SPLIT_START[who]),
+        party: partyBy(role, (who) => SPLIT_START[who]),
       },
     ],
   };
@@ -227,35 +229,35 @@ const BUSTER: Record<Role, Point> = {
 
 /** A tank buster only the tanks play. For the others it is a crowd mechanic: only its party spots
     are read. */
-const busterScene = (s: Role): Scene => ({
+const busterScene = (role: Role): Scene => ({
   setup: ["The boss hits both tanks."],
   rule: ["Tanks: take the buster apart."],
   boss: BOSS,
   overlays: [],
-  party: { role: s },
+  party: { role },
   steps: [
     {
       question: "Where do you take the buster?",
-      zone: { c: BUSTER[s], r: 6 },
+      zone: { c: BUSTER[role], r: 6 },
       answer: ["Your buster spot."],
-      party: partyBy(s, (who) => BUSTER[who]),
+      party: partyBy(role, (who) => BUSTER[who]),
     },
   ],
 });
 
-const drill = (id: string, order: number, time: string, title: string, kind: Drill["kind"], build: (s: Role) => Scene): Drill => ({
+const drill = (id: string, order: number, time: string, title: string, kind: Drill["kind"], build: (role: Role) => Scene): Drill => ({
   id,
   order,
   phase: PHASE,
   time,
   title,
   kind,
-  build: (s) => build(s),
+  build: (role) => build(role),
 });
 
 // A tank's own kind (Drill.kindFor): the tanks share a buster while the others spread.
 const SPREAD_DRILL: Drill = {
-  ...drill("t-spread", 1, "0:10", "Test Spread", "spread", (s) => spreadScene(s)),
+  ...drill("t-spread", 1, "0:10", "Test Spread", "spread", (role) => spreadScene(role)),
   kindFor: { Tank: { kind: "sharedTankBuster" } },
 };
 const LOOK_DRILL = drill("t-look", 2, "0:46", "Test Look Ahead", ["later", "bait", "stack"], lookScene);
@@ -316,21 +318,28 @@ const ROCKS: RockChange[] = [
   { at: 60, rock: ROCK, state: "gone" },
 ];
 
-function build(s: Role, code: string): Fight {
-  const buster: FightSeg = { title: "Test Buster", drills: [BUSTER_DRILL.id], scene: busterScene(s), quarterTurns: 0, from: 90, due: [95] };
+function build(role: Role, code: string): Fight {
+  const buster: FightSeg = {
+    title: "Test Buster",
+    drills: [BUSTER_DRILL.id],
+    scene: busterScene(role),
+    quarterTurns: 0,
+    from: 90,
+    due: [95],
+  };
   return finishFight(
     {
       // The first two stretches let the engine tests skip from one mechanic to the next, the
       // second with two steps. The others carry the optional parts. The tank buster comes first
       // in this list, out of time order: finishFight sorts the segments.
       segs: [
-        ...(isTank(s) ? [buster] : []),
-        { title: "Test Spread", drills: [SPREAD_DRILL.id], scene: spreadScene(s), quarterTurns: 0, from: 5, due: [10] },
-        { title: "Test Spread", drills: [SPREAD_DRILL.id], scene: spreadScene(s, true), quarterTurns: 0, from: 20, due: [25, 30] },
+        ...(isTank(role) ? [buster] : []),
+        { title: "Test Spread", drills: [SPREAD_DRILL.id], scene: spreadScene(role), quarterTurns: 0, from: 5, due: [10] },
+        { title: "Test Spread", drills: [SPREAD_DRILL.id], scene: spreadScene(role, true), quarterTurns: 0, from: 20, due: [25, 30] },
         {
           title: "Test Look Ahead",
           drills: [LOOK_DRILL.id],
-          scene: lookScene(s),
+          scene: lookScene(role),
           quarterTurns: 0,
           from: 40,
           due: [46, 52, 58],
@@ -338,10 +347,25 @@ function build(s: Role, code: string): Fight {
           turn: { at: 50, f: 90, hidden: 1 },
           tethers: { from: 41, until: 58 },
         },
-        { title: "Test Split", drills: [SPLIT_DRILL.id], scene: splitScene(s), quarterTurns: 0, from: 63, due: [68], pre: SPLIT_START[s] },
-        { title: "Test Split Stack", drills: [SPLIT_STACK_DRILL.id], scene: splitStackScene(s), quarterTurns: 0, from: 71, due: [75, 79] },
+        {
+          title: "Test Split",
+          drills: [SPLIT_DRILL.id],
+          scene: splitScene(role),
+          quarterTurns: 0,
+          from: 63,
+          due: [68],
+          pre: SPLIT_START[role],
+        },
+        {
+          title: "Test Split Stack",
+          drills: [SPLIT_STACK_DRILL.id],
+          scene: splitStackScene(role),
+          quarterTurns: 0,
+          from: 71,
+          due: [75, 79],
+        },
       ],
-      crowd: isTank(s) ? [] : [buster],
+      crowd: isTank(role) ? [] : [buster],
       lines: [
         { t: 10, name: "Test Spread" },
         { t: 25, name: "Test Stack" },
@@ -362,7 +386,7 @@ function build(s: Role, code: string): Fight {
       code,
       choices: {},
     },
-    s,
+    role,
     TEST_FIGHT,
   );
 }

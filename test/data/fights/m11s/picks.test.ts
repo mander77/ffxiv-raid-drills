@@ -80,8 +80,8 @@ test("each choice gives the chosen pattern, and the arena shows every pick, in e
 }) => {
   // The fixture's fights hold each value of every pick, chosen and from Random (fight.test.ts
   // checks it), for both healers.
-  for (const s of ["H1", "H2"] as const)
-    eachFight(fights(s), (f) => {
+  for (const role of ["H1", "H2"] as const)
+    eachFight(fights(role), (f) => {
       for (const row of CHOICE_ROWS) {
         const v = f.picks[row.key],
           chosen = f.choices[row.key];

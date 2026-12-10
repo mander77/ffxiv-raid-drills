@@ -8,11 +8,11 @@ import { type LearnGroup, mq } from "./shared";
 export const WALL_OF_FIRE: LearnGroup = {
   name: "Wall of Fire",
   cards: [
-    mq("k-gwof", 14, P2, "4:13", (s) => ({
+    mq("k-gwof", 14, P2, "4:13", (role) => ({
       prompt: "Great Wall of Fire: what is it, and what is your job?",
       options: [
         {
-          t: byJobType(s, {
+          t: byJobType(role, {
             Healer: "Two Tank Busters. The first time, MT invulns both. Heal the tanks and stay out of the fire trails.",
             Melee: "Two Tank Busters on the tanks. Stay out of the fire trail it leaves.",
             Ranged: "Two Tank Busters on the tanks. Stay out of the fire trail it leaves.",
@@ -33,7 +33,7 @@ export const WALL_OF_FIRE: LearnGroup = {
       ],
       rule: [
         "Great Wall of Fire = two Tank Busters on the tanks.",
-        byJobType(s, {
+        byJobType(role, {
           Healer: "First time, heal the MT. Second time, heal both tanks.",
           Melee: "Stay out of the fire trail.",
           Ranged: "Stay out of the fire trail.",

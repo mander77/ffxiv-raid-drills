@@ -78,30 +78,30 @@ const ADJUST_RANGED: Question = {
 export const ECLIPTIC: LearnGroup = {
   name: "Ecliptic",
   cards: [
-    mq("k-ecl-start", 26, P4, "8:54", (s) => ({
+    mq("k-ecl-start", 26, P4, "8:54", (role) => ({
       prompt: "Ecliptic Stampede starts. Where do you go?",
-      options: byJobType(s, {
+      options: byJobType(role, {
         Healer: () => [
-          { t: ECL_START_AT[s] + ", to bait the markers.", correct: true },
-          { t: asLine(ECL_START_AT[otherLightParty(s)]) },
+          { t: ECL_START_AT[role] + ", to bait the markers.", correct: true },
+          { t: asLine(ECL_START_AT[otherLightParty(role)]) },
           { t: "Under the boss with the melee." },
           { t: "North, with the ranged." },
         ],
         Melee: () => [
-          { t: asLine(ECL_START_AT[s]), correct: true },
+          { t: asLine(ECL_START_AT[role]), correct: true },
           { t: "SW, outside, to bait the markers." },
           { t: "SE, outside." },
           { t: "North, with the ranged." },
         ],
         Tank: () => [
-          { t: asLine(ECL_START_AT[s]), correct: true },
+          { t: asLine(ECL_START_AT[role]), correct: true },
           { t: "SW, outside, to bait the markers." },
           { t: "SE, outside." },
           { t: "North, with the ranged." },
         ],
         Ranged: () => [
-          { t: ECL_START_AT[s] + ", to bait the markers.", correct: true },
-          { t: asLine(ECL_START_AT[otherLightParty(s)]) },
+          { t: ECL_START_AT[role] + ", to bait the markers.", correct: true },
+          { t: asLine(ECL_START_AT[otherLightParty(role)]) },
           { t: "Under the boss with the melee." },
           { t: "South, with the healers." },
         ],
@@ -110,16 +110,16 @@ export const ECLIPTIC: LearnGroup = {
       rule: ["Healers south, ranged north.", "Tanks and melee under the boss."],
     })),
     // A ranged learns the case of the two ranged, marked on the north side; the others, the two healers.
-    mq("k-ecl-adjust", 26.1, P4, "8:54", (s) =>
-      byJobType(s, { Healer: ADJUST_HEALERS, Melee: ADJUST_HEALERS, Ranged: ADJUST_RANGED, Tank: ADJUST_HEALERS }),
+    mq("k-ecl-adjust", 26.1, P4, "8:54", (role) =>
+      byJobType(role, { Healer: ADJUST_HEALERS, Melee: ADJUST_HEALERS, Ranged: ADJUST_RANGED, Tank: ADJUST_HEALERS }),
     ),
-    mq("k-ecl-prio", 26.2, P4, "9:17", (s) =>
-      byJobType<() => Question>(s, {
+    mq("k-ecl-prio", 26.2, P4, "9:17", (role) =>
+      byJobType<() => Question>(role, {
         Tank: () => ({
           prompt: "Ecliptic towers: two are tank towers. Which one do you soak?",
           options: [
-            { t: "The first tank tower clockwise from A.", correct: spotOf(ECL_TOWER_WAY, s) === "clockwise" },
-            { t: "The first tank tower counterclockwise from A.", correct: spotOf(ECL_TOWER_WAY, s) === "counterclockwise" },
+            { t: "The first tank tower clockwise from A.", correct: spotOf(ECL_TOWER_WAY, role) === "clockwise" },
+            { t: "The first tank tower counterclockwise from A.", correct: spotOf(ECL_TOWER_WAY, role) === "counterclockwise" },
             { t: "A two-player tower, on its edge." },
             { t: "None. Tanks stay under the boss." },
           ],
@@ -133,10 +133,10 @@ export const ECLIPTIC: LearnGroup = {
         Melee: () => ({
           prompt: "Ecliptic towers: R1 and R2 have puddles. Which tower do you soak?",
           options: [
-            { t: "The first two-player tower clockwise from A, on its edge.", correct: spotOf(ECL_TOWER_WAY, s) === "clockwise" },
+            { t: "The first two-player tower clockwise from A, on its edge.", correct: spotOf(ECL_TOWER_WAY, role) === "clockwise" },
             {
               t: "The first two-player tower counterclockwise from A, on its edge.",
-              correct: spotOf(ECL_TOWER_WAY, s) === "counterclockwise",
+              correct: spotOf(ECL_TOWER_WAY, role) === "counterclockwise",
             },
             { t: "The first tower clockwise from A." },
             { t: "None. Melee stay under the boss." },
@@ -147,15 +147,15 @@ export const ECLIPTIC: LearnGroup = {
         Healer: () => ({
           prompt: "Ecliptic towers: R1 and R2 have puddles. Which tower do you soak?",
           options: [
-            { t: "The first two-player tower clockwise from A, with M1.", correct: byHealer(s, { H1: true, H2: false }) },
-            { t: "The first two-player tower counterclockwise from A, with M2.", correct: byHealer(s, { H1: false, H2: true }) },
+            { t: "The first two-player tower clockwise from A, with M1.", correct: byHealer(role, { H1: true, H2: false }) },
+            { t: "The first two-player tower counterclockwise from A, with M2.", correct: byHealer(role, { H1: false, H2: true }) },
             { t: "The first tower clockwise from A." },
             { t: "None. Healers stay out of the towers." },
           ],
           why: [
             ECL_TANK_TOWERS_WHY,
             ECL_MELEE_WAY_WHY,
-            ...byHealer(s, {
+            ...byHealer(role, {
               H1: ["H1 is first in H1 > H2 > R1 > R2, so H1 goes clockwise."],
               H2: ["H1 goes clockwise, so H2 goes counterclockwise."],
             }),
@@ -166,8 +166,8 @@ export const ECLIPTIC: LearnGroup = {
           prompt: "Ecliptic towers: H1 and H2 have puddles. Which tower do you soak?",
           // The answer holds only when H1 and H2 are the marked ones, so it says so: the Cheat Sheet shows it alone.
           options: [
-            { t: "H1 and H2 marked: the first two-player tower clockwise from A, with M1.", correct: partyOf(s).lp === 1 },
-            { t: "H1 and H2 marked: the first two-player tower counterclockwise from A, with M2.", correct: partyOf(s).lp === 2 },
+            { t: "H1 and H2 marked: the first two-player tower clockwise from A, with M1.", correct: partyOf(role).lp === 1 },
+            { t: "H1 and H2 marked: the first two-player tower counterclockwise from A, with M2.", correct: partyOf(role).lp === 2 },
             { t: "The first tower clockwise from A." },
             { t: "None. Ranged stay out of the towers." },
           ],
@@ -175,7 +175,7 @@ export const ECLIPTIC: LearnGroup = {
             ECL_TANK_TOWERS_WHY,
             ECL_MELEE_WAY_WHY,
             byLp(
-              s,
+              role,
               "H1 and H2 are marked, so R1 comes first and goes clockwise.",
               "R1 comes first and goes clockwise, so R2 goes counterclockwise.",
             ),
@@ -184,8 +184,8 @@ export const ECLIPTIC: LearnGroup = {
         }),
       })(),
     ),
-    mq("k-ecl-center", 26.3, P4, "9:17", (s) =>
-      byJobType<Question>(s, {
+    mq("k-ecl-center", 26.3, P4, "9:17", (role) =>
+      byJobType<Question>(role, {
         Healer: ECL_CENTER_SUPPORT,
         Ranged: ECL_CENTER_SUPPORT,
         Tank: {
@@ -212,16 +212,16 @@ export const ECLIPTIC: LearnGroup = {
         },
       }),
     ),
-    mq("k-ecl-tether", 26.4, P4, "9:20", (s) =>
-      byJobType<() => Question>(s, {
+    mq("k-ecl-tether", 26.4, P4, "9:20", (role) =>
+      byJobType<() => Question>(role, {
         Healer: () => ECL_TETHER_SUPPORT,
         Ranged: () => ECL_TETHER_SUPPORT,
         Tank: () => ECL_TETHER_SUPPORT,
         Melee: () => ({
           prompt: "Ecliptic Stampede: the others take the tethers. Where do you wait?",
           options: [
-            { t: `${spotOf(ECL_MELEE_WAIT, s)}, under the boss.`, correct: true },
-            { t: `${spotOf(ECL_MELEE_WAIT, otherLightParty(s))}, under the boss.` },
+            { t: `${spotOf(ECL_MELEE_WAIT, role)}, under the boss.`, correct: true },
+            { t: `${spotOf(ECL_MELEE_WAIT, otherLightParty(role))}, under the boss.` },
             { t: "In a corner." },
             { t: "On the wall opposite a portal." },
           ],
@@ -230,8 +230,8 @@ export const ECLIPTIC: LearnGroup = {
         }),
       })(),
     ),
-    mq("k-ecl-two", 26.5, P4, "9:31", (s) =>
-      byJobType<Question>(s, {
+    mq("k-ecl-two", 26.5, P4, "9:31", (role) =>
+      byJobType<Question>(role, {
         Healer: ECL_TWO_SUPPORT,
         Ranged: ECL_TWO_SUPPORT,
         Tank: {
@@ -248,8 +248,8 @@ export const ECLIPTIC: LearnGroup = {
         Melee: {
           prompt: "Two-way Fireball. Where do you go?",
           options: [
-            { t: `The ${byLp(s, TWO_WAY_MELEE_SIDE.M1, TWO_WAY_MELEE_SIDE.M2)} Line Stack, under the boss.`, correct: true },
-            { t: `The ${byLp(s, TWO_WAY_MELEE_SIDE.M2, TWO_WAY_MELEE_SIDE.M1)} Line Stack, under the boss.` },
+            { t: `The ${byLp(role, TWO_WAY_MELEE_SIDE.M1, TWO_WAY_MELEE_SIDE.M2)} Line Stack, under the boss.`, correct: true },
+            { t: `The ${byLp(role, TWO_WAY_MELEE_SIDE.M2, TWO_WAY_MELEE_SIDE.M1)} Line Stack, under the boss.` },
             { t: "NW, under the boss." },
             { t: "The middle." },
           ],
@@ -258,8 +258,8 @@ export const ECLIPTIC: LearnGroup = {
         },
       }),
     ),
-    mq("k-ecl-four", 26.6, P4, "9:31", (s) => ({
-      prompt: byJobType(s, {
+    mq("k-ecl-four", 26.6, P4, "9:31", (role) => ({
+      prompt: byJobType(role, {
         Healer: "Four-way Fireball. You dropped puddles along the SOUTH wall. Where do you go?",
         Melee: "Four-way Fireball. Where do you go?",
         Ranged: "Four-way Fireball. You dropped puddles along the SOUTH wall. Where do you go?",
@@ -267,11 +267,11 @@ export const ECLIPTIC: LearnGroup = {
       }),
       options: [
         {
-          t: byJobType(s, {
+          t: byJobType(role, {
             Healer: "NE, under the boss.",
             Ranged: "NE, under the boss.",
             Tank: "Your corner's intercardinal, behind the player by the boss.",
-            Melee: `${byLp(s, ECL_MELEE_WAIT.M1, ECL_MELEE_WAIT.M2)}, under the boss.`,
+            Melee: `${byLp(role, ECL_MELEE_WAIT.M1, ECL_MELEE_WAIT.M2)}, under the boss.`,
           }),
           correct: true,
         },
@@ -288,11 +288,11 @@ export const ECLIPTIC: LearnGroup = {
 export const HEARTBREAK: LearnGroup = {
   name: "Heartbreak",
   cards: [
-    mq("k-hb", 28, P4, "9:53", (s) => ({
+    mq("k-hb", 28, P4, "9:53", (role) => ({
       prompt: "Heartbreak Kick: what is your job?",
       options: [
         {
-          t: byJobType(s, {
+          t: byJobType(role, {
             Healer: "Soak it with the party, or heal the tanks if they invuln it.",
             Melee: "Soak it with the party, or stay in max melee if the tanks invuln it.",
             Ranged: "Soak it with the party, or stay out of the tower if the tanks invuln it.",
@@ -301,7 +301,7 @@ export const HEARTBREAK: LearnGroup = {
           correct: true,
         },
         {
-          t: byJobType(s, {
+          t: byJobType(role, {
             Healer: "Soak the tower alone.",
             Melee: "Soak the tower alone.",
             Ranged: "Soak the tower alone.",
@@ -317,7 +317,7 @@ export const HEARTBREAK: LearnGroup = {
         "The tower hits 5, then 6, then 7 times.",
         "The real enrage is at 11:00.",
       ],
-      rule: kickRule(s),
+      rule: kickRule(role),
     })),
   ],
 };

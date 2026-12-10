@@ -30,11 +30,11 @@ import { drill } from "./shared";
 
 /** The lineup and the first towers. The first towers' scene comes with the rest of Arena Split
     (arenaSplit), once the tether round is known. */
-export function phase3(s: Role) {
+export function phase3(role: Role) {
   const lineup: FightSeg = {
     title: "Arena Split: Lineup",
     drills: ["m-split-line"],
-    scene: drill("m-split-line", s),
+    scene: drill("m-split-line", role),
     quarterTurns: 0,
     from: castStart("Flatliner", "Flatliner (split)"),
     due: [cactbot("Flatliner (split)"), cactbot("Majestic Meteor")],
@@ -43,7 +43,7 @@ export function phase3(s: Role) {
   const firstTowers: FightSeg = {
     title: "Arena Split: First Towers",
     drills: ["m-split-tower"],
-    scene: drill("m-split-tower", s),
+    scene: drill("m-split-tower", role),
     quarterTurns: 0,
     from: cactbot("--tethers--", 3),
     due: [cactbot("Explosion", 6)],
@@ -69,7 +69,7 @@ export type Phase3 = ReturnType<typeof phase3>;
    and so are the other tethered players and the side of your portal; in the second round the
    tethers swap. Then the boss faces a random platform and turns to the other over a random
    side. */
-export function arenaSplit(s: Role, c: M11sChoices, p3: Phase3) {
+export function arenaSplit(role: Role, c: M11sChoices, p3: Phase3) {
   const t1 = choose(c.tether, random() < 0.5 ? "first" : "second") === "first";
   const end = (): SplitEnd => (random() < 0.5 ? "north" : "south");
   // Two draws that once picked your end in a tether round, kept so the picks after them keep their codes.
@@ -90,17 +90,17 @@ export function arenaSplit(s: Role, c: M11sChoices, p3: Phase3) {
   // Where a tower throws you: across (a tether whose portal is on your side) keeps you at the
   // tower's end; staying (no tether, or a portal already across) sends you to the other end.
   // Round 1 starts at your first tower, round 2 at the tower where round 1 ended.
-  const home = homeSide(s),
-    tower1 = firstTowerEnd(s);
+  const home = homeSide(role),
+    tower1 = firstTowerEnd(role);
   const thrownEnd = (side: SplitSide, at: SplitEnd, portalSide: SplitSide | null): SplitEnd => (portalSide === side ? at : otherEnd(at));
   // The first round's tethers, and whether you walk back to your tower's end (firstRound).
-  const first1 = firstRound(s, t1);
+  const first1 = firstRound(role, t1);
   const end1 = first1.walk ? tower1 : thrownEnd(home, tower1, t1 ? portalSide1 : null),
     side1 = t1 ? otherSide(portalSide1) : home;
   const end2 = thrownEnd(side1, end1, t1 ? null : portalSide2),
     side2 = t1 ? side1 : otherSide(portalSide2);
   // Where everyone else resolves each round, around your own quadrants.
-  const plans = splitPlans(s, t1, { side: side1, end: end1 }, { side: side2, end: end2 }, first1.tethered1);
+  const plans = splitPlans(role, t1, { side: side1, end: end1 }, { side: side2, end: end2 }, first1.tethered1);
   const WRATH = "Majestic Meteowrath/Majestic Meteorain/Fire Breath";
   const round = (n: number, tether: boolean): number[] => [
     ...(tether ? [cactbot("--Fire Breath Markers--", n)] : []),
@@ -112,12 +112,12 @@ export function arenaSplit(s: Role, c: M11sChoices, p3: Phase3) {
   // The first towers come with the round 1 tethers: yours, if you have one, shows from the start,
   // so you can see before the knockback which way it needs you to go. Its portal is in the half
   // away from where round 1 ends.
-  p3.firstTowers.scene = firstTowersScene(s, t1 ? { portal: portalAt(portalSide1, otherEnd(end1), ends1) } : null, ends1, plans);
+  p3.firstTowers.scene = firstTowersScene(role, t1 ? { portal: portalAt(portalSide1, otherEnd(end1), ends1) } : null, ends1, plans);
   const rounds: FightSeg[] = [
     {
       title: "Arena Split: Fire Breath",
       drills: ["m-split-fire"],
-      scene: splitRound(s, {
+      scene: splitRound(role, {
         tether: t1,
         side: side1,
         end: end1,
@@ -125,7 +125,7 @@ export function arenaSplit(s: Role, c: M11sChoices, p3: Phase3) {
         endsSide: ends1,
         plan: plans.r1,
         lineEnd: lineEnd1,
-        pair: roundPair(s, plans),
+        pair: roundPair(role, plans),
       }),
       quarterTurns: 0,
       from: cactbot("Explosion", 6),
@@ -134,7 +134,7 @@ export function arenaSplit(s: Role, c: M11sChoices, p3: Phase3) {
     {
       title: "Arena Split: Second Towers",
       drills: ["m-split-towers2"],
-      scene: splitTowers(s, {
+      scene: splitTowers(role, {
         side: side1,
         end: end1,
         tether: t1 ? null : { portal: portalAt(portalSide2, otherEnd(end2), ends2) },
@@ -148,7 +148,7 @@ export function arenaSplit(s: Role, c: M11sChoices, p3: Phase3) {
     {
       title: "Arena Split: Fire Breath (Second Time)",
       drills: ["m-split-fire"],
-      scene: splitRound(s, { tether: !t1, side: side2, end: end2, covered: cover2, endsSide: ends2, plan: plans.r2, lineEnd: lineEnd2 }),
+      scene: splitRound(role, { tether: !t1, side: side2, end: end2, covered: cover2, endsSide: ends2, plan: plans.r2, lineEnd: lineEnd2 }),
       quarterTurns: 0,
       from: cactbot("Explosion", 7),
       due: round(2, !t1),
@@ -157,7 +157,7 @@ export function arenaSplit(s: Role, c: M11sChoices, p3: Phase3) {
   const massive: FightSeg = {
     title: "Massive Meteor",
     drills: ["m-massive"],
-    scene: massiveScene(s, side2, { who: s, end: end2 }, plans.r2),
+    scene: massiveScene(role, side2, { who: role, end: end2 }, plans.r2),
     quarterTurns: 0,
     from: castStart("MassiveMeteorBoss", "Massive Meteor (castbar)"),
     due: [lineEnd("Massive Meteor x5")],
@@ -171,7 +171,7 @@ export function arenaSplit(s: Role, c: M11sChoices, p3: Phase3) {
   const avalanche: FightSeg = {
     title: "Arcadion Avalanche",
     drills: ["m-avalanche"],
-    scene: avalancheScene(s, { side: side2, end: end2, face, swing, plan: plans.r2 }),
+    scene: avalancheScene(role, { side: side2, end: end2, face, swing, plan: plans.r2 }),
     quarterTurns: 0,
     from: lineEnd("Massive Meteor x5"),
     turn: { at: castStart("ArcadionAvalancheBoss1", "Arcadion Avalanche (castbar)"), f: face === "west" ? 270 : 90, hidden: 2 },
@@ -185,6 +185,6 @@ export function arenaSplit(s: Role, c: M11sChoices, p3: Phase3) {
 export type ArenaSplit = ReturnType<typeof arenaSplit>;
 
 /** Who has Massive Meteor's stack marker is random too, so it is drawn after every other random part. */
-export function drawMassiveStack(s: Role, split: ArenaSplit): void {
-  split.massive.scene = massiveScene(s, split.side2, randomStackWearer(s, split.plans.r2), split.plans.r2);
+export function drawMassiveStack(role: Role, split: ArenaSplit): void {
+  split.massive.scene = massiveScene(role, split.side2, randomStackWearer(role, split.plans.r2), split.plans.r2);
 }

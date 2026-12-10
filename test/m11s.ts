@@ -5,8 +5,8 @@ import { LEARN_CARDS, TIMELINE_CARDS } from "../src/data/fights/m11s/cards";
 import type { Choices, Fight, Role } from "../src/types";
 
 /** One M11S fight on the clock, from its code: Random picks unless you give them. */
-export const buildFight = (s: Role, code: string, choices: Choices = M11S.fullFight.random): Fight =>
-  M11S.fullFight.build(s, code, choices);
+export const buildFight = (role: Role, code: string, choices: Choices = M11S.fullFight.random): Fight =>
+  M11S.fullFight.build(role, code, choices);
 
 /** The text of a Learn or Timeline card's correct answer, for H1. */
 export const correctAnswer = (id: string): string =>

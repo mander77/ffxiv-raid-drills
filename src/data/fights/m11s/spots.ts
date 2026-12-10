@@ -7,9 +7,9 @@ export const asLine = (spot: string): string => spot[0].toUpperCase() + spot.sli
 
 /** A role's value in a record that holds only the roles that do the mechanic:
     spotOf(METEOR_DROP, "M1"). Asking for any other role is a bug. */
-export function spotOf<T>(v: Partial<Record<Role, T>>, s: Role): T {
-  const value = v[s];
-  if (value === undefined) throw new Error(`No spot for ${s}`);
+export function spotOf<T>(v: Partial<Record<Role, T>>, role: Role): T {
+  const value = v[role];
+  if (value === undefined) throw new Error(`No spot for ${role}`);
   return value;
 }
 
@@ -33,8 +33,8 @@ const AXE_SPREAD_SPOT = {
 } as const satisfies Partial<Record<Role, AxeSpot>>;
 
 /** Your axe spread spot in one phrase: "SSW, far out". */
-export const axeSpreadOf = (s: Role): string => {
-  const { dir, out } = spotOf<AxeSpot>(AXE_SPREAD_SPOT, s);
+export const axeSpreadOf = (role: Role): string => {
+  const { dir, out } = spotOf<AxeSpot>(AXE_SPREAD_SPOT, role);
   return `${dir}, ${out}`;
 };
 
@@ -56,7 +56,7 @@ const DANCE_PAIR_SPOT: Record<Role, { spot: string; with: Role }> = {
 };
 
 /** Your pair spot and partner in one phrase: "relative SW, the outer spot, with R1". */
-export const dancePairOf = (s: Role): string => `${DANCE_PAIR_SPOT[s].spot}, with ${DANCE_PAIR_SPOT[s].with}`;
+export const dancePairOf = (role: Role): string => `${DANCE_PAIR_SPOT[role].spot}, with ${DANCE_PAIR_SPOT[role].with}`;
 
 /* ---------- Void Stardust: Comet ---------- */
 
@@ -67,7 +67,7 @@ export const dancePairOf = (s: Role): string => `${DANCE_PAIR_SPOT[s].spot}, wit
 export const COMET_FIXED = { MT: "NW", OT: "NE", M1: "SW", M2: "SE" } as const satisfies Partial<Record<Role, string>>;
 
 /** Your fixed Comet spread spot, or undefined when you take any open spot. */
-export const cometFixed = (s: Role): string | undefined => (COMET_FIXED as Partial<Record<Role, string>>)[s];
+export const cometFixed = (role: Role): string | undefined => (COMET_FIXED as Partial<Record<Role, string>>)[role];
 
 /** The fixed spots in one line: "MT NW, OT NE, M1 SW, M2 SE". */
 export const COMET_FIXED_LIST = Object.entries(COMET_FIXED)
@@ -91,7 +91,7 @@ export const METEOR_DROP = {
 export const H2_METEOR_OUT = "about halfway to the edge";
 
 /** Your meteor drop spot in full, in one phrase: H2's says how far out. */
-export const meteorDropOf = (s: Role): string => (s === "H2" ? `${METEOR_DROP.H2}, ${H2_METEOR_OUT}` : spotOf(METEOR_DROP, s));
+export const meteorDropOf = (role: Role): string => (role === "H2" ? `${METEOR_DROP.H2}, ${H2_METEOR_OUT}` : spotOf(METEOR_DROP, role));
 
 /* ---------- Ecliptic Stampede ---------- */
 

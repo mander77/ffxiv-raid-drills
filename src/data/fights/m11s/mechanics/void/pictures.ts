@@ -90,17 +90,17 @@ const numbered = (ps: Point[]): Overlay[] =>
     return [puddle(p), orderMark(n, i + 1)];
   });
 /** The fixed Comet spread marks, less your own: a melee's own mark is you. */
-const fixedMarksBut = (s: Role, marks: Overlay[]): Overlay[] => marks.filter((o) => !(o.t === "mark" && o.label === s));
+const fixedMarksBut = (role: Role, marks: Overlay[]): Overlay[] => marks.filter((o) => !(o.t === "mark" && o.label === role));
 /** Your spot at the boss's side on the Orbital Omen card: light party 1 west, light party 2 east. */
-const orbitalSide = (s: Role): Point => byLp(s, [36, 52], [64, 52]);
+const orbitalSide = (role: Role): Point => byLp(role, [36, 52], [64, 52]);
 
 /** How far out from an Orbital Omen spot its tag sits, so it clears the boss's dot: the app's choice. */
 const TAG_OUT = 7;
 
 /** These Learn pictures, by card id. */
-export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
-  "k-void": (s) => {
-    const mine = ALL.indexOf(s),
+export const VOID_PICTURES: Partial<Record<string, (role: Role) => Picture>> = {
+  "k-void": (role) => {
+    const mine = ALL.indexOf(role),
       edge = at(22.5 + mine * 45, 40),
       spread = ring(ALL, 40, 22.5, 45),
       stack = cluster([50, 36]);
@@ -125,72 +125,72 @@ export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       ],
     };
   },
-  "k-void-target": (s) => {
-    const me = inStack(roleName({ lp: partyOf(s).lp, jobType: "Healer" })),
+  "k-void-target": (role) => {
+    const me = inStack(roleName({ lp: partyOf(role).lp, jobType: "Healer" })),
       stackOn = (l: Role): Overlay[] => [crushingComet(inStack(l)), target(inStack(l))];
     return {
       overlays: [...PUDDLE_PIECES, ...stackedMarks],
       boss: BOSS,
-      after: [...stackOn(roleName({ lp: partyOf(s).lp, jobType: "Healer" })), tag(68, 83, "STACK ON A HEALER")],
+      after: [...stackOn(roleName({ lp: partyOf(role).lp, jobType: "Healer" })), tag(68, 83, "STACK ON A HEALER")],
       answer: [circle(me, 5)],
       options: [
-        show([...stackOn(roleName({ lp: partyOf(s).lp, jobType: "Healer" })), tag(68, 83, "STACK")]),
+        show([...stackOn(roleName({ lp: partyOf(role).lp, jobType: "Healer" })), tag(68, 83, "STACK")]),
         show([...stackOn("MT"), tag(68, 83, "STACK")]),
         show([...stackOn("R1"), tag(68, 83, "STACK, RANDOM DPS")]),
         show([...spreadHits(stackedMarks), ...ALL.map((l) => target(inStack(l))), tag(68, 83, "8 STACKS")]),
       ],
     };
   },
-  "k-void-spread": (s) => {
+  "k-void-spread": (role) => {
     const open = (): Picture => {
-      const gaps = cometSpread(s)(VOID_RESULTS),
-        spreadWith = (p: Point): Overlay[] => spreadHits([...FIXED_SPREAD_MARKS, you(s, p)]);
+      const gaps = cometSpread(role)(VOID_RESULTS),
+        spreadWith = (p: Point): Overlay[] => spreadHits([...FIXED_SPREAD_MARKS, you(role, p)]);
       // Every puddle went off before Comet, so none is drawn.
       return {
         overlays: FIXED_SPREAD_MARKS,
         boss: BOSS,
-        after: [...spreadWith(zoneCenter(gaps)), you(s, zoneCenter(gaps))],
+        after: [...spreadWith(zoneCenter(gaps)), you(role, zoneCenter(gaps))],
         answer: [gaps],
         options: [
-          hit(youIn(s, gaps), spreadWith(zoneCenter(gaps))),
-          hit(youAt(s, [37, 71]), spreadWith([37, 71])),
+          hit(youIn(role, gaps), spreadWith(zoneCenter(gaps))),
+          hit(youAt(role, [37, 71]), spreadWith([37, 71])),
           show([stackHit(stackedMarks), ...stackedMarks]),
-          hit(youAt(s, [50, 58], 9), [fakeDonut(CENTER, FAKE.voidDonut)]),
+          hit(youAt(role, [50, 58], 9), [fakeDonut(CENTER, FAKE.voidDonut)]),
         ],
       };
     };
     // A tank's or a melee's spot is fixed. The other fixed spots show without yours; an open gap is the wrong answer.
     const fixed = (): Picture => {
-      const mine = fromDrill("m-void", s, "spread", 4),
+      const mine = fromDrill("m-void", role, "spread", 4),
         gap = cometSpread("H1")(VOID_RESULTS),
-        others = FIXED_SPREAD_MARKS.filter((o) => !(o.t === "mark" && o.label === s));
-      const spreadWith = (p: Point): Overlay[] => spreadHits([...others, you(s, p)]),
+        others = FIXED_SPREAD_MARKS.filter((o) => !(o.t === "mark" && o.label === role));
+      const spreadWith = (p: Point): Overlay[] => spreadHits([...others, you(role, p)]),
         me = zoneCenter(mine.zone);
       return {
         overlays: others,
         boss: BOSS,
-        after: [...spreadWith(me), you(s, me)],
+        after: [...spreadWith(me), you(role, me)],
         answer: [mine.zone],
         options: [
-          hit(youIn(s, mine.zone), spreadWith(me)),
-          hit(youIn(s, gap), spreadWith(zoneCenter(gap))),
+          hit(youIn(role, mine.zone), spreadWith(me)),
+          hit(youIn(role, gap), spreadWith(zoneCenter(gap))),
           show([stackHit(stackedMarks), ...stackedMarks]),
-          hit(youAt(s, [50, 58], 9), [fakeDonut(CENTER, FAKE.voidDonut)]),
+          hit(youAt(role, [50, 58], 9), [fakeDonut(CENTER, FAKE.voidDonut)]),
         ],
       };
     };
-    return byJobType(s, { Healer: open, Ranged: open, Melee: fixed, Tank: fixed })();
+    return byJobType(role, { Healer: open, Ranged: open, Melee: fixed, Tank: fixed })();
   },
-  "k-void-sprint": (s) => {
-    const R = buildJumpSet(s, faceApproach(weapons([[180, "scythe"]])));
-    const open = byJobType(s, {
-        Healer: () => cometSpread(s)(VOID_RESULTS),
-        Ranged: () => cometSpread(s)(VOID_RESULTS),
-        Melee: () => fromDrill("m-void", s, "spread", 4).zone,
-        Tank: () => fromDrill("m-void", s, "spread", 4).zone,
+  "k-void-sprint": (role) => {
+    const R = buildJumpSet(role, faceApproach(weapons([[180, "scythe"]])));
+    const open = byJobType(role, {
+        Healer: () => cometSpread(role)(VOID_RESULTS),
+        Ranged: () => cometSpread(role)(VOID_RESULTS),
+        Melee: () => fromDrill("m-void", role, "spread", 4).zone,
+        Tank: () => fromDrill("m-void", role, "spread", 4).zone,
       })(),
       lb = zoneCenter(open);
-    const waitAt = byRole<Point>(s, {
+    const waitAt = byRole<Point>(role, {
       H1: [83, 50],
       H2: [50, 17],
       M1: [17, 50],
@@ -201,21 +201,21 @@ export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       OT: [83, 50],
     });
     return {
-      overlays: [...R.overlays, ...fixedMarksBut(s, FIXED_SPREAD_MARKS)],
+      overlays: [...R.overlays, ...fixedMarksBut(role, FIXED_SPREAD_MARKS)],
       boss: STILL,
-      after: [spreadHit(lb), you(s, lb), guide(lb, R.W[0].p)],
+      after: [spreadHit(lb), you(role, lb), guide(lb, R.W[0].p)],
       answer: [open],
       note: "Example: the first weapon of the second set is a scythe in the south.",
       options: [
-        show([spreadHit(lb), you(s, lb), guide(lb, R.W[0].p)], [open]),
-        show([spreadHit(waitAt), you(s, waitAt), say("WAIT FOR HIS FACING", 8)], [open]),
-        youAt(s, [70, 44]),
+        show([spreadHit(lb), you(role, lb), guide(lb, R.W[0].p)], [open]),
+        show([spreadHit(waitAt), you(role, waitAt), say("WAIT FOR HIS FACING", 8)], [open]),
+        youAt(role, [70, 44]),
         show([RAIDWIDE, ...stackedMarks, say("MITIGATE, STAY PUT", 8)]),
       ],
     };
   },
-  "k-void-2-start": (s) => {
-    const sc = voidAgain(s, true, VOID_2_BOSS),
+  "k-void-2-start": (role) => {
+    const sc = voidAgain(role, true, VOID_2_BOSS),
       first = sc.steps[0].zone,
       ps = puddlesOf(sc);
     if (!first) throw new Error("the first puddle step has no zone");
@@ -226,27 +226,27 @@ export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       answer: [first],
       options: [
         show(numbered(ps), [first]),
-        youAt(s, VOID_2_NORTH, 5, [puddle(VOID_2_NORTH)]),
-        youAt(s, FIRST_PUDDLE, 5, [puddle(FIRST_PUDDLE)]),
-        youAt(s, VOID_2_FRONT, 5, [puddle(VOID_2_FRONT)]),
+        youAt(role, VOID_2_NORTH, 5, [puddle(VOID_2_NORTH)]),
+        youAt(role, FIRST_PUDDLE, 5, [puddle(FIRST_PUDDLE)]),
+        youAt(role, VOID_2_FRONT, 5, [puddle(VOID_2_FRONT)]),
       ],
     };
   },
   // Every puddle went off before Comet, so the spread draws none. The stack still shows them, as
   // a guide to its spot.
-  "k-void-2": (s) => {
-    const sc = voidAgain(s, true, VOID_2_BOSS),
+  "k-void-2": (role) => {
+    const sc = voidAgain(role, true, VOID_2_BOSS),
       spread = sc.steps[3],
       gaps = stepZone(spread, VOID_RESULTS),
-      marks = fixedMarksBut(s, spreadMarks(VOID_2_AT, VOID_2_BOSS.f ?? 0));
+      marks = fixedMarksBut(role, spreadMarks(VOID_2_AT, VOID_2_BOSS.f ?? 0));
     if (!gaps) throw new Error("the spread step has no zone");
-    const stackSc = voidAgain(s, false, VOID_2_BOSS),
+    const stackSc = voidAgain(role, false, VOID_2_BOSS),
       ps = puddlesOf(stackSc),
       stackZone = stepZone(stackSc.steps[3], asDrops(ps));
     if (!stackZone) throw new Error("the stack step has no zone");
     const stacked = cluster(zoneCenter(stackZone)),
       pairs = pairsAt(GAPS),
-      me = you(s, zoneCenter(gaps));
+      me = you(role, zoneCenter(gaps));
     return {
       overlays: [VOID_2_JUMP, tag(50, 8, "FIRST ENDED: STACK")],
       boss: VOID_2_BOSS,
@@ -261,19 +261,19 @@ export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
     };
   },
   // The reverse of k-void-2: the first ended with a spread, so the second ends with the stack.
-  "k-void-2-stack": (s) => {
-    const sc = voidAgain(s, true, VOID_2_BOSS),
+  "k-void-2-stack": (role) => {
+    const sc = voidAgain(role, true, VOID_2_BOSS),
       spread = sc.steps[3],
       gaps = stepZone(spread, VOID_RESULTS),
-      marks = fixedMarksBut(s, spreadMarks(VOID_2_AT, VOID_2_BOSS.f ?? 0));
+      marks = fixedMarksBut(role, spreadMarks(VOID_2_AT, VOID_2_BOSS.f ?? 0));
     if (!gaps) throw new Error("the spread step has no zone");
-    const stackSc = voidAgain(s, false, VOID_2_BOSS),
+    const stackSc = voidAgain(role, false, VOID_2_BOSS),
       ps = puddlesOf(stackSc),
       stackZone = stepZone(stackSc.steps[3], asDrops(ps));
     if (!stackZone) throw new Error("the stack step has no zone");
     const stacked = cluster(zoneCenter(stackZone)),
       pairs = pairsAt(GAPS),
-      me = you(s, zoneCenter(gaps)),
+      me = you(role, zoneCenter(gaps)),
       stack = [...ps.map((p) => puddle(p)), stackHit(stacked), ...stacked];
     return {
       overlays: [VOID_2_JUMP, tag(50, 8, "FIRST ENDED: SPREAD")],
@@ -290,7 +290,7 @@ export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
   },
   // The pairs at their wtfdig spots. The tank and melee pairs stand on waymarks D and B, so they
   // show as their stack only, and the waymarks stay readable.
-  "k-orbital": (s) => {
+  "k-orbital": (role) => {
     const sides = [
       {
         poly: [CENTER, [0, 0], [0, 100]] as Point[],
@@ -302,17 +302,17 @@ export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
     return {
       overlays: [],
       boss: BOSS,
-      after: [...FIRE_AND_FURY, you(s, orbitalSide(s))],
+      after: [...FIRE_AND_FURY, you(role, orbitalSide(role))],
       answer: sides,
       options: [
-        show([...FIRE_AND_FURY, you(s, orbitalSide(s))], sides),
-        hit(youAt(s, [50, 64]), FIRE_AND_FURY),
-        hit(youAt(s, [50, 36]), FIRE_AND_FURY),
-        hit(youAt(s, [50, 94]), FIRE_AND_FURY),
+        show([...FIRE_AND_FURY, you(role, orbitalSide(role))], sides),
+        hit(youAt(role, [50, 64]), FIRE_AND_FURY),
+        hit(youAt(role, [50, 36]), FIRE_AND_FURY),
+        hit(youAt(role, [50, 94]), FIRE_AND_FURY),
       ],
     };
   },
-  "k-orbital-move": (s) => {
+  "k-orbital-move": (role) => {
     const O = withSeed("HECT", buildOrbital),
       [a, b] = O.steps.map((st) => st.zone);
     if (!a || !b || !("fn" in a) || !("fn" in b)) throw new Error("the Orbital Omen zones are rule zones");
@@ -329,9 +329,9 @@ export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       note: "One pattern. Start where the #2 lines cross. After #1, cross under the boss. After #2, cross back.",
       options: [
         show([...first, ...route], [a, b]),
-        hit(youAt(s, [50, 96]), [fakeCircle(CENTER, FAKE.circle)]),
-        youAt(s, [50, 36]),
-        youAt(s, [50, 64]),
+        hit(youAt(role, [50, 96]), [fakeCircle(CENTER, FAKE.circle)]),
+        youAt(role, [50, 36]),
+        youAt(role, [50, 64]),
       ],
     };
   },
@@ -339,22 +339,22 @@ export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
 
 /** Where the other players stand on these answer pictures, for the pictures that do not get it
     from their drill step (fromDrill). */
-export const VOID_PARTY: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>>> = {
+export const VOID_PARTY: Partial<Record<string, (role: Role) => Partial<Record<Role, Point>>>> = {
   // You stand with the others, at the third puddle.
-  "k-void": (s) => ({ ...around(s, PUDDLES[2]), [s]: PUDDLES[2] }),
-  "k-void-spread": (s) => sceneParty(voidAgain(s, true, BOSS), 3, PARTY_SIZES),
-  "k-void-sprint": (s) => sceneParty(voidAgain(s, true, BOSS), 3, PARTY_SIZES),
-  "k-void-2": (s) => sceneParty(voidAgain(s, true, VOID_2_BOSS), 3, PARTY_SIZES),
+  "k-void": (role) => ({ ...around(role, PUDDLES[2]), [role]: PUDDLES[2] }),
+  "k-void-spread": (role) => sceneParty(voidAgain(role, true, BOSS), 3, PARTY_SIZES),
+  "k-void-sprint": (role) => sceneParty(voidAgain(role, true, BOSS), 3, PARTY_SIZES),
+  "k-void-2": (role) => sceneParty(voidAgain(role, true, VOID_2_BOSS), 3, PARTY_SIZES),
   // You on your first drop, where the drill's first step puts you.
-  "k-void-2-start": (s) => {
-    const sc = voidAgain(s, true, VOID_2_BOSS),
+  "k-void-2-start": (role) => {
+    const sc = voidAgain(role, true, VOID_2_BOSS),
       first = sc.steps[0];
-    return { ...sceneParty(sc, 0, PARTY_SIZES), ...(first.zone ? { [s]: first.stand ?? zoneCenter(first.zone) } : {}) };
+    return { ...sceneParty(sc, 0, PARTY_SIZES), ...(first.zone ? { [role]: first.stand ?? zoneCenter(first.zone) } : {}) };
   },
-  "k-orbital": (s) => around(s, orbitalSide(s)),
-  "k-orbital-move": (s) => {
+  "k-orbital": (role) => around(role, orbitalSide(role)),
+  "k-orbital-move": (role) => {
     const z = withSeed("HECT", buildOrbital).steps[0].zone;
     // You at the start, the others around you.
-    return z ? { ...around(s, zoneCenter(z)), [s]: zoneCenter(z) } : {};
+    return z ? { ...around(role, zoneCenter(z)), [role]: zoneCenter(z) } : {};
   },
 };

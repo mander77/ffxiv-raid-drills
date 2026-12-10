@@ -11,25 +11,25 @@ export type ByRole<T> = Record<ReadyRole, T> & Partial<Record<Role, T>>;
 /** Pick the version of a value for your role: byRole(s, {H1:"left", H2:"right"}). A role with no
     value is a role you cannot pick yet, so asking for it is a bug. */
 // The compiler infers T from the entries, so byRole(s, {H1:1, H2:-1}) gives a number.
-export function byRole<T>(s: Role, v: ByRole<T>): T {
+export function byRole<T>(role: Role, v: ByRole<T>): T {
   // TS note: Partial makes every value T | undefined, so the check also narrows the type to T.
-  const value: T | undefined = (v as Partial<Record<Role, T>>)[s];
-  if (value === undefined) throw new Error(`No answer for ${s} yet`);
+  const value: T | undefined = (v as Partial<Record<Role, T>>)[role];
+  if (value === undefined) throw new Error(`No answer for ${role} yet`);
   return value;
 }
 
 /** Pick a healer's version of a value: byHealer(s, {H1:"NW", H2:"SW"}). Only for code a healer
     alone reaches, such as a healer's own path through a mechanic; any other role is a bug. */
-export function byHealer<T>(s: Role, v: Record<"H1" | "H2", T>): T {
-  if (s !== "H1" && s !== "H2") throw new Error(`${s} is not a healer`);
-  return v[s];
+export function byHealer<T>(role: Role, v: Record<"H1" | "H2", T>): T {
+  if (role !== "H1" && role !== "H2") throw new Error(`${role} is not a healer`);
+  return v[role];
 }
 
 /** Pick a tank's version of a value: byTank(s, {MT:"north", OT:"south"}). Only for code a tank
     alone reaches; any other role is a bug. */
-export function byTank<T>(s: Role, v: Record<"MT" | "OT", T>): T {
-  if (!isTank(s)) throw new Error(`${s} is not a tank`);
-  return v[s];
+export function byTank<T>(role: Role, v: Record<"MT" | "OT", T>): T {
+  if (!isTank(role)) throw new Error(`${role} is not a tank`);
+  return v[role];
 }
 
 /** The values of a job-type-dependent answer: one for every job type you can pick, and any others. */
@@ -37,15 +37,15 @@ export type ByJobType<T> = Record<ReadyJobType, T> & Partial<Record<JobType, T>>
 
 /** Pick the version of a value for your role's job type: byJobType(s, {Healer:"Heal them.", Melee:"Hit him."}).
     Like byRole, a job type with no value is a job type you cannot pick yet. */
-export function byJobType<T>(s: Role, v: ByJobType<T>): T {
-  const jobType = partyOf(s).jobType;
+export function byJobType<T>(role: Role, v: ByJobType<T>): T {
+  const jobType = partyOf(role).jobType;
   const value: T | undefined = (v as Partial<Record<JobType, T>>)[jobType];
   if (value === undefined) throw new Error(`No answer for ${jobType} yet`);
   return value;
 }
 
 /** Pick your light party's version of a value: byLp(s, "west", "east") is "west" in light party 1. */
-export const byLp = <T>(s: Role, lp1: T, lp2: T): T => (partyOf(s).lp === 1 ? lp1 : lp2);
+export const byLp = <T>(role: Role, lp1: T, lp2: T): T => (partyOf(role).lp === 1 ? lp1 : lp2);
 
 /** Check that a record built step by step has a value for every key, and throw if one is missing.
     After the call, the compiler treats `r` as complete: assertEveryKey(ROLE_NAMES, plan). */

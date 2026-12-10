@@ -52,7 +52,7 @@ export interface QuizItem {
   /** The card's phase. A timeline card's is the phase of the ability nearest its time. */
   phase: Phase;
   time: string;
-  build: (s: Role) => Question;
+  build: (role: Role) => Question;
 }
 
 /** How often you answered one question or drill (`seen`), and how often you were correct. */

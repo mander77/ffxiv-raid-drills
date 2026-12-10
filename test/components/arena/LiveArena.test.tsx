@@ -17,8 +17,8 @@ import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render } from "../../render";
 import { rolesOf } from "../../roles";
 
-/** A test fight drill's pattern for role s. The test fight has no random parts: any code builds it. */
-const patternOf = (id: string, s: Role = "H1") => buildPattern(practiceDrill(TEST_FIGHT, id), s, CODES[0]);
+/** A test fight drill's pattern for a role. The test fight has no random parts: any code builds it. */
+const patternOf = (id: string, role: Role = "H1") => buildPattern(practiceDrill(TEST_FIGHT, id), role, CODES[0]);
 
 /** Each step of a scene answered correctly, up to step n: at the step's spot, or the middle of its zone. */
 function answered(scene: Scene, n: number): StepResult[] {
@@ -162,10 +162,10 @@ test("a tether of yours follows you, red until it is stretched, and the others' 
 
 test("every tethered player has a tether from their portal to their mark, at every step", () => {
   const drill = practiceDrill(TEST_FIGHT, "t-split");
-  for (const s of rolesOf(TEST_FIGHT, drill.id)) {
-    const { scene, quarterTurns } = buildPattern(drill, s, CODES[0]),
+  for (const role of rolesOf(TEST_FIGHT, drill.id)) {
+    const { scene, quarterTurns } = buildPattern(drill, role, CODES[0]),
       others = scene.tethers?.party ?? {};
-    assert.isNotEmpty(Object.keys(others), `${s}: the others' tethers`);
+    assert.isNotEmpty(Object.keys(others), `${role}: the others' tethers`);
     const results: StepResult[] = [];
     const { container, rerender, unmount } = render(
       <LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />,
@@ -176,13 +176,13 @@ test("every tethered player has a tether from their portal to their mark, at eve
         cords = tethersOn(container);
       for (const [who, portal] of Object.entries(others)) {
         const at = marks.get(who);
-        assert.ok(at, `${s}: ${who} is drawn`);
+        assert.ok(at, `${role}: ${who} is drawn`);
         assert.ok(
           cords.some((c) => samePoint(c.from, portal) && samePoint(c.to, at) && c.other),
-          `${s} after ${results.length} answers: ${who}'s lighter tether runs from their portal to their mark`,
+          `${role} after ${results.length} answers: ${who}'s lighter tether runs from their portal to their mark`,
         );
       }
-      assert.equal(new Set(cords.map((c) => c.from.join())).size, cords.length, `${s}: one tether to each portal`);
+      assert.equal(new Set(cords.map((c) => c.from.join())).size, cords.length, `${role}: one tether to each portal`);
       if (results.length === scene.steps.length) break;
       results.push(...answered(scene, results.length + 1).slice(results.length));
     }

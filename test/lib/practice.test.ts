@@ -46,9 +46,9 @@ describe.each(ENGINE_FIGHTS)("$id", (fight) => {
 
   test("the same code builds the same pattern", () => {
     for (const m of fight.drills) {
-      const s = rolesOf(fight, m.id)[0];
-      const a = buildPattern(m, s, "AB23");
-      const b = buildPattern(m, s, "AB23");
+      const role = rolesOf(fight, m.id)[0];
+      const a = buildPattern(m, role, "AB23");
+      const b = buildPattern(m, role, "AB23");
       assert.equal(a.quarterTurns, b.quarterTurns, m.id);
       assert.equal(JSON.stringify(a.scene.overlays), JSON.stringify(b.scene.overlays), m.id);
     }

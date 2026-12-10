@@ -48,19 +48,19 @@ export interface BuiltFight<F = Fight, C = Choices> extends FightCase<C> {
 }
 
 /** Each fight case built for a role. */
-export type FightsOf<F = Fight, C = Choices> = (s: Role) => readonly BuiltFight<F, C>[];
+export type FightsOf<F = Fight, C = Choices> = (role: Role) => readonly BuiltFight<F, C>[];
 
 /** fights(role) for a fixture: the cases built with build, each role once, when a test first
     asks for it. rows name the picks in a failure's message. */
 export function builtOnce<F, C extends Choices>(
   cases: readonly FightCase<C>[],
   rows: readonly ChoiceRow[],
-  build: (s: Role, c: FightCase<C>) => F,
+  build: (role: Role, c: FightCase<C>) => F,
 ): FightsOf<F, C> {
   const built = new Map<Role, readonly BuiltFight<F, C>[]>();
-  return (s) => {
-    const fights = built.get(s) ?? cases.map((c) => ({ ...c, fight: build(s, c), picks: choicesText(rows, c.choices) }));
-    built.set(s, fights);
+  return (role) => {
+    const fights = built.get(role) ?? cases.map((c) => ({ ...c, fight: build(role, c), picks: choicesText(rows, c.choices) }));
+    built.set(role, fights);
     return fights;
   };
 }
@@ -72,12 +72,12 @@ export function builtOnce<F, C extends Choices>(
 // TS note: test.extend returns a new `test` whose tests also get a `fights` argument.
 export const engineFightTest = test.extend("fights", { scope: "file" }, () => {
   const byFight = new Map<string, FightsOf>();
-  return (data: FightData, s: Role): readonly BuiltFight[] => {
+  return (data: FightData, role: Role): readonly BuiltFight[] => {
     const fights =
       byFight.get(data.id) ??
       builtOnce(engineCasesOf(data), data.fullFight.rows, (role, c) => data.fullFight.build(role, c.code, c.choices));
     byFight.set(data.id, fights);
-    return fights(s);
+    return fights(role);
   };
 });
 

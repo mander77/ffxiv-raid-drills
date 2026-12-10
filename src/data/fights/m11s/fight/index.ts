@@ -39,33 +39,33 @@ export const TURN_AFTER = 1.0;
 /* One fight. The random parts stay consistent: the second Raw Steel Trophy uses the other
    weapon, and the second Void Stardust ends the other way from the first. The same code and
    choices always build the same fight. */
-export function buildFight(s: Role, code = newCode(), choices: M11sChoices = RANDOM): M11sBuild {
-  return withSeed(code, () => fightFor(s, code, choices));
+export function buildFight(role: Role, code = newCode(), choices: M11sChoices = RANDOM): M11sBuild {
+  return withSeed(code, () => fightFor(role, code, choices));
 }
 
 /* The phases in the order their random parts are rolled. Phases 2 to 4 are built after Phase 1 on
    purpose, so a fight code made before they existed still replays the same Phase 1. Each later
    part is built after the ones before it, so they keep their codes. */
-function fightFor(s: Role, code: string, c: M11sChoices): M11sBuild {
-  const p1 = phase1(s, c);
-  const ecl = eclipticRolls(s, c);
-  const crowd = wallOfFireCrowds(s);
-  const p2 = phase2(s),
-    p3 = phase3(s),
-    p4 = phase4(s, ecl);
+function fightFor(role: Role, code: string, c: M11sChoices): M11sBuild {
+  const p1 = phase1(role, c);
+  const ecl = eclipticRolls(role, c);
+  const crowd = wallOfFireCrowds(role);
+  const p2 = phase2(role),
+    p3 = phase3(role),
+    p4 = phase4(role, ecl);
   const segs: FightSeg[] = [...p1.segs, ...p2, ...p3.segs, ...p4.segs];
-  const split = arenaSplit(s, c, p3);
+  const split = arenaSplit(role, c, p3);
   segs.push(...split.rounds);
-  const { seg: kickSeg, kick } = heartbreakKick(s, c);
+  const { seg: kickSeg, kick } = heartbreakKick(role, c);
   segs.push(kickSeg);
-  drawEcliptic(s, p4, ecl);
-  drawMassiveStack(s, split);
-  drawVoidStacks(s, p1);
+  drawEcliptic(role, p4, ecl);
+  drawMassiveStack(role, split);
+  drawVoidStacks(role, p1);
   const { w1, w2, stackFirst, U } = p1,
     { t1 } = split,
     { fireball, meteors, wall, corner } = ecl;
-  const melee = partyOf(s).jobType === "Melee",
-    tank = isTank(s);
+  const melee = partyOf(role).jobType === "Melee",
+    tank = isTank(role);
   const lines = fightLines(w1, w2, fireball);
   const picks: Picks = {
     raw: w1,

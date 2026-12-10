@@ -6,9 +6,9 @@ import { assertLines } from "../../../lines";
 
 test("every map drill builds for each role that plays it and every variant", () => {
   for (const m of DRILLS)
-    for (const s of READY_ROLES.filter((x) => drillFor(m, x)))
+    for (const role of READY_ROLES.filter((x) => drillFor(m, x)))
       for (const v of m.variants ?? [null]) {
-        const sc = m.build(s, v);
+        const sc = m.build(role, v);
         assert.isAbove(sc.steps.length, 0, m.id);
         for (const st of sc.steps) {
           assert.ok(st.zone || st.zoneFrom, `${m.id}: step without a zone`);
@@ -22,10 +22,10 @@ test("every map drill builds for each role that plays it and every variant", () 
 test("drills with no random parts build the same pattern every time", () => {
   // JSON leaves out the zone functions, but keeps every drawn piece and every fixed zone.
   for (const m of DRILLS.filter((x) => !canChange(x)))
-    for (const s of READY_ROLES.filter((x) => drillFor(m, x))) {
-      const first = JSON.stringify(m.build(s, null));
+    for (const role of READY_ROLES.filter((x) => drillFor(m, x))) {
+      const first = JSON.stringify(m.build(role, null));
       for (let i = 0; i < 20; i++)
-        assert.equal(JSON.stringify(m.build(s, null)), first, `${m.id} changed between builds, so mark it random`);
+        assert.equal(JSON.stringify(m.build(role, null)), first, `${m.id} changed between builds, so mark it random`);
     }
   assert.equal(DRILLS.filter((x) => !canChange(x)).length, 7, "7 fixed drills");
 });

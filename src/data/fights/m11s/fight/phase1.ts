@@ -37,14 +37,14 @@ const JUMPS_ULTIMATE = [
 export const puddles = (n: number): number[] => [cactbot("Cometite 1", n), cactbot("Cometite 2", n), cactbot("Cometite 3", n)];
 
 /** Phase 1's segments, and the random parts that later phases and the fight's summary need. */
-export function phase1(s: Role, c: M11sChoices) {
+export function phase1(role: Role, c: M11sChoices) {
   const w1 = choose(c.raw, random() < 0.5 ? "axe" : "scythe"),
     w2 = w1 === "axe" ? "scythe" : "axe";
   const stackFirst = choose(c.void, random() < 0.5 ? "stack" : "spread") === "stack";
   // Built in this order on purpose: a fight code replays the same random calls in the same order.
-  const A1 = buildAssault(s, orderOf(c.set1)),
-    assault1 = assaultScene(A1, s),
-    A2 = buildAssault2(s, orderOf(c.set2));
+  const A1 = buildAssault(role, orderOf(c.set1)),
+    assault1 = assaultScene(A1, role),
+    A2 = buildAssault2(role, orderOf(c.set2));
   /* Assault Evolved (ability B417) has a 6.0-second cast, so the boss turns to the first weapon
      6.0 seconds before cactbot's line: at 0:42.2 for the first set (line 0:48.2) and 1:26.7 for
      the second (line 1:32.7). That leaves about 8 seconds before the first hit. */
@@ -60,7 +60,7 @@ export function phase1(s: Role, c: M11sChoices) {
   const raw1: FightSeg = {
     title: "Raw Steel Trophy: " + titleCase(w1),
     drills: ["m-raw-" + w1],
-    scene: drill("m-raw-" + w1, s),
+    scene: drill("m-raw-" + w1, role),
     quarterTurns: 0,
     from: castStart("RawSteelTrophyAxe", "Raw Steel Trophy (Scythe/Axe)"),
     due: [cactbot("Heavy Hitter (Scythe)/Impact x6 (Axe)")],
@@ -79,7 +79,7 @@ export function phase1(s: Role, c: M11sChoices) {
   const void1: FightSeg = {
     title: "Void Stardust into the Second Weapons",
     drills: ["m-void"],
-    scene: voidIntoWeapons(s, !stackFirst, A2),
+    scene: voidIntoWeapons(role, !stackFirst, A2),
     quarterTurns: 0,
     from: cactbot("Trophy Weapons", 2),
     turn: { at: castStart("AssaultEvolvedLongCast", "Assault Evolved", 2), f: A2.W[0].a, hidden: A2.steps.length },
@@ -92,7 +92,7 @@ export function phase1(s: Role, c: M11sChoices) {
   const void2: FightSeg = {
     title: "Void Stardust (Second Time)",
     drills: ["m-void-2"],
-    scene: voidAgain(s, stackFirst, lastBoss),
+    scene: voidAgain(role, stackFirst, lastBoss),
     quarterTurns: 0,
     from: 106,
     due: [...placed(puddles(2)), cactbot("Comet", 2)],
@@ -108,7 +108,7 @@ export function phase1(s: Role, c: M11sChoices) {
     {
       title: "Dance of Domination",
       drills: ["m-dance"],
-      scene: drill("m-dance", s),
+      scene: drill("m-dance", role),
       quarterTurns: Math.floor(random() * 4),
       from: cactbot("Dance of Domination 7"),
       due: [cactbot("Eye of the Hurricane")],
@@ -116,14 +116,14 @@ export function phase1(s: Role, c: M11sChoices) {
     {
       title: "Raw Steel Trophy: " + titleCase(w2),
       drills: ["m-raw-" + w2],
-      scene: drill("m-raw-" + w2, s),
+      scene: drill("m-raw-" + w2, role),
       quarterTurns: 0,
       from: cactbot("Raw Steel Trophy Axe", 2),
       due: [cactbot("Heavy Hitter (Scythe)", 2)],
     },
   ];
   // Ultimate Trophy Weapons is built here, after the Dance of Domination turn, as it always was.
-  const U = buildUltimate(s, c.ult === "random" ? undefined : c.ult === "cw");
+  const U = buildUltimate(role, c.ult === "random" ? undefined : c.ult === "cw");
   segs.push(
     {
       title: "Ultimate Trophy Weapons",
@@ -138,7 +138,7 @@ export function phase1(s: Role, c: M11sChoices) {
     {
       title: "Tornadoes",
       drills: ["m-tornado"],
-      scene: drill("m-tornado", s),
+      scene: drill("m-tornado", role),
       quarterTurns: 0,
       from: cactbot("--middle--", 5),
       due: [cactbot("Powerful Gust")],
@@ -152,8 +152,8 @@ export type Phase1 = ReturnType<typeof phase1>;
 
 /** The healer with Crushing Comet's stack marker, in the Void Stardust that ends in a stack. It is
     random too, so it is drawn after every other random part. */
-export function drawVoidStacks(s: Role, p1: Phase1): void {
-  const comet = randomStackHealer(s);
-  p1.void1.scene = voidIntoWeapons(s, !p1.stackFirst, p1.A2, comet);
-  p1.void2.scene = voidAgain(s, p1.stackFirst, p1.lastBoss, comet);
+export function drawVoidStacks(role: Role, p1: Phase1): void {
+  const comet = randomStackHealer(role);
+  p1.void1.scene = voidIntoWeapons(role, !p1.stackFirst, p1.A2, comet);
+  p1.void2.scene = voidAgain(role, p1.stackFirst, p1.lastBoss, comet);
 }

@@ -11,8 +11,8 @@ test("a reveal drawn early as a cue fails, with a clear message", () => {
   // The bug this test guards against: the drop's reveal also drawn as its cue.
   const early: Drill = {
     ...drill,
-    build: (s, v) => {
-      const sc = drill.build(s, v);
+    build: (role, v) => {
+      const sc = drill.build(role, v);
       return {
         ...sc,
         steps: sc.steps.map((st, i) => (i === 1 ? { ...st, cue: [...(st.cue ?? []), ...(st.reveal ?? []).slice(0, 1)] } : st)),

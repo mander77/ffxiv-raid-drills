@@ -68,13 +68,13 @@ const isMarker = (l: Line): boolean => l.name.startsWith("--") || l.name.endsWit
 const near = (a: number, b: number): boolean => Math.abs(a - b) <= NEAR;
 
 /** Every pick value of the full fight, one build each, plus the random builds. */
-function allBuilds(s: Role): Fight[] {
+function allBuilds(role: Role): Fight[] {
   const { fullFight } = fight;
-  const builds: Fight[] = CODES.map((code) => fullFight.build(s, code, fullFight.random));
+  const builds: Fight[] = CODES.map((code) => fullFight.build(role, code, fullFight.random));
   for (const row of fullFight.rows)
     for (const [value] of row.options) {
       const choices: Choices = { ...fullFight.random, [row.key]: value };
-      for (const code of CODES.slice(0, 3)) builds.push(fullFight.build(s, code, choices));
+      for (const code of CODES.slice(0, 3)) builds.push(fullFight.build(role, code, choices));
     }
   return builds;
 }
@@ -155,9 +155,9 @@ test(`coverage of ${fight.id}: every cast, ability and state is on the site and 
   // 5. Steps that resolve something but draw nothing on the arena, in Practice (every variant)
   //    and in the full fight (every pick).
   const quiet = new Set<string>();
-  for (const s of ROLES)
-    for (const drill of fight.drills.filter((d) => drillFor(d, s)))
-      for (const v of drill.variants ?? [null]) quietSteps(`Practice ${drill.id}${v ? ` (${v})` : ""}`, drill.build(s, v), quiet);
+  for (const role of ROLES)
+    for (const drill of fight.drills.filter((d) => drillFor(d, role)))
+      for (const v of drill.variants ?? [null]) quietSteps(`Practice ${drill.id}${v ? ` (${v})` : ""}`, drill.build(role, v), quiet);
   for (const f of builds) for (const seg of f.segs) quietSteps(`Full fight "${seg.title}"`, seg.scene, quiet);
   report.push(`## Steps that draw nothing on the arena (${quiet.size})`);
   report.push(...[...quiet].sort().map((q) => `- ${q}`));

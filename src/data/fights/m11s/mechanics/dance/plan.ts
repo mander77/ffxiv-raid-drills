@@ -22,9 +22,9 @@ export const DANCE_PAIRS: Record<string, Point> = { MT: [27.5, 50], OT: [72.5, 5
 const DANCE_PARTNER: Record<Role, Role> = { MT: "M1", M1: "MT", OT: "M2", M2: "OT", H1: "R1", R1: "H1", H2: "R2", R2: "H2" };
 /** The support of a role's Dance of Domination pair: the tank or healer, whose spot is the pair's. */
 export const danceSupport = (x: Role): Role => (isSupport(x) ? x : DANCE_PARTNER[x]);
-export function danceParty(s: Role): PartySpots {
-  return partyBy(s, (x) => {
-    if (DANCE_PARTNER[x] === s) return "you";
+export function danceParty(role: Role): PartySpots {
+  return partyBy(role, (x) => {
+    if (DANCE_PARTNER[x] === role) return "you";
     const support = danceSupport(x);
     return support === x ? DANCE_PAIRS[x] : stackedAt(x, DANCE_PAIRS[support]);
   });

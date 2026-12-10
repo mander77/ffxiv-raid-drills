@@ -27,9 +27,9 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
 
   test("every step of a drill with the party has a spot for every other player", () => {
     for (const d of withParty)
-      for (const { sc, s, code } of scenesOf(data, d)) {
-        assert.equal(sc.party?.role, s, `${d.id} ${code}: the scene knows whose it is`);
-        const others = ROLE_NAMES.filter((x) => x !== s);
+      for (const { sc, s: role, code } of scenesOf(data, d)) {
+        assert.equal(sc.party?.role, role, `${d.id} ${code}: the scene knows whose it is`);
+        const others = ROLE_NAMES.filter((x) => x !== role);
         assert.sameMembers([...partyStart(sc, 0, reach).keys()], others, `${d.id} ${code}: everyone has a start`);
         sc.steps.forEach((st, j) => {
           // A look-ahead step moves nobody, so it lists nobody.
@@ -37,7 +37,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
             assert.isUndefined(st.party, `${d.id} step ${j}`);
             return;
           }
-          assert.sameMembers(Object.keys(st.party ?? {}), others, `${d.id} ${code} ${s} step ${j}`);
+          assert.sameMembers(Object.keys(st.party ?? {}), others, `${d.id} ${code} ${role} step ${j}`);
         });
       }
   });

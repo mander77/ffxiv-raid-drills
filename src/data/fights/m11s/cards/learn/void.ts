@@ -15,8 +15,8 @@ const OPEN_SPREAD_OPTIONS: Question["options"] = [
   { t: "Under the boss." },
 ];
 /** Comet's spread: your fixed spot for a tank or a melee, any open spot for the others. */
-function cometOptions(s: Role): Question["options"] {
-  const spot = cometFixed(s);
+function cometOptions(role: Role): Question["options"] {
+  const spot = cometFixed(role);
   return spot
     ? [
         { t: "Your fixed spot: " + spot + ", in max melee.", correct: true },
@@ -62,9 +62,9 @@ export const VOID_STARDUST: LearnGroup = {
       ],
       rule: ["Comet = spread.", "Crushing Comet = Party Stack on a healer."],
     })),
-    mq("k-void-spread", 4.2, P1, "1:30", (s) => ({
+    mq("k-void-spread", 4.2, P1, "1:30", (role) => ({
       prompt: "Void Stardust ends with Comet, the spread. Where do you go?",
-      options: cometOptions(s),
+      options: cometOptions(role),
       why: [
         "The spread is free for all, except for the tanks and melee.",
         `Fixed spots for tanks and melee: ${COMET_FIXED_LIST}.`,
@@ -72,13 +72,13 @@ export const VOID_STARDUST: LearnGroup = {
       ],
       rule: ["Comet spread: healers and ranged take any open spot.", `${COMET_FIXED_LIST}.`],
     })),
-    mq("k-void-sprint", 4.3, P1, "1:30", (s) => ({
+    mq("k-void-sprint", 4.3, P1, "1:30", (role) => ({
       prompt:
         "Void Stardust ends with a spread, and the first weapon of the second set is a scythe on the far side of the arena. How does the party get there in time?",
       options: [
         {
           t:
-            byJobType(s, {
+            byJobType(role, {
               Healer: "Spread at any open spot as usual, then run.",
               Melee: "Spread at your fixed spot as usual, then run.",
               Ranged: "Spread at any open spot as usual, then run.",

@@ -93,7 +93,7 @@ function axeStep(P: Point, where: string): WeaponStep {
 }
 
 /** The scythe at P, its point facing `pointFacing` degrees: each player takes a clock spot close in. */
-function scytheStep(s: Role, P: Point, pointFacing: number, where: string): WeaponStep {
+function scytheStep(role: Role, P: Point, pointFacing: number, where: string): WeaponStep {
   // Proteans: a cone on every player, so each player takes a clock spot close around him.
   // The point and the butt (H2 and H1) are two of the eight spots, opposite each other.
   // And a donut: only close to him is out of it, so the clock spots are close in. Its inner
@@ -101,17 +101,17 @@ function scytheStep(s: Role, P: Point, pointFacing: number, where: string): Weap
   const cones = scytheProteans(P, pointFacing);
   // Your own cone is the one on your clock spot: cone 0 is at the point (H2's spot, 90 on the
   // clock), and they go clockwise, so the butt (H1) is cone 4.
-  const mine = ((CLOCK[s] - 90 + 360) % 360) / 45;
+  const mine = ((CLOCK[role] - 90 + 360) % 360) / 45;
   return {
     // Your clock spot around him, close in: H1 at the butt end, H2 at the point end, as the
     // scythe is drawn; M1 behind him on the butt side, M2 on the point side; R1 in front of him on the
     // butt side, R2 on the point side (wtfdig).
-    zone: scytheSpot(P, polar(pointFacing - 90 + CLOCK[s], SCYTHE_CLOCK_R, P)),
+    zone: scytheSpot(P, polar(pointFacing - 90 + CLOCK[role], SCYTHE_CLOCK_R, P)),
     answer: [
       "Scythe, " +
         where +
         ": close in " +
-        byRole(s, {
+        byRole(role, {
           H1: "at the butt (the handle end).",
           H2: "at the point (the blade end).",
           M1: "relative SW: between the butt and directly behind the boss.",
@@ -145,7 +145,7 @@ interface SwordStepOptions {
   floor: readonly Point[];
 }
 
-function swordStep(s: Role, { P, d, sv, own, where, floor }: SwordStepOptions): WeaponStep {
+function swordStep(role: Role, { P, d, sv, own, where, floor }: SwordStepOptions): WeaponStep {
   const HW = SWORD_HALF;
   // Safe pocket: behind him (f < -HW) and on your side (sd > HW), outside both arms of the
   // cross. Anywhere in it inside the arena is correct, except in a tornado already on the
@@ -179,7 +179,7 @@ function swordStep(s: Role, { P, d, sv, own, where, floor }: SwordStepOptions): 
       "Sword, " + where + ": the pocket behind him, on his " + own + ".",
       "It is on the side he jumped from.",
       "Stand a few steps in from its inner corner.",
-      byRole(s, {
+      byRole(role, {
         H1: "Light party 1 stacks on you.",
         H2: "Light party 2 stacks on you.",
         M1: "Stack with H1: light party 1 stacks on H1.",
@@ -191,7 +191,7 @@ function swordStep(s: Role, { P, d, sv, own, where, floor }: SwordStepOptions): 
       }),
       // The Light Party Stack is a line from him through the healer, so a melee can stand closer
       // on it, in max melee, and keep hitting him.
-      ...byJobType(s, { Healer: [], Melee: ["You can stand closer to him on that line, in max melee."], Ranged: [], Tank: [] }),
+      ...byJobType(role, { Healer: [], Melee: ["You can stand closer to him on that line, in max melee."], Ranged: [], Tank: [] }),
     ],
     // The cross, and a Light Party line stack from him through each healer: yours, and the
     // other healer's.
@@ -203,7 +203,7 @@ function swordStep(s: Role, { P, d, sv, own, where, floor }: SwordStepOptions): 
 
 /* A jump set: the boss starts in the middle and jumps to each weapon in order.
    He faces the way he jumped, so relative north at each weapon = his travel direction. */
-export function buildJumpSet(s: Role, W: JumpWeapon[]): JumpSet {
+export function buildJumpSet(role: Role, W: JumpWeapon[]): JumpSet {
   const states: Boss[] = [{ x: CENTER[0], y: CENTER[1], f: W[0].a }];
   const dirs: Point[] = []; // dirs[i] = the direction of the jump into weapon i
   let prev: Point = CENTER;
@@ -235,7 +235,7 @@ export function buildJumpSet(s: Role, W: JumpWeapon[]): JumpSet {
   });
   // Light party 1 takes the sword pocket on his left, light party 2 the one on his right (wtfdig).
   const HW = SWORD_HALF,
-    side = byLp(s, 1, -1),
+    side = byLp(role, 1, -1),
     own = side === 1 ? "left" : "right";
   // The tornado each weapon leaves, if any. It shows where the Tornadoes drill has it (the owner's
   // choice), so it does not move when the fight reaches the baits. Walking into one sends you
@@ -260,8 +260,8 @@ export function buildJumpSet(s: Role, W: JumpWeapon[]): JumpSet {
     } = w.type === "axe"
       ? axeStep(P, where)
       : w.type === "scythe"
-        ? scytheStep(s, P, pointFacing, where)
-        : swordStep(s, { P, d, sv, own, where, floor: tornadoesAfter(i) });
+        ? scytheStep(role, P, pointFacing, where)
+        : swordStep(role, { P, d, sv, own, where, floor: tornadoesAfter(i) });
     const tornado = tornadoAt[i];
     const leave: Overlay | null = tornado ? { t: "tornado", x: tornado[0], y: tornado[1] } : null;
     // The other light party's sword pocket, on his other side, out of the cross and the tornadoes.
@@ -272,10 +272,10 @@ export function buildJumpSet(s: Role, W: JumpWeapon[]): JumpSet {
         inArena(p) && v[0] * d[0] + v[1] * d[1] < -HW && -(v[0] * sv[0] + v[1] * sv[1]) > HW && floor.every((t) => dist(p, t) >= TORNADO_R)
       );
     };
-    const party = weaponParty(s, w.type, P, pointFacing - 90, pocketSpot(P, d, [-sv[0], -sv[1]]), otherPocket);
+    const party = weaponParty(role, w.type, P, pointFacing - 90, pocketSpot(P, d, [-sv[0], -sv[1]]), otherPocket);
     return { question: ORDINALS[i] + " weapon: click where you go.", zone: z, answer, reveal, leave, stand, party, hits };
   });
-  return { W, states, steps, overlays, role: s };
+  return { W, states, steps, overlays, role };
 }
 
 /* Assault Evolved: three weapons. The boss faces the first, then goes clockwise. The weapons face
@@ -283,8 +283,8 @@ export function buildJumpSet(s: Role, W: JumpWeapon[]): JumpSet {
    the tell is the boss's facing.
    `order` forces the weapon types in the order he takes them (the fight pattern picks); without it,
    the order is random. */
-export function buildAssault(s: Role, order?: JumpWeaponType[]): JumpSet {
-  const set = buildJumpSet(s, faceApproach(assaultWeapons(order)));
+export function buildAssault(role: Role, order?: JumpWeaponType[]): JumpSet {
+  const set = buildJumpSet(role, faceApproach(assaultWeapons(order)));
   // The first weapon is the one he faces: the tanks' marks in front of him fade, so his arrow shows.
   set.steps[0].facing = true;
   return set;
@@ -293,7 +293,7 @@ export function buildAssault(s: Role, order?: JumpWeaponType[]): JumpSet {
 /* Assault Evolved, second set (1:33, after Void Stardust). The boss does not face a weapon until
    his cast starts, but the weapons show the order (cactbot reads it from their facing): the one
    that faces the middle, square to the boss, goes first. Then clockwise. */
-export function buildAssault2(s: Role, order?: JumpWeaponType[]): JumpSet {
+export function buildAssault2(role: Role, order?: JumpWeaponType[]): JumpSet {
   const W = faceApproach(assaultWeapons(order));
   // The weapons used to get a random turn and flip. Those random numbers are still drawn, so a
   // fight code made before this change builds the rest of the fight the same way.
@@ -304,7 +304,7 @@ export function buildAssault2(s: Role, order?: JumpWeaponType[]): JumpSet {
     }
     random();
   }
-  const set = buildJumpSet(s, W);
+  const set = buildJumpSet(role, W);
   set.states[0].f = null;
   return set;
 }
@@ -313,7 +313,7 @@ export function buildAssault2(s: Role, order?: JumpWeaponType[]): JumpSet {
    The first spawns south, slightly west (then clockwise) or slightly east (then counterclockwise).
    The second spawns northwest or northeast. The rest sit on cardinals.
    The first three are all different, and so are the last three. The last four leave tornadoes. */
-export function buildUltimate(s: Role, forceCw?: boolean): JumpSet & { cw: boolean } {
+export function buildUltimate(role: Role, forceCw?: boolean): JumpSet & { cw: boolean } {
   // The coin is always tossed, so a forced direction leaves the other random calls in place.
   const toss = random() < 0.5,
     cw = forceCw ?? toss;
@@ -323,7 +323,7 @@ export function buildUltimate(s: Role, forceCw?: boolean): JumpSet & { cw: boole
     : ["south, slightly east", "NE", "west", "south", "east", "north"];
   const types = shuffle([...WEAPON_TYPES]).concat(shuffle([...WEAPON_TYPES]));
   const set = buildJumpSet(
-    s,
+    role,
     angles.map((a, i): JumpWeapon => ({ a, p: atAngle(a), type: types[i], where: names[i], tornado: i >= 2 })),
   );
   set.states[0].f = null; // no facing arrow, so the spawn order is the only clue
@@ -332,7 +332,7 @@ export function buildUltimate(s: Role, forceCw?: boolean): JumpSet & { cw: boole
 
 /* The scenes around a jump set. Practice and the full fight both use them, so a
    fight can pass in a set built with the player's choices. */
-export function assaultScene(A: JumpSet, s: Role): Scene {
+export function assaultScene(A: JumpSet, role: Role): Scene {
   return {
     setup: [
       "Three weapons are on the floor. The boss is in the middle.",
@@ -344,13 +344,13 @@ export function assaultScene(A: JumpSet, s: Role): Scene {
     overlays: A.overlays,
     bossByStep: (n) => A.states[Math.min(n, A.states.length - 1)],
     steps: A.steps,
-    party: { role: s },
+    party: { role },
     rule: [
       ...FIRST_WEAPON_RULE,
-      "Sword: the pocket on the side he jumped from, " + byLp(s, "on his left", "on his right") + ".",
+      "Sword: the pocket on the side he jumped from, " + byLp(role, "on his left", "on his right") + ".",
       "Stand a few steps in from its inner corner.",
       "Scythe: " +
-        byRole(s, {
+        byRole(role, {
           H1: "H1 at the butt",
           H2: "H2 at the point",
           M1: "M1 relative SW, between the butt and his back",
@@ -404,13 +404,13 @@ export function heldWeapon(type: JumpWeaponType): Overlay[] {
     type === "scythe" ? { t: "scythe", x, y, ux: 1, uy: 0, dx: 0, dy: -1, held: true } : { t: type, x, y, ux: 1, uy: 0, held: true };
   return [icon, { t: "tag", x: HELD_TAG[0], y: HELD_TAG[1], text: type.toUpperCase() }];
 }
-/** The axe going off, as you (s) see it: the Shared Tank Buster on the tanks, and a spread on
+/** The axe going off, as you (role) see it: the Shared Tank Buster on the tanks, and a spread on
     each of the other six on their spots. `hits` leaves out your own spread: you take it, and only
     the others must miss you. */
-function axeHits(s: Role): { reveal: Overlay[]; hits: Overlay[] } {
-  const others = Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== s);
+function axeHits(role: Role): { reveal: Overlay[]; hits: Overlay[] } {
+  const others = Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== role);
   const hits = [rawSteelBuster(AXE_TANKS), ...others.map(([, p]) => rawSteelImpact(p))];
-  return { reveal: [...hits, rawSteelImpact(AXE_SPREAD_SPOTS[s])], hits };
+  return { reveal: [...hits, rawSteelImpact(AXE_SPREAD_SPOTS[role])], hits };
 }
 /* Raw Steel Trophy, scythe: three cleaves. A 90-degree cone on each tank (MT at 317 degrees, OT
    at 43), and a 45-degree cone behind him that the rest of the party shares. The party's spot is
@@ -426,9 +426,9 @@ const gustsBut = (bait: Point): Overlay[] =>
   TORNADO_BAITS.flatMap(({ tornado, support, dps }) => [support, dps].filter((p) => p !== bait).flatMap((p) => gust(tornado, p)));
 /* Raw Steel Trophy's axe for a tank: you and the other tank stack in front of the boss for the
    Shared Tank Buster, while the other six spread (wtfdig: "Stack for TB"). */
-function tankRawAxe(s: Role): Scene {
+function tankRawAxe(role: Role): Scene {
   const spreads = Object.values(AXE_SPREAD_SPOTS).map((p) => rawSteelImpact(p)),
-    other = otherTank(s);
+    other = otherTank(role);
   return {
     setup: [
       "The boss pulls out an axe.",
@@ -437,12 +437,12 @@ function tankRawAxe(s: Role): Scene {
     ],
     boss: BOSS,
     overlays: heldWeapon("axe"),
-    party: { role: s },
+    party: { role },
     steps: [
       {
         question: "Click where you stand.",
         zone: { c: AXE_TANKS, r: 5 },
-        stand: byTank(s, AXE_TANK_SPOTS),
+        stand: byTank(role, AXE_TANK_SPOTS),
         answer: ["In front of the boss, stacked with " + other + ".", "You share the tank buster. The other six spread."],
         // You share the buster on purpose; the six spreads must miss you.
         reveal: [rawSteelBuster(AXE_TANKS), ...spreads],
@@ -455,10 +455,10 @@ function tankRawAxe(s: Role): Scene {
 }
 /* Raw Steel Trophy's scythe for a tank: a cone on each tank, MT NW and OT NE (wtfdig: "NW for split
    TB", "NE for split TB"), and the party stacks south. */
-function tankRawScythe(s: Role): Scene {
-  const mine = byTank(s, { MT: 0, OT: 1 }),
-    spot = byTank(s, SCYTHE_TANK_SPOTS),
-    other = otherTank(s);
+function tankRawScythe(role: Role): Scene {
+  const mine = byTank(role, { MT: 0, OT: 1 }),
+    spot = byTank(role, SCYTHE_TANK_SPOTS),
+    other = otherTank(role);
   return {
     setup: [
       "The boss pulls out a scythe.",
@@ -468,7 +468,7 @@ function tankRawScythe(s: Role): Scene {
     ],
     boss: BOSS,
     overlays: heldWeapon("scythe"),
-    party: { role: s },
+    party: { role },
     // The radius is the app's choice: the circle takes in wtfdig's spot and stays clear of the other
     // tank's cone and the party's.
     steps: [
@@ -476,12 +476,15 @@ function tankRawScythe(s: Role): Scene {
         question: "Click where you stand.",
         zone: { c: spot, r: 8 },
         answer: [
-          byTank(s, { MT: "NW, in front of the boss, for your own tank cone.", OT: "NE, in front of the boss, for your own tank cone." }),
+          byTank(role, {
+            MT: "NW, in front of the boss, for your own tank cone.",
+            OT: "NE, in front of the boss, for your own tank cone.",
+          }),
           `${other} takes the other cone. The party stacks south.`,
         ],
         reveal: SCYTHE_CLEAVES,
         hits: SCYTHE_CLEAVES.filter((_c, i) => i !== mine),
-        party: partyBy(s, (x) => (x === other ? byTank(other, SCYTHE_TANK_SPOTS) : stackedAt(x, SCYTHE_STACK_AT))),
+        party: partyBy(role, (x) => (x === other ? byTank(other, SCYTHE_TANK_SPOTS) : stackedAt(x, SCYTHE_STACK_AT))),
       },
     ],
     rule: SCYTHE_RULE,
@@ -491,9 +494,9 @@ function tankRawScythe(s: Role): Scene {
 /** Practice's Raw Steel Trophy: Axe (m-raw-axe). */
 // TS note: Drill["build"] is the type of the build field of a Drill: the function a drill calls
 // to build its scene. The function below gets that type, so it checks like an inline build.
-export const rawAxeDrill: Drill["build"] = (s) =>
-  isTank(s)
-    ? tankRawAxe(s)
+export const rawAxeDrill: Drill["build"] = (role) =>
+  isTank(role)
+    ? tankRawAxe(role)
     : {
         setup: [
           "The boss pulls out an axe.",
@@ -503,23 +506,23 @@ export const rawAxeDrill: Drill["build"] = (s) =>
         boss: BOSS,
         overlays: heldWeapon("axe"),
         // The tanks stand together in front from the start: their spot gives nothing away.
-        party: { role: s, start: AXE_TANK_SPOTS },
+        party: { role, start: AXE_TANK_SPOTS },
         steps: [
           {
             question: "Click your spread spot.",
-            zone: axeSpread(s),
+            zone: axeSpread(role),
             // A tank plays tankRawAxe; its line is the same.
-            answer: [isTank(s) ? `In front of the boss, stacked with ${otherTank(s)}.` : asLine(axeSpreadOf(s))],
-            ...axeHits(s),
-            party: axeParty(s),
+            answer: [isTank(role) ? `In front of the boss, stacked with ${otherTank(role)}.` : asLine(axeSpreadOf(role))],
+            ...axeHits(role),
+            party: axeParty(role),
           },
         ],
         rule: RAW_STEEL_RULE,
       };
 /** Practice's Raw Steel Trophy: Scythe (m-raw-scythe). */
-export const rawScytheDrill: Drill["build"] = (s) =>
-  isTank(s)
-    ? tankRawScythe(s)
+export const rawScytheDrill: Drill["build"] = (role) =>
+  isTank(role)
+    ? tankRawScythe(role)
     : {
         setup: [
           "The boss pulls out a scythe.",
@@ -530,7 +533,7 @@ export const rawScytheDrill: Drill["build"] = (s) =>
         boss: BOSS,
         overlays: heldWeapon("scythe"),
         // The tanks stand on their cones from the start: their spots give nothing away.
-        party: { role: s, start: SCYTHE_TANK_SPOTS },
+        party: { role, start: SCYTHE_TANK_SPOTS },
         // The party takes the shared cone (the third), so only the two tank cones must miss it.
         steps: [
           {
@@ -539,27 +542,27 @@ export const rawScytheDrill: Drill["build"] = (s) =>
             answer: ["South, directly behind the boss, inside the shared cone."],
             reveal: SCYTHE_CLEAVES,
             hits: SCYTHE_CLEAVES.slice(0, 2),
-            party: scytheParty(s),
+            party: scytheParty(role),
           },
         ],
         rule: SCYTHE_RULE,
       };
 /** Practice's Assault Evolved: Three Weapons (m-assault). */
-export const assaultDrill: Drill["build"] = (s, _v, pick) => assaultScene(buildAssault(s, orderFrom(pick)), s);
+export const assaultDrill: Drill["build"] = (role, _v, pick) => assaultScene(buildAssault(role, orderFrom(pick)), role);
 /** Practice's Ultimate Trophy Weapons: Six Weapons (m-ultimate). */
-export const ultimateDrill: Drill["build"] = (s, _v, pick) => ultimateScene(buildUltimate(s, pick ? pick === "cw" : undefined));
+export const ultimateDrill: Drill["build"] = (role, _v, pick) => ultimateScene(buildUltimate(role, pick ? pick === "cw" : undefined));
 /** Practice's Ultimate Trophy Weapons: Tornadoes (m-tornado). */
-export const tornadoDrill: Drill["build"] = (s) => ({
+export const tornadoDrill: Drill["build"] = (role) => ({
   setup: ["The sixth weapon resolved.", "Four tornadoes sit on the cardinals.", "Each one cones its two closest players."],
   boss: BOSS,
   overlays: TORNADO_BAITS.map(({ tornado: [x, y] }): Overlay => ({ t: "tornado", x, y })),
-  party: { role: s },
+  party: { role },
   steps: [
     {
       question: "Click your tornado bait spot.",
-      party: partyBy(s, (x) => TORNADO_BAIT_OF[x]),
-      zone: tornadoBait(TORNADO_BAIT_OF[s], tornadoOf(s)),
-      answer: byRole(s, {
+      party: partyBy(role, (x) => TORNADO_BAIT_OF[x]),
+      zone: tornadoBait(TORNADO_BAIT_OF[role], tornadoOf(role)),
+      answer: byRole(role, {
         H1: ["West tornado, on its north side."],
         H2: ["East tornado, on its south side."],
         M1: ["West tornado, on its south side."],
@@ -571,7 +574,7 @@ export const tornadoDrill: Drill["build"] = (s) => ({
       }),
       // You bait the cone of your own tornado; the other seven must miss you.
       reveal: GUST_CONES,
-      hits: gustsBut(TORNADO_BAIT_OF[s]),
+      hits: gustsBut(TORNADO_BAIT_OF[role]),
     },
   ],
   rule: TORNADO_RULE,

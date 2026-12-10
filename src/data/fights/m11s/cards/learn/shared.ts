@@ -11,6 +11,6 @@ export interface LearnGroup {
 }
 
 /** A Learn card. */
-export function mq(id: string, order: number, phase: Phase, time: string, build: (s: Role) => Question): QuizItem {
+export function mq(id: string, order: number, phase: Phase, time: string, build: (role: Role) => Question): QuizItem {
   return { id, order, phase, time, build };
 }

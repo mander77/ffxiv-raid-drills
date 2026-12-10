@@ -169,8 +169,8 @@ export const message = (p: Problem): string =>
 export function moved(drill: Drill, n: number, p: Point): Drill {
   return {
     ...drill,
-    build: (s, v) => {
-      const sc = drill.build(s, v);
+    build: (role, v) => {
+      const sc = drill.build(role, v);
       return { ...sc, steps: sc.steps.map((st, i) => (i === n - 1 ? { ...st, stand: p } : st)) };
     },
   };

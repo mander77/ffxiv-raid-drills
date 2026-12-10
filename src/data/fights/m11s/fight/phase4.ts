@@ -44,17 +44,17 @@ function healerEcliptic(baiter: EclBaiter, c: M11sChoices, roll: number): { star
    still replays the same Phase 1. Ecliptic Stampede's random parts are rolled first of them. At
    9:31 the boss casts Two-way or Four-way Fireball, and your Ecliptic Stampede puddles went down
    along the north or the south wall. */
-export function eclipticRolls(s: Role, c: M11sChoices) {
+export function eclipticRolls(role: Role, c: M11sChoices) {
   const four = choose(c.fireball, random() < 0.5 ? "four" : "two") === "four",
     wallRoll = random();
   /* A melee or a tank is never marked: only where the proximity AoEs land is random, from the same
      roll. A tank is always tethered, to the corner below. */
-  const melee = partyOf(s).jobType === "Melee",
-    tank = isTank(s);
+  const melee = partyOf(role).jobType === "Melee",
+    tank = isTank(role);
   const { start, wall, meteors } =
     melee || tank
       ? { start: null, wall: "none" as const, meteors: choose(c.meteors, wallRoll < 0.5 ? "nw-se" : "ne-sw") }
-      : healerEcliptic(eclBaiter(s), c, wallRoll);
+      : healerEcliptic(eclBaiter(role), c, wallRoll);
   // With no puddles, the corner your tether ends in (it follows from your portal).
   const corner = ECL_CORNERS[Math.floor(random() * ECL_CORNERS.length)],
     place = wall === "none" ? corner : wall;
@@ -68,13 +68,13 @@ export type EclipticRolls = ReturnType<typeof eclipticRolls>;
 
 /** Great Wall of Fire and Orbital Omen again, then Ecliptic Stampede. Ecliptic Stampede's scenes
     are built at the end (drawEcliptic), once every other random part is rolled. */
-export function phase4(s: Role, e: EclipticRolls) {
-  const melee = partyOf(s).jobType === "Melee";
-  const wall = wallOfFire(2, s);
+export function phase4(role: Role, e: EclipticRolls) {
+  const melee = partyOf(role).jobType === "Melee";
+  const wall = wallOfFire(2, role);
   const orbital: FightSeg = {
     title: "Orbital Omen",
     drills: ["m-orbital"],
-    scene: drill("m-orbital", s),
+    scene: drill("m-orbital", role),
     quarterTurns: 0,
     from: cactbot("Orbital Omen (castbar)", 2),
     due: [cactbot("Orbital Omen 1", 2), cactbot("Orbital Omen 2", 2), cactbot("Orbital Omen 3", 2), cactbot("Orbital Omen 4", 2)],
@@ -131,9 +131,9 @@ export type Phase4 = ReturnType<typeof phase4>;
    for the whole set, and the tower stays until the last hit. Either the party soaks it, or the
    tanks do with invulns (your pick). It shows from the start of its 5-second cast: from its end,
    the first hit comes 1.1 seconds later, too soon to walk in from the rest formation. */
-export function heartbreakKick(s: Role, c: M11sChoices) {
+export function heartbreakKick(role: Role, c: M11sChoices) {
   const kick = choose(c.kick, random() < 0.5 ? "party" : "tanks");
-  const kickDrill = drill("m-hb", s, kick);
+  const kickDrill = drill("m-hb", role, kick);
   const kickScene: Scene = {
     ...kickDrill,
     steps: kickDrill.steps.flatMap((st) => [st, { ...st, question: "Heartbreak Kick: the last hit of this set. Where do you stand?" }]),
@@ -158,22 +158,22 @@ export function heartbreakKick(s: Role, c: M11sChoices) {
 
 /* Ecliptic Stampede with no puddles rolls its own random parts (the tank towers, the other player
    in the middle), so its scene is built last: the parts above keep their codes whatever your pick. */
-export function drawEcliptic(s: Role, p4: Phase4, e: EclipticRolls): void {
-  const melee = partyOf(s).jobType === "Melee",
-    tank = isTank(s);
+export function drawEcliptic(role: Role, p4: Phase4, e: EclipticRolls): void {
+  const melee = partyOf(role).jobType === "Melee",
+    tank = isTank(role);
   const eclScene = melee
-    ? meleeEclScene(s, e.meteors)
+    ? meleeEclScene(role, e.meteors)
     : tank
-      ? tankEclScene(s, e.corner, e.meteors)
+      ? tankEclScene(role, e.corner, e.meteors)
       : e.start?.partner
-        ? eclipticScene(eclBaiter(s), e.start)
-        : eclipticFreeScene(eclBaiter(s), e.corner, e.meteors);
+        ? eclipticScene(eclBaiter(role), e.start)
+        : eclipticFreeScene(eclBaiter(role), e.corner, e.meteors);
   p4.ecliptic.scene = eclScene;
   // The fireballs go on from where Ecliptic Stampede left every player.
   p4.fireballs.scene = melee
     ? e.four
-      ? meleeFourWayScene(s, [e.meteors, eclScene.ecl])
-      : meleeTwoWayScene(s, [e.meteors, eclScene.ecl])
+      ? meleeFourWayScene(role, [e.meteors, eclScene.ecl])
+      : meleeTwoWayScene(role, [e.meteors, eclScene.ecl])
     : e.four
       ? eclFourWayScene(e.place, e.meteors, eclScene.ecl)
       : eclTwoWayScene(e.place, e.meteors, eclScene.ecl);

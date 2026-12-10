@@ -9,7 +9,7 @@ export interface TimelineRow {
   t: string;
   n: string;
   /** What you do, one short line each. */
-  job: (s: Role) => Lines;
+  job: (role: Role) => Lines;
 }
 
 /* ---------- abilities ---------- */

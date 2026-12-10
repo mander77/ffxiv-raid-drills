@@ -32,9 +32,9 @@ describe("no correct answer stands in an attack", () => {
     let checked = 0;
     for (const id of ["m-assault", "m-void", "m-ultimate"]) {
       const drill = drillById(id);
-      for (const s of rolesOf(M11S, id))
+      for (const role of rolesOf(M11S, id))
         for (const code of CODES) {
-          const { scene } = buildPattern(drill, s, code);
+          const { scene } = buildPattern(drill, role, code);
           scene.steps.forEach((step, i) => {
             if (!step.answer[0].startsWith("Scythe") || !step.zone) return;
             const zone = step.zone;
@@ -44,7 +44,7 @@ describe("no correct answer stands in an attack", () => {
                 if (!inZone(p, zone)) continue;
                 checked++;
                 const hit = attacksOf(step).find((o) => hits(o, p));
-                expect(hit && nameOf(hit), `${id}, ${s}, code ${code}, step ${i + 1}: (${x}, ${y}) counts as correct`).toBeUndefined();
+                expect(hit && nameOf(hit), `${id}, ${role}, code ${code}, step ${i + 1}: (${x}, ${y}) counts as correct`).toBeUndefined();
               }
           });
         }
@@ -56,9 +56,9 @@ describe("no correct answer stands in an attack", () => {
     // Near the boss the four lines overlap, and the fire puddles on the floor reach the intercards.
     const drill = drillById("m-ecl-four");
     let checked = 0;
-    for (const s of READY_ROLES)
+    for (const role of READY_ROLES)
       for (const code of CODES) {
-        const { scene } = buildPattern(drill, s, code);
+        const { scene } = buildPattern(drill, role, code);
         const step = scene.steps[0];
         const attacks = [...attacksOf(step), ...scene.overlays.filter(isAttack)];
         for (let x = 0; x <= 100; x += 0.5)
@@ -67,7 +67,7 @@ describe("no correct answer stands in an attack", () => {
             if (!step.zone || !inZone(p, step.zone)) continue;
             checked++;
             const hit = attacks.find((o) => hits(o, p));
-            expect(hit && nameOf(hit), `${s}, code ${code}: (${x}, ${y}) counts as correct`).toBeUndefined();
+            expect(hit && nameOf(hit), `${role}, code ${code}: (${x}, ${y}) counts as correct`).toBeUndefined();
           }
       }
     expect(checked).toBeGreaterThan(1000);

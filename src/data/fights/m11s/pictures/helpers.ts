@@ -64,7 +64,7 @@ const LEGACY_MARKS: Record<string, { after: boolean }> = { "m-raw-axe": { after:
 
 /** Your own mark on a drill picture's answer (drillPicture draws it in `after`), for a picture
     that draws the rest itself. */
-export const yourMark = (d: Picture, s: Role): Overlay[] => (d.after ?? []).filter((o) => o.t === "mark" && o.label === s);
+export const yourMark = (d: Picture, role: Role): Overlay[] => (d.after ?? []).filter((o) => o.t === "mark" && o.label === role);
 
 /** Every player in the rest formation around the boss, you too: the party of a picture about an
     order or a time, with no one moment of a drill. */
@@ -73,10 +73,10 @@ export const restParty = (boss: Boss): Partial<Record<Role, Point>> =>
 
 /** Step k of the M11S drill `id` as a picture, built under the seed its other players use
     (pictureSeed), so your spot on it is the same every time and fits theirs. */
-export const seededDrill = (id: string, s: Role, v: string | null = null, k = 0): Picture & { zone: Zone; hits: Overlay[] } =>
-  withSeed(pictureSeed(id), () => fromDrill(id, s, v, k));
+export const seededDrill = (id: string, role: Role, v: string | null = null, k = 0): Picture & { zone: Zone; hits: Overlay[] } =>
+  withSeed(pictureSeed(id), () => fromDrill(id, role, v, k));
 
 /** Step k of the M11S drill `id` as a picture (drillPicture in lib/picture.ts). */
-export function fromDrill(id: string, s: Role, v: string | null = null, k = 0): Picture & { zone: Zone; hits: Overlay[] } {
-  return drillPicture(drillById(id), s, v, k, { ...PARTY_SIZES, legacy: LEGACY_MARKS[id] });
+export function fromDrill(id: string, role: Role, v: string | null = null, k = 0): Picture & { zone: Zone; hits: Overlay[] } {
+  return drillPicture(drillById(id), role, v, k, { ...PARTY_SIZES, legacy: LEGACY_MARKS[id] });
 }

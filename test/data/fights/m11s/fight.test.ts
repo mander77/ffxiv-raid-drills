@@ -23,8 +23,8 @@ test("clock and sec turn fight times both ways", () => {
 });
 
 test("every mechanic has one hit time per step, in order, inside the fight", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of READY_ROLES)
-    eachFight(fights(s), (f) => {
+  for (const role of READY_ROLES)
+    eachFight(fights(role), (f) => {
       let prevFrom = -1;
       for (const seg of f.segs) {
         assert.equal(seg.due.length, seg.scene.steps.length, `${seg.title}: one hit time per step`);
@@ -39,36 +39,36 @@ test("every mechanic has one hit time per step, in order, inside the fight", { t
 });
 
 test("the fights these tests build reach every value of every pick, for every role", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of READY_ROLES)
+  for (const role of READY_ROLES)
     for (const row of CHOICE_ROWS) {
       // A pick for some job types only (the Ecliptic puddles) is fixed for the others.
-      if ("jobTypes" in row && !row.jobTypes.some((r) => r === partyOf(s).jobType)) continue;
-      const seen = new Set(fights(s).map((c) => c.fight.picks[row.key]));
+      if ("jobTypes" in row && !row.jobTypes.some((r) => r === partyOf(role).jobType)) continue;
+      const seen = new Set(fights(role).map((c) => c.fight.picks[row.key]));
       assert.sameMembers(
         [...seen],
         row.options.map(([v]) => v),
-        `${s}: ${row.label}`,
+        `${role}: ${row.label}`,
       );
     }
 });
 
 test("no full-fight scene marks your own role: the moving marker is you", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-  for (const s of READY_ROLES)
-    eachFight(fights(s), (f) => {
+  for (const role of READY_ROLES)
+    eachFight(fights(role), (f) => {
       for (const seg of f.segs) {
         const drawn = [...seg.scene.overlays, ...seg.scene.steps.flatMap((st) => [...(st.cue ?? []), ...(st.reveal ?? [])])];
         assert.isFalse(
-          drawn.some((o) => o.t === "mark" && o.label === s),
-          `${seg.title}: a mark for ${s}`,
+          drawn.some((o) => o.t === "mark" && o.label === role),
+          `${seg.title}: a mark for ${role}`,
         );
       }
     });
 });
 
 test("Practice's second towers still mark where you ended the last round", () => {
-  for (const s of READY_ROLES) {
-    const scene = drillById("m-split-towers2").build(s, null);
-    assert.isTrue(scene?.overlays.some((o) => o.t === "mark" && o.label === s));
+  for (const role of READY_ROLES) {
+    const scene = drillById("m-split-towers2").build(role, null);
+    assert.isTrue(scene?.overlays.some((o) => o.t === "mark" && o.label === role));
   }
 });
 
@@ -106,8 +106,8 @@ test("every drill has a place on the fight clock", { timeout: MANY_FIGHTS_TIMEOU
     seen = new Set<string>();
   // A tank plays every drill but Ecliptic Stampede's puddles, which a healer plays.
   // Two-way and Four-way Fireball take turns from fight to fight, so check over many fights.
-  for (const s of ["H1", "MT"] as const)
-    eachFight(fights(s), (f) => {
+  for (const role of ["H1", "MT"] as const)
+    eachFight(fights(role), (f) => {
       for (const id of f.segs.flatMap((seg) => seg.drills)) {
         assert.ok(ids.has(id), `the fight names a drill that does not exist: ${id}`);
         seen.add(id);
@@ -162,8 +162,8 @@ test("Raw Steel Trophy: the casts list each weapon's tank hit, and the hits mark
 test("no two mechanics run at once: each one's last click is due before the next one starts", { timeout: MANY_FIGHTS_TIMEOUT }, ({
   fights,
 }) => {
-  for (const s of ["H1", "H2"] as const)
-    eachFight(fights(s), (f) => {
+  for (const role of ["H1", "H2"] as const)
+    eachFight(fights(role), (f) => {
       f.segs.slice(1).forEach((seg, k) => {
         const prev = f.segs[k];
         assert.isAtMost(Math.max(...prev.due), seg.from, `${prev.title} runs into ${seg.title}`);

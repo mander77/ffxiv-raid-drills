@@ -42,8 +42,8 @@ function gustsFrom(t: Point): Overlay[] {
 }
 
 /** The other players for one weapon, from the jump set's own step. */
-function jumpParty(s: Role, type: JumpWeaponType, a: number): Partial<Record<Role, Point>> {
-  const st = buildJumpSet(s, [{ a, p: atAngle(a), type }]).steps[0],
+function jumpParty(role: Role, type: JumpWeaponType, a: number): Partial<Record<Role, Point>> {
+  const st = buildJumpSet(role, [{ a, p: atAngle(a), type }]).steps[0],
     me = st.stand ?? (st.zone ? zoneCenter(st.zone) : CENTER);
   const stack = withYourSpot(st, { spot: me, zone: st.zone });
   return Object.fromEntries(Object.entries(st.party ?? {}).map(([x, p]) => [x, p === "you" ? (stack.get(x as Role) ?? me) : p]));
@@ -53,18 +53,18 @@ function jumpParty(s: Role, type: JumpWeaponType, a: number): Partial<Record<Rol
     same job type in the other light party,
     and `hits` what the weapon really does. The question names the weapon, so its name tag is
     left out: the boss stands on it anyway. */
-function jump(s: Role, type: JumpWeaponType, a: number) {
+function jump(role: Role, type: JumpWeaponType, a: number) {
   const W: JumpWeapon[] = [{ a, p: atAngle(a), type }],
-    R = buildJumpSet(s, W),
+    R = buildJumpSet(role, W),
     st = R.steps[0],
     b = R.states[1],
-    st2 = buildJumpSet(otherLightParty(s), W).steps[0];
+    st2 = buildJumpSet(otherLightParty(role), W).steps[0];
   if (!st.zone || !st2.zone) throw new Error("a weapon step has no zone");
   // The answer shows you on your spot, on top of the boss's ring: a close spot is under it.
   const fig: Picture = {
     overlays: [guide(CENTER, [b.x, b.y]), ...R.overlays.filter((o) => o.t !== "tag")],
     boss: b,
-    after: [...(st.reveal ?? []), you(s, st.stand ?? zoneCenter(st.zone))],
+    after: [...(st.reveal ?? []), you(role, st.stand ?? zoneCenter(st.zone))],
     answer: [st.zone],
   };
   return {
@@ -98,10 +98,10 @@ const ULT: Array<[number, JumpWeaponType]> = [
   [270, "sword"],
   [0, "scythe"],
 ];
-const ultSet = (s: Role) => buildJumpSet(s, weapons(ULT));
+const ultSet = (role: Role) => buildJumpSet(role, weapons(ULT));
 /** The pieces of the weapons whose spawn index passes `keep`, with their order numbers. */
-function ultPart(s: Role, keep: (i: number) => boolean): Overlay[] {
-  const R = ultSet(s);
+function ultPart(role: Role, keep: (i: number) => boolean): Overlay[] {
+  const R = ultSet(role);
   return [...R.overlays.filter((o) => o.spawn != null && keep(o.spawn)), ...R.W.map((w, i) => numAt(w, i + 1)).filter((_o, i) => keep(i))];
 }
 /** Order numbers for weapon spots with no weapon drawn yet ([angle, number] pairs), each where a
@@ -121,18 +121,18 @@ const AXE_SPREAD = NONTANK.map((l) => mark(...AXE_SPREAD_SPOTS[l], l));
 const AXE_HITS = [rawSteelBuster(AXE_TANKS), ...spreadHits(AXE_SPREAD, rawSteelImpact)];
 
 /** Raw Steel Trophy's axe, for the six who spread. */
-function rawAxePic(s: Role): Picture {
-  const d = fromDrill("m-raw-axe", s),
-    co = AXE_SPREAD_SPOTS[otherLightParty(s)];
+function rawAxePic(role: Role): Picture {
+  const d = fromDrill("m-raw-axe", role),
+    co = AXE_SPREAD_SPOTS[otherLightParty(role)];
   // On the other light party's spot for your job type, a step to its side: their spread and yours
   // both hit you both.
-  const onThem = [...AXE_SPREAD.filter((o) => !(o.t === "mark" && o.label === s)), you(s, [co[0] - 7, co[1]])];
+  const onThem = [...AXE_SPREAD.filter((o) => !(o.t === "mark" && o.label === role)), you(role, [co[0] - 7, co[1]])];
   const south = cluster([50, 66], NONTANK, 3),
     front = cluster([50, 14], NONTANK, 3);
   return {
     ...d,
     options: [
-      hit(youIn(s, d.zone), d.hits),
+      hit(youIn(role, d.zone), d.hits),
       show([rawSteelBuster(AXE_TANKS), ...spreadHits(onThem, rawSteelImpact), ...onThem]),
       show([...spreadHits(south), ...south]),
       show([...spreadHits(front), ...front]),
@@ -141,32 +141,32 @@ function rawAxePic(s: Role): Picture {
 }
 
 /** Raw Steel Trophy's axe, for a tank: you stack with the other tank in front for the Shared Tank Buster. */
-function tankAxePic(s: Role): Picture {
-  const d = fromDrill("m-raw-axe", s),
+function tankAxePic(role: Role): Picture {
+  const d = fromDrill("m-raw-axe", role),
     far: Point = [50, 92],
-    south = [...cluster([50, 66], NONTANK, 3), you(s, [61.5, 66])];
-  const others = (marks: Overlay[]): Overlay[] => marks.filter((o) => !(o.t === "mark" && o.label === s));
-  const mine = s === "MT" ? TANKS_APART[0] : TANKS_APART[1],
+    south = [...cluster([50, 66], NONTANK, 3), you(role, [61.5, 66])];
+  const others = (marks: Overlay[]): Overlay[] => marks.filter((o) => !(o.t === "mark" && o.label === role));
+  const mine = role === "MT" ? TANKS_APART[0] : TANKS_APART[1],
     apart: Point = mine.t === "mark" ? [mine.x, mine.y] : CENTER;
   return {
     ...d,
     options: [
-      hit(youIn(s, d.zone), d.hits),
+      hit(youIn(role, d.zone), d.hits),
       // Spread far out like the party: the other tank takes the whole buster alone.
-      show([rawSteelBuster(AXE_TANKS), rawSteelImpact(far), ...others(TANKS_TOGETHER), you(s, far)], [circle(far, 6)]),
+      show([rawSteelBuster(AXE_TANKS), rawSteelImpact(far), ...others(TANKS_TOGETHER), you(role, far)], [circle(far, 6)]),
       show([stackHit(south), ...south]),
-      show([rawSteelBuster(apart), rawSteelBuster(TANK_SPOT_OTHER(s)), ...others(TANKS_APART), you(s, apart)]),
+      show([rawSteelBuster(apart), rawSteelBuster(TANK_SPOT_OTHER(role)), ...others(TANKS_APART), you(role, apart)]),
     ],
   };
 }
 
 /** The other tank's Raw Steel scythe spot, for a picture where the tanks stand apart. */
-const TANK_SPOT_OTHER = (s: Role): Point => (s === "MT" ? [63, 36] : [37, 36]);
+const TANK_SPOT_OTHER = (role: Role): Point => (role === "MT" ? [63, 36] : [37, 36]);
 
 /** These Learn pictures, by card id. */
-export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
-  "k-raw-first": (s) => {
-    const d = fromDrill("m-raw-scythe", s),
+export const WEAPONS_PICTURES: Partial<Record<string, (role: Role) => Picture>> = {
+  "k-raw-first": (role) => {
+    const d = fromDrill("m-raw-scythe", role),
       north = cluster([50, 35], NONTANK, 3),
       all = clockRing(33);
     // The tanks' spots are part of the answer, so they show only after it.
@@ -178,7 +178,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
         ...d.overlays.filter((o) => o.t === "mark"),
         ...d.hits,
         ...cluster([50, 66], NONTANK, 3),
-        ...(isTank(s) ? yourMark(d, s) : []),
+        ...(isTank(role) ? yourMark(d, role) : []),
       ],
       answer: d.answer,
       options: [
@@ -189,14 +189,14 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       ],
     };
   },
-  "k-raw-axe": (s) => (isTank(s) ? tankAxePic(s) : rawAxePic(s)),
-  "k-raw-second": (s) => {
-    const d = fromDrill("m-raw-scythe", s);
+  "k-raw-axe": (role) => (isTank(role) ? tankAxePic(role) : rawAxePic(role)),
+  "k-raw-second": (role) => {
+    const d = fromDrill("m-raw-scythe", role);
     return {
       overlays: [tag(50, 8, "0:18 WAS AXE")],
       boss: d.boss,
       before: [tag(...HELD_TAG, "?")],
-      after: [...d.overlays, ...d.hits, ...cluster([50, 66], NONTANK, 3), ...(isTank(s) ? yourMark(d, s) : [])],
+      after: [...d.overlays, ...d.hits, ...cluster([50, 66], NONTANK, 3), ...(isTank(role) ? yourMark(d, role) : [])],
       answer: d.answer,
       options: [
         show([...SCYTHE_CLEAVES, ...heldWeapon("scythe"), ...TANKS_APART]),
@@ -207,8 +207,8 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
     };
   },
   // The reverse of k-raw-second: the first was a scythe, so the second is the axe.
-  "k-raw-second-axe": (s) => {
-    const d = fromDrill("m-raw-axe", s);
+  "k-raw-second-axe": (role) => {
+    const d = fromDrill("m-raw-axe", role);
     return {
       overlays: [tag(50, 8, "0:18 WAS SCYTHE")],
       boss: d.boss,
@@ -223,9 +223,9 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       ],
     };
   },
-  "k-first-weapon": (s) => {
+  "k-first-weapon": (role) => {
     const R = buildJumpSet(
-        s,
+        role,
         faceApproach(
           weapons([
             [315, "scythe"],
@@ -248,22 +248,22 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       ],
     };
   },
-  "k-sword": (s) => {
-    const j = jump(s, "sword", 270),
+  "k-sword": (role) => {
+    const j = jump(role, "sword", 270),
       around = clockRing(14, j.at, j.b.f ?? 0),
       mid = cluster(CENTER);
     return {
       ...j.fig,
       options: [
-        hit(youIn(s, j.zone, j.stand), j.hits),
-        hit(youIn(s, j.zoneOther, j.standOther), j.hits),
+        hit(youIn(role, j.zone, j.stand), j.hits),
+        hit(youIn(role, j.zoneOther, j.standOther), j.hits),
         show([...proteans(j.at, around), ...around]),
         show([axeHit(j.at), stackHit(mid), ...mid]),
       ],
     };
   },
-  "k-axe": (s) => {
-    const j = jump(s, "axe", 90),
+  "k-axe": (role) => {
+    const j = jump(role, "axe", 90),
       mid = cluster(zoneCenter(j.zone)),
       spread = clockRing(14, j.at, j.b.f ?? 0);
     const lp = [cluster([62, 30], G1, 2), cluster([62, 70], G2, 2)],
@@ -279,22 +279,22 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       ],
     };
   },
-  "k-scythe": (s) => {
-    const j = jump(s, "scythe", 180),
-      lp = cluster([30, 66], byLp(s, G1, G2), 2);
+  "k-scythe": (role) => {
+    const j = jump(role, "scythe", 180),
+      lp = cluster([30, 66], byLp(role, G1, G2), 2);
     return {
       ...j.fig,
       options: [
-        hit(youIn(s, j.zone), j.hits),
-        hit(youIn(s, j.zoneOther), j.hits),
-        hit(youAt(s, [50, 8]), [fakeCircle(j.at, FAKE.circle)]),
+        hit(youIn(role, j.zone), j.hits),
+        hit(youIn(role, j.zoneOther), j.hits),
+        hit(youAt(role, [50, 8]), [fakeCircle(j.at, FAKE.circle)]),
         show([stackHit(lp), ...lp]),
       ],
     };
   },
-  "k-assault-2": (s) => {
+  "k-assault-2": (role) => {
     const R = buildJumpSet(
-        s,
+        role,
         faceApproach(
           weapons([
             [135, "scythe"],
@@ -313,12 +313,12 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
         show(inOrder(W, [0, 1, 2]), [circle(W[0].p, 9)]),
         show([...inOrder(W, [1, 2, 0]), say("THE ONE HE FACED IN SET 1", 94)], [circle(W[1].p, 9)]),
         show(inOrder(W, [2, 1, 0]), [circle(W[2].p, 9)]),
-        show([you(s, [24, 33]), ...path([W[1].p]), numAt(W[1], 1)], [circle(W[1].p, 9)]),
+        show([you(role, [24, 33]), ...path([W[1].p]), numAt(W[1], 1)], [circle(W[1].p, 9)]),
       ],
     };
   },
-  "k-ult-spawn": (s) => {
-    const R = ultSet(s),
+  "k-ult-spawn": (role) => {
+    const R = ultSet(role),
       cw: Array<[number, number]> = [
         [315, 2],
         [90, 3],
@@ -327,9 +327,9 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
         [0, 6],
       ];
     return {
-      overlays: ultPart(s, (i) => i === 0),
+      overlays: ultPart(role, (i) => i === 0),
       boss: STILL,
-      after: ultPart(s, (i) => i > 0),
+      after: ultPart(role, (i) => i > 0),
       answer: [circle(R.W[1].p, 9)],
       options: [
         show(spotTags(cw), [circle(at(315, 29), 7)]),
@@ -360,10 +360,10 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
     };
   },
   // Each tornado cones its two closest players, so a bait draws a cone from that tornado to you.
-  "k-ult-tornado": (s) => {
-    const d = fromDrill("m-tornado", s),
-      d2 = fromDrill("m-tornado", otherLightParty(s));
-    const own = byRole<Point>(s, {
+  "k-ult-tornado": (role) => {
+    const d = fromDrill("m-tornado", role),
+      d2 = fromDrill("m-tornado", otherLightParty(role));
+    const own = byRole<Point>(role, {
         H1: [20, 50],
         H2: [80, 50],
         M1: [20, 50],
@@ -373,7 +373,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
         MT: [50, 16],
         OT: [50, 84],
       }),
-      oth = byRole<Point>(s, {
+      oth = byRole<Point>(role, {
         H1: [80, 50],
         H2: [20, 50],
         M1: [50, 84],
@@ -384,7 +384,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
         OT: [50, 16],
       });
     // The third answer: the north tornado's west side, or for a ranged the south one's west side.
-    const [third, from] = byJobType<[Point, Point]>(s, {
+    const [third, from] = byJobType<[Point, Point]>(role, {
       Healer: [
         [40, 16],
         [50, 16],
@@ -405,15 +405,15 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
     return {
       ...d,
       options: [
-        hit(youIn(s, d.zone), gustsFrom(own)),
-        hit(youIn(s, d2.zone), gustsFrom(oth)),
-        hit(youAt(s, third, 6.5), gust(from, third)),
-        youAt(s, [57, 57], 9),
+        hit(youIn(role, d.zone), gustsFrom(own)),
+        hit(youIn(role, d2.zone), gustsFrom(oth)),
+        hit(youAt(role, third, 6.5), gust(from, third)),
+        youAt(role, [57, 57], 9),
       ],
     };
   },
-  "k-ult-touch": (s) => {
-    const d = fromDrill("m-tornado", s),
+  "k-ult-touch": (role) => {
+    const d = fromDrill("m-tornado", role),
       me = zoneCenter(d.zone);
     // Your tornado: the one you bait.
     const into = TORNADO_BAITS.find((b) => [b.support, b.dps].some((q) => q[0] === me[0] && q[1] === me[1]))?.tornado;
@@ -421,7 +421,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
     // The words go on the side of the tornado away from your mark and from the waymarks: below it
     // for H1 and R2, above it for H2 and M1, west of it for M2 (waymark C is above the south
     // tornado), east of it for R1 (waymark A is below the north one).
-    const [first, second] = byRole<[Point, Point]>(s, {
+    const [first, second] = byRole<[Point, Point]>(role, {
       H1: [
         [0, 9],
         [0, 14],
@@ -461,7 +461,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
     ];
     // After the answer, your tornado's cones on its two baits show what the green spot is for.
     return {
-      overlays: [...d.overlays, you(s, me), guide(me, into)],
+      overlays: [...d.overlays, you(role, me), guide(me, into)],
       boss: d.boss,
       after: [...gustsFrom(into), ...near("KNOCKBACK", "DAMAGE DOWN")],
       answer: d.answer,
@@ -473,9 +473,9 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
 
 /** Where the other players stand on these answer pictures, for the pictures that do not get it
     from their drill step (fromDrill). */
-export const WEAPONS_PARTY: Partial<Record<string, (s: Role) => Partial<Record<Role, Point>>>> = {
-  "k-sword": (s) => jumpParty(s, "sword", 270),
-  "k-axe": (s) => jumpParty(s, "axe", 90),
-  "k-scythe": (s) => jumpParty(s, "scythe", 180),
-  "k-ult-touch": (s) => fromDrill("m-tornado", s).party ?? {},
+export const WEAPONS_PARTY: Partial<Record<string, (role: Role) => Partial<Record<Role, Point>>>> = {
+  "k-sword": (role) => jumpParty(role, "sword", 270),
+  "k-axe": (role) => jumpParty(role, "axe", 90),
+  "k-scythe": (role) => jumpParty(role, "scythe", 180),
+  "k-ult-touch": (role) => fromDrill("m-tornado", role).party ?? {},
 };

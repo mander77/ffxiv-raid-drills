@@ -6,6 +6,6 @@ import { drillById } from "../drills";
 /** A stretch's scene until it is built, at the end of buildFight. */
 export const LATER: Scene = { setup: [], rule: [], steps: [], overlays: [] };
 
-export function drill(id: string, s: Role, variant: string | null = null): Scene {
-  return drillById(id).build(s, variant);
+export function drill(id: string, role: Role, variant: string | null = null): Scene {
+  return drillById(id).build(role, variant);
 }

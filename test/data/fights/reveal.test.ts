@@ -15,13 +15,15 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
 
   describe("nothing a step reveals is on the arena before you click", () => {
     test.each(fight.drills.map((d) => [d.id, d] as const))("%s", (_id, drill) => {
-      expect([...new Set(rolesOf(fight, drill.id).flatMap((s) => codes.flatMap((c) => shownEarly(drill, s, c))))]).toEqual([]);
+      expect([...new Set(rolesOf(fight, drill.id).flatMap((role) => codes.flatMap((c) => shownEarly(drill, role, c))))]).toEqual([]);
     });
   });
 
   describe("no other player stands in their first answer before you click", () => {
     test.each(fight.drills.map((d) => [d.id, d] as const))("%s", (_id, drill) => {
-      expect([...new Set(rolesOf(fight, drill.id).flatMap((s) => codes.flatMap((c) => othersOnAnswer(fight, drill, s, c))))]).toEqual([]);
+      expect([...new Set(rolesOf(fight, drill.id).flatMap((role) => codes.flatMap((c) => othersOnAnswer(fight, drill, role, c))))]).toEqual(
+        [],
+      );
     });
   });
 });

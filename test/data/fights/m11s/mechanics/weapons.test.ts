@@ -37,11 +37,11 @@ test("Assault Evolved: the faced weapon goes first, then clockwise", () => {
 
 test("Assault Evolved: the setup says, before you answer, that this axe is a Party Stack", () => {
   // Raw Steel Trophy's axe is a spread, so a player who learned it first must read the difference.
-  for (const s of READY_ROLES) {
-    const sc = assaultScene(buildAssault(s), s);
-    assert.include(sc.setup, AXE_JUMP_RULE, `${s} setup`);
-    assert.include(sc.rule, AXE_JUMP_RULE, `${s} rule`);
-    assert.isAtMost(sc.setup.length, 5, `${s}: the setup stays five lines at most`);
+  for (const role of READY_ROLES) {
+    const sc = assaultScene(buildAssault(role), role);
+    assert.include(sc.setup, AXE_JUMP_RULE, `${role} setup`);
+    assert.include(sc.rule, AXE_JUMP_RULE, `${role} rule`);
+    assert.isAtMost(sc.setup.length, 5, `${role}: the setup stays five lines at most`);
   }
   assert.match(AXE_JUMP_RULE, /Party Stack.*Raw Steel Trophy/);
   assert.include(ultimateScene(buildUltimate("H1")).rule, AXE_JUMP_RULE, "Ultimate Trophy Weapons rule");
@@ -52,7 +52,7 @@ test("Assault Evolved, second set: the boss does not point at the first weapon",
 });
 
 // Both sets: cactbot's "R11S Trophy Weapons" trigger reads the order from the weapons' facing.
-const ASSAULT_SETS: Record<string, (s: Role) => JumpSet> = { "first set": buildAssault, "second set": buildAssault2 };
+const ASSAULT_SETS: Record<string, (role: Role) => JumpSet> = { "first set": buildAssault, "second set": buildAssault2 };
 
 test.each(Object.entries(ASSAULT_SETS))("Assault Evolved, %s: the weapons stand in a triangle, gaps 90, 135 and 135", (_name, build) => {
   eachOf(ASSAULT_CODES, () => {
@@ -107,7 +107,7 @@ test.each(Object.entries(ASSAULT_SETS))("Assault Evolved, %s: only the first wea
 });
 
 /** Each jump set's builder, with a code for each of its patterns. */
-const SET_BUILDERS: Record<string, [(s: Role) => JumpSet, readonly string[]]> = {
+const SET_BUILDERS: Record<string, [(role: Role) => JumpSet, readonly string[]]> = {
   buildAssault: [buildAssault, ASSAULT_CODES],
   buildAssault2: [buildAssault2, ASSAULT_CODES],
   buildUltimate: [buildUltimate, ULTIMATE_CODES],
@@ -116,8 +116,8 @@ const SET_BUILDERS: Record<string, [(s: Role) => JumpSet, readonly string[]]> = 
 test("jump sets: H1 stands at the scythe butt, H2 at the blade end", () => {
   for (const [name, [build, codes]] of Object.entries(SET_BUILDERS))
     eachOf(codes, () => {
-      for (const s of READY_ROLES) {
-        const R = build(s);
+      for (const role of READY_ROLES) {
+        const R = build(role);
         R.W.forEach((w, k) => {
           if (w.type !== "scythe") return;
           // A type predicate: after find, TypeScript knows g is a scythe overlay with ux, uy and so on.
@@ -126,8 +126,8 @@ test("jump sets: H1 stands at the scythe butt, H2 at the blade end", () => {
           const butt: Point = [g.x - g.ux * 10, g.y - g.uy * 10],
             blade: Point = [g.x + g.ux * 8, g.y + g.uy * 8];
           const z = zoneOf(R.steps[k].zone);
-          assert.equal(inZone(butt, z), s === "H1", name);
-          assert.equal(inZone(blade, z), s === "H2", name);
+          assert.equal(inZone(butt, z), role === "H1", name);
+          assert.equal(inZone(blade, z), role === "H2", name);
         });
       }
     });
@@ -136,8 +136,8 @@ test("jump sets: H1 stands at the scythe butt, H2 at the blade end", () => {
 test("weapon runs: the sword pocket is behind the boss, never on him", () => {
   for (const [name, [build, codes]] of Object.entries(SET_BUILDERS))
     eachOf(codes, () => {
-      for (const s of READY_ROLES) {
-        const R = build(s);
+      for (const role of READY_ROLES) {
+        const R = build(role);
         R.W.forEach((w, k) => {
           if (w.type !== "sword") return;
           const z = zoneOf(R.steps[k].zone),
@@ -154,8 +154,8 @@ test("weapon runs: the sword pocket is behind the boss, never on him", () => {
             left = v[0] * f[1] - v[1] * f[0];
           assert.isBelow(ahead, 0, `${name}: the pocket is behind the boss`);
           // Light party 1 (H1, M1) on his left, light party 2 on his right.
-          const lp1 = partyOf(s).lp === 1;
-          assert.equal(left > 0, lp1, `${name}: ${s} on the boss's ${lp1 ? "left" : "right"}`);
+          const lp1 = partyOf(role).lp === 1;
+          assert.equal(left > 0, lp1, `${name}: ${role} on the boss's ${lp1 ? "left" : "right"}`);
         });
       }
     });
@@ -164,8 +164,8 @@ test("weapon runs: the sword pocket is behind the boss, never on him", () => {
 test("weapon runs: the sword's best spot is 2 yalms clear of both arms of the cross", () => {
   for (const [name, [build, codes]] of Object.entries(SET_BUILDERS))
     eachOf(codes, () => {
-      for (const s of READY_ROLES) {
-        const R = build(s);
+      for (const role of READY_ROLES) {
+        const R = build(role);
         R.W.forEach((w, k) => {
           if (w.type !== "sword") return;
           const st = R.steps[k],
@@ -233,9 +233,9 @@ test("Ultimate Trophy Weapons: the first spawn sets the direction, and the last 
 
 test("Ultimate Trophy Weapons: no correct spot is in a tornado already on the floor", { timeout: MANY_FIGHTS_TIMEOUT }, () => {
   // Every weapon order: two shuffles of three, and both directions.
-  for (const s of READY_ROLES)
+  for (const role of READY_ROLES)
     eachOf(ULTIMATE_CODES, () => {
-      const U = buildUltimate(s);
+      const U = buildUltimate(role);
       const floor: Point[] = [];
       U.steps.forEach((st, k) => {
         const z = zoneOf(st.zone);
@@ -243,7 +243,7 @@ test("Ultimate Trophy Weapons: no correct spot is in a tornado already on the fl
           for (let r = 0; r < TORNADO_R; r += 1)
             for (let a = 0; a < 360; a += 15) {
               const p: Point = [t[0] + r * Math.sin((a * Math.PI) / 180), t[1] - r * Math.cos((a * Math.PI) / 180)];
-              assert.notOk(inZone(p, z), `${s}, ${U.cw ? "cw" : "ccw"}, step ${k + 1} (${U.W[k].type}): (${p}) is in a tornado`);
+              assert.notOk(inZone(p, z), `${role}, ${U.cw ? "cw" : "ccw"}, step ${k + 1} (${U.W[k].type}): (${p}) is in a tornado`);
             }
         if (st.leave?.t === "tornado") floor.push([st.leave.x, st.leave.y]);
       });
@@ -274,10 +274,10 @@ test("Ultimate Trophy Weapons: a sword pocket with a tornado in it draws the tor
 test("Raw Steel Trophy axe: the spread area stays a spread away from the other spread spots", () => {
   const drill = drillById("m-raw-axe");
   // The tanks do not spread: they stack in front for the tank buster.
-  for (const s of READY_ROLES.filter((x) => partyOf(x).jobType !== "Tank")) {
-    const z = zoneOf(stepZone(drill.build(s, null).steps[0], []));
+  for (const role of READY_ROLES.filter((x) => partyOf(x).jobType !== "Tank")) {
+    const z = zoneOf(stepZone(drill.build(role, null).steps[0], []));
     if (!("fn" in z)) throw new Error("the axe spread zone is a rule zone");
-    assert.ok(inZone(z.label, z), `${s}: the shown spot`);
+    assert.ok(inZone(z.label, z), `${role}: the shown spot`);
     drawnMatchesRule(z);
   }
   const h1 = zoneOf(stepZone(drill.build("H1", null).steps[0], []));
@@ -359,23 +359,23 @@ test("Powerful Gust: each tornado cones its two baits, support on its left and D
     assert.closeTo(angOf([middle[0] - t[0], middle[1] - t[1]]), angOf([p[0] - t[0], p[1] - t[1]]), 1e-9, "and points at its bait");
   });
   const tornado = drillById("m-tornado");
-  for (const s of READY_ROLES) {
-    const step = tornado?.build(s, null).steps[0];
-    assert.deepEqual(step?.reveal, GUST_CONES, `${s} sees all eight cones after answering`);
+  for (const role of READY_ROLES) {
+    const step = tornado?.build(role, null).steps[0];
+    assert.deepEqual(step?.reveal, GUST_CONES, `${role} sees all eight cones after answering`);
     const me = zoneCenter(zoneOf(step?.zone));
     // A support (tank or healer) baits on a tornado's support side, a DPS on its DPS side.
     const spot = (b: (typeof TORNADO_BAITS)[number]): Point =>
-      partyOf(s).jobType === "Healer" || partyOf(s).jobType === "Tank" ? b.support : b.dps;
+      partyOf(role).jobType === "Healer" || partyOf(role).jobType === "Tank" ? b.support : b.dps;
     assert.isTrue(
       TORNADO_BAITS.some((b) => spot(b)[0] === me[0] && spot(b)[1] === me[1]),
-      `${s} baits on the side of their role`,
+      `${role} baits on the side of their role`,
     );
     const into = TORNADO_BAITS.find((b) => spot(b) === me)?.tornado ?? [50, 50];
     const toward = (k: number): Point => [me[0] + (into[0] - me[0]) * k, me[1] + (into[1] - me[1]) * k];
     const z = zoneOf(step?.zone);
-    assert.isTrue(inZone(me, z), `${s}'s bait spot counts`);
-    assert.isFalse(inZone(toward(0.3), z), `${s}: a click inside the tornado does not count`);
-    assert.isAtLeast(dist(toward(0.1), into), TORNADO_R, `${s}: just short of the tornado's edge…`);
+    assert.isTrue(inZone(me, z), `${role}'s bait spot counts`);
+    assert.isFalse(inZone(toward(0.3), z), `${role}: a click inside the tornado does not count`);
+    assert.isAtLeast(dist(toward(0.1), into), TORNADO_R, `${role}: just short of the tornado's edge…`);
     assert.isTrue(inZone(toward(0.1), z), "…still counts");
   }
 });

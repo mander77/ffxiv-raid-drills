@@ -13,13 +13,13 @@ const lineupLine = ({ side, end }: ReturnType<typeof firstTower>): string =>
 export const ARENA_SPLIT: LearnGroup = {
   name: "Arena Split",
   cards: [
-    mq("k-split-side", 18, P3, "6:02", (s) => ({
+    mq("k-split-side", 18, P3, "6:02", (role) => ({
       prompt: "Flatliner splits the arena. Where do you go?",
       options: [
-        { t: lineupLine(firstTower(s)), correct: true },
+        { t: lineupLine(firstTower(role)), correct: true },
         // The other end, then the other platform.
-        { t: lineupLine({ ...firstTower(s), end: firstTower(s).end === "north" ? "south" : "north" }) },
-        { t: lineupLine({ ...firstTower(s), side: firstTower(s).side === "west" ? "east" : "west" }) },
+        { t: lineupLine({ ...firstTower(role), end: firstTower(role).end === "north" ? "south" : "north" }) },
+        { t: lineupLine({ ...firstTower(role), side: firstTower(role).side === "west" ? "east" : "west" }) },
         { t: "Stay in the middle with the boss." },
       ],
       why: ["Hector No Buddies: light party 1 west, light party 2 east.", "Tanks and ranged go north, healers and melee south."],
@@ -88,13 +88,13 @@ export const ARENA_SPLIT: LearnGroup = {
       why: ["You do the same mechanic again from where you ended.", "This keeps four players on each platform."],
       rule: ["Towers 2 and 3: the quadrant you ended in."],
     })),
-    mq("k-massive", 20, P3, "7:25", (s) => ({
+    mq("k-massive", 20, P3, "7:25", (role) => ({
       prompt: "Massive Meteor: what is it?",
       options: [
         {
           t:
             "A five-hit stack on one player per platform. All four on the platform stack. " +
-            byJobType(s, { Healer: "Mitigate and heal.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
+            byJobType(role, { Healer: "Mitigate and heal.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
           correct: true,
         },
         { t: "A Tank Buster." },
@@ -104,14 +104,14 @@ export const ARENA_SPLIT: LearnGroup = {
       why: [
         "All four on the platform share the damage.",
         "Stack in close, at the middle of the platform's inner edge.",
-        byJobType(s, {
+        byJobType(role, {
           Healer: "Heal between the hits.",
           Melee: "Mitigate between the hits.",
           Ranged: "Mitigate between the hits.",
           Tank: "Mitigate between the hits.",
         }),
       ],
-      rule: massiveRule(s),
+      rule: massiveRule(role),
     })),
     mq("k-slab", 21, P3, "7:39", () => ({
       prompt: "Arcadion Avalanche: the boss faces one platform. What do you do?",

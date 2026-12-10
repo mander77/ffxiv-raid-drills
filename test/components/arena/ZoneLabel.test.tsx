@@ -37,13 +37,13 @@ function zoneBox(z: Zone): number[] {
 
 test("the label of every step's area sits beside it, not on it", () => {
   for (const drill of TEST_FIGHT.drills)
-    for (const s of READY_ROLES) {
-      const { scene } = buildPattern(drill, s, CODES[0]);
+    for (const role of READY_ROLES) {
+      const { scene } = buildPattern(drill, role, CODES[0]);
       for (const [i, st] of scene.steps.entries()) {
         const z = stepZone(st, []);
         if (!z) throw new Error("no zone");
         const html = staticMarkup(<ZoneLabel zone={z} kind="go" boss={[scene.boss?.x ?? 50, scene.boss?.y ?? 50]} />);
-        assert.isFalse(overlap(labelBox(html), zoneBox(z)), `${drill.id} ${s} step ${i + 1}`);
+        assert.isFalse(overlap(labelBox(html), zoneBox(z)), `${drill.id} ${role} step ${i + 1}`);
       }
     }
 });
