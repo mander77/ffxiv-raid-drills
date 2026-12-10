@@ -117,7 +117,16 @@ export function buildOrbital(): { overlays: Overlay[]; steps: Step[] } {
    where the boss stands, `start` is the first puddle spot with its answer, and `f` is his
    facing, which turns the spread spots. `spreadMore` adds lines to the spread answer. */
 const NORTH_START = { p: FIRST_PUDDLE, a: ["North of the boss, in max melee."] };
-function voidSteps(s: Role, spread: boolean, c: Point = CENTER, start = NORTH_START, f = 0, spreadMore: Lines = []): Step[] {
+interface VoidStepsOptions {
+  spread: boolean;
+  c?: Point;
+  start?: { p: Point; a: Lines };
+  f?: number;
+  spreadMore?: Lines;
+}
+// TS note: the options object is taken apart in the parameter list, each part with its default,
+// like C# named arguments with default values: voidSteps(s, { spread }) leaves the rest as they are.
+function voidSteps(s: Role, { spread, c = CENTER, start = NORTH_START, f = 0, spreadMore = [] }: VoidStepsOptions): Step[] {
   const next = puddleAfter(c);
   const fixed = fixedAround(c, f),
     tankMeleeSpreads = fixed.map((m) => spreadHit(m.p)),
@@ -246,7 +255,7 @@ export function voidIntoWeapons(s: Role, spread: boolean, A: JumpSet, stackOn: R
       lookAhead: true,
       answer: ["The " + first.type + ", " + where + ": its flat side is square to the boss.", FAR_WEAPON_RULE],
     },
-    ...voidSteps(s, spread),
+    ...voidSteps(s, { spread }),
     // The weapons start here, and the puddles are gone.
     {
       ...A.steps[0],
@@ -297,7 +306,13 @@ export function voidAgain(s: Role, spread: boolean, boss: Boss, stackOn: Role = 
     ordered: true,
     boss,
     overlays: [],
-    steps: voidSteps(s, spread, c, { p: butt, a: ["Directly behind the boss, in max melee."] }, boss.f ?? 0, VOID_2_SPREAD_RULE),
+    steps: voidSteps(s, {
+      spread,
+      c,
+      start: { p: butt, a: ["Directly behind the boss, in max melee."] },
+      f: boss.f ?? 0,
+      spreadMore: VOID_2_SPREAD_RULE,
+    }),
     headMark: spread ? spreadMarker(s, 3) : cometMark(s, stackOn, 3),
     party: { role: s },
     rule: [

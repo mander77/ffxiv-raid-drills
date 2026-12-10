@@ -82,7 +82,7 @@ const fbScene = (s: Role): Scene =>
 /** The second towers, with your last marker at the other end of your first tower's platform. */
 const towers23Scene = (s: Role): Scene => {
   const { side, end } = towers23Example(s);
-  return withSeed("k-split-towers23", () => splitTowers(s, side, end, null, "west"));
+  return withSeed("k-split-towers23", () => splitTowers(s, { side, end, tether: null, endsSide: "west" }));
 };
 /** The lineup card's round: your tank tethered at your end, as its third answer draws. */
 function cornerScene(s: Role): Scene {
@@ -316,7 +316,7 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
   // He grabs the platform he faces. Each answer draws the grab where that answer expects it.
   "k-slab": (s) => {
     // The drill's grab, as it shows after his turn: the platform he faces, and its name tag.
-    const scene = (face: SplitSide) => avalancheScene(s, homeSide(s), "north", face, "north");
+    const scene = (face: SplitSide) => avalancheScene(s, { side: homeSide(s), end: "north", face, swing: "north" });
     const grab = (face: SplitSide): Overlay => ({ t: "lane", rect: platformZone(face).rect });
     const sc = scene("west"),
       west = grab("west"),

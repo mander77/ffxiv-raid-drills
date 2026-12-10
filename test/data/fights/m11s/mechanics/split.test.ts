@@ -200,7 +200,7 @@ test("Arena Split: where you stand in a tower sends you where you need to go", (
     for (const end of ENDS)
       for (const portalSide of [...SIDES, null]) {
         const portal = portalSide ? portalAt(portalSide, end === "north" ? "south" : "north", "west") : null,
-          sc = splitTowers("H1", side, end, portal ? { portal } : null, "west"),
+          sc = splitTowers("H1", { side, end, tether: portal ? { portal } : null, endsSide: "west" }),
           z = zoneOf(stepZone(sc.steps[0], [])),
           p = zoneCenter(z),
           c = SPLIT_TOWER[side][end],
@@ -233,7 +233,7 @@ test("Arena Split: where you stand in a tower sends you where you need to go", (
 });
 
 test("Arena Split: to cross from the SW tower, stand about due east: its SE edge throws you off the arena", () => {
-  const sc = splitTowers("H1", "west", "south", { portal: portalAt("west", "north", "west") }, "west"),
+  const sc = splitTowers("H1", { side: "west", end: "south", tether: { portal: portalAt("west", "north", "west") }, endsSide: "west" }),
     z = zoneOf(stepZone(sc.steps[0], [])),
     c = SPLIT_TOWER.west.south,
     at = (deg: number): Point => [
@@ -266,8 +266,8 @@ test("Arena Split: the first towers are your light party's, at your job type's e
 test("Arena Split: the towers are in the quadrant you ended in", () => {
   for (const side of SIDES)
     for (const end of ENDS) {
-      const towers = zoneCenter(zoneOf(stepZone(splitTowers("H1", side, end, null, "west").steps[0], []))),
-        avalanche = zoneCenter(zoneOf(stepZone(avalancheScene("H1", side, end, "west", "north").steps[0], [])));
+      const towers = zoneCenter(zoneOf(stepZone(splitTowers("H1", { side, end, tether: null, endsSide: "west" }).steps[0], []))),
+        avalanche = zoneCenter(zoneOf(stepZone(avalancheScene("H1", { side, end, face: "west", swing: "north" }).steps[0], [])));
       for (const p of [towers, avalanche]) assert.ok(onSide(p, side) && atEnd(p, end));
     }
 });
@@ -276,7 +276,7 @@ test("Arcadion Avalanche: the towers send you to the platform he does not face",
   for (const side of SIDES)
     for (const end of ENDS)
       for (const face of SIDES) {
-        const p = zoneCenter(zoneOf(stepZone(avalancheScene("H1", side, end, face, "north").steps[0], []))),
+        const p = zoneCenter(zoneOf(stepZone(avalancheScene("H1", { side, end, face, swing: "north" }).steps[0], []))),
           to = landing(SPLIT_TOWER[side][end], p);
         assert.ok(onFloor(to) && onSide(to, face === "west" ? "east" : "west"), `${side} ${end}, he faces ${face}`);
       }
@@ -285,7 +285,7 @@ test("Arcadion Avalanche: the towers send you to the platform he does not face",
 test("Arcadion Avalanche: the far end of the platform he does not face, away from his turn", () => {
   for (const face of SIDES)
     for (const swing of ENDS) {
-      const p = zoneCenter(zoneOf(avalancheScene("H2", "west", "north", face, swing).steps[1].zone));
+      const p = zoneCenter(zoneOf(avalancheScene("H2", { side: "west", end: "north", face, swing }).steps[1].zone));
       assert.ok(onSide(p, face === "west" ? "east" : "west"), "behind him");
       assert.ok(atEnd(p, swing === "north" ? "south" : "north") && Math.abs(p[1] - 50) > 30, "the far end");
     }
@@ -489,7 +489,7 @@ test("Arena Split lineup: a marker off the waymark's corner is told where to sta
 test("Arcadion Avalanche: the slam covers your platform but its far outer corner, which is the correct area", () => {
   for (const swing of ["north", "south"] as const) {
     // He grabs the east platform, so you are on the west one; the far end is away from his turn.
-    const st = avalancheScene("H1", "west", "north", "east", swing).steps[1];
+    const st = avalancheScene("H1", { side: "west", end: "north", face: "east", swing }).steps[1];
     const slam = st.hits?.[0],
       safe = st.zone;
     if (!slam || !safe) throw new Error("no slam or safe area");

@@ -184,14 +184,16 @@ export function tetherBest(side: SplitSide, end: SplitEnd, covered: SplitHalf): 
     the portal lines leave safe, far enough from the portal to be stretched. It leaves out the
     lines that go off then (`lines`), and the spots from which your own line, from the portal
     through you, would hit another player at the lineup (`players`). */
-export function tetherSpot(
-  side: SplitSide,
-  end: SplitEnd,
-  covered: SplitHalf,
-  portal: Point,
-  lines: readonly Band[],
-  players: readonly Point[],
-): (results: StepResult[]) => Zone {
+export interface TetherSpotOptions {
+  side: SplitSide;
+  end: SplitEnd;
+  covered: SplitHalf;
+  portal: Point;
+  lines: readonly Band[];
+  players: readonly Point[];
+}
+
+export function tetherSpot({ side, end, covered, portal, lines, players }: TetherSpotOptions): (results: StepResult[]) => Zone {
   const [x0, x1] = halfX(side, otherHalf(covered));
   const [y0, y1] = end === "north" ? [0, WALL_STRIP] : [100 - WALL_STRIP, 100];
   const best = tetherBest(side, end, covered),
