@@ -440,14 +440,14 @@ export function splitRound(s: Role, r: SplitRound): Scene {
       tether
         ? {
             question: "The portal lines cover half of each platform. Where do you stretch your tether?",
-            zoneFrom: tetherSpot(
+            zoneFrom: tetherSpot({
               side,
               end,
               covered,
               portal,
-              [...otherWraths(r), ...otherBreaths(r)],
-              [...othersAtLineup(r).map((o) => o.p), ...markersAtLineup(r)],
-            ),
+              lines: [...otherWraths(r), ...otherBreaths(r)],
+              players: [...othersAtLineup(r).map((o) => o.p), ...markersAtLineup(r)],
+            }),
             // Your own line goes through you, as it should; the others' lines and Fire Breath must miss you.
             whyNot: lineupWhyNot(r, portal),
             cue: portalLinePortals(side, covered, r.lineEnd ?? "north"),
@@ -563,14 +563,16 @@ export function firstTowersScene(s: Role, tether: { portal: Point } | null, ends
 /** The second towers: soak the tower in the quadrant where you ended the first round. With a
     tether, it runs from its portal to your mark. The other tethered players of the second round
     show theirs too. `endsSide` is the side whose portals are near the ends. */
-export function splitTowers(
-  s: Role,
-  side: SplitSide,
-  end: SplitEnd,
-  tether: { portal: Point } | null,
-  endsSide: SplitSide,
-  plans?: SplitPlans,
-): Scene {
+export interface SplitTowersOptions {
+  /** The quadrant where you ended the first round. */
+  side: SplitSide;
+  end: SplitEnd;
+  tether: { portal: Point } | null;
+  endsSide: SplitSide;
+  plans?: SplitPlans;
+}
+
+export function splitTowers(s: Role, { side, end, tether, endsSide, plans }: SplitTowersOptions): Scene {
   const mark = lastSpot(s, side, end),
     knock = knockFor(side, tether?.portal ?? null);
   const mine = tether && mark.t === "mark" ? { portal: tether.portal, you: mark } : undefined;
@@ -664,13 +666,30 @@ export function massiveScene(s: Role, side: SplitSide, w: StackWearer, plan: Spl
    in from the far end (10 yalms, about 27 degrees). The far outer corner is safe. */
 const AVALANCHE_CUT = 25;
 
-export function avalancheScene(s: Role, side: SplitSide, end: SplitEnd, face: SplitSide, swing: SplitEnd, plan?: SplitPlan): Scene {
+/** Arcadion Avalanche: you stand in the quadrant `side` and `end`, the boss faces `face`
+    and turns toward `swing`. `plan` is the second round's; left out (a Learn picture), any
+    valid round is rolled. */
+export interface AvalancheOptions {
+  side: SplitSide;
+  end: SplitEnd;
+  face: SplitSide;
+  swing: SplitEnd;
+  plan?: SplitPlan;
+}
+
+export function avalancheScene(s: Role, { side, end, face, swing, plan }: AvalancheOptions): Scene {
   const back = otherSide(face),
     safe = otherEnd(swing),
     wm = WAYMARK[back][safe],
     mine = lastSpot(s, side, end);
   // Everyone soaks the tower of their quadrant and lands on the back platform (Hector's video, 17:00).
-  const r2 = plan ?? splitPlans(s, random() < 0.5, randomPath(s).you1, { side, end }).r2;
+  let r2 = plan;
+  if (!r2) {
+    // Rolled one per line, in this order, so the codes keep their patterns.
+    const t1 = random() < 0.5;
+    const pathT1 = random() < 0.5;
+    r2 = splitPlans(s, t1, randomPath(s, pathT1).you1, { side, end }).r2;
+  }
   const land = (q: Quad): Quad => (q.side === back ? { side: back, end: otherEnd(q.end) } : { side: back, end: q.end });
   const towers = towerParty(s, { ...r2, [s]: { side, end, tether: false } }, (x) => land(x === s ? { side, end } : r2[x]));
   const f = face === "west" ? 270 : 90,
@@ -847,18 +866,18 @@ export const secondTowersDrill: Drill["build"] = (s, v) => {
     { side, end } = you1,
     // Drawn after the round, where a tether's portal drew it, so the codes keep their patterns.
     endsSide = randomSide();
-  return splitTowers(
-    s,
+  return splitTowers(s, {
     side,
     end,
-    t2 ? { portal: towerPortal(side, end, you2.side !== side ? side : otherSide(side), endsSide) } : null,
+    tether: t2 ? { portal: towerPortal(side, end, you2.side !== side ? side : otherSide(side), endsSide) } : null,
     endsSide,
     plans,
-  );
+  });
 };
 /** Practice's Massive Meteor (m-massive). */
 export const massiveDrill: Drill["build"] = (s) => {
-  const { you2, plans } = randomSplit(s);
+  const t1 = random() < 0.5;
+  const { you2, plans } = randomSplit(s, t1);
   return massiveScene(s, you2.side, randomStackWearer(s, plans.r2), plans.r2);
 };
 /** Practice's Arcadion Avalanche (m-avalanche). */
@@ -867,6 +886,7 @@ export const massiveDrill: Drill["build"] = (s) => {
 export const avalancheDrill: Drill["build"] = (s) => {
   const face = randomSide(),
     swing = randomEnd(),
-    { you2, plans } = randomSplit(s);
-  return avalancheScene(s, you2.side, you2.end, face, swing, plans.r2);
+    t1 = random() < 0.5,
+    { you2, plans } = randomSplit(s, t1);
+  return avalancheScene(s, { side: you2.side, end: you2.end, face, swing, plan: plans.r2 });
 };

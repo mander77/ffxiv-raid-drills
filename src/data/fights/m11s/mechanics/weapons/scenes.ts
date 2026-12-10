@@ -135,8 +135,17 @@ const pocketSpot = (P: Point, d: Point, sv: Point): Point =>
   addVec(addVec(P, d, -(SWORD_HALF + SWORD_CLEAR)), sv, SWORD_HALF + SWORD_CLEAR);
 
 /** The sword at P, jumped to along d: your light party takes the pocket behind him on your side
-    (sv, `own`), out of the tornadoes already on the floor. */
-function swordStep(s: Role, P: Point, d: Point, sv: Point, own: string, where: string, floor: readonly Point[]): WeaponStep {
+    (sv, `own`), out of the tornadoes already on the `floor`. */
+interface SwordStepOptions {
+  P: Point;
+  d: Point;
+  sv: Point;
+  own: string;
+  where: string;
+  floor: readonly Point[];
+}
+
+function swordStep(s: Role, { P, d, sv, own, where, floor }: SwordStepOptions): WeaponStep {
   const HW = SWORD_HALF;
   // Safe pocket: behind him (f < -HW) and on your side (sd > HW), outside both arms of the
   // cross. Anywhere in it inside the arena is correct, except in a tornado already on the
@@ -252,7 +261,7 @@ export function buildJumpSet(s: Role, W: JumpWeapon[]): JumpSet {
       ? axeStep(P, where)
       : w.type === "scythe"
         ? scytheStep(s, P, pointFacing, where)
-        : swordStep(s, P, d, sv, own, where, tornadoesAfter(i));
+        : swordStep(s, { P, d, sv, own, where, floor: tornadoesAfter(i) });
     const tornado = tornadoAt[i];
     const leave: Overlay | null = tornado ? { t: "tornado", x: tornado[0], y: tornado[1] } : null;
     // The other light party's sword pocket, on his other side, out of the cross and the tornadoes.

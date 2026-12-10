@@ -134,7 +134,13 @@ export function arenaSplit(s: Role, c: M11sChoices, p3: Phase3) {
     {
       title: "Arena Split: Second Towers",
       drills: ["m-split-towers2"],
-      scene: splitTowers(s, side1, end1, t1 ? null : { portal: portalAt(portalSide2, otherEnd(end2), ends2) }, ends2, plans),
+      scene: splitTowers(s, {
+        side: side1,
+        end: end1,
+        tether: t1 ? null : { portal: portalAt(portalSide2, otherEnd(end2), ends2) },
+        endsSide: ends2,
+        plans,
+      }),
       quarterTurns: 0,
       from: cactbot("--tethers--", 4),
       due: [cactbot("Explosion", 7)],
@@ -165,7 +171,7 @@ export function arenaSplit(s: Role, c: M11sChoices, p3: Phase3) {
   const avalanche: FightSeg = {
     title: "Arcadion Avalanche",
     drills: ["m-avalanche"],
-    scene: avalancheScene(s, side2, end2, face, swing, plans.r2),
+    scene: avalancheScene(s, { side: side2, end: end2, face, swing, plan: plans.r2 }),
     quarterTurns: 0,
     from: lineEnd("Massive Meteor x5"),
     turn: { at: castStart("ArcadionAvalancheBoss1", "Arcadion Avalanche (castbar)"), f: face === "west" ? 270 : 90, hidden: 2 },

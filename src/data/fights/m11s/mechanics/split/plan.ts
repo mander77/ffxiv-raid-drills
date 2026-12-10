@@ -207,9 +207,10 @@ export function splitPlans(s: Role, t1: boolean, you1: Quad, you2: Quad, tethere
   );
   return { r1, r2 };
 }
-/** Your own path through both rounds, at random, the way the full fight builds it: a tether in one
-    round, and a tower that knocks you across or along. */
-export function randomPath(s: Role, t1 = random() < 0.5, walk = false): { t1: boolean; you1: Quad; you2: Quad } {
+/** Your own path through both rounds, at random, the way the full fight builds it: a tether in the
+    first round when `t1`, else in the second, and a tower that knocks you across or along. The
+    caller rolls `t1`, so whether random() runs never depends on what a caller passes. */
+export function randomPath(s: Role, t1: boolean, walk = false): { t1: boolean; you1: Quad; you2: Quad } {
   const tower = firstTower(s),
     across1 = t1 && random() < 0.5,
     across2 = !t1 && random() < 0.5;
@@ -220,8 +221,8 @@ export function randomPath(s: Role, t1 = random() < 0.5, walk = false): { t1: bo
   const you2: Quad = across2 ? { side: otherSide(you1.side), end: you1.end } : { side: you1.side, end: otherEnd(you1.end) };
   return { t1, you1, you2 };
 }
-/** Both rounds at random, for a Practice try. */
-export function randomSplit(s: Role, t1 = random() < 0.5): { t1: boolean; you1: Quad; you2: Quad; plans: SplitPlans } {
+/** Both rounds at random, for a Practice try, with your tether in the first round when `t1`. */
+export function randomSplit(s: Role, t1: boolean): { t1: boolean; you1: Quad; you2: Quad; plans: SplitPlans } {
   const { tethered1, walk } = firstRound(s, t1),
     path = randomPath(s, t1, walk);
   return { ...path, plans: splitPlans(s, t1, path.you1, path.you2, tethered1) };

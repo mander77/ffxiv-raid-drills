@@ -481,7 +481,7 @@ test("Arena Split: Lineup: the arena splits only once you answer where you stand
 });
 
 test("Arcadion Avalanche: the towers go once they go off, and the platform he throws once he slams", () => {
-  const scene = avalancheScene("H1", "west", "north", "east", "north");
+  const scene = avalancheScene("H1", { side: "west", end: "north", face: "east", swing: "north" });
   const results: StepResult[] = [];
   const view = (n: number) => {
     while (results.length < n) {
