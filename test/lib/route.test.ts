@@ -10,6 +10,7 @@ import {
   correctRoute,
   MOVEMENT_SPEED,
   nextStop,
+  OFF_OTHERS,
   REACT,
   REST_GAP,
   runnerAt,
@@ -19,6 +20,7 @@ import {
 } from "../../src/lib/route";
 import type { Fight, Point, StepResult } from "../../src/types";
 import { ENGINE_FIGHTS, eachFight, MANY_FIGHTS_TIMEOUT, engineFightTest as test } from "../fights";
+import { TEST_FIGHT } from "../fixtures/testFight";
 import { knownOf } from "../known";
 import { near } from "../points";
 
@@ -279,4 +281,20 @@ test("a tower's knockback throws the runner straight away from the tower, to whe
   // From the landing, it runs on to the next spot after its reaction time.
   assert.ok(near(runnerAt(route, 10 + THROW_TIME + REACT, START).at, land), "it leaves from where it landed");
   assert.ok(near(thrownTo(tower, 57.5, [16, 77]), land));
+});
+
+test("the correct route never stops on another player who stands still there, and stays correct", () => {
+  const f = TEST_FIGHT.fullFight.build("H1", "K7Q2", {});
+  // The bait of Test Look Ahead: a plain circle, with the others on spots of their own.
+  const si = f.segs.findIndex((x) => x.title === "Test Look Ahead");
+  const plain = correctRoute(f).find((x) => x.si === si && x.j === 1);
+  if (!plain) throw new Error("no bait stop");
+  // MT stands still on the very spot the route picks.
+  const seg = f.segs[si];
+  const steps = seg.scene.steps.map((st, j) => (j === 1 ? { ...st, party: { ...st.party, MT: plain.spot } } : st));
+  const moved: Fight = { ...f, segs: f.segs.map((x, i) => (i === si ? { ...x, scene: { ...x.scene, steps } } : x)) };
+  const stop = correctRoute(moved).find((x) => x.si === si && x.j === 1);
+  if (!stop?.zone) throw new Error("no stop");
+  assert.isAtLeast(dist(stop.spot, plain.spot), OFF_OTHERS - 1e-9, "off MT");
+  assert.isTrue(inZone(stop.spot, stop.zone), "still in the correct area");
 });

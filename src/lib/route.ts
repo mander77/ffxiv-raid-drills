@@ -5,7 +5,7 @@
 //
 // Distances are in arena units: the arena is 100 units across, whatever its size in yalms.
 import type { Fight, FightSeg, Point, StepResult, Zone } from "../types";
-import { dist, rot, thrownTo, zoneCenter } from "./geometry";
+import { dist, inZone, polar, rot, thrownTo, zoneCenter } from "./geometry";
 import { type RestAt, restOf } from "./rest";
 import { askedZone, scoreClick } from "./scoring";
 
@@ -87,8 +87,35 @@ function middleOf(z: Zone, from: Point): Point {
   return choices.reduce((a, b) => (dist(a, from) <= dist(b, from) ? a : b));
 }
 
+/** How far your correct spot keeps from the other players who stand still at a step, in arena
+    units. The app's choice: a mark is 4.8 units across and yours has a glow round it, so at this
+    distance yours covers none of their names. */
+export const OFF_OTHERS = 5;
+/** The rings tried around a spot for a free one, in arena units, and the step between the points
+    on each, in degrees. */
+const FREE_RINGS = Array.from({ length: 30 }, (_x, i) => 0.5 * (i + 1)),
+  FREE_ARC = 15;
+
+/** Spot p, or when it stands on another player who stands still (`others`), the nearest point
+    inside zone z that is clear of them all, so your marker never stops on top of them. Still in
+    z, so it stays correct. With no room in z, p. */
+function clearOf(p: Point, z: Zone, others: readonly Point[]): Point {
+  const clear = (q: Point): boolean => others.every((o) => dist(q, o) >= OFF_OTHERS);
+  if (clear(p)) return p;
+  for (const r of FREE_RINGS) {
+    let best: Point | undefined;
+    for (let i = 0; i < 360 / FREE_ARC; i++) {
+      const q = polar(i * FREE_ARC, r, p);
+      if (inZone(q, z) && clear(q) && (!best || dist(q, p) < dist(best, p))) best = q;
+    }
+    if (best) return best;
+  }
+  return p;
+}
+
 /** The correct spots of the whole fight, in time order. "Watch the Correct Moves" answers with these
-    same points. Each one is the middle of its spot (see middleOf). A step with a best spot goes
+    same points. Each one is the middle of its spot (see middleOf), off any other player who
+    stands still there (see clearOf). A step with a best spot goes
     there instead: a few steps in from the sword pocket's inner corner. A spot that depends on the
     steps before it (a puddle, for example) is worked out from these answers. */
 export function correctRoute(f: Fight): Stop[] {
@@ -101,7 +128,9 @@ export function correctRoute(f: Fight): Stop[] {
       return seg.scene.steps.flatMap((st, j): Stop[] => {
         const z = askedZone(st, res, seg.quarterTurns);
         if (!z) return [];
-        const p = st.stand && !st.lookAhead ? rot(st.stand, seg.quarterTurns) : middleOf(z, from);
+        // The other players with a set spot of their own at this step (not with you).
+        const others = Object.values(st.party ?? {}).flatMap((x): Point[] => (x === "you" ? [] : [rot(x, seg.quarterTurns)]));
+        const p = st.stand && !st.lookAhead ? rot(st.stand, seg.quarterTurns) : clearOf(middleOf(z, from), z, others);
         const scored = scoreClick(st, res, seg.quarterTurns, p);
         if (scored) res.push(scored);
         if (!st.lookAhead) from = p; // a look-ahead does not move the runner
