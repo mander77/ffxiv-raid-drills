@@ -111,9 +111,9 @@ export function HomePage() {
             (the banner colour in app.css), with a Learn card's answer picture in a frame: white in light
             mode, dark in dark mode. On a phone the picture is a short strip from the middle of the
             arena, and the frame still goes all the way around it. */}
-        <section className="flex flex-col gap-6 rounded-xl border bg-linear-135 from-banner/60 to-card dark:from-banner to-60% p-6 shadow-sm sm:flex-row sm:items-center">
+        <section className="flex flex-col gap-6 rounded-xl border bg-linear-135 from-banner-wash to-card to-60% p-6 shadow-sm sm:flex-row sm:items-center">
           {fig && (
-            <div className="shrink-0 rounded-lg bg-white p-1.5 shadow-md sm:w-60 dark:bg-card">
+            <div className="shrink-0 rounded-lg bg-picture-frame p-1.5 shadow-md sm:w-60">
               <div className="overflow-hidden rounded-md max-sm:h-28">
                 <LearnPicture
                   fig={fig}
@@ -154,7 +154,7 @@ export function HomePage() {
                 >
                   {/* The banner's gradient, lighter, with the tab's icon at the top right. Pointing at a
                       card deepens the gradient. */}
-                  <Card className="relative h-full overflow-hidden bg-linear-135 from-banner/30 to-card to-60% transition-colors hover:from-banner/60 dark:from-banner/25 dark:hover:from-banner/50">
+                  <Card className="relative h-full overflow-hidden bg-linear-135 from-banner-card to-card to-60% transition-colors hover:from-banner-card-hover">
                     <c.icon aria-hidden="true" className="absolute top-5 right-5 size-10 text-foreground/40" />
                     <CardHeader className="relative">
                       {/* The step's number, large, in the condensed face; the cheat sheet has none. */}
@@ -178,7 +178,7 @@ export function HomePage() {
         {/* About Me: the text, and my character beside it. On a phone the picture goes on top. It
             matches the banner: the same gradient, from the picture's side (top right), and the
             picture in the same frame. */}
-        <section className="flex flex-col-reverse gap-6 rounded-xl border bg-linear-225 from-banner/60 to-card to-60% p-6 shadow-sm sm:flex-row sm:items-center dark:from-banner">
+        <section className="flex flex-col-reverse gap-6 rounded-xl border bg-linear-225 from-banner-wash to-card to-60% p-6 shadow-sm sm:flex-row sm:items-center">
           <div className="min-w-0 flex-1 space-y-3">
             <h2 className="font-display text-2xl tracking-wide">About Me</h2>
             {ABOUT_ME.map((p) => (
@@ -194,7 +194,7 @@ export function HomePage() {
           </div>
           {/* My character: a static file in public/, cropped wide and aimed a fifth of the way down, so
               it shows the face, the card and both arms. */}
-          <div className="w-full shrink-0 rounded-lg bg-white p-1.5 shadow-md sm:w-[42%] sm:max-w-85 dark:bg-card">
+          <div className="w-full shrink-0 rounded-lg bg-picture-frame p-1.5 shadow-md sm:w-[42%] sm:max-w-85">
             <img
               src="/nydori-banner.jpeg"
               width={436}

@@ -13,8 +13,7 @@ import { CODES } from "../codes";
 import { ENGINE_FIGHTS } from "../fights";
 import { knownOf } from "../known";
 import { correctResults, drillsWithParty, fightOf, partyAfter, scenesOf } from "../party";
-
-const near = (a: Point | undefined, b: Point): boolean => a != null && dist(a, b) < 0.01;
+import { nearDrawn } from "../points";
 
 /** How close two marks may stand: closer, one hides the other. A mark is 4.8 units across; in a
     tight area (a rock's shadow, a puddle spot) the players stand 2.6 apart, and both marks show. */
@@ -68,10 +67,10 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
               at = placedAt[j].get(who) ?? [0, 0];
             const where = `${d.id} ${code} step ${j}: ${who}`;
             // Once you answer, they go there, unless the next step already sends them on early.
-            if (!sc.steps[j + 1]?.early?.includes(who)) assert.isTrue(near(after.get(who), at), `${where} goes once you answer`);
-            if (st.early?.includes(who)) assert.isTrue(near(before.get(who), at), `${where} goes as soon as it is asked`);
+            if (!sc.steps[j + 1]?.early?.includes(who)) assert.isTrue(nearDrawn(after.get(who), at), `${where} goes once you answer`);
+            if (st.early?.includes(who)) assert.isTrue(nearDrawn(before.get(who), at), `${where} goes as soon as it is asked`);
             // A player who moves to a new spot only shows it after your answer.
-            else if (!near(placedBefore(who, j), at)) assert.isFalse(near(before.get(who), at), `${where} waits for your answer`);
+            else if (!nearDrawn(placedBefore(who, j), at)) assert.isFalse(nearDrawn(before.get(who), at), `${where} waits for your answer`);
           }
         });
       }
@@ -90,11 +89,11 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     const mt = watch.get("MT") ?? [];
     const first = mt.find((x, i) => i > 0 && dist(x.spot, mt[i - 1].spot) > 5 && !x.pre);
     if (!first) throw new Error("the main tank never moves");
-    assert.isTrue(near(runnerAt(mt, first.hitTime, restOf(f, "MT")).at, first.spot), "on the player, there at the hit");
+    assert.isTrue(nearDrawn(runnerAt(mt, first.hitTime, restOf(f, "MT")).at, first.spot), "on the player, there at the hit");
     // In the run with no answers yet, they never leave for it.
     const run = partyRoutes(f, youAt, () => undefined).get("MT") ?? [];
     const waiting = runnerAt(run, first.hitTime + 5, restOf(f, "MT")).at;
-    assert.isFalse(near(waiting, first.spot), "in the run, they wait for your answer");
+    assert.isFalse(nearDrawn(waiting, first.spot), "in the run, they wait for your answer");
   });
 
   test("no two players stand on one spot, so every mark shows", () => {
@@ -125,9 +124,9 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           const route = routes.get(who) ?? [];
           // A player who is there already from the mechanic before gives nothing away.
           const before = route.filter((x) => x.hitTime <= seg.from).at(-1);
-          if (before && near(before.spot, p)) continue;
+          if (before && nearDrawn(before.spot, p)) continue;
           const at = runnerAt(route, seg.from - 0.01, restOf(f, who)).at;
-          assert.isFalse(near(at, p), `${code} ${seg.title}: ${who} waits for the mechanic`);
+          assert.isFalse(nearDrawn(at, p), `${code} ${seg.title}: ${who} waits for the mechanic`);
         }
       });
     }

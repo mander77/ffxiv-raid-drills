@@ -68,6 +68,12 @@
   /* The Home banner's gradient: the palette's sage in light mode, a pale green in dark mode, where
      it reads as light on the dark card. */
   --banner: oklch(0.548 0.077 151.159);
+  /* Home's two banner sections start from a wash of it, and each Start Here card from a lighter
+     one (deeper on hover). Its pictures sit in a white frame. */
+  --banner-wash: color-mix(in oklab, var(--banner) 60%, transparent);
+  --banner-card: color-mix(in oklab, var(--banner) 30%, transparent);
+  --banner-card-hover: color-mix(in oklab, var(--banner) 60%, transparent);
+  --picture-frame: oklch(1 0 0);
 }
 
 /* Dark: a slate night page (not pure black), lighter panels, near-white ink, a deep slate header. */
@@ -109,6 +115,10 @@
   --cast: oklch(0.542 0.1 84.955);
   --count: oklch(0.6 0.19 45);
   --banner: oklch(0.962 0.043 156.743);
+  --banner-wash: var(--banner);
+  --banner-card: color-mix(in oklab, var(--banner) 25%, transparent);
+  --banner-card-hover: color-mix(in oklab, var(--banner) 50%, transparent);
+  --picture-frame: var(--card);
 }
 
 /* The fonts, bundled with the site (src/main.tsx imports them). Source Sans 3 for text, Saira
@@ -186,6 +196,10 @@
   --color-cast: var(--cast);
   --color-count: var(--count);
   --color-banner: var(--banner);
+  --color-banner-wash: var(--banner-wash);
+  --color-banner-card: var(--banner-card);
+  --color-banner-card-hover: var(--banner-card-hover);
+  --color-picture-frame: var(--picture-frame);
 }
 
 /* The colours of the fight's ability categories (their squares and icons in the timeline), as

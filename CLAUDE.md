@@ -398,7 +398,8 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      each variant they miss), everyPattern (one code for each pattern a
                      random part can make) and eachOf (a loop over codes that names the code
                      when a test fails). test/zones.ts checks a step's zone (zoneOf,
-                     drawnMatchesRule). test/m11sCodes.ts holds M11S's lists that reach every
+                     drawnMatchesRule). test/points.ts gives near and nearDrawn (two points
+                     about the same). test/m11sCodes.ts holds M11S's lists that reach every
                      pattern (ASSAULT_CODES, ULTIMATE_CODES, ORBITAL_CODES, VOID_CODES), the
                      full fights the tests build (FIGHT_CASES: every value of every pick, and
                      FEW_FIGHT_CASES, M11S's engineCasesOf) and fightTest, whose `fights`
@@ -424,7 +425,8 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      "dom" project in vite.config.ts), the rest in Node.js
 e2e/                 Playwright browser tests. layout.spec.ts checks what only the real CSS shows
                      (the prompt bar that sticks on a phone, a chip row's fade). arena.ts gives
-                     arenaOf, the arena you play on, found by its name as a player would
+                     arenaOf, the arena you play on, found by its name as a player would;
+                     role.ts gives saveRole (open the pages as a role)
 ```
 
 ## How to work with the owner

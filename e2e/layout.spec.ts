@@ -6,6 +6,7 @@
 // your own mark stands out on the arena.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { arenaOf } from "./arena";
+import { saveRole } from "./role";
 
 /** True when the element, or a box around it, sticks to the top of the screen. */
 const sticks = (el: Locator): Promise<boolean> =>
@@ -101,10 +102,11 @@ async function chipRow(page: Page): Promise<Locator> {
 
 const maskOf = (row: Locator): Promise<string> => row.evaluate((el) => getComputedStyle(el).maskImage);
 
-// The gradient's direction: the dev server keeps the words ("to left"), the built site that CI
-// tests writes an angle ("270deg").
-const TO_LEFT = /to left|270deg/;
-const TO_RIGHT = /to right|\b90deg/;
+// Each faded edge adds one gradient to the mask (Tailwind's mask-l-* and mask-r-*): the left
+// edge's runs to the left, the right edge's to the right. The dev server keeps the words
+// ("to left"), the built site that CI tests writes an angle ("270deg").
+const LEFT_FADES = /to left|270deg/;
+const RIGHT_FADES = /to right|\b90deg/;
 
 /** Scrolls the row to a place, given as a share of how far it can scroll (0 to 1), and waits
     for its scroll event. */
@@ -120,17 +122,19 @@ const scrollRowTo = (row: Locator, share: number): Promise<void> =>
 
 test("a row of chips that does not fit fades each edge with more chips past it", async ({ page }) => {
   const row = await chipRow(page);
-  // At the left end, only the right edge fades: the gradient runs to the left.
-  await expect.poll(() => maskOf(row)).toMatch(TO_LEFT);
+  // At the left end, only the right edge fades.
+  await expect.poll(() => maskOf(row)).toMatch(RIGHT_FADES);
+  expect(await maskOf(row)).not.toMatch(LEFT_FADES);
 
-  // In the middle, both edges fade: the gradient ends at 100%.
+  // In the middle, both edges fade.
   await scrollRowTo(row, 0.5);
-  await expect.poll(() => maskOf(row)).toContain("100%");
+  await expect.poll(() => maskOf(row)).toMatch(LEFT_FADES);
+  expect(await maskOf(row)).toMatch(RIGHT_FADES);
 
   // At the right end, only the left edge fades.
   await scrollRowTo(row, 1);
-  await expect.poll(() => maskOf(row)).toMatch(TO_RIGHT);
-  expect(await maskOf(row)).not.toContain("100%");
+  await expect.poll(() => maskOf(row)).not.toMatch(RIGHT_FADES);
+  expect(await maskOf(row)).toMatch(LEFT_FADES);
 });
 
 test("a sideways scroll of the row of chips stays where the player put it", async ({ page }) => {
@@ -139,7 +143,7 @@ test("a sideways scroll of the row of chips stays where the player put it", asyn
   await page.mouse.wheel(300, 0);
   // The scroll fades the left edge too, so the row draws again; it must not snap back to the
   // current chip, at the left end.
-  await expect.poll(() => maskOf(row)).not.toMatch(TO_LEFT);
+  await expect.poll(() => maskOf(row)).toMatch(LEFT_FADES);
   expect(await row.evaluate((el) => el.scrollLeft)).toBeGreaterThan(0);
 });
 
@@ -164,8 +168,8 @@ const SCREENS = [
 async function fixedAsH2(page: Page, width: number, height: number): Promise<void> {
   await page.addInitScript(() => {
     Math.random = () => 0;
-    localStorage.setItem("raid-drills-role", JSON.stringify({ state: { role: "H2" }, version: 1 }));
   });
+  await saveRole(page, "H2");
   await page.setViewportSize({ width, height });
 }
 

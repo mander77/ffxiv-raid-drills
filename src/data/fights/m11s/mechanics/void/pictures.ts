@@ -1,10 +1,9 @@
 // The Learn pictures of Void Stardust and Orbital Omen.
-import { addVec, angOf, CENTER, dist, stepZone, unit, zoneCenter } from "../../../../../lib/geometry";
+import { addVec, angOf, CENTER, dist, polar, stepZone, unit, zoneCenter } from "../../../../../lib/geometry";
 import { partyOf, roleName } from "../../../../../lib/party";
 import {
   ALL,
   around,
-  at,
   circle,
   cluster,
   guide,
@@ -79,14 +78,14 @@ const puddlesOf = (sc: Scene): Point[] => {
 /** Spots just outside his hitbox, north of him and directly in front of him: incorrect first puddles. */
 const VOID_2_OUT = dist(behind(VOID_2_BOSS), VOID_2_AT);
 const VOID_2_NORTH: Point = [VOID_2_AT[0], VOID_2_AT[1] - VOID_2_OUT],
-  VOID_2_FRONT: Point = at(90, VOID_2_OUT, VOID_2_AT);
+  VOID_2_FRONT: Point = polar(90, VOID_2_OUT, VOID_2_AT);
 /** How far a puddle's number sits in from its middle, toward the boss, so it stays clear of
     waymark A. The app's choice. */
 const NUMBER_IN = 4;
 /** Numbered puddles around the boss. */
 const numbered = (ps: Point[]): Overlay[] =>
   ps.flatMap((p, i) => {
-    const n = at(angOf([VOID_2_AT[0] - p[0], VOID_2_AT[1] - p[1]]), NUMBER_IN, p);
+    const n = polar(angOf([VOID_2_AT[0] - p[0], VOID_2_AT[1] - p[1]]), NUMBER_IN, p);
     return [puddle(p), orderMark(n, i + 1)];
   });
 /** The fixed Comet spread marks, less your own: a melee's own mark is you. */
@@ -101,7 +100,7 @@ const TAG_OUT = 7;
 export const VOID_PICTURES: Partial<Record<string, (role: Role) => Picture>> = {
   "k-void": (role) => {
     const mine = ALL.indexOf(role),
-      edge = at(22.5 + mine * 45, 40),
+      edge = polar(22.5 + mine * 45, 40),
       spread = ring(ALL, 40, 22.5, 45),
       stack = cluster([50, 36]);
     return {

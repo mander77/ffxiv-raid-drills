@@ -6,7 +6,7 @@
 //   FIGHT=<id> npx vitest run test/zone-sweep.test.ts
 // read the list in the failure message, then delete the copy. FIGHT defaults to the first fight.
 // Its imports start at src/ ("@/"), so they work in test/, and `npm run typecheck` checks this
-// file where it is kept. A hit is decided by isAttack and attackHits (src/lib/geometry.ts), as
+// file where it is kept. A hit is decided by attacksOf and attackHits (src/lib/geometry.ts), as
 // in the answers test.
 //
 // What it covers: every Practice drill, and every scene of the full fight for every
@@ -15,7 +15,7 @@
 // look-ahead steps (you do not stand there).
 import { expect, test } from "vitest";
 import { FIGHTS, fightById, loadFight } from "@/data/fights";
-import { attackHits, inZone, isAttack, stepZone, zoneCenter } from "@/lib/geometry";
+import { attackHits, attacksOf, inZone, stepZone, zoneCenter } from "@/lib/geometry";
 import { READY_ROLES } from "@/lib/party";
 import { buildPattern, drillFor } from "@/lib/practice";
 import type { Point, Role, Scene, StepResult } from "@/types";
@@ -38,7 +38,7 @@ function sweep(role: Role, where: string, scene: Scene, worst: Worst): void {
   scene.steps.forEach((step, i) => {
     const zone = stepZone(step, results);
     if (!zone) return;
-    const attacks = [...(step.hits ?? [...(step.reveal ?? []), ...(step.cue ?? [])]).filter(isAttack), ...floor];
+    const attacks = [...attacksOf(step), ...floor];
     if (!step.lookAhead && attacks.length) {
       let bad = 0;
       let total = 0;

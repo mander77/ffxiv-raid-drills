@@ -29,13 +29,11 @@ export const tag = (x: number, y: number, s: string): Overlay => ({ t: "tag", x,
 /** A player's mark at (x, y): it shows the role, in its job type's colour. */
 export const mark = (x: number, y: number, label: Role): MarkOverlay => ({ t: "mark", x, y, label });
 export const target = (p: Point): Overlay => ({ t: "target", x: p[0], y: p[1] });
-/** The point r units from c, a degrees clockwise from north. */
-export const at = polar;
 /** An order number at p: when the piece there goes off, 1 first. */
 export const orderMark = (p: Point, n: number | "?"): Overlay => ({ t: "order", x: p[0], y: p[1], n });
 /** An order number on the edge of a circle of radius r at p: down and to its right, like a
     subscript, so it stays clear of a meteor marker (up and to the right) and of what is in the middle. */
-export const orderOnEdge = (p: Point, r: number, n: number | "?"): Overlay => orderMark(at(135, r, p), n);
+export const orderOnEdge = (p: Point, r: number, n: number | "?"): Overlay => orderMark(polar(135, r, p), n);
 /** An order number on the edge of a target circle at p. */
 export const orderOnTarget = (p: Point, n: number | "?"): Overlay => orderOnEdge(p, TARGET_R, n);
 export const guide = (a: Point, b: Point): Overlay => ({ t: "guide", x: a[0], y: a[1], x2: b[0], y2: b[1] });
@@ -71,11 +69,11 @@ export function cluster(c: Point, who: readonly Role[] = ALL, cols = 4): Overlay
     return mark(c[0] + ((i % cols) - (n - 1) / 2) * gap, c[1] + (row - (rows - 1) / 2) * gap, l);
   });
 }
-// TS note: `mark(...at(a, r, c), l)` spreads the Point tuple into the x and y parameters.
+// TS note: `mark(...polar(a, r, c), l)` spreads the Point tuple into the x and y parameters.
 // TypeScript allows it because it knows a Point has exactly two numbers.
 /** Player marks on a ring of radius r around c, from angle a0, `step` degrees apart. */
 export const ring = (who: readonly Role[], r: number, a0 = 0, step = 360 / who.length, c: Point = CENTER): Overlay[] =>
-  who.map((l, i) => mark(...at(a0 + i * step, r, c), l));
+  who.map((l, i) => mark(...polar(a0 + i * step, r, c), l));
 /** The pairs, two marks side by side at each spot. */
 export const pairsAt = (spots: Point[]): Overlay[][] => spots.map((p, i) => cluster(p, PAIRED.slice(i * 2, i * 2 + 2), 2));
 /** Where the player marks in a list stand. */

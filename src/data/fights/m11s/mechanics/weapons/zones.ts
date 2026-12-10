@@ -5,7 +5,6 @@ import { crossCircle, cutOut, far, fullCircle, MIN_STRETCH, rayArea, type Stretc
 import { addVec, angOf, CENTER, dist, polar, unit } from "../../../../../lib/geometry";
 import type { Point, Role, Zone } from "../../../../../types";
 import { RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, SPREAD_R, TORNADO_R } from "../../attacks";
-import { POINT_AT } from "../shared";
 import { AXE_SPREAD_SPOTS, SCYTHE_STACK_AT } from "./plan";
 
 /** How far from the scythe spot a click still counts, before the safe ground cuts it down: the
@@ -67,5 +66,5 @@ export const SCYTHE_STACK: Zone = {
     return r >= 11 && r <= 40 && Math.abs(angOf(v) - 180) <= RAW_STACK_HALF;
   },
   label: SCYTHE_STACK_AT,
-  show: [{ poly: [...STACK_EDGE.map((a) => POINT_AT(a, 11)), ...[...STACK_EDGE].reverse().map((a) => POINT_AT(a, 34))] }],
+  show: [{ poly: [...STACK_EDGE.map((a) => polar(a, 11)), ...[...STACK_EDGE].reverse().map((a) => polar(a, 34))] }],
 };

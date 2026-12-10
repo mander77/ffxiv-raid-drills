@@ -1,7 +1,7 @@
 // The checks the safety tests run on every drill of every fight (test/data/fights/reveal.test.ts
 // and answers.test.ts). A fight's own tests use them too, to show that a broken drill fails.
 
-import { attackHits as hits, inZone, isAttack, stepZone, zoneCenter } from "../src/lib/geometry";
+import { attacksOf, attackHits as hits, inZone, stepZone, zoneCenter } from "../src/lib/geometry";
 import { partyOf, ROLE_NAMES } from "../src/lib/party";
 import { partyStart } from "../src/lib/partyRoute";
 import { buildPattern } from "../src/lib/practice";
@@ -106,9 +106,6 @@ export function nameOf(o: Overlay): string {
       return o.t;
   }
 }
-
-/** The attacks that go off when this step resolves. */
-export const attacksOf = (step: Step): Overlay[] => (step.hits ?? [...(step.reveal ?? []), ...(step.cue ?? [])]).filter(isAttack);
 
 /** When each step of a drill resolves, in seconds, from the full fight: needed only for a drill
     that drops puddles, to know which ones are still on the floor. The times are the same for

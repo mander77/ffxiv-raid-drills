@@ -1,5 +1,6 @@
 // Arena Split, Massive Meteor and Arcadion Avalanche: the scenes, with their text and what they draw.
 
+import type { Band } from "../../../../../lib/attacks";
 import { addVec, attackHits, CENTER, dist, inZone, zoneCenter } from "../../../../../lib/geometry";
 import { partyBy, ROLE_NAMES } from "../../../../../lib/party";
 import { packAround, stackedAt } from "../../../../../lib/partyRoute";
@@ -81,7 +82,6 @@ import {
   whoAt,
 } from "./plan";
 import {
-  type Band,
   clearOf,
   flatlinerSpot,
   flatlinerSpotOf,

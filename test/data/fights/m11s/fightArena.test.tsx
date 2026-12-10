@@ -16,6 +16,7 @@ import { ROLE_NAMES } from "../../../../src/lib/party";
 import type { TakeTether } from "../../../../src/types";
 import { CODES, everyPattern } from "../../../codes";
 import { buildFight } from "../../../m11s";
+import { nearDrawn } from "../../../points";
 import { render as renderIn, renderOnClock as renderOnClockIn } from "../../../render";
 
 /** Draws ui in M11S. */
@@ -197,7 +198,6 @@ function partyMarks(container: HTMLElement): Map<string, number[]> {
     ]),
   );
 }
-const near = (a: readonly number[], b: readonly number[]): boolean => Math.abs(a[0] - b[0]) < 0.02 && Math.abs(a[1] - b[1]) < 0.02;
 
 test("Arena Split: every tethered player's tether follows their marker, and all go when they resolve", () => {
   for (const mode of ["watch", "run"] as const) {
@@ -226,7 +226,7 @@ test("Arena Split: every tethered player's tether follows their marker, and all 
           const at = marks.get(who);
           assert.ok(at, `${who} is drawn`);
           assert.ok(
-            party.some((c) => near(c.from, portal) && near(c.to, at)),
+            party.some((c) => nearDrawn(c.from, portal) && nearDrawn(c.to, at)),
             `${mode} ${seg.title} at ${t}: ${who}'s tether runs from their portal to their marker`,
           );
         }
@@ -326,20 +326,20 @@ test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until
         // Just before the hit, each tank stands on its tether, which runs from its portal to them.
         const { cords, marks, me } = tethersAt(hit - 0.1);
         for (const l of lines) {
-          const cord = cords.find((c) => near(c.from, [l.portal.x, l.portal.y]));
+          const cord = cords.find((c) => nearDrawn(c.from, [l.portal.x, l.portal.y]));
           assert.ok(cord, `${name}: ${l.by}'s tether shows`);
           const holder = l.by === role ? me : marks.get(l.by);
           assert.ok(holder, `${name}: ${l.by} is drawn`);
           if (!cord || !holder) continue;
           if (onLine(l, holder)) {
             held++;
-            assert.ok(near(cord.to, holder), `${name}: ${l.by}'s tether ends at ${l.by}, not at the rock`);
+            assert.ok(nearDrawn(cord.to, holder), `${name}: ${l.by}'s tether ends at ${l.by}, not at the rock`);
           } else {
             late.push(`${name} ${l.by}`);
-            assert.ok(near(cord.to, l.rock), `${name}: ${l.by} is not on it yet, so it runs on to the rock`);
+            assert.ok(nearDrawn(cord.to, l.rock), `${name}: ${l.by} is not on it yet, so it runs on to the rock`);
           }
         }
-        const shownAt = (t: number) => tethersAt(t).cords.some((c) => lines.some((l) => near(c.from, [l.portal.x, l.portal.y])));
+        const shownAt = (t: number) => tethersAt(t).cords.some((c) => lines.some((l) => nearDrawn(c.from, [l.portal.x, l.portal.y])));
         if (from - 0.1 >= seg.from) assert.isFalse(shownAt(from - 0.1), `${name}: no tethers before they show`);
         assert.isTrue(shownAt(from + 0.1), `${name}: the tethers show from their time`);
         // They go when they hit.
@@ -363,8 +363,8 @@ test("Meteorain: in the run, the other tank's tether runs to its rock until you 
       const cords = shownTethers(document.body as HTMLElement, "");
       cleanup();
       for (const l of seg.scene.tethers?.take?.lines ?? []) {
-        const cord = cords.find((c) => near(c.from, [l.portal.x, l.portal.y]));
-        assert.ok(cord && near(cord.to, l.rock), `${role} ${seg.title}: ${l.by}'s tether still runs to its rock`);
+        const cord = cords.find((c) => nearDrawn(c.from, [l.portal.x, l.portal.y]));
+        assert.ok(cord && nearDrawn(cord.to, l.rock), `${role} ${seg.title}: ${l.by}'s tether still runs to its rock`);
       }
     }
   }

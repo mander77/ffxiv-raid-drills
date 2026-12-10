@@ -17,6 +17,7 @@ import type { Point, Scene } from "../../../../src/types";
 import { CODES } from "../../../codes";
 import { buildFight } from "../../../m11s";
 import { correctResults, drillsWithParty, fightOf, partyAfter, scenesOf } from "../../../party";
+import { nearDrawn } from "../../../points";
 import { rolesOf } from "../../../roles";
 
 /** The drills that draw the whole party. */
@@ -49,8 +50,6 @@ const WITH_PARTY = [
   "m-avalanche",
 ];
 
-const near = (a: Point | undefined, b: Point): boolean => a != null && dist(a, b) < 0.01;
-
 /** Your own mark as the scene draws it before your first click, when it draws one: your tether's
     end, your head marker, or a mark of yours among its pieces. */
 function drawnYou(sc: Scene): Point | undefined {
@@ -73,13 +72,13 @@ test("the Ecliptic fireballs start you where the towers and tethers left you, no
       const where = `${d.id} ${role} ${code}`;
       const you = youStart(sc, k, REACH),
         given = sc.party?.start?.[role];
-      assert.isTrue(!!you && !!given && near(you, rot(given, k)), `${where}: you start at ${you}, not at your own end`);
+      assert.isTrue(!!you && !!given && nearDrawn(you, rot(given, k)), `${where}: you start at ${you}, not at your own end`);
       if (!you) continue;
       const text = sc.setup.join(" ");
       const corner = /to the (NE|SE|SW|NW) corner/.exec(text)?.[1];
       if (corner)
         assert.isTrue(
-          near(you, rot(CORNER_STAND[corner.toLowerCase() as EclCorner], k)),
+          nearDrawn(you, rot(CORNER_STAND[corner.toLowerCase() as EclCorner], k)),
           `${where}: the setup puts you in the ${corner} corner`,
         );
       const wall = /along the (NORTH|SOUTH) wall/.exec(text)?.[1];
@@ -147,7 +146,7 @@ test("on the split arena everyone starts on a platform, you on the one your setu
         assert.isTrue(onPlatform(p), `${where}: ${who} starts at ${p}, off both platforms`);
       // Where the scene draws your mark itself, your start is that mark.
       const drawn = drawnYou(sc);
-      if (drawn) assert.isTrue(near(you, rot(drawn, k)), `${where}: you start at ${you}, your mark is at ${drawn}`);
+      if (drawn) assert.isTrue(nearDrawn(you, rot(drawn, k)), `${where}: you start at ${you}, your mark is at ${drawn}`);
       const text = sc.setup.join(" ");
       const side = /on the (west|east) platform/.exec(text)?.[1];
       if (side === "west" || side === "east")
@@ -206,7 +205,7 @@ test("the full fight: M2 walks from Massive Meteor's stack to their Arcadion Ava
       MOVEMENT_SPEED * frame + 1e-6,
       `at ${t.toFixed(2)} s`,
     );
-  assert.isTrue(near(runnerAt(m2, tower.hitTime, rest).at, tower.spot), "on the tower at its hit");
+  assert.isTrue(nearDrawn(runnerAt(m2, tower.hitTime, rest).at, tower.spot), "on the tower at its hit");
 });
 
 test("after each weapon, nobody stands in the sword's cross, the axe's hit or the scythe's donut", () => {

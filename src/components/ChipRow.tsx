@@ -39,15 +39,8 @@ export function ChipRow({ label, children }: ChipRowProps) {
     updateFades();
   });
 
-  // The mask fades each edge with more past it, from transparent at the edge to solid 2rem in.
-  const mask =
-    fadeLeft && fadeRight
-      ? "[mask-image:linear-gradient(to_right,transparent,black_2rem,black_calc(100%-2rem),transparent)]"
-      : fadeLeft
-        ? "[mask-image:linear-gradient(to_right,transparent,black_2rem)]"
-        : fadeRight
-          ? "[mask-image:linear-gradient(to_left,transparent,black_2rem)]"
-          : "";
+  // Tailwind's edge masks fade each edge with more past it: transparent at the edge, solid 2rem in.
+  // A mask-l gradient runs from the right edge, so "from" is 2rem short of the left edge.
   return (
     // biome-ignore lint/a11y/useSemanticElements: a fieldset would add a border and a legend; a group of links needs neither.
     <div
@@ -55,7 +48,11 @@ export function ChipRow({ label, children }: ChipRowProps) {
       role="group"
       aria-label={label}
       onScroll={updateFades}
-      className={cn("flex gap-1.5 overflow-x-auto [scrollbar-width:none]", mask)}
+      className={cn(
+        "flex gap-1.5 overflow-x-auto [scrollbar-width:none]",
+        fadeLeft && "mask-l-from-[calc(100%-2rem)]",
+        fadeRight && "mask-r-from-[calc(100%-2rem)]",
+      )}
     >
       {children}
     </div>

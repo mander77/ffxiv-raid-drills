@@ -1,7 +1,7 @@
 import { assert, describe, test } from "vitest";
 import { READY_ROLES } from "../../src/lib/party";
 import { drillFor } from "../../src/lib/practice";
-import { choicesText, mechanicLink, parseChoices, playerLink } from "../../src/lib/watch";
+import { choicesText, mechanicLink, momentText, parseChoices, playerLink } from "../../src/lib/watch";
 import type { Fight, FightData } from "../../src/types";
 import { CODES } from "../codes";
 import { ENGINE_FIGHTS, MANY_FIGHTS_TIMEOUT } from "../fights";
@@ -23,6 +23,11 @@ function withCachedBuild(data: FightData): FightData {
 test("the player's address holds its code, its picks and the moment", () => {
   assert.equal(playerLink(TEST_FIGHT, "K7Q2", {}), "/watch/K7Q2");
   assert.equal(playerLink(TEST_FIGHT, "K7Q2", {}, 48.24), "/watch/K7Q2?t=48.2");
+});
+
+test("a moment in the address is in seconds, to a tenth", () => {
+  assert.equal(momentText(48.24), "48.2");
+  assert.equal(momentText(90), "90");
 });
 
 describe.each(ENGINE_FIGHTS)("$id", (data) => {
