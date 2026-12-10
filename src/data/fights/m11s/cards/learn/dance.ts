@@ -2,7 +2,7 @@
 
 import { otherLightParty, partyOf, roleName } from "../../../../../lib/party";
 import { byJobType } from "../../../../../lib/roles";
-import { DANCE_NORTH_RULE } from "../../rules";
+import { DANCE_MELEE_RULE, DANCE_NORTH_RULE, DANCE_SUPPORT_RULE } from "../../rules";
 import { asLine, dancePairOf } from "../../spots";
 import { P1 } from "../../timeline";
 import { type LearnGroup, mq } from "./shared";
@@ -67,10 +67,10 @@ export const DANCE: LearnGroup = {
         }),
       ],
       rule: byJobType(role, {
-        Healer: ["H1 and R1: relative SW.", "H2 and R2: relative SE."],
-        Ranged: ["H1 and R1: relative SW.", "H2 and R2: relative SE."],
-        Tank: ["MT and M1: relative west, the inner spot.", "OT and M2: relative east, the inner spot."],
-        Melee: ["MT and M1: relative west, the inner spot.", "OT and M2: relative east, the inner spot."],
+        Healer: DANCE_SUPPORT_RULE,
+        Ranged: DANCE_SUPPORT_RULE,
+        Tank: DANCE_MELEE_RULE,
+        Melee: DANCE_MELEE_RULE,
       }),
     })),
   ],

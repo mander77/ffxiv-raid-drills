@@ -3,7 +3,17 @@
 import { otherLightParty, partyOf } from "../../../../../lib/party";
 import { byHealer, byJobType, byLp } from "../../../../../lib/roles";
 import type { Question } from "../../../../../types";
-import { ECL_PAIR_TOWER_RULE, ECL_TANK_TOWER_RULE, FOUR_WAY_RULE, kickRule, TWO_WAY_RULE } from "../../rules";
+import {
+  ECL_CENTER_RULE,
+  ECL_MELEE_WAIT_RULE,
+  ECL_PAIR_TOWER_RULE,
+  ECL_PRIO_RULE,
+  ECL_TANK_TOWER_RULE,
+  ECL_TETHER_RULE,
+  FOUR_WAY_RULE,
+  kickRule,
+  TWO_WAY_RULE,
+} from "../../rules";
 import { asLine, ECL_MELEE_WAIT, ECL_START_AT, ECL_TOWER_WAY, spotOf, TWO_WAY_MELEE_SIDE } from "../../spots";
 import { P4 } from "../../timeline";
 import { type LearnGroup, mq } from "./shared";
@@ -22,18 +32,18 @@ const ECL_CENTER_SUPPORT: Question = {
     { t: "Half in, half out." },
   ],
   why: ["Standing dead center makes the tether go to you, not to the melee."],
-  rule: ["Healers and ranged: dead center of the tower."],
+  rule: [ECL_CENTER_RULE],
 };
 const ECL_TETHER_SUPPORT: Question = {
   prompt: "Ecliptic Stampede: a tether from a portal goes to you in your tower. Where do you take it?",
   options: [
-    { t: "To the wall opposite your portal, then clockwise into the corner.", correct: true },
+    { t: "To the wall opposite your portal, then clockwise to the corner.", correct: true },
     { t: "Stay in the tower." },
     { t: "Into the middle." },
-    { t: "Counterclockwise into the corner." },
+    { t: "Counterclockwise to the corner." },
   ],
   why: ["Go by your portal, not your tower.", "The four tethers form a # shape.", "That leaves the middle safe."],
-  rule: ["Tether: go to the wall opposite your portal.", "Then clockwise into the corner."],
+  rule: [ECL_TETHER_RULE],
 };
 const ECL_TWO_SUPPORT: Question = {
   prompt: "Two-way Fireball. You dropped puddles along the NORTH wall. Where do you go?",
@@ -160,7 +170,7 @@ export const ECLIPTIC: LearnGroup = {
               H2: ["H1 goes clockwise, so H2 goes counterclockwise."],
             }),
           ],
-          rule: [ECL_TANK_TOWER_RULE, ECL_PAIR_TOWER_RULE, "No puddles? First in H1 > H2 > R1 > R2 goes clockwise."],
+          rule: [ECL_TANK_TOWER_RULE, ECL_PAIR_TOWER_RULE, ECL_PRIO_RULE],
         }),
         Ranged: () => ({
           prompt: "Ecliptic towers: H1 and H2 have puddles. Which tower do you soak?",
@@ -180,7 +190,7 @@ export const ECLIPTIC: LearnGroup = {
               "R1 comes first and goes clockwise, so R2 goes counterclockwise.",
             ),
           ],
-          rule: [ECL_TANK_TOWER_RULE, ECL_PAIR_TOWER_RULE, "No puddles? First in H1 > H2 > R1 > R2 goes clockwise."],
+          rule: [ECL_TANK_TOWER_RULE, ECL_PAIR_TOWER_RULE, ECL_PRIO_RULE],
         }),
       })(),
     ),
@@ -226,7 +236,7 @@ export const ECLIPTIC: LearnGroup = {
             { t: "On the wall opposite a portal." },
           ],
           why: ["No tether goes to a melee.", "The four tethers form a # shape.", "That leaves the middle safe."],
-          rule: [`Melee: wait under the boss. M1 ${ECL_MELEE_WAIT.M1}, M2 ${ECL_MELEE_WAIT.M2}.`],
+          rule: [ECL_MELEE_WAIT_RULE],
         }),
       })(),
     ),

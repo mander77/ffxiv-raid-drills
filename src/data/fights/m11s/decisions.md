@@ -182,6 +182,13 @@ Do not propose these again unless the owner brings them up. The ideas for every 
   Triple Tyrannhilation, Massive Meteor and Heartbreak Kick's tank line; the scythe rule with the tank
   spots (MT NW, OT NE) for every role; and H2's meteor spot "in a row with the first SW rock, about
   halfway to the edge" in the timeline too.
+- Issue #470 found more drifted copies in Ecliptic Stampede. The owner picked (2026-12-10): the
+  tether in one line, "Tether: go to the wall opposite your portal, then clockwise to the corner."
+  The healer and ranged towers: "Two-player tower: first in H1 > H2 > R1 > R2 goes clockwise from
+  A." The tower lines of `rules.ts` for the tanks and melee in the drills too, with the melee drill's
+  own "on its edge by the boss". The Learn card's melee wait: "Melee: wait under the boss. M1 SW,
+  M2 SE." The Dance pairs, the Void Look Ahead line and the Orbital Omen lines were exact copies,
+  so they moved to `rules.ts` as they were.
 
 ### Timeline: M11S
 

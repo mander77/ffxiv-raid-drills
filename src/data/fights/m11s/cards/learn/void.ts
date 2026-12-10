@@ -2,7 +2,15 @@
 
 import { byJobType } from "../../../../../lib/roles";
 import type { Question, Role } from "../../../../../types";
-import { FAR_WEAPON_RULE, ORBITAL_RULE, VOID_2_SPREAD_RULE, VOID_2_START_RULE, VOID_OPPOSITE, VOID_STACK_RULE } from "../../rules";
+import {
+  FAR_WEAPON_RULE,
+  ORBITAL_RULE,
+  VOID_2_SPREAD_RULE,
+  VOID_2_START_RULE,
+  VOID_LOOK_AHEAD,
+  VOID_OPPOSITE,
+  VOID_STACK_RULE,
+} from "../../rules";
 import { COMET_FIXED_LIST, cometFixed } from "../../spots";
 import { P1, P2 } from "../../timeline";
 import { type LearnGroup, mq } from "./shared";
@@ -92,11 +100,11 @@ export const VOID_STARDUST: LearnGroup = {
       ],
       why: [
         "The second set of weapons is out during Void Stardust.",
-        "Look Ahead: find the first weapon before the puddles.",
+        VOID_LOOK_AHEAD,
         "Stack or spread at the usual spots first, then run.",
         FAR_WEAPON_RULE,
       ],
-      rule: ["Look Ahead: find the first weapon before the puddles.", FAR_WEAPON_RULE],
+      rule: [VOID_LOOK_AHEAD, FAR_WEAPON_RULE],
     })),
     mq("k-void-2-start", 5.9, P1, "1:50", () => ({
       prompt: "The third weapon of the second set went off. Void Stardust starts again. Where do you drop the first puddle?",

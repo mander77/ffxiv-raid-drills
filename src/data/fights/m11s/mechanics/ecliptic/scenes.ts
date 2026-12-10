@@ -24,7 +24,17 @@ import {
   towerHit,
   twoWayFireball,
 } from "../../attacks";
-import { FOUR_WAY_RULE, kickRule, TWO_WAY_RULE } from "../../rules";
+import {
+  ECL_CENTER_RULE,
+  ECL_MELEE_WAIT_RULE,
+  ECL_PAIR_TOWER_RULE,
+  ECL_PRIO_RULE,
+  ECL_TANK_TOWER_RULE,
+  ECL_TETHER_RULE,
+  FOUR_WAY_RULE,
+  kickRule,
+  TWO_WAY_RULE,
+} from "../../rules";
 import { asLine, ECL_MELEE_WAIT, ECL_START_AT, ECL_TOWER_WAY, spotOf, TWO_WAY_MELEE_SIDE } from "../../spots";
 import { BOSS, POINT_AT } from "../shared";
 import {
@@ -426,11 +436,7 @@ export function eclipticFreeScene(role: EclBaiter, corner: EclCorner, meteors: E
         party: partyBy(role, (x) => eclEnd(plan, x)),
       },
     ],
-    rule: [
-      "Not marked? Stack under the boss.",
-      "Two-player tower: dead center. H1 > H2 > R1 > R2, first clockwise from A.",
-      "Tether: go to the wall opposite your portal, then clockwise to the corner.",
-    ],
+    rule: ["Not marked? Stack under the boss.", ECL_CENTER_RULE, ECL_PRIO_RULE, ECL_TETHER_RULE],
   };
 }
 
@@ -574,8 +580,9 @@ export function meleeEclScene(
     ],
     rule: [
       "Melee: stack under the boss with the tanks.",
-      "Two-player tower: on its edge by the boss. M1 clockwise from A, M2 counterclockwise.",
-      "Then wait under the boss: M1 SW, M2 SE.",
+      "Two-player tower: on its edge by the boss.",
+      ECL_PAIR_TOWER_RULE,
+      ECL_MELEE_WAIT_RULE,
     ],
   };
 }
@@ -693,11 +700,7 @@ export function tankEclScene(role: Role, corner: EclCorner, meteors: EclMeteors)
         party: partyBy(role, (x) => eclEnd(plan, x)),
       },
     ],
-    rule: [
-      "Tanks: stack under the boss.",
-      "Tank tower: MT the first clockwise from A, OT the first counterclockwise.",
-      "Tether: go to the wall opposite your portal, then clockwise to the corner.",
-    ],
+    rule: ["Tanks: stack under the boss.", ECL_TANK_TOWER_RULE, ECL_TETHER_RULE],
   };
 }
 

@@ -6,9 +6,13 @@ import type { Lines, Role, TimelineRow } from "../../../types";
 import { TRAIL_DELAY } from "./attacks";
 import {
   AXE_JUMP_RULE,
+  ECL_PRIO_RULE,
+  ECL_TETHER_RULE,
   FAR_WEAPON_RULE,
   kickRule,
   LAST_TETHER_RULE,
+  ORBITAL_CROSS,
+  ORBITAL_DODGE,
   TRIPLE_RULE,
   VOID_STACK_RULE,
   WALL_INVULN_RULE,
@@ -46,8 +50,8 @@ const dropYours = (role: Role): string => "Drop yours " + meteorDropOf(role) + "
 const ECL_BAITER_JOB = [
   `Marked: puddles ${at("Atomic Impact 1")} to ${at("Atomic Impact 6")}, along your wall.`,
   "Not marked: under the boss, then a two-player tower dead center.",
-  "Tower: first in H1 > H2 > R1 > R2 goes clockwise from A.",
-  "Then your tether: the wall opposite your portal, then clockwise to the corner.",
+  ECL_PRIO_RULE,
+  ECL_TETHER_RULE,
   "Fireball after puddles: north wall west or NW, south wall east or NE.",
 ];
 export const TIMELINE: readonly TimelineRow[] = [
@@ -212,11 +216,7 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Orbital Omen (castbar)"),
     n: "Orbital Omen and Fire and Fury",
-    job: (role) => [
-      role === "MT" ? "Keep the boss facing north." : "The boss faces north.",
-      "Hector's dodge: stay under the boss, at his side.",
-      "Cross under the boss to the middle square the next lines miss.",
-    ],
+    job: (role) => [role === "MT" ? "Keep the boss facing north." : "The boss faces north.", ORBITAL_DODGE, ORBITAL_CROSS],
   },
   {
     t: at("Meteorain"),
@@ -324,7 +324,7 @@ export const TIMELINE: readonly TimelineRow[] = [
         Ranged: () => ECL_BAITER_JOB,
         Tank: () => [
           "Tower: the first tank tower " + spotOf(ECL_TOWER_WAY, role) + " from A.",
-          "Then your tether: the wall opposite your portal, then clockwise to the corner.",
+          ECL_TETHER_RULE,
           "Two-way: your corner's side. Four-way: your corner's intercardinal. Behind the players by the boss.",
         ],
         Melee: () => [
