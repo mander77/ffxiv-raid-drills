@@ -145,7 +145,7 @@ describe("MechanicList", () => {
       // Each mechanic's square names what you do in it, for a pointer that rests on it.
       assert.ok(within(within(nav).getByRole("link", { name: /Raw Steel Trophy: Axe$/ })).getByTitle("Spread"));
       assert.deepEqual(
-        links.filter((a) => a.getAttribute("aria-current") === "step").map((a) => a.getAttribute("href")),
+        links.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.getAttribute("href")),
         [`/practice/${IN_ORDER[3].id}`],
       );
       // One heading per phase.

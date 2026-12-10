@@ -262,7 +262,7 @@ for (const [screen, width] of [
     const before = await inLine();
     await link.click();
     await expect(page).toHaveURL(/\/practice\/m-raw-scythe\/[^/]+$/);
-    await expect(line.locator("[aria-current=step]")).toHaveText(/Scythe/);
+    await expect(line.locator("[aria-current=page]")).toHaveText(/Scythe/);
     // The mechanic you clicked stays under your pointer: the line does not move.
     await expect.poll(inLine).toEqual(before);
     // With a mouse, a drag along the line scrolls it, and opens nothing.
@@ -283,7 +283,7 @@ for (const [screen, width] of [
 
 test("Challenge: a quick round asks timed cards", async ({ page }) => {
   await page.goto("/challenge");
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Start the Quick Round" }).click();
   await expect(page.getByText("Card 1 of 12")).toBeVisible();
   await expect(page.getByText("Read", { exact: true })).toBeVisible();
   await page.getByRole("group", { name: "Answers" }).getByRole("button").first().click();
@@ -301,7 +301,7 @@ test("Challenge: the quick round and the run have their own address, so Back and
   await expect(page).toHaveURL(/\/challenge$/);
   await expect(page.getByRole("button", { name: "Start the Run" })).toBeVisible();
   // A reload of the quick round starts a new one.
-  await page.getByRole("button", { name: "Start", exact: true }).click();
+  await page.getByRole("button", { name: "Start the Quick Round" }).click();
   await expect(page).toHaveURL(/\/challenge\/quick$/);
   await page.reload();
   await expect(page.getByText("Card 1 of 12")).toBeVisible();

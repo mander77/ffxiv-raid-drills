@@ -59,7 +59,9 @@ export function QuickRound({ onBack }: QuickRoundProps) {
         <CardHeader>
           <CardDescription>Round done</CardDescription>
           <CardTitle className="font-display text-2xl tracking-wide">
-            {counts.correct} of {cards.length} correct
+            <h2>
+              {counts.correct} of {cards.length} correct
+            </h2>
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">

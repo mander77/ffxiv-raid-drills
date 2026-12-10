@@ -14,7 +14,7 @@ test("each button starts its own round", async () => {
   const onRun = vi.fn();
   render(<ChallengeStart onQuick={onQuick} onRun={onRun} />);
   const user = userEvent.setup();
-  await user.click(screen.getByRole("button", { name: "Start" }));
+  await user.click(screen.getByRole("button", { name: "Start the Quick Round" }));
   await user.click(screen.getByRole("button", { name: "Start the Run" }));
   assert.deepEqual([onQuick.mock.calls.length, onRun.mock.calls.length], [1, 1]);
 });

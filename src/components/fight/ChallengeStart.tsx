@@ -25,7 +25,9 @@ export function ChallengeStart({ onQuick, onRun }: ChallengeStartProps) {
       <Card>
         <CardHeader>
           <CardDescription>Quick round · {QUICK_SIZE} questions</CardDescription>
-          <CardTitle className="font-display text-xl tracking-wide">Timed Questions</CardTitle>
+          <CardTitle className="font-display text-xl tracking-wide">
+            <h2>Timed Questions</h2>
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm">
@@ -53,13 +55,15 @@ export function ChallengeStart({ onQuick, onRun }: ChallengeStartProps) {
               ))}
             </ToggleGroup>
           </div>
-          <Button onClick={onQuick}>Start</Button>
+          <Button onClick={onQuick}>Start the Quick Round</Button>
         </CardContent>
       </Card>
       <Card>
         <CardHeader>
           <CardDescription>Full fight · every mechanic in order</CardDescription>
-          <CardTitle className="font-display text-xl tracking-wide">The Whole Fight on the Clock</CardTitle>
+          <CardTitle className="font-display text-xl tracking-wide">
+            <h2>The Whole Fight on the Clock</h2>
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm">The run: click your spot before each hit lands. Your score shows at the end.</p>

@@ -13,7 +13,7 @@ export function FightChooser() {
     <main>
       <title>{pageTitle("Pick a Fight")}</title>
       <PageContainer className="space-y-4 py-6">
-        <h2 className="font-display text-3xl tracking-wide">Pick a Fight</h2>
+        <h1 className="font-display text-3xl tracking-wide">Pick a Fight</h1>
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FIGHTS.map((f) => (
             <li key={f.id}>
@@ -23,7 +23,9 @@ export function FightChooser() {
               >
                 <Card className="h-full transition-colors hover:bg-accent">
                   <CardHeader>
-                    <CardTitle className="font-display text-xl tracking-wide">{f.info.short}</CardTitle>
+                    <CardTitle className="font-display text-xl tracking-wide">
+                      <h2>{f.info.short}</h2>
+                    </CardTitle>
                     <CardDescription>{f.info.full}</CardDescription>
                   </CardHeader>
                 </Card>

@@ -267,7 +267,7 @@ for (const screen of SCREENS) {
   test(`on ${screen.name}, the quick round shows the correct answer and your pick after each answer`, async ({ page }) => {
     await fixedAsH2(page, screen.width, screen.height);
     await page.goto("/challenge");
-    await page.getByRole("button", { name: "Start", exact: true }).click();
+    await page.getByRole("button", { name: "Start the Quick Round" }).click();
     const answers = page.getByRole("group", { name: "Answers" }).getByRole("button");
     for (let card = 1; card <= 12; card++) {
       await expect(page.getByText(`Card ${card} of 12`)).toBeVisible();

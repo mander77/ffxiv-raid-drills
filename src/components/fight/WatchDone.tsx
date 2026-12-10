@@ -15,7 +15,9 @@ export function WatchDone({ summary, onRun, onWatch }: WatchDoneProps) {
     <Card className="mx-auto max-w-lg">
       <CardHeader>
         <CardDescription>The correct moves · Done</CardDescription>
-        <CardTitle className="font-display text-2xl tracking-wide">That was the correct way through</CardTitle>
+        <CardTitle className="font-display text-2xl tracking-wide">
+          <h2>That was the correct way through</h2>
+        </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-sm">{summary}</p>

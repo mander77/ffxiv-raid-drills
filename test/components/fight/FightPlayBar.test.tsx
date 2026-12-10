@@ -84,3 +84,9 @@ test("the speed menu sets the speed", async () => {
   await user.click(screen.getByRole("menuitemradio", { name: "2x" }));
   assert.deepEqual(on.onSpeed.mock.calls, [[2]]);
 });
+
+test("the slider reads the time as the clock shows it, not in seconds", () => {
+  drawBar({}, 83.4);
+  const slider = screen.getByRole("slider", { name: "Fight time" });
+  assert.match(slider.getAttribute("aria-valuetext") ?? "", /^1:23 of \d+:\d\d$/);
+});
