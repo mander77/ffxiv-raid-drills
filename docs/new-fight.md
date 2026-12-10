@@ -151,8 +151,10 @@ the fight, after you have built the parts they share (sources.ts, attacks.ts, fi
 abilities.ts, timeline.ts, spots.ts, rules.ts). Give each one this whole prompt, the approved
 plan rows of its phase and the owner's answers.
 Each mechanic gets, for every job type and both light parties: its Practice drill, its Learn cards
-and pictures, its Timeline card and "what you do" line, its segment of the full fight (with
-the other seven players' spots), and its Cheat Sheet entry.
+and pictures, its "what you do" line, its segment of the full fight (with the other seven
+players' spots), and its Cheat Sheet entry. The Timeline cards come from the timeline
+(timelineCards in src/lib/timelineCard.ts): give a row that comes back to an earlier one
+("the second time") its `after`.
 Rules, each one checked by a test or by the owner:
 - A fight time comes only from cactbot("<line>", n). An attack size or shape comes only from
   bossmod("<ability>"). Bind both to the fight's own source.gen.ts with sourceLookups. Never

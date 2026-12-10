@@ -5,11 +5,15 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { InitialEntry } from "react-router";
 import { assert, beforeAll, beforeEach, test } from "vitest";
+import { QUICK_SIZE } from "../../src/lib/quickRound";
 import { ChallengePage } from "../../src/pages/ChallengePage";
 import { roundOf, scoresOf, useProgressStore } from "../../src/stores/progress";
 import { useSettingsStore } from "../../src/stores/settings";
 import { TEST_FIGHT } from "../fixtures/testFight";
 import { openRoute, resetStores, stubScreenMatrix, where } from "../render";
+
+/** The quick round of the test fight: each of its cards, at most QUICK_SIZE. */
+const SIZE = Math.min(QUICK_SIZE, TEST_FIGHT.learnCards.length + TEST_FIGHT.timelineCards.length);
 
 beforeAll(stubScreenMatrix);
 beforeEach(() => {
@@ -36,11 +40,10 @@ test("the seconds to decide are saved", async () => {
 });
 
 test("a quick round asks the fight's timed cards, at most 12, and an answer counts in its score only", async () => {
-  // The test fight has two cards: one Learn card and one Timeline card.
   open("/challenge");
   const user = userEvent.setup();
   await user.click(screen.getByRole("button", { name: "Start the Quick Round" }));
-  assert.ok(screen.getByText(/Card 1 of 2/));
+  assert.ok(screen.getByText(`Card 1 of ${SIZE}`, { exact: false }));
   assert.ok(screen.getByText("Read"), "the timer starts with the time to read");
   const answers = within(screen.getByRole("group", { name: "Answers" })).getAllByRole("button");
   await user.click(answers[0]);
@@ -51,7 +54,7 @@ test("a quick round asks the fight's timed cards, at most 12, and an answer coun
   );
   assert.equal(roundOf(useProgressStore.getState(), TEST_FIGHT.id, "learn").done, 0, "no Learn round");
   await user.click(screen.getByRole("button", { name: "Next" }));
-  assert.ok(screen.getByText(/Card 2 of 2/));
+  assert.ok(screen.getByText(`Card 2 of ${SIZE}`, { exact: false }));
 });
 
 test("the quick round has its own address, and Quit goes back to the start", async () => {
@@ -80,7 +83,7 @@ test("Start the run opens the run on /challenge/run, and Quit with no answer goe
 
 // A reload, or a link: the address alone starts a new one, and Quit puts the start in its place.
 test.each([
-  ["/challenge/quick", /Card 1 of 2/],
+  ["/challenge/quick", new RegExp(`Card 1 of ${SIZE}`)],
   ["/challenge/run", /Mechanic 1 of \d+/],
 ])("%s opens a new one, and Quit goes to the start", async (path, first) => {
   open(path);

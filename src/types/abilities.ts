@@ -8,6 +8,9 @@ import type { CircleZone } from "./zones";
 export interface TimelineRow {
   t: string;
   n: string;
+  /** The earlier row this one comes back to ("the second time"), by its name. Until that row has
+      happened, this row is not offered as an incorrect answer: its name would give it away. */
+  after?: string;
   /** What you do, one short line each. */
   job: (role: Role) => Lines;
 }

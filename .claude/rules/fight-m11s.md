@@ -61,7 +61,7 @@ src/data/fights/m11s/  M11S, one folder per fight:
   cards/             the quiz cards: learn/ (the Learn cards, one file per mechanic folder, and
                      others.ts; each exports its mechanics, a LearnGroup each: a chip's name and
                      cards. learn/index.ts lists them in chip order and builds LEARN_CARDS and
-                     LEARN_GROUPS), timeline.ts (TIMELINE_CARDS), index.ts
+                     LEARN_GROUPS), index.ts (TIMELINE_CARDS, built by the engine's timelineCards)
   fight/             the full fight: index.ts (buildFight), picks.ts (Picks, CHOICE_ROWS),
                      shared.ts, phase1.ts to phase4.ts (each phase's segments, due and jump times),
                      lines.ts (the timeline lines). fightFor calls the phases in the order they
