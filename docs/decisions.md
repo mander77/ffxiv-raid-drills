@@ -101,7 +101,7 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   cases to `Shape.tsx`, fills the shared types with groups that only one fight uses, or puts
   `if (the fight has X)` branches in the engine. Start with the overlays, where fights differ most.
 - December 5 (issue #345): the fight-only fields that were still required or loose became
-  optional groups. `ArenaSizes.tornado` and `ArenaSizes.rock`, `Fight.rock` and
+  optional groups. `ArenaSizes.tornado` and `ArenaSizes.rockR`, `Fight.rock` and
   `FightRules.rock` are optional: a fight with no rocks or tornadoes leaves them out, and the
   arena draws none. `Scene`'s tethers are one group, `Scene.tethers` (`you`, `party`, `take`,
   `resolve`), as are a `Picture`'s (`party`, `take`), and its spawning pieces are

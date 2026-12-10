@@ -127,7 +127,7 @@ export function finishFight(f: FightBuild, role: Role, rules: FightRules): Fight
     const cats = categoriesAt(rules.abilities, e.t);
     return { ...e, cats, raidwide: cats.includes("enrage") || raidHit(e) };
   });
-  const { hitbox, melee, rock } = rules.arena;
+  const { hitbox, melee, rockR } = rules.arena;
   return {
     segs: clockSegs(f.segs, role).map((seg) => withoutClockRocks(seg, f.rocks ?? [])),
     crowd: f.crowd,
@@ -141,7 +141,7 @@ export function finishFight(f: FightBuild, role: Role, rules: FightRules): Fight
     choices: f.choices,
     role,
     reach: { hitbox, melee },
-    rockR: rock,
+    rockR,
     turnAfter: rules.fullFight.turnAfter,
   };
 }

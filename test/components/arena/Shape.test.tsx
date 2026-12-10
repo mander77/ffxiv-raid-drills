@@ -12,7 +12,7 @@ import { render } from "../../render";
 const ROCK: Point = [10, 90];
 const BOSS: Point = [50, 50];
 /** The test fight's rock radius, in arena units. */
-const ROCK_R = TEST_FIGHT.arena.rock ?? Number.NaN;
+const ROCK_R = TEST_FIGHT.arena.rockR ?? Number.NaN;
 /** The standard attacks on an arena 50 yalms across each way: one yalm is one arena unit. */
 const ATTACK = standardAttacks(50);
 /** A raidwide from the boss that the rock blocks. */

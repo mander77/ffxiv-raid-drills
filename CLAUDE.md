@@ -570,7 +570,7 @@ rebase, run CI or approve a preview again when `main` moves.
     (`src/types/fightData.ts`); `src/data` never imports `src/components`.
   - A field only some fights need is an optional group in the shared types, never loose among
     the shared fields (`Scene.tethers`, `Scene.spawning`, `Fight.platforms`), and the engine
-    skips what a fight leaves out (no `ArenaSizes.rock`: no rock is drawn).
+    skips what a fight leaves out (no `ArenaSizes.rockR`: no rock is drawn).
 - Leave the values in `src/data/` and `src/lib/geometry.ts` as they are. They are checked against
   cactbot and BossMod. Names may change, with the owner's OK.
 - A fight time or an attack size is never typed by hand: read it from `source.gen.ts` with
@@ -625,7 +625,8 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   `FightData.learnCards`) or a **timeline card**, which asks what comes next (`TIMELINE_CARDS`,
   `FightData.timelineCards`). Learn's deck (`learnDeck`) holds both.
 - **Drill**: one Practice mechanic (`Drill`, `DRILLS`). The screen says "mechanic"; the code says
-  drill. A **try** is one go at a drill, on its screen (`DrillScreen`).
+  drill: a variable that holds one is `drill`, its id `drillId`. A **try** is one go at a drill,
+  on its screen (`DrillScreen`).
 - **Pattern**: the random parts of a drill, built from a **code** (`buildPattern`).
 - **Correct** and **incorrect**: an answer that was or was not the one to give. Not "right" or
   "wrong": "right" is only a direction, so write "directly behind", not "right behind". In the
@@ -692,7 +693,7 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   it explodes; it keeps the last state a cue or an answer gave it (`latestRocks`). A **burst**
   (`{t:"burst"}`) is a cracked rock in the act of exploding, drawn in its explosion. On the fight clock, `Fight.rocks` alone draws
   each rock, from when it lands until it leaves, at its own times. A rock's place is `rock` (a
-  point, `RockChange.rock`, `TakeTether.rock`); its radius is `rockR` (`Fight.rockR`).
+  point, `RockChange.rock`, `TakeTether.rock`); its radius is `rockR` (`Fight.rockR`, `ArenaSizes.rockR`).
 - **Kind**: what you do in a Practice mechanic: spread, a stack (party, pair, light party or role
   stack), line stack, bait, puddle drop sequence, proteans (clock spots), dodge sequence, tower,
   knockback tower, tank tower, wild charge, look ahead, knockback, chains, pair
@@ -737,7 +738,8 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   `Pattern` and a `FightSeg`; `rot` turns a point by it).
 - **Stop**: one spot on the moving marker's route (`Stop`, `lib/route.ts`): its `spot`, and on
   the correct route its step's `zone`. Its times end in
-  `Time`: `hitTime`, `showTime`, `clickTime`. The **runner** is a marker moving along a route (`runnerAt`).
+  `Time`: `hitTime`, `showTime`, `clickTime`. The **runner** is a marker moving along a route (`runnerAt`): in
+  comments, "the runner" or "your marker", not "the player", which is Watch.
   **Your spot** is where you went for a step, the spot the players who stand with you go to
   (`YourSpot`: its `spot` and `zone`). A stop is only a spot on a route: whether the run pauses at each new mechanic is
   **pause at mechanics** (`pauseAtMechanics`, a Challenge setting and `FightState.pauseAtMechanics`),

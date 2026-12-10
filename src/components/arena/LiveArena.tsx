@@ -64,42 +64,44 @@ export interface LiveArenaProps {
     a time. */
 export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, onPointClick, className, clock }: LiveArenaProps) {
   const sizes = useArenaSizes();
-  const a = arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, sizes, clock });
-  const { last, hint: shown, head } = a;
-  const bossSpot: Point | null = a.boss ? [a.boss.x, a.boss.y] : null;
+  const drawn = arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, sizes, clock });
+  const { last, hint: shown, head } = drawn;
+  const bossSpot: Point | null = drawn.boss ? [drawn.boss.x, drawn.boss.y] : null;
   const lastLook = last && (last.step.lookAhead ? "later" : last.result.correct ? "correct" : "missedCorrect");
   const hintLook = shown && (shown.step.lookAhead ? "later" : "pick");
   const pickSpot = onPointClick !== undefined && (clock?.pickSpot ?? true);
   const correctLabel = clock?.correctLabel ?? true;
-  const view = clock?.splitView ?? a.splitView;
+  const view = clock?.splitView ?? drawn.splitView;
   // Your tether's portal off the picture (on the other platform's side): a mark where your tether
   // leaves the picture. On the clock your moving marker draws it.
-  const mine = a.yourTether;
+  const mine = drawn.yourTether;
   const edge =
-    mine && a.split && sizes.split ? portalEdgeOf(mine.portal, mine.to, shownX(splitFramingOf(sizes.split, view, a.pastEnds))) : null;
+    mine && drawn.split && sizes.split
+      ? portalEdgeOf(mine.portal, mine.to, shownX(splitFramingOf(sizes.split, view, drawn.pastEnds)))
+      : null;
 
   return (
     <Arena
-      label={arenaLabel(a.done, pickSpot)}
-      split={a.split}
+      label={arenaLabel(drawn.done, pickSpot)}
+      split={drawn.split}
       view={view}
       ease={clock?.ease}
-      pastEnds={a.pastEnds}
-      gone={a.gone}
-      className={cn("live", a.done && "locked", sc.spawning?.play && "play", className)}
-      onPointClick={a.done ? undefined : onPointClick}
+      pastEnds={drawn.pastEnds}
+      gone={drawn.gone}
+      className={cn("live", drawn.done && "locked", sc.spawning?.play && "play", className)}
+      onPointClick={drawn.done ? undefined : onPointClick}
       layers={{
         ground: (
           <>
-            <Pieces pieces={a.reveal.ground} />
-            <Pieces pieces={a.base.ground} />
+            <Pieces pieces={drawn.reveal.ground} />
+            <Pieces pieces={drawn.base.ground} />
             {clock?.floor}
           </>
         ),
         weapons: (
           <>
-            <Pieces pieces={a.base.weapons} />
-            {a.spawns.map((w, i) => (
+            <Pieces pieces={drawn.base.weapons} />
+            {drawn.spawns.map((w, i) => (
               <g
                 // biome-ignore lint/suspicious/noArrayIndexKey: a weapon's spawn index is its identity.
                 key={i}
@@ -118,13 +120,13 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
         ),
         pushes: (
           <>
-            <Pieces pieces={a.base.pushes} />
-            <Pieces pieces={a.reveal.pushes} />
+            <Pieces pieces={drawn.base.pushes} />
+            <Pieces pieces={drawn.reveal.pushes} />
           </>
         ),
         drops: (
           <>
-            {a.drops.map((d) =>
+            {drawn.drops.map((d) =>
               "leave" in d ? (
                 <Shape key={`leave-${d.step}`} overlay={d.leave} />
               ) : (
@@ -137,20 +139,20 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
                 />
               ),
             )}
-            <Pieces pieces={a.cues.ground} />
+            <Pieces pieces={drawn.cues.ground} />
           </>
         ),
         tethers: (
           <>
-            <Pieces pieces={a.base.tethers} />
-            <Pieces pieces={a.reveal.tethers} />
-            <Pieces pieces={a.cues.tethers} />
-            {a.otherTethers.map(({ who, portal, at }) => (
+            <Pieces pieces={drawn.base.tethers} />
+            <Pieces pieces={drawn.reveal.tethers} />
+            <Pieces pieces={drawn.cues.tethers} />
+            {drawn.otherTethers.map(({ who, portal, at }) => (
               <Tether key={who} portal={portal} to={at} other />
             ))}
-            {a.yourTether && <Tether portal={a.yourTether.portal} to={a.yourTether.to} fixed={a.yourTether.fixed} />}
+            {drawn.yourTether && <Tether portal={drawn.yourTether.portal} to={drawn.yourTether.to} fixed={drawn.yourTether.fixed} />}
             {edge && <PortalEdge at={edge.at} half={edge.half} />}
-            {a.taken.map(({ line, to }) => (
+            {drawn.taken.map(({ line, to }) => (
               <TakenTether key={line.by} tether={line} to={to} other={line.by !== sc.party?.role} />
             ))}
           </>
@@ -162,16 +164,16 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
             {clock?.target && <ZoneArea zone={clock.target} look="pick" />}
           </>
         ),
-        boss: a.boss && <TurningBoss boss={a.boss} />,
+        boss: drawn.boss && <TurningBoss boss={drawn.boss} />,
         party: (
           <>
-            {a.others.map(([who, [x, y]]) => (
+            {drawn.others.map(([who, [x, y]]) => (
               // A mark over the boss's facing arrow fades while a step asks about his facing (arena.css).
-              <g key={who} data-faded={a.faded.has(who) || undefined}>
+              <g key={who} data-faded={drawn.faded.has(who) || undefined}>
                 <Shape overlay={{ t: "mark", x, y, label: who }} />
               </g>
             ))}
-            {a.marked.map(([who, [x, y]]) => (
+            {drawn.marked.map(([who, [x, y]]) => (
               <HeadMarker key={`marker-${who}`} marker={sc.headMark?.marker} x={x} y={y} n={sc.headMark?.n} />
             ))}
             {clock?.party}
@@ -183,21 +185,21 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
             {last && lastLook && <ZoneArea zone={last.result.zone} look={lastLook} edge />}
             {shown && hintLook && <ZoneArea zone={shown.zone} look={hintLook} edge />}
             {clock?.target && <ZoneArea zone={clock.target} look="pick" edge />}
-            <Pieces pieces={a.base.labels} />
-            <Pieces pieces={a.reveal.labels} />
-            <Pieces pieces={a.cues.labels} />
+            <Pieces pieces={drawn.base.labels} />
+            <Pieces pieces={drawn.reveal.labels} />
+            <Pieces pieces={drawn.cues.labels} />
             {last && (last.step.lookAhead || correctLabel) && (
-              <ZoneLabel zone={last.result.zone} kind={last.step.lookAhead ? "later" : "correct"} boss={bossSpot} avoid={a.tags} />
+              <ZoneLabel zone={last.result.zone} kind={last.step.lookAhead ? "later" : "correct"} boss={bossSpot} avoid={drawn.tags} />
             )}
-            {shown && <ZoneLabel zone={shown.zone} kind={shown.step.lookAhead ? "later" : "go"} boss={bossSpot} avoid={a.tags} />}
+            {shown && <ZoneLabel zone={shown.zone} kind={shown.step.lookAhead ? "later" : "go"} boss={bossSpot} avoid={drawn.tags} />}
           </>
         ),
         marks: (
           <>
-            <Pieces pieces={a.base.marks} />
-            <Pieces pieces={a.reveal.marks} />
-            <Pieces pieces={a.cues.marks} />
-            {a.tetherMark && <Shape overlay={a.tetherMark} />}
+            <Pieces pieces={drawn.base.marks} />
+            <Pieces pieces={drawn.reveal.marks} />
+            <Pieces pieces={drawn.cues.marks} />
+            {drawn.tetherMark && <Shape overlay={drawn.tetherMark} />}
             {head && (
               <>
                 <Shape overlay={head.mark} />
@@ -209,11 +211,11 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
         effects: clock?.effects,
         me: (
           <>
-            {a.myStart && sc.party && (
+            {drawn.myStart && sc.party && (
               <g
                 className="start"
-                transform={`translate(${round2(a.myStart[0])} ${round2(a.myStart[1])})`}
-                data-faded={a.faded.has(sc.party.role) || undefined}
+                transform={`translate(${round2(drawn.myStart[0])} ${round2(drawn.myStart[1])})`}
+                data-faded={drawn.faded.has(sc.party.role) || undefined}
               >
                 <YouMark you={sc.party.role} x={0} y={0} />
               </g>

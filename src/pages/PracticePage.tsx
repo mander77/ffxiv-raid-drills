@@ -17,7 +17,7 @@ import { useRoleStore } from "../stores/role";
 import { choicesOf, useSettingsStore } from "../stores/settings";
 
 export function PracticePage() {
-  const { drill, code } = useParams();
+  const { drill: drillId, code } = useParams();
   const navigate = useNavigate();
   const role = useRoleStore((s) => s.role);
   const fight = useFight();
@@ -40,17 +40,17 @@ export function PracticePage() {
   // TS note: useState(newCode) passes the function itself, so React calls it once, on the first draw.
   const [fresh] = useState(newCode);
 
-  const i = inOrder.findIndex((m) => m.id === drill);
-  const item = i >= 0 ? inOrder[i] : undefined;
+  const i = inOrder.findIndex((m) => m.id === drillId);
+  const drill = i >= 0 ? inOrder[i] : undefined;
   const okCode = code !== undefined && isCode(code) ? code.toUpperCase() : undefined;
   // Building a pattern runs the mechanic's own code, so it is kept until the mechanic, the code or
   // the role changes.
-  const pattern = useMemo(() => (item && okCode ? buildPattern(item, role, okCode) : undefined), [item, okCode, role]);
+  const pattern = useMemo(() => (drill && okCode ? buildPattern(drill, role, okCode) : undefined), [drill, okCode, role]);
 
   // Remember the mechanic, so the tab opens on it again.
   useEffect(() => {
-    if (item) visit(fightId, "practice", item.id);
-  }, [item, fightId, visit]);
+    if (drill) visit(fightId, "practice", drill.id);
+  }, [drill, fightId, visit]);
 
   // A fight with no mechanics for your job type yet: say so, as there is no first one to open.
   if (inOrder.length === 0) {
@@ -63,7 +63,7 @@ export function PracticePage() {
   }
 
   // /practice with no mechanic: the round is done, or it opens on the mechanic you were on, or the first.
-  if (drill === undefined) {
+  if (drillId === undefined) {
     if (round.finished) {
       const mine = round.role === role;
       return (
@@ -84,9 +84,9 @@ export function PracticePage() {
   }
   // A mechanic that does not exist: start from the first. A mechanic with no code (or a broken
   // one): give it a new pattern, so the address always names the pattern on screen.
-  if (!item) return <Navigate to={link(`/practice/${inOrder[0].id}/${fresh}`)} replace />;
-  if (!okCode || !pattern) return <Navigate to={link(`/practice/${item.id}/${fresh}`)} replace />;
-  if (okCode !== code) return <Navigate to={link(`/practice/${item.id}/${okCode}`)} replace />;
+  if (!drill) return <Navigate to={link(`/practice/${inOrder[0].id}/${fresh}`)} replace />;
+  if (!okCode || !pattern) return <Navigate to={link(`/practice/${drill.id}/${fresh}`)} replace />;
+  if (okCode !== code) return <Navigate to={link(`/practice/${drill.id}/${okCode}`)} replace />;
 
   /** Watch in the Fight: the Watch tab, paused where this mechanic starts, in a fight that has it
       (with your saved picks, if they bring it). */
@@ -105,19 +105,19 @@ export function PracticePage() {
 
   return (
     <>
-      <PageTitle detail={item.title} />
+      <PageTitle detail={drill.title} />
       <DrillScreen
-        tryKey={`${item.id}-${okCode}-${role}-${tries}`}
-        item={item}
+        tryKey={`${drill.id}-${okCode}-${role}-${tries}`}
+        drill={drill}
         pattern={pattern}
         index={i}
         count={inOrder.length}
-        canChange={canChange(item)}
-        onScore={(correct) => record({ fightId, role, id: item.id, correct, tab: "practice" })}
+        canChange={canChange(drill)}
+        onScore={(correct) => record({ fightId, role, id: drill.id, correct, tab: "practice" })}
         onNextMechanic={goNext}
         onReset={() => setTries((t) => t + 1)}
-        onNewPattern={() => navigate(withNewCode(item.id))}
-        onWatch={() => handleWatch(item.id)}
+        onNewPattern={() => navigate(withNewCode(drill.id))}
+        onWatch={() => handleWatch(drill.id)}
         onReplaySpawns={() => setTries((t) => t + 1)}
         onPick={(id) => navigate(withNewCode(id))}
       />

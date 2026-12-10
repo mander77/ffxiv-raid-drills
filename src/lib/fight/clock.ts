@@ -21,12 +21,12 @@ import {
 
 /** run: you click, like a game. watch: the correct moves play by themselves. */
 export type FightMode = "run" | "watch";
-/** A click in the run: mechanic si, step j, fight time t, arena spot p. */
+/** A click in the run: mechanic si, step j, fight time t, and the spot you clicked. */
 export interface Click {
   si: number;
   j: number;
   t: number;
-  p: Point;
+  spot: Point;
 }
 /** The state of the fight clock: the fight, its time, and the answers and clicks so far. It
     changes on every frame, so the fight screen keeps it in a ref (`clockRef`), not in React state. */
@@ -228,7 +228,7 @@ export function answerFightStep(s: FightState, si: number, p: Point | null, miss
   if (s.mode !== "run") return { kind: correct ? "correct" : "incorrect", scored: null };
   s.answeredTime = s.t;
   if (p) {
-    s.clicks.push({ si, j: res.length - 1, t: s.t, p });
+    s.clicks.push({ si, j: res.length - 1, t: s.t, spot: p });
     s.route = clickRoute(s.fight, s.clicks);
   }
   const scored = res.length === seg.due.length && seg.drills[0] ? { drill: seg.drills[0], allCorrect: res.every((x) => x.correct) } : null;

@@ -42,7 +42,7 @@ export interface ArenaSizes {
   tornado?: number;
   /** For a fight with rocks: a rock's radius, as far out from its middle as it blocks a line of
       sight. The arena draws every rock this size. Left out, it draws no rock. */
-  rock?: number;
+  rockR?: number;
   /** When the arena splits in two: each platform's left and right edge, the half width of the
       drawing that shows both, how far outside the outer walls the tether portals stand, and how
       long a tether is before it counts as stretched. */

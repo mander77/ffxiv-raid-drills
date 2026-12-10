@@ -22,7 +22,7 @@ const APART = 2.5;
 
 describe.each(ENGINE_FIGHTS)("$id", (data) => {
   const reach = { hitbox: data.arena.hitbox, melee: data.arena.melee },
-    rock = data.arena.rock ?? 0,
+    rock = data.arena.rockR ?? 0,
     withParty = drillsWithParty(data);
 
   test("every step of a drill with the party has a spot for every other player", () => {

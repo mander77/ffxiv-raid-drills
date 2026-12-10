@@ -597,7 +597,7 @@ static wins.
   which BossMod marks as a guess), in the arena. The full fight counts the Shockwaves as the
   raid hits.
 - The rock's size (owner, December 1, issue #281): the arena draws every rock, whole or cracked,
-  at the radius it blocks (BossMod's comet radius, `ArenaSizes.rock`), so the Shockwave's shadow
+  at the radius it blocks (BossMod's comet radius, `ArenaSizes.rockR`), so the Shockwave's shadow
   is as wide as the rock and a hidden player looks hidden. The owner chose this over a small rock
   with its shadow drawn while the step is asked, which would show the answer before the click. A
   raidwide's edge glow leaves its shadow out too.

@@ -393,7 +393,7 @@ export const TEST_FIGHT: FightData = {
   arena: {
     ...REACH,
     tower: 8,
-    rock: ROCK_R,
+    rockR: ROCK_R,
     split: { platformX: PLATFORM_X, halfWidth: 40, portalOut: 5, tetherStretch: 20 },
   },
   drills: DRILLS,

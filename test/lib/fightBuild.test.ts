@@ -42,7 +42,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     expect(again.segs.map((seg) => seg.from)).toEqual(f.segs.map((seg) => seg.from));
     for (const seg of again.segs) expect(seg.scene.overlays).not.toContainEqual(you);
     expect(again.reach).toEqual({ hitbox: data.arena.hitbox, melee: data.arena.melee });
-    expect(again.rockR).toBe(data.arena.rock);
+    expect(again.rockR).toBe(data.arena.rockR);
     expect(again.turnAfter).toBe(data.fullFight.turnAfter);
   });
 

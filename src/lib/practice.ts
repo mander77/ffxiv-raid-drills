@@ -47,11 +47,11 @@ export const drillsFor = (drills: readonly Drill[], role: Role): Drill[] => dril
 
 /** Build a mechanic's pattern from its code. The code seeds every random choice, so the same code
     builds the same pattern: a link with a code opens the pattern it names. */
-export function buildPattern(item: Drill, role: Role, code: string): Pattern {
+export function buildPattern(drill: Drill, role: Role, code: string): Pattern {
   return withSeed(code, () => {
-    const v = item.variants ? item.variants[Math.floor(random() * item.variants.length)] : null;
-    const quarterTurns = item.rotate ? Math.floor(random() * 4) : 0;
-    return { scene: item.build(role, v), quarterTurns };
+    const v = drill.variants ? drill.variants[Math.floor(random() * drill.variants.length)] : null;
+    const quarterTurns = drill.rotate ? Math.floor(random() * 4) : 0;
+    return { scene: drill.build(role, v), quarterTurns };
   });
 }
 

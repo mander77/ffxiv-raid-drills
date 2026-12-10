@@ -89,7 +89,7 @@ export function Shape({ overlay: o }: ShapeProps) {
         </g>
       );
     case "rock": {
-      const rock = sizes.rock;
+      const rock = sizes.rockR;
       if (o.state === "gone" || rock === undefined) return null;
       /* Drawn at the size it blocks (the fight's rock radius), so a player in its shadow looks it.
          A cracked rock is the same rock, split by jagged cracks into four pieces. A burning rock is
@@ -117,7 +117,7 @@ export function Shape({ overlay: o }: ShapeProps) {
     case "burst": {
       // A burning rock in the act of exploding: the flash, its four pieces pushed apart, and
       // motion lines past them as they fly out.
-      const rock = sizes.rock;
+      const rock = sizes.rockR;
       if (rock === undefined) return null;
       const at = (p: Point): string => pt([o.x + p[0] * rock, o.y + p[1] * rock]);
       return (

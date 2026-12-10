@@ -42,7 +42,7 @@ export const M11S: FightData = {
     melee: MELEE_R,
     tower: TOWER_R,
     tornado: TORNADO_R,
-    rock: COMET_R,
+    rockR: COMET_R,
     split: { platformX: PLATFORM_X, halfWidth: SPLIT_HALF_W, portalOut: PORTAL_OUT, tetherStretch: TETHER_STRETCH },
   },
   drills: DRILLS,

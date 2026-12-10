@@ -28,8 +28,8 @@ export interface FightSeg {
   due: number[];
   /** While the boss stands in the middle: no facing arrow until `at`, when his cast starts
       and he turns to his first spot (facing `f`, degrees clockwise from north). Before he turns,
-      the player cannot know where to go for the last `hidden` steps, so the player shows no
-      spot for them until then. */
+      nobody can know where to go for the last `hidden` steps, so your marker gets no spot for
+      them until then. */
   turn?: { at: number; f: number; hidden: number };
   /** When the boss lands on each spot he jumps to, in seconds into the fight: one time for each
       of the last `jumps.length` steps. He lands before that step's hit. */
@@ -41,8 +41,8 @@ export interface FightSeg {
   spawns?: readonly number[];
   /** Where to pre-position before this stretch, when the first move is known in advance (the
       first Void Stardust puddle is always north, the second one is at the boss's butt). The
-      player goes there just after the last hit before it. Without it, after a quiet stretch the
-      player goes to their spot in the rest formation (see lib/route.ts and lib/rest.ts). */
+      runner goes there just after the last hit before it. Without it, after a quiet stretch the
+      runner goes to its spot in the rest formation (see lib/route.ts and lib/rest.ts). */
   pre?: Point;
   /** The other players whose start spot (Scene.party.start) is a pre-position too, known in
       advance: each goes there just after their last hit before this stretch, as you go to `pre`,
@@ -65,11 +65,17 @@ export interface FightSeg {
 export type HitKind = "raid" | "tank" | "shared" | "enrage" | "aoe";
 /** Where the two tanks stand at a moment of the full fight. */
 export type TankSpots = Readonly<Record<"MT" | "OT", Point>>;
+/** One hit of the full fight, which the clock shows when it passes it. */
 export interface Hit {
+  /** When it lands, in seconds into the fight. */
   t: number;
+  /** The ability's name, as the hit label shows it. */
   name: string;
+  /** How the arena shows it. */
   kind: HitKind;
+  /** Its ability category (raid damage, tank damage...). */
   cat: Category;
+  /** The circle it flashes, when it hits only there. */
   area?: CircleZone;
 }
 
@@ -143,7 +149,7 @@ export interface Fight extends FightCore {
   role: Role;
   /** The boss's reach, for the rest formation (restSpot in lib/rest.ts). */
   reach: Reach;
-  /** For a fight with rocks: a rock's radius (ArenaSizes.rock). The players who stand with you
+  /** For a fight with rocks: a rock's radius (ArenaSizes.rockR). The players who stand with you
       keep off every rock. */
   rockR?: number;
   /** How long after a hit the boss turns to face his next spot, in seconds. The fight's own
