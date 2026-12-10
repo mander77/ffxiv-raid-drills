@@ -3,7 +3,7 @@
 
 import { addVec, CENTER, dist, polar, unit } from "../../../../../lib/geometry";
 import { partyBy, ROLE_NAMES } from "../../../../../lib/party";
-import { stackedAt } from "../../../../../lib/partyRoute";
+import { stackSpot } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
 import { assertEveryKey } from "../../../../../lib/roles";
 import type { CircleZone, PartySpot, PartySpots, Point, RectZone, Role } from "../../../../../types";
@@ -226,7 +226,7 @@ const eclMiddle = (plan: EclPlan): EclBaiter[] => BAITERS.filter((w) => w !== pl
 /** The corner a player stretches their tether to, if they have one. */
 const cornerOf = (plan: EclPlan, x: Role): EclCorner | undefined => ECL_CORNERS.find((c) => plan.corners[c] === x);
 /** Under the boss, with the others there. */
-export const underBoss = (x: Role): Point => stackedAt(x, CENTER);
+export const underBoss = (x: Role): Point => stackSpot(x, CENTER);
 /** How far a melee's tower edge spot is from the tower's middle, in units. The app's choice: far
     enough that the melee's mark does not touch the mark of the player dead center (owner). */
 const EDGE_IN = 6.5;

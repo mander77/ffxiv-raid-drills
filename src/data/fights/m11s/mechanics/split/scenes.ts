@@ -3,7 +3,7 @@
 import type { Band } from "../../../../../lib/attacks";
 import { addVec, attackHits, CENTER, dist, inZone, zoneCenter } from "../../../../../lib/geometry";
 import { partyBy, ROLE_NAMES } from "../../../../../lib/party";
-import { packAround, stackedAt } from "../../../../../lib/partyRoute";
+import { stackSpot } from "../../../../../lib/partyRoute";
 import { random } from "../../../../../lib/random";
 import { byJobType, byRole } from "../../../../../lib/roles";
 import type {
@@ -168,7 +168,7 @@ function towerParty(
       at = "fn" in z ? z.label : zoneCenter(z);
     // A spot in the half, clear of the players already in the tower.
     const free = (q: Point): boolean => inZone(q, z) && used.every((u) => dist(q, u) >= TOWER_APART);
-    const p = used.some((q) => dist(q, at) < TOWER_APART) ? (packAround([x], at, free).get(x) ?? at) : at;
+    const p = used.some((q) => dist(q, at) < TOWER_APART) ? stackSpot(x, at, { inside: free }) : at;
     used.push(p);
     party[x] = p;
   }
@@ -336,7 +336,7 @@ function roundParty(
   const y = (e: SplitEnd): number => (e === "north" ? 45 : 55);
   const by = (at: (x: Role) => PartySpot): PartySpots => Object.fromEntries(others.map((x) => [x, at(x)]));
   /** The pair of quadrant q: its tethered player on the spot, its marker beside them. */
-  const inPair = (x: Role, p: Point): Point => (r.plan[x].tether ? p : stackedAt(x, p));
+  const inPair = (x: Role, p: Point): Point => (r.plan[x].tether ? p : stackSpot(x, p));
   const strip = (sd: SplitSide): number => (INNER_STRIP[sd][0] + INNER_STRIP[sd][1]) / 2;
   const lineup = new Map<Role, Point>([
     ...othersAtLineup(r).map((o) => [o.who, o.p] as const),
@@ -346,7 +346,7 @@ function roundParty(
     you: landed(role),
     start: Object.fromEntries(others.map((x) => [x, landed(x)])),
     wait: by((x) => [zoneCenter(r.plan[x].tether ? SPLIT_BACK[r.plan[x].side] : SPLIT_INNER[r.plan[x].side])[0], y(r.plan[x].end)]),
-    first: by((x) => (r.plan[x].side === mine.side ? "you" : stackedAt(x, zoneCenter(SPLIT_INNER[r.plan[x].side])))),
+    first: by((x) => (r.plan[x].side === mine.side ? "you" : stackSpot(x, zoneCenter(SPLIT_INNER[r.plan[x].side])))),
     puddle: (k) =>
       by((x) =>
         pair(x) ? "you" : inPair(x, [strip(r.plan[x].side), 50 + (r.plan[x].end === "north" ? -1 : 1) * k * (MAJESTIC_PUDDLE.r + 1)]),
@@ -628,7 +628,7 @@ export function massiveScene(role: Role, side: SplitSide, w: StackWearer, plan: 
   const you = w.who === role,
     IN = 8;
   // The four on each platform stack in close at its inner edge (Hector's video, 16:40).
-  const party = partyBy(role, (x) => (plan[x].side === side ? "you" : stackedAt(x, zoneCenter(SPLIT_INNER[plan[x].side]))));
+  const party = partyBy(role, (x) => (plan[x].side === side ? "you" : stackSpot(x, zoneCenter(SPLIT_INNER[plan[x].side]))));
   const on: MarkOverlay = {
     t: "mark",
     x: side === "west" ? PLATFORM_X.west[0] + IN : PLATFORM_X.east[1] - IN,
@@ -660,7 +660,7 @@ export function massiveScene(role: Role, side: SplitSide, w: StackWearer, plan: 
         // You take the stack on purpose, so it is not an attack you must miss. The player with the
         // marker came to the stack with the others, and it goes off on them.
         revealOnSpot: (p) => {
-          const [x, y] = you ? p : stackedAt(w.who, p);
+          const [x, y] = you ? p : stackSpot(w.who, p);
           return [massiveMeteor([x, y]), { t: "stackMark", x, y, n: MASSIVE_HITS }];
         },
         hits: [],

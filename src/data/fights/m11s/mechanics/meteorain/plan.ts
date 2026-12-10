@@ -2,7 +2,7 @@
 // stand, and the random rolls.
 
 import { dist, polar } from "../../../../../lib/geometry";
-import { stackedAt } from "../../../../../lib/partyRoute";
+import { stackSpot } from "../../../../../lib/partyRoute";
 import { shuffle } from "../../../../../lib/random";
 import { assertEveryKey, byHealer } from "../../../../../lib/roles";
 import type { Point, Role, TakeTether } from "../../../../../types";
@@ -108,7 +108,7 @@ const TANK_WAIT_R = 16;
 export const LAST_TETHER_WAIT: Record<"MT" | "OT", Point> = { MT: polar(90, TANK_WAIT_R), OT: polar(180, TANK_WAIT_R) };
 /** Where the melee and ranged stand in the second set's Line Stack, behind the NE rock (wtfdig;
     Hector's video, 10:41: "everyone else is going to take the line stack in the northeast"). */
-export const NE_STACK_AT = (x: Role): Point => stackedAt(x, stackBehind(45));
+export const NE_STACK_AT = (x: Role): Point => stackSpot(x, stackBehind(45));
 /** The two healers' meteors, for the one who is not you. */
 export const otherHealerRock = (role: Role): Point => byHealer(role, { H1: METEOR_ROCKS.sw2, H2: METEOR_ROCKS.nw });
 /** Where the party stands for a Line Stack behind the rock at angle `deg`, and the line through it. */
@@ -119,11 +119,11 @@ export const MELEE_BAIT_R = 7;
 /** Where the party waits for the first Line Stack, NW behind the tanks, while the melee bait. */
 export const FIRST_STACK: Point = polar(315, MELEE_R);
 /** A player's spot in a stack at `spot`: you in its middle, where you answered, and the others
-    around you (stackedAt). */
+    around you (stackSpot). */
 const inStack =
   (role: Role, spot: Point) =>
   (x: Role): Point =>
-    x === role ? spot : stackedAt(x, spot);
+    x === role ? spot : stackSpot(x, spot);
 /** Where the first set leaves everyone, you too: the tanks in front, the melee on the rocks they
     dropped, and the rest in the NW Line Stack. The second set starts there. */
 export const firstSetEnds = (role: Role): Record<Role, Point> => {

@@ -19,11 +19,6 @@ import { SPREAD_APART } from "./spreadMarks";
     drawing leaves them where they are. */
 const WITH_YOU = 4;
 
-/** Where player `who` stands in a stack at `spot` (with you, or with another player there): on a
-    small ring around it, each role at its own angle, so the marks do not cover each other or the
-    player in the middle. */
-export const stackedAt = (who: Role, spot: Point): Point => polar(22.5 + 45 * ROLE_NAMES.indexOf(who), WITH_YOU, spot);
-
 /** How far apart two players in a stack stand, at least: as far as the drawing keeps two marks. */
 const APART = SPREAD_APART;
 /** How close two players in a tight area may stand: their marks overlap a little, and both show. */
@@ -32,46 +27,46 @@ const TIGHT = 2.6;
 const RINGS = [TIGHT, APART, WITH_YOU, 6, 9, 12, 15, 18],
   ARC = 15;
 
-/** Where the players `who` stand in a stack at `spot`: each on the free spot nearest to it, at
-    least APART from the others and from the middle, and inside `inside` (the step's correct area)
-    so they share the answer and stay out of what it dodges. `clear` is where they would rather
-    stand (off the wall and the rocks): a player leaves it only when the area has no room there.
-    Where the area has no room at all, a player stands on their own ring spot (stackedAt). */
-export function packAround(
-  who: readonly Role[],
-  spot: Point,
-  inside?: (p: Point) => boolean,
-  clear: (p: Point) => boolean = () => true,
-): Map<Role, Point> {
-  // The plain ring around the stack, when it fits in the area.
-  const plain = who.map((x): [Role, Point] => [x, stackedAt(x, spot)]);
-  if (!inside || plain.every(([, p]) => inside(p) && clear(p))) return new Map(plain);
-  // The spots on each ring, nearest ring first; those of them inside the area; and those clear too.
-  const ring = RINGS.map((r) => Array.from({ length: 360 / ARC }, (_x, i) => polar(i * ARC, r, spot)));
-  const free = ring.map((ps) => ps.filter((p) => inside(p))),
-    best = free.map((ps) => ps.filter((p) => clear(p)));
-  const taken: Point[] = [spot],
-    out = new Map<Role, Point>();
-  for (const x of who) {
-    // Each role looks from its own angle first, so the same stack looks the same every time.
-    const own = stackedAt(x, spot);
-    /** The open spot on the nearest ring that has one, the one nearest this role's own angle. */
-    const open = (rings: Point[][], gap: number): Point | undefined => {
-      for (const ps of rings) {
-        let best: Point | undefined;
-        for (const p of ps) if (taken.every((q) => dist(p, q) >= gap) && (!best || dist(p, own) < dist(best, own))) best = p;
-        if (best) return best;
+/** What a stack's spot keeps to, when there is something to keep to. */
+export interface StackOptions {
+  /** The correct area: the player stands in it, so they share the answer and stay out of what it
+      dodges. Left out, nothing is in the way and the player stands on their own ring spot. */
+  inside?: (p: Point) => boolean;
+  /** Where they would rather stand (off the wall and the rocks): they leave it only when the area
+      has no room there. */
+  clear?: (p: Point) => boolean;
+  /** Where the others in the stack already stand: the player keeps apart from them, and from the
+      stack's middle. */
+  taken?: readonly Point[];
+}
+
+/** Where player `who` stands in a stack at `spot` (with you, or with another player there): their
+    own spot on a small ring around it, each role at its own angle, so the stack looks the same
+    every time and no mark covers another or the player in the middle. With an area (`inside`), a
+    player whose own spot is outside it, off `clear`, or too close to someone (`taken`) takes the
+    free spot nearest their own: inside and clear, closer together if it is tight (a rock's
+    shadow), then anywhere in the area. Only an area with no room at all leaves them on their own
+    spot. To place a group, place each player in turn, with those before them in `taken`. */
+export function stackSpot(who: Role, spot: Point, { inside, clear = () => true, taken = [] }: StackOptions = {}): Point {
+  const own = polar(22.5 + 45 * ROLE_NAMES.indexOf(who), WITH_YOU, spot);
+  if (!inside) return own;
+  const near = [spot, ...taken];
+  const apart = (p: Point, gap: number): boolean => near.every((q) => dist(p, q) >= gap);
+  if (inside(own) && clear(own) && apart(own, APART)) return own;
+  /** The open spot on the nearest ring that has one, the one nearest this role's own spot. */
+  const open = (fits: (p: Point) => boolean, gap: number): Point | undefined => {
+    for (const r of RINGS) {
+      let best: Point | undefined;
+      for (let i = 0; i < 360 / ARC; i++) {
+        const p = polar(i * ARC, r, spot);
+        if (fits(p) && apart(p, gap) && (!best || dist(p, own) < dist(best, own))) best = p;
       }
-      return undefined;
-    };
-    // Inside the area and clear, closer together if it is tight (a rock's shadow); then anywhere in
-    // the area: out of it is where the attack hits. Only an area with no room at all sends a
-    // player around it.
-    const p = open(best, APART) ?? open(best, TIGHT) ?? open(free, TIGHT) ?? open(ring, APART) ?? own;
-    taken.push(p);
-    out.set(x, p);
-  }
-  return out;
+      if (best) return best;
+    }
+    return undefined;
+  };
+  const inClear = (p: Point): boolean => inside(p) && clear(p);
+  return open(inClear, APART) ?? open(inClear, TIGHT) ?? open(inside, TIGHT) ?? open(() => true, APART) ?? own;
 }
 
 /** Where you went for a step, and its correct area, for the players who stand with you. */
@@ -93,14 +88,21 @@ const OFF_WALL = 2;
 /** True when a player at p stands on the arena, OFF_WALL inside its wall. */
 const offWall = ([x, y]: Point): boolean => x >= OFF_WALL && x <= 100 - OFF_WALL && y >= OFF_WALL && y <= 100 - OFF_WALL;
 
-/** Where every player who stands with you at step `st` goes: packed around where you went,
-    inside the step's correct area. They keep OFF_WALL from the wall and from every rock (`rocks`,
-    each `rockR` from its middle to its edge) while the area has room for it. */
+/** Where every player who stands with you at step `st` goes: in a stack on where you went
+    (stackSpot), inside the step's correct area. They keep OFF_WALL from the wall and from every
+    rock (`rocks`, each `rockR` from its middle to its edge) while the area has room for it. */
 export const withYourSpot = (st: Step, you: YourSpot, rocks: readonly Point[] = [], rockR = 0): Map<Role, Point> => {
-  const who = ROLE_NAMES.filter((x) => st.party?.[x] === "you");
   const z = you.zone;
+  const inside = z ? (p: Point): boolean => inArena(p) && inZone(p, z) : inArena;
   const clear = (p: Point): boolean => offWall(p) && rocks.every((c) => dist(p, c) >= rockR + OFF_WALL);
-  return packAround(who, you.spot, z ? (p) => inArena(p) && inZone(p, z) : inArena, clear);
+  const taken: Point[] = [];
+  const out = new Map<Role, Point>();
+  for (const who of ROLE_NAMES.filter((x) => st.party?.[x] === "you")) {
+    const p = stackSpot(who, you.spot, { inside, clear, taken });
+    taken.push(p);
+    out.set(who, p);
+  }
+  return out;
 };
 
 /** A party spot on the arena, turned `quarterTurns` quarter turns; "you" from the stack around you. */

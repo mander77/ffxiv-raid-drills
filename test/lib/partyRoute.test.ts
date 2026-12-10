@@ -4,7 +4,7 @@
 import { assert, describe, test } from "vitest";
 import { dist, inZone, rot } from "../../src/lib/geometry";
 import { ROLE_NAMES } from "../../src/lib/party";
-import { packAround, partyRoutes, partyStart, partyWent, stackedAt, withYourSpot } from "../../src/lib/partyRoute";
+import { partyRoutes, partyStart, partyWent, type StackOptions, stackSpot, withYourSpot } from "../../src/lib/partyRoute";
 import { restOf } from "../../src/lib/rest";
 import { sceneRocksAt } from "../../src/lib/rocks";
 import { correctRoute, runnerAt } from "../../src/lib/route";
@@ -194,46 +194,46 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   });
 });
 
-// packAround places the players who stack with you, for every fight: a few made-up areas.
+// stackSpot places the players in a stack, for every fight: a few made-up areas.
 const STACK: Point = [50, 50];
 const SIX: Role[] = ["MT", "OT", "H2", "M1", "M2", "R1"];
 /** The closest two of the spots, and of the spots and the stack's middle. */
 const closest = (spots: Point[]): number => Math.min(...[STACK, ...spots].flatMap((p, i, all) => all.slice(i + 1).map((q) => dist(p, q))));
+/** Each of SIX in turn in a stack at STACK, kept apart from those before them. */
+function stackOf(options: Omit<StackOptions, "taken"> = {}): Point[] {
+  const taken: Point[] = [];
+  for (const x of SIX) taken.push(stackSpot(x, STACK, { ...options, taken }));
+  return taken;
+}
 
-test("packAround: with no area, or room in it, each player stands on their own ring spot", () => {
-  const ring = new Map(SIX.map((x) => [x, stackedAt(x, STACK)]));
-  assert.deepEqual(packAround(SIX, STACK), ring);
-  assert.deepEqual(
-    packAround(SIX, STACK, (p) => dist(p, STACK) < 20),
-    ring,
-  );
+test("stackSpot: with no area, or room in it, each player stands on their own ring spot", () => {
+  const ring = SIX.map((x) => stackSpot(x, STACK));
+  assert.isAtLeast(closest(ring), SPREAD_APART - 1e-9, "the ring keeps every mark apart");
+  assert.deepEqual(stackOf({ inside: (p) => dist(p, STACK) < 20 }), ring);
 });
 
-test("packAround: in a tight area every player stays inside it, apart enough that each mark shows", () => {
+test("stackSpot: in a tight area every player stays inside it, apart enough that each mark shows", () => {
   // A strip 6 units wide: the plain ring (4 units out) does not fit in it.
   const strip = (p: Point): boolean => Math.abs(p[1] - STACK[1]) <= 3;
-  const spots = [...packAround(SIX, STACK, strip).values()];
+  const spots = stackOf({ inside: strip });
   assert.lengthOf(spots, SIX.length);
   for (const p of spots) assert.isTrue(strip(p), `${p} is in the strip`);
   assert.isAtLeast(closest(spots), 2.6 - 1e-9, "no two marks closer than a tight stack");
 });
 
-test("packAround: a player leaves the clear part of the area only when it has no room", () => {
+test("stackSpot: a player leaves the clear part of the area only when it has no room", () => {
   const area = (p: Point): boolean => dist(p, STACK) < 20,
     // Everything west of the stack is clear (off a wall, say); there is room for all six there.
     west = (p: Point): boolean => p[0] <= STACK[0];
-  const spots = [...packAround(SIX, STACK, area, west).values()];
+  const spots = stackOf({ inside: area, clear: west });
   for (const p of spots) assert.isTrue(west(p) && area(p), `${p} is west, in the area`);
   assert.isAtLeast(closest(spots), SPREAD_APART - 1e-9, "as far apart as the drawing keeps marks");
 });
 
-test("packAround: an area with no room at all still gives each player a spot of their own", () => {
-  const spots = [...packAround(SIX, STACK, () => false).values()];
+test("stackSpot: an area with no room at all still gives each player a spot of their own", () => {
+  const spots = stackOf({ inside: () => false });
   assert.lengthOf(spots, SIX.length);
   assert.isAtLeast(closest(spots), SPREAD_APART - 1e-9, "every mark shows");
   // The same stack looks the same every time.
-  assert.deepEqual(
-    packAround(SIX, STACK, () => false),
-    packAround(SIX, STACK, () => false),
-  );
+  assert.deepEqual(stackOf({ inside: () => false }), stackOf({ inside: () => false }));
 });

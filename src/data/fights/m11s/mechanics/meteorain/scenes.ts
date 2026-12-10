@@ -2,7 +2,7 @@
 
 import { CENTER, polar, round2, takeTetherEnd } from "../../../../../lib/geometry";
 import { isTank, otherLightParty, otherTank, partyBy, partyOf } from "../../../../../lib/party";
-import { stackedAt } from "../../../../../lib/partyRoute";
+import { stackSpot } from "../../../../../lib/partyRoute";
 import { byHealer, byJobType, byTank } from "../../../../../lib/roles";
 import type { Drill, Overlay, PartySpot, Point, Role, Scene } from "../../../../../types";
 import { HITBOX, lineStack, MELEE_R, meteorHit, rockBlast, rockExplosion, shockwave } from "../../attacks";
@@ -145,7 +145,7 @@ function meleeFirstMeteor(role: Role): Scene {
     other = otherLightParty(role),
     otherRock = ne ? METEOR_ROCKS.sw : METEOR_ROCKS.ne;
   const party = (x: Role, with_: PartySpot): PartySpot =>
-    isTank(x) ? FIRST_STACK_TANKS[x] : x === other ? with_ : stackedAt(x, FIRST_STACK);
+    isTank(x) ? FIRST_STACK_TANKS[x] : x === other ? with_ : stackSpot(x, FIRST_STACK);
   return {
     setup: [
       "The melee bait the first two meteors.",
@@ -206,7 +206,7 @@ function secondLineStack(role: Role): Scene {
     tethers: { take: { lines: tethers.takes } },
     // Everyone, you too, is where the first set left them: the melee by the rocks they dropped,
     // the ranged in the NW Line Stack. The healers go in for the markers.
-    party: { role, start: { ...firstSetEnds(role), H1: stackedAt("H1", CENTER), H2: stackedAt("H2", CENTER) } },
+    party: { role, start: { ...firstSetEnds(role), H1: stackSpot("H1", CENTER), H2: stackSpot("H2", CENTER) } },
     // Both healers carry their meteor markers until they drop them.
     headMark: {
       on: { t: "mark", x: METEOR_ROCKS.nw[0], y: METEOR_ROCKS.nw[1], label: "H1" },
@@ -246,7 +246,7 @@ function rangedThirdMeteor(role: Role): Scene {
   /** The others: the tanks on their tethers, the other ranged with you or on their rock, the rest
       in the Line Stack behind the NW rock. */
   const party = (x: Role, ranged: PartySpot): PartySpot =>
-    isTank(x) ? tethers.tanks[x] : x === other ? ranged : stackedAt(x, stackBehind(315));
+    isTank(x) ? tethers.tanks[x] : x === other ? ranged : stackSpot(x, stackBehind(315));
   return {
     setup: [
       "The ranged bait the third set.",
@@ -334,7 +334,7 @@ function tankFirstStack(role: Role): Scene {
               ? METEOR_ROCKS.ne
               : x === "M2"
                 ? METEOR_ROCKS.sw
-                : stackedAt(x, FIRST_STACK),
+                : stackSpot(x, FIRST_STACK),
         ),
         // You take the Line Stack in front; the meteors land NE and SW and must miss you.
         reveal: [lineThrough(315), meteorHit(METEOR_ROCKS.ne), meteorHit(METEOR_ROCKS.sw)],
@@ -365,7 +365,7 @@ export function tankTetherScene(role: Role, set: TetherSet, given?: ReturnType<t
   const shown = [lineThrough(f.stackDeg), ...drops.map(meteorHit), burningRock(f.broken)];
   const onFloor: Point[] = [f.broken, ...f.whole];
   // The other tank on its tether, the meteor baiters on their drops, the rest in the Line Stack.
-  const where = (x: Role): PartySpot => (x === other ? tethers.tanks[other] : (f.drops[x] ?? stackedAt(x, stackBehind(f.stackDeg))));
+  const where = (x: Role): PartySpot => (x === other ? tethers.tanks[other] : (f.drops[x] ?? stackSpot(x, stackBehind(f.stackDeg))));
   return {
     setup: [
       "Two portals tether the two newest rocks.",
@@ -520,7 +520,7 @@ function thirdLineStack(role: Role): Scene {
     // healers by their rocks, the melee behind the NE rock.
     party: {
       role,
-      start: { ...secondSetEnds(role), ...tethers.tanks, R1: stackedAt("R1", CENTER), R2: stackedAt("R2", CENTER) },
+      start: { ...secondSetEnds(role), ...tethers.tanks, R1: stackSpot("R1", CENTER), R2: stackSpot("R2", CENTER) },
     },
     // The stack breaks the NW rock, which explodes 3 seconds later. The ranged's meteors land
     // SW and NE as it does.
