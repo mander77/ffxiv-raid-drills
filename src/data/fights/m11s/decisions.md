@@ -392,6 +392,11 @@ static wins.
   front and OT behind on the line; the second 45 degrees clockwise, OT in front and MT behind.
   Then a third step (owner, 2026-11-29): off the second line, back to his front, before its fire
   trail goes off (cactbot "Explosion 2").
+- Great Wall of Fire, the boss's facing (owner, 2026-12-10, issue #488): he follows the MT. He
+  faces the MT's spot of the next step: north for the first line, 45 degrees clockwise once it
+  hits, then the MT's spot off the line once the second hits. It is read from the tank spots
+  (`WALL_TANKS`, `WALL_INVULN_TANKS`), in the drills and on the clock, for every role. The fire
+  trails stay on their lines.
 - Great Wall of Fire, invuln (owner, 2026-12-04): the first time, the MT invulns both hits (the
   invuln lasts long enough) and stands in front on each line; the OT waits in front of the boss,
   off both lines (NW, max melee). The second time is never invulned, so the invuln is back for

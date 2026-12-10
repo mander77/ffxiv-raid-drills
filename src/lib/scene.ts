@@ -1,6 +1,7 @@
 // How the boss moves between the steps of a scene, for every fight: Practice and the full fight
 // both use these.
 import type { Boss, Fight, Scene } from "../types";
+import { LANDED_FOR } from "./fight/times";
 import { CENTER, rotOverlay } from "./geometry";
 
 /** True when the boss jumps once `n` steps of the scene are done: his next place is elsewhere. */
@@ -19,6 +20,22 @@ export function facingNext(sc: Scene, n: number, boss: Boss): Boss {
 
 /** The boss in the middle of the arena, facing no way. */
 const MIDDLE: Boss = { x: 50, y: 50, f: null };
+
+/** Where the boss faces in the middle when he faces the tanks: north. The rest formation puts the
+    tanks in front of him, north of him when he faces no way (restSpot), and he turns to them as
+    soon as he can move (the owner, 2026-12-10). */
+export const FACING_TANKS = 0;
+/** Where the boss faces as he lands in the middle after a jump (cactbot's "--middle--"): south,
+    until he turns to the tanks (the owner, 2026-12-10). */
+export const LANDED_FACING = 180;
+
+/** The way the boss faces in the middle at fight time t, when the mechanic on the clock gives him
+    no facing: south for LANDED_FOR seconds after he jumps back to the middle, then to the tanks.
+    Before the first mechanic he faces the tanks too. */
+export function middleFacing(f: Fight, t: number): number {
+  const landed = f.lines.find((e) => e.name === "--middle--" && e.t <= t && t < e.t + LANDED_FOR);
+  return landed ? LANDED_FACING : FACING_TANKS;
+}
 
 /** Where the boss stands between mechanics at fight time t, and since when (`since`): where the
     last mechanic that ended by t (its last hit) left him, until cactbot's next "--middle--" line

@@ -1201,7 +1201,16 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
     `test/data/fights/m11s/reveal.test.ts` fails when a player asked the same first question starts in their answer.
   - On the fight clock the formation stands around the boss where the last mechanic left him
     (`bossAfter`), and moves with him when cactbot's "--middle--" line sends him back to the
-    middle. In the middle he faces no way, so the formation faces north, as the arena draws him.
+    middle. In the middle he faces no way, so the formation faces north.
+- On the fight clock the boss always faces a way, so his ring always shows its arrow (owner,
+  2026-12-10, issue #488). Where a mechanic gives him a facing, he faces it. A crowd mechanic
+  turns him as its scene says, as for the player who plays it. Where nothing gives him one, in
+  the middle, he faces the tanks: north, where the rest formation puts them (`middleFacing`,
+  `FACING_TANKS`). Just after he jumps back to the middle (cactbot's "--middle--") he faces south
+  for `LANDED_FOR` (1.5 s, the app's choice: no source says when he can move, and it is under the
+  shortest wait before his next cast), then turns to the tanks. The rest formation does not
+  change. Before, the ring had no arrow in all these moments, and all through Great Wall of Fire
+  for a player who is not a tank.
   - While the arena is split, the formation would stand in the gap between the platforms, so
     nobody goes to rest until the arena joins again; they wait where the last mechanic left them.
 - Players who stack with you stand on a ring 4 units around your spot, each role at its own angle,

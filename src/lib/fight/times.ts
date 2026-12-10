@@ -17,6 +17,11 @@ export const RESULT_HOLD = 2;
 export const RESULT_SHOW = 1.2;
 /** How long "Watch the boss" stays after he starts to turn, so you see the arrow swing. */
 export const TELL_HOLD = 1;
+/** How long the boss faces the way he lands after he jumps back to the middle, before he turns
+    to face the tanks. No source gives it: cactbot's jump is instant, and BossMod does not model
+    it. He cannot turn while he casts, so it is under the shortest wait before his next cast in
+    M11S (1.9 s, 1:07.7 to Trophy Weapons). The owner's choice, 2026-12-10. */
+export const LANDED_FOR = 1.5;
 /** How long the boss's turn shows before a question (the turn itself takes half a second). */
 export const TURN_SHOW = 0.6;
 /** Watch the correct moves: how long a green answer stays on the floor after its hit. */

@@ -1,7 +1,8 @@
 // M11S's own moments on the fight clock, read from its cactbot timeline and BossMod casts. The
 // clock's rules for every fight are in test/lib/fight.test.ts.
 import { describe, expect, test } from "vitest";
-import { CROWN_STRIPS } from "../../../../src/data/fights/m11s/attacks";
+import { CROWN_STRIPS, WALL_SECOND_FACING } from "../../../../src/data/fights/m11s/attacks";
+import { WALL_INVULN_TANKS, WALL_TANKS } from "../../../../src/data/fights/m11s/mechanics/wall/plan";
 import { cactbot, castStart } from "../../../../src/data/fights/m11s/sources";
 import {
   activeSeg,
@@ -10,6 +11,7 @@ import {
   CROWD_LINE,
   castsAhead,
   hitsGoneOff,
+  LANDED_FOR,
   mechanicAt,
   mechanicsOf,
   newFightState,
@@ -22,7 +24,9 @@ import {
   tickFight,
   viewOf,
 } from "../../../../src/lib/fight";
+import { addVec, angOf, CENTER } from "../../../../src/lib/geometry";
 import { ROLE_NAMES } from "../../../../src/lib/party";
+import { FACING_TANKS, LANDED_FACING } from "../../../../src/lib/scene";
 import type { Point } from "../../../../src/types";
 import { buildFight } from "../../../m11s";
 
@@ -76,6 +80,31 @@ describe("Great Wall of Fire, which a healer does not play", () => {
     seek(s, (wall?.from ?? 0) + 1);
     expect(activeSeg(s.fight, s.t)).toBe(-1);
     expect(promptOf(s).text).toBe(CROWD_LINE);
+  });
+
+  test("the boss follows the MT: north, then the second line, then the MT's spot off it", () => {
+    // Seen on the live site as H1 at EMKW, 4:19.6: his ring had no arrow.
+    const mtFacing = (spot: Point) => angOf(addVec(spot, CENTER, -1));
+    for (const role of ["H1", "MT", "OT"] as const) {
+      const s = newFightState("watch", buildFight(role, "EMKW"));
+      for (const [n, tanks] of [
+        [1, WALL_INVULN_TANKS],
+        [2, WALL_TANKS],
+      ] as const) {
+        const at = (t: number) => {
+          tickFight(s, t - s.t, 1);
+          return viewOf(s).boss?.f;
+        };
+        const [first, second, off] = [cactbot("Great Wall of Fire 1", n), cactbot("Great Wall of Fire 2", n), cactbot("Explosion 2", n)];
+        const where = `${role}, Great Wall of Fire ${n}`;
+        expect(at(first - 0.1), where).toBe(mtFacing(tanks[0].MT));
+        expect(mtFacing(tanks[0].MT)).toBe(0);
+        expect(at(first + 0.1), where).toBeCloseTo(mtFacing(tanks[1].MT));
+        expect(mtFacing(tanks[1].MT)).toBeCloseTo(WALL_SECOND_FACING);
+        expect(at(second + 0.1), where).toBeCloseTo(mtFacing(tanks[2].MT));
+        expect(at(off - 0.2), where).toBeCloseTo(mtFacing(tanks[2].MT));
+      }
+    }
   });
 
   test("a tank plays it, and the OT's first one shows once, as the one they play", () => {
@@ -199,6 +228,8 @@ test("between mechanics, the boss stays on his last weapon until cactbot's --mid
     expect(between.si, `${title}: no mechanic just before --middle--`).toBe(-1);
     expect(between.boss, `${title}: he stays put`).toEqual(last);
     expect(at(middle + 0.1).boss, `${title}: in the middle after --middle--`).toMatchObject({ x: 50, y: 50 });
+    expect(at(middle + 0.1).boss?.f, `${title}: he lands facing south`).toBe(LANDED_FACING);
+    expect(at(middle + LANDED_FOR + 0.1).boss?.f, `${title}: then he turns to the tanks`).toBe(FACING_TANKS);
   }
 });
 
@@ -228,8 +259,10 @@ test("Arcadion Avalanche: the boss faces the platform he grabs only from his cas
   if (!seg?.turn) throw new Error("Arcadion Avalanche has no turn");
   const at = castStart("ArcadionAvalancheBoss1", "Arcadion Avalanche (castbar)");
   expect(seg.turn.at).toBe(at);
+  // Before it he faces the tanks, toward no platform.
   seek(s, at - 0.5);
-  expect(viewOf(s).boss?.f ?? null).toBeNull();
+  expect(viewOf(s).boss?.f).toBe(FACING_TANKS);
+  expect(seg.turn.f).not.toBe(FACING_TANKS);
   seek(s, at + 0.1);
   expect(viewOf(s).boss?.f).toBe(seg.turn.f);
 });

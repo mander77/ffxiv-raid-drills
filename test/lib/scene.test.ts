@@ -1,7 +1,8 @@
 // How the boss moves between the steps of a scene, and where he stands between mechanics.
 import { assert, describe, test } from "vitest";
-import { bossAfter, facingNext, jumpsNext } from "../../src/lib/scene";
-import type { Boss, Scene } from "../../src/types";
+import { LANDED_FOR } from "../../src/lib/fight";
+import { bossAfter, FACING_TANKS, facingNext, jumpsNext, LANDED_FACING, middleFacing } from "../../src/lib/scene";
+import type { Boss, Fight, Scene } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 
 /** A scene whose boss stands north for one step, then jumps south and faces it. */
@@ -19,6 +20,14 @@ test("before a jump he turns to face where he jumps to", () => {
   const here: Boss = { x: 50, y: 20, f: 0 };
   assert.equal(facingNext(SCENE, 0, here).f, 180);
   assert.equal(facingNext(SCENE, 1, { x: 50, y: 80, f: 90 }).f, 90, "no jump: he stays as he is");
+});
+
+test("in the middle with no facing of his own, he faces the tanks, but south just after he lands there", () => {
+  const f = { lines: [{ t: 10, name: "--middle--" }] } as Fight;
+  assert.equal(middleFacing(f, 0), FACING_TANKS, "before the pull");
+  assert.equal(middleFacing(f, 10), LANDED_FACING, "as he lands");
+  assert.equal(middleFacing(f, 10 + LANDED_FOR - 0.1), LANDED_FACING);
+  assert.equal(middleFacing(f, 10 + LANDED_FOR), FACING_TANKS, "once he can move");
 });
 
 describe.each(ENGINE_FIGHTS)("$id", (data) => {

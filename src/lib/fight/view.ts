@@ -4,10 +4,10 @@ import type { Boss, Fight, FightSeg, Scene, StepResult, Zone } from "../../types
 import { CENTER, rotOverlay } from "../geometry";
 import { clockRocksAt } from "../rocks";
 import { nextStop } from "../route";
-import { bossAfter, facingNext, jumpsNext } from "../scene";
+import { bossAfter, facingNext, jumpsNext, middleFacing } from "../scene";
 import { askedZone } from "../scoring";
 import { activeSeg, type FightState, jumpTime, lookHold } from "./clock";
-import { GREEN_FOR, RESULT_SHOW } from "./times";
+import { GREEN_FOR, RESULT_SHOW, SEG_STAYS } from "./times";
 
 /** Between mechanics the arena is empty. While the fight splits it (`Fight.platforms`), it is
     two platforms until it joins again. */
@@ -114,7 +114,8 @@ function sceneOnClock(s: FightState, seg: FightSeg | null): { scene: Scene; key:
 }
 
 /** Where the boss stands and faces at the fight clock's time, on the scene `sc` of segment `seg`,
-    with `answered` steps answered, the last one hit at `lastHit`. `key` changes when he moves or
+    with `answered` steps answered, the last one hit at `lastHit`. He always faces a way: where
+    the mechanic gives him none, he faces as middleFacing says. `key` changes when he moves or
     turns. */
 function bossOnClock(
   s: FightState,
@@ -123,6 +124,29 @@ function bossOnClock(
   answered: number,
   lastHit: number,
 ): { boss: Boss | null; key: string } {
+  const placed = bossPlaced(s, seg, sc, answered, lastHit);
+  const boss = placed.boss && placed.boss.f == null ? { ...placed.boss, f: middleFacing(s.fight, s.t) } : placed.boss;
+  return { boss, key: `${placed.key}:${boss?.f}` };
+}
+
+/** The boss of a crowd mechanic on the clock at time t (Fight.crowd), which you do not play, as
+    its scene places him once its hits so far have gone off. It places him when you play nothing
+    then, and when it turns him step by step (bossByStep) and the mechanic you play beside it does
+    not (in M11S the OT waits through the first Great Wall of Fire while the boss follows the MT).
+    Else null. */
+function crowdBoss(f: Fight, t: number, seg: FightSeg | null): { boss: Boss | null; key: string } | null {
+  const crowd = (f.crowd ?? []).find((c) => t >= c.from && t <= c.due[c.due.length - 1] + SEG_STAYS);
+  if (!crowd || (seg && (!crowd.scene.bossByStep || seg.scene.bossByStep))) return null;
+  const hits = crowd.due.filter((at) => t >= at).length;
+  const sc = crowd.scene;
+  const boss = sc.bossByStep ? sc.bossByStep(hits) : sc.boss ? rotOverlay(sc.boss, crowd.quarterTurns) : null;
+  return { boss, key: `crowd${crowd.from}:${hits}` };
+}
+
+/** Where the mechanic on the clock places the boss, and his facing if it gives one (bossOnClock). */
+function bossPlaced(s: FightState, seg: FightSeg | null, sc: Scene, answered: number, lastHit: number): { boss: Boss | null; key: string } {
+  const crowd = crowdBoss(s.fight, s.t, seg);
+  if (crowd) return crowd;
   const stay = seg ? null : bossBetween(s.fight, s.t);
   if (stay) return { boss: stay.boss, key: `stay${stay.si}` };
   const turned = Boolean(seg?.turn && s.t >= seg.turn.at);
