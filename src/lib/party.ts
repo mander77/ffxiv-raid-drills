@@ -30,7 +30,7 @@ const NAMES = {
 
 /** A role you can pick: a role of a job type in READY_JOB_TYPES. byRole (lib/roles.ts) needs a value for each. */
 // TS note: an indexed access type. NAMES[ReadyJobType] is the pair of names of each ready job type, and
-// [number] is any entry of that pair, so ReadyRole is "H1" | "H2" today.
+// [number] is any entry of that pair, so ReadyRole is every role of the ready job types.
 export type ReadyRole = (typeof NAMES)[ReadyJobType][number];
 
 /** The roles you can pick, in the order of READY_JOB_TYPES. Tests run every drill for each one. */
