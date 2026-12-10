@@ -188,7 +188,10 @@ Zustand keeps the state that more than one page needs, saved in the browser
 [src/App.tsx](../src/App.tsx) holds the routes (React Router). Every fight page sits under
 `/:fight?`, inside `FightGate`: `watch/:code?/:picks?`, `learn/:card?`, `practice/:drill?/:code?`,
 `challenge/:mode?` and `sheet`. `scopeOf` ([src/lib/fightScope.ts](../src/lib/fightScope.ts))
-reads the fight from the address. The tabs are listed in [src/lib/tabs.ts](../src/lib/tabs.ts).
+reads the fight from the address. The tabs are listed in [src/lib/tabs.ts](../src/lib/tabs.ts),
+each with its route pattern, and App draws every tab's page but Home inside one layout route,
+`TabLayout` ([src/components/TabLayout.tsx](../src/components/TabLayout.tsx)): the page's
+`<main>`, its `<h1>` and the tab's intro, with the page in its `<Outlet>`.
 
 - The player's address holds its fight: `/watch/<code>[/<picks>][?t=<seconds>]`. `playerLink`
   ([src/lib/watch.ts](../src/lib/watch.ts)) writes it, and `/watch` alone opens a new fight with

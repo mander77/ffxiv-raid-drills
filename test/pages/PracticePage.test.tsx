@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 const open = (path: string) =>
   openRoute(path, {
-    "/practice/:drill?/:code?": <PracticePage />,
+    "/practice": <PracticePage />,
   });
 const arena = (): Element => screen.getByRole("img", { name: /Arena map/ });
 const clickAt = (p: Point): boolean => fireEvent.click(arena(), { clientX: p[0], clientY: p[1] });
@@ -47,7 +47,7 @@ test("Practice with no mechanic opens the first one with a new pattern code", ()
 test("a fight with no mechanics for your job type says so, and does not break", () => {
   // Every mechanic of the test fight, played by the tanks only: a healer has none.
   const tanksOnly = { ...TEST_FIGHT, drills: TEST_FIGHT.drills.map((d) => ({ ...d, jobTypes: ["Tank" as const] })) };
-  openRoute("/practice", { "/practice/:drill?/:code?": <PracticePage /> }, tanksOnly);
+  openRoute("/practice", { "/practice": <PracticePage /> }, tanksOnly);
   assert.ok(screen.getByText("Not yet available for your role."));
   assert.equal(where(), "/practice");
 });

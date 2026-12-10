@@ -104,6 +104,8 @@ export function HomePage() {
   return (
     <main>
       <PageTitle />
+      {/* The page's one <h1>, for a screen reader only: the tab bar shows the tab. */}
+      <h1 className="sr-only">Home</h1>
       <PageContainer className="space-y-10 py-6">
         {/* The banner: a gradient from the top left, sage in light mode and pale green in dark mode
             (the banner colour in app.css), with a Learn card's answer picture in a frame: white in light

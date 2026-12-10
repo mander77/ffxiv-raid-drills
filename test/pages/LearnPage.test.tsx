@@ -36,7 +36,7 @@ const open = (path: string) =>
   openRoute(
     path,
     {
-      "/learn/:card?": <LearnPage />,
+      "/learn": <LearnPage />,
     },
     WITH_PREVIEWS,
   );

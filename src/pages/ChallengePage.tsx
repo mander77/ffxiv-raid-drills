@@ -7,12 +7,10 @@ import { Navigate, useLocation, useNavigate, useParams } from "react-router";
 import { ChallengeStart } from "../components/fight/ChallengeStart";
 import { QuickRound } from "../components/fight/QuickRound";
 import { RunScore } from "../components/fight/RunScore";
-import { PageContainer } from "../components/PageContainer";
 import { PageTitle } from "../components/PageTitle";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
 import { newCode } from "../lib/random";
-import { tabOf } from "../lib/tabs";
 import { playerLink } from "../lib/watch";
 import { useRoleStore } from "../stores/role";
 import { choicesOf, useSettingsStore } from "../stores/settings";
@@ -111,13 +109,10 @@ export function ChallengePage() {
   else return <Navigate to={link("/challenge")} replace />;
 
   return (
-    <main>
+    <>
       <PageTitle detail={title} />
-      <PageContainer className="space-y-6 py-6">
-        <p className="text-muted-foreground">{tabOf("/challenge")?.lede}</p>
-        {body}
-      </PageContainer>
-    </main>
+      {body}
+    </>
   );
 }
 

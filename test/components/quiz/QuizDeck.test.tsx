@@ -30,7 +30,7 @@ const open = (path: string) =>
   openRoute(
     path,
     {
-      "/learn/:card?": <QuizDeck tab="learn" items={CARDS} chips={CHIPS} chipLabel="Go to a Mechanic" />,
+      "/learn": <QuizDeck tab="learn" items={CARDS} chips={CHIPS} chipLabel="Go to a Mechanic" />,
     },
     FIGHT,
   );
@@ -53,7 +53,7 @@ test("a chip goes to the first card of its group", async () => {
 });
 
 test("a tab with no cards says so, and does not break", () => {
-  openRoute("/learn", { "/learn/:card?": <QuizDeck tab="learn" items={[]} chips={[]} chipLabel="Go to a Mechanic" /> });
+  openRoute("/learn", { "/learn": <QuizDeck tab="learn" items={[]} chips={[]} chipLabel="Go to a Mechanic" /> });
   assert.ok(screen.getByText("Not yet available for this fight."));
   assert.equal(where(), "/learn");
 });

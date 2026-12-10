@@ -3,17 +3,19 @@
 // address opens Home. The tabs' pages belong to a fight: the address may start with the fight's
 // id (/m11s/learn), and FightContext tells every component below which fight it is on.
 // Home loads with the app. Every other page loads only when you first open it, from its own file.
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, type ReactNode, Suspense, useMemo } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router";
 import { FightGate } from "./components/FightGate";
 import { Footer } from "./components/Footer";
 import { Header } from "./components/Header";
 import { PageErrorBoundary } from "./components/PageErrorBoundary";
+import { TabLayout } from "./components/TabLayout";
 import { ThemeProvider } from "./components/ThemeProvider";
 import { Toasts } from "./components/Toasts";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { useScrollToTopOnNewTab } from "./hooks/useScrollToTopOnNewTab";
 import { FightContext, scopeOf, withoutFight } from "./lib/fightScope";
+import { TABS, type TabPath } from "./lib/tabs";
 import { HomePage } from "./pages/HomePage";
 
 // TS note: import() loads a module when the code runs, not when the app starts, and Vite builds
@@ -35,6 +37,16 @@ const PracticePage = lazy(PAGE_LOADS.practice);
 const ChallengePage = lazy(PAGE_LOADS.challenge);
 const CheatSheetPage = lazy(PAGE_LOADS.sheet);
 const StylesPage = lazy(() => import("./pages/StylesPage").then((m) => ({ default: m.StylesPage })));
+
+/** Each tab's page. A tab with no page here does not type check. */
+const TAB_PAGES: Record<TabPath, ReactNode> = {
+  "/": <HomePage />,
+  "/watch": <WatchPage />,
+  "/learn": <LearnPage />,
+  "/practice": <PracticePage />,
+  "/challenge": <ChallengePage />,
+  "/sheet": <CheatSheetPage />,
+};
 
 /** Starts loading the page file of a fight address, if it has one: "/m11s/practice/..." starts
     PracticePage's. Home is in the app's own file. */
@@ -73,15 +85,15 @@ export function App() {
                 <Suspense fallback={<PageLoading />}>
                   <Routes>
                     <Route path="/styles" element={<StylesPage />} />
-                    {/* TS note: ":card?" is an optional part of the address, read with useParams().
-                    ":fight?" makes each page work with and without the fight's id in front. */}
+                    {/* ":fight?" makes each page work with and without the fight's id in front. */}
                     <Route path="/:fight?" element={<FightGate />}>
-                      <Route index element={<HomePage />} />
-                      <Route path="watch/:code?/:picks?" element={<WatchPage />} />
-                      <Route path="learn/:card?" element={<LearnPage />} />
-                      <Route path="practice/:drill?/:code?" element={<PracticePage />} />
-                      <Route path="challenge/:mode?" element={<ChallengePage />} />
-                      <Route path="sheet" element={<CheatSheetPage />} />
+                      <Route index element={TAB_PAGES["/"]} />
+                      {/* A route with no path is a layout: every tab but Home draws inside TabLayout.
+                          Each tab's route pattern is in lib/tabs.ts. */}
+                      <Route element={<TabLayout />}>
+                        {/* TS note: `"route" in t` narrows t to the tabs that have a route. */}
+                        {TABS.map((t) => "route" in t && <Route key={t.path} path={t.route} element={TAB_PAGES[t.path]} />)}
+                      </Route>
                     </Route>
                     <Route path="*" element={<Navigate to="/" replace />} />
                   </Routes>

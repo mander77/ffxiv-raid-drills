@@ -52,7 +52,7 @@ describe("LearnPage", () => {
   beforeEach(() => {
     resetStores();
   });
-  const open = (path: string) => openRoute(path, { "/learn/:card?": <LearnPage /> }, M11S);
+  const open = (path: string) => openRoute(path, { "/learn": <LearnPage /> }, M11S);
   /** The answer buttons, in the order shown. */
   const answers = (): HTMLElement[] => screen.getAllByRole("button").filter((b) => /^\d/.test(b.textContent ?? ""));
 
@@ -181,7 +181,7 @@ describe("ChallengePage", () => {
     resetStores();
     useSettingsStore.setState({ secs: 6, pauseAtMechanics: false, choices: {}, speed: 1 });
   });
-  const open = (path: string) => openRoute(path, { "/challenge/:mode?": <ChallengePage /> }, M11S);
+  const open = (path: string) => openRoute(path, { "/challenge": <ChallengePage /> }, M11S);
 
   test("a quick round asks 12 timed cards, and an answer counts in its score only", async () => {
     open("/challenge");
@@ -208,7 +208,7 @@ describe("WatchPage", () => {
     resetStores();
     useSettingsStore.setState({ choices: {}, speed: 1 });
   });
-  const open = (path: string) => openRoute(path, { "/watch/:code?/:picks?": <WatchPage /> }, M11S);
+  const open = (path: string) => openRoute(path, { "/watch": <WatchPage /> }, M11S);
 
   test("a shared link opens the player paused at its moment, on its mechanic", () => {
     open("/watch/K7Q2?t=46");
@@ -274,7 +274,7 @@ describe("Practice to Watch", () => {
 
   test("Watch in the Fight opens a fight that has the mechanic, paused on it, even when your picks leave it out", async () => {
     // A Ranged tester practiced Ecliptic Stampede: Puddles, and their random fight had none.
-    openRoute("/practice/m-ecl-start/K7Q2", { "/practice/:drill?/:code?": <PracticePage />, "/watch/:code?/:picks?": <WatchPage /> }, M11S);
+    openRoute("/practice/m-ecl-start/K7Q2", { "/practice": <PracticePage />, "/watch": <WatchPage /> }, M11S);
     await userEvent.setup().click(screen.getByRole("button", { name: "Watch in the Fight" }));
     assert.match(where(), /^\/watch\/\w{4}\/[^?]*wall=(north|south)[^?]*\?t=[\d.]+$/);
     assert.ok(await screen.findByRole("heading", { name: "Ecliptic Stampede: Puddles" }));

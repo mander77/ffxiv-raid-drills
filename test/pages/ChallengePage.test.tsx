@@ -22,7 +22,7 @@ beforeEach(() => {
 });
 const open = (path: InitialEntry) =>
   openRoute(path, {
-    "/challenge/:mode?": <ChallengePage />,
+    "/challenge": <ChallengePage />,
   });
 
 test("the start screen offers the quick round and the full fight", () => {

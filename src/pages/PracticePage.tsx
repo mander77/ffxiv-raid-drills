@@ -4,7 +4,6 @@
 // opens another one. Watch in the Fight opens the mechanic on the Watch tab.
 import { useEffect, useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
-import { PageContainer } from "../components/PageContainer";
 import { PageTitle } from "../components/PageTitle";
 import { DrillScreen } from "../components/practice/DrillScreen";
 import { RoundDone } from "../components/RoundDone";
@@ -12,7 +11,6 @@ import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
 import { buildPattern, canChange, drillsFor } from "../lib/practice";
 import { isCode, newCode } from "../lib/random";
-import { tabOf } from "../lib/tabs";
 import { mechanicLink } from "../lib/watch";
 import { roundOf, useProgressStore } from "../stores/progress";
 import { useRoleStore } from "../stores/role";
@@ -54,18 +52,13 @@ export function PracticePage() {
     if (item) visit(fightId, "practice", item.id);
   }, [item, fightId, visit]);
 
-  const lede = <p className="text-muted-foreground">{tabOf("/practice")?.lede}</p>;
-
   // A fight with no mechanics for your job type yet: say so, as there is no first one to open.
   if (inOrder.length === 0) {
     return (
-      <main>
+      <>
         <PageTitle />
-        <PageContainer className="space-y-6 py-6">
-          {lede}
-          <p>Not yet available for your role.</p>
-        </PageContainer>
-      </main>
+        <p>Not yet available for your role.</p>
+      </>
     );
   }
 
@@ -74,20 +67,17 @@ export function PracticePage() {
     if (round.finished) {
       const mine = round.role === role;
       return (
-        <main>
+        <>
           <PageTitle detail="Round Done" />
-          <PageContainer className="space-y-6 py-6">
-            {lede}
-            <RoundDone
-              correct={mine ? round.correct : 0}
-              done={mine ? round.done : 0}
-              onAgain={() => {
-                newRound(fightId, "practice");
-                navigate(withNewCode(inOrder[0].id));
-              }}
-            />
-          </PageContainer>
-        </main>
+          <RoundDone
+            correct={mine ? round.correct : 0}
+            done={mine ? round.done : 0}
+            onAgain={() => {
+              newRound(fightId, "practice");
+              navigate(withNewCode(inOrder[0].id));
+            }}
+          />
+        </>
       );
     }
     return <Navigate to={link(`/practice/${round.current ?? inOrder[0].id}/${fresh}`)} replace />;
@@ -114,26 +104,23 @@ export function PracticePage() {
   }
 
   return (
-    <main>
+    <>
       <PageTitle detail={item.title} />
-      <PageContainer className="space-y-6 py-6">
-        {lede}
-        <DrillScreen
-          tryKey={`${item.id}-${okCode}-${role}-${tries}`}
-          item={item}
-          pattern={pattern}
-          index={i}
-          count={inOrder.length}
-          canChange={canChange(item)}
-          onScore={(correct) => record({ fightId, role, id: item.id, correct, tab: "practice" })}
-          onNextMechanic={goNext}
-          onReset={() => setTries((t) => t + 1)}
-          onNewPattern={() => navigate(withNewCode(item.id))}
-          onWatch={() => handleWatch(item.id)}
-          onReplaySpawns={() => setTries((t) => t + 1)}
-          onPick={(id) => navigate(withNewCode(id))}
-        />
-      </PageContainer>
-    </main>
+      <DrillScreen
+        tryKey={`${item.id}-${okCode}-${role}-${tries}`}
+        item={item}
+        pattern={pattern}
+        index={i}
+        count={inOrder.length}
+        canChange={canChange(item)}
+        onScore={(correct) => record({ fightId, role, id: item.id, correct, tab: "practice" })}
+        onNextMechanic={goNext}
+        onReset={() => setTries((t) => t + 1)}
+        onNewPattern={() => navigate(withNewCode(item.id))}
+        onWatch={() => handleWatch(item.id)}
+        onReplaySpawns={() => setTries((t) => t + 1)}
+        onPick={(id) => navigate(withNewCode(id))}
+      />
+    </>
   );
 }
