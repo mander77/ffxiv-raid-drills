@@ -2,7 +2,7 @@
 
 import { fullCircle, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
 import { CENTER, dist, inArena } from "../../../../../lib/geometry";
-import { isTank, markJobType, partyBy, partyOf } from "../../../../../lib/party";
+import { isTank, partyBy, partyOf } from "../../../../../lib/party";
 import { random } from "../../../../../lib/random";
 import { restSpot } from "../../../../../lib/rest";
 import { byJobType, byLp } from "../../../../../lib/roles";
@@ -377,7 +377,7 @@ export function eclipticFreeScene(s: EclBaiter, corner: EclCorner, meteors: EclM
     tethers: {
       you: {
         portal,
-        you: { t: "mark", x: tower[0], y: tower[1], label: s, jobType: markJobType(partyOf(s).jobType) },
+        you: { t: "mark", x: tower[0], y: tower[1], label: s },
         fromStep: 3,
         fixed: true,
       },
@@ -649,7 +649,7 @@ export function tankEclScene(s: Role, corner: EclCorner, meteors: EclMeteors): S
     party: { role: s, start: Object.fromEntries(BAITERS.map((w) => [w, ECL_START[w]])) },
     ecl: plan,
     // Your tether shows from the tether step (index 3) and follows you, as for a healer or ranged.
-    tethers: { you: { portal, you: { t: "mark", x: tower[0], y: tower[1], label: s, jobType: "T" }, fromStep: 3, fixed: true } },
+    tethers: { you: { portal, you: { t: "mark", x: tower[0], y: tower[1], label: s }, fromStep: 3, fixed: true } },
     steps: [
       {
         question: "Ecliptic Stampede starts. Where do you stand?",

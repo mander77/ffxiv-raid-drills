@@ -36,7 +36,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
 
   test("finishFight sorts the mechanics in time order and drops your own mark, whatever the fight gives", () => {
     const f = data.fullFight.build("H1", "K7Q2", data.fullFight.random);
-    const you = { t: "mark", x: 50, y: 50, label: "H1", jobType: "H" } as const;
+    const you = { t: "mark", x: 50, y: 50, label: "H1" } as const;
     const given = [...f.segs].reverse().map((seg) => ({ ...seg, scene: { ...seg.scene, overlays: [...seg.scene.overlays, you] } }));
     const again = finishFight({ ...f, segs: given }, "H1", data);
     expect(again.segs.map((seg) => seg.from)).toEqual(f.segs.map((seg) => seg.from));

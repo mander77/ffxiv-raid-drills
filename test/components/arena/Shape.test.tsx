@@ -1,9 +1,10 @@
-// How Shape draws a piece, on the made-up test fight: a rock at the fight's rock radius, and the
-// shadow a rock casts. M11S's own rocks are in test/data/fights/m11s/arenaPictures.test.tsx.
+// How Shape draws a piece, on the made-up test fight: a player's mark in its role's colour, a rock
+// at the fight's rock radius, and the shadow a rock casts. M11S's own rocks are in test/data/fights/m11s/arenaPictures.test.tsx.
 import { assert, test } from "vitest";
 import { Shape } from "../../../src/components/arena/Shape";
 import { standardAttacks } from "../../../src/lib/attacks";
 import { dist } from "../../../src/lib/geometry";
+import { markJobType, partyOf, ROLE_NAMES } from "../../../src/lib/party";
 import type { Overlay, Point } from "../../../src/types";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render } from "../../render";
@@ -53,6 +54,13 @@ function edgeDist(a: Point, b: Point, c: Point): number {
 
 /** The polygon's edges, each as its two corners. */
 const edgesOf = (poly: readonly Point[]): [Point, Point][] => poly.map((p, i) => [p, poly[(i + 1) % poly.length]]);
+
+// A mark has no role for a screen reader to find, so the test reads its colour class (arena.css).
+test.each(ROLE_NAMES)("%s's mark shows its role, in its job type's colour", (role) => {
+  const g = drawn({ t: "mark", x: 50, y: 50, label: role }).querySelector("g.mk");
+  assert.equal(g?.textContent, role);
+  assert.isTrue(g?.classList.contains(markJobType(partyOf(role).jobType)));
+});
 
 test("a rock is drawn at the size it blocks: never smaller, and not much bigger", () => {
   const [rock] = polygonsOf({ t: "rock", x: ROCK[0], y: ROCK[1] });

@@ -5,7 +5,7 @@
 import type {
   Boss,
   Drill,
-  MarkJobType,
+  MarkOverlay,
   Overlay,
   Picture,
   Point,
@@ -20,15 +20,14 @@ import type {
 } from "../types";
 import { TARGET_R } from "./drawSizes";
 import { CENTER, polar, stepZone, zoneCenter } from "./geometry";
-import { markJobType, partyOf, ROLE_NAMES } from "./party";
+import { partyOf, ROLE_NAMES } from "./party";
 import { partyNow, stackedAt } from "./partyRoute";
 import { withSeed } from "./random";
 
 /* ---------- pieces ---------- */
-/** A player in a list of marks: the label the mark shows, and its job type colour. */
-export type Who = [string, MarkJobType];
 export const tag = (x: number, y: number, s: string): Overlay => ({ t: "tag", x, y, text: s });
-export const mark = (x: number, y: number, l: string, r: MarkJobType): Overlay => ({ t: "mark", x, y, label: l, jobType: r });
+/** A player's mark at (x, y): it shows the role, in its job type's colour. */
+export const mark = (x: number, y: number, label: Role): MarkOverlay => ({ t: "mark", x, y, label });
 export const target = (p: Point): Overlay => ({ t: "target", x: p[0], y: p[1] });
 /** The point r units from c, a degrees clockwise from north. */
 export const at = polar;
@@ -52,56 +51,31 @@ export const say = (text: string, y = 94): Overlay => tag(50, y, text);
 export const STILL: Boss = { x: 50, y: 50, f: null };
 
 /* ---------- the party ---------- */
-export const ALL: Who[] = [
-  ["MT", "T"],
-  ["OT", "T"],
-  ["M1", "D"],
-  ["M2", "D"],
-  ["H1", "H"],
-  ["H2", "H"],
-  ["R1", "D"],
-  ["R2", "D"],
-];
+// The order places the marks in a cluster or a ring, so it stays as the pictures were drawn:
+// the melee before the healers, unlike ROLE_NAMES.
+export const ALL: readonly Role[] = ["MT", "OT", "M1", "M2", "H1", "H2", "R1", "R2"];
 export const TANKS = ALL.slice(0, 2),
   NONTANK = ALL.slice(2);
-export const G1: Who[] = [
-    ["MT", "T"],
-    ["H1", "H"],
-    ["M1", "D"],
-    ["R1", "D"],
-  ],
-  G2: Who[] = [
-    ["OT", "T"],
-    ["H2", "H"],
-    ["M2", "D"],
-    ["R2", "D"],
-  ];
+/** Each light party, in ROLE_NAMES order: the tank, the healer, the melee and the ranged. */
+export const G1: readonly Role[] = ROLE_NAMES.filter((x) => partyOf(x).lp === 1),
+  G2: readonly Role[] = ROLE_NAMES.filter((x) => partyOf(x).lp === 2);
 /** Pairs: a support with a DPS. */
-export const PAIRED: Who[] = [
-  ["MT", "T"],
-  ["M1", "D"],
-  ["OT", "T"],
-  ["M2", "D"],
-  ["H1", "H"],
-  ["R1", "D"],
-  ["H2", "H"],
-  ["R2", "D"],
-];
+export const PAIRED: readonly Role[] = ["MT", "M1", "OT", "M2", "H1", "R1", "H2", "R2"];
 /** Player marks packed in rows of `cols` around c: a stack. */
-export function cluster(c: Point, who: Who[] = ALL, cols = 4): Overlay[] {
+export function cluster(c: Point, who: readonly Role[] = ALL, cols = 4): Overlay[] {
   const rows = Math.ceil(who.length / cols),
     gap = 5.6;
-  return who.map(([l, r], i) => {
+  return who.map((l, i) => {
     const row = Math.floor(i / cols),
       n = Math.min(cols, who.length - row * cols);
-    return mark(c[0] + ((i % cols) - (n - 1) / 2) * gap, c[1] + (row - (rows - 1) / 2) * gap, l, r);
+    return mark(c[0] + ((i % cols) - (n - 1) / 2) * gap, c[1] + (row - (rows - 1) / 2) * gap, l);
   });
 }
-// TS note: `mark(...at(a, r, c), l, jobType)` spreads the Point tuple into the x and y parameters.
+// TS note: `mark(...at(a, r, c), l)` spreads the Point tuple into the x and y parameters.
 // TypeScript allows it because it knows a Point has exactly two numbers.
 /** Player marks on a ring of radius r around c, from angle a0, `step` degrees apart. */
-export const ring = (who: Who[], r: number, a0 = 0, step = 360 / who.length, c: Point = CENTER): Overlay[] =>
-  who.map(([l, jobType], i) => mark(...at(a0 + i * step, r, c), l, jobType));
+export const ring = (who: readonly Role[], r: number, a0 = 0, step = 360 / who.length, c: Point = CENTER): Overlay[] =>
+  who.map((l, i) => mark(...at(a0 + i * step, r, c), l));
 /** The pairs, two marks side by side at each spot. */
 export const pairsAt = (spots: Point[]): Overlay[][] => spots.map((p, i) => cluster(p, PAIRED.slice(i * 2, i * 2 + 2), 2));
 /** Where the player marks in a list stand. */
@@ -123,7 +97,7 @@ export const show = (pieces: Overlay[], zones: ZoneShape[] = []): Preview => ({ 
 /** A preview with the attack it assumes drawn under it. */
 export const hit = (p: Preview, attack: Overlay[]): Preview => ({ pieces: [...attack, ...p.pieces], zones: p.zones });
 /** Your own mark. */
-export const you = (s: Role, p: Point): Overlay => mark(p[0], p[1], s, markJobType(partyOf(s).jobType));
+export const you = (s: Role, p: Point): Overlay => mark(p[0], p[1], s);
 /** You at p, with that spot circled. */
 export const youAt = (s: Role, p: Point, r = 5, more: Overlay[] = []): Preview => show([you(s, p), ...more], [circle(p, r)]);
 /** You in zone z: at `p` when the zone has a best spot (see Step.stand), else at its shown spot. */
@@ -166,13 +140,11 @@ export function drillPicture(
   // players with a start spot from the start, and those with a spot of their own after the
   // answer. The other pictures draw their own players.
   const legacy = opts.legacy;
-  const start = !legacy
-    ? []
-    : Object.entries(sc.party?.start ?? {}).map(([l, p]) => mark(p[0], p[1], l, markJobType(partyOf(l as Role).jobType)));
+  const start = !legacy ? [] : Object.entries(sc.party?.start ?? {}).map(([l, p]) => mark(p[0], p[1], l as Role));
   const placed = !legacy?.after
     ? []
     : Object.entries(st.party ?? {}).flatMap(([l, p]) =>
-        p === "you" || l in (sc.party?.start ?? {}) ? [] : [mark(p[0], p[1], l, markJobType(partyOf(l as Role).jobType))],
+        p === "you" || l in (sc.party?.start ?? {}) ? [] : [mark(p[0], p[1], l as Role)],
       );
   // The other players after the step, from a build of its own with a fixed seed, so the picture is
   // the same every time. A drill's random parts move only the others.

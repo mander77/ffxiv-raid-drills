@@ -45,9 +45,9 @@ const VOID_RESULTS = asDrops(PUDDLES);
     drill's stack spot for these puddles (nextPuddle), moved up a unit so the marks clear waymark C. */
 const STACK_SPOT: Point = [48, 66];
 const stackedMarks = cluster(STACK_SPOT, ALL);
-/** Where a job type stands in that stack. */
-const inStack = (l: string): Point => {
-  const i = ALL.findIndex((w) => w[0] === l),
+/** Where a role stands in that stack. */
+const inStack = (l: Role): Point => {
+  const i = ALL.indexOf(l),
     m = stackedMarks[i];
   return m.t === "mark" ? [m.x, m.y] : STACK_SPOT;
 };
@@ -100,7 +100,7 @@ const TAG_OUT = 7;
 /** These Learn pictures, by card id. */
 export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
   "k-void": (s) => {
-    const mine = ALL.findIndex((w) => w[0] === s),
+    const mine = ALL.indexOf(s),
       edge = at(22.5 + mine * 45, 40),
       spread = ring(ALL, 40, 22.5, 45),
       stack = cluster([50, 36]);
@@ -127,7 +127,7 @@ export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
   },
   "k-void-target": (s) => {
     const me = inStack(roleName({ lp: partyOf(s).lp, jobType: "Healer" })),
-      stackOn = (l: string): Overlay[] => [crushingComet(inStack(l)), target(inStack(l))];
+      stackOn = (l: Role): Overlay[] => [crushingComet(inStack(l)), target(inStack(l))];
     return {
       overlays: [...PUDDLE_PIECES, ...stackedMarks],
       boss: BOSS,
@@ -137,7 +137,7 @@ export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
         show([...stackOn(roleName({ lp: partyOf(s).lp, jobType: "Healer" })), tag(68, 83, "STACK")]),
         show([...stackOn("MT"), tag(68, 83, "STACK")]),
         show([...stackOn("R1"), tag(68, 83, "STACK, RANDOM DPS")]),
-        show([...spreadHits(stackedMarks), ...ALL.map(([l]) => target(inStack(l))), tag(68, 83, "8 STACKS")]),
+        show([...spreadHits(stackedMarks), ...ALL.map((l) => target(inStack(l))), tag(68, 83, "8 STACKS")]),
       ],
     };
   },
@@ -256,7 +256,7 @@ export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
         show([...spreadHits([...marks, me]), ...marks, me], [gaps]),
         show([...ps.map((p) => puddle(p)), stackHit(stacked), ...stacked]),
         show([...pairs.map((p) => stackHit(p)), ...pairs.flat()]),
-        show([fakeCircle(VOID_2_FRONT, FAKE.buster), mark(...VOID_2_FRONT, "MT", "T"), target(VOID_2_FRONT), say("TANK BUSTER", 94)]),
+        show([fakeCircle(VOID_2_FRONT, FAKE.buster), mark(...VOID_2_FRONT, "MT"), target(VOID_2_FRONT), say("TANK BUSTER", 94)]),
       ],
     };
   },
@@ -284,7 +284,7 @@ export const VOID_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
         show(stack, [stackZone]),
         show([...spreadHits([...marks, me]), ...marks, me]),
         show([...pairs.map((p) => stackHit(p)), ...pairs.flat()]),
-        show([fakeCircle(VOID_2_FRONT, FAKE.buster), mark(...VOID_2_FRONT, "MT", "T"), target(VOID_2_FRONT), say("TANK BUSTER", 94)]),
+        show([fakeCircle(VOID_2_FRONT, FAKE.buster), mark(...VOID_2_FRONT, "MT"), target(VOID_2_FRONT), say("TANK BUSTER", 94)]),
       ],
     };
   },

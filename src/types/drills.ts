@@ -1,6 +1,6 @@
 // Practice drills: steps, scenes and drills.
 
-import type { Boss, Overlay } from "./overlays";
+import type { Boss, MarkOverlay, Overlay } from "./overlays";
 import type { JobType, Role } from "./party";
 import type { PlatformSide, Point, Zone } from "./zones";
 
@@ -151,7 +151,7 @@ export interface Scene {
       clock takes them off at that hit. Practice keeps them on the answer, to show where each one
       stretched to or who took it; one a player takes goes once the next question is asked. */
   tethers?: {
-    you?: { portal: Point; you: Extract<Overlay, { t: "mark" }>; fromStep?: number; fixed?: boolean };
+    you?: { portal: Point; you: MarkOverlay; fromStep?: number; fixed?: boolean };
     party?: Partial<Record<Role, Point>>;
     take?: { fromStep?: number; lines: readonly TakeTether[] };
     resolve?: number;
@@ -164,7 +164,7 @@ export interface Scene {
       stack's hits. `also` are other players of the party with the same marker (the other
       healer's meteor), and with `all` every player has one (Comet): each where they stand. */
   headMark?: {
-    on: Extract<Overlay, { t: "mark" }>;
+    on: MarkOverlay;
     you: boolean;
     n?: number;
     stepIndex?: number;

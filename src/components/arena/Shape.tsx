@@ -14,6 +14,7 @@ import {
   tagBox,
 } from "../../lib/drawSizes";
 import { round2 } from "../../lib/geometry";
+import { markJobType, partyOf } from "../../lib/party";
 import type { Overlay, Point } from "../../types";
 import { Aim } from "./marks/Aim";
 import { LineStackArrows } from "./marks/LineStackArrows";
@@ -170,7 +171,7 @@ export function Shape({ overlay: o }: ShapeProps) {
       return <OrderMark x={o.x} y={o.y} n={o.n} />;
     case "mark":
       return (
-        <g className={`mk ${o.jobType}`}>
+        <g className={`mk ${markJobType(partyOf(o.label).jobType)}`}>
           <rect x={round2(o.x - MARK_HALF)} y={round2(o.y - MARK_HALF)} width={MARK_HALF * 2} height={MARK_HALF * 2} rx=".9" />
           <text x={round2(o.x)} y={round2(o.y)}>
             {o.label}

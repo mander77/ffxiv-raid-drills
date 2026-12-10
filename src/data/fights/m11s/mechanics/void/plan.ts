@@ -25,11 +25,11 @@ export const FIRST_PUDDLE: Point = [50, 50 - OUTSIDE];
    Each puddle goes off VOID_PUDDLE.life (3) seconds after it drops (BossMod: Cometite, 3.0 s
    cast) and then it is gone. The last one goes off 2 seconds before Comet, so by the spread
    every puddle is gone: the spread does not check them, and the map fades them (puddlesOff). */
-const FIXED_SPREAD: { l: string; r: "T" | "D"; off: Point; dir: string }[] = [
-  { l: "MT", r: "T", off: [-15, -15], dir: COMET_FIXED.MT },
-  { l: "OT", r: "T", off: [15, -15], dir: COMET_FIXED.OT },
-  { l: "M1", r: "D", off: [-15, 15], dir: COMET_FIXED.M1 },
-  { l: "M2", r: "D", off: [15, 15], dir: COMET_FIXED.M2 },
+const FIXED_SPREAD: { l: Role; off: Point; dir: string }[] = [
+  { l: "MT", off: [-15, -15], dir: COMET_FIXED.MT },
+  { l: "OT", off: [15, -15], dir: COMET_FIXED.OT },
+  { l: "M1", off: [-15, 15], dir: COMET_FIXED.M1 },
+  { l: "M2", off: [15, 15], dir: COMET_FIXED.M2 },
 ];
 /** The offset o, turned f degrees clockwise. */
 const turned = (o: Point, f: number): Point => {
@@ -40,7 +40,7 @@ const turned = (o: Point, f: number): Point => {
     by a fraction of a unit; it stays on the edge, since nobody stands past the wall. */
 const onArena = (p: Point): Point => [Math.min(100, Math.max(0, p[0])), Math.min(100, Math.max(0, p[1]))];
 /** The tank and melee spread spots around a boss at c, facing f. */
-export const fixedAround = (c: Point, f = 0): Array<{ l: string; r: "T" | "D"; p: Point; dir: string }> =>
+export const fixedAround = (c: Point, f = 0): Array<{ l: Role; p: Point; dir: string }> =>
   FIXED_SPREAD.map((m) => ({ ...m, p: onArena(addVec(c, turned(m.off, f))) }));
 /** The open ground in front of, right of, behind and left of a boss at c facing f, between the fixed spots. */
 const gapsAround = (c: Point, f = 0): Point[] =>
@@ -85,7 +85,7 @@ export const otherHealer = (s: Role): Role => byHealer<Role>(s, { H1: "H2", H2: 
 export function cometParty(s: Role, c: Point, f: number): PartySpots {
   const spots: PartySpots = { ...openSpots(c, f) };
   delete spots[s];
-  for (const m of fixedAround(c, f)) if (m.l !== s) spots[m.l as Role] = m.p;
+  for (const m of fixedAround(c, f)) if (m.l !== s) spots[m.l] = m.p;
   return spots;
 }
 /** The players who spread to the open gaps, in the order they pick one. */

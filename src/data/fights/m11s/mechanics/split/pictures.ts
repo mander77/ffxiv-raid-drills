@@ -16,7 +16,6 @@ import {
   tag,
   target,
   tether,
-  type Who,
   you,
   youAt,
   youIn,
@@ -61,8 +60,7 @@ const towers23Example = (s: Role): { side: SplitSide; end: SplitEnd } => ({
   end: otherEnd(firstTowerEnd(s)),
 });
 /** The tethered player on an Arena Split example: your light party's tank, or for a tank, its ranged. */
-const tetheredMark = (s: Role, p: Point): Overlay =>
-  isTank(s) ? mark(...p, byLp(s, "R1", "R2"), "D") : mark(...p, byLp(s, "MT", "OT"), "T");
+const tetheredMark = (s: Role, p: Point): Overlay => (isTank(s) ? mark(...p, byLp(s, "R1", "R2")) : mark(...p, byLp(s, "MT", "OT")));
 
 /* The drill scenes the pictures below show, each built one way, so a picture, its other players
    (SPLIT_PARTY) and their tethers always agree. */
@@ -274,9 +272,9 @@ export const SPLIT_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
     // platform depends on the portals; the picture shows light party 1 east and light party 2 west.
     // Each four stacks in close.
     const ROWS = [30, 43, 57, 70],
-      spread = (g: Who[], x: number): Overlay[] => g.map(([l, r], i) => mark(x, ROWS[i], l, r));
+      spread = (g: readonly Role[], x: number): Overlay[] => g.map((l, i) => mark(x, ROWS[i], l));
     // Stacked just north of waymark B or D, so no mark hides it.
-    const stacked = (g: Who[], x: number): Overlay[] => g.map(([l, r], i) => mark(x + (i % 2) * 7, 37 + Math.floor(i / 2) * 7, l, r));
+    const stacked = (g: readonly Role[], x: number): Overlay[] => g.map((l, i) => mark(x + (i % 2) * 7, 37 + Math.floor(i / 2) * 7, l));
     const apart = [...spread(G2, 12), ...spread(G1, 88)],
       s1 = stacked(G1, 67),
       s2 = stacked(G2, 26);

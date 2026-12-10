@@ -61,7 +61,7 @@ const tripleHit = (n: number): Overlay[] => [
 /** The meteor markers on two DPS of the party, `a` and `b`, while the first step is asked: they
     go when the meteors land. `at` is where `a` drops theirs. */
 const meteorBaiters = (a: Role, b: Role, [x, y]: Point): Scene["headMark"] => ({
-  on: { t: "mark", x, y, label: a, jobType: "D" },
+  on: { t: "mark", x, y, label: a },
   also: [b],
   you: false,
   marker: "meteor",
@@ -159,7 +159,7 @@ function meleeFirstMeteor(s: Role): Scene {
     party: { role: s },
     // Both melee carry a meteor marker from the markers until the drop (cactbot's "--Meteor Markers 1--").
     headMark: {
-      on: { t: "mark", x: 50, y: 50, label: s, jobType: "D" },
+      on: { t: "mark", x: 50, y: 50, label: s },
       also: [other],
       you: true,
       stepIndex: 1,
@@ -209,7 +209,7 @@ function secondLineStack(s: Role): Scene {
     party: { role: s, start: { ...firstSetEnds(s), H1: stackedAt("H1", CENTER), H2: stackedAt("H2", CENTER) } },
     // Both healers carry their meteor markers until they drop them.
     headMark: {
-      on: { t: "mark", x: METEOR_ROCKS.nw[0], y: METEOR_ROCKS.nw[1], label: "H1", jobType: "H" },
+      on: { t: "mark", x: METEOR_ROCKS.nw[0], y: METEOR_ROCKS.nw[1], label: "H1" },
       also: ["H2"],
       you: false,
       marker: "meteor",
@@ -268,7 +268,7 @@ function rangedThirdMeteor(s: Role): Scene {
     party: { role: s, start: { ...secondSetEnds(s), ...tethers.tanks } },
     // Both ranged carry a meteor marker from the markers until the drop (cactbot's "--Meteor Markers 3--").
     headMark: {
-      on: { t: "mark", x: 50, y: 50, label: s, jobType: "D" },
+      on: { t: "mark", x: 50, y: 50, label: s },
       also: [other],
       you: true,
       stepIndex: 1,
@@ -453,7 +453,7 @@ function healerSecondMeteor(s: Role): Scene {
     // Both healers carry a meteor marker from the markers until the drop: you, and the other
     // healer, who stands with you, then runs to their drop.
     headMark: {
-      on: { t: "mark", x: 50, y: 50, label: s, jobType: "H" },
+      on: { t: "mark", x: 50, y: 50, label: s },
       also: [otherHealer(s)],
       you: true,
       stepIndex: 1,

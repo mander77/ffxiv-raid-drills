@@ -32,8 +32,7 @@ import { AXE_SPREAD_SPOTS, AXE_TANKS, atAngle, CLOCK, faceApproach, type JumpWea
 import { buildJumpSet, HELD_TAG, heldWeapon, SCYTHE_CLEAVES } from "./scenes";
 
 /** Everyone on their clock spot, r units from c, for a boss facing f (degrees clockwise from north). */
-const clockRing = (r: number, c: Point = CENTER, f = 0): Overlay[] =>
-  ALL.map(([l, jobType]) => mark(...at(f + CLOCK[l], r, c), l, jobType));
+const clockRing = (r: number, c: Point = CENTER, f = 0): Overlay[] => ALL.map((l) => mark(...at(f + CLOCK[l], r, c), l));
 
 /** Powerful Gust from one tornado: its cones on its two baits. */
 function gustsFrom(t: Point): Overlay[] {
@@ -114,10 +113,10 @@ const spotTags = (list: Array<[number, number | "?"]>, jumps = true): Overlay[] 
 ];
 
 /* Raw Steel Trophy: where the tanks and the party stand for each weapon. */
-const TANKS_APART = [mark(37, 36, "MT", "T"), mark(63, 36, "OT", "T")];
-const TANKS_TOGETHER = [mark(AXE_TANKS[0] - 3, AXE_TANKS[1], "MT", "T"), mark(AXE_TANKS[0] + 3, AXE_TANKS[1], "OT", "T")];
+const TANKS_APART = [mark(37, 36, "MT"), mark(63, 36, "OT")];
+const TANKS_TOGETHER = [mark(AXE_TANKS[0] - 3, AXE_TANKS[1], "MT"), mark(AXE_TANKS[0] + 3, AXE_TANKS[1], "OT")];
 /** The axe spread: each of the six at their wtfdig spot (AXE_SPREAD_SPOTS). */
-const AXE_SPREAD = NONTANK.map(([l, r]) => mark(...AXE_SPREAD_SPOTS[l], l, r));
+const AXE_SPREAD = NONTANK.map((l) => mark(...AXE_SPREAD_SPOTS[l], l));
 /** The axe: the tanks share one buster, and the other six spread. */
 const AXE_HITS = [rawSteelBuster(AXE_TANKS), ...spreadHits(AXE_SPREAD, rawSteelImpact)];
 
@@ -244,7 +243,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (s: Role) => Picture>> = {
       options: [
         show(inOrder(W, [0, 1, 2]), [circle(W[0].p, 9)]),
         show([...path([W[2].p]), numAt(W[2], 1), say("ALWAYS THE SWORD FIRST", 8)], [circle(W[2].p, 9)]),
-        show([mark(66, 42, "MT", "T"), ...inOrder(W, [1, 0, 2])], [circle(W[1].p, 9)]),
+        show([mark(66, 42, "MT"), ...inOrder(W, [1, 0, 2])], [circle(W[1].p, 9)]),
         show(W.map((w) => numAt(w, "?"))),
       ],
     };
