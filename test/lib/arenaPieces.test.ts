@@ -1,9 +1,11 @@
 import { assert, describe, test } from "vitest";
 import { arenaPieces } from "../../src/lib/arenaPieces";
-import { rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
+import { dist, rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { answerStep, bossFor, buildPattern } from "../../src/lib/practice";
+import { SPREAD_MAX } from "../../src/lib/spreadMarks";
 import type { Boss, Role, Scene, StepResult, Zone } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
+import { closestApart, HALF_MARK } from "../points";
 import { rolesOf } from "../roles";
 
 /** Every answer of a mechanic, each correct, in order. */
@@ -124,4 +126,17 @@ test("a spawn group with no weapon gets its order number, by its piece and not i
   assert.isDefined(order);
   assert.equal(order?.[0], 50);
   assert.isAbove(order?.[1] ?? 0, 20);
+});
+
+test("Practice: players who start on one spot are drawn a little apart, around your mark", () => {
+  const spot: [number, number] = [50, 33];
+  const scene: Scene = {
+    ...facingScene("H1", false),
+    party: { role: "H1", start: { MT: spot, OT: spot, H1: spot, H2: spot, M1: spot, M2: spot, R1: spot, R2: spot } },
+  };
+  const drawn = arenaPieces({ scene, quarterTurns: 0, results: [], showLast: false, hint: false, sizes: ENGINE_FIGHTS[0].arena });
+  assert.deepEqual(drawn.myStart, spot, "your mark stays on the spot");
+  const marks = [spot, ...drawn.others.map(([, p]) => p)];
+  assert.isAtLeast(closestApart(marks), HALF_MARK, "every mark shows");
+  for (const [, p] of drawn.others) assert.isAtMost(dist(p, spot), SPREAD_MAX + 1e-9, "near the spot they share");
 });

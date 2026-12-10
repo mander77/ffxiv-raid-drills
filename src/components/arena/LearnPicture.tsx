@@ -3,7 +3,8 @@ import { takeTetherEnd, zoneCorners } from "../../lib/geometry";
 import { pastEndsOf, pieceLayers } from "../../lib/layers";
 import { withoutChangedRocks } from "../../lib/rocks";
 import { splitViewOf } from "../../lib/splitFraming";
-import type { Overlay, Picture, Point, Preview, Role } from "../../types";
+import { spreadMarks } from "../../lib/spreadMarks";
+import type { Overlay, Picture, Point, Preview, Role, TakeTether } from "../../types";
 import { Arena } from "./Arena";
 import { BossMark } from "./BossMark";
 import { Pieces } from "./Pieces";
@@ -59,12 +60,29 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
       ? [...yours, ...pieces.flatMap((o): Point[] => (o.t === "knockback" ? [[o.x2, o.y2]] : [])), ...(f.answer ?? []).flatMap(zoneCorners)]
       : [];
   const layers = pieceLayers(withoutChangedRocks(pieces, pieces));
+  // Every other player's mark, the picture's own and the party's, drawn a little apart where
+  // players stand on top of each other or on you. Yours stay put.
+  const ownMarks = layers.marks.flatMap((o): [Role, Point][] => (o.t === "mark" && !isYours(o) ? [[o.label, [o.x, o.y]]] : []));
+  const drawnAt = spreadMarks([
+    ...[...ownMarks, ...party].map(([who, at]) => ({ who, at })),
+    ...(you ? yours.map((at) => ({ who: you, at, fixed: true })) : []),
+  ]);
+  /** A mark of another player, at its i-th drawn place. */
+  const otherMark = (who: Role, i: number): Overlay => ({ t: "mark", x: drawnAt[i][0], y: drawnAt[i][1], label: who });
+  /** Where each other player's mark is drawn. */
+  const markAt = new Map([...ownMarks, ...party].map(([who], i) => [who, drawnAt[i]]));
   // A tether a player takes runs to its player once the picture has them on its line: their mark,
   // or on the answer their spot.
   const placed = new Map<string, Point>([
     ...players,
     ...pieces.flatMap((o): [string, Point][] => (o.t === "mark" ? [[o.label, [o.x, o.y]]] : [])),
   ]);
+  /** A taken tether's player end: the player's mark once they hold it, else its rock. */
+  const takenEnd = (t: TakeTether): Point => {
+    const at = placed.get(t.by),
+      end = takeTetherEnd(t, at);
+    return end === at ? (markAt.get(t.by) ?? end) : end;
+  };
   return (
     <Arena
       label={label}
@@ -80,7 +98,10 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
         // The other players' marks, then yours over them, then the head markers on top.
         marks: (
           <>
-            <Pieces pieces={layers.marks.filter((o) => o.t === "mark" && !isYours(o))} />
+            {ownMarks.map(([who], i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: a picture's marks never change order.
+              <Shape key={i} overlay={otherMark(who, i)} />
+            ))}
             {you &&
               // biome-ignore lint/suspicious/noArrayIndexKey: a picture's marks never change order.
               yours.map(([x, y], i) => <YouMark key={i} you={you} x={x} y={y} />)}
@@ -92,16 +113,16 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
             <Pieces pieces={layers.tethers} />
             {party.flatMap(([who, at]) => {
               const portal = f.tethers?.party?.[who];
-              return portal ? [<Tether key={who} portal={portal} to={at} other />] : [];
+              return portal ? [<Tether key={who} portal={portal} to={markAt.get(who) ?? at} stands={at} other />] : [];
             })}
             {f.tethers?.take?.map((t) => (
-              <TakenTether key={t.by} tether={t} to={takeTetherEnd(t, placed.get(t.by))} other={you !== undefined && t.by !== you} />
+              <TakenTether key={t.by} tether={t} to={takenEnd(t)} other={you !== undefined && t.by !== you} />
             ))}
           </>
         ),
         zones,
         boss: f.boss ? <BossMark boss={f.boss} /> : null,
-        party: party.map(([who, [x, y]]) => <Shape key={who} overlay={{ t: "mark", x, y, label: who }} />),
+        party: party.map(([who], i) => <Shape key={who} overlay={otherMark(who, ownMarks.length + i)} />),
       }}
     />
   );
