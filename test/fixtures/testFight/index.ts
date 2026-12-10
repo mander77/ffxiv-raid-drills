@@ -3,6 +3,7 @@
 // facing, a Look Ahead step, a bait, a head marker, a rock on the clock, tethers, a split arena and
 // a crowd mechanic), in its own folder, with no change to the shared code. Its names and numbers
 // are the tests' own choice, not a real fight.
+import type { FightEntry } from "../../../src/data/fights";
 import { finishFight, timelineCategories } from "../../../src/lib/fightBuild";
 import { isTank, markJobType, partyBy, partyOf } from "../../../src/lib/party";
 import type {
@@ -402,3 +403,6 @@ export const TEST_FIGHT: FightData = {
     floorAttacks: () => [],
   },
 };
+
+/** The test fight's entry in a catalogue (FIGHTS), for a component that reads the fight you are on. */
+export const TEST_ENTRY: FightEntry = { id: TEST_FIGHT.id, info: TEST_FIGHT.info, load: async () => TEST_FIGHT };

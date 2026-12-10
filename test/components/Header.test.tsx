@@ -5,8 +5,8 @@ import { assert, test } from "vitest";
 import { Header } from "../../src/components/Header";
 import { ThemeProvider } from "../../src/components/ThemeProvider";
 import { TooltipProvider } from "../../src/components/ui/tooltip";
-import { FIGHTS } from "../../src/data/fights";
 import { FightContext } from "../../src/lib/fightScope";
+import { TEST_ENTRY } from "../fixtures/testFight";
 import { render } from "../render";
 
 test("the site name goes back to Home", async () => {
@@ -32,7 +32,7 @@ test("the site name goes back to Home", async () => {
 test("the header names the fight and the strats the positions follow", () => {
   render(
     <MemoryRouter>
-      <FightContext value={{ fight: FIGHTS[0], base: "" }}>
+      <FightContext value={{ fight: TEST_ENTRY, base: "" }}>
         <ThemeProvider>
           <TooltipProvider>
             <Header />
@@ -45,5 +45,5 @@ test("the header names the fight and the strats the positions follow", () => {
   const tags = within(list)
     .getAllByRole("listitem")
     .map((li) => li.textContent);
-  assert.deepEqual(tags, ["M11S The Tyrant (Savage)", "Hector (Toxic)", "Hector No Buddies", "Fixed (3CJ)"]);
+  assert.deepEqual(tags, ["TEST The Test Boss (Savage)", "Test Strat"]);
 });
