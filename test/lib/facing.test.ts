@@ -2,12 +2,11 @@ import { assert, test } from "vitest";
 import { FACE_HALF, FACE_IN, FACE_OUT, MARK_HALF, YOU_HALF } from "../../src/lib/drawSizes";
 import { coversFacing, FACE_CLEAR, type FacingBoss, facingArrow, facingAsked } from "../../src/lib/facing";
 import type { Point, Step } from "../../src/types";
+import { near } from "../points";
 
 const RING = 10;
 const EAST: FacingBoss = { x: 50, y: 50, f: 90 };
 const STEP: Step = { question: "Which way does he face?", answer: ["East."], facing: true };
-
-const near = (a: Point, b: Point): boolean => Math.hypot(a[0] - b[0], a[1] - b[1]) < 1e-9;
 
 test("the boss counts as asked about only while a facing step is asked and he faces a way", () => {
   assert.deepEqual(facingAsked(STEP, EAST), EAST);

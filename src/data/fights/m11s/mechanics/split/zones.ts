@@ -2,10 +2,11 @@
 // towers that knock you across or along, and the spots before Flatliner.
 
 import { crossCircle, fullCircle, MIN_STRETCH, ray, rayArea, type Stretch, shownSpot } from "../../../../../lib/areas";
+import type { Band } from "../../../../../lib/attacks";
 import { addVec, CENTER, dist, inZone, polar, thrownTo, unit, zoneCenter } from "../../../../../lib/geometry";
 import { isSupport } from "../../../../../lib/party";
 import { packAround, stackedAt } from "../../../../../lib/partyRoute";
-import type { Overlay, Point, RectZone, Role, RuleZone, StepResult, Zone } from "../../../../../types";
+import type { Point, RectZone, Role, RuleZone, StepResult, Zone } from "../../../../../types";
 import {
   FLATLINER_KNOCKBACK,
   MAJESTIC_PUDDLE,
@@ -57,7 +58,6 @@ export function splitPuddleAfter(side: SplitSide, end: SplitEnd): (results: Step
     return { fn, label, show: [{ c: label, r: 4.5 }] };
   };
 }
-export type Band = Extract<Overlay, { t: "band" }>;
 /** One side of a convex shape: the points p with n·p < d are inside it. */
 interface Side {
   n: Point;

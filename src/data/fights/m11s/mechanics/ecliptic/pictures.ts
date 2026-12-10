@@ -2,7 +2,6 @@
 import { angOf, CENTER, polar, zoneCenter } from "../../../../../lib/geometry";
 import { isTank, otherLightParty, partyOf, ROLE_NAMES, roleName } from "../../../../../lib/party";
 import {
-  at,
   circle,
   guide,
   hit,
@@ -116,8 +115,8 @@ function eclCenterPic(role: Role): Picture {
     c = lp1 ? ECL_TOWER_AT.sw : ECL_TOWER_AT.nw,
     turn = (d: number): number => (lp1 ? 180 - d : d);
   const edgeWho = lp1 ? "M1" : "M2",
-    m1 = at(turn(135), TOWER_R, c),
-    inside = at(turn(225), TOWER_R * 0.8, c),
+    m1 = polar(turn(135), TOWER_R, c),
+    inside = polar(turn(225), TOWER_R * 0.8, c),
     tether = (p: Point): Overlay => eclTether(ECL_PORTAL.north, p);
   return {
     overlays: [...eclPortals(), pairTower(c), mark(...m1, edgeWho)],
@@ -127,8 +126,8 @@ function eclCenterPic(role: Role): Picture {
     options: [
       hit(youAt(role, c, 3.5), [tether(c)]),
       hit(youAt(role, inside, 3.5), [tether(inside)]),
-      hit(youAt(role, at(turn(225), TOWER_R * 1.45, c), 3.5), [tether(m1)]),
-      hit(youAt(role, at(turn(225), TOWER_R, c), 3.5), [tether(m1)]),
+      hit(youAt(role, polar(turn(225), TOWER_R * 1.45, c), 3.5), [tether(m1)]),
+      hit(youAt(role, polar(turn(225), TOWER_R, c), 3.5), [tether(m1)]),
     ],
   };
 }
@@ -301,7 +300,7 @@ function tankEclCenterPic(role: Role): Picture {
     answer: [circle(c, TANK_TOWER_R)],
     options: [
       hit(youAt(role, c, TANK_TOWER_R), [tether(c)]),
-      youAt(role, at(angOf([c[0] - CENTER[0], c[1] - CENTER[1]]), TOWER_R * 1.45, c), 3.5),
+      youAt(role, polar(angOf([c[0] - CENTER[0], c[1] - CENTER[1]]), TOWER_R * 1.45, c), 3.5),
       youAt(role, [24, 76], 3.5),
       youAt(role, [50, 59], 6),
     ],
@@ -325,8 +324,8 @@ function meleeEclCenterPic(role: Role): Picture {
     options: [
       show([tether(c), mark(...c, healer), you(role, edge)], [circle(edge, 3.5)]),
       hit(youAt(role, c, 3.5), [tether(c)]),
-      youAt(role, at(turn(225), TOWER_R * 1.45, c), 3.5),
-      youAt(role, at(turn(225), TOWER_R, c), 3.5),
+      youAt(role, polar(turn(225), TOWER_R * 1.45, c), 3.5),
+      youAt(role, polar(turn(225), TOWER_R, c), 3.5),
     ],
   };
 }
@@ -336,8 +335,8 @@ function meleeEclTetherPic(role: Role): Picture {
   // The wait spots are under the boss: the marks stand on them and cover part of his dot.
   const d = withSeed("k-ecl-tether", () => fromDrill("m-ecl-towers", role, null, 3)),
     lp1 = partyOf(role).lp === 1,
-    me = at(lp1 ? 225 : 135, 5),
-    otherWait = at(lp1 ? 135 : 225, 5);
+    me = polar(lp1 ? 225 : 135, 5),
+    otherWait = polar(lp1 ? 135 : 225, 5);
   return {
     ...d,
     after: [...(d.after ?? []).filter((o) => !(o.t === "mark" && o.label === role)), you(role, me)],
@@ -383,10 +382,10 @@ function eclExample(role: Role, when: "towers" | "tethers"): Partial<Record<Role
     ...healers,
     MT: CORNER_STAND.ne,
     OT: CORNER_STAND.se,
-    R2: at(315, 5),
-    R1: at(45, 5),
-    M1: at(225, 5),
-    M2: at(135, 5),
+    R2: polar(315, 5),
+    R1: polar(45, 5),
+    M1: polar(225, 5),
+    M2: polar(135, 5),
   };
   assertEveryKey(ROLE_NAMES, tethers);
   const spots = when === "towers" ? towers : tethers;
@@ -413,10 +412,10 @@ function rangedEclExample(role: Role, when: "towers" | "tethers"): Partial<Recor
     [otherLightParty(role)]: CORNER_STAND.nw,
     MT: CORNER_STAND.ne,
     OT: CORNER_STAND.se,
-    H2: at(315, 5),
-    H1: at(45, 5),
-    M1: at(225, 5),
-    M2: at(135, 5),
+    H2: polar(315, 5),
+    H1: polar(45, 5),
+    M1: polar(225, 5),
+    M2: polar(135, 5),
   };
   assertEveryKey(ROLE_NAMES, tethers);
   const spots = when === "towers" ? towers : tethers;

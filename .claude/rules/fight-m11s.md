@@ -35,7 +35,7 @@ src/data/fights/m11s/  M11S, one folder per fight:
   mechanics/         what the drills, the pictures and the full fight build from, one folder per
                      area of the fight, each with plan.ts, zones.ts, scenes.ts, pictures.ts and
                      index.ts (see "A mechanic folder" in CLAUDE.md), and one file they all share:
-    shared.ts        the boss (BOSS), the spot just outside his hitbox (OUTSIDE), POINT_AT
+    shared.ts        the boss (BOSS), the spot just outside his hitbox (OUTSIDE)
     weapons/         jump sets (JumpWeapon, buildJumpSet, with one step builder per weapon:
                      axeStep, scytheStep, swordStep): Assault Evolved, Ultimate Trophy
                      Weapons and its tornadoes, the held weapon and Raw Steel Trophy

@@ -1,14 +1,13 @@
 // Ecliptic Stampede: the puddle spots, the towers, corners and portals, who is marked, who soaks
 // and who is tethered, where everyone stands, and the random rolls.
 
-import { addVec, CENTER, dist, unit } from "../../../../../lib/geometry";
+import { addVec, CENTER, dist, polar, unit } from "../../../../../lib/geometry";
 import { partyBy, ROLE_NAMES } from "../../../../../lib/party";
 import { stackedAt } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
 import { assertEveryKey } from "../../../../../lib/roles";
 import type { CircleZone, PartySpot, PartySpots, Point, RectZone, Role } from "../../../../../types";
 import { HITBOX } from "../../attacks";
-import { POINT_AT } from "../shared";
 
 /* Ecliptic Stampede: where the two marked players drop their six fire puddles, in the order they
    drop them (Hector's M11S guide video, 19:06 to 20:15). The north one starts on the north wall
@@ -51,7 +50,7 @@ export const wallSpots = (wall: EclWall, m: EclMeteors): Point[] =>
     from the north wall, NE from the south wall, 5 units out. The four tether lines leave only
     about 8 units around the middle clear, so the whole circle stays inside that (the owner's
     choice; the spot is the app's). */
-export const ECL_WAIT: Record<EclWall, CircleZone> = { north: { c: POINT_AT(315, 5), r: 3.5 }, south: { c: POINT_AT(45, 5), r: 3.5 } };
+export const ECL_WAIT: Record<EclWall, CircleZone> = { north: { c: polar(315, 5), r: 3.5 }, south: { c: polar(45, 5), r: 3.5 } };
 /** Where a marked player baits Four-way Fireball, by the boss: NW from the north wall, NE from the
     south wall, further out than the wait spot. The app's choice. */
 export const FOUR_WAY_NEAR: Record<EclWall, CircleZone> = { north: { c: [43, 43], r: 5.5 }, south: { c: [57, 43], r: 5.5 } };
@@ -121,12 +120,12 @@ export function fireballParty(plan: EclPlan, four: boolean): PartySpots {
   return partyBy(plan.role, (x) => {
     const c = cornerOf(plan, x);
     if (four) {
-      if (c) return POINT_AT(CORNER_DEG[c], 24);
+      if (c) return polar(CORNER_DEG[c], 24);
       return x === plan.north
         ? FOUR_WAY_NEAR.north.c
         : x === plan.south
           ? FOUR_WAY_NEAR.south.c
-          : POINT_AT(x === "M1" ? 225 : 135, dist(FOUR_WAY_NEAR.north.c, CENTER));
+          : polar(x === "M1" ? 225 : 135, dist(FOUR_WAY_NEAR.north.c, CENTER));
     }
     if (c) return [50 + (c === "ne" || c === "se" ? 1 : -1) * TWO_WAY_TETHERED[2], c === "ne" || c === "nw" ? 45 : 55];
     if (x === plan.north || x === plan.south) return [50 + (x === plan.south ? 1 : -1) * TWO_WAY_MARKED[2], 50];
@@ -259,7 +258,7 @@ export function eclSoakers(plan: EclPlan, tanks: readonly number[]): Partial<Rec
 export function eclEnd(plan: EclPlan, x: Role): Point {
   const c = cornerOf(plan, x);
   if (c) return CORNER_STAND[c];
-  return x === plan.north ? ECL_WAIT.north.c : x === plan.south ? ECL_WAIT.south.c : POINT_AT(x === "M1" ? 225 : 135, 5);
+  return x === plan.north ? ECL_WAIT.north.c : x === plan.south ? ECL_WAIT.south.c : polar(x === "M1" ? 225 : 135, 5);
 }
 
 /** The pairs of Ecliptic towers that can be the tank towers, as indexes of ECL_CORNERS. */

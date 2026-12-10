@@ -1,9 +1,9 @@
 import { assert, test } from "vitest";
-import { useRoleStore } from "../../src/stores/role";
+import { ROLE_STORAGE, useRoleStore } from "../../src/stores/role";
 
 /** Load the role store from a saved value, as on a page load. */
 async function loadSaved(role: unknown): Promise<string> {
-  localStorage.setItem("raid-drills-role", JSON.stringify({ state: { role } }));
+  localStorage.setItem(ROLE_STORAGE.name, JSON.stringify({ state: { role } }));
   await useRoleStore.persist.rehydrate();
   return useRoleStore.getState().role;
 }

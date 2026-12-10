@@ -1,7 +1,7 @@
 // Ecliptic Stampede and Heartbreak Kick: the scenes, with their text and what they draw.
 
 import { fullCircle, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
-import { CENTER, dist, inArena } from "../../../../../lib/geometry";
+import { CENTER, dist, inArena, polar } from "../../../../../lib/geometry";
 import { isTank, partyBy, partyOf } from "../../../../../lib/party";
 import { random } from "../../../../../lib/random";
 import { restSpot } from "../../../../../lib/rest";
@@ -36,7 +36,7 @@ import {
   TWO_WAY_RULE,
 } from "../../rules";
 import { asLine, ECL_MELEE_WAIT, ECL_START_AT, ECL_TOWER_WAY, spotOf, TWO_WAY_MELEE_SIDE } from "../../spots";
-import { BOSS, POINT_AT } from "../shared";
+import { BOSS } from "../shared";
 import {
   BAITERS,
   CORNER_BOX,
@@ -481,7 +481,7 @@ export function eclTwoWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan):
     spot 24 units out is the app's choice. */
 export function eclFourWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan): Scene {
   const deg = isEclCorner(p) ? CORNER_DEG[p] : p === "south" ? 45 : 315;
-  const z: Zone = isEclCorner(p) ? fourWayOut(deg, { c: POINT_AT(deg, 24), r: 7 }, meteors) : fourWayNear(deg, FOUR_WAY_NEAR[p]);
+  const z: Zone = isEclCorner(p) ? fourWayOut(deg, { c: polar(deg, 24), r: 7 }, meteors) : fourWayNear(deg, FOUR_WAY_NEAR[p]);
   return {
     setup: [eclFireSetup(p), "The boss casts Four-way Fireball: Pair Stacks on the four closest players."],
     ordered: true,
@@ -499,9 +499,9 @@ export function eclFourWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan)
             ? ["NE, under the boss."]
             : ["NW, under the boss."],
         // Four line stacks from the boss through the four closest pairs: NW, NE, SW and SE.
-        reveal: [315, 45, 225, 135].map((a) => fourWayFireball(CENTER, POINT_AT(a, 10))),
+        reveal: [315, 45, 225, 135].map((a) => fourWayFireball(CENTER, polar(a, 10))),
         // You take yours; the other three must miss you.
-        hits: [315, 45, 225, 135].filter((a) => a !== deg).map((a) => fourWayFireball(CENTER, POINT_AT(a, 10))),
+        hits: [315, 45, 225, 135].filter((a) => a !== deg).map((a) => fourWayFireball(CENTER, polar(a, 10))),
       },
     ],
     rule: FOUR_WAY_RULE,
@@ -525,7 +525,7 @@ export function meleeEclScene(
     pairSpots = ECL_CORNERS.filter((_c, i) => !tanks.includes(i)),
     mine = pairSpots[cw ? 0 : 1];
   const edge = towerEdge(ECL_TOWER_AT[mine]),
-    wait = POINT_AT(cw ? 225 : 135, 5);
+    wait = polar(cw ? 225 : 135, 5);
   return {
     setup: [
       ...ECL_SETUP_START,
@@ -623,10 +623,10 @@ export function meleeFourWayScene(role: Role, [meteors, plan]: [EclMeteors, EclP
       {
         question: "Which Pair Stack do you take?",
         party: fireballParty(plan, true),
-        zone: fourWayNear(deg, { c: POINT_AT(deg, dist(FOUR_WAY_NEAR.north.c, CENTER)), r: FOUR_WAY_NEAR.north.r }),
+        zone: fourWayNear(deg, { c: polar(deg, dist(FOUR_WAY_NEAR.north.c, CENTER)), r: FOUR_WAY_NEAR.north.r }),
         answer: [`${spotOf(ECL_MELEE_WAIT, role)}, under the boss.`],
-        reveal: [315, 45, 225, 135].map((a) => fourWayFireball(CENTER, POINT_AT(a, 10))),
-        hits: [315, 45, 225, 135].filter((a) => a !== deg).map((a) => fourWayFireball(CENTER, POINT_AT(a, 10))),
+        reveal: [315, 45, 225, 135].map((a) => fourWayFireball(CENTER, polar(a, 10))),
+        hits: [315, 45, 225, 135].filter((a) => a !== deg).map((a) => fourWayFireball(CENTER, polar(a, 10))),
       },
     ],
     rule: FOUR_WAY_RULE,

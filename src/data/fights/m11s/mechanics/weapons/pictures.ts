@@ -1,12 +1,11 @@
 // The Learn pictures of Raw Steel Trophy, the weapons of Assault Evolved, and Ultimate Trophy Weapons.
 
 import { WEAPON_BADGE_R } from "../../../../../lib/drawSizes";
-import { CENTER, zoneCenter } from "../../../../../lib/geometry";
+import { CENTER, polar, zoneCenter } from "../../../../../lib/geometry";
 import { isTank, otherLightParty } from "../../../../../lib/party";
 import { withYourSpot } from "../../../../../lib/partyRoute";
 import {
   ALL,
-  at,
   circle,
   cluster,
   G1,
@@ -32,7 +31,7 @@ import { AXE_SPREAD_SPOTS, AXE_TANKS, atAngle, CLOCK, faceApproach, type JumpWea
 import { buildJumpSet, HELD_TAG, heldWeapon, SCYTHE_CLEAVES } from "./scenes";
 
 /** Everyone on their clock spot, r units from c, for a boss facing f (degrees clockwise from north). */
-const clockRing = (r: number, c: Point = CENTER, f = 0): Overlay[] => ALL.map((l) => mark(...at(f + CLOCK[l], r, c), l));
+const clockRing = (r: number, c: Point = CENTER, f = 0): Overlay[] => ALL.map((l) => mark(...polar(f + CLOCK[l], r, c), l));
 
 /** Powerful Gust from one tornado: its cones on its two baits. */
 function gustsFrom(t: Point): Overlay[] {
@@ -332,7 +331,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (role: Role) => Picture>> 
       after: ultPart(role, (i) => i > 0),
       answer: [circle(R.W[1].p, 9)],
       options: [
-        show(spotTags(cw), [circle(at(315, 29), 7)]),
+        show(spotTags(cw), [circle(polar(315, 29), 7)]),
         show(
           spotTags([
             [45, 2],
@@ -341,7 +340,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (role: Role) => Picture>> 
             [90, 5],
             [0, 6],
           ]),
-          [circle(at(45, 29), 7)],
+          [circle(polar(45, 29), 7)],
         ),
         show(
           spotTags(

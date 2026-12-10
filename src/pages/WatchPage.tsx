@@ -11,7 +11,7 @@ import { PageTitle } from "../components/PageTitle";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
 import { isCode, newCode } from "../lib/random";
-import { parseChoices, playerLink } from "../lib/watch";
+import { momentText, parseChoices, playerLink } from "../lib/watch";
 import { useRoleStore } from "../stores/role";
 import { choicesOf, useSettingsStore } from "../stores/settings";
 import type { Choices, RunRequest } from "../types";
@@ -92,7 +92,7 @@ function Player({ code, picks }: PlayerProps) {
       onSpeed={setSpeed}
       settings={<FightSettings code={code} choices={linkChoices} onChange={changePicks} />}
       onDone={() => setDone(true)}
-      onPause={(at) => setParams(at === null ? {} : { t: String(Math.round(at * 10) / 10) }, { replace: true })}
+      onPause={(at) => setParams(at === null ? {} : { t: momentText(at) }, { replace: true })}
       onNewFight={(at) => navigate(player(newCode(), linkChoices, at))}
     />
   );

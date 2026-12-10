@@ -23,6 +23,7 @@ import { restSpot } from "../../../../src/lib/rest";
 import type { StepResult } from "../../../../src/types";
 import { CODES, eachOf, variantOf } from "../../../codes";
 import { MANY_FIGHTS_TIMEOUT } from "../../../fights";
+import { nearDrawn } from "../../../points";
 import { render as renderIn } from "../../../render";
 import { rolesOf } from "../../../roles";
 
@@ -818,8 +819,6 @@ test("Meteorain: in Practice, a tank's tether runs to its rock until the tank ta
     return cords;
   };
   let takenAtStart = 0;
-  const near = (a: readonly number[] | undefined, b: readonly number[]): boolean =>
-    a !== undefined && Math.abs(a[0] - b[0]) < 0.02 && Math.abs(a[1] - b[1]) < 0.02;
   for (const id of ["m-meteor-2", "m-meteor-3"]) {
     const drill = practiceDrill(M11S, id);
     for (const role of ["MT", "OT"] as const)
@@ -836,7 +835,7 @@ test("Meteorain: in Practice, a tank's tether runs to its rock until the tank ta
           const start = l.by === role ? youStart(scene, quarterTurns, M11S.arena) : others.get(l.by);
           const end = takeTetherEnd(l, start ?? undefined);
           if (end !== l.rock) takenAtStart++;
-          assert.ok(near(asked.get(`${round2(l.portal.x)},${round2(l.portal.y)}`), end), `${id} ${role}: ${l.by}'s runs to ${end}`);
+          assert.ok(nearDrawn(asked.get(`${round2(l.portal.x)},${round2(l.portal.y)}`), end), `${id} ${role}: ${l.by}'s runs to ${end}`);
         }
         // Once you answer on your tether, it runs to you, and the other tank's to them.
         const st = scene.steps[0],
@@ -848,7 +847,7 @@ test("Meteorain: in Practice, a tank's tether runs to its rock until the tank ta
           const spot = l.by === role ? p : st.party?.[l.by];
           if (!Array.isArray(spot)) throw new Error(`${id} ${role}: ${l.by} has no spot of their own`);
           assert.ok(
-            near(answered.get(`${round2(l.portal.x)},${round2(l.portal.y)}`), spot),
+            nearDrawn(answered.get(`${round2(l.portal.x)},${round2(l.portal.y)}`), spot),
             `${id} ${role}: ${l.by}'s tether ends at ${l.by}`,
           );
         }

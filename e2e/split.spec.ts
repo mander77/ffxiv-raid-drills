@@ -4,6 +4,7 @@
 // correct.
 import { expect, type Page, test } from "@playwright/test";
 import { arenaOf } from "./arena";
+import { saveRole } from "./role";
 
 /** A point inside the correct area Show Me draws, in page pixels: of the points inside its
     shape, the one nearest its middle. Also its drawn width and height. */
@@ -78,7 +79,7 @@ for (const [screen, width] of [
   for (const role of ["MT", "H1", "M2", "R2"] as const) {
     for (const drill of ["m-split-line", "m-split-tower", "m-split-fire", "m-split-towers2"] as const) {
       test(`Arena Split on ${screen}: nothing draws past the arena, and your portals show (${role}, ${drill})`, async ({ page }) => {
-        await page.addInitScript((role) => localStorage.setItem("raid-drills-role", JSON.stringify({ state: { role }, version: 1 })), role);
+        await saveRole(page, role);
         await page.setViewportSize({ width, height: 900 });
         await page.emulateMedia({ reducedMotion: "reduce" });
         await page.goto(`/practice/${drill}/R4DZ`);

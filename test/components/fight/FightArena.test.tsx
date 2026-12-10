@@ -7,6 +7,7 @@ import { type FightMode, type FightState, newFightState, seek, tickFight, viewOf
 import { ROLE_NAMES } from "../../../src/lib/party";
 import type { FightSeg, Hit, Role, TakeTether } from "../../../src/types";
 import { TEST_FIGHT } from "../../fixtures/testFight";
+import { nearDrawn } from "../../points";
 import { render, renderOnClock } from "../../render";
 
 /** The test fight on the clock for a role, paused. */
@@ -135,7 +136,6 @@ function partyMarks(container: HTMLElement): Map<string, number[]> {
     ]),
   );
 }
-const near = (a: readonly number[], b: readonly number[]): boolean => Math.abs(a[0] - b[0]) < 0.02 && Math.abs(a[1] - b[1]) < 0.02;
 
 /** Whether a player at p stands on a tether they take: within onLineWithin of its line, between its
     portal and its rock. */
@@ -167,7 +167,7 @@ test("every tethered player's tether follows their marker, and all go when they 
           const at = marks.get(who);
           assert.ok(at, `${who} is drawn`);
           assert.ok(
-            party.some((c) => near(c.from, portal) && near(c.to, at)),
+            party.some((c) => nearDrawn(c.from, portal) && nearDrawn(c.to, at)),
             `${mode} ${seg.title} at ${t}: ${who}'s tether runs from their portal to their marker`,
           );
         }
@@ -207,21 +207,21 @@ test("a taken tether ends at its player while they stand on it, and at its rock 
       for (let t = from + 0.5; t < until; t += 1) {
         const { cords, marks, me } = tethersAt(t);
         for (const l of lines) {
-          const cord = cords.find((c) => near(c.from, [l.portal.x, l.portal.y]));
+          const cord = cords.find((c) => nearDrawn(c.from, [l.portal.x, l.portal.y]));
           assert.ok(cord, `${name} at ${t}: ${l.by}'s tether shows`);
           const holder = l.by === role ? me : marks.get(l.by);
           assert.ok(holder, `${name} at ${t}: ${l.by} is drawn`);
           if (!cord || !holder) continue;
           if (onLine(l, holder)) {
             held++;
-            assert.ok(near(cord.to, holder), `${name} at ${t}: ${l.by}'s tether ends at ${l.by}, not at the rock`);
+            assert.ok(nearDrawn(cord.to, holder), `${name} at ${t}: ${l.by}'s tether ends at ${l.by}, not at the rock`);
           } else {
             toRock++;
-            assert.ok(near(cord.to, l.rock), `${name} at ${t}: ${l.by} is not on it yet, so it runs on to the rock`);
+            assert.ok(nearDrawn(cord.to, l.rock), `${name} at ${t}: ${l.by} is not on it yet, so it runs on to the rock`);
           }
         }
       }
-      const shownAt = (t: number) => tethersAt(t).cords.some((c) => lines.some((l) => near(c.from, [l.portal.x, l.portal.y])));
+      const shownAt = (t: number) => tethersAt(t).cords.some((c) => lines.some((l) => nearDrawn(c.from, [l.portal.x, l.portal.y])));
       if (from - 0.1 >= seg.from) assert.isFalse(shownAt(from - 0.1), `${name}: no tethers before they show`);
       assert.isTrue(shownAt(from + 0.1), `${name}: the tethers show from their time`);
       assert.isFalse(shownAt(until + 0.1), `${name}: the tethers are gone once they hit`);
@@ -240,8 +240,8 @@ test("in the run, another player's taken tether runs to its rock until you answe
       // No answer yet: the others stay where they were, off the tether's line.
       const cords = shownTethers(arenaAt(s, (seg.tethers?.until ?? 0) - 0.5, role), "");
       for (const l of seg.scene.tethers?.take?.lines ?? []) {
-        const cord = cords.find((c) => near(c.from, [l.portal.x, l.portal.y]));
-        assert.ok(cord && near(cord.to, l.rock), `${role} ${seg.title}: ${l.by}'s tether still runs to its rock`);
+        const cord = cords.find((c) => nearDrawn(c.from, [l.portal.x, l.portal.y]));
+        assert.ok(cord && nearDrawn(cord.to, l.rock), `${role} ${seg.title}: ${l.by}'s tether still runs to its rock`);
       }
     }
   }

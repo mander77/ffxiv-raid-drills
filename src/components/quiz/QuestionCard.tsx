@@ -188,7 +188,7 @@ export function QuestionCard({
       <h2
         ref={question}
         tabIndex={-1}
-        className={cn("text-balance outline-none", answered ? "text-muted-foreground" : "text-base font-semibold")}
+        className={cn("text-balance outline-hidden", answered ? "text-muted-foreground" : "text-base font-semibold")}
       >
         {q.prompt}
       </h2>

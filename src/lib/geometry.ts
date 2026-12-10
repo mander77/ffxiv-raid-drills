@@ -149,6 +149,10 @@ export const isAttack = (o: Overlay): boolean =>
   (o.t === "raidwide" && o.cover !== undefined) ||
   (o.t === "lane" && !o.soft);
 
+/** The attacks that go off when a step hits: its `hits` when it names them, or else the attacks
+    it reveals and cues. */
+export const attacksOf = (step: Step): Overlay[] => (step.hits ?? [...(step.reveal ?? []), ...(step.cue ?? [])]).filter(isAttack);
+
 /** True when p is inside the rectangle along the line from a to b, w units wide. Its ends are
     square, as the arena draws a line. */
 function inLine(p: Point, a: Point, b: Point, w: number): boolean {

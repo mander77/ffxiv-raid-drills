@@ -20,8 +20,8 @@ import {
 import type { Fight, Point, StepResult } from "../../src/types";
 import { ENGINE_FIGHTS, eachFight, MANY_FIGHTS_TIMEOUT, engineFightTest as test } from "../fights";
 import { knownOf } from "../known";
+import { near } from "../points";
 
-const near = (a: Point, b: Point): boolean => dist(a, b) < 1e-6;
 /** Each fight's correct route, worked out once: many tests read it. */
 const routes = new WeakMap<Fight, Stop[]>();
 const routeOf = (f: Fight): Stop[] => {

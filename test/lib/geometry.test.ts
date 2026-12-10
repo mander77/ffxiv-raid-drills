@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
-import { angOf, dist, inZone, leftOf, polar, rot, rotZone, stepZone, takeTetherEnd } from "../../src/lib/geometry";
-import type { Step, StepResult, TakeTether } from "../../src/types";
+import { angOf, attacksOf, dist, inZone, leftOf, polar, rot, rotZone, stepZone, takeTetherEnd } from "../../src/lib/geometry";
+import type { Overlay, Step, StepResult, TakeTether } from "../../src/types";
 
 test("rot turns a point a quarter turn clockwise about the arena center", () => {
   assert.deepEqual(rot([50, 10], 1), [90, 50]);
@@ -56,4 +56,13 @@ test("takeTetherEnd: a taken tether ends at its player on its line, else at its 
   assert.deepEqual(takeTetherEnd(t, [20, 52]), [20, 52], "on the line: at the player");
   assert.deepEqual(takeTetherEnd(t, [20, 54]), [40, 50], "too far to the side: at the rock");
   assert.deepEqual(takeTetherEnd(t, [45, 50]), [40, 50], "past the rock: at the rock");
+});
+
+test("attacksOf: a step's named hits, or else the attacks it reveals and cues", () => {
+  const circle: Overlay = { t: "aoe", x: 50, y: 50, r: 10 },
+    lane: Overlay = { t: "lane", rect: [0, 0, 10, 100], soft: true },
+    tag: Overlay = { t: "tag", x: 0, y: 0, text: "A" };
+  const base: Step = { question: "Where?", answer: ["There."], zone: { c: [50, 50], r: 5 } };
+  assert.deepEqual(attacksOf({ ...base, reveal: [circle, tag], cue: [lane] }), [circle], "a tag and a soft lane hurt nobody");
+  assert.deepEqual(attacksOf({ ...base, reveal: [circle], hits: [] }), [], "hits, when named, replace what it reveals");
 });
