@@ -141,7 +141,7 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
 
   // On the fight clock the fight screen draws the party, the tethers and your start: they move
   // with the clock. Practice draws them here, from your answers.
-  const others = clock ? new Map<Role, Point>() : partyNow(sc, quarterTurns, results, sizes, sizes.rock ?? 0);
+  const others = clock ? new Map<Role, Point>() : partyNow(sc, quarterTurns, results, sizes, sizes.rockR ?? 0);
   const tethers = clock ? { otherTethers: [], taken: [] } : tetherPieces(sc, quarterTurns, results, showLast, asked, sizes, others);
   const head = headMarkPieces(sc, quarterTurns, n, lastSpot, others, clock !== undefined);
   // Your own mark before your first click (Practice), where you stand then, like the others: the

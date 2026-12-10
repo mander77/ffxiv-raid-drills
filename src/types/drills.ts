@@ -123,6 +123,9 @@ export interface ScenePlatforms {
   splitAfter?: number;
 }
 
+/** One mechanic as Practice and the full fight play it: what it shows on the arena (its setup,
+    overlays and boss), its steps in order, where the other players stand, and the rule to learn.
+    A drill's `build` makes one from a pattern. */
 export interface Scene {
   /** What happens in the mechanic, one step per line. */
   setup: Lines;
@@ -220,10 +223,16 @@ export interface JobKind {
   soak?: number;
 }
 
+/** One Practice mechanic: its name, where it sits in the fight, its kinds, and `build`, which
+    makes its scene for a role and a pattern. */
 export interface Drill {
+  /** Its id in the address (`/practice/<id>/<code>`). */
   id: string;
+  /** Its place in fight order (inFightOrder sorts by it). */
   order: number;
   phase: Phase;
+  /** When it comes in the fight, as text for the screen ("0:18 or 2:36"). Not a number of
+      seconds, unlike every other time in the code. */
   time: string;
   title: string;
   /** What you do in it. A mechanic that can end in more than one way (a weapon is a party stack,

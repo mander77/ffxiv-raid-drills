@@ -141,9 +141,9 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     const f = fight("K3PZ"),
       seg = f.segs[1];
     const route = clickRoute(f, [
-      { si: 1, j: 1, p: [30, 30] },
-      { si: 1, j: 0, p: [60, 60] },
-      { si: 99, j: 0, p: [0, 0] },
+      { si: 1, j: 1, spot: [30, 30] },
+      { si: 1, j: 0, spot: [60, 60] },
+      { si: 99, j: 0, spot: [0, 0] },
     ]);
     assert.deepEqual(
       route.map((st) => st.hitTime),
@@ -158,7 +158,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       seg = f.segs[1];
     const tClick = seg.due[0] - 4,
       p: Point = [30, 30];
-    const route = clickRoute(f, [{ si: 1, j: 0, p, t: tClick }]);
+    const route = clickRoute(f, [{ si: 1, j: 0, spot: p, t: tClick }]);
     assert.equal(route[0].clickTime, tClick);
     assert.isUndefined(route[0].pre, "your own route takes no pre-position");
     assert.isTrue(near(runnerAt(route, tClick - 0.1, restOf(f, f.role)).at, restOf(f, f.role)(0).p), "before the click it stands still");
@@ -172,12 +172,12 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       rest = restOf(f, f.role);
     // Two mechanics apart, with a quiet stretch between them: a click of each.
     const [a, b] = [0, f.segs.findIndex((seg, si) => si > 0 && seg.from - f.segs[si - 1].due[f.segs[si - 1].due.length - 1] >= REST_GAP)];
-    const first = { si: a, j: 0, p: [50, 20] as Point, t: f.segs[a].due[0] - 1 };
-    const second = { si: b, j: 0, p: [80, 80] as Point, t: f.segs[b].from + 1 };
+    const first = { si: a, j: 0, spot: [50, 20] as Point, t: f.segs[a].due[0] - 1 };
+    const second = { si: b, j: 0, spot: [80, 80] as Point, t: f.segs[b].from + 1 };
     const before = runnerAt(clickRoute(f, [first]), second.t, rest).at,
       after = runnerAt(clickRoute(f, [first, second]), second.t, rest).at;
     assert.ok(near(before, after), `where it stood when you clicked: ${before} and ${after}`);
-    assert.ok(near(after, first.p), "on your last click, not at rest");
+    assert.ok(near(after, first.spot), "on your last click, not at rest");
   });
 });
 

@@ -68,7 +68,7 @@ export function partyAfter(fight: FightData, sc: Scene, k: number): Map<Role, Po
   if (known) return known;
   const results = correctResults(sc),
     reach = { hitbox: fight.arena.hitbox, melee: fight.arena.melee },
-    each = Array.from({ length: sc.steps.length + 1 }, (_x, j) => partyNow(sc, k, results.slice(0, j), reach, fight.arena.rock ?? 0));
+    each = Array.from({ length: sc.steps.length + 1 }, (_x, j) => partyNow(sc, k, results.slice(0, j), reach, fight.arena.rockR ?? 0));
   standings.set(sc, each);
   return each;
 }

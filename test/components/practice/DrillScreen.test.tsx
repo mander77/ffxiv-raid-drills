@@ -17,14 +17,14 @@ const ITEM = drillsFor(TEST_FIGHT.drills, "H1")[0];
 const MANY = TEST_FIGHT.drills.find((d) => d.id === "t-look");
 
 /** The screen of a mechanic for H1 (the first one unless named), with every handler noted. */
-function drawScreen(item = ITEM): Pick<DrillScreenProps, "onReset" | "onNextMechanic" | "onWatch"> {
-  if (!item) throw new Error("no drill for H1");
+function drawScreen(drill = ITEM): Pick<DrillScreenProps, "onReset" | "onNextMechanic" | "onWatch"> {
+  if (!drill) throw new Error("no drill for H1");
   const on = { onReset: vi.fn(), onNextMechanic: vi.fn(), onWatch: vi.fn() };
   renderAt(
     "/practice",
     <DrillScreen
-      item={item}
-      pattern={buildPattern(item, "H1", "K7Q2")}
+      drill={drill}
+      pattern={buildPattern(drill, "H1", "K7Q2")}
       tryKey="first"
       index={0}
       count={TEST_FIGHT.drills.length}

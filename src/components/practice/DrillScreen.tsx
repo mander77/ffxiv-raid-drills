@@ -21,7 +21,7 @@ import { StepChips } from "../StepChips";
 import { MechanicList } from "./MechanicList";
 
 export interface DrillScreenProps {
-  item: Drill;
+  drill: Drill;
   pattern: Pattern;
   /** Names the try: the mechanic, its pattern, the role and the count of tries. A new one starts
       the screen fresh. */
@@ -42,7 +42,7 @@ export interface DrillScreenProps {
   /** Draw the mechanic again, so its weapons appear one at a time again. */
   onReplaySpawns: () => void;
   /** Open another mechanic, from the list of mechanics. */
-  onPick: (drill: string) => void;
+  onPick: (drillId: string) => void;
 }
 
 /** One try at a mechanic: the answers so far, and Show me. */
@@ -88,7 +88,7 @@ const freshTry = (tryKey: string): TryState => ({
     another mechanic. On a narrow screen, the same in one column: the left side over the arena, the
     right side under it, with the line sideways. */
 export function DrillScreen({
-  item,
+  drill,
   pattern,
   tryKey,
   index,
@@ -175,20 +175,20 @@ export function DrillScreen({
     </IconButton>
   );
   /** After the try, the step the chips show (its place and your answer), or null for the result. */
-  const seen = done && stepIndex !== null ? { stepIndex, r: results[stepIndex] } : null;
+  const reviewed = done && stepIndex !== null ? { stepIndex, r: results[stepIndex] } : null;
   /** What the prompt bar shows in each state: `state` names it, then its tone, text and buttons. */
   function promptState(): PromptState {
-    if (seen)
+    if (reviewed)
       return {
         state: "review",
-        tone: seen.r.correct ? "correct" : "incorrect",
+        tone: reviewed.r.correct ? "correct" : "incorrect",
         // Short, beside three buttons: the step's answer shows in full under the chips.
         text: (
           <p>
             <span className="block">
-              Step {seen.stepIndex + 1}/{sc.steps.length}
+              Step {reviewed.stepIndex + 1}/{sc.steps.length}
             </span>{" "}
-            <span className="font-semibold">{seen.r.correct ? "Correct" : "Not there"}</span>
+            <span className="font-semibold">{reviewed.r.correct ? "Correct" : "Not there"}</span>
           </p>
         ),
         actions: (
@@ -261,7 +261,7 @@ export function DrillScreen({
       {/* Below lg the mechanic's text comes after the arena and the list, so the name sits over the
           question and sticks with it. One line, cut short when long, so the arena never moves. On a
           wide screen the text is under the question already. */}
-      <p className="truncate pb-1 font-display tracking-wide lg:hidden">{item.title}</p>
+      <p className="truncate pb-1 font-display tracking-wide lg:hidden">{drill.title}</p>
       <PromptBar
         steady
         tone={prompt.tone}
@@ -278,16 +278,16 @@ export function DrillScreen({
     <section aria-label="The mechanic" className="space-y-3">
       <div>
         <p className="text-sm text-muted-foreground">
-          {item.phase} · {item.time}
+          {drill.phase} · {drill.time}
         </p>
-        <h2 className="font-display text-xl tracking-wide">{item.title}</h2>
+        <h2 className="font-display text-xl tracking-wide">{drill.title}</h2>
       </div>
       {/* What you do, with the icon the list of mechanics shows for it: one badge per kind it can be,
           for your job type. */}
       <div className="flex flex-wrap gap-1.5">
-        {kindsOf(item, role).map((kind) => (
+        {kindsOf(drill, role).map((kind) => (
           <Badge key={kind}>
-            <MechanicIcon kind={kind} soak={soakOf(item, role)} />
+            <MechanicIcon kind={kind} soak={soakOf(drill, role)} />
             {KINDS[kind].name}
           </Badge>
         ))}
@@ -298,8 +298,8 @@ export function DrillScreen({
         <StepChips count={sc.steps.length} results={results} stepIndex={stepIndex ?? undefined} onPick={done ? goToStep : undefined} />
       )}
       {/* Your answer goes under the chips: the last one, or the step the chips show. */}
-      {seen ? (
-        <LastAnswer correct={seen.r.correct} answer={sc.steps[seen.stepIndex].answer} why={seen.r.why} />
+      {reviewed ? (
+        <LastAnswer correct={reviewed.r.correct} answer={sc.steps[reviewed.stepIndex].answer} why={reviewed.r.why} />
       ) : (
         last && <LastAnswer correct={last.correct} answer={sc.steps[n - 1].answer} why={last.why} />
       )}
@@ -341,17 +341,17 @@ export function DrillScreen({
       stickyHead
       panel={panel}
       bar={bar}
-      list={(place) => <MechanicList {...place} current={item.id} onPick={onPick} />}
+      list={(place) => <MechanicList {...place} current={drill.id} onPick={onPick} />}
     >
       <LiveArena
         key={tryKey}
         scene={sc}
         quarterTurns={quarterTurns}
         // A step under review: the arena as it was when you answered it, and no clicks.
-        results={seen ? results.slice(0, seen.stepIndex + 1) : results}
+        results={reviewed ? results.slice(0, reviewed.stepIndex + 1) : results}
         showLast={status !== "ask" || done}
         hint={shown && status !== "incorrect"}
-        onPointClick={seen ? undefined : handleArenaClick}
+        onPointClick={reviewed ? undefined : handleArenaClick}
         className="block h-auto w-full"
       />
     </PlayLayout>

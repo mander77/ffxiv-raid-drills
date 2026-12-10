@@ -12,13 +12,13 @@ import { askedZone, scoreClick } from "./scoring";
 /** Normal movement speed, in arena units a second: about 6 yalms a second on an arena 40 yalms
     across (6 / 0.4). Tune it here. */
 export const MOVEMENT_SPEED = 15;
-/** How long after a hit the player starts to move, in seconds. */
+/** How long after a hit the runner starts to move, in seconds. */
 export const REACT = 0.2;
-/** How long after a mechanic appears the player starts to move to its first spot, in seconds.
+/** How long after a mechanic appears the runner starts to move to its first spot, in seconds.
     Dance of Domination shows its lines only 4.5 seconds before the pair stacks, so this is short. */
 export const SHOW_DELAY = 0.5;
-/** A quiet stretch at least this long (seconds from a hit to the next mechanic) sends the player
-    to their spot of the rest formation (rest.ts), when the next mechanic has no pre-position of
+/** A quiet stretch at least this long (seconds from a hit to the next mechanic) sends the runner
+    to its spot of the rest formation (rest.ts), when the next mechanic has no pre-position of
     its own. */
 export const REST_GAP = 8;
 /** How long a knockback takes to throw you to where you land, in seconds: the app's choice, a
@@ -28,29 +28,35 @@ export const THROW_TIME = 0.6;
     choice: closer than this, the runner does not move. */
 const NEAR = 0.5;
 
-/** One stop on the route: its `spot`, the hit at `hitTime` (seconds into the fight) that the spot
-    is for, and `showTime`, when that mechanic appears on the arena. `si` and `j` say which segment and
-    step of the fight it answers. `pre` is the segment's own pre-position, when it has one: a
-    first move known in advance. A `lookAhead` stop is a look-ahead step: it has an answer (the
-    click), but the player does not move there, so the runner skips it. `clickTime` is when you
-    clicked the spot, or answered its step in the run: the runner goes there only then. To a
-    `straight` stop the runner goes straight from its last spot, never by its rest spot: your own
-    click in the run (it joins the route only when you click, and a rest walk would have started
-    before that), and the first move of a mechanic on the split arena after another one there
-    (the rest formation stands in the gap between the platforms).
-    `knock` is a knockback at the hit: it throws the runner `dist` units straight away from `from`.
-    `zone` is the step's correct area, on the correct route: the players who stack with you stay in it. */
+/** One stop on a route: a spot the runner goes to, and when. */
 export interface Stop {
+  /** Where the runner stands for the hit. */
   spot: Point;
+  /** The hit the spot is for, in seconds into the fight. */
   hitTime: number;
+  /** When that mechanic (or this step of it) appears on the arena: the runner leaves no earlier. */
   showTime: number;
+  /** The segment the stop answers: its index in `Fight.segs`. A crowd mechanic's stops (on the
+      other players' routes) count on past the end: `Fight.segs.length + i` for `Fight.crowd[i]`. */
   si: number;
+  /** The step of that segment the stop answers. -1 is another player's start spot of the
+      mechanic (partyRoute.ts), which answers no step. */
   j: number;
+  /** The segment's own pre-position, when it has one: a first move known in advance. */
   pre?: Point;
+  /** A look-ahead step: it has an answer (the click), but nobody moves there, so the runner
+      skips it. */
   lookAhead?: boolean;
+  /** When you clicked the spot, or answered its step in the run: the runner goes there only then. */
   clickTime?: number;
+  /** The runner goes straight from its last spot, never by its rest spot: your own click in the
+      run (it joins the route only when you click, and a rest walk would have started before
+      that), and the first move of a mechanic on the split arena after another one there (the
+      rest formation stands in the gap between the platforms). */
   straight?: boolean;
+  /** A knockback at the hit: it throws the runner `dist` units straight away from `from`. */
   knock?: { from: Point; dist: number };
+  /** The step's correct area, on the correct route: the players who stack with you stay in it. */
   zone?: Zone;
 }
 
@@ -58,7 +64,7 @@ export interface Stop {
 const knockOf = (k: { from: Point; dist: number } | undefined, turn: number): Pick<Stop, "knock"> =>
   k ? { knock: { from: rot(k.from, turn), dist: k.dist } } : {};
 
-/** When step j of a mechanic appears for the player: when the mechanic does, but a step hidden
+/** When step j of a mechanic appears for the runner: when the mechanic does, but a step hidden
     until the boss turns (FightSeg.turn) only once he turns, and a step whose piece spawns only
     once it spawns. Before that, nobody can know where to go. */
 export const showOf = (seg: FightSeg, j: number): number => {
@@ -88,14 +94,14 @@ export function correctRoute(f: Fight): Stop[] {
     .flatMap((seg, si) => {
       const res: StepResult[] = [],
         pre = seg.pre;
-      let from = pre ?? rest(seg.from).p; // the player meets the mechanic at its pre-position, or at rest
+      let from = pre ?? rest(seg.from).p; // the runner meets the mechanic at its pre-position, or at rest
       return seg.scene.steps.flatMap((st, j): Stop[] => {
         const z = askedZone(st, res, seg.quarterTurns);
         if (!z) return [];
         const p = st.stand && !st.lookAhead ? rot(st.stand, seg.quarterTurns) : middleOf(z, from);
         const scored = scoreClick(st, res, seg.quarterTurns, p);
         if (scored) res.push(scored);
-        if (!st.lookAhead) from = p; // a look-ahead does not move the player
+        if (!st.lookAhead) from = p; // a look-ahead does not move the runner
         return [
           {
             spot: p,
@@ -117,7 +123,7 @@ export function correctRoute(f: Fight): Stop[] {
 /** Your own clicks as a route, for the run. `j` is the step each click
     answered, and `t` is when you clicked. Only your clicks move the marker, so it takes no
     pre-position of its own: that could show where a mechanic starts before you click. */
-export function clickRoute(f: Fight, clicks: Array<{ si: number; j: number; p: Point; t?: number }>): Stop[] {
+export function clickRoute(f: Fight, clicks: Array<{ si: number; j: number; spot: Point; t?: number }>): Stop[] {
   return clicks
     .flatMap((c): Stop[] => {
       const seg = f.segs[c.si],
@@ -125,7 +131,7 @@ export function clickRoute(f: Fight, clicks: Array<{ si: number; j: number; p: P
       return seg && hit != null
         ? [
             {
-              spot: c.p,
+              spot: c.spot,
               hitTime: hit,
               showTime: showOf(seg, c.j),
               si: c.si,
@@ -156,21 +162,21 @@ function movesOf(route: readonly Stop[]): Stop[] {
 
 /** Where a runner stands, and from when it may leave there: a move never leaves before the runner
     got to where it starts from, so a late runner walks on from there and never skips ahead. */
-interface Runner {
+interface RunnerPlace {
   at: Point;
   free: number;
 }
 
 /** A move at time t: still under way (`moving`, where the runner is now), or over (`done`, the
     runner where it ended). */
-type Move = { moving: Point } | { done: Runner };
+type Move = { moving: Point } | { done: RunnerPlace };
 
 /** The point a share `k` (0 to 1) of the way from a to b. */
 const between = (a: Point, b: Point, k: number): Point => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
 
 /** One straight move to p at MOVEMENT_SPEED, leaving at `leave`, or once the runner is free if that
     is later. A runner already at p does not move. */
-function moveTo(r: Runner, p: Point, leave: number, t: number): Move {
+function moveTo(r: RunnerPlace, p: Point, leave: number, t: number): Move {
   if (r.at[0] === p[0] && r.at[1] === p[1]) return { done: r };
   const leaves = Math.max(leave, r.free),
     arrives = leaves + dist(r.at, p) / MOVEMENT_SPEED;
@@ -180,11 +186,12 @@ function moveTo(r: Runner, p: Point, leave: number, t: number): Move {
 }
 
 /** A move to p, unless the runner is already about there (within NEAR): then it stays. */
-const moveIfFar = (r: Runner, p: Point, leave: number, t: number): Move => (dist(r.at, p) > NEAR ? moveTo(r, p, leave, t) : { done: r });
+const moveIfFar = (r: RunnerPlace, p: Point, leave: number, t: number): Move =>
+  dist(r.at, p) > NEAR ? moveTo(r, p, leave, t) : { done: r };
 
 /** A knockback: the runner is thrown at the hit, or once a late runner gets to the spot, over
     THROW_TIME, to where it lands. */
-function thrown(r: Runner, knock: NonNullable<Stop["knock"]>, hitTime: number, t: number): Move {
+function thrown(r: RunnerPlace, knock: NonNullable<Stop["knock"]>, hitTime: number, t: number): Move {
   const starts = Math.max(hitTime, r.free);
   if (t < starts) return { moving: r.at };
   const land = thrownTo(knock.from, knock.dist, r.at),
@@ -195,7 +202,7 @@ function thrown(r: Runner, knock: NonNullable<Stop["knock"]>, hitTime: number, t
 /** Before a mechanic after a quiet stretch: to the rest spot around the boss where the last
     mechanic left him, once he stands there, and to the new rest spot if he moves (back to the
     middle) before the mechanic shows. */
-function toRest(r: Runner, rest: RestAt, leave: number, showTime: number, t: number): Move {
+function toRest(r: RunnerPlace, rest: RestAt, leave: number, showTime: number, t: number): Move {
   const first = rest(leave),
     leaves = Math.max(leave, first.since + REACT);
   // When the runner gets to the first rest spot, leaving on time: the second move leaves no earlier.
@@ -209,7 +216,7 @@ function toRest(r: Runner, rest: RestAt, leave: number, showTime: number, t: num
 /** The runner's move before the first spot of a mechanic: to its pre-position (Stop.pre), to the
     rest spot after a quiet stretch of REST_GAP seconds or more, or none (a `straight` stop never
     rests first). */
-function beforeMechanic(r: Runner, stop: Stop, rest: RestAt, lastHit: number, t: number): Move {
+function beforeMechanic(r: RunnerPlace, stop: Stop, rest: RestAt, lastHit: number, t: number): Move {
   const leave = lastHit + REACT;
   if (stop.pre) return moveIfFar(r, stop.pre, leave, t);
   if (!stop.straight && stop.showTime - lastHit >= REST_GAP) return toRest(r, rest, leave, stop.showTime, t);
@@ -230,14 +237,14 @@ export const nextStop = (route: readonly Stop[], t: number): Stop | null =>
       click, as soon as you clicked; never before the hit of the spot it stands on, plus REACT.
     - It runs straight to each spot at MOVEMENT_SPEED, and waits there until the spot's hit.
     - A knockback throws it at the hit to where it lands; it moves on from there.
-    - Look-ahead stops are skipped: the player does not move for them. */
+    - Look-ahead stops are skipped: the runner does not move for them. */
 // TS note: `Point | RestAt` is a union: either a point or a function. Array.isArray tells them
 // apart at run time, and TypeScript narrows the type inside each branch.
 export function runnerAt(route: Stop[], t: number, rest: Point | RestAt): { at: Point; target: Stop | null } {
   const restAt: RestAt = Array.isArray(rest) ? () => ({ p: rest, since: -Infinity }) : rest;
   const moves = movesOf(route);
   const target = nextStop(route, t);
-  let runner: Runner = { at: restAt(0).p, free: -Infinity },
+  let runner: RunnerPlace = { at: restAt(0).p, free: -Infinity },
     lastHit = -Infinity,
     segIndex = -1;
   for (const stop of moves) {

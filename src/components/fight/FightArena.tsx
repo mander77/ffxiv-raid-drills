@@ -161,7 +161,7 @@ function PartyRunners({ you: role, marker, tethers, takes, facing }: PartyRunner
   const others = ROLE_NAMES.filter((who) => who !== role);
   const marks = useRef(new Map<Role, SVGGElement>());
   const tetherEls = useRef(new Map<Role, SVGGElement>());
-  const takeCords = useRef(new Map<Role, SVGGElement>());
+  const takenTetherEls = useRef(new Map<Role, SVGGElement>());
   const stretch = useArenaSizes().split?.tetherStretch ?? Number.POSITIVE_INFINITY;
   useFightFrame((s) => {
     // Built again only when they can change (partyRoutesOf keeps them).
@@ -182,7 +182,7 @@ function PartyRunners({ you: role, marker, tethers, takes, facing }: PartyRunner
       if (tetherEl && portal) moveTether(tetherEl, portal, at, stretch, false, resolved);
     }
     for (const t of takes ?? []) {
-      const el = takeCords.current.get(t.by);
+      const el = takenTetherEls.current.get(t.by);
       if (!el) continue;
       setShown(el, takesShown);
       const [x, y] = takeTetherEnd(t, where.get(t.by)).map((v) => v.toFixed(2));
@@ -202,9 +202,9 @@ function PartyRunners({ you: role, marker, tethers, takes, facing }: PartyRunner
           to={t.rock}
           other={t.by !== role}
           ref={(el) => {
-            if (el) takeCords.current.set(t.by, el);
+            if (el) takenTetherEls.current.set(t.by, el);
             return () => {
-              takeCords.current.delete(t.by);
+              takenTetherEls.current.delete(t.by);
             };
           }}
         />
