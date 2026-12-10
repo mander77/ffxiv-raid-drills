@@ -1,9 +1,9 @@
 import { useArenaSizes } from "../../hooks/useArenaSizes";
+import { fanMarks } from "../../lib/fanMarks";
 import { takeTetherEnd, zoneCorners } from "../../lib/geometry";
 import { pastEndsOf, pieceLayers } from "../../lib/layers";
 import { withoutChangedRocks } from "../../lib/rocks";
 import { splitViewOf } from "../../lib/splitFraming";
-import { spreadMarks } from "../../lib/spreadMarks";
 import type { Overlay, Picture, Point, Preview, Role, TakeTether } from "../../types";
 import { Arena } from "./Arena";
 import { BossMark } from "./BossMark";
@@ -63,7 +63,7 @@ export function LearnPicture({ fig: f, answered, label, preview, you, className 
   // Every other player's mark, the picture's own and the party's, drawn a little apart where
   // players stand on top of each other or on you. Yours stay put.
   const ownMarks = layers.marks.flatMap((o): [Role, Point][] => (o.t === "mark" && !isYours(o) ? [[o.label, [o.x, o.y]]] : []));
-  const drawnAt = spreadMarks([
+  const drawnAt = fanMarks([
     ...[...ownMarks, ...party].map(([who, at]) => ({ who, at })),
     ...(you ? yours.map((at) => ({ who: you, at, fixed: true })) : []),
   ]);

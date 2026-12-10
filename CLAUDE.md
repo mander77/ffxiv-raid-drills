@@ -342,8 +342,8 @@ src/lib/facing.ts    the arrow on the boss's ring (facingArrow), the step that a
                      (facingAsked) and the marks that hide it (coversFacing), which fade then
 src/lib/rest.ts      the rest formation between mechanics, for every player (restSpot), and where
                      each one rests on the fight clock, around the boss where he stands (restOf)
-src/lib/spreadMarks.ts  where the player marks are drawn when players stand on top of each other
-                     (spreadMarks): a little apart, yours never moved. Drawing only
+src/lib/fanMarks.ts  where the player marks are drawn when players stand on top of each other
+                     (fanMarks): a little apart, yours never moved. Drawing only
 src/lib/splitFraming.ts  how an arena picture is framed (SplitFraming: moved and scaled), what a split
                      arena frames (splitViewOf, splitFramingOf), and SplitEase, which eases the
                      Arena Split to a new framing over the fight clock
@@ -674,7 +674,9 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Party**: the other seven players on the arena, each at their spot (`Step.party`,
   `Scene.party`). They go to a step's spot once you answer it; `early` players go when it is asked.
   A player in a **stack** stands on their **stack spot** (`stackSpot`): one function for every
-  stack, a fixed one in a fight's data or the players who stand with you. Not "pack".
+  stack, a fixed one in a fight's data or the players who stand with you. Not "pack". Marks
+  closer than `FAN_APART` **fan out** a little when drawn (`fanMarks`): drawing only. Not
+  "spread", which is the mechanic (`Step.spread`, `spreadSpots`).
   The **rest formation** is where everyone, you too, stands between mechanics (`restSpot`): the
   tanks in front of the boss, the six others on his back in max melee. The **crowd** is the
   mechanics you do not play that the others still do (`Fight.crowd`: Great Wall of Fire for a

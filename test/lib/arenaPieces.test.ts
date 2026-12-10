@@ -1,8 +1,8 @@
 import { assert, describe, test } from "vitest";
 import { arenaPieces } from "../../src/lib/arenaPieces";
+import { FAN_MAX } from "../../src/lib/fanMarks";
 import { dist, rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
 import { answerStep, bossFor, buildPattern } from "../../src/lib/practice";
-import { SPREAD_MAX } from "../../src/lib/spreadMarks";
 import type { Boss, Role, Scene, StepResult, Zone } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 import { closestApart, HALF_MARK } from "../points";
@@ -138,5 +138,5 @@ test("Practice: players who start on one spot are drawn a little apart, around y
   assert.deepEqual(drawn.myStart, spot, "your mark stays on the spot");
   const marks = [spot, ...drawn.others.map(([, p]) => p)];
   assert.isAtLeast(closestApart(marks), HALF_MARK, "every mark shows");
-  for (const [, p] of drawn.others) assert.isAtMost(dist(p, spot), SPREAD_MAX + 1e-9, "near the spot they share");
+  for (const [, p] of drawn.others) assert.isAtMost(dist(p, spot), FAN_MAX + 1e-9, "near the spot they share");
 });
