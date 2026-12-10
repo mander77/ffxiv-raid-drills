@@ -33,8 +33,11 @@ function momentsOf(f: Fight): number[] {
 }
 
 describe.each(ENGINE_FIGHTS)("$id: players who stand still never stand on top of each other", (data) => {
-  test("on Watch the Correct Moves, for every role, code and pick", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
-    for (const role of READY_ROLES)
+  // One test per role, so each has the time of a test that builds many fights.
+  test.for(READY_ROLES)(
+    "on Watch the Correct Moves as %s, for every code and pick",
+    { timeout: MANY_FIGHTS_TIMEOUT },
+    (role, { fights }) => {
       eachFight(fights(data, role), (f) => {
         const s = newFightState("watch", f, { paused: true });
         const routes = new Map(partyRoutesOf(s));
@@ -50,7 +53,8 @@ describe.each(ENGINE_FIGHTS)("$id: players who stand still never stand on top of
             }
         }
       });
-  });
+    },
+  );
 });
 
 describe.each(ENGINE_FIGHTS)("$id: in Practice no two marks stand on top of each other", (data) => {
