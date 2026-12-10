@@ -15,6 +15,7 @@ import { FAN_MAX } from "../../../../src/lib/fanMarks";
 import { type FightMode, newFightState, partyRoutesOf, playerAt, seek, tickFight, viewOf, youAt } from "../../../../src/lib/fight";
 import { dist } from "../../../../src/lib/geometry";
 import { ROLE_NAMES } from "../../../../src/lib/party";
+import { stackSpot } from "../../../../src/lib/partyRoute";
 import type { Point, TakeTether } from "../../../../src/types";
 import { CODES, everyPattern } from "../../../codes";
 import { buildFight } from "../../../m11s";
@@ -379,17 +380,15 @@ test("Meteorain: in the run, the other tank's tether runs to its rock until you 
   }
 });
 
-test("before Void Stardust the whole party waits on the first puddle: every mark shows around yours (EMKW, 1:11.7)", () => {
+test("before Void Stardust the whole party waits on the first puddle in a stack with you: every mark shows (EMKW, 1:11.7)", () => {
   for (const role of ROLE_NAMES) {
     const s = newFightState("watch", buildFight(role, "EMKW"), { paused: true });
     seek(s, 71.7);
     tickFight(s, 0, 1);
     const routes = partyRoutesOf(s);
     const spot = youAt(s).at;
-    assert.ok(
-      ROLE_NAMES.every((who) => dist(playerAt(s, who, routes), spot) < 0.01),
-      `${role}: the party stands on one spot`,
-    );
+    for (const who of ROLE_NAMES.filter((x) => x !== role))
+      assert.ok(nearDrawn(playerAt(s, who, routes), stackSpot(who, spot)), `${role}: ${who} on their stack spot around you`);
     const frame = renderOnClock(
       <FightArena view={viewOf(s)} you={role} correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
     );

@@ -10,6 +10,7 @@ const build = (role: "H1" | "MT"): Fight => TEST_FIGHT.fullFight.build(role, "K7
 /** Each optional part of a mechanic, and how to find it on a segment. */
 const PARTS: readonly [string, (seg: FightSeg) => unknown][] = [
   ["a pre-position", (seg) => seg.pre],
+  ["a pre-position the party goes to with you", (seg) => seg.pre && seg.scene.steps.find((st) => st.party)?.party?.MT === "you"],
   ["a boss turn", (seg) => seg.turn],
   ["the times of a taken tether", (seg) => seg.tethers],
   ["a Look Ahead step", (seg) => seg.scene.steps.some((st) => st.lookAhead)],
