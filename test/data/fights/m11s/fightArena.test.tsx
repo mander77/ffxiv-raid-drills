@@ -11,12 +11,14 @@ import { TOWER_R } from "../../../../src/data/fights/m11s/attacks";
 import { cactbot } from "../../../../src/data/fights/m11s/sources";
 import { YOU_HALF } from "../../../../src/lib/drawSizes";
 import { coversFacing, facingAsked } from "../../../../src/lib/facing";
-import { type FightMode, newFightState, partyRoutesOf, playerAt, seek, tickFight, viewOf } from "../../../../src/lib/fight";
+import { type FightMode, newFightState, partyRoutesOf, playerAt, seek, tickFight, viewOf, youAt } from "../../../../src/lib/fight";
+import { dist } from "../../../../src/lib/geometry";
 import { ROLE_NAMES } from "../../../../src/lib/party";
-import type { TakeTether } from "../../../../src/types";
+import { SPREAD_MAX } from "../../../../src/lib/spreadMarks";
+import type { Point, TakeTether } from "../../../../src/types";
 import { CODES, everyPattern } from "../../../codes";
 import { buildFight } from "../../../m11s";
-import { nearDrawn } from "../../../points";
+import { closestApart, HALF_MARK, nearDrawn } from "../../../points";
 import { render as renderIn, renderOnClock as renderOnClockIn } from "../../../render";
 
 /** Draws ui in M11S. */
@@ -58,11 +60,18 @@ test("Assault Evolved: from his turn until you answer, the marks over his arrow 
           }
           frame(s);
           const boss = facingAsked(seg.scene.steps[s.results[si].length], view.boss);
-          const routes = partyRoutesOf(s);
           for (const who of ROLE_NAMES) {
-            const hides = boss !== null && coversFacing(playerAt(s, who, routes), boss, ring, who === role ? YOU_HALF : undefined);
             // The mark's wrapper moves with the clock, and fades: your own wraps your mark on its disc.
             const mark = [...document.querySelectorAll(who === role ? ".runner .you" : ".party .mk")].find((m) => m.textContent === who);
+            // Where the mark is drawn: a mark drawn over the arrow fades (yours never slides).
+            const drawnAt =
+              who === role
+                ? youAt(s).at
+                : (mark?.parentElement
+                    ?.getAttribute("transform")
+                    ?.match(/-?[\d.]+/g)
+                    ?.map(Number) as Point);
+            const hides = boss !== null && coversFacing(drawnAt, boss, ring, who === role ? YOU_HALF : undefined);
             assert.equal(mark?.parentElement?.hasAttribute("data-faded"), hides, `${mode}, ${role}, code ${code}, at ${t}: ${who}`);
             if (hides) fadedSeen[mode]++;
           }
@@ -367,5 +376,35 @@ test("Meteorain: in the run, the other tank's tether runs to its rock until you 
         assert.ok(cord && nearDrawn(cord.to, l.rock), `${role} ${seg.title}: ${l.by}'s tether still runs to its rock`);
       }
     }
+  }
+});
+
+test("before Void Stardust the whole party waits on the first puddle: every mark shows around yours (EMKW, 1:11.7)", () => {
+  for (const role of ROLE_NAMES) {
+    const s = newFightState("watch", buildFight(role, "EMKW"), { paused: true });
+    seek(s, 71.7);
+    tickFight(s, 0, 1);
+    const routes = partyRoutesOf(s);
+    const spot = youAt(s).at;
+    assert.ok(
+      ROLE_NAMES.every((who) => dist(playerAt(s, who, routes), spot) < 0.01),
+      `${role}: the party stands on one spot`,
+    );
+    const frame = renderOnClock(
+      <FightArena view={viewOf(s)} you={role} correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+    );
+    frame(s);
+    const others = [...document.querySelectorAll(".party > g[transform]")].map(
+      (g): Point =>
+        (g
+          .getAttribute("transform")
+          ?.match(/-?[\d.]+/g)
+          ?.map(Number) ?? []) as Point,
+    );
+    assert.lengthOf(others, 7, `${role}: the seven others`);
+    const marks = [spot, ...others];
+    assert.isAtLeast(closestApart(marks), HALF_MARK, `${role}: two marks hide each other`);
+    for (const p of others) assert.isAtMost(dist(p, spot), SPREAD_MAX + 0.01, `${role}: near the spot they share`);
+    cleanup();
   }
 });

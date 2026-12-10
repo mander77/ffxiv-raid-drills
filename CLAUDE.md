@@ -342,6 +342,8 @@ src/lib/facing.ts    the arrow on the boss's ring (facingArrow), the step that a
                      (facingAsked) and the marks that hide it (coversFacing), which fade then
 src/lib/rest.ts      the rest formation between mechanics, for every player (restSpot), and where
                      each one rests on the fight clock, around the boss where he stands (restOf)
+src/lib/spreadMarks.ts  where the player marks are drawn when players stand on top of each other
+                     (spreadMarks): a little apart, yours never moved. Drawing only
 src/lib/splitFraming.ts  how an arena picture is framed (SplitFraming: moved and scaled), what a split
                      arena frames (splitViewOf, splitFramingOf), and SplitEase, which eases the
                      Arena Split to a new framing over the fight clock
