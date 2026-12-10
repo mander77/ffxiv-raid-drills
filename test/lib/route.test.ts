@@ -19,6 +19,7 @@ import {
 } from "../../src/lib/route";
 import type { Fight, Point, StepResult } from "../../src/types";
 import { ENGINE_FIGHTS, eachFight, MANY_FIGHTS_TIMEOUT, engineFightTest as test } from "../fights";
+import { knownOf } from "../known";
 
 const near = (a: Point, b: Point): boolean => dist(a, b) < 1e-6;
 /** Each fight's correct route, worked out once: many tests read it. */
@@ -30,13 +31,6 @@ const routeOf = (f: Fight): Stop[] => {
 };
 /** A fixed rest spot, for the routes made up here. */
 const START: Point = [50, 60];
-
-/** Spots the runner reaches a little late, kept for the owner to decide. */
-const LATE_KNOWN = [
-  // When the sixth weapon is a sword, OT stands in its pocket NE and runs around two tornadoes to the
-  // south tornado's bait (Hector's video, 6:25): about 0.6 seconds late without Sprint. Owner to check.
-  { fight: "m11s", role: "OT", title: "Tornadoes", max: 0.7 },
-];
 
 describe.each(ENGINE_FIGHTS)("$id", (data) => {
   const fight = (code: string): Fight => data.fullFight.build("H1", code, data.fullFight.random);
@@ -82,7 +76,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     fights,
   }) => {
     const late: string[] = [];
-    const known = LATE_KNOWN.filter((k) => k.fight === data.id);
+    // Spots the runner reaches a little late, kept in the fight's known.ts for the owner to decide.
+    const known = knownOf(data.id).late ?? [];
     for (const s of READY_ROLES)
       eachFight(fights(data, s), (f) => {
         const route = routeOf(f);

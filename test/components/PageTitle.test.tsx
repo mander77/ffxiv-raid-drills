@@ -1,28 +1,28 @@
 // PageTitle: the document's title for the page on screen.
 import { assert, test } from "vitest";
 import { PageTitle } from "../../src/components/PageTitle";
-import { FIGHTS } from "../../src/data/fights";
 import { FightContext } from "../../src/lib/fightScope";
+import { TEST_ENTRY } from "../fixtures/testFight";
 import { renderAt } from "../render";
 
-const M11S = { fight: FIGHTS[0], base: "" };
+const TEST = { fight: TEST_ENTRY, base: "" };
 
 test("a tab's page: the detail, the tab, the fight, then the site", () => {
   renderAt(
-    "/practice/m-raw-axe/55R2",
-    <FightContext value={M11S}>
-      <PageTitle detail="Raw Steel Trophy: Axe" />
+    "/practice/t-spread/55R2",
+    <FightContext value={TEST}>
+      <PageTitle detail="Test Spread" />
     </FightContext>,
   );
-  assert.equal(document.title, "Raw Steel Trophy: Axe – Practice – M11S – FFXIV Raid Drills");
+  assert.equal(document.title, "Test Spread – Practice – TEST – FFXIV Raid Drills");
 });
 
 test("with no detail, the title starts with the tab", () => {
   renderAt(
-    "/m11s/sheet",
-    <FightContext value={M11S}>
+    "/sheet",
+    <FightContext value={TEST}>
       <PageTitle />
     </FightContext>,
   );
-  assert.equal(document.title, "Cheat Sheet – M11S – FFXIV Raid Drills");
+  assert.equal(document.title, "Cheat Sheet – TEST – FFXIV Raid Drills");
 });

@@ -372,9 +372,13 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      pre-position, a boss turn, a facing step, Look Ahead, a bait, a head marker, rocks,
                      tethers, a split arena and a crowd mechanic), so no engine test checks a
                      part on M11S alone; test/fixtures/testFight.test.ts fails when one is
-                     missing. test/twoFights.ts mocks the
+                     missing; its TEST_ENTRY is its catalogue entry, for a component that reads
+                     the fight you are on. test/twoFights.ts mocks the
                      catalogue with M11S and the test fight (twoFights), for the tests of what
-                     shows only with two fights. test/fights.ts loads
+                     shows only with two fights, or with the test fight alone (testFightOnly),
+                     for what shows with one. test/known.ts gives a fight's known exceptions to
+                     an engine test's check (knownOf), which the fight keeps in its own
+                     test/data/fights/<id>/known.ts. test/fights.ts loads
                      every fight (FIGHT_DATA, which the safety tests loop over) and gives
                      ENGINE_FIGHTS (FIGHT_DATA and the test fight): the engine tests run on each,
                      and MANY_FIGHTS_TIMEOUT, the time limit of a test that builds many fights.

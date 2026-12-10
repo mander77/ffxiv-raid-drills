@@ -4,13 +4,14 @@
 import { assert, describe, test } from "vitest";
 import { dist, inZone, rot } from "../../src/lib/geometry";
 import { ROLE_NAMES } from "../../src/lib/party";
-import { partyRoutes, partyStart, partyWent, withYourSpot } from "../../src/lib/partyRoute";
+import { packAround, partyRoutes, partyStart, partyWent, stackedAt, withYourSpot } from "../../src/lib/partyRoute";
 import { restOf } from "../../src/lib/rest";
 import { sceneRocksAt } from "../../src/lib/rocks";
 import { correctRoute, runnerAt } from "../../src/lib/route";
 import type { Point, Role } from "../../src/types";
 import { CODES } from "../codes";
 import { ENGINE_FIGHTS } from "../fights";
+import { knownOf } from "../known";
 import { correctResults, drillsWithParty, fightOf, partyAfter, scenesOf } from "../party";
 
 const near = (a: Point | undefined, b: Point): boolean => a != null && dist(a, b) < 0.01;
@@ -18,12 +19,6 @@ const near = (a: Point | undefined, b: Point): boolean => a != null && dist(a, b
 /** How close two marks may stand: closer, one hides the other. A mark is 4.8 units across; in a
     tight area (a rock's shadow, a puddle spot) the players stand 2.6 apart, and both marks show. */
 const APART = 2.5;
-
-/** Steps where the players who stand with you come closer than 2 units to the wall or a rock,
-    as "<fight> <drill> step <n>". In M11S's Triple Tyrannhilation, the last rock's shadow, in the
-    SW corner, has no room for seven marks off the wall and the rock, so some stand closer, still
-    hidden (owner, December 1: a pile there is fine). */
-const CROWDED = ["m11s m-meteor-4 step 1", "m11s m-meteor-4 step 2", "m11s m-meteor-4 step 3"];
 
 describe.each(ENGINE_FIGHTS)("$id", (data) => {
   const reach = { hitbox: data.arena.hitbox, melee: data.arena.melee },
@@ -193,7 +188,52 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       }
     assert.sameMembers(
       [...bad],
-      CROWDED.filter((c) => c.startsWith(`${data.id} `)).map((c) => c.slice(data.id.length + 1)),
+      // Steps the fight's known.ts lists, where the area has no more room.
+      [...(knownOf(data.id).crowded ?? [])],
     );
   });
+});
+
+// packAround places the players who stack with you, for every fight: a few made-up areas.
+const STACK: Point = [50, 50];
+const SIX: Role[] = ["MT", "OT", "H2", "M1", "M2", "R1"];
+/** The closest two of the spots, and of the spots and the stack's middle. */
+const closest = (spots: Point[]): number => Math.min(...[STACK, ...spots].flatMap((p, i, all) => all.slice(i + 1).map((q) => dist(p, q))));
+
+test("packAround: with no area, or room in it, each player stands on their own ring spot", () => {
+  const ring = new Map(SIX.map((x) => [x, stackedAt(x, STACK)]));
+  assert.deepEqual(packAround(SIX, STACK), ring);
+  assert.deepEqual(
+    packAround(SIX, STACK, (p) => dist(p, STACK) < 20),
+    ring,
+  );
+});
+
+test("packAround: in a tight area every player stays inside it, apart enough that each mark shows", () => {
+  // A strip 6 units wide: the plain ring (6 units out) does not fit in it.
+  const strip = (p: Point): boolean => Math.abs(p[1] - STACK[1]) <= 3;
+  const spots = [...packAround(SIX, STACK, strip).values()];
+  assert.lengthOf(spots, SIX.length);
+  for (const p of spots) assert.isTrue(strip(p), `${p} is in the strip`);
+  assert.isAtLeast(closest(spots), 2.6 - 1e-9, "no two marks closer than a tight stack");
+});
+
+test("packAround: a player leaves the clear part of the area only when it has no room", () => {
+  const area = (p: Point): boolean => dist(p, STACK) < 20,
+    // Everything west of the stack is clear (off a wall, say); there is room for all six there.
+    west = (p: Point): boolean => p[0] <= STACK[0];
+  const spots = [...packAround(SIX, STACK, area, west).values()];
+  for (const p of spots) assert.isTrue(west(p) && area(p), `${p} is west, in the area`);
+  assert.isAtLeast(closest(spots), 4.6 - 1e-9, "as far apart as on the ring");
+});
+
+test("packAround: an area with no room at all still gives each player a spot of their own", () => {
+  const spots = [...packAround(SIX, STACK, () => false).values()];
+  assert.lengthOf(spots, SIX.length);
+  assert.isAtLeast(closest(spots), 4.6 - 1e-9, "every mark shows");
+  // The same stack looks the same every time.
+  assert.deepEqual(
+    packAround(SIX, STACK, () => false),
+    packAround(SIX, STACK, () => false),
+  );
 });
