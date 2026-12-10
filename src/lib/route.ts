@@ -65,11 +65,14 @@ const knockOf = (k: { from: Point; dist: number } | undefined, turn: number): Pi
   k ? { knock: { from: rot(k.from, turn), dist: k.dist } } : {};
 
 /** When step j of a mechanic appears for the runner: when the mechanic does, but a step hidden
-    until the boss turns (FightSeg.turn) only once he turns, and a step whose piece spawns only
-    once it spawns. Before that, nobody can know where to go. */
+    until the boss turns (FightSeg.turn) only once he turns, a step whose piece spawns only
+    once it spawns, and a step after one whose attack goes on hitting (FightSeg.lastHits) only
+    after its last hit. Before that, nobody can know where to go, or must not leave. */
 export const showOf = (seg: FightSeg, j: number): number => {
   const turn = seg.turn && j >= seg.scene.steps.length - seg.turn.hidden ? seg.turn.at : seg.from;
-  return Math.max(seg.from, turn, seg.spawns?.[j] ?? seg.from);
+  // A step whose attack goes on hitting is held until its last hit: the next one shows after it.
+  const held = j > 0 ? (seg.lastHits?.[j - 1] ?? seg.from) : seg.from;
+  return Math.max(seg.from, turn, seg.spawns?.[j] ?? seg.from, held);
 };
 
 /** The middle of the spot to stand on in zone z, coming from `from`. Mostly the middle of the

@@ -1,6 +1,6 @@
 // The Learn pictures of Ecliptic Stampede and Heartbreak Kick.
 import { angOf, CENTER, polar, zoneCenter } from "../../../../../lib/geometry";
-import { isTank, otherLightParty, partyOf, ROLE_NAMES, roleName } from "../../../../../lib/party";
+import { isTank, otherLightParty, otherTank, partyOf, ROLE_NAMES, roleName } from "../../../../../lib/party";
 import {
   circle,
   guide,
@@ -21,22 +21,12 @@ import {
 import { withSeed } from "../../../../../lib/random";
 import { assertEveryKey, byJobType, byLp } from "../../../../../lib/roles";
 import type { Overlay, Picture, Point, Role, Zone } from "../../../../../types";
-import {
-  fourWayFireball,
-  kickTower,
-  pairTower,
-  proximityDot,
-  soloTower,
-  TANK_TOWER_R,
-  TOWER_R,
-  towerHit,
-  twoWayFireball,
-} from "../../attacks";
+import { fourWayFireball, pairTower, proximityDot, soloTower, TANK_TOWER_R, TOWER_R, towerHit, twoWayFireball } from "../../attacks";
 import { drillById } from "../../drills";
-import { FAKE, fakeCircle, fromDrill, PARTY_SIZES, RAIDWIDE, restParty, seededDrill, stackHit } from "../../pictures/helpers";
+import { FAKE, fakeCircle, fromDrill, PARTY_SIZES, RAIDWIDE, seededDrill, stackHit } from "../../pictures/helpers";
 import { BOSS } from "../shared";
 import { otherHealer } from "../void";
-import { CORNER_STAND, ECL_PORTAL, ECL_START, ECL_TOWER_AT, towerEdge, wallSpots } from "./plan";
+import { CORNER_STAND, ECL_PORTAL, ECL_START, ECL_TOWER_AT, KICK_SETS, towerEdge, wallSpots } from "./plan";
 import { eclPortals } from "./scenes";
 
 /** An Ecliptic Stampede tether: no source gives its stretch distance, so it never shows as stretched. */
@@ -509,35 +499,29 @@ export const ECLIPTIC_PICTURES: Partial<Record<string, (role: Role) => Picture>>
       ],
     };
   },
-  /* The tower is under the boss, in the middle of the arena (BossMod). The tanks stand in it, south
-     of his center. In this example the tanks soak it, so your green area is out of the tower,
-     the drill's "tanks" way. */
+  /* The tower is under the boss, in the middle of the arena (BossMod). The picture is the first
+     set, the 5 hits: the MT soaks it alone, on its south edge, and the others stand out
+     of it, as the drill's first step puts them. */
   "k-hb": (role) => {
-    const tank = isTank(role),
-      all = [mark(46, 58.5, "MT"), mark(54, 58.5, "OT")],
-      tower = CENTER,
-      out = fromDrill("m-hb", role, "tanks").zone;
-    // As a tank you are one of the two in the tower: your mark shows only with the answer.
-    const tanks = tank
-        ? [...all.filter((o) => !(o.t === "mark" && o.label === role)), you(role, role === "MT" ? [46, 58.5] : [54, 58.5])]
-        : all,
-      before = tank ? all.filter((o) => !(o.t === "mark" && o.label === role)) : all;
+    const d = seededDrill("m-hb", role),
+      tower = CENTER;
+    // A tank's incorrect answer is the co-tank's set: you alone in the tower for their hits.
+    const coTank = isTank(role) ? KICK_SETS.find((s) => s.soaker === otherTank(role)) : undefined;
+    const label = say("5 HITS: THE MT SOAKS IT", 8);
+    // H2's rest spot is just north of waymark C: the picture draws your mark a little farther
+    // north, so the waymark does not cover it. It is still out of the tower.
+    const after = (d.after ?? []).map((o) => (role === "H2" && o.t === "mark" && o.label === role ? you(role, [50, 68]) : o));
     return {
-      overlays: [kickTower(tower)],
-      boss: BOSS,
-      before,
-      after: [towerHit(tower), ...tanks, say("5, THEN 6, THEN 7 HITS", 8)],
-      answer: [out],
-      note: tank
-        ? "Example: the tanks soak it with invulns. Or the party soaks it."
-        : "Example: the tanks soak it with invulns, and you stay out. Or the party soaks it.",
+      ...d,
+      after: [...after, label],
+      note: "The first set: the MT soaks it alone, with an invuln.",
       options: [
-        show([towerHit(tower), ...tanks, say("5, THEN 6, THEN 7 HITS", 8)], [out]),
-        tank
-          ? show([towerHit(tower), ...before, you(role, [50, 92]), say("YOU STAY OUT", 8)], [circle([50, 92], 6)])
-          : show([towerHit(tower), you(role, [50, 58.5]), say("YOU SOAK IT ALONE", 8)], [circle(tower, TOWER_R)]),
-        show([...tanks, say("RAISE THE PARTY", 8)]),
-        show([RAIDWIDE, ...tanks, say("IT IS THE ENRAGE", 8)]),
+        show([...after, label], [d.zone]),
+        coTank
+          ? show([towerHit(tower), you(role, [50, 58.5]), say(`YOU SOAK THE ${coTank.hits} HITS`, 8)], [circle(tower, TOWER_R)])
+          : show([towerHit(tower), you(role, [44.5, 58]), say("YOU SOAK IT TOO", 8)], [circle(tower, TOWER_R)]),
+        show([say("RAISE THE PARTY", 8)]),
+        show([RAIDWIDE, say("IT IS THE ENRAGE", 8)]),
       ],
     };
   },
@@ -554,9 +538,6 @@ export const ECLIPTIC_PARTY: Partial<Record<string, (role: Role) => Partial<Reco
     );
     return { ...d.party, [role]: yourSpot(d.after ?? [], role) };
   },
-  // The picture draws the tanks; the others rest around the boss, and you stand out of the tower,
-  // on the drill's spot.
-  "k-hb": (role) => ({ ...restParty(BOSS), [role]: yourSpot(seededDrill("m-hb", role, "tanks").after ?? [], role) }),
   "k-ecl-prio": (role) => eclExample(role, "towers"),
   "k-ecl-center": (role) => eclExample(role, "towers"),
   "k-ecl-tether": (role) => eclExample(role, "tethers"),

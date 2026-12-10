@@ -90,12 +90,16 @@ export function pauseClock(s: FightState, paused: boolean): void {
 
 /* ---------- where the fight is ---------- */
 
-/** The mechanic of `segs` (in time order) on the arena at time t, or -1 between them. A mechanic
-    stays SEG_STAYS seconds after its last hit. */
+/** When step j's attack hits for the last time: its due, or its later `lastHits` entry. */
+export const stepEnd = (seg: FightSeg, j: number): number => seg.lastHits?.[j] ?? seg.due[j];
+/** When a mechanic leaves the arena: SEG_STAYS seconds after its last step's last hit. */
+export const segEnd = (seg: FightSeg): number => stepEnd(seg, seg.due.length - 1) + SEG_STAYS;
+
+/** The mechanic of `segs` (in time order) on the arena at time t, or -1 between them. */
 function onAt(segs: readonly FightSeg[], t: number): number {
   for (let i = segs.length - 1; i >= 0; i--) {
     const seg = segs[i];
-    if (t >= seg.from) return t <= seg.due[seg.due.length - 1] + SEG_STAYS ? i : -1;
+    if (t >= seg.from) return t <= segEnd(seg) ? i : -1;
   }
   return -1;
 }
@@ -110,8 +114,7 @@ const mechanicLists = new WeakMap<Fight, readonly FightSeg[]>();
 export function mechanicsOf(f: Fight): readonly FightSeg[] {
   let list = mechanicLists.get(f);
   if (!list) {
-    const end = (seg: FightSeg) => seg.due[seg.due.length - 1] + SEG_STAYS;
-    const apart = (f.crowd ?? []).filter((c) => !f.segs.some((seg) => c.from <= end(seg) && seg.from <= end(c)));
+    const apart = (f.crowd ?? []).filter((c) => !f.segs.some((seg) => c.from <= segEnd(seg) && seg.from <= segEnd(c)));
     list = [...f.segs, ...apart].sort((a, b) => a.from - b.from);
     mechanicLists.set(f, list);
   }
@@ -154,7 +157,7 @@ function firstHitAfter(hits: readonly Hit[], t: number): number {
     step once the hit before it landed and the boss turned to the next weapon. Always before the
     step's hit. Used to go to a mechanic while paused. */
 export function askTime(f: Fight, seg: FightSeg, j: number): number {
-  const ready = j === 0 ? (seg.turn ? seg.turn.at + TURN_SHOW : seg.from) : seg.due[j - 1] + f.turnAfter + TURN_SHOW;
+  const ready = j === 0 ? (seg.turn ? seg.turn.at + TURN_SHOW : seg.from) : stepEnd(seg, j - 1) + f.turnAfter + TURN_SHOW;
   return Math.max(seg.from, Math.min(seg.due[j] - ASK_BEFORE_HIT, ready));
 }
 

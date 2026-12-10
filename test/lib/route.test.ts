@@ -112,7 +112,9 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         const route = routeOf(f),
           moves = route.filter((st) => !st.lookAhead);
         moves.forEach((st, k) => {
-          if (k && st.showTime - moves[k - 1].hitTime < REST_GAP) return;
+          // Inside one mechanic the runner never rests: a step held until its attack's last hit
+          // (FightSeg.lastHits) leaves a long wait before the next one, but no quiet stretch.
+          if (k && (st.si === moves[k - 1].si || st.showTime - moves[k - 1].hitTime < REST_GAP)) return;
           // When the mechanic shows, the runner already stands on its pre-position. The runner does
           // not take a step of half a unit or less, so it can stand that close instead.
           const at = runnerAt(route, st.showTime, restOf(f, f.role)).at;

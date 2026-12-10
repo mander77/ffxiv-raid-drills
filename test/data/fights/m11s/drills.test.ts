@@ -27,7 +27,7 @@ test("drills with no random parts build the same pattern every time", () => {
       for (let i = 0; i < 20; i++)
         assert.equal(JSON.stringify(m.build(role, null)), first, `${m.id} changed between builds, so mark it random`);
     }
-  assert.equal(DRILLS.filter((x) => !canChange(x)).length, 7, "7 fixed drills");
+  assert.equal(DRILLS.filter((x) => !canChange(x)).length, 8, "8 fixed drills");
 });
 
 test("drillById finds a drill by its id, and throws for an id that is not one", () => {

@@ -17,6 +17,7 @@ export {
   eclPlanFor,
   eclStarts,
   eclWallOf,
+  KICK_SETS,
   type Wall,
 } from "./plan";
 export {

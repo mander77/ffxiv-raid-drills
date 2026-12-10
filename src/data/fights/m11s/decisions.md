@@ -53,9 +53,14 @@ the same commit.
   - The Learn card `k-ecl-prio` was wrong (it put H1, H2, R1 and R2 in four towers clockwise)
     and now follows the video (owner's OK): its example has tank towers NE and SE, two-player
     towers NW and SW, and R1 and R2 with puddles.
-- Heartbreak Kick: BossMod lets up to 8 soak its tower, and cactbot says "Get Tower" to
-  everyone. Statics do it either way: the tanks soak it with invulns, or the party soaks it
-  (owner). The tower shows 8 dots, and `k-hb` and the timeline name both ways (owner's choice).
+- Heartbreak Kick (owner, 2026-12-10, issue #494): BossMod lets up to 8 soak its tower, and
+  cactbot says "Get Tower" to everyone. The static does it the standard Party Finder way: the MT
+  soaks the first set (5 hits) alone with an invuln, the OT the second (6 hits) alone with an
+  invuln, and the whole party the third (7 hits). While a tank soaks, everyone else stays out of
+  the tower: the other tank and the melee in max melee, the healers and ranged anywhere out of
+  it. The tower shows 8 dots. This replaced the two old ways ("Party soaks" and "Tanks invuln")
+  and their Settings pick, "Heartbreak Kick". A saved setting or an old Watch link that names
+  the pick still opens: the pick is dropped (`cleanChoices` keeps only the rows a fight has).
 - Ecliptic Stampede in Practice and the full fight (November 24, owner's choices): the drill
   `m-ecl-start` ("Ecliptic Stampede: Puddles") now plays the marked path. You pick your start
   spot, drop six puddles (one click each), then wait close to the boss while the others soak
@@ -148,12 +153,12 @@ the same commit.
   - The Learn cards draw the tether from a portal: "the wall opposite your portal", not your tower.
 - Arcadion Avalanche: the boss's turn is a bright blue arrow on a dark outline (`turn` overlay),
   not white dashes, so it shows on the dark floor between the platforms and on the sand (owner).
-- Heartbreak Kick in Practice and the full fight: the drill `m-hb` has two variants, from a new
-  Settings pick, "Heartbreak Kick": "Party soaks" (stand in the tower) or "Tanks invuln" (stand
-  anywhere out of it). In Practice each of the three sets is one step, due at its first hit. In
-  the full fight each set asks twice, at its first hit and at its last (owner's choice, November 26),
-  so you hold your spot for the whole set and the tower stays until hit 7. Each hit flashes only
-  the tower, not the whole floor.
+- Heartbreak Kick in Practice and the full fight (owner, 2026-12-10): the drill `m-hb` has one
+  step for each of the three sets, due at its first hit, in Practice and in the full fight. The
+  full fight no longer asks again at a set's last hit. Each player still holds their spot until
+  the set's last hit, and the next set shows only then; the tower stays until hit 7
+  (`FightSeg.lastHits`). Each hit flashes only the tower, not the whole floor. The full fight
+  still makes one random roll where the pick was, so every fight code keeps its pattern.
 - Tank busters in the full fight (owner, 2026-11-29): a buster's hit draws no player marks, since the
   arena shows every player. Great Wall of Fire draws its line and a target circle on each tank in it;
   Foregone Fatality a target circle on each tank. Both sit on the tanks' marks at the hit's time.
@@ -161,8 +166,8 @@ the same commit.
 - Great Wall of Fire for the players who are not tanks (owner, 2026-11-29): the full fight moves
   MT and OT along the wall spots too (`Fight.crowd`), so the line hits them. Nothing is asked.
 - Heartbreak Kick's Learn picture (`k-hb`): the tower is under the boss, in the middle, as in
-  BossMod and the drill. Its example is the tanks' way, so your green area is out of the tower
-  (owner's choice, November 26).
+  BossMod and the drill. It shows the first set: the MT in the tower, and your green area from
+  the drill's first step.
 
 ## Ideas the owner rejected or declined for M11S
 
@@ -243,7 +248,7 @@ static wins.
 
 - `notes/m11s/melee-spots.md` lists M1's and M2's spot at every step, each with its source:
   wtfdig, Hector's videos, these decisions, or the party spots already on the arena.
-- Heartbreak Kick, "Tanks invuln" (owner, 2026-11-28): a melee's correct area is all of max
+- Heartbreak Kick, while a tank soaks (owner, 2026-11-28): a melee's correct area is all of max
   melee. The tower (4 yalms) is inside the boss's hitbox (5 yalms), so all of it is out of the
   tower.
 - Melee uptime (owner, 2026-11-28): no rule of the app's own. The melee answers follow wtfdig
@@ -360,8 +365,8 @@ static wins.
 - Ecliptic Stampede: a ranged plays the healers' drills. Not marked, the first of the two in the
   middle in H1 > H2 > R1 > R2 goes clockwise from A. The drill used to send R1 clockwise with H2
   in the middle; R1 now goes counterclockwise then.
-- Heartbreak Kick, "Tanks invuln": a ranged's correct area is anywhere out of the tower, as a
-  healer's.
+- Heartbreak Kick, while a tank soaks: a ranged's correct area is anywhere out of the tower, as
+  a healer's.
 - Comet (Void Stardust): the healers and ranged take open gaps in the order H1, H2, R1, R2, each
   in the first gap nobody before them took, so no two share a spot when a gap is off the arena
   (the boss on a weapon spot). Before this, H1 and H2 could be drawn on one spot.
@@ -383,9 +388,9 @@ static wins.
   the portal to the rock. MT the tether to the northern rock, OT the southern one (Hector).
 - Orbital Omen (owner, 2026-11-29): the MT does the party's dodge; a setup line reminds the MT to
   keep the boss facing north (Hector).
-- Heartbreak Kick, "Tanks invuln" (owner, 2026-11-29): the tanks decide how they handle it. One
-  tank soaks each set and the other waits out of the tower in max melee. The drill's example is
-  MT for the 5 and 7 hits and OT for the 6 (the app's choice), and it says the tanks pick their order.
+- Heartbreak Kick (owner, 2026-12-10): the tank who does not soak a set waits out of the tower in
+  max melee. The tank in the tower stands just south of the boss's middle, and the others wait on
+  their rest spots (the app's choice: no source shows where).
 - Ecliptic tank tower (owner, 2026-11-29): a tank may stand anywhere in its tank tower, out of the
   fire puddles. Nobody shares it, so its tether goes to the tank.
 - Great Wall of Fire (owner, 2026-11-29): a tank drill. The first line buster goes north, MT in
@@ -400,7 +405,7 @@ static wins.
 - Great Wall of Fire, invuln (owner, 2026-12-04): the first time, the MT invulns both hits (the
   invuln lasts long enough) and stands in front on each line; the OT waits in front of the boss,
   off both lines (NW, max melee). The second time is never invulned, so the invuln is back for
-  Heartbreak Kick: the tanks share it as above. Practice has two drills: "Great Wall of Fire:
+  Heartbreak Kick: the MT invulns the first set, the OT the second. Practice has two drills: "Great Wall of Fire:
   Invuln" (`m-gwof-invuln`, Phase 2) and "Great Wall of Fire: Shared" (`m-gwof`, Phase 4; the old
   id keeps a player's progress). The OT's invuln drill has one step, due as the last fire trail
   goes off; the first time, the full fight draws a target circle only on the MT.

@@ -184,7 +184,7 @@ export const pairTower = (p: Point): Overlay => ATTACK.tower(p, bossmod("Weighty
 export const eclTowerHit = (p: Point, solo: boolean): Overlay =>
   ATTACK.circle(p, bossmod(solo ? "CosmicKissEcliptic" : "WeightyImpact").range);
 /** The Heartbreak Kick tower ("range 4 circle"). BossMod lets up to 8 soak it; the app shows all 8
-    (the owner's choice): either the whole party soaks it, or the tanks do with invulns. */
+    (the owner's choice): the party soaks its last set together. */
 export const kickTower = (p: Point): Overlay => ATTACK.tower(p, bossmod("HeartbreakKickTower").range, 8);
 /** A baited Meteorain meteor (Cosmic Kiss, "range 4 circle"). */
 export const meteorHit = (p: Point): Overlay => ATTACK.circle(p, bossmod("CosmicKiss").range);

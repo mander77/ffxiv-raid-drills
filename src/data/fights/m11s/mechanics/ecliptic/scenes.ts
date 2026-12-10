@@ -2,7 +2,7 @@
 
 import { fullCircle, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
 import { CENTER, dist, inArena, polar } from "../../../../../lib/geometry";
-import { isTank, partyBy, partyOf } from "../../../../../lib/party";
+import { partyBy, partyOf } from "../../../../../lib/party";
 import { random } from "../../../../../lib/random";
 import { restSpot } from "../../../../../lib/rest";
 import { byJobType, byLp } from "../../../../../lib/roles";
@@ -69,6 +69,7 @@ import {
   fireballParty,
   isEclCorner,
   isNorth,
+  KICK_SETS,
   METEOR_AT,
   meleeFireTry,
   meteorCorners,
@@ -93,12 +94,15 @@ import { fourWayNear, fourWayOut, innerPuddle, meleeTowerZone, tankTowerZone, tw
 /** Both walls' fire puddles, once every one is down. */
 const allPuddles = (m: EclMeteors): Overlay[] => [...wallSpots("north", m), ...wallSpots("south", m)].map(atomicPuddle);
 /* Heartbreak Kick: one tower in the middle of the arena (BossMod's HeartbreakKick: the arena's
-   center, up to 8 soakers), hit 5, then 6, then 7 times. Statics do it one of two ways: the
-   party soaks it, or the tanks soak it with invulns while everyone else stays out (the owner;
-   the full fight's Settings pick it). With the tanks, any spot out of the tower is correct; for a melee,
-   any spot in max melee (the owner, 2026-11-28), which is all out of the tower: the tower is
-   inside the boss's hitbox. */
-function kickScene(role: Role, way: "party" | "tanks"): Scene {
+   center, up to 8 soakers), hit 5, then 6, then 7 times. The MT soaks the 5 hits alone with an
+   invuln, the OT the 6, and the whole party the 7 (KICK_SETS, the owner, 2026-12-10). While a
+   tank soaks, any spot out of the tower is correct; for a melee or the other tank, any spot in
+   max melee (the owner, 2026-11-28), which is all out of the tower: the tower is inside the
+   boss's hitbox. */
+/** Where a tank soaks Heartbreak Kick's tower alone: in it, south, clear of the boss's dot (the
+    app's choice). */
+const KICK_SOAK_SPOT: Point = [50, 58.5];
+function kickScene(role: Role): Scene {
   const tower = kickTower(CENTER),
     hit = towerHit(CENTER);
   const outside = (deg: number): Stretch | null => [TOWER_R, toEdge(CENTER, deg)];
@@ -112,52 +116,40 @@ function kickScene(role: Role, way: "party" | "tanks"): Scene {
     label: [50, 50 + MELEE_R - 2],
     show: rayArea(CENTER, fullCircle(), () => [TOWER_R, MELEE_R]),
   };
-  /* With invulns, one tank soaks each set and the other waits out of the tower in max melee (the
-     owner, 2026-11-29). The tanks decide their own order; the drill's example is MT, then OT, then MT. */
-  const soaker = (i: number): Role => (i % 2 === 0 ? "MT" : "OT"),
-    mine = (i: number): boolean => way === "tanks" && soaker(i) === role;
-  const where = (i: number): Zone =>
-    way === "party" || mine(i)
-      ? { c: CENTER, r: TOWER_R }
-      : byJobType<Zone>(role, { Healer: out, Melee: inMelee, Ranged: out, Tank: inMelee });
-  const steps = [5, 6, 7].map(
-    (n, i): Step => ({
-      question: `Heartbreak Kick: ${n} hits. Where do you stand?`,
-      zone: where(i),
-      answer:
-        way === "party"
-          ? byJobType(role, {
-              Healer: ["In the tower, with the party.", "Heal between the hits."],
-              Melee: ["In the tower, with the party."],
-              Ranged: ["In the tower, with the party."],
-              Tank: ["In the tower, with the party."],
-            })
-          : byJobType(role, {
-              Healer: ["Anywhere out of the tower.", "The tanks soak it with invulns. Heal them between the hits."],
-              Melee: ["Anywhere in max melee, out of the tower.", "The tanks soak it with invulns."],
-              Ranged: ["Anywhere out of the tower.", "The tanks soak it with invulns."],
-              Tank: mine(i)
-                ? ["In the tower, with an invuln.", "This set is yours. Your co-tank takes the next."]
-                : ["In max melee, out of the tower.", "Your co-tank takes this set with an invuln."],
-            }),
-      // With the party, or on your own set, you take the hits on purpose; otherwise they must miss you.
+  const steps = KICK_SETS.map(({ hits, soaker }): Step => {
+    const party = soaker === "party",
+      inTower = party || soaker === role;
+    const answer: Lines = party
+      ? byJobType(role, {
+          Healer: ["In the tower, with the party.", "Heal between the hits."],
+          Melee: ["In the tower, with the party."],
+          Ranged: ["In the tower, with the party."],
+          Tank: ["In the tower, with the party."],
+        })
+      : inTower
+        ? ["In the tower, alone, with an invuln.", soaker === "MT" ? "The OT soaks the 6 hits." : "The party soaks the 7 hits."]
+        : byJobType(role, {
+            Healer: ["Anywhere out of the tower.", `The ${soaker} soaks it alone, with an invuln.`, `Heal the ${soaker}.`],
+            Melee: ["Anywhere in max melee, out of the tower.", `The ${soaker} soaks it alone, with an invuln.`],
+            Ranged: ["Anywhere out of the tower.", `The ${soaker} soaks it alone, with an invuln.`],
+            Tank: ["In max melee, out of the tower.", `The ${soaker} soaks it alone, with an invuln.`],
+          });
+    return {
+      question: `Heartbreak Kick: ${hits} hits. Where do you stand?`,
+      zone: inTower ? { c: CENTER, r: TOWER_R } : byJobType<Zone>(role, { Healer: out, Melee: inMelee, Ranged: out, Tank: inMelee }),
+      // Alone in the tower, the tank stands on its edge, south; out of it, you wait on your rest spot.
+      ...(party ? {} : { stand: inTower ? KICK_SOAK_SPOT : restSpot(role, BOSS, REACH) }),
+      answer,
+      // In the tower you take the hits on purpose; out of it they must miss you.
       reveal: [hit],
-      ...(way === "party" || mine(i) ? { hits: [] } : {}),
-      // The party soaks it with you, or this set's tank stands in it and the rest wait out of it on
+      ...(inTower ? { hits: [] } : {}),
+      // The party soaks it with you; or this set's tank stands in it and the rest wait out of it on
       // their rest spots (the app's choice: no source shows where).
-      party: partyBy(role, (x) => (way === "party" ? "you" : x === soaker(i) ? [50, 54] : restSpot(x, BOSS, REACH))),
-    }),
-  );
+      party: partyBy(role, (x) => (party ? "you" : x === soaker ? KICK_SOAK_SPOT : restSpot(x, BOSS, REACH))),
+    };
+  });
   return {
-    setup: [
-      "One tower in the middle, hit 5, then 6, then 7 times.",
-      ...(way === "party"
-        ? ["Here the party soaks it."]
-        : [
-            "Here the tanks soak it with invulns, one set each.",
-            ...(isTank(role) ? ["Here MT takes the 5 and 7 hits, OT the 6. Tanks pick their order."] : []),
-          ]),
-    ],
+    setup: ["One tower in the middle, hit 5, then 6, then 7 times.", "The MT soaks it first, then the OT, then the party."],
     boss: BOSS,
     overlays: [tower],
     steps,
@@ -745,4 +737,4 @@ export const eclFourWayDrill: Drill["build"] = (role, v) => {
   })();
 };
 /** Practice's Heartbreak Kick (m-hb). */
-export const kickDrill: Drill["build"] = (role, v) => kickScene(role, v === "tanks" ? "tanks" : "party");
+export const kickDrill: Drill["build"] = (role) => kickScene(role);

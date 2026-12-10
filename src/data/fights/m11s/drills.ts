@@ -294,8 +294,6 @@ export const DRILLS: readonly Drill[] = [
   {
     id: "m-hb",
     order: 28,
-    variants: ["party", "tanks"],
-    follows: { variant: "kick" },
     phase: P4,
     time: "9:53 to 10:47",
     title: "Heartbreak Kick",

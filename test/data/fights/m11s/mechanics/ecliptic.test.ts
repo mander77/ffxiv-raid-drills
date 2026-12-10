@@ -1,5 +1,6 @@
 // M11S drills of mechanics/ecliptic/: Ecliptic Stampede, its fireballs and Heartbreak Kick.
-import { assert, test } from "vitest";
+import { assert, describe, test } from "vitest";
+import { MELEE_R, TOWER_R } from "../../../../../src/data/fights/m11s/attacks";
 import { DRILLS, drillById } from "../../../../../src/data/fights/m11s/drills";
 import {
   ECL_CORNERS,
@@ -13,10 +14,10 @@ import {
   meleeEclScene,
   tankEclScene,
 } from "../../../../../src/data/fights/m11s/mechanics/ecliptic";
-import { inZone } from "../../../../../src/lib/geometry";
+import { CENTER, dist, inZone } from "../../../../../src/lib/geometry";
 import { drillFor } from "../../../../../src/lib/practice";
 import { withSeed } from "../../../../../src/lib/random";
-import type { Scene } from "../../../../../src/types";
+import type { Point, Role, Scene } from "../../../../../src/types";
 import { everyPattern } from "../../../../codes";
 import { drawnMatchesRule, zoneOf } from "../../../../zones";
 
@@ -143,14 +144,78 @@ test("Two-way Fireball: only the melee stand on the hitbox; a marked player is j
   }
 });
 
-test("Heartbreak Kick with the tanks: out of the tower is one ring with the tower as its hole", () => {
-  const drill = drillById("m-hb");
-  const z = zoneOf(drill.build("H1", "tanks").steps[0].zone);
+test("Heartbreak Kick: out of the tower is one ring with the tower as its hole", () => {
+  const z = zoneOf(drillById("m-hb").build("H1", null).steps[0].zone);
   if (!("fn" in z)) throw new Error("a rule zone");
   assert.equal(z.show.length, 1, "one shape");
   const ring = z.show[0];
   assert.ok("poly" in ring && ring.hole, "the tower is a hole, so no line joins the two edges");
   drawnMatchesRule(z);
+});
+
+/* Heartbreak Kick's three sets (the owner, 2026-12-10): the MT soaks the 5 hits alone, the OT the
+   6, the party the 7. Out of the tower, the other tank and the melee stand in max melee, the
+   healers and ranged anywhere. */
+describe("Heartbreak Kick: the MT, then the OT, then the party", () => {
+  const IN: Point = [50, 51],
+    MAX_MELEE: Point = [50, 50 + (TOWER_R + MELEE_R) / 2],
+    FAR: Point = [50, 92];
+  /** Which of IN, MAX_MELEE and FAR is correct in each set. */
+  const SOAKER = [true, false, false],
+    MELEE_OUT = [false, true, false],
+    ANYWHERE_OUT = [false, true, true],
+    PARTY = [true, false, false];
+  const EXPECTED: Array<[Role, boolean[][]]> = [
+    ["MT", [SOAKER, MELEE_OUT, PARTY]],
+    ["OT", [MELEE_OUT, SOAKER, PARTY]],
+    ["H1", [ANYWHERE_OUT, ANYWHERE_OUT, PARTY]],
+    ["M1", [MELEE_OUT, MELEE_OUT, PARTY]],
+    ["R2", [ANYWHERE_OUT, ANYWHERE_OUT, PARTY]],
+  ];
+  const sceneOf = (role: Role) => drillById("m-hb").build(role, null);
+
+  test.each(EXPECTED)("%s: each set's correct zone", (role, sets) => {
+    const steps = sceneOf(role).steps;
+    assert.deepEqual(
+      steps.map((st) => st.question),
+      [5, 6, 7].map((n) => `Heartbreak Kick: ${n} hits. Where do you stand?`),
+    );
+    sets.forEach((want, i) => {
+      const z = zoneOf(steps[i].zone);
+      assert.deepEqual(
+        [IN, MAX_MELEE, FAR].map((p) => inZone(p, z)),
+        want,
+        `${role}, set ${i + 1}: in the tower, in max melee, far out`,
+      );
+    });
+  });
+
+  test.each(EXPECTED.map(([role]) => role))("%s: the others stand where the strat puts them", (role) => {
+    const steps = sceneOf(role).steps;
+    for (const [i, soaker] of (["MT", "OT"] as const).entries()) {
+      const party = steps[i].party ?? {};
+      for (const [x, spot] of Object.entries(party)) {
+        if (spot === "you") throw new Error(`${x} stands with you in set ${i + 1}`);
+        const d = dist(spot, CENTER);
+        if (x === soaker) assert.isAtMost(d, TOWER_R, `set ${i + 1}: the ${soaker} soaks the tower`);
+        else assert.isAbove(d, TOWER_R, `set ${i + 1}: ${x} stays out of the tower`);
+        if (x === "MT" || x === "OT" || x === "M1" || x === "M2") assert.isAtMost(d, MELEE_R, `set ${i + 1}: ${x} in max melee`);
+      }
+      assert.equal(soaker === role, !(soaker in party), `set ${i + 1}: you are the ${soaker}, or the ${soaker} is drawn`);
+    }
+    // The last set: the whole party soaks it with you.
+    const last = steps[2].party ?? {};
+    assert.lengthOf(Object.keys(last), 7);
+    assert.ok(Object.values(last).every((spot) => spot === "you"));
+  });
+
+  test("the answer's first line is the move, and the soaker's set is named", () => {
+    assert.equal(sceneOf("MT").steps[0].answer[0], "In the tower, alone, with an invuln.");
+    assert.equal(sceneOf("OT").steps[0].answer[0], "In max melee, out of the tower.");
+    assert.equal(sceneOf("OT").steps[1].answer[0], "In the tower, alone, with an invuln.");
+    assert.include(sceneOf("H1").steps[1].answer, "Heal the OT.");
+    for (const role of ["MT", "H1", "M1", "R1"] as const) assert.equal(sceneOf(role).steps[2].answer[0], "In the tower, with the party.");
+  });
 });
 
 test("only the healers and ranged play Ecliptic Stampede's puddles", () => {

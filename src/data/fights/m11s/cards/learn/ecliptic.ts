@@ -1,8 +1,9 @@
 // The Learn cards of Ecliptic Stampede and Heartbreak Kick.
 
-import { otherLightParty, partyOf } from "../../../../../lib/party";
+import { isTank, otherLightParty, otherTank, partyOf } from "../../../../../lib/party";
 import { byHealer, byJobType, byLp } from "../../../../../lib/roles";
-import type { Question } from "../../../../../types";
+import type { Question, Role } from "../../../../../types";
+import { KICK_SETS } from "../../mechanics/ecliptic";
 import {
   ECL_CENTER_RULE,
   ECL_MELEE_WAIT_RULE,
@@ -295,38 +296,28 @@ export const ECLIPTIC: LearnGroup = {
   ],
 };
 
+/** Your job in Heartbreak Kick, in one line: a tank soaks one set alone, everyone the last. */
+const kickJob = (role: Role): string =>
+  byJobType(role, {
+    Healer: "Stay out and heal while a tank soaks. Soak the 7 hits with the party.",
+    Melee: "Stay in max melee while a tank soaks. Soak the 7 hits with the party.",
+    Ranged: "Stay out while a tank soaks. Soak the 7 hits with the party.",
+    Tank: `Soak the ${KICK_SETS.find((s) => s.soaker === role)?.hits} hits alone with an invuln, then the 7 hits with the party.`,
+  });
+
 export const HEARTBREAK: LearnGroup = {
   name: "Heartbreak",
   cards: [
     mq("k-hb", 28, P4, "9:53", (role) => ({
       prompt: "Heartbreak Kick: what is your job?",
       options: [
-        {
-          t: byJobType(role, {
-            Healer: "Soak it with the party, or heal the tanks if they invuln it.",
-            Melee: "Soak it with the party, or stay in max melee if the tanks invuln it.",
-            Ranged: "Soak it with the party, or stay out of the tower if the tanks invuln it.",
-            Tank: "Soak it with the party, or with invulns: you and your co-tank decide who takes each set.",
-          }),
-          correct: true,
-        },
-        {
-          t: byJobType(role, {
-            Healer: "Soak the tower alone.",
-            Melee: "Soak the tower alone.",
-            Ranged: "Soak the tower alone.",
-            Tank: "Stay out of the tower, far from it.",
-          }),
-        },
+        { t: kickJob(role), correct: true },
+        // A tank's incorrect answer is the co-tank's set.
+        { t: isTank(role) ? kickJob(otherTank(role)) : "Soak every set with the party." },
         { t: "Raise the party." },
         { t: "Nothing. It is the enrage." },
       ],
-      why: [
-        "Two ways: the tanks soak it with invulns, or the party soaks it.",
-        "Ask your lead which one you use.",
-        "The tower hits 5, then 6, then 7 times.",
-        "The real enrage is at 11:00.",
-      ],
+      why: ["Each tank soaks one set alone, with an invuln.", "The party soaks the last set.", "The real enrage is at 11:00."],
       rule: kickRule(role),
     })),
   ],

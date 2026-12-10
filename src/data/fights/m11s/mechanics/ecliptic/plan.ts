@@ -301,3 +301,11 @@ export function tankFireTry(role: Role): [EclPlace, EclMeteors, EclPlan] {
     meteors = ECL_METEORS[Math.floor(random() * ECL_METEORS.length)];
   return [corner, meteors, eclPlan(role, randomMarked(), meteors, corner)];
 }
+
+/** Heartbreak Kick: who soaks each set of hits on its tower, in order (the owner's static,
+    2026-12-10). A tank soaks alone, with an invuln; everyone else stays out of the tower. */
+export const KICK_SETS = [
+  { hits: 5, soaker: "MT" },
+  { hits: 6, soaker: "OT" },
+  { hits: 7, soaker: "party" },
+] as const;

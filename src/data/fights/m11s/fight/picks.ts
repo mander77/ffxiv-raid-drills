@@ -26,7 +26,6 @@ export interface Picks {
   fireball: "two" | "four";
   meteors: EclMeteors;
   wall: "north" | "south" | "none";
-  kick: "party" | "tanks";
 }
 // TS note: M11sChoices is a mapped type. `[K in keyof Picks]` walks every field of Picks, so
 // M11sChoices has the same fields, and each one takes the same values or "random". Add a field to
@@ -42,7 +41,6 @@ export const RANDOM: M11sChoices = {
   fireball: "random",
   meteors: "random",
   wall: "random",
-  kick: "random",
 };
 
 /** The six weapon orders, as [value, text]: "sword-axe-scythe" shows as "Sword, axe, scythe". */
@@ -133,14 +131,6 @@ export const CHOICE_ROWS = [
       ["none", "No puddles"],
     ],
     jobTypes: ["Healer", "Ranged"],
-  },
-  {
-    key: "kick",
-    label: "Heartbreak Kick",
-    options: [
-      ["party", "Party soaks"],
-      ["tanks", "Tanks invuln"],
-    ],
   },
 ] as const satisfies readonly ChoiceRow[];
 

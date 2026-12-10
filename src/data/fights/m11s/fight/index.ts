@@ -56,8 +56,7 @@ function fightFor(role: Role, code: string, c: M11sChoices): M11sBuild {
   const segs: FightSeg[] = [...p1.segs, ...p2, ...p3.segs, ...p4.segs];
   const split = arenaSplit(role, c, p3);
   segs.push(...split.rounds);
-  const { seg: kickSeg, kick } = heartbreakKick(role, c);
-  segs.push(kickSeg);
+  segs.push(heartbreakKick(role));
   drawEcliptic(role, p4, ecl);
   drawMassiveStack(role, split);
   drawVoidStacks(role, p1);
@@ -77,7 +76,6 @@ function fightFor(role: Role, code: string, c: M11sChoices): M11sBuild {
     fireball: ecl.four ? "four" : "two",
     meteors,
     wall,
-    kick,
   };
   const summary =
     "Raw Steel Trophy: " +
@@ -110,8 +108,7 @@ function fightFor(role: Role, code: string, c: M11sChoices): M11sBuild {
         : wall === "none"
           ? ", with no puddles: your tether to the " + corner.toUpperCase() + " corner."
           : ", with your puddles along the " + wall + " wall.") +
-    " Heartbreak Kick: " +
-    (kick === "party" ? "the party soaks it." : "the tanks soak it with invulns.");
+    " Heartbreak Kick: the MT soaks it first, then the OT, then the party.";
   // The platform Arcadion Avalanche throws is gone from the slam until Crown of Arcadia.
   const thrown = split.avalanche.scene.platforms?.gone,
     gone = thrown ? { side: thrown.side, from: cactbot("Arcadion Avalanche") } : undefined;
