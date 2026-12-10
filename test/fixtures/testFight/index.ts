@@ -6,6 +6,7 @@
 import type { FightEntry } from "../../../src/data/fights";
 import { finishFight, timelineCategories } from "../../../src/lib/fightBuild";
 import { isTank, partyBy, partyOf } from "../../../src/lib/party";
+import { timelineCards } from "../../../src/lib/timelineCard";
 import type {
   Ability,
   Drill,
@@ -279,19 +280,6 @@ const LEARN: QuizItem = {
   }),
 };
 
-const TIMELINE_CARD: QuizItem = {
-  id: "n-0",
-  order: 1,
-  phase: PHASE,
-  time: "0:10",
-  build: () => ({
-    prompt: "Test Spread just happened. What comes next?",
-    options: [{ t: "Test Stack", correct: true }, { t: "Test Enrage" }],
-    why: ["The stack comes after the spread."],
-    rule: ["Test Stack comes second."],
-  }),
-};
-
 /** The ability list, with a hit of each kind buildHits makes: a shared stack, a raidwide, a
     targeted attack, a hit for each numbered timeline line, a tank buster and the enrage. */
 const ABILITIES: Ability[] = [
@@ -311,6 +299,12 @@ const TIMELINE: TimelineRow[] = [
   { t: "1:35", n: "Test Buster", job: () => ["Tanks: take it apart."] },
   { t: "1:45", n: "Test Enrage", job: () => ["Use everything."] },
 ];
+
+/** The Timeline cards, as every fight builds them. */
+const TIMELINE_CARDS = timelineCards(
+  ABILITIES.map((a) => ({ ...a, phase: PHASE })),
+  TIMELINE,
+);
 
 /** The rock lands before the Look Ahead mechanic, and goes once it ends. */
 const ROCKS: RockChange[] = [
@@ -407,10 +401,12 @@ export const TEST_FIGHT: FightData = {
   learnGroups: [{ name: "Test", ids: [LEARN.id] }],
   hero: { card: LEARN.id, label: "Test Spread on the arena" },
   pictures: { [LEARN.id]: () => ({ overlays: [], boss: BOSS, answer: [{ c: [50, 80], r: 10 }] }) },
-  timelineCards: [TIMELINE_CARD],
+  timelineCards: TIMELINE_CARDS,
   timeline: TIMELINE,
   timelineNote: "Test times.",
-  reference: [{ name: "Test Spread", picture: LEARN.id, cards: [LEARN.id], drills: DRILLS.map((d) => d.id), timeline: TIMELINE_CARD.id }],
+  reference: [
+    { name: "Test Spread", picture: LEARN.id, cards: [LEARN.id], drills: DRILLS.map((d) => d.id), timeline: TIMELINE_CARDS[0].id },
+  ],
   phases: [{ name: PHASE, rows: ABILITIES }],
   abilities: ABILITIES.map((a) => ({ ...a, phase: PHASE })),
   timelineCategories: (row) => timelineCategories(ABILITIES, TIMELINE, row),

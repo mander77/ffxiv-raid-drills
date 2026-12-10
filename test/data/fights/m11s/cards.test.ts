@@ -1,11 +1,11 @@
 // M11S's own cases of its Timeline cards: the next-mechanic and next-raidwide cards, as M11S's
-// cards/timeline.ts builds them. test/data/fights/cards.test.ts checks every card of every fight.
+// the engine's timelineCards builds them from its timeline. test/data/fights/cards.test.ts checks every card of every fight.
 import { assert, test } from "vitest";
 import { ABILITIES } from "../../../../src/data/fights/m11s/abilities";
 import { TIMELINE_CARDS } from "../../../../src/data/fights/m11s/cards";
-import { canOffer } from "../../../../src/data/fights/m11s/cards/timeline";
 import { TIMELINE } from "../../../../src/data/fights/m11s/timeline";
 import { tlAbilities } from "../../../../src/lib/fightBuild";
+import { canOffer } from "../../../../src/lib/timelineCard";
 import type { Ability } from "../../../../src/types";
 import { CODES, eachOf } from "../../../codes";
 
@@ -26,7 +26,7 @@ test("a next-mechanic card never offers a second time before the first time", ()
     if (!row) throw new Error(`no timeline row ${later}`);
     // The rule the cards draw their incorrect answers by: never before the first time, then any time.
     TIMELINE.slice(0, -1).forEach((_e, i) => {
-      assert.equal(canOffer(row, i), i >= firstAt, `n-${i} can offer ${later}`);
+      assert.equal(canOffer(TIMELINE, row, i), i >= firstAt, `n-${i} can offer ${later}`);
     });
     // And the cards follow it: each card before the first time, built from each fixed code.
     for (let i = 0; i < firstAt; i++) {

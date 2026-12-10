@@ -312,7 +312,8 @@ src/lib/categoryStyle.ts  each ability category's icon and colours (CATEGORY_ICO
                      CATEGORY_FILL, CATEGORY_BORDER) and categoryNames
 src/lib/kinds.ts     each kind of mechanic: its name, meaning and icon (KINDS)
 src/lib/theme.ts     the light or dark mode's context (ThemeContext), which ThemeProvider fills
-src/lib/timelineCard.ts  the timeline row a timeline card asks about (timelineRowOf)
+src/lib/timelineCard.ts  the timeline cards of every fight, built from its timeline and ability
+                     list (timelineCards), and the row a timeline card asks about (timelineRowOf)
 src/lib/time.ts      fight times as text: sec ("1:24" to 84), clock and nearClock (84 to "1:24")
 src/lib/fightScope.ts  the fight in the address (scopeOf, withoutFight, inFight) and FightContext
 src/hooks/useFight.ts  useFight (the data of the fight you are on, once FightGate loaded it); useFightLink.ts (an address in it),

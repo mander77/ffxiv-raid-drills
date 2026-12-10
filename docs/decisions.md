@@ -730,8 +730,8 @@ These were the Timeline tab until December 8 (issue #442).
     no card asks for the last Crown of Arcadia. The picture counts down from the card's time.
 - The incorrect answers are random rows of the timeline. A row whose name points back to an
   earlier row ("the other weapon", "second set", "second time") is not offered before that
-  earlier row has happened, because the name gives it away (`POINTS_BACK` in
-  `src/data/fights/m11s/cards/timeline.ts`).
+  earlier row has happened, because the name gives it away (the row's `after`, which
+  `canOffer` in `src/lib/timelineCard.ts` reads).
 - The phase on a card is the phase of the ability nearest the card's time. The timeline's times
   are rounded, so Orbital Omen (4:26) was shown in Phase 1 before.
 

@@ -42,6 +42,15 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
     for (let i = 1; i < timeline.length; i++) assert.isAbove(sec(timeline[i].t), sec(timeline[i - 1].t), timeline[i].n);
   });
 
+  test("a row that comes back to an earlier row names a row before it", () => {
+    fight.timeline.forEach((row, i) => {
+      if (row.after === undefined) return;
+      const first = fight.timeline.findIndex((x) => x.n === row.after);
+      assert.isAtLeast(first, 0, `${row.n}: no row ${row.after}`);
+      assert.isBelow(first, i, `${row.n} comes after ${row.after}`);
+    });
+  });
+
   test("every Learn card is in exactly one mechanic chip", () => {
     const grouped = fight.learnGroups.flatMap((g) => g.ids);
     assert.sameMembers(

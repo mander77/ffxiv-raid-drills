@@ -100,6 +100,7 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Assault Evolved", 2),
     n: "Assault Evolved (Second Set)",
+    after: "Trophy Weapons, Then Assault Evolved",
     job: () => [
       "The weapon with its flat side square to the boss goes first, then clockwise.",
       `Weapon hits at ${at("Assault Evolved 1", 2)}, ${at("Assault Evolved 2", 2)} and ${at("Assault Evolved 3", 2)}.`,
@@ -108,6 +109,7 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Cometite 1", 2),
     n: "Void Stardust (Second Time)",
+    after: "Trophy Weapons and Void Stardust",
     job: () => [
       "Puddles start right after the third weapon, directly behind the boss.",
       "Each one just outside the last, clockwise, in max melee.",
@@ -150,6 +152,7 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Raw Steel Trophy Axe", 2),
     n: "Raw Steel Trophy (Second Time)",
+    after: "Raw Steel Trophy (Axe or Scythe)",
     job: (role) => [
       "The opposite of the first one.",
       "Mitigate it.",
@@ -290,6 +293,7 @@ export const TIMELINE: readonly TimelineRow[] = [
   {
     t: at("Great Wall of Fire (castbar)", 2),
     n: "Great Wall of Fire (Second Time)",
+    after: "Great Wall of Fire",
     job: (role) => [
       "Two Shared Tank Busters. Tanks share them with smaller cooldowns.",
       ...byJobType(role, { Healer: ["Heal them."], Melee: [], Ranged: [], Tank: WALL_SHARED_RULE }),
