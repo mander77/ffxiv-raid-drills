@@ -211,9 +211,9 @@ each with its route pattern, and App draws every tab's page but Home inside one 
 These parts of the clock came after the first five. Each one runs on the fight clock, so a pause
 stops it and 2x speeds it up.
 
-- **The run's arena.** `FightArena`
-  ([src/components/fight/FightArena.tsx](../src/components/fight/FightArena.tsx)) draws a
-  `LiveArena` with its `clock` prop: the boss where the clock puts him, your moving marker
+- **The fight's arena.** `FightArena`
+  ([src/components/fight/FightArena.tsx](../src/components/fight/FightArena.tsx)), in the run and
+  in Watch, draws a `LiveArena` with its `clock` prop: the boss where the clock puts him, your moving marker
   (`Runner`), the other players (`PartyRunners`) and the effects below.
 - **Paused frames do nothing.** The frame loop in `useFightClock` still runs while paused, but a
   frame where the clock stands still (no time passed, no hit, no answer) is skipped, unless a
@@ -245,6 +245,12 @@ stops it and 2x speeds it up.
 - **Pre-positions.** A segment whose first move is known in advance has `pre`
   ([src/types/fight.ts](../src/types/fight.ts)): the runner goes there just after the last hit
   before it, not to its rest spot. `partyPre` does the same for the other players it names.
+- **The facing fade.** A step that asks which way the boss faces (`facingAsked` in
+  [src/lib/facing.ts](../src/lib/facing.ts)) shows a small arrow on his ring. A player mark over
+  that arrow fades while the step is asked (`coversFacing`), so the mark does not hide the tell.
+  In Practice `arenaPieces` lists the faded marks (`faded`), and `LiveArena` sets `data-faded` on
+  them. On the clock the frame functions of `FightArena` call `setFaded`
+  ([src/lib/dom.ts](../src/lib/dom.ts)) as the markers move. The arena's CSS draws the fade.
 - **The crowd.** `Fight.crowd` holds the mechanics you do not play that the others still do
   (Great Wall of Fire for a player who is not a tank). `partyRoutes` reads only their party
   spots, so the others move while you stand.
@@ -267,7 +273,10 @@ In Practice:
 2. [src/components/arena/LiveArena.tsx](../src/components/arena/LiveArena.tsx): passes the point
    on as `onPointClick`, until every step is answered: then the arena takes no click.
 3. [src/components/practice/DrillScreen.tsx](../src/components/practice/DrillScreen.tsx):
-   `handleArenaClick` calls `answerStep`.
+   `handleArenaClick` calls `answerStep`. Two more places drop a click here: while you review a
+   step after the try, `DrillScreen` gives the arena no `onPointClick`, and after an incorrect
+   spot `handleArenaClick` does nothing until you go to the next step, so a click does not
+   answer by accident.
 4. [src/lib/practice.ts](../src/lib/practice.ts): `answerStep` takes the next step and calls
    `scoreClick`.
 5. [src/lib/scoring.ts](../src/lib/scoring.ts): `scoreClick` returns the `StepResult`.
@@ -286,6 +295,9 @@ In the run:
 3. [src/components/fight/RunScreen.tsx](../src/components/fight/RunScreen.tsx):
    `FightArena` is drawn by the run's screen, which owns the clock through `useFightClock`.
 4. `RunScreen`: `handlePointClick` asks `segOpenToClick` which segment can take a click now.
+   None can while paused, before the step's tell (`askFrom`: a step hidden until the boss turns
+   opens only once he turns), or while the last answer's result still shows (`showingResult`).
+   Then it returns -1, and an early click does nothing.
 5. [src/lib/fight/clock.ts](../src/lib/fight/clock.ts): `answerFightStep` calls `scoreClick`,
    adds the result to the state, saves the click, and builds the route again with `clickRoute`.
    At a segment's last step it returns `scored`.
@@ -305,12 +317,32 @@ In the run:
 4. `useFightClock`: `refresh` calls `viewOf` ([src/lib/fight/view.ts](../src/lib/fight/view.ts))
    and `setView` when the key changed, then `FightFrames.run`
    ([src/hooks/useFightFrame.ts](../src/hooks/useFightFrame.ts)).
-5. [src/components/fight/FightArena.tsx](../src/components/fight/FightArena.tsx): the
+5. When `setView` gave a new view, React draws `WatchScreen` again. It passes the view to
+   `FightArena`, which passes the scene, its answers and the clock's facts to `LiveArena`.
+   `LiveArena` calls `arenaPieces` ([src/lib/arenaPieces.ts](../src/lib/arenaPieces.ts)) and
+   draws the pieces by layer. This is the only React draw; the steps below move refs.
+6. [src/components/fight/FightArena.tsx](../src/components/fight/FightArena.tsx): the
    `Runner`'s frame function calls `youAt` ([src/lib/fight/party.ts](../src/lib/fight/party.ts)),
    which calls `runnerAt` with `restOf`, and moves your marker through its ref.
-6. `PartyRunners`, in the same file: its frame function calls `partyRoutesOf` (built again only
+7. `PartyRunners`, in the same file: its frame function calls `partyRoutesOf` (built again only
    when an answer comes in), then `playerAt` for each other player, and moves each marker
    through its ref.
+
+## Traced: Learn and the quick round score an answer
+
+A card's answers carry their own `correct` flag, so no zone or click scoring is needed.
+
+1. [src/components/quiz/QuestionCard.tsx](../src/components/quiz/QuestionCard.tsx): a click or a
+   number key picks an answer, and Lock In (or the click itself, on a card with no previews)
+   calls `lockIn`. It calls `onAnswer` with the answer's `correct` flag, once per card.
+2. On Learn, [src/components/quiz/QuizDeck.tsx](../src/components/quiz/QuizDeck.tsx) passes
+   that to `record` in [src/stores/progress.ts](../src/stores/progress.ts), which counts it in
+   the card's score and in the Learn round.
+3. In the quick round, [src/components/fight/QuickRound.tsx](../src/components/fight/QuickRound.tsx):
+   `handleAnswer` calls `score` (the card's score only, no round) and counts it. A timed card
+   whose `TimerBar` runs out calls `onTimeout` instead: `handleTimeout` scores it incorrect and
+   counts a freeze. `quickRound` ([src/lib/quickRound.ts](../src/lib/quickRound.ts)) picks the
+   next round's cards: one you never saw, or often answer incorrectly, comes up more.
 
 ## Words
 

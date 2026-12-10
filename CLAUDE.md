@@ -256,7 +256,9 @@ src/hooks/           custom hooks: useTimeout, useScrollToTopOnNewTab, useCastTi
                      breakpoint), useFitToScreen, useFitsScreen (an element no taller than the screen),
                      useTheme, useSectionInView (the section you have scrolled to)
 src/lib/             cn() for class names; dom.ts: isPageKey (a key belongs to the page, not to a
-                     button, an input, a dialog or a menu) and prefersLessMotion; reloadOnce.ts:
+                     button, an input, a dialog or a menu), prefersLessMotion, and setAttr,
+                     setShown and setFaded (change an arena element the fight clock moves
+                     through a ref, only when its value changes); reloadOnce.ts:
                      reloads the page once per visit when a file of an old build is gone
 scripts/             setup.mjs (npm run setup), publish.mjs (npm run publish), wait-deploy.mjs
                      (npm run wait-deploy), import-sources.mjs (npm run import:sources and
@@ -388,9 +390,9 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      every fight (FIGHT_DATA, which the safety tests loop over) and gives
                      ENGINE_FIGHTS (FIGHT_DATA and the test fight): the engine tests run on each,
                      and MANY_FIGHTS_TIMEOUT, the time limit of a test that builds many fights.
-                     It also gives engineCasesOf (the full fights an engine test builds of a
-                     fight: each code of CODES with Random picks, and each value of every pick),
-                     engineFightTest, whose `fights(data, role)` fixture builds them once per test
+                     It also gives engineFightTest, whose `fights(data, role)` fixture builds
+                     a fight's engine cases (its own engineCasesOf, not exported: each code of
+                     CODES with Random picks, and each value of every pick) once per test
                      file, and eachFight (a loop over built fights that names the code and the
                      picks when a test fails). test/party.ts builds a fight's Practice scenes and
                      full fights once per file for the tests of the other players. test/codes.ts holds the
@@ -417,6 +419,9 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      only a component does not load App. A test
                      finds elements by role and text, never by a lucide or Tailwind class; only the
                      arena's own SVG pieces, which have no role, are checked by their shapes.
+                     test/lines.ts (assertLines) checks that mechanic text is short lines, not a paragraph.
+                     test/app.css.test.ts checks app.css: each fallback font against its web
+                     font, and the contrast of each ability category's colours.
                      test/sequencer.ts orders the test files, the longest first from both
                      projects (vite.config.ts), so the slowest start at once.
                      test/setup/ runs before every test file: random.ts seeds Math.random, so
