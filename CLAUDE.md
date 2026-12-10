@@ -298,7 +298,8 @@ src/lib/spread.ts    spreads: spreadSpots, where the players who spread with no 
 src/lib/areas.ts     correct areas drawn one ray at a time (rayArea, cutOut, crossCircle, toEdge,
                      fullCircle: the 361 rays once round, MIN_STRETCH: the shortest stretch kept),
                      nearestTo (the nearest correct point) and shownSpot (a zone's shown spot:
-                     its ideal spot, or the nearest correct one), for every fight's zones
+                     its ideal spot, or the nearest correct one), for every fight's zones; and
+                     clearOf (your spot, off the players who stand still there: OFF_OTHERS)
 src/lib/picture.ts   the pieces every fight's Learn pictures draw (tag, mark, target, orderMark,
                      the party as lists of marks: ALL, G1, PAIRED...), the answer previews (show,
                      hit, youAt, youIn), drillPicture (a picture from a drill step) and sceneParty
@@ -342,9 +343,6 @@ src/lib/facing.ts    the arrow on the boss's ring (facingArrow), the step that a
                      (facingAsked) and the marks that hide it (coversFacing), which fade then
 src/lib/rest.ts      the rest formation between mechanics, for every player (restSpot), and where
                      each one rests on the fight clock, around the boss where he stands (restOf)
-src/lib/fanMarks.ts  where the player marks are drawn in Practice and the still pictures when
-                     players stand on top of each other (fanMarks): a little apart, yours never
-                     moved. Drawing only; the fight clock draws each mark where its player stands
 src/lib/splitFraming.ts  how an arena picture is framed (SplitFraming: moved and scaled), what a split
                      arena frames (splitViewOf, splitFramingOf), and SplitEase, which eases the
                      Arena Split to a new framing over the fight clock
@@ -600,10 +598,12 @@ rebase, run CI or approve a preview again when `main` moves.
   player's spread as a spread step (`Step.spread`) hits. Mark every spread step with it. Place
   the players who spread with no set spot with `spreadSpots`. Never move a set spot to make it
   pass: ask the owner.
-- `test/data/fights/standing.test.ts` fails, for every fight, when two players who stand still
-  on Watch stand closer than 2.5 units: the fight clock draws each mark where its player stands,
-  so one would hide the other. Fix the routes (a stack spot, `stackSpot`) or ask the owner about
-  a spot. Never fan the marks out on the clock: a player who stands still never moves.
+- `test/data/fights/standing.test.ts` fails, for every fight, when two marks stand closer than
+  half a mark (2.4 units): players who stand still on Watch, and Practice before and after each
+  answer (`pictures.test.tsx` checks the Learn pictures). Every arena draws each mark where its
+  player stands, so one would hide the other. Fix the positions (a stack spot, `stackSpot`;
+  `clearOf`) or ask the owner about a spot. Never move marks in the drawing: a player who stands
+  still never moves.
 - `test/data/fights/reveal.test.ts` fails, for every fight, when anything a step shows on the click (its `reveal`, `revealOnSpot`
   or `hits`) is already on the arena while the step is asked: in the scene's `overlays` or in a
   `cue` of that step or an earlier one. Draw it in `reveal`, never as a cue.
@@ -680,10 +680,9 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Party**: the other seven players on the arena, each at their spot (`Step.party`,
   `Scene.party`). They go to a step's spot once you answer it; `early` players go when it is asked.
   A player in a **stack** stands on their **stack spot** (`stackSpot`): one function for every
-  stack, a fixed one in a fight's data or the players who stand with you. Not "pack". Marks
-  closer than `FAN_APART` **fan out** a little when drawn in Practice and the still pictures
-  (`fanMarks`): drawing only. On the fight clock a player who stands still never moves. Not
-  "spread", which is the mechanic (`Step.spread`, `spreadSpots`).
+  stack, a fixed one in a fight's data or the players who stand with you. Not "pack". Every
+  arena draws each mark where its player stands; positions keep marks apart, never the drawing.
+  Your spot keeps **clear of** the others who stand still (`clearOf`).
   The **rest formation** is where everyone, you too, stands between mechanics (`restSpot`): the
   tanks in front of the boss, the six others on his back in max melee. The **crowd** is the
   mechanics you do not play that the others still do (`Fight.crowd`: Great Wall of Fire for a

@@ -2,6 +2,7 @@
 // your clicks in the run, and the runner that walks them. The rules run on every fight and on the
 // made-up test fight; M11S's own moments are in test/data/fights/m11s/route.test.ts.
 import { assert, describe } from "vitest";
+import { OFF_OTHERS } from "../../src/lib/areas";
 import { dist, inZone, rotZone, thrownTo } from "../../src/lib/geometry";
 import { READY_ROLES } from "../../src/lib/party";
 import { restOf } from "../../src/lib/rest";
@@ -10,7 +11,6 @@ import {
   correctRoute,
   MOVEMENT_SPEED,
   nextStop,
-  OFF_OTHERS,
   REACT,
   REST_GAP,
   runnerAt,

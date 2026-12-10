@@ -7,6 +7,7 @@ import { WAYMARKS } from "../../../src/lib/arenaView";
 import { DOT_R } from "../../../src/lib/drawSizes";
 import type { FightData, Overlay, Picture, Preview, Role } from "../../../src/types";
 import { FIGHT_DATA } from "../../fights";
+import { closestApart, HALF_MARK } from "../../points";
 import { staticMarkup } from "../../render";
 import { rolesOf } from "../../roles";
 
@@ -62,6 +63,23 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
         if (f.answer?.length) assert.include(after, 'class="zone correct"', `${item.id}: the answer does not show after you answer`);
       }
     }
+  });
+
+  test("no two player marks stand on top of each other, before or after the answer", () => {
+    // Each mark's middle: the others' text, and your mark's group (its own text sits at 0,0).
+    const marksIn = (svg: string): number[][] => [
+      ...[...svg.matchAll(/<text x="(-?[\d.]+)" y="(-?[\d.]+)">(?:MT|OT|H1|H2|M1|M2|R1|R2)<\/text>/g)]
+        .map((m) => [Number(m[1]), Number(m[2])])
+        .filter(([x, y]) => x !== 0 || y !== 0),
+      ...[...svg.matchAll(/class="you" transform="translate\((-?[\d.]+) (-?[\d.]+)\)"/g)].map((m) => [Number(m[1]), Number(m[2])]),
+    ];
+    for (const item of LEARN_CARDS)
+      for (const role of rolesOf(fight, item.id)) {
+        const f = LEARN_PICTURES[item.id]?.(role);
+        if (!f) continue;
+        for (const answered of [false, true])
+          assert.isAtLeast(closestApart(marksIn(figSVG(fight, f, answered, "", undefined, role))), HALF_MARK, `${item.id} ${role}`);
+      }
   });
 
   test("every answer has a preview, and no preview looks like the correct answer", () => {

@@ -1,7 +1,7 @@
 // Correct areas drawn one ray at a time, so their outlines follow round edges, and the grid search for
 // the nearest correct point. Every fight's zones use them.
 
-import type { Point, PolyShape } from "../types";
+import type { Point, PolyShape, Step } from "../types";
 import { CENTER, DEG, dist, polar } from "./geometry";
 
 /** The point nearest to t (on a half-unit grid) for which fn is true, or null if there is none.
@@ -98,3 +98,34 @@ export function rayArea(c: Point, degs: number[], part: (deg: number) => Stretch
 }
 /** True when p is at least d units from q. */
 export const far = (p: Point, q: Point, d: number): boolean => dist(p, q) >= d;
+
+/** How far your spot keeps from the other players who stand still, in arena units. The app's
+    choice: a mark is 4.8 units across and yours has a glow round it, so at this distance yours
+    covers none of their names. */
+export const OFF_OTHERS = 5;
+/** The rings tried around a spot for a free one, in arena units, and the step between the points
+    on each, in degrees. */
+const FREE_RINGS = Array.from({ length: 30 }, (_x, i) => 0.5 * (i + 1)),
+  FREE_ARC = 15;
+
+/** The other players with a set spot of their own at a step: everyone but those who stand with
+    you. */
+export const setSpotsOf = (st: Step): Point[] => Object.values(st.party ?? {}).flatMap((x): Point[] => (x === "you" ? [] : [x]));
+
+/** Spot p, or when it stands on another player who stands still (`others`), the nearest point
+    where `inside` holds (the correct area) that is `apart` (OFF_OTHERS) from them all, so your mark never
+    covers theirs and stays correct. With no such point near, p. Every arena places you with it:
+    the fight clock's correct route and the Learn pictures. */
+export function clearOf(p: Point, inside: (q: Point) => boolean, others: readonly Point[], apart = OFF_OTHERS): Point {
+  const clear = (q: Point): boolean => others.every((o) => dist(q, o) >= apart);
+  if (clear(p)) return p;
+  for (const r of FREE_RINGS) {
+    let best: Point | undefined;
+    for (let i = 0; i < 360 / FREE_ARC; i++) {
+      const q = polar(i * FREE_ARC, r, p);
+      if (inside(q) && clear(q) && (!best || dist(q, p) < dist(best, p))) best = q;
+    }
+    if (best) return best;
+  }
+  return p;
+}

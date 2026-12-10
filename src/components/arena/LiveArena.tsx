@@ -147,8 +147,8 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
             <Pieces pieces={drawn.base.tethers} />
             <Pieces pieces={drawn.reveal.tethers} />
             <Pieces pieces={drawn.cues.tethers} />
-            {drawn.otherTethers.map(({ who, portal, at, mark }) => (
-              <Tether key={who} portal={portal} to={mark} stands={at} other />
+            {drawn.otherTethers.map(({ who, portal, at }) => (
+              <Tether key={who} portal={portal} to={at} other />
             ))}
             {drawn.yourTether && <Tether portal={drawn.yourTether.portal} to={drawn.yourTether.to} fixed={drawn.yourTether.fixed} />}
             {edge && <PortalEdge at={edge.at} half={edge.half} />}

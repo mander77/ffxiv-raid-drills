@@ -1,12 +1,24 @@
 // What the live arena draws: the scene's pieces, your answers, the party, the tethers and the
 // frame, as data. LiveArena draws it; Practice and the fight clock both use it.
 import type { ArenaSizes, Boss, MarkOverlay, Overlay, Point, Role, Scene, Step, StepResult, TakeTether, Zone } from "../types";
+import { clearOf } from "./areas";
 import { tagBox, YOU_HALF } from "./drawSizes";
 import { coversFacing, facingAsked } from "./facing";
-import { fanMarks } from "./fanMarks";
-import { rot, rotOverlay, rotTakeTether, rotZone, stepZone, takeTetherEnd, thrownTo, unit, zoneCenter, zoneCorners } from "./geometry";
+import {
+  dist,
+  rot,
+  rotOverlay,
+  rotTakeTether,
+  rotZone,
+  stepZone,
+  takeTetherEnd,
+  thrownTo,
+  unit,
+  zoneCenter,
+  zoneCorners,
+} from "./geometry";
 import { type PieceLayer, pastEndsOf, pieceLayers } from "./layers";
-import { partyNow, youStart } from "./partyRoute";
+import { partyNow, STACK_APART, youStart } from "./partyRoute";
 import { bossFor } from "./practice";
 import { latestRocks } from "./rocks";
 import { type SplitView, splitViewOf } from "./splitFraming";
@@ -94,9 +106,8 @@ export interface ArenaPieces {
   tetherMark?: MarkOverlay;
   /** The other players and where they stand (Practice). */
   others: [Role, Point][];
-  /** The other players' tethers (Practice): each to the player's mark (`mark`), stretched by
-      where they stand (`at`). */
-  otherTethers: { who: Role; portal: Point; at: Point; mark: Point }[];
+  /** The other players' tethers (Practice). */
+  otherTethers: { who: Role; portal: Point; at: Point }[];
   /** The tethers players take, each to its player or its rock (Practice). */
   taken: { line: TakeTether; to: Point }[];
   /** The head marker the arena draws on its mark, and the marker. */
@@ -143,26 +154,30 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
 
   // On the fight clock the fight screen draws the party, the tethers and your start: they move
   // with the clock. Practice draws them here, from your answers.
-  const others = clock ? new Map<Role, Point>() : partyNow(sc, quarterTurns, results, sizes, sizes.rockR ?? 0);
-  const tethers = clock ? { otherTethers: [], taken: [] } : tetherPieces(sc, quarterTurns, results, showLast, asked, sizes, others);
-  const head = headMarkPieces(sc, quarterTurns, n, lastSpot, others, clock !== undefined);
+  let others = clock ? new Map<Role, Point>() : partyNow(sc, quarterTurns, results, sizes, sizes.rockR ?? 0);
+  let tethers = clock ? { otherTethers: [], taken: [] } : tetherPieces(sc, quarterTurns, results, showLast, asked, sizes, others);
+  let head = headMarkPieces(sc, quarterTurns, n, lastSpot, others, clock !== undefined);
   // Your own mark before your first click (Practice), where you stand then, like the others: the
   // mechanic's start or your rest spot, unless the scene draws your mark itself.
   const drawn = drawnMark(sc, quarterTurns, tethers.tetherMark, head.head);
   const myStart = !clock && n === 0 && !drawn ? youStart(sc, quarterTurns, sizes) : null;
-  const here = standingAt(sc, quarterTurns, results, drawn ?? myStart);
-  // The others' marks, drawn a little apart where they stand on top of each other or on you.
-  // Drawing only: their tethers still run to where they stand.
-  const list = [...others];
-  const drawnAt = fanMarks([
-    ...list.map(([who, at]) => ({ who, at })),
-    ...(sc.party && here ? [{ who: sc.party.role, at: here, fixed: true }] : []),
-  ]);
-  const shown = new Map(list.map(([who], i) => [who, drawnAt[i]]));
+  // Before your first click no other player starts on your mark. Your mark stays where the scene
+  // puts it (it can be your tether's end, a clue), and they make room; their tethers follow them.
+  const yours = drawn ?? myStart;
+  if (!clock && n === 0 && yours) {
+    // A player who takes a tether keeps their start: whether they stand on its line is a clue.
+    const takers = sc.tethers?.take?.lines.map((l) => l.by) ?? [];
+    const moved = offYou(others, yours, takers);
+    if (moved !== others) {
+      others = moved;
+      tethers = tetherPieces(sc, quarterTurns, results, showLast, asked, sizes, others);
+      head = headMarkPieces(sc, quarterTurns, n, lastSpot, others, false);
+    }
+  }
   const facing = facingAsked(sc.steps[asked], boss);
   const faded = new Set<Role>();
   if (facing) {
-    for (const [who, at] of shown) if (coversFacing(at, facing, sizes.hitbox)) faded.add(who);
+    for (const [who, at] of others) if (coversFacing(at, facing, sizes.hitbox)) faded.add(who);
     if (myStart && sc.party && coversFacing(myStart, facing, sizes.hitbox, YOU_HALF)) faded.add(sc.party.role);
   }
 
@@ -173,6 +188,7 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
 
   // During the split the arena frames your platform: where you stand now, the last answer (your
   // click, and the correct area when it was not) and the area Show me gives all stay in view.
+  const here = standingAt(sc, quarterTurns, results, drawn ?? myStart);
   const keep: Point[] = [
     ...(here ? [here] : []),
     ...(lastResult && !lastResult.missed ? [lastResult.spot] : []),
@@ -192,12 +208,8 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
     ...(last ? { last } : {}),
     drops: dropsOf(sc, results, asking, asked, clock?.wentOff),
     ...tethers,
-    // The tethers run to the marks: a taken one only once its player holds it.
-    otherTethers: tethers.otherTethers.map((t) => ({ ...t, mark: shown.get(t.who) ?? t.at })),
-    taken: tethers.taken.map(({ line, to }) => ({ line, to: to === others.get(line.by) ? (shown.get(line.by) ?? to) : to })),
-    others: [...shown],
+    others: [...others],
     ...head,
-    marked: head.marked.map(([who, at]) => [who, shown.get(who) ?? at]),
     myStart,
     faded,
     tags: allPieces.flatMap((o) => (o.t === "tag" ? [tagBox(o)] : [])),
@@ -312,7 +324,7 @@ function tetherPieces(
   asked: number,
   sizes: ArenaSizes,
   others: ReadonlyMap<Role, Point>,
-): Pick<ArenaPieces, "yourTether" | "tetherMark" | "taken"> & { otherTethers: { who: Role; portal: Point; at: Point }[] } {
+): Pick<ArenaPieces, "yourTether" | "tetherMark" | "otherTethers" | "taken"> {
   const n = results.length;
   const mine = lastClick(results);
   const lastSpot = mine >= 0 ? results[mine].spot : undefined;
@@ -379,6 +391,28 @@ function drawnMark(sc: Scene, quarterTurns: number, tetherMark: Mark | undefined
   if (head?.marker.you) return [head.mark.x, head.mark.y];
   const own = sc.overlays.find((o) => o.t === "mark" && o.label === sc.party?.role);
   return own?.t === "mark" ? rot([own.x, own.y], quarterTurns) : null;
+}
+
+/** How far another player's start may move to make room for your mark, in arena units: they stay
+    by the spot the scene gives, on the same tower or platform. The app's choice. */
+const START_NUDGE = 7;
+
+/** The other players' starts, with each one that stands on your mark (`you`), closer than
+    STACK_APART, moved to the nearest point OFF_OTHERS from it, close to their own start and STACK_APART from the rest (clearOf). The
+    same map when nobody stands on you. The players in `keep` never move. */
+function offYou(others: Map<Role, Point>, you: Point, keep: readonly Role[]): Map<Role, Point> {
+  const out = new Map(others);
+  let moved = false;
+  for (const [who, p] of others) {
+    if (keep.includes(who) || dist(p, you) >= STACK_APART) continue;
+    const rest = [...out].flatMap(([x, q]) => (x === who ? [] : [q]));
+    const q = clearOf(p, (c) => dist(c, p) <= START_NUDGE && rest.every((r) => dist(c, r) >= STACK_APART), [you]);
+    if (q !== p) {
+      out.set(who, q);
+      moved = true;
+    }
+  }
+  return moved ? out : others;
 }
 
 /** Where you stand now: your last click (thrown on, when its step had a knockback), or before
