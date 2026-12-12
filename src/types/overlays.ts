@@ -1,7 +1,7 @@
 // The things drawn on the arena: attacks, weapons, tags and player marks, and the boss.
 
-import type { WeaponOverlay } from "../components/arena/Weapon";
 import type { Role } from "./party";
+import type { WeaponOverlay } from "./weapons";
 import type { Point, RectBox } from "./zones";
 
 interface At {

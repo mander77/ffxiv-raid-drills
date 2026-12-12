@@ -85,7 +85,7 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   Split is `Fight.platforms?` (its span, the strips that join the arena, the platform that is
   gone) and `Scene.platforms?` (the scene is on two platforms; its gone platform and the step
   that splits it). A fight whose arena never splits leaves both out. The sword, axe and scythe are
-  `WeaponOverlay` in `Weapon.tsx`, which `Overlay` includes; a scythe on the floor carries its
+  `WeaponOverlay` in `src/types/weapons.ts`, which `Overlay` includes; a scythe on the floor carries its
   safe square (`safe`). `FightSeg.turn.weapons` became `turn.hidden`. `ArenaSizes.split` stays:
   a generic split arena with its platforms, portals and tether stretch. The rock, the tornado and
   the portals are still shared overlay kinds; the plugin system below would move them.
@@ -95,8 +95,8 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   engine, through a registry, so the shared code names no fight. Not built yet, because one
   fight is too few to know which extension points the next ones need, and a registry makes the
   code harder to follow. Until then a fight is a `FightData` in `FIGHTS`, and a fight-only field
-  sits in an optional group in the shared types (`Fight.platforms?`), or in its component's own
-  type (`WeaponOverlay` in `Weapon.tsx`), never loose among the shared fields. Build the
+  sits in an optional group in the shared types (`Fight.platforms?`), or in its own type
+  (`WeaponOverlay` in `src/types/weapons.ts`), never loose among the shared fields. Build the
   registry when fight 2 or 3 shows the need: when each new fight adds members to `Overlay` and
   cases to `Shape.tsx`, fills the shared types with groups that only one fight uses, or puts
   `if (the fight has X)` branches in the engine. Start with the overlays, where fights differ most.

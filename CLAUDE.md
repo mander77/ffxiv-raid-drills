@@ -183,7 +183,7 @@ src/components/      React components: Header, Footer (links to the pages that a
 src/components/arena/  the arena pictures: Arena (floor, waymarks, layers, clicks; in the Arena
                      Split it frames your platform), Shape (one
                      attack, weapon or mark), Pieces (a list of overlays, one layer), Weapon (a boss weapon: its icon on the line it rests along; its
-                     own overlay type, WeaponOverlay, which Overlay includes), BossMark, ZoneArea (a zone's coloured area), HeadMarker (a stack, spread or meteor marker on a player),
+                     own overlay type is WeaponOverlay, in src/types/weapons.ts, which Overlay includes), BossMark, ZoneArea (a zone's coloured area), HeadMarker (a stack, spread or meteor marker on a player),
                      YouMark (your own mark, in a white glow with a thin dark edge, on every arena),
                      ArenaLabel (a name tag), ZoneLabel (a label placed over a zone), LearnPicture
                      (a Learn picture), LiveArena (the live arena, in Practice
@@ -227,7 +227,7 @@ src/lib/fight/       the fight clock's rules as plain functions; index.ts re-exp
                      CASTS_AHEAD, SEG_STAYS, ASK_BEFORE_HIT...)
   clock.ts           the state of one run (newFightState), where the fight is (activeSeg,
                      askTime), and moving the clock (seek, answerFightStep, tickFight)
-  view.ts            what the arena shows (viewOf)
+  view.ts            what the arena shows (viewOf), and a hit shown over it (ShownHit)
   prompt.ts          the prompt above the arena (promptOf) and the cast bar (castOf)
   casts.ts           the casts coming up (castsAhead, castPositions, castFade)
   party.ts           where you, the other players and the tanks stand (youAt, partyRoutesOf)
@@ -282,7 +282,7 @@ src/types/          the shared types, one file per area; index.ts re-exports the
                      (roles, job types), zones (Point, Zone), overlays (Overlay, Boss), drills (Step,
                      Scene, Drill), quiz (QuizItem, Picture), abilities (TimelineRow, Ability),
                      fight (Fight, FightSeg, Hit, Choices; a split arena in Fight.platforms and
-                     Scene.platforms), reference (ReferenceEntry) and fightData (FightData: what
+                     Scene.platforms), weapons (WeaponOverlay), reference (ReferenceEntry) and fightData (FightData: what
                      a fight gives the site, its data, arena sizes and full fight, `fullFight`;
                      the contract between the shared code and each fight)
 src/lib/party.ts     roles: job types (JOB_TYPES), light parties, role names (ROLE_NAMES), isTank (a type
@@ -581,7 +581,9 @@ rebase, run CI or approve a preview again when `main` moves.
   - Imports go one way, and Biome's `noRestrictedImports` stops the rest: the engine
     (`src/lib`, `src/components`, `src/hooks`, `src/pages`, `src/stores`) never imports a
     fight's folder, only the catalogue (`src/data/fights/index.ts`) and `FightData`
-    (`src/types/fightData.ts`); `src/data` never imports `src/components`.
+    (`src/types/fightData.ts`); `src/data`, `src/types` and `src/hooks` never import
+    `src/components`: a type that a component and another file share goes in `src/types/` or
+    `src/lib/`.
   - A field only some fights need is an optional group in the shared types, never loose among
     the shared fields (`Scene.tethers`, `Scene.spawning`, `Fight.platforms`), and the engine
     skips what a fight leaves out (no `ArenaSizes.rockR`: no rock is drawn).

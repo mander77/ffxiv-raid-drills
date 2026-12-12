@@ -1,5 +1,6 @@
 import { assert, test } from "vitest";
-import { Weapon, type WeaponOverlay } from "../../../src/components/arena/Weapon";
+import { Weapon } from "../../../src/components/arena/Weapon";
+import type { WeaponOverlay } from "../../../src/types";
 import { render } from "../../render";
 
 /** Draw one weapon in an svg and return its group. */
