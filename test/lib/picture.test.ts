@@ -119,7 +119,7 @@ test("drillPicture shows a drill step: its answer zone, you on it, and the other
   assert.notProperty(pic.party ?? {}, "H1");
 });
 
-test("drillPicture draws a legacy drill's own players: the start ones, and with `after` the placed ones", () => {
+test("drillPicture draws no other player itself: those with a start spot or a spot of their own are in party", () => {
   const sc: Scene = {
     setup: ["Test."],
     rule: ["Test."],
@@ -128,14 +128,12 @@ test("drillPicture draws a legacy drill's own players: the start ones, and with 
     party: { role: "H1", start: { MT: [50, 30] } },
     steps: [{ question: "Where?", zone: { c: [50, 80], r: 10 }, answer: ["South."], party: { MT: [50, 30], OT: [60, 30] } }],
   };
-  const drill: Drill = { id: "t-legacy", order: 1, phase: "Test", time: "0:10", title: "Legacy", kind: "spread", build: () => sc };
-  const plain = drillPicture(drill, "H1", null, 0, SIZES),
-    start = drillPicture(drill, "H1", null, 0, { ...SIZES, legacy: { after: false } }),
-    after = drillPicture(drill, "H1", null, 0, { ...SIZES, legacy: { after: true } });
-  assert.deepEqual(plain.overlays, []);
-  assert.deepEqual(start.overlays, [mark(50, 30, "MT")]);
-  assert.deepEqual(start.after, plain.after);
-  assert.deepEqual(after.after, [mark(60, 30, "OT"), you("H1", [50, 80])]);
+  const drill: Drill = { id: "t-start", order: 1, phase: "Test", time: "0:10", title: "Start", kind: "spread", build: () => sc };
+  const pic = drillPicture(drill, "H1", null, 0, SIZES);
+  assert.deepEqual(pic.overlays, []);
+  assert.deepEqual(pic.after, [you("H1", [50, 80])]);
+  assert.deepEqual(pic.party?.MT, [50, 30], "a start spot");
+  assert.deepEqual(pic.party?.OT, [60, 30], "a spot of their own");
 });
 
 test("drillPicture fails on a step whose zone depends on earlier answers", () => {
