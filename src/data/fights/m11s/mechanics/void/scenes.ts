@@ -19,7 +19,7 @@ import {
 } from "../../rules";
 import { COMET_FIXED_LIST } from "../../spots";
 import { BOSS } from "../shared";
-import { buildAssault2, type JumpSet, orderFrom, WHERE } from "../weapons";
+import { buildAssault2, type JumpSet, WHERE } from "../weapons";
 import { behind, cometParty, FIRST_PUDDLE, fixedAround, randomStackHealer } from "./plan";
 import { COMET_SPOT_R, cometSpread, firstPuddle, puddleAfter } from "./zones";
 
@@ -341,11 +341,10 @@ export function voidAgain(role: Role, spread: boolean, boss: Boss, stackOn: Role
 }
 
 /** Practice's Void Stardust into the Second Weapons (m-void). */
-export const voidDrill: Drill["build"] = (role, v, pick) =>
-  voidIntoWeapons(role, v === "spread", buildAssault2(role, orderFrom(pick)), randomStackHealer(role));
+export const voidDrill: Drill["build"] = (role, v) => voidIntoWeapons(role, v === "spread", buildAssault2(role), randomStackHealer(role));
 /** Practice's Void Stardust (Second Time) (m-void-2). */
-export const voidAgainDrill: Drill["build"] = (role, v, pick) => {
-  const A = buildAssault2(role, orderFrom(pick));
+export const voidAgainDrill: Drill["build"] = (role, v) => {
+  const A = buildAssault2(role);
   return voidAgain(role, v === "spread", A.states[A.states.length - 1], randomStackHealer(role));
 };
 /** Practice's Orbital Omen (m-orbital). */
