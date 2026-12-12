@@ -2,6 +2,7 @@
 // to find it again before a click: nothing above it changes height.
 import { expect, type Page, test } from "@playwright/test";
 import { arenaOf } from "./arena";
+import { openInFight } from "./fight";
 
 /** The arena's box on the screen, once the page has settled: read after each drawn frame, until
     two frames in a row give the same box. */
@@ -39,7 +40,7 @@ test("on a phone, the arena stays still through the whole fight in Watch the Cor
   // 132 moves: more than the default time.
   test.slow();
   // Paused at the start: each step of the clock below shows the fight at a new moment.
-  await page.goto("/watch/K7Q2?t=0.1");
+  await openInFight(page, "/watch/K7Q2?t=0.1");
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
   await scrollToArena(page, 20);
   const start = await arenaBox(page);
@@ -57,7 +58,7 @@ test("on a phone, the arena stays still through the whole fight in Watch the Cor
 
 test("on a phone, the arena stays still through a Practice drill", async ({ page }) => {
   // H1 (the role a new player starts on) gets the longest prompt of all here, at step 2.
-  await page.goto("/practice/m-ecl-start/R4DZ");
+  await openInFight(page, "/practice/m-ecl-start/R4DZ");
   await expect(page.getByRole("button", { name: "Show Me" })).toBeVisible();
   await scrollToArena(page, 120);
   const start = await arenaBox(page);

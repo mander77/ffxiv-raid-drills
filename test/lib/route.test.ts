@@ -80,6 +80,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     const late: string[] = [];
     // Spots the runner reaches a little late, kept in the fight's known.ts for the owner to decide.
     const known = knownOf(data.id).late ?? [];
+    const seen = new Set<(typeof known)[number]>();
     for (const role of READY_ROLES)
       eachFight(fights(data, role), (f) => {
         const route = routeOf(f);
@@ -89,13 +90,21 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           // How far short the runner is at the hit, in seconds of running. A dropped puddle
           // counts when it drops, before it goes off, so the runner leaves it then.
           const short = dist(runnerAt(route, st.hitTime, restOf(f, f.role)).at, st.spot) / MOVEMENT_SPEED;
-          if (short > 0.5 && !known.some((k) => k.role === role && seg.title === k.title && short <= k.max))
-            late.push(`${role} ${seg.title} step ${st.stepIndex + 1}: ${short.toFixed(2)} s`);
+          if (short <= 0.5) continue;
+          const k = known.find((x) => x.role === role && x.title === seg.title && x.step === st.stepIndex + 1 && short <= x.max);
+          if (k) seen.add(k);
+          else late.push(`${role} ${seg.title} step ${st.stepIndex + 1}: ${short.toFixed(2)} s`);
         }
       });
     // The route runs to the middle of each spot, so a few tight spots are reached a little after
     // the hit, as in the fight. None is far off.
     assert.deepEqual(late, []);
+    // A known case that no longer happens is out of date: take it out of the fight's known.ts.
+    assert.deepEqual(
+      known.filter((k) => !seen.has(k)),
+      [],
+      "known late cases that are no longer late",
+    );
   });
 
   test("a step with a spot to stand on (a sword's pocket) sends the route to that spot", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {

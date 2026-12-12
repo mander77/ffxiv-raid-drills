@@ -3,6 +3,7 @@
 // Watch opens a shared link to the player.
 import { expect, type Locator, test } from "@playwright/test";
 import { TABS } from "../src/lib/tabs";
+import { openInFight } from "./fight";
 
 test("each tab opens from the header", async ({ page }) => {
   const errors: string[] = [];
@@ -23,7 +24,7 @@ test("each tab opens from the header", async ({ page }) => {
 
 test("on a phone the header scrolls away, so the whole arena is in view", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/practice");
+  await openInFight(page, "/practice");
   // Scroll the arena to the top of the screen, where a sticky header would cover it.
   const arena = page.getByRole("img", { name: /^Arena/ }).first();
   await arena.evaluate((el) => el.scrollIntoView({ block: "start" }));
@@ -34,7 +35,7 @@ test("on a phone the header scrolls away, so the whole arena is in view", async 
 
 test("on a phone one button opens the tabs, and a tab goes there", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/learn");
+  await openInFight(page, "/learn");
   // The row of tabs is hidden; the button names the tab you are on.
   await expect(page.getByRole("navigation", { name: "Tabs" })).toBeHidden();
   const button = page.getByRole("button", { name: "Tabs. You are on Learn" });
@@ -49,7 +50,7 @@ test("on a phone one button opens the tabs, and a tab goes there", async ({ page
 
 test("on a phone the tab button and the role switch share one row", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/sheet");
+  await openInFight(page, "/sheet");
   const button = page.getByRole("button", { name: "Tabs. You are on Cheat Sheet" });
   const group = page.getByRole("radiogroup", { name: "Light Party" });
   // The same row: the switch sits on the button's line, not above it.
@@ -58,7 +59,7 @@ test("on a phone the tab button and the role switch share one row", async ({ pag
 
 test("on a tall wide screen, Practice's list of mechanics runs on to the bottom of the screen", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 1000 });
-  await page.goto("/practice");
+  await openInFight(page, "/practice");
   const list = page.getByRole("navigation", { name: "Mechanics" });
   await expect(list).toBeVisible();
   const bottom = async (): Promise<number> => {
@@ -74,7 +75,7 @@ test("on a tall wide screen, Practice's list of mechanics runs on to the bottom 
 
 test("on a wide screen, Next stays in view after a Learn card's answer", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/learn/k-raw-first");
+  await openInFight(page, "/learn/k-raw-first");
   await expect(page.getByRole("button", { name: "Lock In" })).toBeVisible();
   await page.keyboard.press("1");
   await page.getByRole("button", { name: "Lock In" }).click();
@@ -84,7 +85,7 @@ test("on a wide screen, Next stays in view after a Learn card's answer", async (
 
 test("on a wide screen the header stays at the top", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/sheet");
+  await openInFight(page, "/sheet");
   // The page loads from its own file: wait for it, so there is something to scroll.
   await expect(page.getByRole("navigation", { name: "Sections on this page" })).toBeVisible();
   await page.evaluate(() => window.scrollBy(0, 600));
@@ -100,7 +101,7 @@ test("an address with no page opens Home", async ({ page }) => {
 
 test("a Learn card: pick an answer, lock it in, and go on", async ({ page }) => {
   // The first mechanic card, with its arena picture.
-  await page.goto("/learn/k-raw-first");
+  await openInFight(page, "/learn/k-raw-first");
   const first = page.url();
   // Wait for the card, so its keys listen before the test presses one.
   await expect(page.getByRole("button", { name: "Lock In" })).toBeVisible();
@@ -116,7 +117,7 @@ test("a Learn card: pick an answer, lock it in, and go on", async ({ page }) => 
 test("in dark mode, the correct answer shows green and an incorrect pick red", async ({ page }) => {
   // With no saved choice, the site follows the computer's setting: dark here.
   await page.emulateMedia({ colorScheme: "dark" });
-  await page.goto("/learn/k-raw-first");
+  await openInFight(page, "/learn/k-raw-first");
   await page.getByRole("button", { name: /The party stacks north/ }).click();
   await page.getByRole("button", { name: "Lock In" }).click();
   // The dark values of --success and --danger in app.css.
@@ -138,7 +139,7 @@ function closeTo(...numbers: number[]) {
 }
 
 test("a timeline card in Learn: pick, Lock In, and the coming names show", async ({ page }) => {
-  await page.goto("/learn/n-0");
+  await openInFight(page, "/learn/n-0");
   await expect(page.getByText("? ? ?").first()).toBeVisible();
   await page.getByRole("button", { name: /^1/ }).click();
   await expect(page.getByText("? ? ?").first()).toBeVisible();
@@ -148,7 +149,7 @@ test("a timeline card in Learn: pick, Lock In, and the coming names show", async
 });
 
 test("on the Cheat Sheet, the corner buttons go to the next section, the one before and the top", async ({ page }) => {
-  await page.goto("/sheet");
+  await openInFight(page, "/sheet");
   const go = page.getByRole("navigation", { name: "Go to a section" });
   await expect(go).toHaveCount(0);
   await page.getByText("Ecliptic Fireball", { exact: true }).scrollIntoViewIfNeeded();
@@ -163,7 +164,7 @@ test("on the Cheat Sheet, the corner buttons go to the next section, the one bef
 
 test("on a phone, a Cheat Sheet section button lands on its heading, and the heading stays there", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
-  await page.goto("/sheet");
+  await openInFight(page, "/sheet");
   await page.getByRole("navigation", { name: "Sections on this page" }).getByRole("link", { name: "Phase 3" }).click();
   const heading = page.getByRole("heading", { name: /^Phase 3:/ });
   await expect(heading).toBeInViewport();
@@ -188,7 +189,7 @@ test("on a phone, a Cheat Sheet section button lands on its heading, and the hea
 });
 
 test("the Light Party switch changes your role on the Cheat Sheet", async ({ page }) => {
-  await page.goto("/sheet");
+  await openInFight(page, "/sheet");
   await expect(page.getByText("Your Timeline as H1")).toBeVisible();
   await page.getByRole("radio", { name: "2" }).click();
   await expect(page.getByText("Your Timeline as H2")).toBeVisible();
@@ -221,7 +222,7 @@ test("Practice: a correct click and an incorrect click on the arena", async ({ p
     await page.mouse.click(at[0], at[1]);
   };
 
-  await page.goto(`/practice/${drill.id}/${code}`);
+  await openInFight(page, `/practice/${drill.id}/${code}`);
   await clickAt(correct);
   await expect(page.getByRole("status")).toHaveText("Correct");
   await page.getByRole("button", { name: "Reset" }).click();
@@ -230,7 +231,7 @@ test("Practice: a correct click and an incorrect click on the arena", async ({ p
 });
 
 test("Practice: Next mechanic after Void Stardust's eight steps opens its second time", async ({ page }) => {
-  await page.goto("/practice/m-void/K7Q2");
+  await openInFight(page, "/practice/m-void/K7Q2");
   const arena = page.getByRole("img", { name: "Arena map. Click where you stand." });
   // A click in the arena's corner is off every spot: each step is incorrect, then Next step.
   for (let s = 1; s <= 8; s++) {
@@ -250,7 +251,7 @@ for (const [screen, width] of [
 ] as const) {
   test(`Practice on ${screen}: a click on the list of mechanics opens one and leaves the list still`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    await page.goto("/practice/m-assault/K7Q2");
+    await openInFight(page, "/practice/m-assault/K7Q2");
     // One line shows at a time: beside the arena on a wide screen, sideways under it on a phone.
     const line = page.getByRole("navigation", { name: "Mechanics" }).filter({ visible: true });
     const link = line.getByRole("link", { name: "Raw Steel Trophy: Scythe" });
@@ -283,7 +284,7 @@ for (const [screen, width] of [
 }
 
 test("Challenge: a quick round asks timed cards", async ({ page }) => {
-  await page.goto("/challenge");
+  await openInFight(page, "/challenge");
   await page.getByRole("button", { name: "Start the Quick Round" }).click();
   await expect(page.getByText("Card 1 of 12")).toBeVisible();
   await expect(page.getByText("Read", { exact: true })).toBeVisible();
@@ -293,7 +294,7 @@ test("Challenge: a quick round asks timed cards", async ({ page }) => {
 });
 
 test("Challenge: the quick round and the run have their own address, so Back and a reload stay on Challenge", async ({ page }) => {
-  await page.goto("/challenge");
+  await openInFight(page, "/challenge");
   await page.getByRole("button", { name: "Start the Run" }).click();
   await expect(page).toHaveURL(/\/challenge\/run$/);
   await expect(page.getByText(/Mechanic 1 of \d+/)).toBeVisible();
@@ -309,7 +310,7 @@ test("Challenge: the quick round and the run have their own address, so Back and
 });
 
 test("Watch: a shared link opens the player paused at its moment, and Space plays it", async ({ page }) => {
-  await page.goto("/watch/K7Q2?t=46");
+  await openInFight(page, "/watch/K7Q2?t=46");
   await expect(page.getByRole("heading", { name: "Assault Evolved" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
   await expect(page.getByRole("slider", { name: "Fight time" })).toHaveAttribute("aria-valuenow", "46");
@@ -320,7 +321,7 @@ test("Watch: a shared link opens the player paused at its moment, and Space play
 });
 
 test("Watch: the paused player writes nothing on the page, and a seek while paused still moves every cast", async ({ page }) => {
-  await page.goto("/watch/K7Q2?t=20");
+  await openInFight(page, "/watch/K7Q2?t=20");
   const casts = page.getByRole("region", { name: "Casts coming up" }).getByRole("listitem");
   await expect(casts.filter({ hasText: "Assault Evolved" }).first()).toHaveText("29Assault Evolved");
   // Paused, nothing moves, so nothing is written: count the changes over half a second, until the
@@ -351,7 +352,7 @@ test("Watch: the paused player writes nothing on the page, and a seek while paus
 
 test("Watch: in the player on a wide screen, the step chips' ring fits inside the scrolling panel", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/watch/2FFV?t=73.7");
+  await openInFight(page, "/watch/2FFV?t=73.7");
   const chips = page.getByRole("list", { name: "Steps" }).getByRole("button");
   await expect(chips.first()).toHaveAttribute("aria-current", "step");
   // Every chip, since any can get the ring: the ring (2 px and its 2 px offset) is 4 px around the chip,
@@ -372,7 +373,7 @@ test("Watch: in the player on a wide screen, the step chips' ring fits inside th
 });
 
 test("Watch: in the player, a click on a cast coming up pauses 3 seconds before it", async ({ page }) => {
-  await page.goto("/watch/K7Q2?t=25");
+  await openInFight(page, "/watch/K7Q2?t=25");
   await page.getByRole("region", { name: "Casts coming up" }).getByRole("button", { name: "Go to Assault Evolved 1" }).click();
   // Assault Evolved 1 goes off at 50.4, so the clock stops at 47.4.
   await expect(page).toHaveURL(/\/watch\/K7Q2\?t=47\.4$/);

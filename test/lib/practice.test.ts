@@ -3,21 +3,11 @@
 // test/data/fights/m11s/practice.test.ts.
 import { assert, describe, test } from "vitest";
 import { inZone, rotZone, zoneCenter } from "../../src/lib/geometry";
-import { READY_ROLES } from "../../src/lib/party";
-import {
-  answerStep,
-  buildPattern,
-  drillFor,
-  drillsFor,
-  everyKindOf,
-  inFightOrder,
-  kindsOf,
-  soakOf,
-  statusAfter,
-} from "../../src/lib/practice";
+import { partyOf, READY_ROLES } from "../../src/lib/party";
+import { answerStep, buildPattern, drillsFor, everyKindOf, kindsOf, soakOf, statusAfter } from "../../src/lib/practice";
 import { practiceDrill } from "../../src/lib/reference";
 import { stepZone } from "../../src/lib/scoring";
-import type { Drill, Point, Scene, StepResult } from "../../src/types";
+import type { Drill, Point, Role, Scene, StepResult } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 import { TEST_FIGHT } from "../fixtures/testFight";
 import { rolesOf } from "../roles";
@@ -29,19 +19,25 @@ function correctSpot(pattern: ReturnType<typeof buildPattern>, results: StepResu
   return zoneCenter(rotZone(base, pattern.quarterTurns));
 }
 
+test("on the test fight, a tank's drills add the tank buster, and all come in fight order", () => {
+  // Written by hand: the test fight lists its dodge after its buster, out of fight order.
+  const ids = (role: Role): string[] => drillsFor(TEST_FIGHT.drills, role).map((d) => d.id);
+  assert.deepEqual(ids("MT"), ["t-spread", "t-look", "t-split", "t-split-stack", "t-dodge", "t-buster"]);
+  assert.deepEqual(ids("H1"), ["t-spread", "t-look", "t-split", "t-split-stack", "t-dodge"]);
+  assert.deepEqual(ids("R2"), ids("H1"));
+});
+
 describe.each(ENGINE_FIGHTS)("$id", (fight) => {
   test("your drills are the ones your job type plays, in fight order", () => {
     for (const role of READY_ROLES) {
       const mine = drillsFor(fight.drills, role);
-      assert.deepEqual(
-        mine.map((d) => d.id),
-        fight.drills
-          .filter((d) => drillFor(d, role))
-          .map((d) => d.id)
-          .sort((a, b) => practiceDrill(fight, a).order - practiceDrill(fight, b).order),
-        role,
-      );
-      for (let i = 1; i < mine.length; i++) assert.isAtMost(inFightOrder(mine[i - 1], mine[i]), 0, role);
+      const jobType = partyOf(role).jobType;
+      // Read from each drill's own list of job types (none: every job type plays it).
+      const plays = (d: Drill): boolean => d.jobTypes === undefined || d.jobTypes.includes(jobType);
+      for (const d of mine) assert.isTrue(plays(d), `${role} gets ${d.id}, which ${jobType} does not play`);
+      for (const d of fight.drills.filter((x) => !mine.includes(x))) assert.isFalse(plays(d), `${role} misses ${d.id}`);
+      assert.isNotEmpty(mine, role);
+      for (let i = 1; i < mine.length; i++) assert.isAtMost(mine[i - 1].order, mine[i].order, `${role}: fight order`);
     }
   });
 

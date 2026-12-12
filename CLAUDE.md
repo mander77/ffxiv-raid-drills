@@ -446,7 +446,8 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
 e2e/                 Playwright browser tests. layout.spec.ts checks what only the real CSS shows
                      (the prompt bar that sticks on a phone, a chip row's fade). arena.ts gives
                      arenaOf, the arena you play on, found by its name as a player would;
-                     role.ts gives saveRole (open the pages as a role)
+                     role.ts gives saveRole (open the pages as a role); fight.ts gives openInFight
+                     (open a page by its address inside the fight, /m11s/...)
 ```
 
 ## How to work with the owner

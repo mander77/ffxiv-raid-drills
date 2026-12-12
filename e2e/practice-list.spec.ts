@@ -2,6 +2,7 @@
 // shows. Every phase shows before you scroll it (a button for each, and a fade at the bottom while
 // more is below), and a phase button scrolls the list, never the page.
 import { expect, type Locator, test } from "@playwright/test";
+import { openInFight } from "./fight";
 
 /** The list's mask: a gradient while its bottom fades, "none" when it does not. */
 const maskOf = (list: Locator): Promise<string> => list.evaluate((el) => getComputedStyle(el).maskImage);
@@ -9,7 +10,7 @@ const maskOf = (list: Locator): Promise<string> => list.evaluate((el) => getComp
 test.beforeEach(async ({ page }) => {
   // The size of the findability test that missed Phase 4.
   await page.setViewportSize({ width: 1280, height: 800 });
-  await page.goto("/practice/m-raw-axe/K7Q2");
+  await openInFight(page, "/practice/m-raw-axe/K7Q2");
 });
 
 test("at 1280 x 800, a button for each phase shows over the list before you scroll it", async ({ page }) => {

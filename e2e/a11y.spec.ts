@@ -2,6 +2,7 @@
 // still shows its outline in forced colours (Windows High Contrast), where the ring is dropped.
 import { expect, test } from "@playwright/test";
 import { TABS } from "../src/lib/tabs";
+import { openInFight } from "./fight";
 
 test("each tab has its own title, which names the tab and the site", async ({ page }) => {
   await page.goto("/");
@@ -25,7 +26,7 @@ test("Share sends the page's title with the link", async ({ page }) => {
       },
     });
   });
-  await page.goto("/practice/m-raw-axe/55R2");
+  await openInFight(page, "/practice/m-raw-axe/55R2");
   await expect(page).toHaveTitle("Raw Steel Trophy: Axe – Practice – M11S – FFXIV Raid Drills");
   await page.getByRole("button", { name: "Share" }).click();
   await expect
@@ -43,7 +44,7 @@ test.describe("in forced colours", () => {
     // reaches every control on every OS.
     const next = browserName === "webkit" ? "Alt+Tab" : "Tab";
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto("/learn");
+    await openInFight(page, "/learn");
     const tabs = page.getByRole("button", { name: "Tabs. You are on Learn" });
     for (let n = 0; n < 10 && !(await tabs.evaluate((el) => el === document.activeElement)); n++) await page.keyboard.press(next);
     await expect(tabs).toBeFocused();
