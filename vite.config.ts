@@ -68,6 +68,8 @@ export default defineConfig({
   // Asset paths from the domain root (/assets/...). The app uses real paths such as /learn/<card>,
   // so a relative path (./assets/...) would point inside that path and not find the files.
   base: "/",
+  // The build also lists its files in dist/.vite/manifest.json, for npm run check:bundle.
+  build: { manifest: true },
   test: {
     // Unit and component tests. The Playwright browser tests in e2e/ run with `npm run e2e`.
     // Two projects: "dom" draws React in happy-dom (a page without a browser), "node" is the rest.

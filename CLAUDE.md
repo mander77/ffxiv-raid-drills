@@ -123,6 +123,8 @@ npm run e2e         # Playwright: browser tests in Chromium, Firefox and WebKit
 npm run lint        # Biome: lint and format check
 npm run format      # Biome: format and fix
 npm run build       # tsc, then Vite writes dist/
+npm run check:bundle   # after the build: a first visit's JavaScript under its limit (gzipped),
+                       # and each fight's data in a file of its own (CI runs it)
 npm run publish     # the owner: checks, then pushes the branch (see "How to publish")
 npm run wait-deploy -- <site> <bundle>   # waits until a deploy serves that bundle
 npm run import:sources   # every fight with a sources.json: downloads its pinned files, writes its generated files
@@ -268,7 +270,7 @@ scripts/             setup.mjs (npm run setup), publish.mjs (npm run publish), w
                      (npm run import:strat), import-video.mjs (npm run import:video; npm ci brings its
                      yt-dlp and ffmpeg; CI installs with --ignore-scripts and skips them),
                      test-changed.mjs (npm run test:changed), ci-changes.mjs (what CI runs for a
-                     pull request): plain Node.js, so they run the same on every OS
+                     pull request), check-bundle.mjs (npm run check:bundle): plain Node.js, so they run the same on every OS
 notes/<fight>/strat.json  wtfdig's strat notes for the static's strats, written by
                      npm run import:strat: each mechanic's text for each job type and light party, its
                      image and its source. Input for the draft of a new fight; the site does not
