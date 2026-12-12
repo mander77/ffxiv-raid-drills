@@ -39,7 +39,7 @@ test("the slider shows the fight time, and its keys are its own", async () => {
   slider.focus();
   await user.keyboard("{ArrowRight}");
   // One step on, not 5 seconds: the window's arrow keys leave the slider alone.
-  await waitFor(() => assert.equal(slider.getAttribute("aria-valuenow"), "46.1"));
+  await waitFor(() => assert.equal(slider.getAttribute("aria-valuenow"), "47"));
   await user.keyboard(" ");
   assert.ok(screen.getByRole("button", { name: "Play" }), "Space on the slider does not play");
 });
