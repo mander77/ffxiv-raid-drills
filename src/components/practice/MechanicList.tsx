@@ -110,13 +110,15 @@ export function MechanicList({ axis, current, onPick, className }: MechanicListP
   // a click never shifts it under your pointer; when only a part of it shows, the list moves just
   // enough to show the rest. Out of view (a new page, Next mechanic), it comes to the middle
   // (across) or just under its phase heading (down). Only the box scrolls, never the page.
-  const showCurrent = useEffectEvent(() => {
+  // `_mechanic` is the mechanic on screen, whose row `on` holds: the effect passes it, as
+  // react.dev's "Separating Events from Effects" does, so it is plain what the effect runs for.
+  const showCurrent = useEffectEvent((_mechanic: string, along: "x" | "y") => {
     const b = box.current;
     const el = on.current;
     if (!b || !el) return;
     const br = b.getBoundingClientRect();
     const er = el.getBoundingClientRect();
-    if (axis === "x") {
+    if (along === "x") {
       if (er.right <= br.left || er.left >= br.right) b.scrollLeft += er.left + er.width / 2 - (br.left + br.width / 2);
       else if (er.left < br.left) b.scrollLeft -= br.left - er.left;
       else if (er.right > br.right) b.scrollLeft += er.right - br.right;
@@ -127,20 +129,20 @@ export function MechanicList({ axis, current, onPick, className }: MechanicListP
     else if (er.top < top) b.scrollTop -= top - er.top;
     else if (er.bottom > br.bottom) b.scrollTop += er.bottom - br.bottom;
   });
+  const onResize = useEffectEvent(() => {
+    showCurrent(current, axis);
+    measure();
+  });
   // For each new mechanic, and when the box changes size: the arena sizes itself to the screen
   // after the first draw, and the list beside it with it.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: the effect runs for each new mechanic on purpose.
   useEffect(() => {
-    showCurrent();
+    showCurrent(current, axis);
     measureEvent();
   }, [current, axis]);
   useEffect(() => {
     const b = box.current;
     if (!b) return;
-    const sized = new ResizeObserver(() => {
-      showCurrent();
-      measureEvent();
-    });
+    const sized = new ResizeObserver(() => onResize());
     sized.observe(b);
     return () => sized.disconnect();
   }, []);

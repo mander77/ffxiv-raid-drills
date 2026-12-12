@@ -2,17 +2,17 @@
 // stand, and the arena shows the correct area. The code names the mechanic's pattern, so a link opens
 // the same one. The screen has the layout of the Watch tab's player, and its list of mechanics
 // opens another one. Watch in the Fight opens the mechanic on the Watch tab.
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { PageTitle } from "../components/PageTitle";
 import { DrillScreen } from "../components/practice/DrillScreen";
 import { RoundDone } from "../components/RoundDone";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
+import { useRound } from "../hooks/useRound";
 import { buildPattern, canChange, drillsFor } from "../lib/practice";
 import { isCode, newCode } from "../lib/random";
 import { mechanicLink } from "../lib/watch";
-import { roundOf, useProgressStore } from "../stores/progress";
 import { useRoleStore } from "../stores/role";
 import { choicesOf, useSettingsStore } from "../stores/settings";
 
@@ -29,11 +29,6 @@ export function PracticePage() {
   /** The address of a mechanic with a new pattern. For clicks only: drawing must not make random
       codes, so a redirect uses the code the page made once (see `fresh`). */
   const withNewCode = (id: string): string => link(`/practice/${id}/${newCode()}`);
-  const round = useProgressStore((s) => roundOf(s, fightId, "practice"));
-  const record = useProgressStore((s) => s.record);
-  const visit = useProgressStore((s) => s.visit);
-  const finish = useProgressStore((s) => s.finish);
-  const newRound = useProgressStore((s) => s.newRound);
   /** Counts Reset and Watch the spawns again: each one starts the same pattern fresh. */
   const [tries, setTries] = useState(0);
   /** A new code for a redirect, made once when the page opens, so every draw sends to the same one. */
@@ -47,10 +42,8 @@ export function PracticePage() {
   // the role changes.
   const pattern = useMemo(() => (drill && okCode ? buildPattern(drill, role, okCode) : undefined), [drill, okCode, role]);
 
-  // Remember the mechanic, so the tab opens on it again.
-  useEffect(() => {
-    if (drill) visit(fightId, "practice", drill.id);
-  }, [drill, fightId, visit]);
+  // The round remembers the mechanic, so the tab opens on it again.
+  const { round, record, finish, newRound } = useRound("practice", drill?.id);
 
   // A fight with no mechanics for your job type yet: say so, as there is no first one to open.
   if (inOrder.length === 0) {
@@ -73,7 +66,7 @@ export function PracticePage() {
             correct={mine ? round.correct : 0}
             done={mine ? round.done : 0}
             onAgain={() => {
-              newRound(fightId, "practice");
+              newRound();
               navigate(withNewCode(inOrder[0].id));
             }}
           />
@@ -98,7 +91,7 @@ export function PracticePage() {
   function goNext(): void {
     if (i < inOrder.length - 1) navigate(withNewCode(inOrder[i + 1].id));
     else {
-      finish(fightId, "practice");
+      finish();
       navigate(link("/practice"));
     }
   }
@@ -113,7 +106,7 @@ export function PracticePage() {
         index={i}
         count={inOrder.length}
         canChange={canChange(drill)}
-        onScore={(correct) => record({ fightId, role, id: drill.id, correct, tab: "practice" })}
+        onScore={(correct) => record(drill.id, correct)}
         onNextMechanic={goNext}
         onReset={() => setTries((t) => t + 1)}
         onNewPattern={() => navigate(withNewCode(drill.id))}
