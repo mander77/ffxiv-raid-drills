@@ -1,4 +1,4 @@
-import { type Ref, useId, useRef, useState } from "react";
+import { type Ref, useId, useImperativeHandle, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 import { useArenaSizes } from "../../hooks/useArenaSizes";
 import { useFight } from "../../hooks/useFight";
@@ -26,7 +26,7 @@ import { LiveArena } from "../arena/LiveArena";
 import { PortalEdge } from "../arena/PortalEdge";
 import { Shape } from "../arena/Shape";
 import { TakenTether } from "../arena/TakenTether";
-import { Tether } from "../arena/Tether";
+import { Tether, type TetherHandle } from "../arena/Tether";
 import { YouMark } from "../arena/YouMark";
 
 export interface FightArenaProps {
@@ -150,8 +150,9 @@ function PartyRunners({ you: role, marker, tethers, takes, facing }: PartyRunner
   const ring = useArenaSizes().hitbox;
   const others = ROLE_NAMES.filter((who) => who !== role);
   const marks = useRef(new Map<Role, SVGGElement>());
-  const tetherEls = useRef(new Map<Role, SVGGElement>());
+  const tetherEls = useRef(new Map<Role, ClockTetherHandle>());
   const takenTetherEls = useRef(new Map<Role, SVGGElement>());
+  const takenCords = useRef(new Map<Role, TetherHandle>());
   const stretch = useArenaSizes().split?.tetherStretch ?? Number.POSITIVE_INFINITY;
   useFightFrame((s) => {
     // Built again only when they can change (partyRoutesOf keeps them).
@@ -174,13 +175,8 @@ function PartyRunners({ you: role, marker, tethers, takes, facing }: PartyRunner
     }
     for (const t of takes ?? []) {
       const el = takenTetherEls.current.get(t.by);
-      if (!el) continue;
-      setShown(el, takesShown);
-      const [x, y] = takeTetherEnd(t, where.get(t.by)).map((v) => v.toFixed(2));
-      for (const line of el.lastElementChild?.querySelectorAll("line") ?? []) {
-        setAttr(line, "x2", x);
-        setAttr(line, "y2", y);
-      }
+      if (el) setShown(el, takesShown);
+      takenCords.current.get(t.by)?.setEnd(takeTetherEnd(t, where.get(t.by)));
     }
   });
   return (
@@ -198,6 +194,12 @@ function PartyRunners({ you: role, marker, tethers, takes, facing }: PartyRunner
               takenTetherEls.current.delete(t.by);
             };
           }}
+          cordRef={(cord) => {
+            if (cord) takenCords.current.set(t.by, cord);
+            return () => {
+              takenCords.current.delete(t.by);
+            };
+          }}
         />
       ))}
       {others.flatMap((who) => {
@@ -208,8 +210,8 @@ function PartyRunners({ you: role, marker, tethers, takes, facing }: PartyRunner
             key={`tether-${who}`}
             portal={portal}
             other
-            ref={(el) => {
-              if (el) tetherEls.current.set(who, el);
+            ref={(handle) => {
+              if (handle) tetherEls.current.set(who, handle);
               return () => {
                 tetherEls.current.delete(who);
               };
@@ -364,7 +366,7 @@ function Runner({ you: role, portal, fixed = false, head, bait, facing, ease }: 
   const me = useRef<SVGGElement>(null);
   const path = useRef<SVGLineElement>(null);
   const next = useRef<SVGCircleElement>(null);
-  const tetherEl = useRef<SVGGElement>(null);
+  const tetherEl = useRef<ClockTetherHandle>(null);
   const edgeEl = useRef<SVGGElement>(null);
   /** How long a tether is before it counts as stretched. */
   const stretch = useArenaSizes().split?.tetherStretch ?? Number.POSITIVE_INFINITY;
@@ -425,20 +427,42 @@ interface ClockTetherProps {
   fixed?: boolean;
   /** Another player's tether: thinner and lighter. */
   other?: boolean;
-  /** The group moveTether moves on each frame. */
-  ref?: Ref<SVGGElement>;
+  /** The fight clock moves it on each frame through this handle (moveTether). */
+  ref?: Ref<ClockTetherHandle>;
+}
+
+/** What the fight clock can do to a ClockTether, outside React, on each frame. */
+interface ClockTetherHandle {
+  /** Move its player end to `at`, and show its red tether, its stretched one, or neither. */
+  move: (at: Point, show: "short" | "stretched" | "none") => void;
 }
 
 /** A tether on the fight clock, drawn twice, red and stretched: each frame shows the one that fits
     its length (moveTether). */
 function ClockTether({ portal, fixed = false, other = false, ref }: ClockTetherProps) {
+  const shortBox = useRef<SVGGElement>(null);
+  const stretchedBox = useRef<SVGGElement>(null);
+  const short = useRef<TetherHandle>(null);
+  const stretched = useRef<TetherHandle>(null);
+  useImperativeHandle(
+    ref,
+    () => ({
+      move: (at, show) => {
+        if (shortBox.current) setShown(shortBox.current, show === "short");
+        if (stretchedBox.current) setShown(stretchedBox.current, show === "stretched");
+        short.current?.setEnd(at);
+        stretched.current?.setEnd(at);
+      },
+    }),
+    [],
+  );
   return (
-    <g ref={ref}>
-      <g>
-        <Tether portal={portal} to={portal} stretched={false} fixed={fixed} other={other} />
+    <g>
+      <g ref={shortBox}>
+        <Tether ref={short} portal={portal} to={portal} stretched={false} fixed={fixed} other={other} />
       </g>
-      <g style={{ display: "none" }}>
-        <Tether portal={portal} to={portal} stretched other={other} />
+      <g ref={stretchedBox} style={{ display: "none" }}>
+        <Tether ref={stretched} portal={portal} to={portal} stretched other={other} />
       </g>
     </g>
   );
@@ -446,20 +470,7 @@ function ClockTether({ portal, fixed = false, other = false, ref }: ClockTetherP
 
 /** Moves a ClockTether's player end to `at`, and shows its red or its stretched tether, or
     neither once the tethers have resolved. */
-function moveTether(el: SVGGElement, portal: Point, at: Point, stretch: number, fixed: boolean, resolved: boolean): void {
+function moveTether(t: ClockTetherHandle, portal: Point, at: Point, stretch: number, fixed: boolean, resolved: boolean): void {
   const stretched = !fixed && dist(portal, at) >= stretch;
-  const [short, long] = el.children;
-  const x = at[0].toFixed(2),
-    y = at[1].toFixed(2);
-  for (const [g, show] of [
-    [short, !resolved && !stretched],
-    [long, !resolved && stretched],
-  ] as const) {
-    if (!(g instanceof SVGGElement)) continue;
-    setShown(g, show);
-    for (const line of g.querySelectorAll("line")) {
-      setAttr(line, "x2", x);
-      setAttr(line, "y2", y);
-    }
-  }
+  t.move(at, resolved ? "none" : stretched ? "stretched" : "short");
 }
