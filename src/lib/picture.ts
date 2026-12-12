@@ -115,13 +115,6 @@ export interface PartySizes {
     tethers they take. A picture built under the same seed draws you on the same tethers. */
 export const pictureSeed = (id: string): string => `picture ${id}`;
 
-/** How drillPicture builds a picture: the fight's sizes, and `legacy` for a drill whose pictures
-    still draw the players the drill drew before the whole party came in (from the start, and
-    with `after` once the step is answered too). */
-export interface DrillPictureOptions extends PartySizes {
-  legacy?: { after: boolean };
-}
-
 /** Step k of a map drill as a picture: its floor, boss and pieces, then what it hits and its
     answer zone, with you on your spot (on top of the boss's ring, which can cover a close spot). */
 export function drillPicture(
@@ -129,40 +122,30 @@ export function drillPicture(
   role: Role,
   v: string | null,
   k: number,
-  opts: DrillPictureOptions,
+  sizes: PartySizes,
 ): Picture & { zone: Zone; hits: Overlay[] } {
   const sc = drill.build(role, v),
     st = sc.steps[k];
   if (!st.zone) throw new Error(`${drill.id} step ${k} has no fixed zone`);
   // `hits` is what the step hits, without you, for previews that draw their own players.
   const hits = st.reveal ?? [];
-  // A legacy drill's pictures keep the players it drew before the whole party came in: the
-  // players with a start spot from the start, and those with a spot of their own after the
-  // answer. The other pictures draw their own players.
-  const legacy = opts.legacy;
-  const start = !legacy ? [] : Object.entries(sc.party?.start ?? {}).map(([l, p]) => mark(p[0], p[1], l as Role));
-  const placed = !legacy?.after
-    ? []
-    : Object.entries(st.party ?? {}).flatMap(([l, p]) =>
-        p === "you" || l in (sc.party?.start ?? {}) ? [] : [mark(p[0], p[1], l as Role)],
-      );
   // The other players after the step, from a build of its own with a fixed seed, so the picture is
   // the same every time. A drill's random parts move only the others.
   const seeded = withSeed(pictureSeed(drill.id), () => drill.build(role, v));
   // You stand in the middle of the correct area, or off the other players who stand there.
   const stz = st.zone;
   const mine = st.stand ?? clearOf(zoneCenter(stz), (q) => inZone(q, stz), setSpotsOf(seeded.steps[k]));
-  const party = sceneParty(seeded, k, opts, mine);
+  const party = sceneParty(seeded, k, sizes, mine);
   // The tethers a player takes, from their step until the hit that resolves them, from the same
   // build as the other players, so each one's player stands on its line.
   const takes = seeded.tethers?.take,
     resolve = seeded.tethers?.resolveStep;
   const take = takes && k >= (takes.fromStep ?? 0) && (resolve === undefined || k <= resolve) ? takes.lines : undefined;
   return {
-    overlays: [...sc.overlays, ...start],
+    overlays: sc.overlays,
     boss: sc.boss ?? sc.bossByStep?.(k),
     split: sc.platforms !== undefined,
-    after: [...hits, ...placed, you(role, mine)],
+    after: [...hits, you(role, mine)],
     answer: [st.zone],
     zone: st.zone,
     hits,

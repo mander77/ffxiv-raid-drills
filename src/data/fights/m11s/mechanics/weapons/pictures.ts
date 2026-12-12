@@ -130,6 +130,8 @@ function rawAxePic(role: Role): Picture {
     front = cluster([50, 14], NONTANK, 3);
   return {
     ...d,
+    // The tanks stand together in front from the start: the picture draws them itself.
+    overlays: [...d.overlays, ...TANKS_TOGETHER],
     options: [
       hit(youIn(role, d.zone), d.hits),
       show([rawSteelBuster(AXE_TANKS), ...spreadHits(onThem, rawSteelImpact), ...onThem]),
@@ -174,7 +176,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (role: Role) => Picture>> 
       boss: d.boss,
       // A tank's own mark is the drill's, on their spot; the cluster draws the others.
       after: [
-        ...d.overlays.filter((o) => o.t === "mark"),
+        ...(isTank(role) ? [] : TANKS_APART),
         ...d.hits,
         ...cluster([50, 66], NONTANK, 3),
         ...(isTank(role) ? yourMark(d, role) : []),
@@ -195,7 +197,13 @@ export const WEAPONS_PICTURES: Partial<Record<string, (role: Role) => Picture>> 
       overlays: [tag(50, 8, "0:18 WAS AXE")],
       boss: d.boss,
       before: [tag(...HELD_TAG, "?")],
-      after: [...d.overlays, ...d.hits, ...cluster([50, 66], NONTANK, 3), ...(isTank(role) ? yourMark(d, role) : [])],
+      after: [
+        ...d.overlays,
+        ...(isTank(role) ? [] : TANKS_APART),
+        ...d.hits,
+        ...cluster([50, 66], NONTANK, 3),
+        ...(isTank(role) ? yourMark(d, role) : []),
+      ],
       answer: d.answer,
       options: [
         show([...SCYTHE_CLEAVES, ...heldWeapon("scythe"), ...TANKS_APART]),
@@ -213,6 +221,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (role: Role) => Picture>> 
       boss: d.boss,
       before: [tag(...HELD_TAG, "?")],
       after: [...d.overlays, ...(d.after ?? [])],
+      party: d.party,
       answer: d.answer,
       options: [
         show([...AXE_HITS, ...heldWeapon("axe"), ...TANKS_TOGETHER, ...AXE_SPREAD]),

@@ -58,10 +58,6 @@ export const weapons = (list: Array<[number, JumpWeaponType]>): JumpWeapon[] =>
 /** M11S's sizes for the other players' routes on a picture (sceneParty in lib/picture.ts). */
 export const PARTY_SIZES: PartySizes = { reach: REACH, rockR: COMET_R };
 
-/** The drills whose pictures still draw the players the drill drew before (see drillPicture):
-    from the start, and for some after the answer too. */
-const LEGACY_MARKS: Record<string, { after: boolean }> = { "m-raw-axe": { after: true }, "m-raw-scythe": { after: true } };
-
 /** Your own mark on a drill picture's answer (drillPicture draws it in `after`), for a picture
     that draws the rest itself. */
 export const yourMark = (d: Picture, role: Role): Overlay[] => (d.after ?? []).filter((o) => o.t === "mark" && o.label === role);
@@ -78,5 +74,5 @@ export const seededDrill = (id: string, role: Role, v: string | null = null, k =
 
 /** Step k of the M11S drill `id` as a picture (drillPicture in lib/picture.ts). */
 export function fromDrill(id: string, role: Role, v: string | null = null, k = 0): Picture & { zone: Zone; hits: Overlay[] } {
-  return drillPicture(drillById(id), role, v, k, { ...PARTY_SIZES, legacy: LEGACY_MARKS[id] });
+  return drillPicture(drillById(id), role, v, k, PARTY_SIZES);
 }
