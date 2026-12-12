@@ -1,5 +1,4 @@
 import { type RefObject, useEffect, useEffectEvent, useRef, useState } from "react";
-import type { ShownHit } from "../components/fight/FightArena";
 import {
   type Answered,
   activeSeg,
@@ -8,6 +7,7 @@ import {
   type FightView,
   newFightState,
   pauseClock,
+  type ShownHit,
   seek,
   tanksAt,
   tickFight,

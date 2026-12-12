@@ -14,4 +14,5 @@ export type * from "./overlays";
 export type * from "./party";
 export type * from "./quiz";
 export type * from "./reference";
+export type * from "./weapons";
 export type * from "./zones";

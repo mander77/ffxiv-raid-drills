@@ -157,6 +157,33 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/types/**", "src/hooks/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "lucide-react": "Import icons from src/components/icons.tsx, where each icon has a name by its meaning."
+                },
+                "patterns": [
+                  {
+                    "group": ["**/data/fights/*", "**/data/fights/*/**", "!**/data/fights/index"],
+                    "message": "The shared code reads a fight through FightData (useFight, or the catalogue in src/data/fights/index.ts), never from its folder."
+                  },
+                  {
+                    "group": ["**/components", "**/components/**"],
+                    "message": "The shared types and the hooks never import a component: put the type in src/types/ or src/lib/."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   ],
   "css": {

@@ -1,6 +1,6 @@
 // What the arena shows at the fight clock's time.
 
-import type { Boss, Fight, FightSeg, Scene, StepResult, Zone } from "../../types";
+import type { Boss, Fight, FightSeg, Hit, Point, Scene, StepResult, TankSpots, Zone } from "../../types";
 import { CENTER, rotOverlay } from "../geometry";
 import { clockRocksAt } from "../rocks";
 import { nextStop } from "../route";
@@ -18,6 +18,16 @@ const IDLE: Scene = { setup: [], rule: [], steps: [], overlays: [], boss: { x: 5
 function bossBetween(f: Fight, t: number): { si: number; boss: Boss } | null {
   const b = bossAfter(f, t);
   return b.si >= 0 && (b.boss.x !== 50 || b.boss.y !== 50) ? b : null;
+}
+
+/** A hit to show over the arena: `n` counts the hits, so each one draws (and animates) anew. */
+export interface ShownHit {
+  n: number;
+  hit: Hit;
+  /** Where the boss stood, for a tank buster. */
+  at: Point;
+  /** Where the tanks stood, for a tank buster. */
+  tanks: TankSpots;
 }
 
 /** What the arena and the panel show at this moment. It changes only now and then, so the screen

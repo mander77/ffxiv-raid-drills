@@ -6,7 +6,7 @@ import { useFightFrame } from "../../hooks/useFightFrame";
 import { setAttr, setFaded, setShown } from "../../lib/dom";
 import { YOU_HALF } from "../../lib/drawSizes";
 import { coversFacing, type FacingBoss, facingAsked } from "../../lib/facing";
-import type { FightView } from "../../lib/fight";
+import type { FightView, ShownHit } from "../../lib/fight";
 import { partyRoutesOf, playerAt, promptOf, takeTethersShown, tethersResolved, youAt } from "../../lib/fight";
 import { CENTER, dist, rotTakeTether, takeTetherEnd } from "../../lib/geometry";
 import { ROLE_NAMES } from "../../lib/party";
@@ -28,16 +28,6 @@ import { Shape } from "../arena/Shape";
 import { TakenTether } from "../arena/TakenTether";
 import { Tether } from "../arena/Tether";
 import { YouMark } from "../arena/YouMark";
-
-/** A hit to show over the arena: `n` counts the hits, so each one draws (and animates) anew. */
-export interface ShownHit {
-  n: number;
-  hit: Hit;
-  /** Where the boss stood, for a tank buster. */
-  at: Point;
-  /** Where the tanks stood, for a tank buster. */
-  tanks: TankSpots;
-}
 
 export interface FightArenaProps {
   view: FightView;

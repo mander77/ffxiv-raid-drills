@@ -1,5 +1,5 @@
+import type { ShownHit } from "../../lib/fight";
 import { CategoryIcons } from "../CategoryIcons";
-import type { ShownHit } from "./FightArena";
 
 export interface HitLabelProps {
   hit: ShownHit;
