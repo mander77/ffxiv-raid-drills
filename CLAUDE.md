@@ -208,7 +208,9 @@ src/lib/practice.ts  Practice rules as plain functions: buildPattern, answerStep
                      drillsFor (the drills your job type plays, in fight order) and inFightOrder (sorts
                      drills or cards in fight order)
 src/lib/scoring.ts   the one rule that scores a click (scoreClick) and a step's correct zone
-                     (askedZone): Practice, the run and the correct route all call it
+                     (askedZone): Practice, the run and the correct route all call it; and the
+                     step rules it reads: stepZone (a step's zone, before the arena turns),
+                     whyNotAt (why a click is incorrect) and attacksOf (the attacks a step sets off)
 src/components/fight/  the full fight on the clock (the run and Watch), and Challenge's start:
                      ChallengeStart, QuickRound,
                      RunScreen (the run: your clicks, the score, Pause and Quit) and

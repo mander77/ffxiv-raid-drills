@@ -1,8 +1,37 @@
 // The one rule that scores a click: Practice (answerStep), the run (answerFightStep) and the
 // correct route of Watch the Correct Moves (correctRoute) all call it, so a spot that is correct
-// on one tab is correct on every tab.
-import type { Point, Step, StepResult, Zone } from "../types";
-import { inZone, rotZone, stepZone, whyNotAt, zoneCenter } from "./geometry";
+// on one tab is correct on every tab. The step rules it reads live here too: a step's zone
+// (stepZone), why a click is incorrect (whyNotAt) and the attacks a step sets off (attacksOf).
+import type { CircleZone, Overlay, Point, Step, StepResult, Zone } from "../types";
+import { dist, inZone, isAttack, openNear, rot, rotZone, zoneCenter } from "./geometry";
+
+/** The zone a step asks for: its fixed zone, or the zone built from the answers so far. A
+    free-for-all spread (`Step.spread.freeForAll`) also cuts out a spread around every other player
+    with a spot in the step's `party`. */
+export function stepZone(step: Step, results: StepResult[]): Zone | undefined {
+  const z = step.zoneFrom ? step.zoneFrom(results) : step.zone;
+  return z && step.spread?.freeForAll ? clearOfOthers(z, step) : z;
+}
+/** Zone z with a circle of the step's spread radius cut out around each other player's spot. */
+function clearOfOthers(z: Zone, step: Step): Zone {
+  const r = step.spread?.r ?? 0;
+  const holes: CircleZone[] = Object.values(step.party ?? {}).flatMap((p) => (Array.isArray(p) ? [{ c: p, r }] : []));
+  if (!holes.length) return z;
+  const fn = (p: Point): boolean => inZone(p, z) && holes.every((h) => dist(p, h.c) >= r);
+  const center = zoneCenter(z),
+    label = fn(center) ? center : (openNear(center, fn) ?? center);
+  return "fn" in z ? { ...z, fn, label, holes: [...(z.holes ?? []), ...holes] } : { fn, label, show: [z], holes };
+}
+
+/** The attacks that go off when a step hits: its `hits` when it names them, or else the attacks
+    it reveals and cues. */
+export const attacksOf = (step: Step): Overlay[] => (step.hits ?? [...(step.reveal ?? []), ...(step.cue ?? [])]).filter(isAttack);
+
+/** Why a click at p is not correct, when its step can say (`Step.whyNot`): for example the attack
+    that hits you there. p is on the arena as drawn, turned `quarterTurns` quarter turns, so it is turned back
+    first. */
+export const whyNotAt = (step: Step, results: StepResult[], p: Point, quarterTurns: number): string | undefined =>
+  step.whyNot?.(rot(p, (4 - quarterTurns) % 4), results);
 
 /** The correct zone of a step, turned with the arena (`quarterTurns` quarter turns). `results` are the answers
     to the steps before it: a zone can depend on them (where a puddle dropped, for example).

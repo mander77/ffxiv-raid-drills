@@ -6,7 +6,7 @@
 //   FIGHT=<id> npx vitest run test/zone-sweep.test.ts
 // read the list in the failure message, then delete the copy. FIGHT defaults to the first fight.
 // Its imports start at src/ ("@/"), so they work in test/, and `npm run typecheck` checks this
-// file where it is kept. A hit is decided by attacksOf and attackHits (src/lib/geometry.ts), as
+// file where it is kept. A hit is decided by attacksOf (src/lib/scoring.ts) and attackHits (src/lib/geometry.ts), as
 // in the answers test.
 //
 // What it covers: every Practice drill, and every scene of the full fight for every
@@ -15,9 +15,10 @@
 // look-ahead steps (you do not stand there).
 import { expect, test } from "vitest";
 import { FIGHTS, fightById, loadFight } from "@/data/fights";
-import { attackHits, attacksOf, inZone, stepZone, zoneCenter } from "@/lib/geometry";
+import { attackHits, inZone, zoneCenter } from "@/lib/geometry";
 import { READY_ROLES } from "@/lib/party";
 import { buildPattern, drillFor } from "@/lib/practice";
+import { attacksOf, stepZone } from "@/lib/scoring";
 import type { Point, Role, Scene, StepResult } from "@/types";
 
 // The catalogue entry has only the fight's names: its data loads on its own.

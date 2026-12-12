@@ -1,7 +1,8 @@
 import { assert, describe, test } from "vitest";
 import { arenaPieces } from "../../src/lib/arenaPieces";
-import { rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
+import { rotZone, zoneCenter } from "../../src/lib/geometry";
 import { answerStep, bossFor, buildPattern } from "../../src/lib/practice";
+import { stepZone } from "../../src/lib/scoring";
 import type { Boss, Role, Scene, StepResult, Zone } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 import { rolesOf } from "../roles";

@@ -27,9 +27,10 @@ import {
   splitTowers,
 } from "../../../../../src/data/fights/m11s/mechanics/split";
 import { WAYMARKS } from "../../../../../src/lib/arenaView";
-import { attackHits, inZone, stepZone, zoneCenter } from "../../../../../src/lib/geometry";
+import { attackHits, inZone, zoneCenter } from "../../../../../src/lib/geometry";
 import { partyOf, READY_ROLES } from "../../../../../src/lib/party";
 import { answerStep, buildPattern } from "../../../../../src/lib/practice";
+import { stepZone } from "../../../../../src/lib/scoring";
 import type { Point, Role, StepResult } from "../../../../../src/types";
 import { eachOf, everyPattern } from "../../../../codes";
 import { MANY_FIGHTS_TIMEOUT } from "../../../../fights";

@@ -1,12 +1,12 @@
-// The one rule that scores a click (scoreClick), the zone it reads (askedZone) and the reason it
-// gives (whyNotAt), on steps made up here. Practice (answerStep) and the run (answerFightStep)
+// The one rule that scores a click (scoreClick), the zone it reads (askedZone, stepZone), the
+// reason it gives (whyNotAt) and the attacks a step sets off (attacksOf), on steps made up here. Practice (answerStep) and the run (answerFightStep)
 // only call scoreClick, so the last test checks, on every fight, that each one passes its click through.
-import { describe, expect, test, vi } from "vitest";
+import { assert, describe, expect, test, vi } from "vitest";
 import { answerFightStep, newFightState } from "../../src/lib/fight";
-import { inZone, whyNotAt, zoneCenter } from "../../src/lib/geometry";
+import { dist, inZone, zoneCenter } from "../../src/lib/geometry";
 import { answerStep } from "../../src/lib/practice";
-import { askedZone, scoreClick } from "../../src/lib/scoring";
-import type { Point, Scene, Step, StepResult } from "../../src/types";
+import { askedZone, attacksOf, scoreClick, stepZone, whyNotAt } from "../../src/lib/scoring";
+import type { Overlay, Point, Scene, Step, StepResult } from "../../src/types";
 import { CODES } from "../codes";
 import { ENGINE_FIGHTS } from "../fights";
 
@@ -80,6 +80,48 @@ test("whyNotAt turns the click back to the unturned arena before it asks the ste
   expect(whyNotAt(step, [], [80, 50], 1)).toBe("Out.");
   expect(seen).toEqual([[50, 20]]);
   expect(whyNotAt(north(), [], [80, 50], 1)).toBeUndefined();
+});
+
+test("stepZone gives a step's fixed zone, or builds it from the answers so far", () => {
+  const fixed: Step = { question: "", answer: [], zone: { c: [50, 50], r: 5 } };
+  assert.deepEqual(stepZone(fixed, []), { c: [50, 50], r: 5 });
+  const built: Step = { question: "", answer: [], zoneFrom: (res: StepResult[]) => ({ c: res[0].spot, r: 3 }) };
+  const res: StepResult[] = [{ spot: [10, 20], correct: true, zone: { c: [10, 20], r: 3 }, drop: null }];
+  assert.deepEqual(stepZone(built, res), { c: [10, 20], r: 3 });
+  assert.isUndefined(stepZone({ question: "", answer: [] }, []));
+});
+
+test("a free-for-all spread cuts a spread around every other player out of the zone", () => {
+  const step: Step = {
+    question: "",
+    answer: [],
+    zone: { c: [50, 50], r: 20 },
+    party: { MT: [50, 35], OT: "you" },
+    spread: { r: 10, freeForAll: true },
+  };
+  const z = stepZone(step, []);
+  if (!z || !("fn" in z)) throw new Error("a rule zone");
+  assert.isTrue(inZone([50, 60], z), "in the area, away from MT");
+  assert.isFalse(inZone([50, 40], z), "in MT's spread");
+  assert.isFalse(inZone([50, 75], z), "out of the area");
+  assert.deepEqual(z.holes, [{ c: [50, 35], r: 10 }], "only MT has a spot");
+  assert.deepEqual(z.show, [{ c: [50, 50], r: 20 }]);
+  // The shown spot moves out of a hole to the nearest clear spot.
+  const onMt = stepZone({ ...step, party: { MT: [50, 50] } }, []);
+  if (!onMt || !("fn" in onMt)) throw new Error("a rule zone");
+  assert.isAtLeast(dist(onMt.label, [50, 50]), 10);
+  assert.isTrue(inZone(onMt.label, onMt));
+  // Not a free-for-all: the zone is the step's own.
+  assert.deepEqual(stepZone({ ...step, spread: { r: 10 } }, []), { c: [50, 50], r: 20 });
+});
+
+test("attacksOf: a step's named hits, or else the attacks it reveals and cues", () => {
+  const circle: Overlay = { t: "aoe", x: 50, y: 50, r: 10 },
+    lane: Overlay = { t: "lane", rect: [0, 0, 10, 100], soft: true },
+    tag: Overlay = { t: "tag", x: 0, y: 0, text: "A" };
+  const base: Step = { question: "Where?", answer: ["There."], zone: { c: [50, 50], r: 5 } };
+  assert.deepEqual(attacksOf({ ...base, reveal: [circle, tag], cue: [lane] }), [circle], "a tag and a soft lane hurt nobody");
+  assert.deepEqual(attacksOf({ ...base, reveal: [circle], hits: [] }), [], "hits, when named, replace what it reveals");
 });
 
 describe.each(ENGINE_FIGHTS)("$id", (data) => {

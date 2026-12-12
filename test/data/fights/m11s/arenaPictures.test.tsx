@@ -15,10 +15,11 @@ import { behindRock, COMET_R, shockwave, TETHER_STRETCH } from "../../../../src/
 import { LEARN_PICTURES } from "../../../../src/data/fights/m11s/pictures";
 import { FightFrameContext, FightFrames } from "../../../../src/hooks/useFightFrame";
 import type { FightState } from "../../../../src/lib/fight";
-import { dist, stepZone, zoneCenter, zoneCorners } from "../../../../src/lib/geometry";
+import { dist, zoneCenter, zoneCorners } from "../../../../src/lib/geometry";
 import { ROLE_NAMES } from "../../../../src/lib/party";
 import { buildPattern } from "../../../../src/lib/practice";
 import { practiceDrill } from "../../../../src/lib/reference";
+import { stepZone } from "../../../../src/lib/scoring";
 import { SPLIT_EASE, SplitEase } from "../../../../src/lib/splitFraming";
 import type { Overlay, Point, StepResult, Zone } from "../../../../src/types";
 import { render, render as renderIn, staticMarkup } from "../../../render";

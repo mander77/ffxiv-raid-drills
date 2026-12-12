@@ -20,10 +20,11 @@ import type {
 } from "../types";
 import { clearOf, setSpotsOf } from "./areas";
 import { TARGET_R } from "./drawSizes";
-import { CENTER, inZone, polar, stepZone, zoneCenter } from "./geometry";
+import { CENTER, inZone, polar, zoneCenter } from "./geometry";
 import { partyOf, ROLE_NAMES } from "./party";
 import { partyNow, stackSpot } from "./partyRoute";
 import { withSeed } from "./random";
+import { stepZone } from "./scoring";
 
 /* ---------- pieces ---------- */
 export const tag = (x: number, y: number, s: string): Overlay => ({ t: "tag", x, y, text: s });

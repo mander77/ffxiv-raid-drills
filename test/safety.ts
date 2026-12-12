@@ -1,10 +1,11 @@
 // The checks the safety tests run on every drill of every fight (test/data/fights/reveal.test.ts,
 // answers.test.ts and spread.test.ts). A fight's own tests use them too, to show that a broken drill fails.
 
-import { attacksOf, dist, attackHits as hits, inZone, stepZone, zoneCenter } from "../src/lib/geometry";
+import { dist, attackHits as hits, inZone, zoneCenter } from "../src/lib/geometry";
 import { partyOf, ROLE_NAMES } from "../src/lib/party";
 import { partyNow, partyStart } from "../src/lib/partyRoute";
 import { buildPattern } from "../src/lib/practice";
+import { attacksOf, stepZone } from "../src/lib/scoring";
 import type { Drill, FightData, Overlay, Point, Role, Step, StepResult } from "../src/types";
 import { variantOf } from "./codes";
 

@@ -71,7 +71,8 @@ on none.
    then `rotZone` turns it with the arena. A free-for-all spread (`Step.spread` with
    `freeForAll`) also cuts a spread around every other player out of the zone, as `holes`.
 2. `inZone` tests the click against it ([src/lib/geometry.ts](../src/lib/geometry.ts)).
-3. An incorrect click gets a reason from `whyNotAt`, when the step has `whyNot`.
+3. An incorrect click gets a reason from `whyNotAt`, when the step has `whyNot`. `stepZone` and
+   `whyNotAt` are in the same file, with `attacksOf` (the attacks a step sets off).
 4. The result is a `StepResult` ([src/types/drills.ts](../src/types/drills.ts)): the `spot`,
    `correct`, the `zone`, `drop` (where a puddle lands), and `why`, the reason of an incorrect
    click. `missed` marks a step of the run that you were too slow for: `scoreClick` gets

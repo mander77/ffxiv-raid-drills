@@ -1,9 +1,10 @@
 // The other players on a fight's Practice scenes and full fights, for the tests of their routes:
 // each scene and fight built once per test file, the correct answers, and where the party stands.
 
-import { stepZone, zoneCenter } from "../src/lib/geometry";
+import { zoneCenter } from "../src/lib/geometry";
 import { partyNow } from "../src/lib/partyRoute";
 import { buildPattern, canChange } from "../src/lib/practice";
+import { stepZone } from "../src/lib/scoring";
 import type { Drill, Fight, FightData, Point, Role, Scene, StepResult } from "../src/types";
 import { CODES } from "./codes";
 import { rolesOf } from "./roles";
