@@ -1,11 +1,10 @@
-// Learn's mechanic and timeline cards of every fight: each has one correct answer, short lines, a reading
+// Learn's mechanic and timeline cards of every fight: each has one correct answer, a reading
 // time the quick round can give, and its place in the mechanic chips; the timeline runs in time order.
 
 import { assert, describe, test } from "vitest";
 import { readingMs } from "../../../src/lib/quickRound";
 import { sec } from "../../../src/lib/time";
 import { FIGHT_DATA } from "../../fights";
-import { assertLines } from "../../lines";
 import { rolesOf } from "../../roles";
 
 describe.each(FIGHT_DATA)("$id", (fight) => {
@@ -18,8 +17,6 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
         assert.equal(q.options.filter((o) => o.correct).length, 1, item.id);
         assert.equal(new Set(q.options.map((o) => o.text)).size, q.options.length, item.id);
         assert.ok(q.prompt, item.id);
-        assertLines(q.why, `${item.id} why`);
-        assertLines(q.rule, `${item.id} rule`);
       }
   });
 

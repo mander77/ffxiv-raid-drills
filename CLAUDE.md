@@ -362,7 +362,7 @@ src/data/vocabulary.ts  the conversion table and the Checklist searches of docs/
 test/                Vitest tests, in folders that mirror src/: the test of src/lib/route.ts is
                      test/lib/route.test.ts, of src/components/fight/CastBar.tsx is
                      test/components/fight/CastBar.test.tsx. The safety tests every fight must
-                     pass are in test/data/fights/ itself (reveal, answers, spread, standing/, cards,
+                     pass are in test/data/fights/ itself (reveal, answers, spread, standing/, cards, lines,
                      pictures, codes)
                      and in test/data/vocabulary.test.ts: each loops over FIGHT_DATA with
                      describe.each, so a fight added to FIGHTS runs through them with no test
@@ -851,7 +851,7 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   only hitbox words; "the party", "light party 1" and "light party 2"; towers are soaked.
 - Mechanic text (a setup, a rule, a step's answer, a card's explanation, the timeline's "what you
   do") is a list of short lines (`Lines`), one step or fact each, 16 words at most. Never write it
-  as a paragraph. A step's first answer line is the move itself: the prompt bar and the HUD show
+  as a paragraph (`test/data/fights/lines.test.ts` checks every fight). A step's first answer line is the move itself: the prompt bar and the HUD show
   only that line, and the Correct or Not there card shows them all.
 
 ## Planned work
