@@ -69,7 +69,7 @@ test("Assault Evolved: from his turn until you answer, the marks over his arrow 
                 : (mark?.parentElement
                     ?.getAttribute("transform")
                     ?.match(/-?[\d.]+/g)
-                    ?.map(Number) as Point);
+                    ?.map(Number) as [number, number]);
             const hides = boss !== null && coversFacing(drawnAt, boss, ring, who === role ? YOU_HALF : undefined);
             assert.equal(mark?.parentElement?.hasAttribute("data-faded"), hides, `${mode}, ${role}, code ${code}, at ${t}: ${who}`);
             if (hides) fadedSeen[mode]++;
@@ -396,7 +396,7 @@ test("before Void Stardust the whole party waits on the first puddle in a stack 
         (g
           .getAttribute("transform")
           ?.match(/-?[\d.]+/g)
-          ?.map(Number) ?? []) as Point,
+          ?.map(Number) ?? []) as [number, number],
     );
     assert.lengthOf(others, 7, `${role}: the seven others`);
     const marks = [spot, ...others];

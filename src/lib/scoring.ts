@@ -3,7 +3,7 @@
 // on one tab is correct on every tab. The step rules it reads live here too: a step's zone
 // (stepZone), why a click is incorrect (whyNotAt) and the attacks a step sets off (attacksOf).
 import type { CircleZone, Overlay, Point, Step, StepResult, Zone } from "../types";
-import { dist, inZone, isAttack, openNear, rot, rotZone, zoneCenter } from "./geometry";
+import { dist, inZone, isAttack, isPoint, openNear, rot, rotZone, zoneCenter } from "./geometry";
 
 /** The zone a step asks for: its fixed zone, or the zone built from the answers so far. A
     free-for-all spread (`Step.spread.freeForAll`) also cuts out a spread around every other player
@@ -15,7 +15,7 @@ export function stepZone(step: Step, results: StepResult[]): Zone | undefined {
 /** Zone z with a circle of the step's spread radius cut out around each other player's spot. */
 function clearOfOthers(z: Zone, step: Step): Zone {
   const r = step.spread?.r ?? 0;
-  const holes: CircleZone[] = Object.values(step.party ?? {}).flatMap((p) => (Array.isArray(p) ? [{ c: p, r }] : []));
+  const holes: CircleZone[] = Object.values(step.party ?? {}).flatMap((p) => (isPoint(p) ? [{ c: p, r }] : []));
   if (!holes.length) return z;
   const fn = (p: Point): boolean => inZone(p, z) && holes.every((h) => dist(p, h.c) >= r);
   const center = zoneCenter(z),

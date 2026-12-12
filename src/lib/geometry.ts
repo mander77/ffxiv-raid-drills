@@ -1,5 +1,5 @@
 // Arena geometry. The arena is 100 x 100 units, north is up, y grows south.
-import type { CircleZone, Overlay, Point, PolyShape, RectZone, TakeTether, Zone, ZoneShape } from "../types";
+import type { CircleZone, Overlay, PartySpot, Point, PolyShape, RectZone, TakeTether, Zone, ZoneShape } from "../types";
 
 /** Turn a point a quarter turn clockwise about the arena center, `quarterTurns` times. */
 export function rot(p: Point, quarterTurns: number): Point {
@@ -123,6 +123,10 @@ export const unit = (v: Point): Point => {
 export const addVec = (a: Point, b: Point, k = 1): Point => [a[0] + b[0] * k, a[1] + b[1] * k];
 export const leftOf = (d: Point): Point => [d[1], -d[0]];
 export const angOf = (d: Point): number => (Math.atan2(d[0], -d[1]) / DEG + 360) % 360;
+/** True when a party spot is a point: not "you", and not left out. */
+// TS note: `p is Point` makes this a type guard: where it returns true, TypeScript knows p is a
+// Point. Array.isArray alone cannot narrow a readonly tuple.
+export const isPoint = (p: PartySpot | undefined): p is Point => Array.isArray(p);
 /** The arena's center. */
 export const CENTER: Point = [50, 50];
 /** The point r units from c, `deg` degrees clockwise from north. */
@@ -134,18 +138,21 @@ export const thrownTo = (from: Point, d: number, p: Point): Point => {
   const r = dist(p, from);
   return r < 1e-6 ? p : addVec(p, [(p[0] - from[0]) / r, (p[1] - from[1]) / r], d);
 };
+/** Where p stands against the line from a to b: `along` it from a (negative behind a), `across`
+    it (how far to either side), and the line's length `len`. */
+function onLine(p: Point, a: Point, b: Point): { along: number; across: number; len: number } {
+  const d: Point = [b[0] - a[0], b[1] - a[1]],
+    len = Math.hypot(d[0], d[1]),
+    v: Point = [p[0] - a[0], p[1] - a[1]];
+  return { along: (v[0] * d[0] + v[1] * d[1]) / len, across: Math.abs(v[0] * d[1] - v[1] * d[0]) / len, len };
+}
 /** Where a tether a player takes ends: at its player when they stand on its line (within its
     `onLineWithin`, between its portal and its rock), else at its rock. `at` is where its player stands,
     or undefined when they are not on the arena. */
 export function takeTetherEnd(t: TakeTether, at: Point | undefined): Point {
   if (!at) return t.rock;
-  const portal: Point = [t.portal.x, t.portal.y],
-    d: Point = [t.rock[0] - portal[0], t.rock[1] - portal[1]],
-    len = Math.hypot(d[0], d[1]),
-    v: Point = [at[0] - portal[0], at[1] - portal[1]];
-  const along = (v[0] * d[0] + v[1] * d[1]) / len,
-    off = Math.abs(v[0] * d[1] - v[1] * d[0]) / len;
-  return along >= 0 && along <= len && off <= t.onLineWithin ? at : t.rock;
+  const { along, across, len } = onLine(at, [t.portal.x, t.portal.y], t.rock);
+  return along >= 0 && along <= len && across <= t.onLineWithin ? at : t.rock;
 }
 /** A tether a player takes, turned with the arena. */
 export const rotTakeTether = (t: TakeTether, quarterTurns: number): TakeTether => ({
@@ -181,11 +188,7 @@ export const isAttack = (o: Overlay): boolean =>
 /** True when p is inside the rectangle along the line from a to b, w units wide. Its ends are
     square, as the arena draws a line. */
 function inLine(p: Point, a: Point, b: Point, w: number): boolean {
-  const d: Point = [b[0] - a[0], b[1] - a[1]];
-  const len = Math.hypot(d[0], d[1]);
-  const v: Point = [p[0] - a[0], p[1] - a[1]];
-  const along = (v[0] * d[0] + v[1] * d[1]) / len;
-  const across = Math.abs(v[0] * d[1] - v[1] * d[0]) / len;
+  const { along, across, len } = onLine(p, a, b);
   return along > 0 && along < len && across < w / 2;
 }
 

@@ -105,7 +105,7 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
               <g
                 // biome-ignore lint/suspicious/noArrayIndexKey: a weapon's spawn index is its identity.
                 key={i}
-                className={cn("spawn", w.gone && "gone", w.later && "later")}
+                className={cn("spawn", w.gone && "gone", w.unspawned && "unspawned")}
                 style={w.delay != null ? { animationDelay: `${w.delay}s` } : undefined}
               >
                 <Pieces pieces={w.pieces} />

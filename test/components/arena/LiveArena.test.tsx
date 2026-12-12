@@ -5,7 +5,7 @@ import { cleanup, screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { LiveArena, type LiveArenaProps } from "../../../src/components/arena/LiveArena";
 import { newFightState, seek, tickFight, viewOf } from "../../../src/lib/fight";
-import { round2, takeTetherEnd, zoneCenter } from "../../../src/lib/geometry";
+import { isPoint, round2, takeTetherEnd, zoneCenter } from "../../../src/lib/geometry";
 import { READY_ROLES } from "../../../src/lib/party";
 import { partyStart, youStart } from "../../../src/lib/partyRoute";
 import { buildPattern, drillFor } from "../../../src/lib/practice";
@@ -238,7 +238,7 @@ test("a tether a player takes runs to its rock until they take it, then to them"
     const after = endsOf({ ...props, results, showLast: true });
     for (const l of lines) {
       const spot = scene.steps[taken].party?.[l.by];
-      if (!Array.isArray(spot)) throw new Error(`${role}: ${l.by} has no spot of their own`);
+      if (!isPoint(spot)) throw new Error(`${role}: ${l.by} has no spot of their own`);
       assert.notDeepEqual(spot, l.rock, `${role}: ${l.by} does not stand on the rock`);
       assert.ok(
         samePoint(after.get(`${round2(l.portal.x)},${round2(l.portal.y)}`) ?? [], spot),

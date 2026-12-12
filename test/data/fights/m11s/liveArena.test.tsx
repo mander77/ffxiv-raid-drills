@@ -405,7 +405,7 @@ test("Crushing Comet: the stack marker shows on the other healer, who stands wit
 test("Ultimate Trophy Weapons: Practice shows three weapons, the fight clock shows the ones that spawned", () => {
   const drill = practiceDrill(M11S, "m-ultimate");
   const { scene, quarterTurns } = buildPattern(drill, "H1", "K7Q2");
-  const shown = (container: HTMLElement) => container.querySelectorAll(".spawn:not(.later)");
+  const shown = (container: HTMLElement) => container.querySelectorAll(".spawn:not(.unspawned)");
   const practice = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
   assert.lengthOf(shown(practice.container), 3, "Practice: three show before the first hit");
   cleanup();

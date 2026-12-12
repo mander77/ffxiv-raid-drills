@@ -596,7 +596,7 @@
   .arena .spawn.gone {
     opacity: 0.15;
   }
-  .arena .spawn.later {
+  .arena .spawn.unspawned {
     display: none;
   }
   .arena.play .spawn.gone {

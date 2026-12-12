@@ -27,7 +27,7 @@ import {
   splitTowers,
 } from "../../../../../src/data/fights/m11s/mechanics/split";
 import { WAYMARKS } from "../../../../../src/lib/arenaView";
-import { attackHits, inZone, zoneCenter } from "../../../../../src/lib/geometry";
+import { attackHits, inZone, isPoint, zoneCenter } from "../../../../../src/lib/geometry";
 import { partyOf, READY_ROLES } from "../../../../../src/lib/party";
 import { answerStep, buildPattern } from "../../../../../src/lib/practice";
 import { stepZone } from "../../../../../src/lib/scoring";
@@ -171,7 +171,7 @@ test("Arena Split: a round puts you in close, then at your end, out of the porta
                 lineupParty = sc.steps[k + 3].party ?? {},
                 cords = Object.entries(sc.tethers?.party ?? {}).map(([l, portal]) => {
                   const p = lineupParty[l as Role];
-                  if (!Array.isArray(p)) throw new Error(`${what}: ${l} has no lineup spot`);
+                  if (!isPoint(p)) throw new Error(`${what}: ${l} has no lineup spot`);
                   return { portal, p };
                 });
               assert.equal(cords.length, tether ? 3 : 4, `${what}: the other tethers`);

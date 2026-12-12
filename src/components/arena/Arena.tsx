@@ -16,7 +16,7 @@ import {
   sameFraming,
   splitFramingOf,
 } from "../../lib/splitFraming";
-import type { Point } from "../../types";
+import type { PlatformSide, Point } from "../../types";
 
 const CLIPPED: ReadonlySet<Layer> = new Set<Layer>(["ground", "drops", "zones"]);
 
@@ -37,7 +37,7 @@ interface FloorProps {
   /** The id of the tile pattern. */
   tiles: string;
   /** A platform that is gone, drawn as void. */
-  gone?: "west" | "east";
+  gone?: PlatformSide;
 }
 
 /** The floor: one square, or the two platforms of the Arena Split with the void between them. */
@@ -88,7 +88,7 @@ export interface ArenaProps {
       picture zooms out to show them. See pastEndsOf. */
   pastEnds?: number;
   /** With `split`: the platform that is gone, drawn as void. */
-  gone?: "west" | "east";
+  gone?: PlatformSide;
   /** On the fight clock: moves the picture to a new framing over the clock, kept by the fight
       screen across arenas. Left out, the picture slides there with a CSS transition. */
   ease?: SplitEase;
