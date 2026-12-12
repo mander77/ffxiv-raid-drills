@@ -198,6 +198,13 @@ December 2: a fight's data is no longer in the first file a visit loads.
   slowdown, median of 7 loads of `/`: before, 685 kB of script (220 kB gzip) and 231 ms of
   script time; after, 453 kB (152 kB gzip) and 187 ms. M11S alone is 224 kB (65 kB gzip). With
   M11S as the only fight, `/` loads 684 kB (221 kB gzip) before and after.
+- With one fight, the built page preloads its data's file and the files it imports
+  (`preloadFight` in `vite.config.ts`, `rel="modulepreload"`), so the browser fetches them
+  with the first file, not after the app has run. Measured on the built site, a phone at 375 px
+  with Lighthouse's mobile throttling (150 ms RTT, 1.6 Mbps, CPU 4x slower), cold cache, median
+  of 5 loads: the fight's file starts at 0.19 s, not 1.7 to 2.2 s; `/watch` shows its player at
+  3.17 s, not 4.32 s, and `/learn` its card at 2.61 s, not 3.38 s. With two or more fights, the
+  address says which one, so the page preloads none.
 - Tests: `test/render.tsx`'s `render` and `staticMarkup` draw a component inside a fight (the
   test fight unless a test names another, since issue #384), and `renderAppAt`
   (`test/renderApp.tsx`) draws the whole app in an awaited `act`, as React asks when a draw waits
