@@ -2,7 +2,7 @@
 // and the random rolls.
 
 import { isTank, partyOf, ROLE_NAMES } from "../../../../../lib/party";
-import { random, shuffle } from "../../../../../lib/random";
+import { pickOne, random, shuffle } from "../../../../../lib/random";
 import { assertEveryKey, byLp } from "../../../../../lib/roles";
 import type { Point, RectZone, Role } from "../../../../../types";
 import { PLATFORM_X, PORTAL_OUT } from "../../attacks";
@@ -148,7 +148,7 @@ function planRound(towers: Record<Role, Quad>, tethered: readonly Role[], you: {
   const from = (side: SplitSide): Role[] => tethered.filter((x) => towers[x].side === side);
   const youCross = tethered.includes(you.who) ? you.side !== towers[you.who].side : null;
   const counts = [0, 1, 2].filter((k) => youCross == null || (youCross ? k >= 1 : k <= from(towers[you.who].side).length - 1));
-  const k = counts[Math.floor(random() * counts.length)];
+  const k = pickOne(counts);
   const crossers = SIDES.flatMap((side) => {
     const xs = from(side),
       rest = shuffle(xs.filter((x) => x !== you.who));
@@ -303,6 +303,6 @@ export interface StackWearer {
     After the swaps any of the others can be on your platform with you. Random. */
 export function randomStackWearer(role: Role, plan: SplitPlan): StackWearer {
   const mates = ROLE_NAMES.filter((x) => plan[x].side === plan[role].side);
-  const who = mates[Math.floor(random() * mates.length)];
+  const who = pickOne(mates);
   return { who, end: plan[who].end };
 }

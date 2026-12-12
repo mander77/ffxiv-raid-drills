@@ -30,6 +30,9 @@ export const FIXED_SPREAD_MARKS = spreadMarks();
 /** Fire and Fury: the boss, facing north, cleaves his front and back. */
 export const FIRE_AND_FURY: Overlay[] = fireAndFury(CENTER, 0);
 
+/** How far in from its wall a portal of Orbital Omen is drawn: the app's choice. */
+const PORTAL_INSET = 2.6;
+
 /* Orbital Omen, simplified to 4 lanes each way. Each set fires one north lane and one east lane,
    and each lane fires once. The #2 lines always cross in one of the four middle squares, at a
    corner of the boss's hitbox (the owner; Hector's video shows it). The other sets come in any order. */
@@ -70,13 +73,13 @@ export function buildOrbital(): { overlays: Overlay[]; steps: Step[] } {
   V.forEach((n, i) => {
     overlays.push(
       { t: "guide", x: n * W + W / 2, y: 0, x2: n * W + W / 2, y2: 100 },
-      { t: "portal", x: n * W + W / 2, y: 2.6, vert: true, n: i + 1 },
+      { t: "portal", x: n * W + W / 2, y: PORTAL_INSET, vert: true, n: i + 1 },
     );
   });
   H.forEach((n, i) => {
     overlays.push(
       { t: "guide", x: 0, y: n * W + W / 2, x2: 100, y2: n * W + W / 2 },
-      { t: "portal", x: 97.4, y: n * W + W / 2, vert: false, n: i + 1 },
+      { t: "portal", x: 100 - PORTAL_INSET, y: n * W + W / 2, vert: false, n: i + 1 },
     );
   });
   const lanes = (sets: number[]): Overlay[] =>

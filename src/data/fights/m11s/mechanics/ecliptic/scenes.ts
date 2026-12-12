@@ -3,7 +3,7 @@
 import { fullCircle, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
 import { CENTER, dist, inArena, polar } from "../../../../../lib/geometry";
 import { partyBy, partyOf } from "../../../../../lib/party";
-import { random } from "../../../../../lib/random";
+import { pickOne } from "../../../../../lib/random";
 import { restSpot } from "../../../../../lib/rest";
 import { byJobType, byLp } from "../../../../../lib/roles";
 import type { Drill, Lines, Overlay, PartySpots, Point, RectZone, Role, Scene, Step, Zone } from "../../../../../types";
@@ -314,18 +314,39 @@ function eclTowerRound(
   corner?: EclCorner,
 ) {
   const plan = eclPlan(role, marked, meteors, corner),
-    soakers = eclSoakers(plan, tanks);
+    soakers = eclSoakers(plan, tanks),
+    hitsOf = towerHits(
+      ECL_CORNERS.map((c) => ECL_TOWER_AT[c]),
+      tanks,
+    );
   return {
     plan,
     soakers,
     towers: ECL_CORNERS.map((c, i): Overlay => (tanks.includes(i) ? soloTower(ECL_TOWER_AT[c]) : pairTower(ECL_TOWER_AT[c]))),
-    hitsOf: towerHits(
-      ECL_CORNERS.map((c) => ECL_TOWER_AT[c]),
-      tanks,
-    ),
+    /** The towers go off: you soak your own, at `mine`, and the other three must miss you. */
+    towersGoOff: (mine: EclCorner): Pick<Step, "reveal" | "hits"> => ({
+      reveal: hitsOf,
+      hits: hitsOf.filter((_h, i) => ECL_CORNERS[i] !== mine),
+    }),
     isMarked: (x: Role): boolean => x === plan.north || x === plan.south,
     /** A marked player's puddle spot i along their wall. */
     onWall: (x: Role, i: number): Point => wallSpots(x === plan.north ? "north" : "south", meteors)[i],
+  };
+}
+
+/** The last step of the Ecliptic towers: the tether from your portal, stretched to `corner`. */
+function eclTetherStep(role: Role, corner: EclCorner, plan: EclPlan): Step {
+  const wall = PORTAL_FOR[corner];
+  return {
+    question: `A tether from the ${wall} portal. Where do you stretch it?`,
+    zone: CORNER_BOX[corner],
+    stand: CORNER_STAND[corner],
+    cue: eclPortals(),
+    answer: [`The ${corner.toUpperCase()} corner.`, `Opposite your portal is the ${OPPOSITE[wall]} wall. Then clockwise, to the corner.`],
+    // All four lines go off. Yours goes through you; the other three must miss you.
+    reveal: eclWraths(),
+    hits: ECL_CORNERS.filter((c) => c !== corner).map(eclWrathAt),
+    party: partyBy(role, (x) => eclEnd(plan, x)),
   };
 }
 
@@ -343,7 +364,7 @@ function eclTowerRound(
 export function eclipticFreeScene(role: EclBaiter, corner: EclCorner, meteors: EclMeteors): Scene & { ecl: EclPlan } {
   const tanks = randomTankTowers();
   const others = BAITERS.filter((w) => w !== role);
-  const mate = others[Math.floor(random() * others.length)];
+  const mate = pickOne(others);
   const [m1, m2] = others.filter((w) => w !== mate),
     marked = [m1, m2] as const;
   // The two-player towers, clockwise from A: you take the first, or the second when you go counterclockwise.
@@ -351,11 +372,9 @@ export function eclipticFreeScene(role: EclBaiter, corner: EclCorner, meteors: E
   const cw = BAITERS.indexOf(role) < BAITERS.indexOf(mate),
     mine = pairSpots[cw ? 0 : 1],
     tower = ECL_TOWER_AT[mine];
-  const wall = PORTAL_FOR[corner],
-    portal = ECL_PORTAL[wall],
-    stand = CORNER_STAND[corner];
+  const portal = ECL_PORTAL[PORTAL_FOR[corner]];
   // The plan for the others: the marked players' walls (northOf), and the other tethers' corners.
-  const { plan, soakers, towers, hitsOf, isMarked, onWall } = eclTowerRound(role, tanks, marked, meteors, corner);
+  const { plan, soakers, towers, towersGoOff, isMarked, onWall } = eclTowerRound(role, tanks, marked, meteors, corner);
   const why =
     role === "H1"
       ? "H1 always takes the first two-player tower clockwise from A."
@@ -409,24 +428,9 @@ export function eclipticFreeScene(role: EclBaiter, corner: EclCorner, meteors: E
         cue: [...allPuddles(meteors), ...towers],
         party: partyBy(role, (x) => (isMarked(x) ? onWall(x, 5) : (soakers[x] ?? underBoss(x)))),
         answer: [`The ${mine.toUpperCase()} two-player tower, dead center.`, why, "A melee stands on its edge, by the boss."],
-        // The towers go off: you soak your own, and the other three must miss you.
-        reveal: hitsOf,
-        hits: hitsOf.filter((_h, i) => ECL_CORNERS[i] !== mine),
+        ...towersGoOff(mine),
       },
-      {
-        question: `A tether from the ${wall} portal. Where do you stretch it?`,
-        zone: CORNER_BOX[corner],
-        stand,
-        cue: eclPortals(),
-        answer: [
-          `The ${corner.toUpperCase()} corner.`,
-          `Opposite your portal is the ${OPPOSITE[wall]} wall. Then clockwise, to the corner.`,
-        ],
-        // All four lines go off. Yours goes through you; the other three must miss you.
-        reveal: eclWraths(),
-        hits: ECL_CORNERS.filter((c) => c !== corner).map(eclWrathAt),
-        party: partyBy(role, (x) => eclEnd(plan, x)),
-      },
+      eclTetherStep(role, corner, plan),
     ],
     rule: ["Not marked? Stack under the boss.", ECL_CENTER_RULE, ECL_PRIO_RULE, ECL_TETHER_RULE],
   };
@@ -506,13 +510,10 @@ export function eclFourWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan)
    hitbox, M1 SW and M2 SE (Hector's video, 20:40), while the others take the tethers. A melee
    never gets puddles or a tether. Which towers are the tank towers, who is marked and where the
    proximity AoEs land are random. */
-export function meleeEclScene(
-  role: Role,
-  meteors: EclMeteors = ECL_METEORS[Math.floor(random() * ECL_METEORS.length)],
-): Scene & { ecl: EclPlan } {
+export function meleeEclScene(role: Role, meteors: EclMeteors = pickOne(ECL_METEORS)): Scene & { ecl: EclPlan } {
   const tanks = randomTankTowers(),
     marked = randomMarked();
-  const { plan, soakers, towers, hitsOf, isMarked, onWall } = eclTowerRound(role, tanks, marked, meteors);
+  const { plan, soakers, towers, towersGoOff, isMarked, onWall } = eclTowerRound(role, tanks, marked, meteors);
   const cw = partyOf(role).lp === 1,
     pairSpots = ECL_CORNERS.filter((_c, i) => !tanks.includes(i)),
     mine = pairSpots[cw ? 0 : 1];
@@ -556,9 +557,7 @@ export function meleeEclScene(
           `${role} takes the first two-player tower ${spotOf(ECL_TOWER_WAY, role)} from A.`,
           "A healer or ranged stands dead center, so the tether goes to them.",
         ],
-        // The towers go off: you soak your own, and the other three must miss you.
-        reveal: hitsOf,
-        hits: hitsOf.filter((_h, i) => ECL_CORNERS[i] !== mine),
+        ...towersGoOff(mine),
       },
       {
         question: "The others take the tethers. Where do you wait?",
@@ -633,14 +632,12 @@ export function meleeFourWayScene(role: Role, [meteors, plan]: [EclMeteors, EclP
 export function tankEclScene(role: Role, corner: EclCorner, meteors: EclMeteors): Scene & { ecl: EclPlan } {
   const tanks = randomTankTowers(),
     marked = randomMarked();
-  const { plan, soakers, towers, hitsOf, isMarked, onWall } = eclTowerRound(role, tanks, marked, meteors, corner);
+  const { plan, soakers, towers, towersGoOff, isMarked, onWall } = eclTowerRound(role, tanks, marked, meteors, corner);
   const cw = role === "MT",
     tankSpots = ECL_CORNERS.filter((_c, i) => tanks.includes(i)),
     mine = tankSpots[cw ? 0 : 1],
     tower = ECL_TOWER_AT[mine];
-  const wall = PORTAL_FOR[corner],
-    portal = ECL_PORTAL[wall],
-    stand = CORNER_STAND[corner];
+  const portal = ECL_PORTAL[PORTAL_FOR[corner]];
   return {
     setup: [...ECL_SETUP_START, "Then soak your tank tower alone.", "Its tether goes to you: stretch it to a corner."],
     boss: BOSS,
@@ -675,22 +672,9 @@ export function tankEclScene(role: Role, corner: EclCorner, meteors: EclMeteors)
           `The ${mine.toUpperCase()} tank tower, alone: anywhere in it.`,
           `${role} takes the first tank tower ${spotOf(ECL_TOWER_WAY, role)} from A.`,
         ],
-        reveal: hitsOf,
-        hits: hitsOf.filter((_h, i) => ECL_CORNERS[i] !== mine),
+        ...towersGoOff(mine),
       },
-      {
-        question: `A tether from the ${wall} portal. Where do you stretch it?`,
-        zone: CORNER_BOX[corner],
-        stand,
-        cue: eclPortals(),
-        answer: [
-          `The ${corner.toUpperCase()} corner.`,
-          `Opposite your portal is the ${OPPOSITE[wall]} wall. Then clockwise, to the corner.`,
-        ],
-        reveal: eclWraths(),
-        hits: ECL_CORNERS.filter((c) => c !== corner).map(eclWrathAt),
-        party: partyBy(role, (x) => eclEnd(plan, x)),
-      },
+      eclTetherStep(role, corner, plan),
     ],
     rule: ["Tanks: stack under the boss.", ECL_TANK_TOWER_RULE, ECL_TETHER_RULE],
   };
@@ -713,7 +697,7 @@ export const eclTowersDrill: Drill["build"] = (role) => {
     Melee: () => meleeEclScene(role),
     Healer: baiter,
     Ranged: baiter,
-    Tank: () => tankEclScene(role, randomCorner(), ECL_METEORS[Math.floor(random() * ECL_METEORS.length)]),
+    Tank: () => tankEclScene(role, randomCorner(), pickOne(ECL_METEORS)),
   })();
 };
 /** Practice's Ecliptic Stampede: Two-way Fireball (m-ecl-two). */

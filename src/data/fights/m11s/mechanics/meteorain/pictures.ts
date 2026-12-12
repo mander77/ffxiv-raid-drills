@@ -1,6 +1,6 @@
 // The Learn pictures of Meteorain and Triple Tyrannhilation.
 import { CENTER, polar, zoneCenter } from "../../../../../lib/geometry";
-import { isTank, otherLightParty, otherTank, partyOf } from "../../../../../lib/party";
+import { isTank, otherHealer, otherLightParty, otherTank, partyOf } from "../../../../../lib/party";
 import {
   ALL,
   circle,
@@ -27,7 +27,6 @@ import type { Overlay, Picture, Point, Preview, Role, Zone } from "../../../../.
 import { lineStack, meteorHit } from "../../attacks";
 import { FAKE, fakeCircle, fakeDonut, fakeLine, fromDrill, seededDrill, spreadHits, stackHit } from "../../pictures/helpers";
 import { BOSS } from "../shared";
-import { otherHealer } from "../void";
 import { BEHIND_ROCK, FIRST_STACK_TANKS, METEOR_ROCKS } from "./plan";
 
 /** Everyone but the healers, who are busy with their own markers. */

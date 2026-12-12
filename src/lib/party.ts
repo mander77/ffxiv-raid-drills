@@ -68,6 +68,12 @@ export const isTank = (role: Role): role is "MT" | "OT" => role === "MT" || role
 /** The other tank. */
 export const otherTank = (role: Role): "MT" | "OT" => (role === "MT" ? "OT" : "MT");
 
+/** The other healer. Only for a healer: any other role is a bug. */
+export function otherHealer(role: Role): "H1" | "H2" {
+  if (role !== "H1" && role !== "H2") throw new Error(`${role} is not a healer`);
+  return role === "H1" ? "H2" : "H1";
+}
+
 /** Every other player, each at the spot `at` gives them. */
 export const partyBy = (role: Role, at: (x: Role) => PartySpot): PartySpots =>
   Object.fromEntries(ROLE_NAMES.filter((x) => x !== role).map((x): [Role, PartySpot] => [x, at(x)]));

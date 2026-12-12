@@ -18,6 +18,7 @@ export {
   eclStarts,
   eclWallOf,
   KICK_SETS,
+  randomCorner,
   type Wall,
 } from "./plan";
 export {

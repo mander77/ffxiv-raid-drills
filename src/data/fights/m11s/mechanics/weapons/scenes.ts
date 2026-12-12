@@ -515,8 +515,7 @@ export const rawAxeDrill: Drill["build"] = (role) =>
           {
             question: "Click your spread spot.",
             zone: axeSpread(role),
-            // A tank plays tankRawAxe; its line is the same.
-            answer: [isTank(role) ? `In front of the boss, stacked with ${otherTank(role)}.` : asLine(axeSpreadOf(role))],
+            answer: [asLine(axeSpreadOf(role))],
             ...axeHits(role),
             party: axeParty(role),
             spread: AXE_SPREAD,

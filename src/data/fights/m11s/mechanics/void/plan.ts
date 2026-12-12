@@ -3,9 +3,8 @@
 
 import { far } from "../../../../../lib/areas";
 import { addVec, DEG, inArena } from "../../../../../lib/geometry";
-import { partyOf } from "../../../../../lib/party";
+import { otherHealer, partyOf } from "../../../../../lib/party";
 import { random } from "../../../../../lib/random";
-import { byHealer } from "../../../../../lib/roles";
 import { spreadSpots } from "../../../../../lib/spread";
 import type { Boss, PartySpots, Point, Role } from "../../../../../types";
 import { HITBOX, SPREAD_R } from "../../attacks";
@@ -69,10 +68,6 @@ export const cometOpen = (c: Point, f: number): ((p: Point) => boolean) => {
 /** Where the other players spread for Comet: the tanks and melee on their fixed spots, each
     healer in their own gap, R1 in the gap in front of him and R2 in the gap behind him (owner,
     2026-11-27). */
-/** The other healer, for a healer's answer. A melee's answer needs its own value here before its
-    job type is ready (byRole makes that a type error). */
-export const otherHealer = (role: Role): Role => byHealer<Role>(role, { H1: "H2", H2: "H1" });
-
 export function cometParty(role: Role, c: Point, f: number): PartySpots {
   const spots: PartySpots = { ...openSpots(c, f) };
   delete spots[role];

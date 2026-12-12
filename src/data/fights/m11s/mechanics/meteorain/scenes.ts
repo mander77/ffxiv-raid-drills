@@ -1,7 +1,7 @@
 // Meteorain: the scenes, with their text and what they draw.
 
 import { CENTER, polar, round2, takeTetherEnd } from "../../../../../lib/geometry";
-import { isTank, otherLightParty, otherTank, partyBy, partyOf } from "../../../../../lib/party";
+import { isTank, otherHealer, otherLightParty, otherTank, partyBy, partyOf } from "../../../../../lib/party";
 import { stackSpot } from "../../../../../lib/partyRoute";
 import { byHealer, byJobType, byTank } from "../../../../../lib/roles";
 import type { Drill, Overlay, PartySpot, Point, Role, Scene } from "../../../../../types";
@@ -10,7 +10,6 @@ import { LAST_TETHER_RULE, LINE_STACK_RULE, MELEE_METEOR_RULE, METEOR_ORDER_RULE
 import { cactbot } from "../../sources";
 import { asLine, H2_METEOR_OUT, METEOR_DROP } from "../../spots";
 import { BOSS } from "../shared";
-import { otherHealer } from "../void";
 import {
   FIRST_STACK,
   FIRST_STACK_TANKS,
