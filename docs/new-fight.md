@@ -86,6 +86,9 @@ If an import stops (a BossMod state call it does not know, two module folders, a
 parts), do not work around it in the fight's data. Report it, propose the change to the script,
 and wait. If BossMod or cactbot has no file for the fight yet, stop: the site has no other
 source for a time or a size.
+A value only this fight needs, read from one more source file, is an "extra": its parser goes in
+the fight's folder, never in the shared script (M11S's sourceExtras.mjs shows the shape), and
+sources.json lists it under "extras" and names that file as "extrasModule".
 
 STEP 3: THE INVENTORY AND THE PLAN
 List everything the boss does, in time order, one row per event, the way

@@ -266,7 +266,8 @@ src/lib/             cn() for class names; dom.ts: isPageKey (a key belongs to t
                      reloads the page once per visit when a file of an old build is gone
 scripts/             setup.mjs (npm run setup), publish.mjs (npm run publish), wait-deploy.mjs
                      (npm run wait-deploy), import-sources.mjs (npm run import:sources and
-                     check:sources), find-sources.mjs (npm run find:sources), import-strat.mjs
+                     check:sources; its parts in scripts/import/, a fight's own parsers in its
+                     folder), find-sources.mjs (npm run find:sources), import-strat.mjs
                      (npm run import:strat), import-video.mjs (npm run import:video; npm ci brings its
                      yt-dlp and ffmpeg; CI installs with --ignore-scripts and skips them),
                      test-changed.mjs (npm run test:changed), ci-changes.mjs (what CI runs for a
