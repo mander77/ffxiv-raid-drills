@@ -1,18 +1,18 @@
 // A zone's label sits beside its area, never on it, so even a small correct area stays in sight.
-// The rules run on the made-up test fight; M11S's own labels are in
+// The rules run on the made-up test fight, and those a fight changes on every fight; M11S's own labels are in
 // test/data/fights/m11s/arenaPictures.test.tsx.
 
-import { assert, test } from "vitest";
+import { assert, describe, test } from "vitest";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
 import { Shape } from "../../../src/components/arena/Shape";
 import { ZoneLabel } from "../../../src/components/arena/ZoneLabel";
 import { zoneCenter, zoneCorners } from "../../../src/lib/geometry";
 import { READY_ROLES } from "../../../src/lib/party";
-import { buildPattern } from "../../../src/lib/practice";
-import { practiceDrill } from "../../../src/lib/reference";
+import { buildPattern, drillsFor } from "../../../src/lib/practice";
 import { stepZone } from "../../../src/lib/scoring";
 import type { StepResult, Zone } from "../../../src/types";
 import { CODES } from "../../codes";
+import { ENGINE_FIGHTS } from "../../fights";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render, staticMarkup } from "../../render";
 
@@ -62,15 +62,6 @@ test("a label keeps clear of the name tags on the arena", () => {
   assert.isFalse(overlap(box, zoneBox(zone)), "off the area");
 });
 
-test("Show Me draws the area's outline again over the players' marks, under your own", () => {
-  const drill = practiceDrill(TEST_FIGHT, "t-spread");
-  const { scene, quarterTurns } = buildPattern(drill, "H1", CODES[0]);
-  const { container } = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint />);
-  const layerOf = (el: Element | null) => el?.closest("[data-layer]")?.getAttribute("data-layer");
-  assert.equal(layerOf(container.querySelector(".zone.pick:not(.edge)")), "zones", "the filled area under the marks");
-  assert.equal(layerOf(container.querySelector(".zone.pick.edge")), "labels", "its outline over them");
-});
-
 test("a faint line attack is drawn lighter", () => {
   const html = staticMarkup(
     <svg role="img" aria-label="A faint line">
@@ -90,11 +81,25 @@ test("a zone label sits above its zone, or below it at the top edge, and inside 
   assert.include(below, "Go here");
 });
 
-test("a zone label on the boss moves straight out of his ring", () => {
-  // A small zone on the boss's south side: above it would be on him, so the label goes south.
-  const svg = staticMarkup(<ZoneLabel zone={{ c: [50, 55], r: 3 }} kind="correct" boss={[50, 50]} />);
-  const y = Number(svg.match(/<rect x="[\d.-]+" y="([\d.-]+)"/)?.[1]);
-  // His hitbox ring, and its flank ticks 2 units past it.
-  assert.isAtLeast(y, 50 + TEST_FIGHT.arena.hitbox + 2, "the box's top is past his ring and its ticks");
-  assert.include(svg, 'x="41.5"', "straight below him");
+describe.each(ENGINE_FIGHTS)("$id", (fight) => {
+  test("Show Me draws the area's outline again over the players' marks, under your own", () => {
+    // The first mechanic H1 plays, before the first click.
+    const [drill] = drillsFor(fight.drills, "H1");
+    const { scene, quarterTurns } = buildPattern(drill, "H1", CODES[0]);
+    const { container } = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint />, {
+      fight,
+    });
+    const layerOf = (el: Element | null) => el?.closest("[data-layer]")?.getAttribute("data-layer");
+    assert.equal(layerOf(container.querySelector(".zone.pick:not(.edge)")), "zones", "the filled area under the marks");
+    assert.equal(layerOf(container.querySelector(".zone.pick.edge")), "labels", "its outline over them");
+  });
+
+  test("a zone label on the boss moves straight out of his ring", () => {
+    // A small zone on the boss's south side: above it would be on him, so the label goes south.
+    const svg = staticMarkup(<ZoneLabel zone={{ c: [50, 55], r: 3 }} kind="correct" boss={[50, 50]} />, fight);
+    const y = Number(svg.match(/<rect x="[\d.-]+" y="([\d.-]+)"/)?.[1]);
+    // His hitbox ring, and its flank ticks 2 units past it.
+    assert.isAtLeast(y, 50 + fight.arena.hitbox + 2, "the box's top is past his ring and its ticks");
+    assert.include(svg, 'x="41.5"', "straight below him");
+  });
 });

@@ -1,20 +1,20 @@
-// A tether from its portal to a player, on the made-up test fight: red until it is stretched.
-// M11S's stretch distance is in test/data/fights/m11s/arenaPictures.test.tsx.
+// A tether from its portal to a player: red until it is stretched, at each split fight's own
+// stretch distance (ENGINE_FIGHTS).
 import { screen } from "@testing-library/react";
-import { assert, test } from "vitest";
+import { assert, describe, test } from "vitest";
 import { Tether } from "../../../src/components/arena/Tether";
+import type { FightData } from "../../../src/types";
+import { ENGINE_FIGHTS } from "../../fights";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render } from "../../render";
 
-/** The test fight's stretch distance. */
-const TETHER_STRETCH = TEST_FIGHT.arena.split?.tetherStretch ?? Number.NaN;
-
-const draw = (to: [number, number], opts: { stretched?: boolean; fixed?: boolean } = {}) =>
+const draw = (to: [number, number], opts: { stretched?: boolean; fixed?: boolean } = {}, fight: FightData = TEST_FIGHT) =>
   render(
     <svg aria-label="arena">
       <title>arena</title>
       <Tether portal={[10, 50]} to={to} {...opts} />
     </svg>,
+    { fight },
   );
 
 test("a short tether is not stretched, and says so", () => {
@@ -22,9 +22,11 @@ test("a short tether is not stretched, and says so", () => {
   assert.ok(screen.getByLabelText("Tether, not stretched"));
 });
 
-test("a tether as long as the fight's stretch distance is stretched", () => {
-  draw([10 + TETHER_STRETCH, 50]);
-  assert.match(screen.getByLabelText("Tether, stretched").getAttribute("class") ?? "", /\bstretched\b/);
+describe.each(ENGINE_FIGHTS.filter((f) => f.arena.split))("$id", (fight) => {
+  test("a tether as long as the fight's stretch distance is stretched", () => {
+    draw([10 + (fight.arena.split?.tetherStretch ?? Number.NaN), 50], {}, fight);
+    assert.match(screen.getByLabelText("Tether, stretched").getAttribute("class") ?? "", /\bstretched\b/);
+  });
 });
 
 test("a fixed tether is never stretched, and is named only Tether", () => {

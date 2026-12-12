@@ -174,19 +174,6 @@ test("Void Stardust: a puddle-sized bait circle is on your marker until the firs
   }
 });
 
-test("the other players show in every mechanic of the fight", () => {
-  const s = newFightState("watch", buildFight("H1", "K7Q2"), { paused: true });
-  for (const seg of s.fight.segs) {
-    seek(s, seg.from + 0.1);
-    const { container, unmount } = render(
-      <FightArena view={viewOf(s)} you="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
-    );
-    const names = [...container.querySelectorAll(".party .mk text")].map((t) => t.textContent ?? "");
-    unmount();
-    assert.sameMembers(names, ["MT", "OT", "H2", "M1", "M2", "R1", "R2"], seg.title);
-  }
-});
-
 /** The tethers the fight clock shows, each from its portal to its player end. */
 function shownTethers(container: HTMLElement, where: string): { from: number[]; to: number[] }[] {
   return [...container.querySelectorAll(`${where} g.tether`)]

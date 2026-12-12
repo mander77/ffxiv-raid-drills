@@ -1,23 +1,23 @@
-// TimelinePicture: the fight timeline on a Timeline card, the way the cactbot overlay shows it, on
-// the made-up test fight. M11S's own card is in test/data/fights/m11s/components.test.tsx.
+// TimelinePicture: the fight timeline on a Timeline card, the way the cactbot overlay shows it,
+// on every fight's first timeline card.
 
 import { screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { TimelinePicture } from "../../../src/components/quiz/TimelinePicture";
+import { inFightOrder } from "../../../src/lib/practice";
 import { timelineRowOf } from "../../../src/lib/timelineCard";
-import { TEST_FIGHT } from "../../fixtures/testFight";
+import { ENGINE_FIGHTS } from "../../fights";
 import { render } from "../../render";
 
-const CARD = TEST_FIGHT.timelineCards[0];
-const ROW = timelineRowOf(CARD) ?? -1;
-/** The row after the one that just happened, as the correct answer. */
-const CORRECT = TEST_FIGHT.timeline[ROW + 1].name;
-
-test("before the answer the coming rows hide their names; after it, they show", () => {
-  const { rerender } = render(<TimelinePicture row={ROW} time={CARD.time} answered={false} correctName={CORRECT} />);
+test.each(ENGINE_FIGHTS)("$id: before the answer the coming rows hide their names; after it, they show", (fight) => {
+  const card = [...fight.timelineCards].sort(inFightOrder)[0];
+  const row = timelineRowOf(card) ?? -1;
+  const correct = card.build("H1").options.find((o) => o.correct)?.text ?? "";
+  const { rerender } = render(<TimelinePicture row={row} time={card.time} answered={false} correctName={correct} />, { fight });
   assert.ok(screen.getByRole("list", { name: "Fight timeline" }));
   assert.isAbove(screen.getAllByText("? ? ?").length, 0);
-  rerender(<TimelinePicture row={ROW} time={CARD.time} answered correctName={CORRECT} />);
+  rerender(<TimelinePicture row={row} time={card.time} answered correctName={correct} />);
   assert.lengthOf(screen.queryAllByText("? ? ?"), 0);
-  assert.isAbove(screen.getAllByText(CORRECT).length, 0);
+  // A card's answer may name a mechanic that comes back ("... again"); the row shows its name.
+  assert.isAbove(screen.getAllByText(correct.replace(/ again$/, "")).length, 0);
 });

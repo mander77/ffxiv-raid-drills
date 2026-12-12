@@ -23,7 +23,7 @@ import { correctAnswer } from "../../../m11s";
 import { openRoute, render, resetStores, stubScreenMatrix, where } from "../../../render";
 
 describe("HomePage", () => {
-  test("Home links to the tabs that exist, in order, and leaves your role to the header", () => {
+  test("Home on M11S: the tabs in order, its arena picture and About Me", () => {
     useRoleStore.setState({ role: "H2" });
     render(
       <MemoryRouter>
@@ -120,7 +120,7 @@ describe("CheatSheetPage", () => {
     );
   }
 
-  test("every mechanic has its picture, under its phase, for your role", () => {
+  test("every M11S mechanic has its picture, Massive Meteor under Arena Split, with H2's rules", () => {
     draw("H2");
     assert.ok(screen.getByRole("heading", { name: "Every Mechanic as H2" }));
     assert.equal(screen.getAllByRole("img", { name: /on the arena/ }).length, REFERENCE.length);
@@ -130,7 +130,7 @@ describe("CheatSheetPage", () => {
     assert.ok(screen.getByText("Scythe: H1 at the butt, H2 at the point, close in."));
   });
 
-  test("the buttons at the top jump to each section of the page", () => {
+  test("the buttons at the top jump to each of M11S's four phases and the other sections", () => {
     draw("H1");
     const chips = within(screen.getByRole("navigation", { name: "Sections on this page" })).getAllByRole("link");
     assert.deepEqual(
@@ -162,7 +162,7 @@ describe("CheatSheetPage", () => {
     assert.isNotEmpty(screen.getAllByText("As H2:"));
   });
 
-  test("every source opens in a new tab", () => {
+  test("the wtfdig M11S source opens in a new tab", () => {
     draw("H1");
     const wtfdig = screen.getByRole("link", { name: "wtfdig M11S" });
     assert.equal(wtfdig.getAttribute("target"), "_blank");
@@ -210,14 +210,14 @@ describe("WatchPage", () => {
   });
   const open = (path: string) => openRoute(path, { "/watch": <WatchPage /> }, M11S);
 
-  test("a shared link opens the player paused at its moment, on its mechanic", () => {
+  test("a shared link at 0:46 opens the player paused on Assault Evolved", () => {
     open("/watch/K7Q2?t=46");
     assert.ok(screen.getByRole("button", { name: "Play" }), "paused");
     assert.ok(screen.getByRole("heading", { name: "Assault Evolved" }));
     assert.ok(screen.getByText(/Paused/));
   });
 
-  test("a tick under the slider names its mechanic, and a click goes there", async () => {
+  test("the tick of Void Stardust (Second Time) names it, and a click goes there", async () => {
     open("/watch/K7Q2?t=46");
     const user = userEvent.setup();
     const tick = screen.getByRole("button", { name: "Jump to Void Stardust (Second Time)" });
@@ -243,7 +243,7 @@ describe("WatchPage", () => {
     assert.equal(playerLink(M11S, "K7Q2", { ...RANDOM, raw: "axe", ult: "cw" }, 48.24), "/watch/K7Q2/raw=axe,ult=cw?t=48.2");
   });
 
-  test("between mechanics, Jump to next mechanic goes to the mechanic named above it", async () => {
+  test("at 1:06, Jump to next mechanic goes to Void Stardust into the Second Weapons", async () => {
     open("/watch/K7Q2?t=66");
     // The panel fills in the next mechanic on the first frame of the fight clock.
     assert.ok(await screen.findByText(/Next mechanic: Void Stardust into the Second Weapons/));
@@ -251,7 +251,7 @@ describe("WatchPage", () => {
     assert.ok(screen.getByRole("heading", { name: "Void Stardust into the Second Weapons" }));
   });
 
-  test("in the player the step chips are buttons: a click goes to that step, paused", async () => {
+  test("Assault Evolved's step chips go to step 3, paused", async () => {
     open("/watch/K7Q2?t=46");
     const steps = within(screen.getByRole("list", { name: "Steps" }));
     assert.equal(steps.getByRole("button", { name: "Step 1" }).getAttribute("aria-current"), "step", "the step asked");

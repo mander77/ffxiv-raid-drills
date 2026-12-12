@@ -414,7 +414,9 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      random part can make) and eachOf (a loop over codes that names the code
                      when a test fails). test/zones.ts checks a step's zone (zoneOf,
                      drawnMatchesRule). test/points.ts gives near and nearDrawn (two points
-                     about the same). test/m11sCodes.ts holds M11S's lists that reach every
+                     about the same). test/arena.tsx draws one arena piece and reads its shapes
+                     (drawnPiece, polygonsOf, transformOf, arenaOnClock), for the arena tests of every
+                     fight. test/m11sCodes.ts holds M11S's lists that reach every
                      pattern (ASSAULT_CODES, ULTIMATE_CODES, ORBITAL_CODES, VOID_CODES), the
                      full fights the tests build (FIGHT_CASES: every value of every pick, and
                      FEW_FIGHT_CASES, M11S's engineCasesOf) and fightTest, whose `fights`

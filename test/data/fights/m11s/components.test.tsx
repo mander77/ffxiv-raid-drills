@@ -1,5 +1,5 @@
-// M11S's own casts, picks, mechanics and Timeline card in the components that show them: the casts
-// coming up, the Settings sheet, the list of mechanics, the timeline picture and the settings store.
+// M11S's own casts, picks and mechanics in the components that show them: the casts
+// coming up, the Settings sheet, the list of mechanics and the settings store.
 // Each component's rules for any fight are in its own test under test/components/ and test/stores/.
 
 import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
@@ -9,17 +9,14 @@ import { assert, describe, test, vi } from "vitest";
 import { CastList } from "../../../../src/components/fight/CastList";
 import { FightSettings } from "../../../../src/components/fight/FightSettings";
 import { MechanicList } from "../../../../src/components/practice/MechanicList";
-import { TimelinePicture } from "../../../../src/components/quiz/TimelinePicture";
 import { TooltipProvider } from "../../../../src/components/ui/tooltip";
 import { M11S } from "../../../../src/data/fights/m11s";
-import { TIMELINE_CARDS } from "../../../../src/data/fights/m11s/cards";
 import { DRILLS } from "../../../../src/data/fights/m11s/drills";
 import { RANDOM } from "../../../../src/data/fights/m11s/fight";
 import type { CastControls } from "../../../../src/hooks/useCastTimeline";
 import { FightFrameContext, FightFrames } from "../../../../src/hooks/useFightFrame";
 import { newFightState } from "../../../../src/lib/fight";
-import { drillsFor, inFightOrder } from "../../../../src/lib/practice";
-import { timelineRowOf } from "../../../../src/lib/timelineCard";
+import { drillsFor } from "../../../../src/lib/practice";
 import { useRoleStore } from "../../../../src/stores/role";
 import { choicesOf, useSettingsStore } from "../../../../src/stores/settings";
 import type { Choices } from "../../../../src/types";
@@ -75,7 +72,7 @@ describe("FightSettings", () => {
     await userEvent.setup().click(screen.getByRole("button", { name: "Settings" }));
   }
 
-  test("Settings: a pick and Set all to Random", async () => {
+  test("Settings: the Ecliptic Fireball pick keeps the other picks, and Set all to Random clears them", async () => {
     const onChange = vi.fn<(c: Choices) => void>();
     render(<FightSettings code="K7Q2" choices={{ ...RANDOM, ult: "cw" }} onChange={onChange} />, options);
     await openSettings();
@@ -194,21 +191,6 @@ describe("MechanicList", () => {
     } finally {
       useRoleStore.setState({ role: "H1" });
     }
-  });
-});
-
-describe("TimelinePicture", () => {
-  const CARD = [...TIMELINE_CARDS].sort(inFightOrder)[0];
-  const ROW = timelineRowOf(CARD) ?? -1;
-  const CORRECT = CARD.build("H1").options.find((o) => o.correct)?.text ?? "";
-
-  test("before the answer the coming rows hide their names; after it, they show", () => {
-    const { rerender } = render(<TimelinePicture row={ROW} time={CARD.time} answered={false} correctName={CORRECT} />, { fight: M11S });
-    assert.ok(screen.getByRole("list", { name: "Fight timeline" }));
-    assert.isAbove(screen.getAllByText("? ? ?").length, 0);
-    rerender(<TimelinePicture row={ROW} time={CARD.time} answered correctName={CORRECT} />);
-    assert.lengthOf(screen.queryAllByText("? ? ?"), 0);
-    assert.isAbove(screen.getAllByText(CORRECT.replace(/ again$/, "")).length, 0);
   });
 });
 

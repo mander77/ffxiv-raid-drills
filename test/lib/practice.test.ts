@@ -69,6 +69,26 @@ describe.each(ENGINE_FIGHTS)("$id", (fight) => {
       assert.isNull(answerStep(pattern.scene, pattern.quarterTurns, results, [50, 50]), `${m.id}: nothing left to answer`);
     }
   });
+
+  test("in the first mechanic that drops a puddle, a missed puddle waits for Next step and drops in the correct area", () => {
+    const m = fight.drills.find((x) => x.build(rolesOf(fight, x.id)[0], x.variants?.[0] ?? null).steps.some((s) => s.drop));
+    if (!m) throw new Error("no mechanic drops a puddle");
+    const pattern = buildPattern(m, rolesOf(fight, m.id)[0], "K7Q2");
+    const results: StepResult[] = [];
+    // Answer correct until the first step that drops a puddle, then miss it.
+    while (!pattern.scene.steps[results.length].drop) {
+      const r = answerStep(pattern.scene, pattern.quarterTurns, results, correctSpot(pattern, results));
+      if (r) results.push(r);
+    }
+    const incorrect = answerStep(pattern.scene, pattern.quarterTurns, results, [-50, -50]);
+    if (!incorrect?.drop) throw new Error("no puddle");
+    assert.isFalse(incorrect.correct);
+    assert.isTrue(inZone(incorrect.drop, incorrect.zone), "the puddle goes where it should have gone");
+    assert.equal(
+      statusAfter(pattern.scene, [...results, incorrect]),
+      results.length + 1 < pattern.scene.steps.length ? "incorrect" : "ask",
+    );
+  });
 });
 
 test("an incorrect spot waits for Next step, and its puddle drops in the correct area", () => {
