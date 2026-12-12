@@ -42,7 +42,7 @@ import type { Category, DrillKind, Overlay, Point } from "../../types";
 
 /** What each ability category means, for its card. */
 export const CATEGORY_MEANING: Record<Category, string> = {
-  raid: "The whole party takes a hit.",
+  raid: "The party takes a hit.",
   tank: "A hit on the tanks.",
   spot: "Go to your spot.",
   dodge: "An AoE on the floor: move out of it.",

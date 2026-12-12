@@ -1,8 +1,7 @@
 # How the app works
 
 This page shows how data flows through the app, from a fight's data to a scored click. Read it
-after [README.md](../README.md). [CLAUDE.md](../CLAUDE.md) has the map of every file, and
-[TypeScript for C# developers](typescript-for-csharp.md) explains the TypeScript.
+after [README.md](../README.md). [CLAUDE.md](../CLAUDE.md) has the map of every file.
 
 The rules live in plain functions in [src/lib/](../src/lib/). React components call them and draw
 the result. A test can call the same functions with no browser.

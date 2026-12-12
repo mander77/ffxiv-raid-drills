@@ -511,8 +511,7 @@ rebase, run CI or approve a preview again when `main` moves.
 ## Rules for the code
 
 - The owner knows C# and basic JavaScript, and is new to TypeScript. Add a short `// TS note:`
-  comment where the code uses a TypeScript feature for the first time. Keep
-  `docs/typescript-for-csharp.md` current.
+  comment where the code uses a TypeScript feature for the first time.
 - Light and dark mode. Colours come from the theme in `src/app.css` (`bg-header`,
   `bg-success text-success-foreground`...), each with a light and a dark value, not from fixed
   Tailwind colours such as `bg-green-50`. Colours come in shadcn's pairs: the name is the
@@ -885,7 +884,6 @@ The plans are GitHub issues. Run `gh issue list --repo mander77/ffxiv-raid-drill
 - `docs/new-fight.md`: the prompt that drafts a new fight: it asks the owner for the resources,
   imports them, plans the mechanics, builds the mechanics that fights share as a common library,
   drafts the fight for every job type and checks it. It stops for the owner three times.
-- `docs/typescript-for-csharp.md`: TypeScript features mapped to C#.
 - `README.md`: set-up for a person.
 - `.claude/skills/shadcn/`: the official shadcn/ui skill for Claude Code (from
   https://ui.shadcn.com/docs/skills). It loads by itself when you work on shadcn/ui parts and
