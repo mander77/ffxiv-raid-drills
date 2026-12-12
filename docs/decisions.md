@@ -603,6 +603,12 @@ Do not propose these again unless the owner brings them up.
 - Sound cues. Offered, not built.
 - Old links. The site was new, so old link formats do not have to keep working.
 - Go as the language. The site is TypeScript with Vite.
+- Answering on the arena with the keyboard alone (issue #520), such as arrow keys that move a
+  marker or a list of named spots. The owner declined it in December 2026: out of scope for
+  this site. Choosing a spot on the arena is a pointing task, as in the game.
+  This does not meet WCAG 2.1.1 (Keyboard) for the arena itself; every button around it (Show
+  Me, Reset, the prompt bar, Watch's keys) still works from the keyboard. `Arena.tsx` says so
+  where it takes the click.
 
 ## Screens
 
