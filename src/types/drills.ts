@@ -257,7 +257,8 @@ export interface Drill {
       proteans or a light party stack) lists each kind it can be, in the order the list shows them.
       kindsOf (lib/practice.ts) gives the list either way, for your role. */
   // TS note: `A | readonly A[]` is a union type: one value, or a list. C# would need two
-  // properties or an overload; here the code checks which one it has (Array.isArray).
+  // properties or an overload; here the code checks which one it has (asList in lib/practice.ts
+  // asks `typeof kind === "string"`).
   kind: DrillKind | readonly DrillKind[];
   /** A tower: how many players soak each tower. Its icon shows the number. */
   soak?: number;

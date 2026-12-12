@@ -225,7 +225,9 @@ test("Ultimate Trophy Weapons: the first spawn sets the direction, and the last 
     );
     assert.deepEqual(
       U.steps.flatMap((st) => (st.leave?.t === "tornado" ? [[st.leave.x, st.leave.y]] : [])),
-      U.W.slice(2).map((w) => TORNADO_BAITS.find((b) => Math.hypot(b.tornado[0] - w.p[0], b.tornado[1] - w.p[1]) < 10)?.tornado ?? []),
+      U.W.slice(2).map((w) => [
+        ...(TORNADO_BAITS.find((b) => Math.hypot(b.tornado[0] - w.p[0], b.tornado[1] - w.p[1]) < 10)?.tornado ?? []),
+      ]),
       "each tornado shows where the Tornadoes drill has it",
     );
     assert.isNull(U.states[0].f, "the boss does not point at the first weapon");

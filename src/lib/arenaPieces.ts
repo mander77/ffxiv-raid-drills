@@ -53,8 +53,8 @@ export interface SpawnGroup {
   pieces: Overlay[];
   /** It has resolved, so it fades. */
   gone: boolean;
-  /** It has not spawned yet. */
-  later: boolean;
+  /** It has not spawned yet, so it is hidden. */
+  unspawned: boolean;
   /** Its order number's spot, in a scene that plays its spawns. */
   order?: Point;
   /** Practice plays the spawns one second apart: this one's wait, in seconds. */
@@ -144,7 +144,9 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
   // On the fight clock the fight screen draws the party, the tethers and your start: they move
   // with the clock. Practice draws them here, from your answers.
   let others = clock ? new Map<Role, Point>() : partyNow(sc, quarterTurns, results, sizes, sizes.rockR ?? 0);
-  let tethers = clock ? { otherTethers: [], taken: [] } : tetherPieces(sc, quarterTurns, results, showLast, asked, sizes, others);
+  let tethers = clock
+    ? { otherTethers: [], taken: [] }
+    : tetherPieces({ scene: sc, quarterTurns, results, showLast, asked, sizes, others });
   let head = headMarkPieces(sc, quarterTurns, n, lastSpot, others, clock !== undefined);
   // Your own mark before your first click (Practice), where you stand then, like the others: the
   // mechanic's start or your rest spot, unless the scene draws your mark itself.
@@ -159,7 +161,7 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
     const moved = offYou(others, yours, takers);
     if (moved !== others) {
       others = moved;
-      tethers = tetherPieces(sc, quarterTurns, results, showLast, asked, sizes, others);
+      tethers = tetherPieces({ scene: sc, quarterTurns, results, showLast, asked, sizes, others });
       head = headMarkPieces(sc, quarterTurns, n, lastSpot, others, false);
     }
   }
@@ -237,7 +239,7 @@ function spawnGroups(
     return {
       pieces: (onBoss ? g.filter((o) => o.t !== "tag") : g).map((o) => rotOverlay(o, quarterTurns)),
       gone: i < asking,
-      later: i >= visible,
+      unspawned: i >= visible,
       ...(sc.spawning?.play && pos && "x" in pos && toCenter
         ? { order: [pos.x + toCenter[0] * ORD_IN, pos.y + toCenter[1] * ORD_IN] }
         : {}),
@@ -302,17 +304,30 @@ function lastClick(results: readonly StepResult[]): number {
   return results.reduce((at, r, i) => (r.missed ? at : i), -1);
 }
 
+/** What tetherPieces reads: the scene and your answers, the step asked, and where the others stand. */
+interface TetherPiecesInput {
+  scene: Scene;
+  quarterTurns: number;
+  results: readonly StepResult[];
+  showLast: boolean;
+  /** The step asked. */
+  asked: number;
+  sizes: ArenaSizes;
+  /** Where the other players stand. */
+  // TS note: ReadonlyMap is a Map the function can read but not change, like IReadOnlyDictionary in C#.
+  others: ReadonlyMap<Role, Point>;
+}
+
 /** Your tether and the tethers the others have or take, in Practice, where `others` stand. */
-// TS note: ReadonlyMap is a Map the function can read but not change, like IReadOnlyDictionary in C#.
-function tetherPieces(
-  sc: Scene,
-  quarterTurns: number,
-  results: readonly StepResult[],
-  showLast: boolean,
-  asked: number,
-  sizes: ArenaSizes,
-  others: ReadonlyMap<Role, Point>,
-): Pick<ArenaPieces, "yourTether" | "tetherMark" | "otherTethers" | "taken"> {
+function tetherPieces({
+  scene: sc,
+  quarterTurns,
+  results,
+  showLast,
+  asked,
+  sizes,
+  others,
+}: TetherPiecesInput): Pick<ArenaPieces, "yourTether" | "tetherMark" | "otherTethers" | "taken"> {
   const n = results.length;
   const mine = lastClick(results);
   const lastSpot = mine >= 0 ? results[mine].spot : undefined;

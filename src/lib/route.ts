@@ -244,10 +244,10 @@ export const nextStop = (route: readonly Stop[], t: number): Stop | null =>
     - It runs straight to each spot at MOVEMENT_SPEED, and waits there until the spot's hit.
     - A knockback throws it at the hit to where it lands; it moves on from there.
     - Look-ahead stops are skipped: the runner does not move for them. */
-// TS note: `Point | RestAt` is a union: either a point or a function. Array.isArray tells them
+// TS note: `Point | RestAt` is a union: either a point or a function. `typeof` tells them
 // apart at run time, and TypeScript narrows the type inside each branch.
 export function runnerAt(route: Stop[], t: number, rest: Point | RestAt): { at: Point; target: Stop | null } {
-  const restAt: RestAt = Array.isArray(rest) ? () => ({ p: rest, since: -Infinity }) : rest;
+  const restAt: RestAt = typeof rest === "function" ? rest : () => ({ p: rest, since: -Infinity });
   const moves = movesOf(route);
   const target = nextStop(route, t);
   let runner: RunnerPlace = { at: restAt(0).p, free: -Infinity },

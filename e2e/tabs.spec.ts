@@ -212,7 +212,7 @@ test("Practice: a correct click and an incorrect click on the arena", async ({ p
 
   const arena = page.getByRole("img", { name: "Arena map. Click where you stand." });
   /** Click a spot given in arena units: the picture's own screen matrix turns it into pixels. */
-  const clickAt = async (p: number[]): Promise<void> => {
+  const clickAt = async (p: readonly number[]): Promise<void> => {
     const at = await arena.evaluate((svg: SVGSVGElement, q) => {
       const m = svg.getScreenCTM();
       const s = new DOMPoint(q[0], q[1]).matrixTransform(m ?? undefined);

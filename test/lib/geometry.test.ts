@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { angOf, dist, inZone, leftOf, polar, rot, rotZone, takeTetherEnd } from "../../src/lib/geometry";
+import { angOf, attackHits, dist, inZone, isPoint, leftOf, polar, rot, rotZone, takeTetherEnd } from "../../src/lib/geometry";
 import type { TakeTether } from "../../src/types";
 
 test("rot turns a point a quarter turn clockwise about the arena center", () => {
@@ -31,7 +31,7 @@ test("inZone handles circles, rectangles and rule zones", () => {
 });
 
 test("polar finds the point at an angle clockwise from north, and dist measures between points", () => {
-  const close = (p: number[], q: number[]): void => {
+  const close = (p: readonly number[], q: readonly number[]): void => {
     assert.closeTo(p[0], q[0], 1e-9);
     assert.closeTo(p[1], q[1], 1e-9);
   };
@@ -57,4 +57,19 @@ test("rotZone turns a rule zone: its label, shapes and holes, and its rule", () 
   assert.deepEqual(z.holes, [{ c: [90, 50], r: 5 }]);
   assert.isTrue(inZone([80, 50], z), "north turned to east");
   assert.isFalse(inZone([20, 50], z));
+});
+
+test('isPoint: a party spot that is a point, not "you" and not left out', () => {
+  assert.isTrue(isPoint([10, 20]));
+  assert.isFalse(isPoint("you"));
+  assert.isFalse(isPoint(undefined));
+});
+
+test("attackHits: a line hits inside its rectangle, with square ends and its edge outside", () => {
+  const band = { t: "band", x: 50, y: 90, x2: 50, y2: 10, w: 10 } as const;
+  assert.isTrue(attackHits(band, [50, 50]), "on the line");
+  assert.isTrue(attackHits(band, [54, 50]), "inside its width");
+  assert.isFalse(attackHits(band, [55, 50]), "on its edge");
+  assert.isFalse(attackHits(band, [50, 95]), "behind its start");
+  assert.isFalse(attackHits(band, [50, 5]), "past its end");
 });

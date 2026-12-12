@@ -1,8 +1,9 @@
 // Points and answer zones. Arena units: the arena is 100 x 100, north is up, and y grows toward the south.
 
 // TS note: a tuple type. A Point is an array of exactly two numbers, [x, y].
-// The closest C# match is a value tuple: (double X, double Y).
-export type Point = [number, number];
+// The closest C# match is a value tuple: (double X, double Y). `readonly` stops code from
+// changing a point in place (p[0] = 3), so a shared point such as CENTER never moves.
+export type Point = readonly [number, number];
 export type RectBox = [number, number, number, number];
 
 /* ---------- answer zones ---------- */
