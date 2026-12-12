@@ -135,10 +135,11 @@ function FightTimeSlider({ end, onSeek }: FightTimeSliderProps) {
   /** True while you drag the slider, so the clock does not move it under your finger. */
   const dragging = useRef(false);
 
-  // Each frame moves the slider to the fight time, to its step of 0.1 seconds. The state changes
-  // only when that step changes, so the slider draws again a few times a second, not every frame.
+  // Each frame moves the slider to the fight time, to its step of 1 second, as the time beside
+  // Play shows it. The state changes only when that second changes, so the slider draws again
+  // once a second of fight time, not every frame. A second is under 2 pixels of the slider's track.
   useFightFrame((s) => {
-    if (!dragging.current) setT(Math.round(s.time * 10) / 10);
+    if (!dragging.current) setT(Math.floor(s.time));
   });
 
   return (
@@ -148,7 +149,7 @@ function FightTimeSlider({ end, onSeek }: FightTimeSliderProps) {
       aria-valuetext={`${clock(t)} of ${clock(end)}`}
       min={0}
       max={end}
-      step={0.1}
+      step={1}
       value={[t]}
       className="h-4"
       onPointerDown={() => {
