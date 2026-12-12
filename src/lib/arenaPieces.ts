@@ -4,23 +4,12 @@ import type { ArenaSizes, Boss, MarkOverlay, Overlay, Point, Role, Scene, Step, 
 import { clearOf } from "./areas";
 import { tagBox, YOU_HALF } from "./drawSizes";
 import { coversFacing, facingAsked } from "./facing";
-import {
-  dist,
-  rot,
-  rotOverlay,
-  rotTakeTether,
-  rotZone,
-  stepZone,
-  takeTetherEnd,
-  thrownTo,
-  unit,
-  zoneCenter,
-  zoneCorners,
-} from "./geometry";
+import { dist, rot, rotOverlay, rotTakeTether, takeTetherEnd, thrownTo, unit, zoneCenter, zoneCorners } from "./geometry";
 import { type PieceLayer, pastEndsOf, pieceLayers } from "./layers";
 import { partyNow, STACK_APART, youStart } from "./partyRoute";
 import { bossFor } from "./practice";
 import { latestRocks } from "./rocks";
+import { askedZone } from "./scoring";
 import { type SplitView, splitViewOf } from "./splitFraming";
 
 /** How far in from a spawn group's piece, toward the arena center, its order number goes, so it
@@ -183,8 +172,7 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
 
   // Show me: the correct area of the step asked.
   const hintStep = hint ? sc.steps[n] : undefined;
-  const hintBase = hintStep ? stepZone(hintStep, [...results]) : undefined;
-  const hintZone = hintBase ? rotZone(hintBase, quarterTurns) : undefined;
+  const hintZone = hintStep ? askedZone(hintStep, results, quarterTurns) : undefined;
 
   // During the split the arena frames your platform: where you stand now, the last answer (your
   // click, and the correct area when it was not) and the area Show me gives all stay in view.

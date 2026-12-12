@@ -2,7 +2,7 @@
 // every fight and on the made-up test fight; M11S's own cases are in
 // test/data/fights/m11s/practice.test.ts.
 import { assert, describe, test } from "vitest";
-import { inZone, rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
+import { inZone, rotZone, zoneCenter } from "../../src/lib/geometry";
 import { READY_ROLES } from "../../src/lib/party";
 import {
   answerStep,
@@ -16,6 +16,7 @@ import {
   statusAfter,
 } from "../../src/lib/practice";
 import { practiceDrill } from "../../src/lib/reference";
+import { stepZone } from "../../src/lib/scoring";
 import type { Drill, Point, Scene, StepResult } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 import { TEST_FIGHT } from "../fixtures/testFight";

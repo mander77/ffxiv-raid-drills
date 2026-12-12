@@ -9,8 +9,9 @@ import { MAJESTIC_PUDDLE, PLATFORM_X } from "../../../../src/data/fights/m11s/at
 import { drillById } from "../../../../src/data/fights/m11s/drills";
 import { lineupPlan, type SplitEnd, type SplitHalf, type SplitSide, splitRound } from "../../../../src/data/fights/m11s/mechanics/split";
 import { cactbot, type LineName } from "../../../../src/data/fights/m11s/sources";
-import { inZone, stepZone, zoneCenter } from "../../../../src/lib/geometry";
+import { inZone, zoneCenter } from "../../../../src/lib/geometry";
 import { partyOf, READY_ROLES } from "../../../../src/lib/party";
+import { stepZone } from "../../../../src/lib/scoring";
 import type { Point, Role, Scene, StepResult } from "../../../../src/types";
 import { eachOf, fixedCodes } from "../../../codes";
 import { eachFight, MANY_FIGHTS_TIMEOUT } from "../../../fights";

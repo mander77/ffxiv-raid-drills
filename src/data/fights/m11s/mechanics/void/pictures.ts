@@ -1,5 +1,5 @@
 // The Learn pictures of Void Stardust and Orbital Omen.
-import { addVec, angOf, CENTER, dist, polar, stepZone, unit, zoneCenter } from "../../../../../lib/geometry";
+import { addVec, angOf, CENTER, dist, polar, unit, zoneCenter } from "../../../../../lib/geometry";
 import { partyOf, roleName } from "../../../../../lib/party";
 import {
   ALL,
@@ -24,6 +24,7 @@ import {
 } from "../../../../../lib/picture";
 import { withSeed } from "../../../../../lib/random";
 import { byJobType, byLp, byRole } from "../../../../../lib/roles";
+import { stepZone } from "../../../../../lib/scoring";
 import type { Boss, Overlay, Picture, Point, Role, Scene, StepResult } from "../../../../../types";
 import { crushingComet, PUDDLE_R, spreadHit, voidPuddle } from "../../attacks";
 import { FAKE, fakeCircle, fakeDonut, fromDrill, PARTY_SIZES, RAIDWIDE, spreadHits, stackHit, weapons } from "../../pictures/helpers";

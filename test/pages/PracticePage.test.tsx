@@ -4,9 +4,10 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { assert, beforeAll, beforeEach, test } from "vitest";
-import { rotZone, stepZone, zoneCenter } from "../../src/lib/geometry";
+import { rotZone, zoneCenter } from "../../src/lib/geometry";
 import { buildPattern, inFightOrder } from "../../src/lib/practice";
 import { practiceDrill } from "../../src/lib/reference";
+import { stepZone } from "../../src/lib/scoring";
 import { PracticePage } from "../../src/pages/PracticePage";
 import { useProgressStore } from "../../src/stores/progress";
 import type { Point } from "../../src/types";

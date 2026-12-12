@@ -1,5 +1,5 @@
 // Arena geometry. The arena is 100 x 100 units, north is up, y grows south.
-import type { CircleZone, Overlay, Point, PolyShape, RectZone, Step, StepResult, TakeTether, Zone, ZoneShape } from "../types";
+import type { CircleZone, Overlay, Point, PolyShape, RectZone, TakeTether, Zone, ZoneShape } from "../types";
 
 /** Turn a point a quarter turn clockwise about the arena center, `quarterTurns` times. */
 export function rot(p: Point, quarterTurns: number): Point {
@@ -153,23 +153,6 @@ export const rotTakeTether = (t: TakeTether, quarterTurns: number): TakeTether =
   portal: rotOverlay(t.portal, quarterTurns),
   rock: rot(t.rock, quarterTurns),
 });
-/** The zone a step asks for: its fixed zone, or the zone built from the answers so far. A
-    free-for-all spread (`Step.spread.freeForAll`) also cuts out a spread around every other player
-    with a spot in the step's `party`. */
-export function stepZone(step: Step, results: StepResult[]): Zone | undefined {
-  const z = step.zoneFrom ? step.zoneFrom(results) : step.zone;
-  return z && step.spread?.freeForAll ? clearOfOthers(z, step) : z;
-}
-/** Zone z with a circle of the step's spread radius cut out around each other player's spot. */
-function clearOfOthers(z: Zone, step: Step): Zone {
-  const r = step.spread?.r ?? 0;
-  const holes: CircleZone[] = Object.values(step.party ?? {}).flatMap((p) => (Array.isArray(p) ? [{ c: p, r }] : []));
-  if (!holes.length) return z;
-  const fn = (p: Point): boolean => inZone(p, z) && holes.every((h) => dist(p, h.c) >= r);
-  const center = zoneCenter(z),
-    label = fn(center) ? center : (openNear(center, fn) ?? center);
-  return "fn" in z ? { ...z, fn, label, holes: [...(z.holes ?? []), ...holes] } : { fn, label, show: [z], holes };
-}
 /** A spot near t where fn holds: the first one on rings going out from t, half a unit apart, each
     tried every 10 degrees from north. Null when there is none within 60 units. Quicker than
     nearestTo, for a spot that need not be the exact nearest. */
@@ -194,10 +177,6 @@ export const isAttack = (o: Overlay): boolean =>
   o.t === "poly" ||
   (o.t === "raidwide" && o.cover !== undefined) ||
   (o.t === "lane" && !o.soft);
-
-/** The attacks that go off when a step hits: its `hits` when it names them, or else the attacks
-    it reveals and cues. */
-export const attacksOf = (step: Step): Overlay[] => (step.hits ?? [...(step.reveal ?? []), ...(step.cue ?? [])]).filter(isAttack);
 
 /** True when p is inside the rectangle along the line from a to b, w units wide. Its ends are
     square, as the arena draws a line. */
@@ -245,9 +224,3 @@ export function attackHits(o: Overlay, p: Point): boolean {
       return false;
   }
 }
-
-/** Why a click at p is not correct, when its step can say (`Step.whyNot`): for example the attack
-    that hits you there. p is on the arena as drawn, turned `quarterTurns` quarter turns, so it is turned back
-    first. */
-export const whyNotAt = (step: Step, results: StepResult[], p: Point, quarterTurns: number): string | undefined =>
-  step.whyNot?.(rot(p, (4 - quarterTurns) % 4), results);

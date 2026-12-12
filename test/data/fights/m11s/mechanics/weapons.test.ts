@@ -14,9 +14,10 @@ import {
 } from "../../../../../src/data/fights/m11s/mechanics/weapons";
 import { AXE_JUMP_RULE } from "../../../../../src/data/fights/m11s/rules";
 import { bossmod } from "../../../../../src/data/fights/m11s/sources";
-import { angOf, dist, inZone, stepZone, zoneCenter } from "../../../../../src/lib/geometry";
+import { angOf, dist, inZone, zoneCenter } from "../../../../../src/lib/geometry";
 import { partyOf, READY_ROLES } from "../../../../../src/lib/party";
 import { facingNext, jumpsNext } from "../../../../../src/lib/scene";
+import { stepZone } from "../../../../../src/lib/scoring";
 import type { Overlay, Point, PolyShape, Role, Scene } from "../../../../../src/types";
 import { eachOf } from "../../../../codes";
 import { MANY_FIGHTS_TIMEOUT } from "../../../../fights";

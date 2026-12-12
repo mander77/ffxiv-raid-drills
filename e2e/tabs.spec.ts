@@ -200,14 +200,15 @@ test("the Light Party switch changes your role on the Cheat Sheet", async ({ pag
 test("Practice: a correct click and an incorrect click on the arena", async ({ page }) => {
   const { DRILLS } = await import("../src/data/fights/m11s/drills");
   const { buildPattern } = await import("../src/lib/practice");
-  const { rotZone, stepZone, zoneCenter } = await import("../src/lib/geometry");
+  const { zoneCenter } = await import("../src/lib/geometry");
+  const { askedZone } = await import("../src/lib/scoring");
   const drill = DRILLS.find((m) => m.id === "m-raw-axe");
   if (!drill) throw new Error("no m-raw-axe");
   const code = "K7Q2";
   const pattern = buildPattern(drill, "H1", code);
-  const zone = stepZone(pattern.scene.steps[0], []);
+  const zone = askedZone(pattern.scene.steps[0], [], pattern.quarterTurns);
   if (!zone) throw new Error("no zone");
-  const correct = zoneCenter(rotZone(zone, pattern.quarterTurns));
+  const correct = zoneCenter(zone);
 
   const arena = page.getByRole("img", { name: "Arena map. Click where you stand." });
   /** Click a spot given in arena units: the picture's own screen matrix turns it into pixels. */

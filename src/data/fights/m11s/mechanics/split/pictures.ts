@@ -1,5 +1,5 @@
 // The Learn pictures of the Arena Split, Massive Meteor and Arcadion Avalanche.
-import { angOf, CENTER, dist, polar, stepZone, zoneCenter } from "../../../../../lib/geometry";
+import { angOf, CENTER, dist, polar, zoneCenter } from "../../../../../lib/geometry";
 import { isTank } from "../../../../../lib/party";
 import {
   around,
@@ -23,6 +23,7 @@ import {
 } from "../../../../../lib/picture";
 import { withSeed } from "../../../../../lib/random";
 import { byLp, byRole } from "../../../../../lib/roles";
+import { stepZone } from "../../../../../lib/scoring";
 import type { Overlay, Picture, Point, Preview, RectZone, Role, Scene } from "../../../../../types";
 import { ATTACK, FLATLINER_KNOCKBACK, fireBreath, flatlinerThrow, inYalms, PLATFORM_X, TOWER_KNOCKBACK, TOWER_R } from "../../attacks";
 import { FAKE, fakeCircle, fromDrill, PARTY_SIZES, spreadHits, stackHit } from "../../pictures/helpers";

@@ -14,12 +14,13 @@ import { spreadMarks, voidAgain, voidIntoWeapons } from "../../../../src/data/fi
 import { buildAssault2 } from "../../../../src/data/fights/m11s/mechanics/weapons";
 import { cactbot } from "../../../../src/data/fights/m11s/sources";
 import { newFightState, RESULT_HOLD, seek, tickFight, viewOf } from "../../../../src/lib/fight";
-import { round2, stepZone, takeTetherEnd, zoneCenter } from "../../../../src/lib/geometry";
+import { round2, takeTetherEnd, zoneCenter } from "../../../../src/lib/geometry";
 import { partyOf, READY_ROLES } from "../../../../src/lib/party";
 import { partyStart, withYourSpot, youStart } from "../../../../src/lib/partyRoute";
 import { buildPattern, drillFor } from "../../../../src/lib/practice";
 import { practiceDrill } from "../../../../src/lib/reference";
 import { restSpot } from "../../../../src/lib/rest";
+import { stepZone } from "../../../../src/lib/scoring";
 import type { StepResult } from "../../../../src/types";
 import { CODES, eachOf, variantOf } from "../../../codes";
 import { MANY_FIGHTS_TIMEOUT } from "../../../fights";
