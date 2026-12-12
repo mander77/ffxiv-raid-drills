@@ -1,8 +1,9 @@
 // The arena of the full fight (FightArena): the run and the player, on the made-up
 // test fight. M11S's own moments are in test/data/fights/m11s/fightArena.test.tsx.
-import { cleanup, screen } from "@testing-library/react";
+import { act, cleanup, screen } from "@testing-library/react";
 import { assert, test } from "vitest";
 import { FightArena } from "../../../src/components/fight/FightArena";
+import { FightFrameContext, FightFrames } from "../../../src/hooks/useFightFrame";
 import { type FightMode, type FightState, newFightState, partyRoutesOf, playerAt, seek, tickFight, viewOf } from "../../../src/lib/fight";
 import { ROLE_NAMES } from "../../../src/lib/party";
 import type { FightSeg, Hit, Role, TakeTether } from "../../../src/types";
@@ -251,11 +252,27 @@ test("in the run, another player's taken tether runs to its rock until you answe
 
 test("each other player's mark is drawn where they stand, so a player who stands still never moves", () => {
   for (const role of ROLE_NAMES) {
-    const s = clockOf("watch", role);
+    // One arena for the whole fight, as on Watch: the clock moves, and the arena draws each frame.
+    cleanup();
+    const s = clockOf("watch", role),
+      routes = partyRoutesOf(s),
+      frames = new FightFrames(),
+      arena = () => (
+        <FightFrameContext value={frames}>
+          <FightArena view={viewOf(s)} you={role} correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />
+        </FightFrameContext>
+      ),
+      { rerender } = render(arena());
     for (let t = 0; t < s.fight.end; t += 0.5) {
-      const body = arenaAt(s, t, role);
-      const routes = partyRoutesOf(s);
-      for (const [who, p] of partyMarks(body)) assert.isTrue(nearDrawn(p, playerAt(s, who as Role, routes)), `${role} at ${t}: ${who}`);
+      seek(s, t);
+      tickFight(s, 0, 1);
+      rerender(arena());
+      act(() => {
+        frames.run(s);
+      });
+      const marks = partyMarks(document.body);
+      assert.equal(marks.size, 7, `${role} at ${t}: the other seven players`);
+      for (const [who, p] of marks) assert.isTrue(nearDrawn(p, playerAt(s, who as Role, routes)), `${role} at ${t}: ${who}`);
     }
   }
 }, 60_000);

@@ -5,8 +5,9 @@ import type { Role } from "../src/types";
 /** What a fight's known.ts exports as KNOWN. Each case waits for the owner. */
 export interface KnownCases {
   /** Stops the runner reaches a little after the hit: at most `max` seconds of running, for
-      `role` in the mechanic titled `title` (test/lib/route.test.ts). */
-  late?: readonly { role: Role; title: string; max: number }[];
+      `role` at step `step` (from 1) of the mechanic titled `title` (test/lib/route.test.ts). The
+      test fails when a case no longer happens, so it is taken out. */
+  late?: readonly { role: Role; title: string; step: number; max: number }[];
   /** Steps where the players who stand with you come closer than 2 units to the wall or a rock,
       as "<drill> step <n>" (test/lib/partyRoute.test.ts). */
   crowded?: readonly string[];

@@ -4,6 +4,7 @@
 // correct.
 import { expect, type Page, test } from "@playwright/test";
 import { arenaOf } from "./arena";
+import { openInFight } from "./fight";
 import { saveRole } from "./role";
 
 /** A point inside the correct area Show Me draws, in page pixels: of the points inside its
@@ -82,7 +83,7 @@ for (const [screen, width] of [
         await saveRole(page, role);
         await page.setViewportSize({ width, height: 900 });
         await page.emulateMedia({ reducedMotion: "reduce" });
-        await page.goto(`/practice/${drill}/R4DZ`);
+        await openInFight(page, `/practice/${drill}/R4DZ`);
         // count() does not wait, so wait for the page (it loads from its own file) to draw. A drill
         // with one step has no step chips.
         await expect(page.getByRole("button", { name: "Show Me" })).toBeVisible();
@@ -123,7 +124,7 @@ for (const [screen, width] of [
       await page.setViewportSize({ width, height: 900 });
       // No slide between platforms, so each click lands on a still picture.
       await page.emulateMedia({ reducedMotion: "reduce" });
-      await page.goto(`/practice/${drill}/${code}`);
+      await openInFight(page, `/practice/${drill}/${code}`);
       for (let step = 1; step <= steps; step++) {
         await page.getByRole("button", { name: "Show Me" }).click();
         // The middle of the screen: on a phone the prompt bar sticks over the top of the page.

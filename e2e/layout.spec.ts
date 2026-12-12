@@ -6,6 +6,7 @@
 // your own mark stands out on the arena.
 import { expect, type Locator, type Page, test } from "@playwright/test";
 import { arenaOf } from "./arena";
+import { openInFight } from "./fight";
 import { saveRole } from "./role";
 
 /** True when the element, or a box around it, sticks to the top of the screen. */
@@ -17,7 +18,7 @@ const sticks = (el: Locator): Promise<boolean> =>
 
 test("on a phone, Practice's prompt bar stays at the top while you scroll", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/practice/m-void/K7Q2");
+  await openInFight(page, "/practice/m-void/K7Q2");
   const showMe = page.getByRole("button", { name: "Show Me" });
   expect(await sticks(showMe)).toBe(true);
   await page.mouse.wheel(0, 1500);
@@ -26,7 +27,7 @@ test("on a phone, Practice's prompt bar stays at the top while you scroll", asyn
 
 test("on a wide screen, Practice's prompt bar stays in its column", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto("/practice/m-void/K7Q2");
+  await openInFight(page, "/practice/m-void/K7Q2");
   expect(await sticks(page.getByRole("button", { name: "Show Me" }))).toBe(false);
 });
 
@@ -74,12 +75,12 @@ test.describe("on a phone, nothing covers the arena's floor, however far you scr
   });
 
   test("in Practice", async ({ page }) => {
-    await page.goto("/practice/m-void/K7Q2");
+    await openInFight(page, "/practice/m-void/K7Q2");
     await expectFloorInViewAsYouScroll(page);
   });
 
   test("in the run, started from the end of the Challenge page", async ({ page }) => {
-    await page.goto("/challenge");
+    await openInFight(page, "/challenge");
     // The run keeps the scroll of the page you started it from.
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
     await page.getByRole("button", { name: "Start the Run" }).click();
@@ -88,7 +89,7 @@ test.describe("on a phone, nothing covers the arena's floor, however far you scr
   });
 
   test("in Watch", async ({ page }) => {
-    await page.goto("/watch/K7Q2?t=0.1");
+    await openInFight(page, "/watch/K7Q2?t=0.1");
     await expectFloorInViewAsYouScroll(page);
   });
 });
@@ -96,7 +97,7 @@ test.describe("on a phone, nothing covers the arena's floor, however far you scr
 /** The chip row on a phone's Learn page, at its left end: the first chip is the current one. */
 async function chipRow(page: Page): Promise<Locator> {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/learn");
+  await openInFight(page, "/learn");
   return page.getByRole("group", { name: "Go to a Mechanic" });
 }
 
@@ -177,7 +178,7 @@ for (const screen of SCREENS) {
     const how = answer.correct ? "a correct" : "an incorrect";
     test(`on ${screen.name}, after Lock In the Rule box covers none of ${how} pick in place ${answer.place}`, async ({ page }) => {
       await fixedAsH2(page, screen.width, screen.height);
-      await page.goto("/learn/k-raw-axe");
+      await openInFight(page, "/learn/k-raw-axe");
       const answers = page.getByRole("group", { name: "Answers" }).getByRole("button");
       await expect(answers.nth(answer.place - 1)).toContainText(answer.text);
       // Found by its text: after Lock In the other answers fold away, so its place changes.
@@ -204,7 +205,7 @@ for (const screen of SCREENS) {
 for (const card of ["k-raw-axe", "k-void-sprint", "n-0"]) {
   test(`on a phone, Learn's ${card} card opens with the question and every answer on the screen`, async ({ page }) => {
     await fixedAsH2(page, 375, 812);
-    await page.goto(`/learn/${card}`);
+    await openInFight(page, `/learn/${card}`);
     const answers = page.getByRole("group", { name: "Answers" }).getByRole("button");
     await expect(answers.first()).toBeVisible();
     await expect(page.getByRole("heading", { level: 2 })).toBeInViewport({ ratio: 1 });
@@ -234,10 +235,10 @@ async function cardLayout(page: Page): Promise<number[]> {
 for (const screen of SCREENS) {
   test(`on ${screen.name}, a timeline card and a mechanic card put the question and the answers in the same place`, async ({ page }) => {
     await fixedAsH2(page, screen.width, screen.height);
-    await page.goto("/learn/n-1");
+    await openInFight(page, "/learn/n-1");
     await expect(page.getByRole("list", { name: "Fight timeline" })).toBeVisible();
     const timeline = await cardLayout(page);
-    await page.goto("/learn/k-raw-axe");
+    await openInFight(page, "/learn/k-raw-axe");
     await expect(page.getByRole("img", { name: "Arena picture of the setup." })).toBeVisible();
     const mechanic = await cardLayout(page);
     for (const [k, value] of mechanic.entries()) expect(Math.abs(value - timeline[k])).toBeLessThanOrEqual(2);
@@ -262,7 +263,7 @@ for (const screen of SCREENS) {
   for (const card of ["r-24", "k-void-sprint"]) {
     test(`on ${screen.name}, Learn's ${card} card grows down the page, with no box that scrolls inside it`, async ({ page }) => {
       await fixedAsH2(page, screen.width, screen.height);
-      await page.goto(`/learn/${card}`);
+      await openInFight(page, `/learn/${card}`);
       const answers = page.getByRole("group", { name: "Answers" }).getByRole("button");
       await expect(answers.first()).toBeVisible();
       expect(await innerScrolls(page), "before Lock In").toEqual([]);
@@ -280,7 +281,7 @@ for (const screen of SCREENS) {
 
 test("on a phone, a Learn pick scrolls the picture into view, with the answers and Lock In still on the screen", async ({ page }) => {
   await fixedAsH2(page, 375, 812);
-  await page.goto("/learn/k-raw-axe");
+  await openInFight(page, "/learn/k-raw-axe");
   const answers = page.getByRole("group", { name: "Answers" }).getByRole("button");
   const picture = page.getByRole("figure");
   await expect(picture).not.toBeInViewport({ ratio: 1 });
@@ -303,7 +304,7 @@ test("on a phone, a Learn pick scrolls the picture into view, with the answers a
 for (const screen of SCREENS) {
   test(`on ${screen.name}, the quick round shows the correct answer and your pick after each answer`, async ({ page }) => {
     await fixedAsH2(page, screen.width, screen.height);
-    await page.goto("/challenge");
+    await openInFight(page, "/challenge");
     await page.getByRole("button", { name: "Start the Quick Round" }).click();
     const answers = page.getByRole("group", { name: "Answers" }).getByRole("button");
     for (let card = 1; card <= 12; card++) {
@@ -327,7 +328,7 @@ for (const screen of SCREENS) {
 // question: in view with it at the top of the page and after a scroll.
 test("on a phone, Practice shows the mechanic's name over the question", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/practice/m-void/K7Q2");
+  await openInFight(page, "/practice/m-void/K7Q2");
   const name = page.getByText("Void Stardust into the Second Weapons", { exact: true }).first();
   const question = page.getByRole("status");
   for (const scrollY of [0, 400]) {
@@ -343,7 +344,7 @@ test("on a phone, Practice shows the mechanic's name over the question", async (
 for (const screen of SCREENS) {
   test(`on ${screen.name}, Practice's bar holds its buttons inside its box`, async ({ page }) => {
     await page.setViewportSize({ width: screen.width, height: screen.height });
-    await page.goto("/practice/m-void/K7Q2");
+    await openInFight(page, "/practice/m-void/K7Q2");
     const bar = page.getByText(/^Mechanic \d+ of \d+$/).locator("..");
     const box = await bar.boundingBox();
     for (const name of ["Watch in the Fight", "New Pattern"]) {
@@ -361,7 +362,7 @@ for (const screen of SCREENS) {
 for (const screen of SCREENS) {
   test(`on ${screen.name}, the Cheat Sheet's timeline shows what you do with no sideways scroll`, async ({ page }) => {
     await page.setViewportSize({ width: screen.width, height: screen.height });
-    await page.goto("/sheet");
+    await openInFight(page, "/sheet");
     const table = page.getByRole("table");
     const rows = table.getByRole("row");
     await expect(rows.nth(1)).toBeVisible();
@@ -404,7 +405,7 @@ for (const screen of [
 ]) {
   test(`at ${screen.width} px, the Role box's buttons are easy to tap and sit beside the tabs`, async ({ page }) => {
     await page.setViewportSize({ width: screen.width, height: 800 });
-    await page.goto("/practice/m-raw-axe/WMSH");
+    await openInFight(page, "/practice/m-raw-axe/WMSH");
     const box = page.getByRole("group", { name: "Role" });
     const buttons = box.getByRole("radio");
     await expect(buttons).toHaveCount(6);
@@ -431,7 +432,7 @@ for (const screen of [
 }
 
 test("your own mark has a white glow with a thin dark edge, unlike the others", async ({ page }) => {
-  await page.goto("/practice/m-raw-axe/WMSH");
+  await openInFight(page, "/practice/m-raw-axe/WMSH");
   // The arena's pieces have no role: your mark is the one with its glow under it.
   const looks = await arenaOf(page)
     .locator(".start")

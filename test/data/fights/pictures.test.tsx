@@ -77,8 +77,13 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
       for (const role of rolesOf(fight, item.id)) {
         const f = LEARN_PICTURES[item.id]?.(role);
         if (!f) continue;
-        for (const answered of [false, true])
-          assert.isAtLeast(closestApart(marksIn(figSVG(fight, f, answered, "", undefined, role))), HALF_MARK, `${item.id} ${role}`);
+        for (const answered of [false, true]) {
+          const marks = marksIn(figSVG(fight, f, answered, "", undefined, role));
+          // The answer picture shows all eight players; with fewer than two marks found, the search
+          // above no longer matches the drawing, and the check below would pass on nothing.
+          if (answered) assert.lengthOf(marks, 8, `${item.id} ${role}: the marks found on the answer picture`);
+          assert.isAtLeast(closestApart(marks), HALF_MARK, `${item.id} ${role}`);
+        }
       }
   });
 
@@ -153,11 +158,9 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
         const f = LEARN_PICTURES[item.id]?.(role);
         if (!f) continue;
         const before = staticMarkup(<LearnPicture fig={f} answered={false} label={item.id} you={role} />, fight);
-        assert.notInclude(
-          before.match(/data-layer="party">(.*?)<\/g><g data-layer="labels"/)?.[1] ?? "",
-          "mk",
-          `${item.id} ${role}: before`,
-        );
+        const party = before.match(/data-layer="party">(.*?)<\/g><g data-layer="labels"/);
+        if (!party) throw new Error(`${item.id} ${role}: no party layer found before the answer`);
+        assert.notInclude(party[1], "mk", `${item.id} ${role}: before`);
         const after = figSVG(fight, f, true, item.id, undefined, role);
         const names = new Set([...after.matchAll(/<g class="mk [THD]">.*?<text[^>]*>(\w+)<\/text>/g)].map((m) => m[1]));
         for (const who of ["MT", "OT", "H1", "H2", "M1", "M2", "R1", "R2"])
