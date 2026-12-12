@@ -4,7 +4,7 @@
 import { addVec, CENTER, dist, polar, unit } from "../../../../../lib/geometry";
 import { partyBy, ROLE_NAMES } from "../../../../../lib/party";
 import { stackSpot } from "../../../../../lib/partyRoute";
-import { random, shuffle } from "../../../../../lib/random";
+import { pickOne, shuffle } from "../../../../../lib/random";
 import { assertEveryKey } from "../../../../../lib/roles";
 import type { CircleZone, PartySpot, PartySpots, Point, RectZone, Role } from "../../../../../types";
 import { HITBOX } from "../../attacks";
@@ -90,7 +90,7 @@ export const CORNER_BOX: Record<EclCorner, RectZone> = {
 };
 export const CORNER_STAND: Record<EclCorner, Point> = { ne: [95, 5], se: [95, 95], sw: [5, 95], nw: [5, 5] };
 /** A corner at random, for a Practice try with no puddles. */
-export const randomCorner = (): EclCorner => ECL_CORNERS[Math.floor(random() * ECL_CORNERS.length)];
+export const randomCorner = (): EclCorner => pickOne(ECL_CORNERS);
 /** Where your Ecliptic Stampede ends: your puddles' wall, or the corner your tether ends in. */
 export type EclPlace = EclWall | EclCorner;
 export const isEclCorner = (p: EclPlace): p is EclCorner => ECL_CORNERS.some((c) => c === p);
@@ -185,7 +185,7 @@ export function eclWallOf(role: EclBaiter, e: EclStart): EclWall | "none" {
 /** A start at random that gives you this wall (a Practice try). */
 export function randomStart(role: EclBaiter, wall: EclWall | "none"): EclStart {
   const fits = eclStarts(role).filter((e) => eclWallOf(role, e) === wall);
-  return fits[Math.floor(random() * fits.length)];
+  return pickOne(fits);
 }
 /** A Practice variant as a wall: "north", "south" or "none". */
 const variantWall = (v: string | null): EclWall | "none" => (v === "north" || v === "south" ? v : "none");
@@ -272,7 +272,7 @@ const TANK_PAIRS = [
 ] as const;
 /** Which two towers are the tank towers, at random. A drill draws it before the marked players,
     so each pattern code keeps its pattern. */
-export const randomTankTowers = (): readonly number[] => TANK_PAIRS[Math.floor(random() * TANK_PAIRS.length)];
+export const randomTankTowers = (): readonly number[] => pickOne(TANK_PAIRS);
 /** Two of the healers and ranged at random: the ones the puddle markers go on. */
 export const randomMarked = (): [EclBaiter, EclBaiter] => shuffle([...BAITERS]).slice(0, 2) as [EclBaiter, EclBaiter];
 const isEclBaiter = (x: Role): x is EclBaiter => BAITERS.some((b) => b === x);
@@ -289,7 +289,7 @@ export const TWO_WAY_MARKED = [13.5, 20, 16] as const,
   TWO_WAY_TETHERED = [18, 34, 20] as const;
 /** The fireballs for a melee: the start is random, as a melee has no wall or corner of its own. */
 export function meleeFireTry(role: Role): [EclMeteors, EclPlan] {
-  const meteors = ECL_METEORS[Math.floor(random() * ECL_METEORS.length)];
+  const meteors = pickOne(ECL_METEORS);
   return [meteors, eclPlan(role, randomMarked(), meteors)];
 }
 /** How far out from the boss a melee baits a Two-way Fireball Line Stack: on his hitbox (12.5),
@@ -298,7 +298,7 @@ export const TWO_WAY_MELEE = [8, 13.5, HITBOX] as const;
 /** The fireballs for a tank: your tether's corner and the rest of the start at random. */
 export function tankFireTry(role: Role): [EclPlace, EclMeteors, EclPlan] {
   const corner = randomCorner(),
-    meteors = ECL_METEORS[Math.floor(random() * ECL_METEORS.length)];
+    meteors = pickOne(ECL_METEORS);
   return [corner, meteors, eclPlan(role, randomMarked(), meteors, corner)];
 }
 

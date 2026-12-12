@@ -4,7 +4,7 @@
 import { CENTER, dist, polar, unit } from "../../../../../lib/geometry";
 import { isTank, partyOf, ROLE_NAMES } from "../../../../../lib/party";
 import { stackSpot } from "../../../../../lib/partyRoute";
-import { random, shuffle } from "../../../../../lib/random";
+import { pickOne, random, shuffle } from "../../../../../lib/random";
 import type { Boss, Overlay, PartySpot, PartySpots, Point, Role, Step } from "../../../../../types";
 
 export type JumpWeaponType = "axe" | "sword" | "scythe";
@@ -76,7 +76,7 @@ export function weaponParty(
 export function assaultWeapons(order?: JumpWeaponType[]): JumpWeapon[] {
   const base = 45 * Math.floor(random() * 8);
   const spots = [base, base + 90, base + 225].map((a) => a % 360);
-  const a0 = spots[Math.floor(random() * 3)];
+  const a0 = pickOne(spots);
   const angles = [a0].concat(spots.filter((a) => a !== a0).sort((x, y) => ((x - a0 + 360) % 360) - ((y - a0 + 360) % 360)));
   // A forced order replaces the shuffle's result, but the shuffle still runs, so the random
   // calls stay the same and a fight code still rebuilds every other part the same way.

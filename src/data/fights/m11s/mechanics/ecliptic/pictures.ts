@@ -1,6 +1,6 @@
 // The Learn pictures of Ecliptic Stampede and Heartbreak Kick.
 import { angOf, CENTER, polar, zoneCenter } from "../../../../../lib/geometry";
-import { isTank, otherLightParty, otherTank, partyOf, ROLE_NAMES, roleName } from "../../../../../lib/party";
+import { isTank, otherHealer, otherLightParty, otherTank, partyOf, ROLE_NAMES, roleName } from "../../../../../lib/party";
 import {
   circle,
   guide,
@@ -25,7 +25,6 @@ import { fourWayFireball, pairTower, proximityDot, soloTower, TANK_TOWER_R, TOWE
 import { drillById } from "../../drills";
 import { FAKE, fakeCircle, fromDrill, PARTY_SIZES, RAIDWIDE, seededDrill, stackHit } from "../../pictures/helpers";
 import { BOSS } from "../shared";
-import { otherHealer } from "../void";
 import { CORNER_STAND, ECL_PORTAL, ECL_START, ECL_TOWER_AT, KICK_SETS, towerEdge, wallSpots } from "./plan";
 import { eclPortals } from "./scenes";
 

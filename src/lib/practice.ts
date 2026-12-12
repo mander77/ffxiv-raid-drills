@@ -3,7 +3,7 @@
 import type { Boss, Drill, DrillKind, Point, Role, Scene, StepResult } from "../types";
 import { rotOverlay } from "./geometry";
 import { partyOf } from "./party";
-import { random, withSeed } from "./random";
+import { pickOne, random, withSeed } from "./random";
 import { facingNext } from "./scene";
 import { scoreClick } from "./scoring";
 
@@ -49,7 +49,7 @@ export const drillsFor = (drills: readonly Drill[], role: Role): Drill[] => dril
     builds the same pattern: a link with a code opens the pattern it names. */
 export function buildPattern(drill: Drill, role: Role, code: string): Pattern {
   return withSeed(code, () => {
-    const v = drill.variants ? drill.variants[Math.floor(random() * drill.variants.length)] : null;
+    const v = drill.variants ? pickOne(drill.variants) : null;
     const quarterTurns = drill.rotate ? Math.floor(random() * 4) : 0;
     return { scene: drill.build(role, v), quarterTurns };
   });

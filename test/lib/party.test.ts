@@ -5,6 +5,7 @@ import {
   isTank,
   JOB_TYPES,
   markJobType,
+  otherHealer,
   otherLightParty,
   otherTank,
   partyBy,
@@ -62,6 +63,12 @@ test("the tanks are MT and OT, and each one's other tank is the other", () => {
   );
   assert.equal(otherTank("MT"), "OT");
   assert.equal(otherTank("OT"), "MT");
+});
+
+test("each healer's other healer is the other, and any other role throws", () => {
+  assert.equal(otherHealer("H1"), "H2");
+  assert.equal(otherHealer("H2"), "H1");
+  assert.throws(() => otherHealer("MT"), /not a healer/);
 });
 
 test("partyBy puts every other player at the spot it gives them, in party list order", () => {

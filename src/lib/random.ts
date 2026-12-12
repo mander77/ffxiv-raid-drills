@@ -40,6 +40,10 @@ function codeSeed(code: string): number {
   return n * 2654435761; // spread nearby codes far apart
 }
 
+/** One item of a list, picked with exactly one random() call, so a pattern code keeps its pattern. */
+// TS note: `readonly T[]` takes any array, a read-only one too (`as const`), like IReadOnlyList<T> in C#.
+export const pickOne = <T>(list: readonly T[]): T => list[Math.floor(random() * list.length)];
+
 export function shuffle<T>(a: T[]): T[] {
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));

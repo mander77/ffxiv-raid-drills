@@ -5,7 +5,6 @@ import { isTank, partyOf } from "../../../../lib/party";
 import { random } from "../../../../lib/random";
 import type { FightSeg, Role } from "../../../../types";
 import {
-  ECL_CORNERS,
   type EclBaiter,
   type EclMeteors,
   type EclStart,
@@ -20,6 +19,7 @@ import {
   meleeEclScene,
   meleeFourWayScene,
   meleeTwoWayScene,
+  randomCorner,
   tankEclScene,
 } from "../mechanics/ecliptic";
 import { cactbot, castStart } from "../sources";
@@ -56,7 +56,7 @@ export function eclipticRolls(role: Role, c: M11sChoices) {
       ? { start: null, wall: "none" as const, meteors: choose(c.meteors, wallRoll < 0.5 ? "nw-se" : "ne-sw") }
       : healerEcliptic(eclBaiter(role), c, wallRoll);
   // With no puddles, the corner your tether ends in (it follows from your portal).
-  const corner = ECL_CORNERS[Math.floor(random() * ECL_CORNERS.length)],
+  const corner = randomCorner(),
     place = wall === "none" ? corner : wall;
   const fireball = four ? "Four-way Fireball" : "Two-way Fireball",
     ecl = four ? "m-ecl-four" : "m-ecl-two";
