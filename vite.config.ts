@@ -11,8 +11,11 @@ import { LongestFirst } from "./test/sequencer.ts";
     reads only these small files, not the fights' data. */
 const FIGHTS_DIR = fileURLToPath(new URL("./src/data/fights", import.meta.url));
 const shortNames: string[] = [];
+/** The fight folders with a fightInfo.ts: the site's fights. */
+const fightIds: string[] = [];
 for (const dir of readdirSync(FIGHTS_DIR).sort()) {
   if (!existsSync(`${FIGHTS_DIR}/${dir}/fightInfo.ts`)) continue;
+  fightIds.push(dir);
   const { FIGHT_INFO }: { FIGHT_INFO: FightInfo } = await import(pathToFileURL(`${FIGHTS_DIR}/${dir}/fightInfo.ts`).href);
   shortNames.push(FIGHT_INFO.short);
 }
@@ -50,6 +53,26 @@ function preloadFonts(): Plugin {
   };
 }
 
+/** With one fight, adds a modulepreload link for its data's file (and the files it imports) to
+    the built page. Every page of the site needs that fight's data, so the browser fetches it with
+    the page, and not only after it has run the app's JavaScript (FightGate's loadFight). With more
+    fights, the address says which one, so the page loads none early. `npm run dev` gets none. */
+function preloadFight(): Plugin {
+  return {
+    name: "preload-fight",
+    transformIndexHtml: (_html, { bundle }) => {
+      if (!bundle || fightIds.length !== 1) return [];
+      const entry = `/src/data/fights/${fightIds[0]}/index.ts`;
+      const chunk = Object.values(bundle).find((c) => c.type === "chunk" && c.facadeModuleId?.replaceAll("\\", "/").endsWith(entry));
+      // A fight that no longer builds into its own file would drop its preload without a word.
+      if (chunk?.type !== "chunk") throw new Error(`preload-fight: no file for ${entry}`);
+      // The files it imports, but the app's own first file, which the page loads already.
+      const files = [chunk.fileName, ...chunk.imports.filter((file) => !(bundle[file]?.type === "chunk" && bundle[file].isEntry))];
+      return files.map((file) => ({ tag: "link", attrs: { rel: "modulepreload", crossorigin: "", href: `/${file}` }, injectTo: "head" }));
+    },
+  };
+}
+
 /** The tests that draw React or use the browser's storage and DOM: they run in happy-dom. */
 const DOM_TESTS = [
   "test/**/*.test.tsx",
@@ -61,8 +84,8 @@ const DOM_TESTS = [
 
 export default defineConfig({
   // React (JSX and fast refresh in `npm run dev`), Tailwind CSS, the fight's name in the title,
-  // and the font preloads.
-  plugins: [react(), tailwindcss(), fightTitle(), preloadFonts()],
+  // the font preloads and the fight's preload.
+  plugins: [react(), tailwindcss(), fightTitle(), preloadFonts(), preloadFight()],
   // "@/components/ui/button" means src/components/ui/button. shadcn/ui writes its imports this way.
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   // Asset paths from the domain root (/assets/...). The app uses real paths such as /learn/<card>,
