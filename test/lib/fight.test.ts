@@ -619,7 +619,8 @@ describe("a crowd mechanic", () => {
     expect(nextMechanic(f, before)).toBe(buster);
     expect(upcoming(f, before.from)).toBe(buster);
     expect(previousMechanic(f, (buster?.from ?? 0) + 1)).toBe(before);
-    expect(previousMechanic(f, 100)).toBe(buster);
+    // Once it has gone, it is the last one that started.
+    expect(previousMechanic(f, (buster?.due[0] ?? 0) + SEG_STAYS + 0.5)).toBe(buster);
   });
 
   test("the prompt says you do not resolve it, in the run and on the player", () => {

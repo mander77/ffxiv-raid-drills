@@ -1,5 +1,5 @@
-// FightSettings: the Settings button and its sheet of pattern picks, on a fight with no picks (the
-// made-up test fight) and on the test fight with a few picks of its own. M11S's own picks are in
+// FightSettings: the Settings button and its sheet of pattern picks, on the made-up test fight with
+// no picks and with a few picks of this file's own. M11S's own picks are in
 // test/data/fights/m11s/components.test.tsx.
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -50,6 +50,12 @@ const PICKS_FIGHT: FightData = {
   fullFight: { ...TEST_FIGHT.fullFight, random: RANDOM, rows: ROWS, clean: (x) => cleanChoices(ROWS, RANDOM, x) },
 };
 
+/** The test fight with no picks. */
+const NO_PICKS_FIGHT: FightData = {
+  ...TEST_FIGHT,
+  fullFight: { ...TEST_FIGHT.fullFight, random: {}, rows: [], help: "This fight has no picks.", clean: () => ({}) },
+};
+
 /** Draw in PICKS_FIGHT, inside the TooltipProvider the app puts around every page. */
 const withPicks = { wrapper: TooltipProvider, fight: PICKS_FIGHT };
 
@@ -68,9 +74,9 @@ test("Settings is a sheet: its button opens it, and Done closes it and gives the
 });
 
 test("Settings for a fight with no picks: its code and help, and nothing to set", async () => {
-  render(<FightSettings code="K7Q2" choices={TEST_FIGHT.fullFight.random} onChange={() => {}} />, { wrapper: TooltipProvider });
+  render(<FightSettings code="K7Q2" choices={{}} onChange={() => {}} />, { wrapper: TooltipProvider, fight: NO_PICKS_FIGHT });
   await openSettings();
-  assert.ok(screen.getByText(`Fight K7Q2. ${TEST_FIGHT.fullFight.help}`));
+  assert.ok(screen.getByText("Fight K7Q2. This fight has no picks."));
   assert.isNull(screen.queryByRole("radiogroup"));
   assert.isNull(screen.queryByRole("button", { name: "Set All to Random" }));
 });
