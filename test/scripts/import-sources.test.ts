@@ -1,13 +1,17 @@
-// The source import (scripts/import-sources.mjs): its parsers on small samples, and every fight's
+// The source import (scripts/import-sources.mjs and scripts/import/): its parsers on small samples, and every fight's
 // source list against its generated files. `npm run check:sources` compares the generated files
 // with the pinned sources themselves.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { assert, test } from "vitest";
 // @ts-expect-error: a plain Node.js script with no type declarations.
-import * as importer from "../../scripts/import-sources.mjs";
-
-const { fillShapes, parseBossmod, parseMechanics, parseStates, parseTriggers, parseVoidzones, parseWeaponCalls, REPOS } = importer;
+import { fillShapes, parseBossmod, parseMechanics, parseVoidzones } from "../../scripts/import/bossmod.mjs";
+// @ts-expect-error: a plain Node.js script with no type declarations.
+import { parseTriggers } from "../../scripts/import/cactbot.mjs";
+// @ts-expect-error: a plain Node.js script with no type declarations.
+import { parseStates } from "../../scripts/import/states.mjs";
+// @ts-expect-error: a plain Node.js script with no type declarations.
+import { REPOS } from "../../scripts/import-sources.mjs";
 
 const FIGHTS = join(import.meta.dirname, "..", "..", "src", "data", "fights");
 const lists = readdirSync(FIGHTS).filter((d) => existsSync(join(FIGHTS, d, "sources.json")));
@@ -32,6 +36,16 @@ test("every fight with a source list has it checked, from the two repositories, 
       s.bossmod.module.mechanics,
       `${fight}: one entry per mechanic file`,
     );
+  }
+});
+
+test("the shared import names no fight: a fight's own parsers are in its folder", () => {
+  const SCRIPTS = join(import.meta.dirname, "..", "..", "scripts");
+  const files = ["import-sources.mjs", ...readdirSync(join(SCRIPTS, "import")).map((f) => `import/${f}`)];
+  const fights = readdirSync(FIGHTS).filter((d) => existsSync(join(FIGHTS, d, "sources.json")));
+  for (const file of files) {
+    const text = readFileSync(join(SCRIPTS, file), "utf8").toLowerCase();
+    for (const fight of fights) assert.notInclude(text, fight, `scripts/${file} names ${fight}`);
   }
 });
 
@@ -65,29 +79,6 @@ test("a trigger: its id (with an escaped quote and a comment after it), ability 
       notes: ["Tanks first."],
     },
   ]);
-});
-
-test("a weapon call table: each weapon's delay and duration, in spawn order, without the empty slots", () => {
-  const text = [
-    "const weaponsMap: (WeaponInfo | undefined)[] = [",
-    "  undefined,",
-    "  {",
-    "    delay: 0,",
-    "    duration: 8.7,",
-    "  },",
-    "  {",
-    "    delay: 4.7,",
-    "    duration: 5.1,",
-    "  },",
-    "];",
-  ].join("\n");
-  assert.deepEqual(parseWeaponCalls(text, "weaponsMap"), [
-    { delay: 0, duration: 8.7 },
-    { delay: 4.7, duration: 5.1 },
-  ]);
-  assert.throws(() => parseWeaponCalls(text, "otherMap"), /no otherMap/);
-  const odd = text.replace("delay: 4.7,", "delay: (data) => 4.7,");
-  assert.throws(() => parseWeaponCalls(odd, "weaponsMap"), /does not read/);
 });
 
 test("a mechanic file: each class with its base, abilities, shapes (as BossMod writes them) and positions", () => {

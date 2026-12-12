@@ -934,7 +934,7 @@ static wins.
 ### Sources: M11S
 
 - M11S's sources list (from issue #94 in `docs/decisions.md`):
-  - M11S's Arena Split is an "extra" in its list (`"arenaSplit": "Flatliner.cs"`), read by the
-    import's own parser. M11S's generated data stayed the same; only its header comment changed.
+  - M11S's Arena Split is an "extra" in its list (`"arenaSplit": "Flatliner.cs"`), read by
+    M11S's own parser in `sourceExtras.mjs`, which the list names (`"extrasModule"`). M11S's generated data stayed the same; only its header comment changed.
   - An extra can read cactbot's triggers file too: M11S's `"ultimateCalls":
     "ultimateTrophyWeaponsMap"` names the call table it reads there (issue #158).

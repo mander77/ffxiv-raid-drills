@@ -23,6 +23,7 @@
       ]
     }
   },
+  "extrasModule": "sourceExtras.mjs",
   "extras": {
     "arenaSplit": "Flatliner.cs",
     "lineOfSight": "Meteorain.cs",

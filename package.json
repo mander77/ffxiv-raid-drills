@@ -23,7 +23,7 @@
     "lint": "biome check --error-on-warnings",
     "format": "biome check --write",
     "import:sources": "node scripts/import-sources.mjs",
-    "check:sources": "node scripts/import-sources.mjs --check && vitest run test/data/fights/m11s/sources.test.ts test/scripts/import-sources.test.ts",
+    "check:sources": "node scripts/import-sources.mjs --check && vitest run test/data/fights/m11s/sources.test.ts test/data/fights/m11s/sourceExtras.test.ts test/scripts/import-sources.test.ts",
     "find:sources": "node scripts/find-sources.mjs",
     "import:strat": "node scripts/import-strat.mjs",
     "import:video": "node scripts/import-video.mjs",
