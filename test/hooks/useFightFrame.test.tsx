@@ -11,7 +11,7 @@ const state = (): FightState => newFightState("watch", TEST_FIGHT.fullFight.buil
 test("a frame runs every part, and leaves nothing more to draw", () => {
   const frames = new FightFrames();
   const seen: number[] = [];
-  frames.add((s) => seen.push(s.t));
+  frames.add((s) => seen.push(s.time));
   assert.isTrue(frames.dirty, "a new part needs a frame");
   const s = state();
   frames.run(s);

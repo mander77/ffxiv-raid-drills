@@ -10,7 +10,7 @@ export interface CastMark {
   i: number;
   name: string;
   /** When it goes off, in fight seconds. */
-  t: number;
+  time: number;
   cats: Category[];
   raidwide: boolean;
   /** The boss's own cast, which starts a mechanic, rather than a hit. */
@@ -29,15 +29,15 @@ export function castsAhead(s: FightState, past = CASTS_PAST): CastMark[] {
     hi = lines.length;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    if (lines[mid].t - s.t < -past) lo = mid + 1;
+    if (lines[mid].time - s.time < -past) lo = mid + 1;
     else hi = mid;
   }
   const out: CastMark[] = [];
   for (let i = lo; i < lines.length; i++) {
     const e = lines[i];
-    const left = e.t - s.t;
+    const left = e.time - s.time;
     if (left > CASTS_AHEAD) break;
-    out.push({ i, name: e.name, t: e.t, cats: e.cats, raidwide: Boolean(e.raidwide), cast: Boolean(e.cast), left });
+    out.push({ i, name: e.name, time: e.time, cats: e.cats, raidwide: Boolean(e.raidwide), cast: Boolean(e.cast), left });
   }
   return out;
 }

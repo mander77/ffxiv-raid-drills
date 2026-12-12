@@ -376,7 +376,7 @@ export function tankTetherScene(role: Role, set: TetherSet, given?: ReturnType<t
     overlays: onFloor.map(rock),
     // Both tethers run to their rocks until each tank stands on its own, so the other tank's spot
     // shows only once you answer. They go once they hit (Foregone Fatality), when your step is due.
-    tethers: { take: { lines: tethers.takes }, resolve: 0 },
+    tethers: { take: { lines: tethers.takes }, resolveStep: 0 },
     // The second set starts where the first left everyone: the tanks in front, under the boss. A
     // tether takes whoever stands in its path, so when the OT's runs through their spot it is
     // theirs from the start. Practice's third set adds a start (onEarlierTether); the last set
@@ -578,7 +578,7 @@ function lastLineStack(role: Role): Scene {
     overlays: [rock(METEOR_ROCKS.ne2), rock(METEOR_ROCKS.sw), rock(METEOR_ROCKS.sw2), rock(METEOR_ROCKS.sw3)],
     // The tethers hit at the third Foregone Fatality, before the first step is due: they and their
     // portals go with that step's hit (BossMod turns ForegoneFatality off with that Line Stack).
-    tethers: { take: { lines: tethers.takes }, resolve: 0 },
+    tethers: { take: { lines: tethers.takes }, resolveStep: 0 },
     // The ranged are on the rocks they dropped, the others, you too, where the third Line Stack was.
     // The tanks wait in max melee, east and south, until the last tethers show (LAST_TETHER_WAIT).
     party: { role, start: { ...thirdSetEnds(role), ...LAST_TETHER_WAIT } },

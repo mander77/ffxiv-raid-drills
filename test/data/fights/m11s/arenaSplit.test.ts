@@ -144,7 +144,7 @@ const GRID: Point[] = Array.from({ length: 101 * 101 }, (_x, i): Point => [i % 1
 /** In a round of tethers, when they resolve: your correct area and every other tethered player's
     spot are at the end opposite their portal, and no correct spot is at the portal's end. */
 function assertCrossed(sc: Scene, role: Role, what: string): void {
-  const k = sc.tethers?.resolve;
+  const k = sc.tethers?.resolveStep;
   if (k === undefined) throw new Error(`${what}: the tethers never resolve`);
   // Answer each step before it at its shown spot, as the moving marker does.
   const results: StepResult[] = [];

@@ -14,7 +14,7 @@ const card = (id: string, phase: string, byLightParty = false): QuizItem => ({
   time: "0:10",
   build: (role) => ({
     prompt: "Where do you go?",
-    options: [{ t: byLightParty ? `Light party ${partyOf(role).lp}'s side.` : "South.", correct: true }, { t: "North." }],
+    options: [{ text: byLightParty ? `Light party ${partyOf(role).lp}'s side.` : "South.", correct: true }, { text: "North." }],
     why: ["The test says so."],
     rule: ["Test rule."],
   }),

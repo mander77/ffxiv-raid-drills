@@ -81,7 +81,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         const watch = newFightState("watch", f);
         const run = newFightState("run", f, { paused: true });
         for (let t = 0; t <= f.end; t += 0.25) {
-          tickFight(watch, t - watch.t, 1);
+          tickFight(watch, t - watch.time, 1);
           seek(run, t);
           for (const s of [watch, run]) {
             const boss = viewOf(s).boss;
@@ -163,7 +163,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       for (const role of ["H1", "MT"] as const) {
         const s = newFightState("watch", data.fullFight.build(role, "K7Q2", data.fullFight.random), { paused: true });
         for (const seg of s.fight.segs) {
-          const j = seg.scene.tethers?.resolve;
+          const j = seg.scene.tethers?.resolveStep;
           const until = seg.tethers?.until ?? (j != null ? seg.due[j] : undefined);
           if (until == null) continue;
           const where = `${role} ${seg.title}`;
@@ -193,28 +193,28 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   describe("the run", () => {
     test("starts LEAD seconds before the first mechanic, with a 3-2-1", () => {
       const s = newFightState("run", fight());
-      expect(s.t).toBeCloseTo(s.fight.segs[0].from - LEAD);
+      expect(s.time).toBeCloseTo(s.fight.segs[0].from - LEAD);
       expect(countdownOf(s)).toEqual({ n: 3, name: s.fight.segs[0].title });
     });
 
     test("with nothing on the floor, skips to LEAD seconds before the next mechanic", () => {
       const s = newFightState("run", fight());
       const seg = s.fight.segs[1];
-      s.t = s.fight.segs[0].due[s.fight.segs[0].due.length - 1] + 3.5;
+      s.time = s.fight.segs[0].due[s.fight.segs[0].due.length - 1] + 3.5;
       s.results[0] = s.fight.segs[0].due.map(() => ({ spot: [0, 0], correct: true, zone: { c: [0, 0], r: 1 }, drop: null }));
       tickFight(s, 0.016, 1);
-      expect(s.t).toBeGreaterThanOrEqual(seg.from - LEAD - 0.001);
-      expect(s.t).toBeLessThan(seg.from);
+      expect(s.time).toBeGreaterThanOrEqual(seg.from - LEAD - 0.001);
+      expect(s.time).toBeLessThan(seg.from);
     });
 
     test("a step not answered by its hit is too slow, and a click answers only once it is asked", () => {
       const s = newFightState("run", fight());
       const seg = s.fight.segs[0];
-      s.t = seg.from;
+      s.time = seg.from;
       if (askFrom(seg, 0) > seg.from) expect(segOpenToClick(s)).toBe(-1);
-      s.t = askFrom(seg, 0);
+      s.time = askFrom(seg, 0);
       expect(segOpenToClick(s)).toBe(0);
-      s.t = seg.due[0] - 0.01;
+      s.time = seg.due[0] - 0.01;
       const tick = tickFight(s, 0.02, 1);
       expect(tick.answers[0]?.kind).toBe("slow");
       expect(s.results[0][0].missed).toBe(true);
@@ -225,7 +225,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       const seg = s.fight.segs[0];
       let last = null;
       for (let j = 0; j < seg.due.length; j++) {
-        s.t = askFrom(seg, j) + 2;
+        s.time = askFrom(seg, j) + 2;
         last = answerFightStep(s, 0, null);
         expect(last?.kind).toBe("correct");
       }
@@ -236,13 +236,13 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     test("after its last click, the mechanic's last hit lands at once and the result holds", () => {
       const s = newFightState("run", fight());
       const seg = s.fight.segs[0];
-      s.t = askFrom(seg, 0);
+      s.time = askFrom(seg, 0);
       for (let j = 0; j < seg.due.length; j++) answerFightStep(s, 0, null);
       tickFight(s, 0.016, 1);
-      expect(s.t).toBeCloseTo(seg.due[seg.due.length - 1] - 0.05);
-      s.t = seg.due[seg.due.length - 1] + RESULT_HOLD - 0.1;
+      expect(s.time).toBeCloseTo(seg.due[seg.due.length - 1] - 0.05);
+      s.time = seg.due[seg.due.length - 1] + RESULT_HOLD - 0.1;
       tickFight(s, 0.016, 1);
-      expect(activeSeg(s.fight, s.t)).toBe(0);
+      expect(activeSeg(s.fight, s.time)).toBe(0);
     });
 
     test("pauses at each new mechanic when asked", () => {
@@ -277,7 +277,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     test("the prompt gives the correct move, and nothing turns red", () => {
       const s = newFightState("watch", fight());
       const seg = s.fight.segs[0];
-      s.t = seg.due[0] - 1;
+      s.time = seg.due[0] - 1;
       const p = promptOf(s);
       expect(p.text).toBe(seg.scene.steps[0].answer[0]);
       expect(p.tone).toBe("ask");
@@ -293,8 +293,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
             if (from === "end") seek(s, s.fight.end);
             seek(s, stepGoTime(s.fight, seg, j));
             tickFight(s, 0, 1);
-            expect(watchTime(seg, j) - s.t).toBeLessThanOrEqual(CAST_GO_LEAD);
-            expect(activeSeg(s.fight, s.t)).toBe(si);
+            expect(watchTime(seg, j) - s.time).toBeLessThanOrEqual(CAST_GO_LEAD);
+            expect(activeSeg(s.fight, s.time)).toBe(si);
             expect(s.results[si].length, `${from}: ${seg.title}, step ${j + 1}`).toBe(j);
           });
         });
@@ -361,8 +361,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         key = "",
         throws = new Map<Role, Stop[]>();
       const was = new Map<Role, Point>();
-      let then = s.t;
-      while (s.t < s.fight.end) {
+      let then = s.time;
+      while (s.time < s.fight.end) {
         // The routes change only with an answer, as on the fight screen.
         if (key !== s.results.map((r) => r.length).join() + s.route.length) {
           key = s.results.map((r) => r.length).join() + s.route.length;
@@ -371,17 +371,22 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
             ROLE_NAMES.map((who) => [who, ((who === s.fight.role ? s.route : routes.get(who)) ?? []).filter((x) => x.knock)]),
           );
           for (const x of [...throws.values()].flat())
-            expect(s.fight.segs[x.si]?.scene.steps[x.j]?.knock, `${s.fight.segs[x.si]?.title} step ${x.j + 1}`).toBeDefined();
+            expect(
+              s.fight.segs[x.si]?.scene.steps[x.stepIndex]?.knock,
+              `${s.fight.segs[x.si]?.title} step ${x.stepIndex + 1}`,
+            ).toBeDefined();
         }
         for (const who of ROLE_NAMES) {
           const at = playerAt(s, who, routes),
             from = was.get(who);
-          const thrown = throws.get(who)?.some((x) => x.hitTime < s.t && then < x.hitTime + THROW_TIME);
-          if (from && !thrown && dist(from, at) > walk * Math.max(1, (s.t - then) / FRAME))
-            out.push(`${who} skips ${dist(from, at).toFixed(1)} at ${s.t.toFixed(1)} s (${s.fight.segs[activeSeg(s.fight, s.t)]?.title})`);
+          const thrown = throws.get(who)?.some((x) => x.hitTime < s.time && then < x.hitTime + THROW_TIME);
+          if (from && !thrown && dist(from, at) > walk * Math.max(1, (s.time - then) / FRAME))
+            out.push(
+              `${who} skips ${dist(from, at).toFixed(1)} at ${s.time.toFixed(1)} s (${s.fight.segs[activeSeg(s.fight, s.time)]?.title})`,
+            );
           was.set(who, at);
         }
-        then = s.t;
+        then = s.time;
         step(s);
       }
       return out;
@@ -400,7 +405,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           moments = momentsOf(s);
         let k = 0;
         for (const x of skipsOf(s, (st) => {
-          st.t = moments[k++] ?? st.fight.end;
+          st.time = moments[k++] ?? st.fight.end;
         }))
           skips.add(`${role} ${choicesText(data.fullFight.rows, choices) || "random"}: ${x}`);
       }
@@ -411,7 +416,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       const skips = new Set<string>();
       for (const role of READY_ROLES) {
         const s = newFightState("run", data.fullFight.build(role, "K7Q2", data.fullFight.random));
-        const correct = new Map(correctRoute(s.fight).map((x) => [`${x.si}/${x.j}`, x.spot]));
+        const correct = new Map(correctRoute(s.fight).map((x) => [`${x.si}/${x.stepIndex}`, x.spot]));
         for (const x of skipsOf(s, (st) => {
           tickFight(st, FRAME, 1);
           // You click each step's correct spot as soon as it is asked.
@@ -428,7 +433,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     test("the cast bar fills toward the next line", () => {
       const s = newFightState("watch", fight());
       const e = s.lines[0];
-      s.t = e.t - 0.5;
+      s.time = e.time - 0.5;
       const c = castOf(s);
       expect(c.casting).toBe(true);
       expect(c.name).toBe(e.name);
@@ -444,11 +449,11 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
           if (segOpenToClick(s) !== si || s.results[si].length !== j) return;
           asked++;
           const c = castOf(s);
-          expect(c.left, `${seg.title}, step ${j + 1}`).toBe(`${(due - s.t).toFixed(1)} s to click`);
+          expect(c.left, `${seg.title}, step ${j + 1}`).toBe(`${(due - s.time).toFixed(1)} s to click`);
           expect(c.casting).toBe(true);
           // The bar fills with the ring, and is full at the step's hit.
           expect(c.fill).toBeCloseTo(promptOf(s).ring?.empty ?? -1, 5);
-          const hits = s.lines.filter((e) => Math.abs(e.t - due) < 0.05).map((e) => e.name);
+          const hits = s.lines.filter((e) => Math.abs(e.time - due) < 0.05).map((e) => e.name);
           if (hits.length > 0) expect(hits).toContain(c.name);
           expect(promptOf(s).count, "the prompt shows no time").toBe("");
           // Answer it correctly, so the next step is asked.
@@ -474,7 +479,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
         const s = newFightState("run", built);
         // Half a second before each mechanic, where no other is still on the arena.
         seek(s, seg.from - 0.5);
-        if (activeSeg(s.fight, s.t) >= 0) continue;
+        if (activeSeg(s.fight, s.time) >= 0) continue;
         between++;
         expect(promptOf(s).text).toBe(`Next mechanic: ${seg.title}`);
         const c = castOf(s);
@@ -489,7 +494,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     test("the casts in view: up to 30 seconds ahead and 2 behind, in time order", () => {
       const s = newFightState("watch", fight());
       for (const t of [0, 60, 200, 400]) {
-        s.t = t;
+        s.time = t;
         const marks = castsAhead(s);
         for (const m of marks) {
           expect(m.left).toBeLessThanOrEqual(CASTS_AHEAD);
@@ -503,11 +508,11 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       for (const choices of everyPick(data)) {
         const s = newFightState("watch", data.fullFight.build("H1", "K7Q2", choices));
         // castsAhead skips to the first line in view, so the lines must be in time order.
-        for (let k = 1; k < s.lines.length; k++) expect(s.lines[k].t).toBeGreaterThanOrEqual(s.lines[k - 1].t);
+        for (let k = 1; k < s.lines.length; k++) expect(s.lines[k].time).toBeGreaterThanOrEqual(s.lines[k - 1].time);
         for (let t = -5; t < s.fight.end + 5; t += 0.7) {
-          s.t = t;
+          s.time = t;
           for (const past of [CASTS_PAST, 10]) {
-            const every = s.lines.flatMap((e, i) => (e.t - t >= -past && e.t - t <= CASTS_AHEAD ? [i] : []));
+            const every = s.lines.flatMap((e, i) => (e.time - t >= -past && e.time - t <= CASTS_AHEAD ? [i] : []));
             expect(castsAhead(s, past).map((m) => m.i)).toEqual(every);
           }
         }
@@ -527,8 +532,8 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
       for (const choices of everyPick(data)) {
         const s = newFightState("watch", data.fullFight.build("H1", "K7Q2", choices));
         let was = new Map<number, number>();
-        for (let t = 0; t < s.lines[s.lines.length - 1].t + CASTS_PAST; t += step) {
-          s.t = t;
+        for (let t = 0; t < s.lines[s.lines.length - 1].time + CASTS_PAST; t += step) {
+          s.time = t;
           const marks = castsAhead(s);
           const places = castPositions(marks, box - end, now, gap);
           const at = new Map(marks.map((m, k) => [m.i, places[k]]));
@@ -548,7 +553,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   test("your marker's place is worked out once per moment, and moves with the clock and a new route", () => {
     const s = newFightState("watch", fight());
     for (const t of [0, 30, 50.4, 120, 300]) {
-      s.t = t;
+      s.time = t;
       const first = youAt(s);
       expect(youAt(s)).toBe(first);
       expect(first).toEqual(runnerAt(s.route, t, restOf(s.fight, s.fight.role)));
@@ -563,14 +568,14 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
 // The HUD's sizes, on casts made up here.
 describe("the HUD", () => {
   test("a cast sits by its time, and close casts are pushed apart", () => {
-    const mark = (left: number) => ({ i: 0, name: "", t: 0, cats: [], raidwide: false, cast: false, left });
+    const mark = (left: number) => ({ i: 0, name: "", time: 0, cats: [], raidwide: false, cast: false, left });
     // 330 pixels for 30 seconds after the now line at 30: 10 pixels a second.
     expect(castPositions([mark(0), mark(15), mark(30)], 330, 30, 20)).toEqual([30, 180, 330]);
     expect(castPositions([mark(5), mark(5.5)], 330, 30, 20)).toEqual([80, 100]);
   });
 
   test("a cast that went off keeps its room and gives it up as it fades", () => {
-    const mark = (left: number) => ({ i: 0, name: "", t: 0, cats: [], raidwide: false, cast: false, left });
+    const mark = (left: number) => ({ i: 0, name: "", time: 0, cats: [], raidwide: false, cast: false, left });
     // Just gone off: all its room, so the next one stays where it was pushed.
     expect(castPositions([mark(-0.001), mark(0.5)], 330, 30, 20)[1]).toBeCloseTo(50, 1);
     // Half a second into its 2-second fade: three quarters of its room.
@@ -641,17 +646,17 @@ describe("a crowd mechanic", () => {
     const before = s.fight.segs[s.fight.segs.length - 1];
     const si = s.fight.segs.length - 1;
     s.results[si] = before.due.map(() => ({ spot: [0, 0], correct: true, zone: { c: [0, 0], r: 1 }, drop: null }));
-    s.t = before.due[before.due.length - 1] + RESULT_HOLD + 0.1;
+    s.time = before.due[before.due.length - 1] + RESULT_HOLD + 0.1;
     tickFight(s, 0.016, 1);
-    expect(s.t).toBeCloseTo(buster.from - LEAD, 1);
+    expect(s.time).toBeCloseTo(buster.from - LEAD, 1);
     expect(countdownOf(s)).toEqual({ n: 3, name: "Test Buster" });
     // On the crowd mechanic the run does not skip it.
-    s.t = buster.from + 1;
-    const was = s.t;
+    s.time = buster.from + 1;
+    const was = s.time;
     expect(tickFight(s, 0.5, 1).done).toBe(false);
-    expect(s.t).toBeCloseTo(was + 0.5);
+    expect(s.time).toBeCloseTo(was + 0.5);
     // Once it has gone, nothing is left: the run ends.
-    s.t = buster.due[0] + 3.5;
+    s.time = buster.due[0] + 3.5;
     expect(tickFight(s, 0.016, 1).done).toBe(true);
   });
 });

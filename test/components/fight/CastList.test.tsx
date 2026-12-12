@@ -14,7 +14,7 @@ function showAt(timeline: React.ReactNode, t: number): HTMLElement {
   const frames = new FightFrames();
   render(<FightFrameContext value={frames}>{timeline}</FightFrameContext>);
   const s = newFightState("watch", TEST_FIGHT.fullFight.build("H1", "K7Q2", {}));
-  s.t = t;
+  s.time = t;
   for (let frame = 0; frame < 2; frame++) {
     act(() => {
       frames.run(s);

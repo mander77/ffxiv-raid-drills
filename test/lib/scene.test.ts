@@ -23,7 +23,7 @@ test("before a jump he turns to face where he jumps to", () => {
 });
 
 test("in the middle with no facing of his own, he faces the tanks, but south just after he lands there", () => {
-  const f = { lines: [{ t: 10, name: "--middle--" }] } as Fight;
+  const f = { lines: [{ time: 10, name: "--middle--" }] } as Fight;
   assert.equal(middleFacing(f, 0), FACING_TANKS, "before the pull");
   assert.equal(middleFacing(f, 10), LANDED_FACING, "as he lands");
   assert.equal(middleFacing(f, 10 + LANDED_FOR - 0.1), LANDED_FACING);

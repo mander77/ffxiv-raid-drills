@@ -192,5 +192,5 @@ export function fightLines(w1: string, w2: string, fireball: string): TimelineLi
     ...kicks(3),
     [ENRAGE, "Heartbreaker (Enrage)"],
   ];
-  return lines.map(([t, name]): TimelineLine => ({ t, name, cast: BOSS_CAST.has(name) || name.endsWith(" drops") }));
+  return lines.map(([t, name]): TimelineLine => ({ time: t, name, cast: BOSS_CAST.has(name) || name.endsWith(" drops") }));
 }

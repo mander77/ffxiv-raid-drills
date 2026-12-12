@@ -117,10 +117,10 @@ function Mechanic({ view: v, fight, seg, onGoTo, onGoToStep, onSpawns }: Mechani
 function DueIn() {
   const text = useRef<HTMLElement>(null);
   useFightFrame((s) => {
-    const si = activeSeg(s.fight, s.t);
+    const si = activeSeg(s.fight, s.time);
     const seg = si >= 0 ? s.fight.segs[si] : null;
     const j = si >= 0 ? s.results[si].length : 0;
-    const t = seg && j < seg.due.length ? `${Math.max(0, seg.due[j] - s.t).toFixed(1)} s` : "";
+    const t = seg && j < seg.due.length ? `${Math.max(0, seg.due[j] - s.time).toFixed(1)} s` : "";
     if (text.current && text.current.textContent !== t) text.current.textContent = t;
   });
   return <b ref={text} className="tabular-nums" />;
@@ -146,9 +146,9 @@ function Between({ paused, onGoTo }: BetweenProps) {
   const [now, setNow] = useState<BetweenNow>({ crowd: null, upNext: null, ability: -1 });
   const { abilities } = useFight();
   useFightFrame((s) => {
-    const crowd = crowdAt(s.fight, s.t);
-    const upNext = upcoming(s.fight, s.t) ?? null;
-    const ability = abilities.findIndex((x) => x.t >= s.t);
+    const crowd = crowdAt(s.fight, s.time);
+    const upNext = upcoming(s.fight, s.time) ?? null;
+    const ability = abilities.findIndex((x) => x.time >= s.time);
     setNow((was) => (was.crowd === crowd && was.upNext === upNext && was.ability === ability ? was : { crowd, upNext, ability }));
   });
   const { crowd, upNext } = now;
@@ -175,7 +175,7 @@ function Between({ paused, onGoTo }: BetweenProps) {
       )}
       {a && (
         <div className="space-y-1 rounded-lg border p-3 text-sm">
-          <p className="text-muted-foreground">Next ability · {clock(a.t)}</p>
+          <p className="text-muted-foreground">Next ability · {clock(a.time)}</p>
           <p className="font-semibold">{a.name}</p>
           <p className="flex items-center gap-2 text-muted-foreground">
             <CategoryIcons cats={a.cats} />

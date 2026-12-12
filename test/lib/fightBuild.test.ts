@@ -16,10 +16,10 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   test("the full fight's hits come from its ability list, and its lines carry their categories and raidwides", () => {
     const f = data.fullFight.build("H1", "K7Q2", data.fullFight.random);
     expect(f.hits).toEqual(buildHits(data.abilities, f.lines));
-    for (let k = 1; k < f.hits.length; k++) expect(f.hits[k].t).toBeGreaterThanOrEqual(f.hits[k - 1].t);
+    for (let k = 1; k < f.hits.length; k++) expect(f.hits[k].time).toBeGreaterThanOrEqual(f.hits[k - 1].time);
     for (const e of f.lines) {
-      expect(e.cats, e.name).toEqual(categoriesAt(data.abilities, e.t));
-      const raidHit = f.hits.some((h) => h.kind === "raid" && h.name === e.name && Math.abs(h.t - e.t) < 0.05);
+      expect(e.cats, e.name).toEqual(categoriesAt(data.abilities, e.time));
+      const raidHit = f.hits.some((h) => h.kind === "raid" && h.name === e.name && Math.abs(h.time - e.time) < 0.05);
       expect(e.raidwide, e.name).toBe(e.cats.includes("enrage") || raidHit);
     }
   });
@@ -47,7 +47,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   });
 
   test("a moment's phase is the phase of the ability nearest to it, and every timeline card has its phase", () => {
-    for (const a of data.abilities) expect(phaseNear(data.abilities, a.t)).toBe(a.phase);
+    for (const a of data.abilities) expect(phaseNear(data.abilities, a.time)).toBe(a.phase);
     const phases = data.phases.map((p) => p.name);
     for (const card of data.timelineCards) expect(phases, card.id).toContain(card.phase);
   });

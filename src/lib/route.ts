@@ -42,7 +42,7 @@ export interface Stop {
   si: number;
   /** The step of that segment the stop answers. -1 is another player's start spot of the
       mechanic (partyRoute.ts), which answers no step. */
-  j: number;
+  stepIndex: number;
   /** The segment's own pre-position, when it has one: a first move known in advance. */
   pre?: Point;
   /** A look-ahead step: it has an answer (the click), but nobody moves there, so the runner
@@ -114,7 +114,7 @@ export function correctRoute(f: Fight): Stop[] {
             hitTime: seg.due[j],
             showTime: showOf(seg, j),
             si,
-            j,
+            stepIndex: j,
             zone: z,
             ...(pre ? { pre } : {}),
             ...(st.lookAhead ? { lookAhead: true } : {}),
@@ -126,25 +126,25 @@ export function correctRoute(f: Fight): Stop[] {
     .sort((a, b) => a.hitTime - b.hitTime);
 }
 
-/** Your own clicks as a route, for the run. `j` is the step each click
-    answered, and `t` is when you clicked. Only your clicks move the marker, so it takes no
+/** Your own clicks as a route, for the run. `stepIndex` is the step each click
+    answered, and `time` is when you clicked. Only your clicks move the marker, so it takes no
     pre-position of its own: that could show where a mechanic starts before you click. */
-export function clickRoute(f: Fight, clicks: Array<{ si: number; j: number; spot: Point; t?: number }>): Stop[] {
+export function clickRoute(f: Fight, clicks: Array<{ si: number; stepIndex: number; spot: Point; time?: number }>): Stop[] {
   return clicks
     .flatMap((c): Stop[] => {
       const seg = f.segs[c.si],
-        hit = seg?.due[c.j];
+        hit = seg?.due[c.stepIndex];
       return seg && hit != null
         ? [
             {
               spot: c.spot,
               hitTime: hit,
-              showTime: showOf(seg, c.j),
+              showTime: showOf(seg, c.stepIndex),
               si: c.si,
-              j: c.j,
-              ...(c.t != null ? { clickTime: c.t, straight: true } : {}),
-              lookAhead: seg.scene.steps[c.j]?.lookAhead,
-              ...knockOf(seg.scene.steps[c.j]?.knock, seg.quarterTurns),
+              stepIndex: c.stepIndex,
+              ...(c.time != null ? { clickTime: c.time, straight: true } : {}),
+              lookAhead: seg.scene.steps[c.stepIndex]?.lookAhead,
+              ...knockOf(seg.scene.steps[c.stepIndex]?.knock, seg.quarterTurns),
             },
           ]
         : [];

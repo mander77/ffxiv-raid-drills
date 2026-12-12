@@ -12,7 +12,7 @@ const FIGHT = TEST_FIGHT.fullFight.build("H1", "K7Q2", {});
 /** The panel at fight time t, after one frame of the fight clock. */
 function panelAt(t: number) {
   const s = newFightState("watch", FIGHT, { paused: true });
-  s.t = t;
+  s.time = t;
   const onGoTo = vi.fn();
   const frame = renderOnClock(<FightPanel view={viewOf(s)} fight={FIGHT} onGoTo={onGoTo} onGoToStep={() => {}} onSpawns={() => {}} />);
   frame(s);
@@ -48,7 +48,7 @@ test("at the end of the mechanic before a crowd mechanic, Next goes to the crowd
   const buster = FIGHT.crowd?.[0];
   const last = FIGHT.segs[FIGHT.segs.length - 1];
   const s = newFightState("watch", FIGHT, { paused: true });
-  s.t = last.due[last.due.length - 1] + 1;
+  s.time = last.due[last.due.length - 1] + 1;
   s.results[FIGHT.segs.length - 1] = last.due.map(() => ({ spot: [0, 0], correct: true, zone: { c: [0, 0], r: 1 }, drop: null }));
   const onGoTo = vi.fn();
   const frame = renderOnClock(<FightPanel view={viewOf(s)} fight={FIGHT} onGoTo={onGoTo} onGoToStep={() => {}} onSpawns={() => {}} />);

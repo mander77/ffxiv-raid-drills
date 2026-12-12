@@ -36,7 +36,8 @@ export interface Picture {
 }
 
 export interface Option {
-  t: string;
+  /** The answer, as its button shows it. */
+  text: string;
   correct?: boolean;
 }
 export interface Question {

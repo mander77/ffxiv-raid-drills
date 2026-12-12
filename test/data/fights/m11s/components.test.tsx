@@ -33,7 +33,7 @@ describe("CastList", () => {
     const frames = new FightFrames();
     render(<FightFrameContext value={frames}>{timeline}</FightFrameContext>);
     const s = newFightState("watch", buildFight("H1", "K7Q2"));
-    s.t = t;
+    s.time = t;
     for (let frame = 0; frame < 2; frame++) {
       act(() => {
         frames.run(s);
@@ -200,7 +200,7 @@ describe("MechanicList", () => {
 describe("TimelinePicture", () => {
   const CARD = [...TIMELINE_CARDS].sort(inFightOrder)[0];
   const ROW = timelineRowOf(CARD) ?? -1;
-  const CORRECT = CARD.build("H1").options.find((o) => o.correct)?.t ?? "";
+  const CORRECT = CARD.build("H1").options.find((o) => o.correct)?.text ?? "";
 
   test("before the answer the coming rows hide their names; after it, they show", () => {
     const { rerender } = render(<TimelinePicture row={ROW} time={CARD.time} answered={false} correctName={CORRECT} />, { fight: M11S });

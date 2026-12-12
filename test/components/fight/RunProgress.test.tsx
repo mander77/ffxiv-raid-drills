@@ -12,10 +12,10 @@ test("the run's progress counts mechanics", () => {
   const n = s.fight.segs.length;
   frame(s);
   assert.ok(screen.getByText(`Mechanic 1 of ${n}`));
-  s.t = s.fight.segs[1].from;
+  s.time = s.fight.segs[1].from;
   frame(s);
   assert.ok(screen.getByText(`Mechanic 2 of ${n}`));
-  s.t = s.fight.end;
+  s.time = s.fight.end;
   frame(s);
   assert.ok(screen.getByText(`Mechanic ${n} of ${n}`));
 });

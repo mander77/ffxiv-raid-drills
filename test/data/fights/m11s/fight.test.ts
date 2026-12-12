@@ -75,12 +75,12 @@ test("Practice's second towers still mark where you ended the last round", () =>
 test("every click is due on a timeline line, and the lines run in time order", { timeout: MANY_FIGHTS_TIMEOUT }, ({ fights }) => {
   eachFight(fights("H1"), (f) => {
     f.lines.forEach((e, j) => {
-      assert.isAtLeast(e.t, j ? f.lines[j - 1].t : 0, e.name);
+      assert.isAtLeast(e.time, j ? f.lines[j - 1].time : 0, e.name);
     });
     for (const seg of f.segs)
       for (const d of seg.due)
         assert.ok(
-          f.lines.some((e) => Math.abs(e.t - d) < 0.05),
+          f.lines.some((e) => Math.abs(e.time - d) < 0.05),
           `${seg.title}: nothing on the timeline at ${d}`,
         );
   });
@@ -121,7 +121,7 @@ test("the arena is split from Flatliner until the Crown of Arcadia that joins it
     const split = f.platforms?.split;
     if (!split) throw new Error("M11S splits the arena");
     assert.deepEqual(
-      split.map((t) => f.lines.find((e) => Math.abs(e.t - t) < 0.05)?.name),
+      split.map((t) => f.lines.find((e) => Math.abs(e.time - t) < 0.05)?.name),
       ["Flatliner", "Crown of Arcadia"],
     );
     for (const seg of f.segs) {

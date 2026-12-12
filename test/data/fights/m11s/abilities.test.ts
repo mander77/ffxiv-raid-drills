@@ -17,7 +17,7 @@ const FIGHTS = FEW_FIGHT_CASES.map(({ code, choices }) => ({
 
 test("the ability list runs in time order, and every row says what it does", () => {
   ABILITIES.forEach((a, i) => {
-    if (i) assert.isAtLeast(a.t, ABILITIES[i - 1].t, `${a.name} comes before ${ABILITIES[i - 1].name}`);
+    if (i) assert.isAtLeast(a.time, ABILITIES[i - 1].time, `${a.name} comes before ${ABILITIES[i - 1].name}`);
     assert.isAbove(a.note.length, 10, `${a.name} has no note`);
   });
 });
@@ -32,10 +32,10 @@ test("every drill a stretch of the full fight names exists", () => {
 test("every row is on the fight clock, at the fight clock's time", () => {
   for (const { name, fight: f } of FIGHTS)
     for (const a of ABILITIES) {
-      assert.isBelow(a.t, f.end, `${name}: ${a.name} is after the end of the fight clock`);
+      assert.isBelow(a.time, f.end, `${name}: ${a.name} is after the end of the fight clock`);
       assert.ok(
-        f.lines.some((e) => Math.abs(e.t - a.t) < 0.05),
-        `${name}: ${a.name} at ${a.t} is not a line on the fight timeline`,
+        f.lines.some((e) => Math.abs(e.time - a.time) < 0.05),
+        `${name}: ${a.name} at ${a.time} is not a line on the fight timeline`,
       );
     }
 });
@@ -43,7 +43,7 @@ test("every row is on the fight clock, at the fight clock's time", () => {
 test("the enrage is the last line of the fight, and the clock ends just after it", () => {
   for (const { name, fight: f } of FIGHTS) {
     const last = f.lines[f.lines.length - 1];
-    assert.equal(last.t, ENRAGE, `${name}: the last timeline line is the enrage`);
+    assert.equal(last.time, ENRAGE, `${name}: the last timeline line is the enrage`);
     assert.isAbove(f.end, ENRAGE, `${name}: the clock ends after the enrage`);
     assert.equal(f.end, FIGHT_END, name);
   }
@@ -57,7 +57,7 @@ test("the hit rules in the ability list make the fight's hits", () => {
     [1, 2, 3, 4, 5, 6, 7].map((n) => `Dance of Domination ${n}`),
   );
   assert.ok(dance.every((h) => h.kind === "raid"));
-  for (const h of dance) assert.equal(h.t, cactbot(h.name as LineName), `${h.name} is at its cactbot line`);
+  for (const h of dance) assert.equal(h.time, cactbot(h.name as LineName), `${h.name} is at its cactbot line`);
   assert.notOk(
     hits.some((h) => h.name === "Dance of Domination Trophy"),
     "the Trophy cast does no damage: the first hit is Dance of Domination 1",
@@ -67,18 +67,19 @@ test("the hit rules in the ability list make the fight's hits", () => {
   assert.ok(kicks.every((h) => h.kind === "shared"));
   const massive = hits.filter((h) => h.name.startsWith("Massive Meteor"));
   assert.deepEqual(
-    massive.map((h) => [h.kind, h.t]),
+    massive.map((h) => [h.kind, h.time]),
     [["shared", 446.4]],
     "one shared hit, at cactbot's first",
   );
   assert.equal(hits[hits.length - 1].kind, "enrage");
   hits.forEach((h, i) => {
-    if (i) assert.isAtLeast(h.t, hits[i - 1].t, "hits run in time order");
+    if (i) assert.isAtLeast(h.time, hits[i - 1].time, "hits run in time order");
   });
 });
 
 test("every hit of the full fight is at a cactbot line", () => {
   const times = new Set<number>(CACTBOT_LINES.map((l) => l.t));
   for (const { name, fight } of FIGHTS)
-    for (const h of buildHits(ABILITIES, fight.lines)) assert.ok(times.has(h.t), `${name}: ${h.name} at ${h.t} is not a cactbot line`);
+    for (const h of buildHits(ABILITIES, fight.lines))
+      assert.ok(times.has(h.time), `${name}: ${h.name} at ${h.time} is not a cactbot line`);
 });

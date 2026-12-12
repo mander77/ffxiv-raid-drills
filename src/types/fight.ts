@@ -6,9 +6,9 @@ import type { Overlay, Reach } from "./overlays";
 import type { Role } from "./party";
 import type { CircleZone, PlatformSide, Point } from "./zones";
 
-/** One line on the fight timeline: `name` happens at `t`, in seconds into the fight. */
+/** One line on the fight timeline: `name` happens at `time`, in seconds into the fight. */
 export interface TimelineLine {
-  t: number;
+  time: number;
   name: string;
   cast?: boolean;
 }
@@ -59,7 +59,7 @@ export interface FightSeg {
   /** When the scene's tethers a player takes (Scene.tethers.take) show on the fight clock: from
       `from` until `until`, the hit that resolves them. For a scene with no step due at that hit
       (Meteorain's sets, for the job types that do not take a tether). Left out, they show from their
-      step and go at the hit of the scene's `tethers.resolve`. */
+      step and go at the hit of the scene's `tethers.resolveStep`. */
   tethers?: { from: number; until: number };
 }
 
@@ -73,7 +73,7 @@ export type TankSpots = Readonly<Record<"MT" | "OT", Point>>;
 /** One hit of the full fight, which the clock shows when it passes it. */
 export interface Hit {
   /** When it lands, in seconds into the fight. */
-  t: number;
+  time: number;
   /** The ability's name, as the hit label shows it. */
   name: string;
   /** How the arena shows it. */

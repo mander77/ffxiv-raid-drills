@@ -128,10 +128,10 @@ export function LiveArena({ scene: sc, quarterTurns, results, showLast, hint, on
           <>
             {drawn.drops.map((d) =>
               "leave" in d ? (
-                <Shape key={`leave-${d.step}`} overlay={d.leave} />
+                <Shape key={`leave-${d.stepIndex}`} overlay={d.leave} />
               ) : (
                 <circle
-                  key={`drop-${d.step}`}
+                  key={`drop-${d.stepIndex}`}
                   className={cn("drop", d.fading && "fading")}
                   cx={round2(d.at[0])}
                   cy={round2(d.at[1])}

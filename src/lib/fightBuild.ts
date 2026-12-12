@@ -27,22 +27,22 @@ const SAME = 0.05;
 
 /** The categories of the abilities at t seconds, for a line of the fight timeline. */
 export const categoriesAt = (abilities: readonly Ability[], t: number): Category[] => [
-  ...new Set(abilities.filter((a) => Math.abs(a.t - t) < SAME).flatMap((a) => a.cats)),
+  ...new Set(abilities.filter((a) => Math.abs(a.time - t) < SAME).flatMap((a) => a.cats)),
 ];
 
 /** The phase of the ability nearest to t seconds: a timeline card's phase. Timeline times are
     rounded to the second, so a row at the start of a phase can sit a fraction before the phase's
     exact first time; comparing it with the phase bounds would put it in the phase before. */
 export function phaseNear(abilities: readonly (Ability & { phase: Phase })[], t: number): Phase {
-  return abilities.reduce((best, a) => (Math.abs(a.t - t) < Math.abs(best.t - t) ? a : best)).phase;
+  return abilities.reduce((best, a) => (Math.abs(a.time - t) < Math.abs(best.time - t) ? a : best)).phase;
 }
 
 /** The abilities that row i of the Cheat Sheet's timeline covers: from its time to the next
     row's time. The rows' times are rounded cast starts, so each bound is a second early. */
 export function tlAbilities(abilities: readonly Ability[], timeline: readonly TimelineRow[], i: number): Ability[] {
-  const t0 = sec(timeline[i].t) - 1;
-  const t1 = i + 1 < timeline.length ? sec(timeline[i + 1].t) - 1 : Number.POSITIVE_INFINITY;
-  return abilities.filter((a) => a.t >= t0 && a.t < t1);
+  const t0 = sec(timeline[i].time) - 1;
+  const t1 = i + 1 < timeline.length ? sec(timeline[i + 1].time) - 1 : Number.POSITIVE_INFINITY;
+  return abilities.filter((a) => a.time >= t0 && a.time < t1);
 }
 
 /** Row i's categories, in the order of the colour key, so it shows the same marks as the ability
@@ -54,7 +54,7 @@ export function timelineCategories(abilities: readonly Ability[], timeline: read
 
 /** One way an ability makes hits: its hits when the rule fits it, else null. `next` is when the
     next ability starts. */
-type HitFinder = (a: Ability, next: number, lines: readonly Pick<TimelineLine, "t" | "name">[]) => Hit[] | null;
+type HitFinder = (a: Ability, next: number, lines: readonly Pick<TimelineLine, "time" | "name">[]) => Hit[] | null;
 
 /** How an ability makes hits, in order: the first that fits it gives its hits, so the order is
     part of the rule.
@@ -73,42 +73,42 @@ const HIT_FINDERS: readonly HitFinder[] = [
     const prefix = `${rule.lines} `;
     const isHit = (name: string): boolean => name.startsWith(prefix) && /^\d+$/.test(name.slice(prefix.length));
     return lines
-      .filter((e) => e.t >= a.t && e.t < next && isHit(e.name))
+      .filter((e) => e.time >= a.time && e.time < next && isHit(e.name))
       .map((e) => ({
-        t: e.t,
+        time: e.time,
         name: e.name,
         kind: rule.shared ? "shared" : a.cats.includes("raid") ? "raid" : "aoe",
         cat: a.cats[0] ?? "spot",
         ...(rule.area ? { area: rule.area } : {}),
       }));
   },
-  (a) => (a.cats.includes("enrage") ? [{ t: a.t, name: a.name, kind: "enrage", cat: "enrage" }] : null),
+  (a) => (a.cats.includes("enrage") ? [{ time: a.time, name: a.name, kind: "enrage", cat: "enrage" }] : null),
   (a) => {
     if (!a.hit?.times) return null;
     const cat = a.cats[0] ?? "raid";
-    return a.hit.times.map(({ t, name }) => ({ t, name, kind: cat === "raid" ? "raid" : "aoe", cat }));
+    return a.hit.times.map(({ time, name }) => ({ time, name, kind: cat === "raid" ? "raid" : "aoe", cat }));
   },
-  (a) => (a.cats.includes("raid") ? [{ t: a.t, name: a.name, kind: "raid", cat: "raid" }] : null),
-  (a) => (a.cats.includes("tank") ? [{ t: a.t, name: a.name, kind: "tank", cat: "tank" }] : null),
-  (a) => (a.hit?.shared ? [{ t: a.t, name: a.name, kind: "shared", cat: a.cats[0] ?? "target" }] : null),
+  (a) => (a.cats.includes("raid") ? [{ time: a.time, name: a.name, kind: "raid", cat: "raid" }] : null),
+  (a) => (a.cats.includes("tank") ? [{ time: a.time, name: a.name, kind: "tank", cat: "tank" }] : null),
+  (a) => (a.hit?.shared ? [{ time: a.time, name: a.name, kind: "shared", cat: a.cats[0] ?? "target" }] : null),
   (a) =>
     a.cats.includes("target") || a.cats.includes("dodge")
-      ? [{ t: a.t, name: a.name, kind: "aoe", cat: a.cats.includes("target") ? "target" : "dodge" }]
+      ? [{ time: a.time, name: a.name, kind: "aoe", cat: a.cats.includes("target") ? "target" : "dodge" }]
       : null,
 ];
 
 /** Every hit of the fight, in time order, from the ability list, its hit rule (Ability.hit, read by HIT_FINDERS) and the
     fight's timeline lines. */
-export function buildHits(abilities: readonly Ability[], lines: readonly Pick<TimelineLine, "t" | "name">[]): Hit[] {
+export function buildHits(abilities: readonly Ability[], lines: readonly Pick<TimelineLine, "time" | "name">[]): Hit[] {
   const hits = abilities.flatMap((a, i) => {
-    const next = abilities[i + 1]?.t ?? Number.POSITIVE_INFINITY;
+    const next = abilities[i + 1]?.time ?? Number.POSITIVE_INFINITY;
     for (const find of HIT_FINDERS) {
       const found = find(a, next, lines);
       if (found) return found;
     }
     return [];
   });
-  return hits.sort((a, b) => a.t - b.t);
+  return hits.sort((a, b) => a.time - b.time);
 }
 
 /** What the engine reads from a fight to finish its build: its ability list, its arena (the
@@ -122,9 +122,10 @@ export type FightRules = Pick<FightData, "abilities" | "arena"> & { fullFight: P
     hit of raid damage (the "raid" category, as the Timeline marks it), or the enrage. */
 export function finishFight(f: FightBuild, role: Role, rules: FightRules): Fight {
   const hits = buildHits(rules.abilities, f.lines);
-  const raidHit = (e: TimelineLine): boolean => hits.some((h) => h.kind === "raid" && h.name === e.name && Math.abs(h.t - e.t) < SAME);
+  const raidHit = (e: TimelineLine): boolean =>
+    hits.some((h) => h.kind === "raid" && h.name === e.name && Math.abs(h.time - e.time) < SAME);
   const lines = f.lines.map((e) => {
-    const cats = categoriesAt(rules.abilities, e.t);
+    const cats = categoriesAt(rules.abilities, e.time);
     return { ...e, cats, raidwide: cats.includes("enrage") || raidHit(e) };
   });
   const { hitbox, melee, rockR } = rules.arena;

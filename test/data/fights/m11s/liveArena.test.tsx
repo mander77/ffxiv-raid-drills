@@ -734,13 +734,13 @@ test(
           // Each frame: every rock on the floor is drawn, in the picture of the last view change.
           const onFloor = (when: string): void => {
             for (const [rock, from, to] of ON_FLOOR)
-              if (s.t > from + 0.01 && s.t < to - 0.01) assert.isTrue(now.has(rock), `${name}, ${when}: the ${rock} rock is missing`);
+              if (s.time > from + 0.01 && s.time < to - 0.01) assert.isTrue(now.has(rock), `${name}, ${when}: the ${rock} rock is missing`);
           };
-          while (s.t < end) {
+          while (s.time < end) {
             tickFight(s, 0.05, 1);
             const v = viewOf(s);
             if (v.key === key) {
-              onFloor(`t=${s.t.toFixed(2)}`);
+              onFloor(`t=${s.time.toFixed(2)}`);
               continue;
             }
             key = v.key;
@@ -748,9 +748,9 @@ test(
             const same = JSON.stringify([v.scene.overlays, v.scene.steps.map((st) => st.reveal), v.results, v.showLast, v.quarterTurns]);
             const rocks = drawn.get(same) ?? drawnRocks(props);
             drawn.set(same, rocks);
-            check(rocks, `t=${s.t.toFixed(2)}`);
+            check(rocks, `t=${s.time.toFixed(2)}`);
             now = rocks;
-            onFloor(`t=${s.t.toFixed(2)}`);
+            onFloor(`t=${s.time.toFixed(2)}`);
           }
         }
   },

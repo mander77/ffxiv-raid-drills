@@ -5,7 +5,7 @@ import { assert, test, vi } from "vitest";
 import { CastButton } from "../../../src/components/fight/CastButton";
 import type { CastMark } from "../../../src/lib/fight";
 
-const MARK = { i: 0, name: "Crown of Arcadia", t: 42 } as CastMark;
+const MARK = { i: 0, name: "Crown of Arcadia", time: 42 } as CastMark;
 
 test("in the player it is a button that goes to the cast's time", async () => {
   const onGoTo = vi.fn();

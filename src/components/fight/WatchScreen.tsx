@@ -57,8 +57,8 @@ export function WatchScreen({ fight, you: role, startTime, speed, onSpeed, onDon
   function goToNextSeg(): boolean {
     const s = clockRef.current;
     if (!s.paused) return false;
-    const si = activeSeg(s.fight, s.t);
-    const on = si >= 0 ? s.fight.segs[si] : crowdAt(s.fight, s.t);
+    const si = activeSeg(s.fight, s.time);
+    const on = si >= 0 ? s.fight.segs[si] : crowdAt(s.fight, s.time);
     const upNext = on ? nextMechanic(s.fight, on) : null;
     if (!upNext || (si >= 0 && s.results[si].length < s.fight.segs[si].due.length)) return false;
     goToSeg(upNext);
@@ -76,7 +76,7 @@ export function WatchScreen({ fight, you: role, startTime, speed, onSpeed, onDon
         pauseClock(s, true);
       } else {
         pauseClock(s, pausedBeforeHold.current);
-        onPause?.(s.paused ? s.t : null);
+        onPause?.(s.paused ? s.time : null);
       }
       refresh();
     },
@@ -87,7 +87,7 @@ export function WatchScreen({ fight, you: role, startTime, speed, onSpeed, onDon
   // a mechanic, Enter goes to the next one.
   useFightKeys({
     onPlayPause: togglePause,
-    onSkip: (seconds) => seekTo(clockRef.current.t + seconds),
+    onSkip: (seconds) => seekTo(clockRef.current.time + seconds),
     onEnter: goToNextSeg,
   });
 
@@ -117,7 +117,7 @@ export function WatchScreen({ fight, you: role, startTime, speed, onSpeed, onDon
             onSpeed={onSpeed}
             settings={settings}
             onRestart={restart}
-            onNewFight={() => onNewFight(clockRef.current.t)}
+            onNewFight={() => onNewFight(clockRef.current.time)}
           />
         }
         list={(place) => <CastList {...place} controls={castControls} />}

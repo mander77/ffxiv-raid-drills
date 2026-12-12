@@ -8,7 +8,7 @@ test("a hit's label names the hit, out of a screen reader's way: hits can come 0
     <HitLabel
       hit={{
         n: 1,
-        hit: { t: 10, name: "Crown of Arcadia", kind: "raid", cat: "raid" },
+        hit: { time: 10, name: "Crown of Arcadia", kind: "raid", cat: "raid" },
         at: [50, 50],
         tanks: { MT: [50, 30], OT: [50, 20] },
       }}

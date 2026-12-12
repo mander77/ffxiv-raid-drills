@@ -21,7 +21,7 @@ function drawBar(props: Partial<FightPlayBarProps> = {}, t?: number) {
   );
   if (t !== undefined) {
     const s = newFightState("watch", FIGHT, { paused: true });
-    s.t = t;
+    s.time = t;
     frame(s);
   }
   return on;

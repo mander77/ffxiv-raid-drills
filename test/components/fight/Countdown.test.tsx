@@ -13,10 +13,10 @@ test("the countdown shows 3-2-1 and the next mechanic before it, then goes", () 
   frame(s);
   assert.ok(screen.getByText("3"));
   assert.ok(screen.getByText(first.title));
-  s.t = first.from - 0.5;
+  s.time = first.from - 0.5;
   frame(s);
   assert.ok(screen.getByText("1"));
-  s.t = first.from;
+  s.time = first.from;
   frame(s);
   assert.equal(screen.queryByText(first.title), null);
 });
@@ -24,7 +24,7 @@ test("the countdown shows 3-2-1 and the next mechanic before it, then goes", () 
 test("the countdown stays away on the player", () => {
   const frame = renderOnClock(<Countdown />);
   const s = newFightState("watch", TEST_FIGHT.fullFight.build("H1", "K7Q2", {}));
-  s.t = s.fight.segs[0].from - LEAD;
+  s.time = s.fight.segs[0].from - LEAD;
   frame(s);
   assert.equal(screen.queryByText(s.fight.segs[0].title), null);
 });

@@ -35,8 +35,8 @@ test("each timeline row has what you do under its mechanic, and in its own colum
   for (const [i, line] of TEST_FIGHT.timeline.entries()) {
     const [time, mechanic, whatYouDo] = within(rows[i]).getAllByRole("cell");
     const job = line.job("H2")[0];
-    assert.equal(time.textContent, line.t);
-    assert.ok(within(mechanic).getByText(line.n));
+    assert.equal(time.textContent, line.time);
+    assert.ok(within(mechanic).getByText(line.name));
     assert.equal(within(mechanic).getByRole("listitem").textContent, job);
     assert.equal(within(whatYouDo).getByRole("listitem").textContent, job);
   }

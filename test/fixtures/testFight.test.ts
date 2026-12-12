@@ -96,7 +96,7 @@ const PARTS: readonly [string, (seg: FightSeg) => unknown][] = [
   ["your tether", (seg) => seg.scene.tethers?.you],
   ["a tether a player takes", (seg) => seg.scene.tethers?.take],
   ["the other players' tethers", (seg) => seg.scene.tethers?.party],
-  ["tethers that resolve at a step's hit", (seg) => seg.scene.tethers?.resolve != null],
+  ["tethers that resolve at a step's hit", (seg) => seg.scene.tethers?.resolveStep != null],
 ];
 
 test.each(PARTS)("the test fight has %s", (_name, part) => {

@@ -106,11 +106,11 @@ export function useFightClock({
   const onFrame = useEffectEvent((dt: number) => {
     if (ended.current) return;
     const s = clockRef.current;
-    const was = s.t;
+    const was = s.time;
     const tick = tickFight(s, dt, speed);
     // Paused, nothing moves, so the frame is skipped, unless a part of the screen asked for one
     // (frames.dirty). A seek, an answer or a click draws at once (refresh), so it needs no frame.
-    const still = s.paused && s.t === was && tick.hits.length === 0 && tick.answers.length === 0 && !tick.done;
+    const still = s.paused && s.time === was && tick.hits.length === 0 && tick.answers.length === 0 && !tick.done;
     if (still && !frames.dirty) return;
     const last = tick.hits.at(-1);
     if (last) {
@@ -118,7 +118,7 @@ export function useFightClock({
       const at: Point = v.boss ? [v.boss.x, v.boss.y] : CENTER;
       // The clock moves on before React runs the updater, so the tanks are read now.
       const tanks = tanksAt(s);
-      const si = activeSeg(s.fight, s.t);
+      const si = activeSeg(s.fight, s.time);
       setHit((was) => ({ n: (was?.n ?? 0) + 1, hit: last, at, tanks, si }));
     }
     for (const a of tick.answers) onAnswer?.(a);
@@ -148,7 +148,7 @@ export function useFightClock({
     built.current = next;
     const was = clockRef.current;
     const s = newClock(next, was.paused);
-    seek(s, was.t);
+    seek(s, was.time);
     clockRef.current = s;
     refresh();
   });
@@ -157,13 +157,13 @@ export function useFightClock({
   function togglePause(): void {
     const s = clockRef.current;
     pauseClock(s, !s.paused);
-    onPause?.(s.paused ? s.t : null);
+    onPause?.(s.paused ? s.time : null);
     refresh();
   }
   function seekTo(t: number): void {
     const s = clockRef.current;
     seek(s, t);
-    if (s.paused) onPause?.(s.t);
+    if (s.paused) onPause?.(s.time);
     refresh();
   }
   function pauseAt(t: number): void {

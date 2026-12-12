@@ -87,7 +87,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     for (const code of ["K7Q2", "5MPA", "ZZ99", "HECT"]) {
       const f = data.fullFight.build("H1", code, data.fullFight.random);
       const correct = correctRoute(f);
-      const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null);
+      const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.stepIndex === j) ?? null);
       let quiet = 0;
       const split = f.platforms?.split;
       if (!split) throw new Error("the fight splits the arena");

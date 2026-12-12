@@ -56,16 +56,16 @@ const ECL_BAITER_JOB = [
 ];
 export const TIMELINE: readonly TimelineRow[] = [
   {
-    t: at("Crown of Arcadia"),
-    n: "Crown of Arcadia",
+    time: at("Crown of Arcadia"),
+    name: "Crown of Arcadia",
     job: (role) => [
       "Physical raidwide.",
       byJobType(role, { Healer: "Mitigate it, then heal the party.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
     ],
   },
   {
-    t: at("Raw Steel Trophy (Scythe/Axe)"),
-    n: "Raw Steel Trophy (Axe or Scythe)",
+    time: at("Raw Steel Trophy (Scythe/Axe)"),
+    name: "Raw Steel Trophy (Axe or Scythe)",
     job: (role) => [
       `Hits land at ${at("Raw Steel (Axe)")} to ${at("Heavy Hitter (Scythe)/Impact x6 (Axe)")}.`,
       ...byJobType(role, {
@@ -80,8 +80,8 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Trophy Weapons"),
-    n: "Trophy Weapons, Then Assault Evolved",
+    time: at("Trophy Weapons"),
+    name: "Trophy Weapons, Then Assault Evolved",
     job: (role) => [
       `Weapon hits at ${at("Assault Evolved 1")}, ${at("Assault Evolved 2")} and ${at("Assault Evolved 3")}.`,
       "The weapon he faces goes first, then clockwise.",
@@ -90,8 +90,8 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Trophy Weapons", 2),
-    n: "Trophy Weapons and Void Stardust",
+    time: at("Trophy Weapons", 2),
+    name: "Trophy Weapons and Void Stardust",
     job: (role) => [
       "Bait 3 puddles from north, each just outside the last, clockwise, in max melee.",
       `At ${at("Comet/Crushing Comet?")}: a spread (Comet) or a Party Stack on a healer (Crushing Comet).`,
@@ -102,8 +102,8 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Assault Evolved", 2),
-    n: "Assault Evolved (Second Set)",
+    time: at("Assault Evolved", 2),
+    name: "Assault Evolved (Second Set)",
     after: "Trophy Weapons, Then Assault Evolved",
     job: () => [
       "The weapon with its flat side square to the boss goes first, then clockwise.",
@@ -111,8 +111,8 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Cometite 1", 2),
-    n: "Void Stardust (Second Time)",
+    time: at("Cometite 1", 2),
+    name: "Void Stardust (Second Time)",
     after: "Trophy Weapons and Void Stardust",
     job: () => [
       "Puddles start right after the third weapon, directly behind the boss.",
@@ -122,8 +122,8 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Crown of Arcadia", 2),
-    n: "Crown of Arcadia",
+    time: at("Crown of Arcadia", 2),
+    name: "Crown of Arcadia",
     job: (role) => [
       "Raidwide.",
       byJobType(role, {
@@ -135,8 +135,8 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Dance of Domination Trophy"),
-    n: "Dance of Domination Trophy",
+    time: at("Dance of Domination Trophy"),
+    name: "Dance of Domination Trophy",
     job: (role) => [
       `Seven raidwide hits from ${at("Dance of Domination 1")} to ${at("Dance of Domination 7")}. The last one is the biggest.`,
       `Pair Stacks at ${at("Eye of the Hurricane")}: you go relative ` +
@@ -154,8 +154,8 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Raw Steel Trophy Axe", 2),
-    n: "Raw Steel Trophy (Second Time)",
+    time: at("Raw Steel Trophy Axe", 2),
+    name: "Raw Steel Trophy (Second Time)",
     after: "Raw Steel Trophy (Axe or Scythe)",
     job: (role) => [
       "The opposite of the first one.",
@@ -164,8 +164,8 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Charybdistopia"),
-    n: "Charybdistopia",
+    time: at("Charybdistopia"),
+    name: "Charybdistopia",
     job: (role) => [
       "Every player goes to 1 HP.",
       byJobType(role, {
@@ -177,16 +177,16 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Ultimate Trophy Weapons"),
-    n: "Ultimate Trophy Weapons",
+    time: at("Ultimate Trophy Weapons"),
+    name: "Ultimate Trophy Weapons",
     job: (role) => [
       `Six weapons from ${at("Assault Evolved 1", 3)} to ${at("Assault Evolved 6")}.`,
       ...byJobType(role, { Healer: ["Use strong heals here."], Melee: [], Ranged: [], Tank: [] }),
     ],
   },
   {
-    t: at("Powerful Gust"),
-    n: "Powerful Gust (Tornadoes)",
+    time: at("Powerful Gust"),
+    name: "Powerful Gust (Tornadoes)",
     job: (role) => [
       "Bait your tornado: " +
         byRole(role, {
@@ -202,10 +202,10 @@ export const TIMELINE: readonly TimelineRow[] = [
         ".",
     ],
   },
-  { t: at("One and Only"), n: "One and Only", job: () => ["Heavy raidwide.", "Mitigate it."] },
+  { time: at("One and Only"), name: "One and Only", job: () => ["Heavy raidwide.", "Mitigate it."] },
   {
-    t: at("Great Wall of Fire (castbar)"),
-    n: "Great Wall of Fire",
+    time: at("Great Wall of Fire (castbar)"),
+    name: "Great Wall of Fire",
     job: (role) => [
       "Two Tank Busters. MT takes both with an invuln.",
       ...byJobType(role, { Healer: ["Shield and heal the MT."], Melee: [], Ranged: [], Tank: WALL_INVULN_RULE }),
@@ -214,13 +214,13 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Orbital Omen (castbar)"),
-    n: "Orbital Omen and Fire and Fury",
+    time: at("Orbital Omen (castbar)"),
+    name: "Orbital Omen and Fire and Fury",
     job: (role) => [role === "MT" ? "Keep the boss facing north." : "The boss faces north.", ORBITAL_DODGE, ORBITAL_CROSS],
   },
   {
-    t: at("Meteorain"),
-    n: "Meteorain",
+    time: at("Meteorain"),
+    name: "Meteorain",
     job: (role) => [
       `Line Stacks at ${at("Fearsome Fireball")}, ${at("Fearsome Fireball", 2)}, ${at("Fearsome Fireball", 3)} and ${at("Fearsome Fireball", 4)}.`,
       ...byJobType(role, {
@@ -235,10 +235,10 @@ export const TIMELINE: readonly TimelineRow[] = [
       })(),
     ],
   },
-  { t: at("Triple Tyrannhilation"), n: "Triple Tyrannhilation", job: () => ["Three hits.", ...TRIPLE_RULE] },
+  { time: at("Triple Tyrannhilation"), name: "Triple Tyrannhilation", job: () => ["Three hits.", ...TRIPLE_RULE] },
   {
-    t: at("Flatliner (split)"),
-    n: "Flatliner",
+    time: at("Flatliner (split)"),
+    name: "Flatliner",
     job: (role) => [
       "Raidwide that splits the arena.",
       "Mitigate it.",
@@ -257,8 +257,8 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Majestic Meteor"),
-    n: "Majestic Meteor",
+    time: at("Majestic Meteor"),
+    name: "Majestic Meteor",
     job: (role) => [
       `Towers at ${at("Explosion", 6)} and ${at("Explosion", 7)}.`,
       `Fire Breath at ${at("Majestic Meteowrath/Majestic Meteorain/Fire Breath")} and ${at("Majestic Meteowrath/Majestic Meteorain/Fire Breath", 2)}.`,
@@ -268,8 +268,8 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Massive Meteor (castbar)"),
-    n: "Massive Meteor",
+    time: at("Massive Meteor (castbar)"),
+    name: "Massive Meteor",
     job: (role) => [
       "A five-hit stack on each platform.",
       "All four players stack.",
@@ -277,8 +277,8 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Arcadion Avalanche (castbar)"),
-    n: "Arcadion Avalanche",
+    time: at("Arcadion Avalanche (castbar)"),
+    name: "Arcadion Avalanche",
     job: () => [
       "Towers again.",
       "Get knocked to the platform the boss is not facing.",
@@ -286,13 +286,13 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Crown of Arcadia", 3),
-    n: "Crown of Arcadia",
+    time: at("Crown of Arcadia", 3),
+    name: "Crown of Arcadia",
     job: () => ["Raidwide.", "Stand inside the square: the outer strips are hit.", "The arena is whole again."],
   },
   {
-    t: at("Great Wall of Fire (castbar)", 2),
-    n: "Great Wall of Fire (Second Time)",
+    time: at("Great Wall of Fire (castbar)", 2),
+    name: "Great Wall of Fire (Second Time)",
     after: "Great Wall of Fire",
     job: (role) => [
       "Two Shared Tank Busters. Tanks share them with smaller cooldowns.",
@@ -300,10 +300,10 @@ export const TIMELINE: readonly TimelineRow[] = [
       "Stay out of each fire trail.",
     ],
   },
-  { t: at("Orbital Omen (castbar)", 2), n: "Orbital Omen and Fire and Fury", job: () => ["Same as before.", "Play it safe."] },
+  { time: at("Orbital Omen (castbar)", 2), name: "Orbital Omen and Fire and Fury", job: () => ["Same as before.", "Play it safe."] },
   {
-    t: at("Crown of Arcadia", 4),
-    n: "Crown of Arcadia",
+    time: at("Crown of Arcadia", 4),
+    name: "Crown of Arcadia",
     job: (role) => [
       "Raidwide.",
       byJobType(role, {
@@ -315,8 +315,8 @@ export const TIMELINE: readonly TimelineRow[] = [
     ],
   },
   {
-    t: at("Ecliptic Stampede"),
-    n: "Ecliptic Stampede",
+    time: at("Ecliptic Stampede"),
+    name: "Ecliptic Stampede",
     job: (role) => [
       "Start " + ECL_START_AT[role] + ".",
       ...byJobType(role, {
@@ -342,14 +342,14 @@ export const TIMELINE: readonly TimelineRow[] = [
       `Two-way or Four-way Fireball ${at("Two-way Fireball / Four-way Fireball")}.`,
     ],
   },
-  { t: at("Crown of Arcadia", 5), n: "Crown of Arcadia", job: () => ["Raidwide.", "Then the enrage sequence starts."] },
+  { time: at("Crown of Arcadia", 5), name: "Crown of Arcadia", job: () => ["Raidwide.", "Then the enrage sequence starts."] },
   {
-    t: at("Heartbreak Kick"),
-    n: "Heartbreak Kick (Three Towers)",
+    time: at("Heartbreak Kick"),
+    name: "Heartbreak Kick (Three Towers)",
     job: (role) => [
       `The tower hits 5, then 6, then 7 times (${at("Heartbreak Kick")}, ${at("Heartbreak Kick", 2)}, ${at("Heartbreak Kick", 3)}).`,
       ...kickRule(role),
     ],
   },
-  { t: at("Heartbreaker (Enrage)"), n: "Heartbreaker (Enrage)", job: () => ["The boss must be dead before this."] },
+  { time: at("Heartbreaker (Enrage)"), name: "Heartbreaker (Enrage)", job: () => ["The boss must be dead before this."] },
 ];

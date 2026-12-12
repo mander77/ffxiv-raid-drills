@@ -16,9 +16,9 @@ const FILL_AT = 60;
 /** The phases with their start and end in seconds, for the strip. */
 const stripOf = ({ phases, enrage }: FightData): { name: string; start: number; end: number }[] =>
   phases.map((p, k) => {
-    const start = k === 0 ? 0 : Math.min(...p.rows.map((a) => a.t));
+    const start = k === 0 ? 0 : Math.min(...p.rows.map((a) => a.time));
     const next = phases[k + 1];
-    const end = next ? Math.min(...next.rows.map((a) => a.t)) : enrage;
+    const end = next ? Math.min(...next.rows.map((a) => a.time)) : enrage;
     return { name: p.name.split(": ")[1] ?? p.name, start, end };
   });
 
@@ -46,7 +46,7 @@ export function TimelinePicture({ row, time, answered, correctName }: TimelinePi
   // The row going on now can be the answer: its raidwide comes after the boss's cast. With
   // " again", the answer is a later row of the same name.
   const name = correctName.replace(/ again$/, "");
-  const correct = correctName === timeline[row].n ? row : timeline.findIndex((e, x) => x > row && e.n === name);
+  const correct = correctName === timeline[row].name ? row : timeline.findIndex((e, x) => x > row && e.name === name);
   const last = Math.min(timeline.length - 1, row + MAX_ROWS, Math.max(row + MIN_ROWS, correct));
   const phase = phaseAt(fight, now);
   const rows = Array.from({ length: last - row }, (_x, k) => row + 1 + k);
@@ -82,19 +82,19 @@ export function TimelinePicture({ row, time, answered, correctName }: TimelinePi
       <ol aria-label="Fight timeline" className="space-y-1 text-sm">
         <TimelineRow
           fill={1}
-          name={timeline[row].n}
+          name={timeline[row].name}
           cats={timelineCategories(row)}
-          when={timeline[row].t}
+          when={timeline[row].time}
           now
           correct={answered && correct === row}
         />
         {rows.map((x) => {
-          const left = sec(timeline[x].t) - now;
+          const left = sec(timeline[x].time) - now;
           return (
             <TimelineRow
               key={x}
               fill={Math.max(0, Math.min(1, 1 - left / FILL_AT))}
-              name={answered ? timeline[x].n : null}
+              name={answered ? timeline[x].name : null}
               cats={timelineCategories(x)}
               when={`in ${left < 60 ? `${left} s` : clock(left)}`}
               correct={answered && x === correct}

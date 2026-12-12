@@ -665,9 +665,13 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
 - **Step**: one question of a drill. Its **status** (`StepStatus`) is ask, correct or incorrect.
   A step has its `question`, its `answer` lines and its correct `zone`, or `zoneFrom` when the zone
   comes from the earlier answers. An answered step is a `StepResult`: its `spot`, `correct` and
-  `zone`. A step's place in its scene is its **step index**: `stepIndex` (`Scene.headMark`, the
-  step chips) or `fromStep` (the step a tether shows from), never `at` or `from`, which are a
-  time or a point.
+  `zone`. A step's place in its scene is its **step index**: a field that holds one is `stepIndex`
+  (`Scene.headMark`, `Stop`, `Click`, the step chips), or names what the step does: `fromStep`
+  (the step a tether shows from), `resolveStep` (`Scene.tethers`), `afterStep`
+  (`Scene.platforms.gone`). Never `at`, `from` or a bare `j` in a field: those are a time, a
+  point, or a local loop variable. A **time** field is `time`, in seconds into the fight
+  (`Hit.time`, `FightState.time`), or as text ("1:24", `TimelineRow.time`). An answer's
+  text is `Option.text`. Only an overlay's type tag stays `t` (`{t:"mark"}`).
 - **Phase**: a phase of the fight (Phase 1 to 4), and nothing else.
 - **Look ahead**: a step where you spot something early and act on it later (`Step.lookAhead`).
   The screen says "Look Ahead", at the start of the line, every time.
@@ -726,7 +730,7 @@ One idea has one name. Use these, and add to the list when a new idea comes in.
   A **taken tether** (`Scene.tethers.take`, `TakeTether`) runs from its portal to its rock until
   its player stands on its line, within `onLineWithin` of it (`takeTetherEnd`), then to that player (Meteorain's Fatality
   tethers, which the tanks take). On the fight clock every tether goes at the hit of the step
-  `tethers.resolve`, or, for a segment with `FightSeg.tethers`, shows and goes at its times
+  `tethers.resolveStep`, or, for a segment with `FightSeg.tethers`, shows and goes at its times
   (`takeTethersShown`). A **guide** is a move, not a tether.
 - **Rock**: a meteor on the floor (`{t:"rock"}`). A hit **cracks** it (`state: "broken"`) or
   removes it (`"gone"`); a Line Stack leaves it **burning** (`"burning"`, glowing cracks) until

@@ -287,7 +287,7 @@ function FloorAttacks({ at }: FloorAttacksProps) {
   const { floorAttacks } = useFight().fullFight;
   const [shown, setShown] = useState<{ key: string; overlays: Overlay[] }>({ key: "[]", overlays: [] });
   useFightFrame((s) => {
-    const overlays = floorAttacks(s.t, at);
+    const overlays = floorAttacks(s.time, at);
     const key = JSON.stringify(overlays);
     // A state setter draws again only when the value changes, so this draws only when one comes or goes.
     setShown((was) => (was.key === key ? was : { key, overlays }));

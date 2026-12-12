@@ -31,7 +31,7 @@ export function roleAnswer(fight: FightData, id: string, role: Role): string | u
   const answerFor = (role: Role): string | undefined =>
     learnCard(fight, id)
       .build(role)
-      .options.find((o) => o.correct)?.t;
+      .options.find((o) => o.correct)?.text;
   const mine = answerFor(role);
   return mine !== answerFor(otherLightParty(role)) ? mine : undefined;
 }

@@ -16,7 +16,7 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
       for (const role of rolesOf(fight, item.id)) {
         const q = item.build(role);
         assert.equal(q.options.filter((o) => o.correct).length, 1, item.id);
-        assert.equal(new Set(q.options.map((o) => o.t)).size, q.options.length, item.id);
+        assert.equal(new Set(q.options.map((o) => o.text)).size, q.options.length, item.id);
         assert.ok(q.prompt, item.id);
         assertLines(q.why, `${item.id} why`);
         assertLines(q.rule, `${item.id} rule`);
@@ -27,7 +27,7 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
     for (const item of ALL)
       for (const role of rolesOf(fight, item.id)) {
         const q = item.build(role),
-          ms = readingMs([q.prompt, ...q.options.map((o) => o.t)]);
+          ms = readingMs([q.prompt, ...q.options.map((o) => o.text)]);
         assert.isAtMost(ms, 30000, `${item.id} ${role} takes ${ms} ms to read`);
       }
   });
@@ -39,15 +39,15 @@ describe.each(FIGHT_DATA)("$id", (fight) => {
 
   test("the timeline runs in time order", () => {
     const { timeline } = fight;
-    for (let i = 1; i < timeline.length; i++) assert.isAbove(sec(timeline[i].t), sec(timeline[i - 1].t), timeline[i].n);
+    for (let i = 1; i < timeline.length; i++) assert.isAbove(sec(timeline[i].time), sec(timeline[i - 1].time), timeline[i].name);
   });
 
   test("a row that comes back to an earlier row names a row before it", () => {
     fight.timeline.forEach((row, i) => {
       if (row.after === undefined) return;
-      const first = fight.timeline.findIndex((x) => x.n === row.after);
-      assert.isAtLeast(first, 0, `${row.n}: no row ${row.after}`);
-      assert.isBelow(first, i, `${row.n} comes after ${row.after}`);
+      const first = fight.timeline.findIndex((x) => x.name === row.after);
+      assert.isAtLeast(first, 0, `${row.name}: no row ${row.after}`);
+      assert.isBelow(first, i, `${row.name} comes after ${row.after}`);
     });
   });
 

@@ -156,7 +156,7 @@ export function drillPicture(
   // The tethers a player takes, from their step until the hit that resolves them, from the same
   // build as the other players, so each one's player stands on its line.
   const takes = seeded.tethers?.take,
-    resolve = seeded.tethers?.resolve;
+    resolve = seeded.tethers?.resolveStep;
   const take = takes && k >= (takes.fromStep ?? 0) && (resolve === undefined || k <= resolve) ? takes.lines : undefined;
   return {
     overlays: [...sc.overlays, ...start],

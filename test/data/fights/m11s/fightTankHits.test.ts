@@ -23,12 +23,12 @@ test("a tank hit draws no player marks, and hits the tanks where they stand at i
   for (const { role, code, choices } of CASES) {
     const s = newFightState("watch", engineFight(role, code, choices), { paused: true });
     for (const hit of s.hits.filter((h) => h.kind === "tank")) {
-      seek(s, hit.t);
+      seek(s, hit.time);
       const v = viewOf(s);
       const boss: Point = v.boss ? [v.boss.x, v.boss.y] : [50, 50];
       const tanks = tanksAt(s);
       const pieces = busterPieces(hit.name, boss, tanks);
-      const where = `${hit.name} at ${clock(hit.t)} as ${role}, ${s.fight.code} ${choicesText(CHOICE_ROWS, choices) || "random"}`;
+      const where = `${hit.name} at ${clock(hit.time)} as ${role}, ${s.fight.code} ${choicesText(CHOICE_ROWS, choices) || "random"}`;
       assert.notOk(
         pieces.some((o) => o.t === "mark"),
         `${where}: the tanks' own marks are on the arena`,
@@ -49,7 +49,7 @@ test("a tank hit draws no player marks, and hits the tanks where they stand at i
       const line = pieces.find((o) => o.t === "band");
       if (wall) {
         if (line?.t !== "band") throw new Error(`${where}: no line`);
-        const first = hit.t < cactbot("Great Wall of Fire 1", 2);
+        const first = hit.time < cactbot("Great Wall of Fire 1", 2);
         assert.ok(attackHits(line, tanks.MT), `${where}: MT out of the line`);
         assert.equal(attackHits(line, tanks.OT), !first, `${where}: OT ${first ? "in" : "out of"} the line`);
         assert.lengthOf(targets, first ? 1 : 2, where);

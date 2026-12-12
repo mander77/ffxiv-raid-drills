@@ -79,7 +79,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   test("the full fight: on the player each other player runs to their spots; in the run they wait for your answer", () => {
     const f = fightOf(data, "H1", "K7Q2");
     const correct = correctRoute(f);
-    const youAt = (si: number, j: number) => correct.find((x) => x.si === si && x.j === j) ?? null;
+    const youAt = (si: number, j: number) => correct.find((x) => x.si === si && x.stepIndex === j) ?? null;
     const watch = partyRoutes(f, youAt);
     const withParty = f.segs.filter((seg) => seg.scene.party).length;
     assert.isAbove(withParty, 0);
@@ -116,11 +116,11 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     for (const code of CODES) {
       const f = fightOf(data, "H1", code);
       const correct = correctRoute(f);
-      const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null);
+      const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.stepIndex === j) ?? null);
       for (const [who, route] of routes)
         for (const stop of route) {
           const pre = f.segs[stop.si]?.pre;
-          if (!stop.pre || !pre || stop.j < 0) continue;
+          if (!stop.pre || !pre || stop.stepIndex < 0) continue;
           // On one point the marks fan out, then step back to their stack spots when the
           // mechanic starts: the stack pulses. On their own stack spot, nobody moves.
           assert.deepEqual(stop.pre, stackSpot(who, pre), `${code} ${f.segs[stop.si].title}: ${who}`);
@@ -134,7 +134,7 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     for (const code of CODES) {
       const f = fightOf(data, "H1", code);
       const correct = correctRoute(f);
-      const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null);
+      const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.stepIndex === j) ?? null);
       f.segs.forEach((seg) => {
         for (const [l, p] of Object.entries(seg.scene.party?.start ?? {})) {
           const who = l as Role;
@@ -155,13 +155,13 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     for (const code of CODES) {
       const f = fightOf(data, "H1", code);
       const correct = correctRoute(f);
-      const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null);
+      const routes = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.stepIndex === j) ?? null);
       f.segs.forEach((seg, si) => {
         if (!seg.scene.platforms || !f.segs[si - 1]?.scene.platforms) return;
         for (const [who, route] of routes) {
           const here = route.filter((x) => x.si === si);
           assert.isFalse(
-            here.some((x) => x.j < 0),
+            here.some((x) => x.stepIndex < 0),
             `${code} ${seg.title}: ${who} has no start stop`,
           );
           assert.isTrue(

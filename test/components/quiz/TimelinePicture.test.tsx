@@ -11,7 +11,7 @@ import { render } from "../../render";
 const CARD = TEST_FIGHT.timelineCards[0];
 const ROW = timelineRowOf(CARD) ?? -1;
 /** The row after the one that just happened, as the correct answer. */
-const CORRECT = TEST_FIGHT.timeline[ROW + 1].n;
+const CORRECT = TEST_FIGHT.timeline[ROW + 1].name;
 
 test("before the answer the coming rows hide their names; after it, they show", () => {
   const { rerender } = render(<TimelinePicture row={ROW} time={CARD.time} answered={false} correctName={CORRECT} />);
