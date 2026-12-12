@@ -71,6 +71,9 @@ jobs:
         run: npm run test:changed -- HEAD^1 --shard=${{ matrix.shard }}/2
       - if: matrix.shard == 1
         run: npm run build
+      # The JavaScript of a first visit stays under its limit, and each fight in a file of its own.
+      - if: matrix.shard == 1
+        run: npm run check:bundle
 
   # What the change can break, for the browser tests, and the Playwright version in
   # package-lock.json for their image. Read from the lockfile, so a Dependabot update of
