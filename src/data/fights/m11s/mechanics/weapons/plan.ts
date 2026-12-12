@@ -97,10 +97,6 @@ export function faceApproach(W: JumpWeapon[]): JumpWeapon[] {
   });
 }
 
-/** A picked weapon order ("sword-axe-scythe") as weapon types, or undefined for Random.
-    The picks were checked against the known orders when they were saved. */
-export const orderFrom = (pick?: string): JumpWeaponType[] | undefined => (pick ? (pick.split("-") as JumpWeaponType[]) : undefined);
-
 /* Raw Steel Trophy, axe: the tanks stack in front of the boss for a shared buster, and the other
    six spread, as on wtfdig (Toxic): the melee just outside his hitbox SW and SE, the ranged at the
    west and east walls, and the healers far out south-southwest and south-southeast. The drill and

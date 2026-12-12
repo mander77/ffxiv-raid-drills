@@ -41,7 +41,6 @@ import {
   type JumpSet,
   type JumpWeapon,
   type JumpWeaponType,
-  orderFrom,
   SCYTHE_CLOCK_R,
   SCYTHE_STACK_AT,
   SCYTHE_TANK_SPOTS,
@@ -552,9 +551,9 @@ export const rawScytheDrill: Drill["build"] = (role) =>
         rule: SCYTHE_RULE,
       };
 /** Practice's Assault Evolved: Three Weapons (m-assault). */
-export const assaultDrill: Drill["build"] = (role, _v, pick) => assaultScene(buildAssault(role, orderFrom(pick)), role);
+export const assaultDrill: Drill["build"] = (role) => assaultScene(buildAssault(role), role);
 /** Practice's Ultimate Trophy Weapons: Six Weapons (m-ultimate). */
-export const ultimateDrill: Drill["build"] = (role, _v, pick) => ultimateScene(buildUltimate(role, pick ? pick === "cw" : undefined));
+export const ultimateDrill: Drill["build"] = (role) => ultimateScene(buildUltimate(role));
 /** Practice's Ultimate Trophy Weapons: Tornadoes (m-tornado). */
 export const tornadoDrill: Drill["build"] = (role) => ({
   setup: ["The sixth weapon resolved.", "Four tornadoes sit on the cardinals.", "Each one cones its two closest players."],

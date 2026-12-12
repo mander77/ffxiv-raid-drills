@@ -1,6 +1,5 @@
 import { assert } from "vitest";
 import { M11S } from "../../../../src/data/fights/m11s";
-import { DRILLS, drillById } from "../../../../src/data/fights/m11s/drills";
 import {
   buildFight,
   CHOICE_ROWS,
@@ -133,38 +132,6 @@ test("a choice changes only its own part: the rest still comes from the fight co
     for (const [v] of row.options) {
       const c: M11sChoices = { ...RANDOM, [row.key]: v };
       assert.deepEqual(buildFight("H1", CHOICE_CODES[0], c).picks, buildFight("H1", CHOICE_CODES[0], c).picks);
-    }
-});
-
-test("Step by step drills follow the picks that fit them", () => {
-  const orders = CHOICE_ROWS.find((r) => r.key === "set1")?.options.map(([o]) => o) ?? [];
-  assert.lengthOf(orders, 6);
-  for (const o of orders) {
-    assert.equal(orderIn(drillById("m-assault").build("H1", null, o).steps), o, `Assault Evolved follows ${o}`);
-    assert.equal(orderIn(drillById("m-void").build("H2", "spread", o).steps.slice(5)), o, `Void Stardust's second set follows ${o}`);
-  }
-  for (const dir of ["cw", "ccw"]) {
-    const first = drillById("m-ultimate")
-      .build("H1", null, dir)
-      .overlays.find((x) => x.spawn === 0 && WEAPON.has(x.t));
-    assert.ok(first && "x" in first && first.x < 50 === (dir === "cw"), `Ultimate follows ${dir}`);
-  }
-  // Every pick a drill follows is a real one, and a followed variant takes that pick's values.
-  for (const m of DRILLS)
-    if (m.follows) {
-      for (const k of [m.follows.variant, m.follows.pick])
-        if (k)
-          assert.ok(
-            CHOICE_ROWS.some((r) => r.key === k),
-            `${m.id} follows an unknown pick ${k}`,
-          );
-      const row = CHOICE_ROWS.find((r) => r.key === m.follows?.variant);
-      if (row)
-        assert.sameMembers(
-          m.variants ?? [],
-          row.options.map(([v]) => v),
-          `${m.id}: its variants are the pick's values`,
-        );
     }
 });
 
