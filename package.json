@@ -19,7 +19,7 @@
     "test": "vitest run",
     "test:changed": "node scripts/test-changed.mjs",
     "e2e": "playwright test",
-    "lint": "biome check",
+    "lint": "biome check --error-on-warnings",
     "format": "biome check --write",
     "import:sources": "node scripts/import-sources.mjs",
     "check:sources": "node scripts/import-sources.mjs --check && vitest run test/data/fights/m11s/sources.test.ts test/scripts/import-sources.test.ts",
