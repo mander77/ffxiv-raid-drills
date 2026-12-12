@@ -21,13 +21,34 @@ function seeded(seed: number): () => number {
 // TS note: <T> lets withSeed return whatever fn returns, a Scene or a Fight, with its own type.
 // try/finally works as in C#: the old generator comes back even if fn throws.
 export function withSeed<T>(code: string, fn: () => T): T {
+  return seededBy(codeSeed(code), fn);
+}
+
+/** Run fn with random() seeded from a pattern code and the name of one part of a fight, such as
+    "dodge". Each part gets its own stream of numbers: a part can change, or a new part can come
+    in, and every other part keeps its pattern. A new fight builds each random part of its full
+    fight this way. M11S does not: it rolls every part from one withSeed stream, in a fixed
+    order, so its codes keep their patterns. */
+export function withPartSeed<T>(code: string, part: string, fn: () => T): T {
+  return seededBy(codeSeed(code) ^ textHash(part), fn);
+}
+
+/** Run fn with random() from a generator seeded with seed, then put the old one back. */
+function seededBy<T>(seed: number, fn: () => T): T {
   const before = rng;
-  rng = seeded(codeSeed(code));
+  rng = seeded(seed);
   try {
     return fn();
   } finally {
     rng = before;
   }
+}
+
+/** A 32-bit hash of a text (FNV-1a), so each part's name gives its own seed. */
+function textHash(text: string): number {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return h >>> 0;
 }
 
 /* Pattern codes: 4 characters, without 0, O, 1 and I, which are easy to mix up. */

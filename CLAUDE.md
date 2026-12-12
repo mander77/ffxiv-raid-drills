@@ -295,7 +295,8 @@ src/lib/party.ts     roles: job types (JOB_TYPES), light parties, role names (RO
                      lists each byRole that lacks its roles
 src/lib/roles.ts     answers by role, job type or light party (byRole, byJobType, byHealer, byTank, byLp), and
                      assertEveryKey (a record built step by step has a value for every key)
-src/lib/random.ts    seeded random (random, withSeed), pattern codes (newCode, isCode), shuffle
+src/lib/random.ts    seeded random (random, withSeed; withPartSeed, one stream per part of a new
+                     fight), pattern codes (newCode, isCode), shuffle
 src/lib/geometry.ts  arena geometry: the arena's CENTER, zones, rotation, inZone, thrownTo (where a
                      knockback lands)
 src/lib/spread.ts    spreads: spreadSpots, where the players who spread with no set spot stand, each
