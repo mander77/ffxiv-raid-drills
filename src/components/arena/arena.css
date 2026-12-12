@@ -12,7 +12,7 @@
     --arena-edge: oklch(0.703 0.071 84.154);
     --arena-void: oklch(0.3 0.014 261.706);
     --arena-aoe: oklch(0.69 0.167 52.506);
-    --arena-aoe-fill: oklch(0.69 0.167 52.506 / 0.3);
+    --arena-aoe-fill: color-mix(in oklch, var(--arena-aoe) 30%, transparent);
     /* A meteor marker's flame: a lighter orange than the meteor. */
     --arena-flame: oklch(0.8 0.15 70);
     --arena-aim: oklch(0.52 0.16 45);
@@ -207,7 +207,7 @@
     stroke-linejoin: round;
   }
   .arena .lanesoft {
-    fill: oklch(0.69 0.167 52.506 / 0.14);
+    fill: color-mix(in oklch, var(--arena-aoe) 14%, transparent);
   }
   .arena .lineaoe {
     stroke: var(--arena-line-aoe);
@@ -251,7 +251,7 @@
     dominant-baseline: central;
   }
   .arena .puddle {
-    fill: oklch(0.544 0.179 28.857 / 0.38);
+    fill: color-mix(in oklch, var(--arena-ring) 38%, transparent);
     stroke: var(--arena-ring);
     stroke-width: 0.3;
   }
@@ -302,7 +302,7 @@
     stroke-linecap: round;
   }
   .arena .tornado circle {
-    fill: oklch(0.549 0.042 247.381 / 0.18);
+    fill: color-mix(in oklch, var(--arena-tornado) 18%, transparent);
   }
   .arena .rock {
     fill: var(--arena-rock);
@@ -368,7 +368,7 @@
   /* An attack whose size no source gives yet: a dashed grey ring and a "?", never the orange of a
      real attack, so it cannot pass for a real size. */
   .arena .unknown circle {
-    fill: oklch(0.65 0.011 267.316 / 0.18);
+    fill: color-mix(in oklch, var(--arena-rock) 18%, transparent);
     stroke: var(--arena-text-2);
     stroke-width: 0.5;
     stroke-dasharray: 1.4 1;
@@ -496,23 +496,23 @@
     stroke-dasharray: 1.6 1;
   }
   .arena .zone.correct {
-    fill: oklch(0.496 0.108 156.526 / 0.22);
+    fill: color-mix(in oklch, var(--arena-green) 22%, transparent);
     stroke: var(--arena-green);
   }
   .arena .zone.pick {
-    fill: oklch(0.54 0.153 253.398 / 0.2);
+    fill: color-mix(in oklch, var(--arena-pick) 20%, transparent);
     stroke: var(--arena-pick);
   }
   .arena .zone.other {
-    fill: oklch(0.434 0.038 263.211 / 0.1);
+    fill: color-mix(in oklch, var(--arena-text-2) 10%, transparent);
     stroke: var(--arena-text-2);
   }
   .arena .zone.later {
-    fill: oklch(0.542 0.227 287.798 / 0.16);
+    fill: color-mix(in oklch, var(--arena-later) 16%, transparent);
     stroke: var(--arena-later);
   }
   .arena .zone.hit {
-    fill: oklch(0.544 0.179 28.857 / 0.22);
+    fill: color-mix(in oklch, var(--arena-ring) 22%, transparent);
     stroke: var(--arena-ring);
     stroke-dasharray: none;
     stroke-width: 0.3;
@@ -556,7 +556,7 @@
     fill: none;
   }
   .arena .zone.missedCorrect {
-    fill: oklch(0.496 0.108 156.526 / 0.16);
+    fill: color-mix(in oklch, var(--arena-green) 16%, transparent);
     stroke: var(--arena-green);
   }
   /* Your click: a dot with a ring, red when the spot was incorrect. */
