@@ -6,12 +6,12 @@ import { assert, test } from "vitest";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
 import { Shape } from "../../../src/components/arena/Shape";
 import { ZoneLabel } from "../../../src/components/arena/ZoneLabel";
-import { zoneCorners } from "../../../src/lib/geometry";
+import { zoneCenter, zoneCorners } from "../../../src/lib/geometry";
 import { READY_ROLES } from "../../../src/lib/party";
 import { buildPattern } from "../../../src/lib/practice";
 import { practiceDrill } from "../../../src/lib/reference";
 import { stepZone } from "../../../src/lib/scoring";
-import type { Zone } from "../../../src/types";
+import type { StepResult, Zone } from "../../../src/types";
 import { CODES } from "../../codes";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render, staticMarkup } from "../../render";
@@ -40,9 +40,12 @@ test("the label of every step's area sits beside it, not on it", () => {
   for (const drill of TEST_FIGHT.drills)
     for (const role of READY_ROLES) {
       const { scene } = buildPattern(drill, role, CODES[0]);
+      // Each step answered in the middle of its zone, for a zone built from the answers before it.
+      const results: StepResult[] = [];
       for (const [i, st] of scene.steps.entries()) {
-        const z = stepZone(st, []);
+        const z = stepZone(st, results);
         if (!z) throw new Error("no zone");
+        results.push({ spot: zoneCenter(z), correct: true, zone: z, drop: null });
         const html = staticMarkup(<ZoneLabel zone={z} kind="go" boss={[scene.boss?.x ?? 50, scene.boss?.y ?? 50]} />);
         assert.isFalse(overlap(labelBox(html), zoneBox(z)), `${drill.id} ${role} step ${i + 1}`);
       }

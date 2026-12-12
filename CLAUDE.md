@@ -384,10 +384,12 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      (correctAnswer); test/fixtures/testFight is a made-up
                      second fight, small, with every optional part the engine reads (a
                      pre-position, a boss turn, a facing step, Look Ahead, a bait, a head marker,
-                     a free-for-all spread, rocks,
-                     tethers, a split arena and a crowd mechanic), so no engine test checks a
-                     part on M11S alone; test/fixtures/testFight.test.ts fails when one is
-                     missing; its TEST_ENTRY is its catalogue entry, for a component that reads
+                     a free-for-all spread, rocks, tethers, a split arena, a crowd mechanic, a
+                     turned arena, a pick, variants, a puddle drop, a knockback, a boss who jumps
+                     and pieces that spawn), so no engine test checks a part on M11S alone;
+                     test/fixtures/testFight.test.ts fails when one is missing, and its list of
+                     the optional fields of Step, Scene and FightSeg fails the type check when a
+                     new one is not on it; its TEST_ENTRY is its catalogue entry, for a component that reads
                      the fight you are on. test/twoFights.ts mocks the
                      catalogue with M11S and the test fight (twoFights), for the tests of what
                      shows only with two fights, or with the test fight alone (testFightOnly),

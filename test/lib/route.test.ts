@@ -3,7 +3,7 @@
 // made-up test fight; M11S's own moments are in test/data/fights/m11s/route.test.ts.
 import { assert, describe } from "vitest";
 import { OFF_OTHERS } from "../../src/lib/areas";
-import { dist, inZone, rotZone, thrownTo } from "../../src/lib/geometry";
+import { dist, inZone, rot, rotZone, thrownTo } from "../../src/lib/geometry";
 import { READY_ROLES } from "../../src/lib/party";
 import { restOf } from "../../src/lib/rest";
 import {
@@ -102,8 +102,10 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
     for (const role of READY_ROLES)
       eachFight(fights(data, role), (f) => {
         for (const st of routeOf(f)) {
-          const stand = f.segs[st.si].scene.steps[st.j].stand;
-          if (stand) assert.isTrue(near(st.spot, stand), `${f.segs[st.si].title} step ${st.j + 1}`);
+          // A stand spot is in the scene's own units; the route's are turned with the arena.
+          const seg = f.segs[st.si],
+            stand = seg.scene.steps[st.j].stand;
+          if (stand) assert.isTrue(near(st.spot, rot(stand, seg.quarterTurns)), `${f.segs[st.si].title} step ${st.j + 1}`);
         }
       });
   });

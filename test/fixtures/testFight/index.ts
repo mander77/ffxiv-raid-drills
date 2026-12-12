@@ -1,19 +1,27 @@
 // A second, made-up fight for the tests: the smallest FightData that fills every tab and gives the
 // engine every optional part it reads (a pre-position, a boss turn and a step whose tell is his
 // facing, a Look Ahead step, a bait, a head marker, a free-for-all spread, a rock on the clock,
-// tethers, a split arena and a crowd mechanic), in its own folder, with no change to the shared code. Its names and numbers
-// are the tests' own choice, not a real fight.
+// tethers, a split arena, a crowd mechanic, and a turned mechanic with a variant and a pick, whose
+// boss jumps, whose pieces spawn, and whose steps drop a puddle and knock you back), in its own
+// folder, with no change to the shared code. testFight.test.ts checks that it uses every optional
+// field of a step, a scene and a segment. Its names and numbers are the tests' own choice, not a
+// real fight.
 import type { FightEntry } from "../../../src/data/fights";
-import { finishFight, timelineCategories } from "../../../src/lib/fightBuild";
+import { cleanChoices, finishFight, timelineCategories } from "../../../src/lib/fightBuild";
+import { rot } from "../../../src/lib/geometry";
 import { isTank, partyBy, partyOf } from "../../../src/lib/party";
+import { random, withSeed } from "../../../src/lib/random";
 import { timelineCards } from "../../../src/lib/timelineCard";
 import type {
   Ability,
+  ChoiceRow,
+  Choices,
   Drill,
   Fight,
   FightData,
   FightSeg,
   MarkOverlay,
+  Overlay,
   Point,
   QuizItem,
   RockChange,
@@ -273,6 +281,93 @@ const busterScene = (role: Role): Scene => ({
   ],
 });
 
+/** The sides the boss of the test dodge jumps to: a variant in Practice, a pick in the full fight. */
+const SIDES = ["West", "East"] as const;
+// TS note: (typeof SIDES)[number] is the type of one item of the list: "West" | "East".
+type Side = (typeof SIDES)[number];
+
+/** Where each player dodges when the boss jumps east, on the west side; you go to DODGE_YOU. A
+    jump west mirrors them (dodgeAt). */
+const DODGE: Record<Role, Point> = {
+  MT: [15, 20],
+  OT: [35, 20],
+  M1: [15, 35],
+  M2: [35, 35],
+  H1: [15, 65],
+  H2: [35, 65],
+  R1: [15, 80],
+  R2: [35, 80],
+};
+const DODGE_YOU: Point = [25, 50];
+/** The test puddle: its radius, and how many seconds it stays before it goes off. */
+const DODGE_PUDDLE = { r: 6, life: 3 };
+/** How far the boss's landing throws everyone. */
+const DODGE_KNOCK = 8;
+/** The boss's landing hit's radius. */
+const LANDING_R = 15;
+
+/** A spot of the test dodge for the side the boss jumps to: mirrored for a jump west. */
+const dodgeAt = (side: Side, [x, y]: Point): Point => (side === "East" ? [x, y] : [100 - x, y]);
+
+/** The player who waits for the test dodge at their start spot (FightSeg.partyPre): never you. */
+const waiterOf = (role: Role): Role => (role === "H2" ? "H1" : "H2");
+
+/** The test dodge: two markers spawn, one at a time, on the side the boss jumps to. You drop a puddle on
+    the other side, then stand on that spot again, where his landing knocks you back. A random
+    roll picks the tank who goes to their spot as soon as the first step is asked. */
+const dodgeScene = (role: Role, side: Side): Scene => {
+  const landing = dodgeAt(side, [80, 50]);
+  const spot = dodgeAt(side, DODGE_YOU);
+  const [tx, ty] = dodgeAt(side, [80, 90]);
+  const party = partyBy(role, (who) => dodgeAt(side, DODGE[who]));
+  const tank: Role = random() < 0.5 ? "MT" : "OT";
+  const hit: Overlay = { t: "aoe", x: landing[0], y: landing[1], r: LANDING_R };
+  return {
+    setup: ["Two markers spawn on one side.", "Drop your puddle on the other side.", "The boss jumps to the markers."],
+    ordered: true,
+    rule: ["Drop away from the markers.", "Stand on your drop spot for the jump."],
+    bossByStep: (n) => (n < 1 ? BOSS : { x: landing[0], y: landing[1], f: side === "East" ? 270 : 90 }),
+    spawning: { play: true, ahead: 1 },
+    overlays: [
+      { t: "unknown", x: landing[0], y: 35, spawn: 0 },
+      { t: "unknown", x: landing[0], y: 65, spawn: 1 },
+    ],
+    party: { role, start: { [waiterOf(role)]: dodgeAt(side, DODGE[waiterOf(role)]) } },
+    steps: [
+      {
+        question: "Where do you drop your puddle?",
+        zone: { c: spot, r: 8 },
+        stand: spot,
+        answer: ["Away from the markers."],
+        drop: DODGE_PUDDLE,
+        cue: [{ t: "tag", text: "JUMP", x: landing[0], y: 20 }],
+        whyNot: (p) => (Math.hypot(p[0] - landing[0], p[1] - landing[1]) < LANDING_R ? "The boss lands there." : undefined),
+        leave: { t: "tornado", x: tx, y: ty },
+        party,
+        early: tank === role ? [] : [tank],
+      },
+      {
+        question: "Where do you stand for the jump?",
+        zoneFrom: (results) => ({ c: results[0].spot, r: 6 }),
+        answer: ["On your drop spot."],
+        clearDrops: true,
+        puddlesOff: true,
+        knock: { from: landing, dist: DODGE_KNOCK },
+        // The main tank is thrown from the middle instead.
+        partyKnock: role === "MT" ? {} : { MT: [50, 50] },
+        reveal: [hit],
+        hits: [hit],
+        revealOnSpot: ([x, y]) => [{ t: "target", x, y }],
+        party,
+      },
+    ],
+  };
+};
+
+/** A side from a pick or a variant: a roll when it is Random or left out. */
+const sideOf = (pick: string | null | undefined): Side =>
+  SIDES.find((s) => s.toLowerCase() === pick?.toLowerCase()) ?? SIDES[Math.floor(random() * SIDES.length)];
+
 const drill = (id: string, order: number, time: string, title: string, kind: Drill["kind"], build: (role: Role) => Scene): Drill => ({
   id,
   order,
@@ -291,8 +386,17 @@ const SPREAD_DRILL: Drill = {
 const LOOK_DRILL = drill("t-look", 2, "0:46", "Test Look Ahead", ["later", "bait", "stack"], lookScene);
 const SPLIT_DRILL = drill("t-split", 3, "1:08", "Test Split", "chains", splitScene);
 const SPLIT_STACK_DRILL = drill("t-split-stack", 4, "1:15", "Test Split Stack", "lightPartyStack", splitStackScene);
-const BUSTER_DRILL: Drill = { ...drill("t-buster", 5, "1:35", "Test Buster", "tankBuster", busterScene), jobTypes: ["Tank"] };
-const DRILLS = [SPREAD_DRILL, LOOK_DRILL, SPLIT_DRILL, SPLIT_STACK_DRILL, BUSTER_DRILL];
+// Practice turns its arena (Drill.rotate).
+const BUSTER_DRILL: Drill = { ...drill("t-buster", 6, "1:43", "Test Buster", "tankBuster", busterScene), jobTypes: ["Tank"], rotate: true };
+// The build rolls the tank who goes early (Drill.random).
+const DODGE_DRILL: Drill = {
+  ...drill("t-dodge", 5, "1:28", "Test Dodge", ["puddles", "knockback"], (role) => dodgeScene(role, "East")),
+  variants: [...SIDES],
+  random: true,
+  // The variant picks the side.
+  build: (role, v) => dodgeScene(role, sideOf(v)),
+};
+const DRILLS = [SPREAD_DRILL, LOOK_DRILL, SPLIT_DRILL, SPLIT_STACK_DRILL, DODGE_DRILL, BUSTER_DRILL];
 
 const LEARN: QuizItem = {
   id: "t-learn",
@@ -315,7 +419,7 @@ const ABILITIES: Ability[] = [
   { t: 46, name: "Test Raidwide", cats: ["raid"], note: "Raidwide." },
   { t: 52, name: "Test Bait", cats: ["target"], note: "Bait." },
   { t: 68, name: "Test Split", cats: ["mech"], note: "The arena splits.", hit: { lines: "Test Split" } },
-  { t: 95, name: "Test Buster", cats: ["tank"], note: "Tank buster." },
+  { t: 103, name: "Test Buster", cats: ["tank"], note: "Tank buster." },
   { t: 105, name: "Test Enrage", cats: ["enrage"], note: "The end." },
 ];
 
@@ -323,7 +427,7 @@ const TIMELINE: TimelineRow[] = [
   { t: "0:10", n: "Test Spread", job: () => ["Go south."] },
   { t: "0:46", n: "Test Raidwide", job: () => ["Mitigate."] },
   { t: "1:08", n: "Test Split", job: () => ["Go to your platform."] },
-  { t: "1:35", n: "Test Buster", job: () => ["Tanks: take it apart."] },
+  { t: "1:43", n: "Test Buster", job: () => ["Tanks: take it apart."] },
   { t: "1:45", n: "Test Enrage", job: () => ["Use everything."] },
 ];
 
@@ -333,20 +437,39 @@ const TIMELINE_CARDS = timelineCards(
   TIMELINE,
 );
 
+/** The test fight's one pick: the side the boss of the test dodge jumps to. */
+const CHOICE_ROWS: readonly ChoiceRow[] = [
+  {
+    key: "side",
+    label: "Test Dodge side",
+    options: [
+      ["west", "West"],
+      ["east", "East"],
+    ],
+  },
+];
+const RANDOM: Choices = { side: "random" };
+const testChoices = (x: unknown): Choices => cleanChoices(CHOICE_ROWS, RANDOM, x);
+
 /** The rock lands before the Look Ahead mechanic, and goes once it ends. */
 const ROCKS: RockChange[] = [
   { at: 38, rock: ROCK, state: "whole" },
   { at: 60, rock: ROCK, state: "gone" },
 ];
 
-function build(role: Role, code: string): Fight {
+function build(role: Role, code: string, picked: Choices): Fight {
+  const choices = testChoices(picked);
+  const { side, dodge } = withSeed(code, () => {
+    const side = sideOf(choices.side);
+    return { side, dodge: dodgeScene(role, side) };
+  });
   const buster: FightSeg = {
     title: "Test Buster",
     drills: [BUSTER_DRILL.id],
     scene: busterScene(role),
     quarterTurns: 0,
-    from: 90,
-    due: [95],
+    from: 100,
+    due: [103],
   };
   return finishFight(
     {
@@ -357,8 +480,9 @@ function build(role: Role, code: string): Fight {
         ...(isTank(role) ? [buster] : []),
         { title: "Test Spread", drills: [SPREAD_DRILL.id], scene: spreadScene(role), quarterTurns: 0, from: 5, due: [10] },
         { title: "Test Spread", drills: [SPREAD_DRILL.id], scene: spreadScene(role, true), quarterTurns: 0, from: 20, due: [25, 30] },
-        // The party waits for it with you, in a stack, at its pre-position.
-        { title: "Test Stack", drills: [], scene: stackScene(role), quarterTurns: 0, from: 33, due: [35], pre: [50, 30] },
+        // The party waits for it with you, in a stack, at its pre-position. The arena is turned a
+        // quarter: its north stack is east on the screen, where the pre-position is.
+        { title: "Test Stack", drills: [], scene: stackScene(role), quarterTurns: 1, from: 33, due: [35], pre: rot([50, 30], 1) },
         {
           title: "Test Look Ahead",
           drills: [LOOK_DRILL.id],
@@ -387,6 +511,24 @@ function build(role: Role, code: string): Fight {
           from: 71,
           due: [75, 79],
         },
+        // Its two markers spawn at their own times, the first step's puddle
+        // stays until its last hit, and the boss lands from his jump just before the last step's
+        // first hit.
+        {
+          title: "Test Dodge",
+          drills: [DODGE_DRILL.id],
+          scene: dodge,
+          quarterTurns: 0,
+          from: 86,
+          due: [88, 90],
+          spawns: [86, 87],
+          lastHits: [89, 90],
+          firstHit: 89.5,
+          jumps: [89.5],
+          // You know your side once the markers spawn.
+          pre: dodgeAt(side, DODGE_YOU),
+          partyPre: [waiterOf(role)],
+        },
       ],
       crowd: isTank(role) ? [] : [buster],
       lines: [
@@ -400,15 +542,17 @@ function build(role: Role, code: string): Fight {
         { t: 68, name: "Test Split 1" },
         { t: 75, name: "Test Split 2" },
         { t: 79, name: "Test Split 3" },
-        { t: 95, name: "Test Buster" },
+        { t: 88, name: "Test Dodge" },
+        { t: 90, name: "Test Jump" },
+        { t: 103, name: "Test Buster" },
         { t: 105, name: "Test Enrage" },
       ],
       end: 107,
       platforms: { split: SPLIT },
       rocks: ROCKS,
-      summary: "The test fight has one pattern.",
+      summary: "The test fight has one pick: the side of the test dodge.",
       code,
-      choices: {},
+      choices,
     },
     role,
     TEST_FIGHT,
@@ -442,10 +586,10 @@ export const TEST_FIGHT: FightData = {
   timelineCategories: (row) => timelineCategories(ABILITIES, TIMELINE, row),
   enrage: 105,
   fullFight: {
-    random: {},
-    rows: [],
-    help: "The test fight has no picks.",
-    clean: () => ({}),
+    random: RANDOM,
+    rows: CHOICE_ROWS,
+    help: "Pick a side to practice it on purpose.",
+    clean: testChoices,
     build,
     turnAfter: 1,
     busterPieces: () => [],
