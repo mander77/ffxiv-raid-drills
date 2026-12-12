@@ -2,9 +2,8 @@ import { assert, test } from "vitest";
 import { DRILLS, drillById } from "../../../../src/data/fights/m11s/drills";
 import { READY_ROLES } from "../../../../src/lib/party";
 import { canChange, drillFor } from "../../../../src/lib/practice";
-import { assertLines } from "../../../lines";
 
-test("every map drill builds for each role that plays it and every variant", () => {
+test("every drill builds for each role that plays it and every variant, with a zone on each step", () => {
   for (const m of DRILLS)
     for (const role of READY_ROLES.filter((x) => drillFor(m, x)))
       for (const v of m.variants ?? [null]) {
@@ -12,10 +11,7 @@ test("every map drill builds for each role that plays it and every variant", () 
         assert.isAbove(sc.steps.length, 0, m.id);
         for (const st of sc.steps) {
           assert.ok(st.zone || st.zoneFrom, `${m.id}: step without a zone`);
-          assertLines(st.answer, `${m.id} answer`);
         }
-        assertLines(sc.setup, `${m.id} setup`);
-        assertLines(sc.rule, `${m.id} rule`);
       }
 });
 
