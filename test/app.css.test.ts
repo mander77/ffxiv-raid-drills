@@ -3,8 +3,8 @@
 // fontaine reads the metrics from the font file and works out the values the same way. When a
 // font package update changes the file, this test fails: copy the face it prints into app.css.
 // Below them, the contrast of each ability category's fill and the number on it, and of its icon
-// on the card and the page.
-import { readFileSync } from "node:fs";
+// on the card and the page. Last, a check that no file in src/ uses a fixed Tailwind colour.
+import { readdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 import { generateFontFace, getMetricsForFamily, readMetrics } from "fontaine";
@@ -121,4 +121,38 @@ test("the contrast check agrees with known values", () => {
   expect(contrast("oklch(1 0 0)", "oklch(0 0 0)")).toBeCloseTo(21, 1);
   // The old spot fill under white, as the code review measured it.
   expect(contrast("oklch(0.703 0.144 90.04)", "oklch(1 0 0)")).toBeCloseTo(2.65, 2);
+});
+
+/** A Tailwind class that names a fixed colour, not a theme colour: a palette colour with its
+    shade (`bg-green-50`, `text-slate-700`), or black or white (`bg-black/25`). */
+const FIXED_COLOUR =
+  /\b(?:bg|text|border(?:-[trblxy])?|ring|ring-offset|outline|fill|stroke|from|via|to|divide|decoration|shadow|accent|caret|placeholder)-(?:black|white|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})(?![\w-])/;
+
+/** Every .ts and .tsx file under a folder, but the shadcn/ui files, which the CLI writes. */
+function sourceFiles(dir: URL): URL[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    const url = new URL(entry.isDirectory() ? `${entry.name}/` : entry.name, dir);
+    if (entry.isDirectory()) return url.href.endsWith("/components/ui/") ? [] : sourceFiles(url);
+    return /\.tsx?$/.test(entry.name) ? [url] : [];
+  });
+}
+
+test("the site's colours come from the theme, not from fixed Tailwind colours", () => {
+  const src = new URL("../src/", import.meta.url);
+  const found = sourceFiles(src).flatMap((file) =>
+    readFileSync(file, "utf8")
+      .split("\n")
+      .flatMap((line, i) => {
+        const match = line.match(FIXED_COLOUR);
+        return match ? [`${file.href.slice(src.href.length)}:${i + 1} ${match[0]}`] : [];
+      }),
+  );
+  expect(found, "use a theme colour from src/app.css (bg-header-tag, text-success-foreground...)").toEqual([]);
+});
+
+test("the fixed-colour check finds palette colours and passes theme colours", () => {
+  for (const name of ["bg-green-50", "text-slate-700", "bg-black/25", "ring-white/60", "hover:border-red-500"])
+    expect(name).toMatch(FIXED_COLOUR);
+  for (const name of ["bg-header-tag", "text-success-foreground", "bg-highlight", "ring-header-focus", "text-white-space"])
+    expect(name).not.toMatch(FIXED_COLOUR);
 });

@@ -42,6 +42,12 @@
   --header-foreground: oklch(0.971 0.015 119.1);
   /* A faint light fill under the pointer, for the buttons, tabs and toggles on the band. */
   --header-hover: oklch(1 0 0 / 10%);
+  /* A tag on the band, such as the fight's name: a darker fill, so its text reads at 7:1. A
+     little darker under the pointer. */
+  --header-tag: oklch(0 0 0 / 25%);
+  --header-tag-hover: oklch(0 0 0 / 35%);
+  /* The focus ring of a celery button on the band: light, so it shows on the celery and the slate. */
+  --header-focus: oklch(1 0 0 / 60%);
   /* Celery: where you are, such as the active tab and the line under the header. */
   --highlight: oklch(0.91 0.08 120.139);
   --highlight-foreground: oklch(0.279 0.028 248.851);
@@ -100,6 +106,9 @@
   --header: oklch(0.346 0.034 250.462);
   --header-foreground: oklch(0.941 0.019 122.84);
   --header-hover: oklch(1 0 0 / 10%);
+  --header-tag: oklch(0 0 0 / 25%);
+  --header-tag-hover: oklch(0 0 0 / 35%);
+  --header-focus: oklch(1 0 0 / 60%);
   --highlight: oklch(0.91 0.08 120.139);
   --highlight-foreground: oklch(0.279 0.028 248.851);
   --success: oklch(0.317 0.05 161.729);
@@ -181,6 +190,9 @@
   --color-header: var(--header);
   --color-header-foreground: var(--header-foreground);
   --color-header-hover: var(--header-hover);
+  --color-header-tag: var(--header-tag);
+  --color-header-tag-hover: var(--header-tag-hover);
+  --color-header-focus: var(--header-focus);
   --color-highlight: var(--highlight);
   --color-highlight-foreground: var(--highlight-foreground);
   --color-success: var(--success);

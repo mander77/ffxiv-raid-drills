@@ -53,7 +53,7 @@ export function Header() {
             )}
             {tags.map((s) => (
               // A darker fill on the band, so the text reads at 7:1.
-              <li key={s} className="rounded-full bg-black/25 px-2.5 py-0.5 text-sm font-medium whitespace-nowrap">
+              <li key={s} className="rounded-full bg-header-tag px-2.5 py-0.5 text-sm font-medium whitespace-nowrap">
                 {s}
               </li>
             ))}
