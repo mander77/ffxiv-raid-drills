@@ -27,10 +27,10 @@ const ECL_MELEE_WAY_WHY = `M1 goes ${ECL_TOWER_WAY.M1}, M2 ${ECL_TOWER_WAY.M2}.`
 const ECL_CENTER_SUPPORT: Question = {
   prompt: "Ecliptic towers: where in the tower do you stand?",
   options: [
-    { t: "Dead center. The melee stand on the edge.", correct: true },
-    { t: "On the edge." },
-    { t: "Just outside it." },
-    { t: "Half in, half out." },
+    { text: "Dead center. The melee stand on the edge.", correct: true },
+    { text: "On the edge." },
+    { text: "Just outside it." },
+    { text: "Half in, half out." },
   ],
   why: ["Standing dead center makes the tether go to you, not to the melee."],
   rule: [ECL_CENTER_RULE],
@@ -38,10 +38,10 @@ const ECL_CENTER_SUPPORT: Question = {
 const ECL_TETHER_SUPPORT: Question = {
   prompt: "Ecliptic Stampede: a tether from a portal goes to you in your tower. Where do you take it?",
   options: [
-    { t: "To the wall opposite your portal, then clockwise to the corner.", correct: true },
-    { t: "Stay in the tower." },
-    { t: "Into the middle." },
-    { t: "Counterclockwise to the corner." },
+    { text: "To the wall opposite your portal, then clockwise to the corner.", correct: true },
+    { text: "Stay in the tower." },
+    { text: "Into the middle." },
+    { text: "Counterclockwise to the corner." },
   ],
   why: ["Go by your portal, not your tower.", "The four tethers form a # shape.", "That leaves the middle safe."],
   rule: [ECL_TETHER_RULE],
@@ -49,10 +49,10 @@ const ECL_TETHER_SUPPORT: Question = {
 const ECL_TWO_SUPPORT: Question = {
   prompt: "Two-way Fireball. You dropped puddles along the NORTH wall. Where do you go?",
   options: [
-    { t: "The west Line Stack, in max melee.", correct: true },
-    { t: "The east Line Stack, in max melee." },
-    { t: "NW, under the boss." },
-    { t: "The middle." },
+    { text: "The west Line Stack, in max melee.", correct: true },
+    { text: "The east Line Stack, in max melee." },
+    { text: "NW, under the boss." },
+    { text: "The middle." },
   ],
   why: [
     "With Fixed (3CJ) Ecliptic, your spot depends only on which wall you dropped puddles on.",
@@ -66,10 +66,10 @@ const ADJUST_RULE = ["Same side? The one closer to the proximity AoE adjusts."];
 const ADJUST_HEALERS: Question = {
   prompt: "Ecliptic Stampede: both healers get marked on the south side. Who moves?",
   options: [
-    { t: "The one closer to the proximity AoE moves to the other side.", correct: true },
-    { t: "H1 always moves." },
-    { t: "Nobody moves." },
-    { t: "Both move north." },
+    { text: "The one closer to the proximity AoE moves to the other side.", correct: true },
+    { text: "H1 always moves." },
+    { text: "Nobody moves." },
+    { text: "Both move north." },
   ],
   why: ADJUST_WHY,
   rule: ADJUST_RULE,
@@ -77,10 +77,10 @@ const ADJUST_HEALERS: Question = {
 const ADJUST_RANGED: Question = {
   prompt: "Ecliptic Stampede: both ranged get marked on the north side. Who moves?",
   options: [
-    { t: "The one closer to the proximity AoE moves to the other side.", correct: true },
-    { t: "R2 always moves." },
-    { t: "Nobody moves." },
-    { t: "Both move south." },
+    { text: "The one closer to the proximity AoE moves to the other side.", correct: true },
+    { text: "R2 always moves." },
+    { text: "Nobody moves." },
+    { text: "Both move south." },
   ],
   why: ADJUST_WHY,
   rule: ADJUST_RULE,
@@ -93,28 +93,28 @@ export const ECLIPTIC: LearnGroup = {
       prompt: "Ecliptic Stampede starts. Where do you go?",
       options: byJobType(role, {
         Healer: () => [
-          { t: ECL_START_AT[role] + ", to bait the markers.", correct: true },
-          { t: asLine(ECL_START_AT[otherLightParty(role)]) },
-          { t: "Under the boss with the melee." },
-          { t: "North, with the ranged." },
+          { text: ECL_START_AT[role] + ", to bait the markers.", correct: true },
+          { text: asLine(ECL_START_AT[otherLightParty(role)]) },
+          { text: "Under the boss with the melee." },
+          { text: "North, with the ranged." },
         ],
         Melee: () => [
-          { t: asLine(ECL_START_AT[role]), correct: true },
-          { t: "SW, outside, to bait the markers." },
-          { t: "SE, outside." },
-          { t: "North, with the ranged." },
+          { text: asLine(ECL_START_AT[role]), correct: true },
+          { text: "SW, outside, to bait the markers." },
+          { text: "SE, outside." },
+          { text: "North, with the ranged." },
         ],
         Tank: () => [
-          { t: asLine(ECL_START_AT[role]), correct: true },
-          { t: "SW, outside, to bait the markers." },
-          { t: "SE, outside." },
-          { t: "North, with the ranged." },
+          { text: asLine(ECL_START_AT[role]), correct: true },
+          { text: "SW, outside, to bait the markers." },
+          { text: "SE, outside." },
+          { text: "North, with the ranged." },
         ],
         Ranged: () => [
-          { t: ECL_START_AT[role] + ", to bait the markers.", correct: true },
-          { t: asLine(ECL_START_AT[otherLightParty(role)]) },
-          { t: "Under the boss with the melee." },
-          { t: "South, with the healers." },
+          { text: ECL_START_AT[role] + ", to bait the markers.", correct: true },
+          { text: asLine(ECL_START_AT[otherLightParty(role)]) },
+          { text: "Under the boss with the melee." },
+          { text: "South, with the healers." },
         ],
       })(),
       why: ["Healers and ranged stay out. Tanks and melee go in.", "Two of the four outside players get marked for puddles."],
@@ -129,10 +129,10 @@ export const ECLIPTIC: LearnGroup = {
         Tank: () => ({
           prompt: "Ecliptic towers: two are tank towers. Which one do you soak?",
           options: [
-            { t: "The first tank tower clockwise from A.", correct: spotOf(ECL_TOWER_WAY, role) === "clockwise" },
-            { t: "The first tank tower counterclockwise from A.", correct: spotOf(ECL_TOWER_WAY, role) === "counterclockwise" },
-            { t: "A two-player tower, on its edge." },
-            { t: "None. Tanks stay under the boss." },
+            { text: "The first tank tower clockwise from A.", correct: spotOf(ECL_TOWER_WAY, role) === "clockwise" },
+            { text: "The first tank tower counterclockwise from A.", correct: spotOf(ECL_TOWER_WAY, role) === "counterclockwise" },
+            { text: "A two-player tower, on its edge." },
+            { text: "None. Tanks stay under the boss." },
           ],
           why: [
             `MT takes the first tank tower ${ECL_TOWER_WAY.MT} from A.`,
@@ -144,13 +144,13 @@ export const ECLIPTIC: LearnGroup = {
         Melee: () => ({
           prompt: "Ecliptic towers: R1 and R2 have puddles. Which tower do you soak?",
           options: [
-            { t: "The first two-player tower clockwise from A, on its edge.", correct: spotOf(ECL_TOWER_WAY, role) === "clockwise" },
+            { text: "The first two-player tower clockwise from A, on its edge.", correct: spotOf(ECL_TOWER_WAY, role) === "clockwise" },
             {
-              t: "The first two-player tower counterclockwise from A, on its edge.",
+              text: "The first two-player tower counterclockwise from A, on its edge.",
               correct: spotOf(ECL_TOWER_WAY, role) === "counterclockwise",
             },
-            { t: "The first tower clockwise from A." },
-            { t: "None. Melee stay under the boss." },
+            { text: "The first tower clockwise from A." },
+            { text: "None. Melee stay under the boss." },
           ],
           why: [ECL_TANK_TOWERS_WHY, ECL_MELEE_WAY_WHY, "A healer or ranged soaks it with you."],
           rule: [ECL_TANK_TOWER_RULE, ECL_PAIR_TOWER_RULE],
@@ -158,10 +158,10 @@ export const ECLIPTIC: LearnGroup = {
         Healer: () => ({
           prompt: "Ecliptic towers: R1 and R2 have puddles. Which tower do you soak?",
           options: [
-            { t: "The first two-player tower clockwise from A, with M1.", correct: byHealer(role, { H1: true, H2: false }) },
-            { t: "The first two-player tower counterclockwise from A, with M2.", correct: byHealer(role, { H1: false, H2: true }) },
-            { t: "The first tower clockwise from A." },
-            { t: "None. Healers stay out of the towers." },
+            { text: "The first two-player tower clockwise from A, with M1.", correct: byHealer(role, { H1: true, H2: false }) },
+            { text: "The first two-player tower counterclockwise from A, with M2.", correct: byHealer(role, { H1: false, H2: true }) },
+            { text: "The first tower clockwise from A." },
+            { text: "None. Healers stay out of the towers." },
           ],
           why: [
             ECL_TANK_TOWERS_WHY,
@@ -177,10 +177,10 @@ export const ECLIPTIC: LearnGroup = {
           prompt: "Ecliptic towers: H1 and H2 have puddles. Which tower do you soak?",
           // The answer holds only when H1 and H2 are the marked ones, so it says so: the Cheat Sheet shows it alone.
           options: [
-            { t: "H1 and H2 marked: the first two-player tower clockwise from A, with M1.", correct: partyOf(role).lp === 1 },
-            { t: "H1 and H2 marked: the first two-player tower counterclockwise from A, with M2.", correct: partyOf(role).lp === 2 },
-            { t: "The first tower clockwise from A." },
-            { t: "None. Ranged stay out of the towers." },
+            { text: "H1 and H2 marked: the first two-player tower clockwise from A, with M1.", correct: partyOf(role).lp === 1 },
+            { text: "H1 and H2 marked: the first two-player tower counterclockwise from A, with M2.", correct: partyOf(role).lp === 2 },
+            { text: "The first tower clockwise from A." },
+            { text: "None. Ranged stay out of the towers." },
           ],
           why: [
             ECL_TANK_TOWERS_WHY,
@@ -202,10 +202,10 @@ export const ECLIPTIC: LearnGroup = {
         Tank: {
           prompt: "Ecliptic towers: where in your tank tower do you stand?",
           options: [
-            { t: "Anywhere in it, alone. Its tether goes to you.", correct: true },
-            { t: "Just outside it." },
-            { t: "On the edge of a two-player tower." },
-            { t: "Under the boss." },
+            { text: "Anywhere in it, alone. Its tether goes to you.", correct: true },
+            { text: "Just outside it." },
+            { text: "On the edge of a two-player tower." },
+            { text: "Under the boss." },
           ],
           why: ["A tank tower takes one player: you.", "Nobody else is in it, so its tether goes to you.", "Keep out of the fire puddles."],
           rule: ["Tanks: anywhere in your tank tower, alone."],
@@ -213,10 +213,10 @@ export const ECLIPTIC: LearnGroup = {
         Melee: {
           prompt: "Ecliptic towers: where in the tower do you stand?",
           options: [
-            { t: "On the edge, by the boss. A healer or ranged stands dead center.", correct: true },
-            { t: "Dead center." },
-            { t: "Just outside it." },
-            { t: "Half in, half out." },
+            { text: "On the edge, by the boss. A healer or ranged stands dead center.", correct: true },
+            { text: "Dead center." },
+            { text: "Just outside it." },
+            { text: "Half in, half out." },
           ],
           why: ["The player dead center gets the tether, so it does not go to you."],
           rule: ["Melee: on the edge of the tower, by the boss."],
@@ -231,10 +231,10 @@ export const ECLIPTIC: LearnGroup = {
         Melee: () => ({
           prompt: "Ecliptic Stampede: the others take the tethers. Where do you wait?",
           options: [
-            { t: `${spotOf(ECL_MELEE_WAIT, role)}, under the boss.`, correct: true },
-            { t: `${spotOf(ECL_MELEE_WAIT, otherLightParty(role))}, under the boss.` },
-            { t: "In a corner." },
-            { t: "On the wall opposite a portal." },
+            { text: `${spotOf(ECL_MELEE_WAIT, role)}, under the boss.`, correct: true },
+            { text: `${spotOf(ECL_MELEE_WAIT, otherLightParty(role))}, under the boss.` },
+            { text: "In a corner." },
+            { text: "On the wall opposite a portal." },
           ],
           why: ["No tether goes to a melee.", "The four tethers form a # shape.", "That leaves the middle safe."],
           rule: [ECL_MELEE_WAIT_RULE],
@@ -248,10 +248,10 @@ export const ECLIPTIC: LearnGroup = {
         Tank: {
           prompt: "Two-way Fireball. You took a tether to a corner. Where do you go?",
           options: [
-            { t: "The Line Stack on your corner's side, behind the players by the boss.", correct: true },
-            { t: "The Line Stack on the other side." },
-            { t: "NW, under the boss." },
-            { t: "The middle." },
+            { text: "The Line Stack on your corner's side, behind the players by the boss.", correct: true },
+            { text: "The Line Stack on the other side." },
+            { text: "NW, under the boss." },
+            { text: "The middle." },
           ],
           why: ["A tethered player joins the Line Stack on their corner's side.", "The melee bait it under the boss, so stay farther out."],
           rule: TWO_WAY_RULE,
@@ -259,10 +259,10 @@ export const ECLIPTIC: LearnGroup = {
         Melee: {
           prompt: "Two-way Fireball. Where do you go?",
           options: [
-            { t: `The ${byLp(role, TWO_WAY_MELEE_SIDE.M1, TWO_WAY_MELEE_SIDE.M2)} Line Stack, under the boss.`, correct: true },
-            { t: `The ${byLp(role, TWO_WAY_MELEE_SIDE.M2, TWO_WAY_MELEE_SIDE.M1)} Line Stack, under the boss.` },
-            { t: "NW, under the boss." },
-            { t: "The middle." },
+            { text: `The ${byLp(role, TWO_WAY_MELEE_SIDE.M1, TWO_WAY_MELEE_SIDE.M2)} Line Stack, under the boss.`, correct: true },
+            { text: `The ${byLp(role, TWO_WAY_MELEE_SIDE.M2, TWO_WAY_MELEE_SIDE.M1)} Line Stack, under the boss.` },
+            { text: "NW, under the boss." },
+            { text: "The middle." },
           ],
           why: ["The melee bait the Line Stacks under the boss: M1 west, M2 east.", "The others stand behind you."],
           rule: TWO_WAY_RULE,
@@ -278,7 +278,7 @@ export const ECLIPTIC: LearnGroup = {
       }),
       options: [
         {
-          t: byJobType(role, {
+          text: byJobType(role, {
             Healer: "NE, under the boss.",
             Ranged: "NE, under the boss.",
             Tank: "Your corner's intercardinal, behind the player by the boss.",
@@ -286,9 +286,9 @@ export const ECLIPTIC: LearnGroup = {
           }),
           correct: true,
         },
-        { t: "NW, under the boss." },
-        { t: "The east Line Stack." },
-        { t: "The SW corner." },
+        { text: "NW, under the boss." },
+        { text: "The east Line Stack." },
+        { text: "The SW corner." },
       ],
       why: ["M1 is always SW, and M2 always SE.", "The two puddle droppers take NW and NE."],
       rule: FOUR_WAY_RULE,
@@ -311,11 +311,11 @@ export const HEARTBREAK: LearnGroup = {
     mq("k-hb", 28, P4, "9:53", (role) => ({
       prompt: "Heartbreak Kick: what is your job?",
       options: [
-        { t: kickJob(role), correct: true },
+        { text: kickJob(role), correct: true },
         // A tank's incorrect answer is the co-tank's set.
-        { t: isTank(role) ? kickJob(otherTank(role)) : "Soak every set with the party." },
-        { t: "Raise the party." },
-        { t: "Nothing. It is the enrage." },
+        { text: isTank(role) ? kickJob(otherTank(role)) : "Soak every set with the party." },
+        { text: "Raise the party." },
+        { text: "Nothing. It is the enrage." },
       ],
       why: ["Each tank soaks one set alone, with an invuln.", "The party soaks the last set.", "The real enrage is at 11:00."],
       rule: kickRule(role),

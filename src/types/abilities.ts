@@ -6,8 +6,9 @@ import type { CircleZone } from "./zones";
 
 /** One row of the cheat-sheet timeline. Its categories come from the ability list (timelineCategories). */
 export interface TimelineRow {
-  t: string;
-  n: string;
+  /** When it happens, as text: "1:24". */
+  time: string;
+  name: string;
   /** The earlier row this one comes back to ("the second time"), by its name. Until that row has
       happened, this row is not offered as an incorrect answer: its name would give it away. */
   after?: string;
@@ -28,14 +29,14 @@ export type Category = "raid" | "tank" | "spot" | "dodge" | "target" | "mech" | 
     `area`: the circle it hits, when that is not the whole floor (a tower), so only it flashes. */
 export interface HitRule {
   shared?: boolean;
-  times?: readonly { t: number; name: string }[];
+  times?: readonly { time: number; name: string }[];
   lines?: string;
   area?: CircleZone;
 }
 
-/** One row of the ability list. `t` is when it hits, in seconds into the fight. */
+/** One row of the ability list. `time` is when it hits, in seconds into the fight. */
 export interface Ability {
-  t: number;
+  time: number;
   name: string;
   cats: Category[];
   note: string;

@@ -63,7 +63,7 @@ describe("where the fight is", () => {
       const f = buildFight(role, "K7Q2");
       const si = f.segs.findIndex((seg) => seg.title === "Heartbreak Kick");
       const correct = correctRoute(f);
-      const routes = partyRoutes(f, (i, j) => correct.find((x) => x.si === i && x.j === j) ?? null);
+      const routes = partyRoutes(f, (i, j) => correct.find((x) => x.si === i && x.stepIndex === j) ?? null);
       const at = (who: Role, t: number): Point =>
         who === role ? runnerAt(correct, t, restOf(f, role)).at : runnerAt(routes.get(who) ?? [], t, restOf(f, who)).at;
       const inTower = (who: Role, t: number) => dist(at(who, t), CENTER) <= TOWER_R;
@@ -104,7 +104,7 @@ describe("Great Wall of Fire, which a healer does not play", () => {
     const s = newFightState("watch", h1(), { paused: true });
     const wall = mechanicsOf(s.fight).find((seg) => seg.title === "Great Wall of Fire");
     seek(s, (wall?.from ?? 0) + 1);
-    expect(activeSeg(s.fight, s.t)).toBe(-1);
+    expect(activeSeg(s.fight, s.time)).toBe(-1);
     expect(promptOf(s).text).toBe(CROWD_LINE);
   });
 
@@ -118,7 +118,7 @@ describe("Great Wall of Fire, which a healer does not play", () => {
         [2, WALL_TANKS],
       ] as const) {
         const at = (t: number) => {
-          tickFight(s, t - s.t, 1);
+          tickFight(s, t - s.time, 1);
           return viewOf(s).boss?.f;
         };
         const [first, second, off] = [cactbot("Great Wall of Fire 1", n), cactbot("Great Wall of Fire 2", n), cactbot("Explosion 2", n)];
@@ -146,25 +146,25 @@ describe("Great Wall of Fire, which a healer does not play", () => {
 describe("the HUD", () => {
   test("a cast in view is the boss's own cast (BossMod: Boss->self, single-target) or a hit", () => {
     const s = newFightState("watch", fight());
-    s.t = 44;
+    s.time = 44;
     const kind = (name: string) => castsAhead(s).find((m) => m.name === name)?.cast;
     expect(kind("Assault Evolved")).toBe(true);
     expect(kind("Assault Evolved 1")).toBe(false);
-    s.t = 80;
+    s.time = 80;
     expect(kind("Cometite 1 drops")).toBe(true);
     expect(kind("Cometite 1")).toBe(false);
   });
 
   test("a hit goes off when a playing clock passes its time; a cast, a jump or a seek back does not", () => {
     const s = newFightState("watch", fight());
-    s.t = 50.45;
+    s.time = 50.45;
     // Assault Evolved 1 hits at 50.4; the frame before was at 50.38.
     expect(hitsGoneOff(castsAhead(s), 50.38, 50.45).map((m) => m.name)).toEqual(["Assault Evolved 1"]);
     // The boss's cast, Assault Evolved, ends at 48.2: no flash.
-    s.t = 48.25;
+    s.time = 48.25;
     expect(hitsGoneOff(castsAhead(s), 48.18, 48.25)).toEqual([]);
     // A jump of more than a second, or back in time, shows nothing go off.
-    s.t = 50.45;
+    s.time = 50.45;
     expect(hitsGoneOff(castsAhead(s), 45, 50.45)).toEqual([]);
     expect(hitsGoneOff(castsAhead(s), 52, 50.45)).toEqual([]);
   });
@@ -265,7 +265,7 @@ test("in the run, an incorrect click keeps what was wrong there, for the answer 
   const seg = s.fight.segs[si];
   for (let j = 0; j < seg.due.length - 1; j++) answerFightStep(s, si, null);
   // The gap between the platforms, at the lineup, while it is asked.
-  s.t = askFrom(seg, seg.due.length - 1) + 0.1;
+  s.time = askFrom(seg, seg.due.length - 1) + 0.1;
   expect(answerFightStep(s, si, [50, 95])?.kind).toBe("incorrect");
   expect(s.results[si].at(-1)?.why).toBe("That is not your platform.");
 });
@@ -319,9 +319,9 @@ test("Arcadion Avalanche: the platform he throws is gone from the slam until Cro
     seek(s, t);
     return viewOf(s).scene.platforms?.gone;
   };
-  expect(at(gone.from - 0.1)?.after ?? 99).not.toBe(-1);
-  expect(at(gone.from + 0.1)).toEqual({ side: gone.side, after: -1 });
-  expect(at(cactbot("Crown of Arcadia", 3) - 0.1)).toEqual({ side: gone.side, after: -1 });
+  expect(at(gone.from - 0.1)?.afterStep ?? 99).not.toBe(-1);
+  expect(at(gone.from + 0.1)).toEqual({ side: gone.side, afterStep: -1 });
+  expect(at(cactbot("Crown of Arcadia", 3) - 0.1)).toEqual({ side: gone.side, afterStep: -1 });
   expect(at(cactbot("Crown of Arcadia", 3) + 0.1)).toBeUndefined();
 });
 

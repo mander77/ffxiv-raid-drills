@@ -322,7 +322,7 @@ test("Arena Split: when the tethers go off, a line runs from each portal through
     const markers = Object.keys(lineup.party ?? {}).filter((l) => !(l in (sc.tethers?.party ?? {})));
     assert.equal(markers.length, tether ? 4 : 3, "the other markers");
     // The tethers resolve as their lines go off.
-    assert.equal(sc.tethers?.resolve, sc.steps.length - 1, "the tethers resolve at the lineup");
+    assert.equal(sc.tethers?.resolveStep, sc.steps.length - 1, "the tethers resolve at the lineup");
     // Your own line (or Fire Breath) goes through you; the others' lines and the other markers'
     // Fire Breath are the ones to miss.
     const hits = (lineup.hits ?? []).filter((o) => o.t === "band");

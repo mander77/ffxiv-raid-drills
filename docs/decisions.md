@@ -104,7 +104,7 @@ drafts a new fight). M11S is still the only fight, so nothing changed for the pl
   optional groups. `ArenaSizes.tornado` and `ArenaSizes.rockR`, `Fight.rock` and
   `FightRules.rock` are optional: a fight with no rocks or tornadoes leaves them out, and the
   arena draws none. `Scene`'s tethers are one group, `Scene.tethers` (`you`, `party`, `take`,
-  `resolve`), as are a `Picture`'s (`party`, `take`), and its spawning pieces are
+  `resolveStep`), as are a `Picture`'s (`party`, `take`), and its spawning pieces are
   `Scene.spawning` (`play`, `ahead`). The test fight gives none of them. The contract,
   `FightData` with `ArenaSizes` and `ChoiceRow`, moved from `src/data/fights/types.ts` to
   `src/types/fightData.ts`, so the engine imports nothing from `src/data/` but the catalogue.

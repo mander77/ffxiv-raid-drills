@@ -64,7 +64,7 @@ export interface SpawnGroup {
 /** A puddle you dropped (`fading` once it has gone off), or a piece a step leaves behind, with
     the step it belongs to. */
 // TS note: a union of two object types; `"leave" in d` tells which one d is.
-export type Drop = { step: number; at: Point; r: number; fading: boolean } | { step: number; leave: Overlay };
+export type Drop = { stepIndex: number; at: Point; r: number; fading: boolean } | { stepIndex: number; leave: Overlay };
 
 /** The step a zone belongs to, with the zone, for the areas and labels the arena shows. */
 export interface StepZone {
@@ -203,7 +203,7 @@ export function arenaPieces({ scene: sc, quarterTurns, results, showLast, hint, 
     tags: allPieces.flatMap((o) => (o.t === "tag" ? [tagBox(o)] : [])),
     ...(hintZone && hintStep ? { hint: { zone: hintZone, step: hintStep } } : {}),
     split: plat !== undefined && (plat.splitAfter === undefined || n > plat.splitAfter),
-    ...(plat?.gone && n > plat.gone.after ? { gone: plat.gone.side } : {}),
+    ...(plat?.gone && n > plat.gone.afterStep ? { gone: plat.gone.side } : {}),
     pastEnds: pastEndsOf(allPieces),
     splitView: splitViewOf(keep, sizes.split),
   };
@@ -325,7 +325,7 @@ function tetherPieces(
   // that answer while no next question is asked (at the end, or after an incorrect answer), to
   // show who took each one.
   const takes = sc.tethers?.take;
-  const resolve = sc.tethers?.resolve;
+  const resolve = sc.tethers?.resolveStep;
   const onResolveAnswer = showLast && n === (resolve ?? -1) + 1 && (asked < n || n >= sc.steps.length);
   const takesShown = Boolean(takes && asked >= (takes.fromStep ?? 0) && (resolve == null || n <= resolve || onResolveAnswer));
   const youNow = lastSpot ?? youStart(sc, quarterTurns, sizes) ?? undefined;
@@ -432,10 +432,10 @@ function dropsOf(
     const puddle = sc.steps[i].drop;
     if (r.drop && puddle && i >= kept) {
       const fading = wentOff ? wentOff(i) : Number.isFinite(puddle.life) && (allOff || i <= n - 2);
-      drops.push({ step: i, at: r.drop, r: puddle.r, fading });
+      drops.push({ stepIndex: i, at: r.drop, r: puddle.r, fading });
     }
     const leave = sc.steps[i].leave;
-    if (leave) drops.push({ step: i, leave });
+    if (leave) drops.push({ stepIndex: i, leave });
   });
   return drops;
 }

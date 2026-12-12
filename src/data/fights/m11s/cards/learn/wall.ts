@@ -12,7 +12,7 @@ export const WALL_OF_FIRE: LearnGroup = {
       prompt: "Great Wall of Fire: what is it, and what is your job?",
       options: [
         {
-          t: byJobType(role, {
+          text: byJobType(role, {
             Healer: "Two Tank Busters. The first time, MT invulns both. Heal the tanks and stay out of the fire trails.",
             Melee: "Two Tank Busters on the tanks. Stay out of the fire trail it leaves.",
             Ranged: "Two Tank Busters on the tanks. Stay out of the fire trail it leaves.",
@@ -20,9 +20,9 @@ export const WALL_OF_FIRE: LearnGroup = {
           }),
           correct: true,
         },
-        { t: "A raidwide. Mitigate it." },
-        { t: "A Party Stack on a healer." },
-        { t: "Proteans on every player." },
+        { text: "A raidwide. Mitigate it." },
+        { text: "A Party Stack on a healer." },
+        { text: "Proteans on every player." },
       ],
       why: [
         "First time: MT invulns both hits. OT waits off the lines.",

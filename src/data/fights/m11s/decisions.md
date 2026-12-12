@@ -264,7 +264,7 @@ static wins.
   and their portal come from the round's plan: a tether ends on the platform across from its
   portal, at the end away from it (`partyPortals`). The towers now draw all four portals, as the
   rounds do. On the fight clock every tether goes at Majestic Meteowrath's hit (cactbot), the
-  round's last step (`Scene.tethers.resolve`). Practice keeps them on the answer, as it did with the
+  round's last step (`Scene.tethers.resolveStep`). Practice keeps them on the answer, as it did with the
   tethers it drew there before. The Learn pictures of the towers and the rounds show them too, on
   the answer picture with the other players (`Picture.tethers.party`), from the same scene as the
   players; the towers pictures now show all four portals.
@@ -282,7 +282,7 @@ static wins.
   rule: a tether goes to whoever stands in it. "On its line" is `TETHER_HALF` each side, the same
   width a tank's correct answer has. While a tank's step is asked, the other tank has not moved,
   so both tethers run to their rocks and the answer does not show. On the fight clock the tethers
-  go at the hit of `Scene.tethers.resolve` (the tank's step, and the Last Line Stack's first step).
+  go at the hit of `Scene.tethers.resolveStep` (the tank's step, and the Last Line Stack's first step).
   For the other roles the Second and Third Sets have no step due at that hit, so their segments
   give the tethers cactbot's times (`FightSeg.tethers`, issue 323): from "--tethers--" until
   Foregone Fatality. The Last Line Stack has no "--tethers--" line: its tethers show as the NW

@@ -119,7 +119,7 @@ export function Arena({ label, layers, split = false, view = "whole", pastEnds =
   const [start] = useState(() => ease?.shown ?? target);
   useFightFrame((s) => {
     if (!ease || !world.current || !wrap.current) return;
-    drawFrame(world.current, wrap.current, ease.at(target, s.t, prefersLessMotion()), `url(#${frame})`);
+    drawFrame(world.current, wrap.current, ease.at(target, s.time, prefersLessMotion()), `url(#${frame})`);
   });
   const drawn = ease ? start : target;
   const moved = !sameFraming(drawn, SQUARE_FRAMING);

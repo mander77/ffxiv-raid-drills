@@ -29,7 +29,7 @@ export function watchQuestion(q: string): string {
 /** The prompt above the arena at the fight state's time: a result, a question, a tell or what comes next. */
 export function promptOf(s: FightState): Prompt {
   const f = s.fight;
-  const si = activeSeg(f, s.t);
+  const si = activeSeg(f, s.time);
   const seg = si >= 0 ? f.segs[si] : null;
   const j = seg ? s.results[si].length : 0;
   const held = lookHold(s, si);
@@ -53,7 +53,7 @@ export function promptOf(s: FightState): Prompt {
     const what = cut > 0 ? a.slice(0, cut) : a;
     return { tone: "later", count: "✓", text: `Look ahead: ${what.charAt(0).toLowerCase()}${what.slice(1)}.`, ring: null };
   }
-  if (seg && j < seg.due.length && s.t < askFrom(seg, j))
+  if (seg && j < seg.due.length && s.time < askFrom(seg, j))
     // The tell: a weapon question waits for the boss to turn to the first weapon.
     return {
       tone: "idle",
@@ -62,7 +62,7 @@ export function promptOf(s: FightState): Prompt {
       ring: null,
     };
   if (seg && j < seg.due.length) {
-    const left = Math.max(0, seg.due[j] - s.t);
+    const left = Math.max(0, seg.due[j] - s.time);
     const start = j ? seg.due[j - 1] : seg.from;
     // On the player you watch, so the prompt gives the correct move, and nothing turns red.
     const watch = s.mode === "watch";
@@ -77,10 +77,10 @@ export function promptOf(s: FightState): Prompt {
       ring: s.paused ? null : { empty: 1 - Math.min(1, left / Math.max(0.1, seg.due[j] - start)), urgent: left <= URGENT && !watch },
     };
   }
-  if (!seg && crowdAt(f, s.t)) return { tone: "idle", count: "", text: CROWD_LINE, ring: null };
+  if (!seg && crowdAt(f, s.time)) return { tone: "idle", count: "", text: CROWD_LINE, ring: null };
   // Between mechanics: the next mechanic, named apart from the cast bar's next cast. No seconds:
   // the run's 3-2-1 over the arena counts them.
-  const upNext = upcoming(f, s.t);
+  const upNext = upcoming(f, s.time);
   const next = upNext ? `Next mechanic: ${upNext.title}` : "No more mechanics";
   return { tone: "idle", count: "", text: seg ? `Done. ${next}` : next, ring: null };
 }
@@ -103,16 +103,16 @@ export interface Cast {
     the step stays asked. */
 function askedStep(s: FightState): { si: number; j: number; start: number } | null {
   if (s.mode !== "run") return null;
-  const si = activeSeg(s.fight, s.t);
+  const si = activeSeg(s.fight, s.time);
   const seg = si >= 0 ? s.fight.segs[si] : null;
   const j = seg ? s.results[si].length : 0;
-  if (!seg || j >= seg.due.length || s.t < askFrom(seg, j) || showingResult(s, seg, j)) return null;
+  if (!seg || j >= seg.due.length || s.time < askFrom(seg, j) || showingResult(s, seg, j)) return null;
   return { si, j, start: j ? seg.due[j - 1] : seg.from };
 }
 
 /** The name of the hit at `due`: the timeline's hit at that time, or its cast, or the mechanic. */
 function hitNameAt(s: FightState, due: number, title: string): string {
-  const at = s.lines.filter((e) => Math.abs(e.t - due) < 0.05);
+  const at = s.lines.filter((e) => Math.abs(e.time - due) < 0.05);
   return (at.find((e) => !e.cast) ?? at[0])?.name ?? title;
 }
 
@@ -122,7 +122,7 @@ export function castOf(s: FightState): Cast {
   if (asked) {
     const seg = s.fight.segs[asked.si];
     const due = seg.due[asked.j];
-    const left = Math.max(0, due - s.t);
+    const left = Math.max(0, due - s.time);
     return {
       casting: true,
       fill: Math.min(1, 1 - left / Math.max(0.1, due - asked.start)),
@@ -130,11 +130,11 @@ export function castOf(s: FightState): Cast {
       left: `${left.toFixed(1)} s to click`,
     };
   }
-  const index = s.lines.findIndex((e) => e.t > s.t - TIMELINE_KEEP);
+  const index = s.lines.findIndex((e) => e.time > s.time - TIMELINE_KEEP);
   const e = index >= 0 ? s.lines[index] : null;
   if (!e) return { casting: false, fill: 0, name: "No more casts", left: "" };
-  const left = e.t - s.t;
-  const span = Math.max(1, Math.min(CAST_MAX, e.t - (index > 0 ? s.lines[index - 1].t : 0)));
+  const left = e.time - s.time;
+  const span = Math.max(1, Math.min(CAST_MAX, e.time - (index > 0 ? s.lines[index - 1].time : 0)));
   const casting = left <= span;
   const run = s.mode === "run";
   return {

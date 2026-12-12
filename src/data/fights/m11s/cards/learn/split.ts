@@ -16,11 +16,11 @@ export const ARENA_SPLIT: LearnGroup = {
     mq("k-split-side", 18, P3, "6:02", (role) => ({
       prompt: "Flatliner splits the arena. Where do you go?",
       options: [
-        { t: lineupLine(firstTower(role)), correct: true },
+        { text: lineupLine(firstTower(role)), correct: true },
         // The other end, then the other platform.
-        { t: lineupLine({ ...firstTower(role), end: firstTower(role).end === "north" ? "south" : "north" }) },
-        { t: lineupLine({ ...firstTower(role), side: firstTower(role).side === "west" ? "east" : "west" }) },
-        { t: "Stay in the middle with the boss." },
+        { text: lineupLine({ ...firstTower(role), end: firstTower(role).end === "north" ? "south" : "north" }) },
+        { text: lineupLine({ ...firstTower(role), side: firstTower(role).side === "west" ? "east" : "west" }) },
+        { text: "Stay in the middle with the boss." },
       ],
       why: ["Hector No Buddies: light party 1 west, light party 2 east.", "Tanks and ranged go north, healers and melee south."],
       rule: FLATLINER_RULE,
@@ -28,10 +28,10 @@ export const ARENA_SPLIT: LearnGroup = {
     mq("k-split-kb", 19, P3, "6:29", () => ({
       prompt: "Arena Split towers: your tether's portal is on your side. Where do you get knocked?",
       options: [
-        { t: "To the other platform, so the tether stretches.", correct: true },
-        { t: "To the same platform." },
-        { t: "Do not soak a tower." },
-        { t: "Into the middle." },
+        { text: "To the other platform, so the tether stretches.", correct: true },
+        { text: "To the same platform." },
+        { text: "Do not soak a tower." },
+        { text: "Into the middle." },
       ],
       why: [
         "A tether ends on the platform across from its portal.",
@@ -47,10 +47,10 @@ export const ARENA_SPLIT: LearnGroup = {
     mq("k-split-fb", 19.1, P3, "6:35", () => ({
       prompt: "Fire Breath: you do NOT have a tether. What do you do?",
       options: [
-        { t: "Go close to the boss to bait a Fire Breath.", correct: true },
-        { t: "Stay at the far edge." },
-        { t: "Stack with a tethered player." },
-        { t: "Stand still." },
+        { text: "Go close to the boss to bait a Fire Breath.", correct: true },
+        { text: "Stay at the far edge." },
+        { text: "Stack with a tethered player." },
+        { text: "Stand still." },
       ],
       why: [
         "Fire Breath marks the four closest players.",
@@ -61,10 +61,10 @@ export const ARENA_SPLIT: LearnGroup = {
     mq("k-split-corner", 19.2, P3, "6:44", () => ({
       prompt: "Lineup: you have a Fire Breath marker. Where do you stand?",
       options: [
-        { t: "On the wall-side corner of your number waymark, out of the portal lines.", correct: true },
-        { t: "At the platform edge." },
-        { t: "Next to a tethered player." },
-        { t: "In the middle of the platform." },
+        { text: "On the wall-side corner of your number waymark, out of the portal lines.", correct: true },
+        { text: "At the platform edge." },
+        { text: "Next to a tethered player." },
+        { text: "In the middle of the platform." },
       ],
       why: [
         "The portal lines cover half of each platform, its whole length.",
@@ -80,10 +80,10 @@ export const ARENA_SPLIT: LearnGroup = {
     mq("k-split-towers23", 19.3, P3, "7:01", () => ({
       prompt: "Arena Split towers 2 and 3: which tower do you soak?",
       options: [
-        { t: "The tower in the quadrant where you did your last tether or marker.", correct: true },
-        { t: "Always your first tower." },
-        { t: "The tower closest to the boss." },
-        { t: "Any free tower." },
+        { text: "The tower in the quadrant where you did your last tether or marker.", correct: true },
+        { text: "Always your first tower." },
+        { text: "The tower closest to the boss." },
+        { text: "Any free tower." },
       ],
       why: ["You do the same mechanic again from where you ended.", "This keeps four players on each platform."],
       rule: ["Towers 2 and 3: the quadrant you ended in."],
@@ -92,14 +92,14 @@ export const ARENA_SPLIT: LearnGroup = {
       prompt: "Massive Meteor: what is it?",
       options: [
         {
-          t:
+          text:
             "A five-hit stack on one player per platform. All four on the platform stack. " +
             byJobType(role, { Healer: "Mitigate and heal.", Melee: "Mitigate it.", Ranged: "Mitigate it.", Tank: "Mitigate it." }),
           correct: true,
         },
-        { t: "A Tank Buster." },
-        { t: "Spread markers." },
-        { t: "A knockback only." },
+        { text: "A Tank Buster." },
+        { text: "Spread markers." },
+        { text: "A knockback only." },
       ],
       why: [
         "All four on the platform share the damage.",
@@ -116,10 +116,10 @@ export const ARENA_SPLIT: LearnGroup = {
     mq("k-slab", 21, P3, "7:39", () => ({
       prompt: "Arcadion Avalanche: the boss faces one platform. What do you do?",
       options: [
-        { t: "Get knocked to the platform he is NOT facing. Then run to the side away from where he swings.", correct: true },
-        { t: "Stay on the platform he faces." },
-        { t: "Stand in the middle." },
-        { t: "Get knocked to the platform he faces." },
+        { text: "Get knocked to the platform he is NOT facing. Then run to the side away from where he swings.", correct: true },
+        { text: "Stay on the platform he faces." },
+        { text: "Stand in the middle." },
+        { text: "Get knocked to the platform he faces." },
       ],
       why: [
         "He grabs the platform he faces and kills every player on it.",

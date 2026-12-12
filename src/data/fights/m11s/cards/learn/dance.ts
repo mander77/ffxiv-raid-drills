@@ -13,10 +13,10 @@ export const DANCE: LearnGroup = {
     mq("k-dance", 8, P1, "2:15", (role) => ({
       prompt: "Dance of Domination Trophy: what does it do to the party?",
       options: [
-        { t: "Seven raidwide hits, and the last one is the biggest. Then Pair Stacks.", correct: true },
-        { t: "One big Tank Buster." },
-        { t: "It sets every player to 1 HP." },
-        { t: "Nothing. It only draws lines." },
+        { text: "Seven raidwide hits, and the last one is the biggest. Then Pair Stacks.", correct: true },
+        { text: "One big Tank Buster." },
+        { text: "It sets every player to 1 HP." },
+        { text: "Nothing. It only draws lines." },
       ],
       why: [
         "The hits land from 2:21 to 2:26.",
@@ -32,10 +32,10 @@ export const DANCE: LearnGroup = {
     mq("k-dance-north", 8.05, P1, "2:31", () => ({
       prompt: "Dance of Domination: the lines are on the floor. How do you find new north?",
       options: [
-        { t: "The open side, with no outer line, is new south. New north is across from it.", correct: true },
-        { t: "New north is always true north." },
-        { t: "New north is where the boss faces." },
-        { t: "New north is the side with two outer lines." },
+        { text: "The open side, with no outer line, is new south. New north is across from it.", correct: true },
+        { text: "New north is always true north." },
+        { text: "New north is where the boss faces." },
+        { text: "New north is the side with two outer lines." },
       ],
       why: ["The pattern turns every pull, so you read it from the floor.", "Your pair spot is fixed relative to new north."],
       rule: DANCE_NORTH_RULE,
@@ -43,19 +43,19 @@ export const DANCE: LearnGroup = {
     mq("k-dance-pair", 8.1, P1, "2:31", (role) => ({
       prompt: "Dance of Domination pairs. Where do you go?",
       options: [
-        { t: asLine(dancePairOf(role)), correct: true },
+        { text: asLine(dancePairOf(role)), correct: true },
         // The other light party's spot: the mirror image.
-        { t: asLine(dancePairOf(otherLightParty(role))) },
+        { text: asLine(dancePairOf(otherLightParty(role))) },
         // Another job type's spot in your light party.
         {
-          t: byJobType(role, {
+          text: byJobType(role, {
             Healer: "Relative east, in max melee, with a tank.",
             Melee: asLine(dancePairOf(roleName({ lp: partyOf(role).lp, jobType: "Healer" }))),
             Ranged: asLine(dancePairOf(roleName({ lp: partyOf(role).lp, jobType: "Melee" }))),
             Tank: asLine(dancePairOf(roleName({ lp: partyOf(role).lp, jobType: "Ranged" }))),
           }),
         },
-        { t: "In the middle, with the party." },
+        { text: "In the middle, with the party." },
       ],
       why: [
         "Two safe spots are by the inner waymarks, and two are farther out.",

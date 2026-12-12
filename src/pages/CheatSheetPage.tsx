@@ -335,10 +335,10 @@ export function CheatSheetPage() {
             {fight.timeline.map((e, i) => {
               const cats = fight.timelineCategories(i);
               return (
-                <TableRow key={e.t + e.n}>
-                  <TableCell className="align-top font-mono tabular-nums">{e.t}</TableCell>
+                <TableRow key={e.time + e.name}>
+                  <TableCell className="align-top font-mono tabular-nums">{e.time}</TableCell>
                   <TableCell className="align-top font-medium whitespace-normal sm:min-w-44">
-                    {e.n}
+                    {e.name}
                     <div className="mt-1 flex items-center gap-1.5 text-xs font-normal text-muted-foreground">
                       <CategoryIcons cats={cats} />
                       {categoryNames(cats)}

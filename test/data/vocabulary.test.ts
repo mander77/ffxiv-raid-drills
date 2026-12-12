@@ -69,7 +69,7 @@ function playerText(fight: FightData): [string, string][] {
         }
         for (const c of [...fight.learnCards, ...fight.timelineCards].filter((x) => rolesOf(fight, x.id).includes(role))) {
           const q = c.build(role);
-          add(c.id, q.prompt, ...q.options.map((o) => o.t), ...q.why, ...q.rule);
+          add(c.id, q.prompt, ...q.options.map((o) => o.text), ...q.why, ...q.rule);
           const pic = fight.pictures[c.id]?.(role);
           if (pic?.note) add(`${c.id} picture`, pic.note);
           for (const o of [...(pic?.overlays ?? []), ...(pic?.before ?? []), ...(pic?.after ?? [])])
@@ -78,7 +78,7 @@ function playerText(fight: FightData): [string, string][] {
         const f = fullFight.build(role, code, fullFight.random);
         add("fight", f.summary, ...f.segs.map((seg) => seg.title));
       });
-  for (const row of fight.timeline) for (const role of rolesOf(fight, row.n)) add(`timeline ${row.t}`, row.n, ...row.job(role));
+  for (const row of fight.timeline) for (const role of rolesOf(fight, row.name)) add(`timeline ${row.time}`, row.name, ...row.job(role));
   for (const a of fight.abilities) add(`ability ${a.name}`, a.name, a.note);
   for (const k of Object.values(KINDS)) add(`kind ${k.name}`, k.name, k.meaning);
   for (const r of fullFight.rows) add("settings", r.label, ...r.options.map(([, text]) => text));

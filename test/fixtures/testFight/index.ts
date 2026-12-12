@@ -204,7 +204,7 @@ const splitScene = (role: Role): Scene => ({
   tethers: {
     you: { portal: portalOf(role), you: markAt(role, SPLIT_START[role]) },
     party: Object.fromEntries(Object.keys(SPLIT_START).flatMap((who) => (who === role ? [] : [[who, portalOf(who as Role)]]))),
-    resolve: 0,
+    resolveStep: 0,
   },
   steps: [
     {
@@ -405,7 +405,7 @@ const LEARN: QuizItem = {
   time: "0:10",
   build: () => ({
     prompt: "Test Spread: where do you go?",
-    options: [{ t: "South.", correct: true }, { t: "North." }],
+    options: [{ text: "South.", correct: true }, { text: "North." }],
     why: ["The test says south."],
     rule: ["Test rule: go south."],
   }),
@@ -414,21 +414,21 @@ const LEARN: QuizItem = {
 /** The ability list, with a hit of each kind buildHits makes: a shared stack, a raidwide, a
     targeted attack, a hit for each numbered timeline line, a tank buster and the enrage. */
 const ABILITIES: Ability[] = [
-  { t: 10, name: "Test Spread", cats: ["spot"], note: "Spread." },
-  { t: 25, name: "Test Stack", cats: ["spot"], note: "Stack.", hit: { shared: true } },
-  { t: 46, name: "Test Raidwide", cats: ["raid"], note: "Raidwide." },
-  { t: 52, name: "Test Bait", cats: ["target"], note: "Bait." },
-  { t: 68, name: "Test Split", cats: ["mech"], note: "The arena splits.", hit: { lines: "Test Split" } },
-  { t: 103, name: "Test Buster", cats: ["tank"], note: "Tank buster." },
-  { t: 105, name: "Test Enrage", cats: ["enrage"], note: "The end." },
+  { time: 10, name: "Test Spread", cats: ["spot"], note: "Spread." },
+  { time: 25, name: "Test Stack", cats: ["spot"], note: "Stack.", hit: { shared: true } },
+  { time: 46, name: "Test Raidwide", cats: ["raid"], note: "Raidwide." },
+  { time: 52, name: "Test Bait", cats: ["target"], note: "Bait." },
+  { time: 68, name: "Test Split", cats: ["mech"], note: "The arena splits.", hit: { lines: "Test Split" } },
+  { time: 103, name: "Test Buster", cats: ["tank"], note: "Tank buster." },
+  { time: 105, name: "Test Enrage", cats: ["enrage"], note: "The end." },
 ];
 
 const TIMELINE: TimelineRow[] = [
-  { t: "0:10", n: "Test Spread", job: () => ["Go south."] },
-  { t: "0:46", n: "Test Raidwide", job: () => ["Mitigate."] },
-  { t: "1:08", n: "Test Split", job: () => ["Go to your platform."] },
-  { t: "1:43", n: "Test Buster", job: () => ["Tanks: take it apart."] },
-  { t: "1:45", n: "Test Enrage", job: () => ["Use everything."] },
+  { time: "0:10", name: "Test Spread", job: () => ["Go south."] },
+  { time: "0:46", name: "Test Raidwide", job: () => ["Mitigate."] },
+  { time: "1:08", name: "Test Split", job: () => ["Go to your platform."] },
+  { time: "1:43", name: "Test Buster", job: () => ["Tanks: take it apart."] },
+  { time: "1:45", name: "Test Enrage", job: () => ["Use everything."] },
 ];
 
 /** The Timeline cards, as every fight builds them. */
@@ -532,20 +532,20 @@ function build(role: Role, code: string, picked: Choices): Fight {
       ],
       crowd: isTank(role) ? [] : [buster],
       lines: [
-        { t: 10, name: "Test Spread" },
-        { t: 25, name: "Test Stack" },
-        { t: 30, name: "Test Spread 2" },
-        { t: 35, name: "Test Stack 3" },
-        { t: 46, name: "Test Raidwide" },
-        { t: 52, name: "Test Bait" },
-        { t: 58, name: "Test Stack 2" },
-        { t: 68, name: "Test Split 1" },
-        { t: 75, name: "Test Split 2" },
-        { t: 79, name: "Test Split 3" },
-        { t: 88, name: "Test Dodge" },
-        { t: 90, name: "Test Jump" },
-        { t: 103, name: "Test Buster" },
-        { t: 105, name: "Test Enrage" },
+        { time: 10, name: "Test Spread" },
+        { time: 25, name: "Test Stack" },
+        { time: 30, name: "Test Spread 2" },
+        { time: 35, name: "Test Stack 3" },
+        { time: 46, name: "Test Raidwide" },
+        { time: 52, name: "Test Bait" },
+        { time: 58, name: "Test Stack 2" },
+        { time: 68, name: "Test Split 1" },
+        { time: 75, name: "Test Split 2" },
+        { time: 79, name: "Test Split 3" },
+        { time: 88, name: "Test Dodge" },
+        { time: 90, name: "Test Jump" },
+        { time: 103, name: "Test Buster" },
+        { time: 105, name: "Test Enrage" },
       ],
       end: 107,
       platforms: { split: SPLIT },

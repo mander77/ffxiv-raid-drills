@@ -7,8 +7,8 @@ export function RunProgress() {
   const [text, setText] = useState("");
   useFightFrame((s) => {
     const f = s.fight;
-    const si = activeSeg(f, s.t);
-    const i = si >= 0 ? si : f.segs.findIndex((x) => x.from > s.t);
+    const si = activeSeg(f, s.time);
+    const i = si >= 0 ? si : f.segs.findIndex((x) => x.from > s.time);
     setText(`Mechanic ${i < 0 ? f.segs.length : i + 1} of ${f.segs.length}`);
   });
   return <span className="flex-1 text-sm text-muted-foreground">{text}</span>;

@@ -166,7 +166,7 @@ test("the full fight: a tank leaves for their Meteorain tether only once it show
     for (const code of CODES) {
       const f = fightOf(M11S, role, code);
       const correct = correctRoute(f);
-      const youAt = (si: number, j: number) => correct.find((x) => x.si === si && x.j === j) ?? null;
+      const youAt = (si: number, j: number) => correct.find((x) => x.si === si && x.stepIndex === j) ?? null;
       // On the player, and in a run where you answer each step as soon as its mechanic appears.
       for (const routes of [partyRoutes(f, youAt), partyRoutes(f, youAt, (si) => f.segs[si].from)])
         f.segs.forEach((seg) => {
@@ -194,9 +194,9 @@ test("the full fight: M2 walks from Massive Meteor's stack to their Arcadion Ava
   // The owner's link: /watch/5HKP?t=456.5, played as H1.
   const f = buildFight("H1", "5HKP");
   const correct = correctRoute(f);
-  const m2 = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.j === j) ?? null).get("M2") ?? [];
+  const m2 = partyRoutes(f, (si, j) => correct.find((x) => x.si === si && x.stepIndex === j) ?? null).get("M2") ?? [];
   const si = f.segs.findIndex((seg) => seg.title === "Arcadion Avalanche"),
-    tower = m2.find((x) => x.si === si && x.j === 0);
+    tower = m2.find((x) => x.si === si && x.stepIndex === 0);
   if (!tower) throw new Error("M2 has no Arcadion Avalanche tower");
   const rest = restOf(f, "M2"),
     frame = 1 / 60;
@@ -233,7 +233,7 @@ test("the full fight: in Ecliptic Stampede's puddles, the others take their corn
     const correct = correctRoute(f);
     // In the run you have answered every mechanic before this one, and not its first step yet.
     const answeredTime = (i: number, j: number): number | undefined => (i < si ? f.segs[i].due[j] : undefined);
-    const routes = partyRoutes(f, (i, j) => correct.find((x) => x.si === i && x.j === j) ?? null, answeredTime);
+    const routes = partyRoutes(f, (i, j) => correct.find((x) => x.si === i && x.stepIndex === j) ?? null, answeredTime);
     for (const who of (["H1", "H2", "R1", "R2"] as const).filter((x) => x !== role)) {
       const at = runnerAt(routes.get(who) ?? [], seg.due[0] + 5, restOf(f, who)).at;
       assert.isAbove(dist(at, rot(ECL_START[who], seg.quarterTurns)), 9, `${role}: ${who} waits off their corner`);

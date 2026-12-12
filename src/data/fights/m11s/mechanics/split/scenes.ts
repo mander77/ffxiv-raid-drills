@@ -500,7 +500,7 @@ export function splitRound(role: Role, r: SplitRound): Scene {
     rule: SPLIT_ROUND_RULE,
   };
   // Every tether resolves at the last step: each one's line goes off (Majestic Meteowrath).
-  return { ...sc, tethers: { ...sc.tethers, resolve: sc.steps.length - 1 } };
+  return { ...sc, tethers: { ...sc.tethers, resolveStep: sc.steps.length - 1 } };
 }
 
 /** "east", "south"...: the way a unit vector points. */
@@ -746,7 +746,7 @@ export function avalancheScene(role: Role, { side, end, face, swing, plan }: Ava
     ],
     ordered: true,
     // The towers go off at the first step, and the platform he grabs is gone once he throws it.
-    platforms: { gone: { side: face, after: 1 } },
+    platforms: { gone: { side: face, afterStep: 1 } },
     boss: { x: 50, y: 50, f },
     overlays: [...SPLIT_TOWERS.map((o) => ({ ...o, until: 0 })), mine],
     party: { role, start: { ...cornersAfter(role, r2), [role]: [mine.x, mine.y] } },

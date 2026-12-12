@@ -30,8 +30,8 @@ test("the spread after the puddles goes to the middle of the nearest open gap", 
         const steps = seg.scene.steps,
           j = steps.findIndex((st) => st.question.startsWith("Puddles done. Comet"));
         if (j < 0) return;
-        const spread = route.find((st) => st.si === si && st.j === j),
-          last = route.find((st) => st.si === si && st.j === j - 1);
+        const spread = route.find((st) => st.si === si && st.stepIndex === j),
+          last = route.find((st) => st.si === si && st.stepIndex === j - 1);
         if (!spread || !last) throw new Error("missing stops");
         // No long detour: at most as far from the last puddle as the farthest gap, or, for R2 next to
         // a wall, the open spot a spread past another player's gap (up to 24 yalms).
@@ -45,10 +45,10 @@ test("on a sword the route goes to the pocket's best spot, next to the boss", { 
   for (const role of READY_ROLES)
     eachFight(fights(M11S, role), (f) => {
       for (const st of routeOf(f)) {
-        const stand = f.segs[st.si].scene.steps[st.j].stand;
+        const stand = f.segs[st.si].scene.steps[st.stepIndex].stand;
         if (!stand) continue;
         swords++;
-        assert.isTrue(near(st.spot, stand), `${f.segs[st.si].title} step ${st.j + 1}`);
+        assert.isTrue(near(st.spot, stand), `${f.segs[st.si].title} step ${st.stepIndex + 1}`);
       }
     });
   assert.isAbove(swords, 0, "the fights have swords");
@@ -81,8 +81,8 @@ test("a look-ahead step has an answer, but the runner does not go there", { time
     eachFight(fights(M11S, role), (f) => {
       const route = routeOf(f),
         si = f.segs.findIndex((seg) => seg.drills.includes("m-void"));
-      const pick = route.find((st) => st.si === si && st.j === 0),
-        puddle = route.find((st) => st.si === si && st.j === 1);
+      const pick = route.find((st) => st.si === si && st.stepIndex === 0),
+        puddle = route.find((st) => st.si === si && st.stepIndex === 1);
       if (!pick || !puddle) throw new Error("missing Void Stardust stops");
       assert.isTrue(pick.lookAhead, "the weapon pick is a look-ahead");
       // From the moment the mechanic shows until the first puddle drops, the runner never goes to
@@ -142,8 +142,8 @@ test("after each tower's throw, the next round's puddles go toward your end: whe
           side = setup.match(/on the (west|east) platform/)?.[1],
           // The round's puddles run toward its end: the second puddle's spot shows which way.
           k = rounds[r].scene.steps.findIndex((st) => st.drop),
-          first = route.find((x) => x.si === f.segs.indexOf(rounds[r]) && x.j === k),
-          second = route.find((x) => x.si === f.segs.indexOf(rounds[r]) && x.j === k + 1);
+          first = route.find((x) => x.si === f.segs.indexOf(rounds[r]) && x.stepIndex === k),
+          second = route.find((x) => x.si === f.segs.indexOf(rounds[r]) && x.stepIndex === k + 1);
         if (!first || !second) throw new Error("no puddles");
         assert.equal(at[0] < 50 ? "west" : "east", side, `${role} round ${r + 1}: thrown onto the round's platform`);
         // With no tether for you and your tower mate, one of you walks back to the other end.
@@ -162,7 +162,7 @@ test("the watched run shows no Ultimate Trophy Weapons spot before its weapon sp
       const si = f.segs.findIndex((seg) => seg.title === "Ultimate Trophy Weapons");
       const spawns = f.segs[si].spawns ?? [];
       assert.lengthOf(spawns, 6);
-      for (const st of route.filter((x) => x.si === si)) assert.isAtLeast(st.showTime, spawns[st.j], `weapon ${st.j + 1}`);
+      for (const st of route.filter((x) => x.si === si)) assert.isAtLeast(st.showTime, spawns[st.stepIndex], `weapon ${st.stepIndex + 1}`);
       const before = runnerAt(route, spawns[0] - 0.05, restOf(f, f.role)).target;
       assert.isFalse(before?.si === si, "the first weapon's spot shows before it spawns");
     });

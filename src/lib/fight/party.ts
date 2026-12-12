@@ -43,7 +43,7 @@ export function partyRoutesOf(s: FightState): Map<Role, Stop[]> {
 
 function buildPartyRoutes(s: FightState): Map<Role, Stop[]> {
   const correct = s.mode === "watch" ? s.route : correctOf(s.fight);
-  const correctAt = (si: number, j: number): YourSpot | null => correct.find((x) => x.si === si && x.j === j) ?? null;
+  const correctAt = (si: number, j: number): YourSpot | null => correct.find((x) => x.si === si && x.stepIndex === j) ?? null;
   if (s.mode === "watch") return partyRoutes(s.fight, correctAt);
   const answered = (si: number, j: number): StepResult | undefined => s.results[si]?.[j];
   return partyRoutes(
@@ -54,7 +54,7 @@ function buildPartyRoutes(s: FightState): Map<Role, Stop[]> {
     },
     (si, j) => {
       if (!answered(si, j)) return undefined;
-      return s.clicks.find((c) => c.si === si && c.j === j)?.t ?? s.fight.segs[si].due[j];
+      return s.clicks.find((c) => c.si === si && c.stepIndex === j)?.time ?? s.fight.segs[si].due[j];
     },
   );
 }
@@ -63,7 +63,7 @@ function buildPartyRoutes(s: FightState): Map<Role, Stop[]> {
     theirs (from partyRoutesOf). */
 export function playerAt(s: FightState, who: Role, routes: Map<Role, Stop[]>): Point {
   if (who === s.fight.role) return youAt(s).at;
-  return runnerAt(routes.get(who) ?? [], s.t, restOf(s.fight, who)).at;
+  return runnerAt(routes.get(who) ?? [], s.time, restOf(s.fight, who)).at;
 }
 
 /** The last answer of youAt, for each fight clock. */
@@ -74,9 +74,9 @@ const youCache = new WeakMap<FightState, { t: number; route: Stop[]; out: Return
     moment of the clock and route. */
 export function youAt(s: FightState): ReturnType<typeof runnerAt> {
   const was = youCache.get(s);
-  if (was && was.t === s.t && was.route === s.route) return was.out;
-  const out = runnerAt(s.route, s.t, restOf(s.fight, s.fight.role));
-  youCache.set(s, { t: s.t, route: s.route, out });
+  if (was && was.t === s.time && was.route === s.route) return was.out;
+  const out = runnerAt(s.route, s.time, restOf(s.fight, s.fight.role));
+  youCache.set(s, { t: s.time, route: s.route, out });
   return out;
 }
 

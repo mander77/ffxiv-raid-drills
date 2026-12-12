@@ -242,7 +242,7 @@ describe("the Arena Split", () => {
       const { container, rerender, unmount } = render(ui(props));
       const frame = (t: number) =>
         act(() => {
-          frames.run({ t } as FightState);
+          frames.run({ time: t } as FightState);
         });
       return { container, frame, redraw: (p: Partial<ArenaProps>) => rerender(ui(p)), unmount };
     }

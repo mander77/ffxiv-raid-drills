@@ -133,9 +133,9 @@ export type Lines = readonly string[];
 
 /** A scene on the arena's two platforms. Each field is left out when it does not happen. */
 export interface ScenePlatforms {
-  /** One platform is gone once step `after` is answered (thrown, in M11S's Arcadion Avalanche),
+  /** One platform is gone once step `afterStep` is answered (thrown, in M11S's Arcadion Avalanche),
       so the arena draws only the other. -1: gone from the start. */
-  gone?: { side: PlatformSide; after: number };
+  gone?: { side: PlatformSide; afterStep: number };
   /** The arena stays whole until step `splitAfter` goes off, then splits (in M11S, as Flatliner's
       knockback lands). Practice splits it once that step is answered. */
   splitAfter?: number;
@@ -168,14 +168,14 @@ export interface Scene {
       distance). `party`: the other players' tethers (the Arena Split), each player's portal;
       each runs to where that player stands, red until it is stretched, as yours does. `take`:
       tethers a player takes (Meteorain's Foregone Fatality), shown from when step `fromStep` is asked
-      (the first step when left out). `resolve`: the step whose hit resolves them all: the fight
+      (the first step when left out). `resolveStep`: the step whose hit resolves them all: the fight
       clock takes them off at that hit. Practice keeps them on the answer, to show where each one
       stretched to or who took it; one a player takes goes once the next question is asked. */
   tethers?: {
     you?: { portal: Point; you: MarkOverlay; fromStep?: number; fixed?: boolean };
     party?: Partial<Record<Role, Point>>;
     take?: { fromStep?: number; lines: readonly TakeTether[] };
-    resolve?: number;
+    resolveStep?: number;
   };
   /** A marker on one player's head, from when step `stepIndex` (0 when left out) is asked until it is
       answered: then a stack is where the party went, and a meteor is dropped. `on` is the player

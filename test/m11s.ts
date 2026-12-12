@@ -13,4 +13,4 @@ export const correctAnswer = (id: string): string =>
   [...LEARN_CARDS, ...TIMELINE_CARDS]
     .find((x) => x.id === id)
     ?.build("H1")
-    .options.find((o) => o.correct)?.t ?? "";
+    .options.find((o) => o.correct)?.text ?? "";

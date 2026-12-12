@@ -26,7 +26,7 @@ describe("finishFight", () => {
   });
 
   test("each line carries the categories of the abilities at its time", () => {
-    for (const e of f.lines) expect(e.cats).toEqual(categoriesAt(ABILITIES, e.t));
+    for (const e of f.lines) expect(e.cats).toEqual(categoriesAt(ABILITIES, e.time));
   });
 
   test("it keeps the fight's role and its turn time", () => {

@@ -301,10 +301,10 @@ test("the full fight: every rock shows from when it lands until it leaves, and a
     let key = "",
       now: Rocks = new Map();
     const seen = new Map<string, "whole" | "broken" | "left">();
-    while (s.t < last + 2) {
+    while (s.time < last + 2) {
       tickFight(s, 0.05, 1);
       const v = viewOf(s);
-      const when = `${role}, t=${s.t.toFixed(2)}`;
+      const when = `${role}, t=${s.time.toFixed(2)}`;
       if (v.key !== key) {
         key = v.key;
         now = drawnRocks({ scene: v.scene, quarterTurns: v.quarterTurns, results: v.results, showLast: v.showLast, hint: false });
@@ -317,7 +317,7 @@ test("the full fight: every rock shows from when it lands until it leaves, and a
         for (const [rock, st] of seen) if (st === "broken" && !now.has(rock)) seen.set(rock, "left");
       }
       for (const [rock, [from, to]] of spans)
-        if (s.t > from + 0.01 && s.t < to - 0.01) assert.isTrue(now.has(rock), `${when}: the ${rock} rock is missing`);
+        if (s.time > from + 0.01 && s.time < to - 0.01) assert.isTrue(now.has(rock), `${when}: the ${rock} rock is missing`);
     }
   }
 });

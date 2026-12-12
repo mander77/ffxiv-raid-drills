@@ -20,8 +20,8 @@ test("a next-mechanic card never offers a second time before the first time", ()
     ["Great Wall of Fire (Second Time)", "Great Wall of Fire"],
   ];
   for (const [later, first] of pointsBack) {
-    const firstAt = TIMELINE.findIndex((e) => e.n === first),
-      row = TIMELINE.find((e) => e.n === later);
+    const firstAt = TIMELINE.findIndex((e) => e.name === first),
+      row = TIMELINE.find((e) => e.name === later);
     assert.isAtLeast(firstAt, 0, first);
     if (!row) throw new Error(`no timeline row ${later}`);
     // The rule the cards draw their incorrect answers by: never before the first time, then any time.
@@ -32,7 +32,7 @@ test("a next-mechanic card never offers a second time before the first time", ()
     for (let i = 0; i < firstAt; i++) {
       const item = TIMELINE_CARDS.find((x) => x.id === `n-${i}`);
       eachOf(CODES, () => {
-        const options = item?.build("H1").options.map((o) => o.t) ?? [];
+        const options = item?.build("H1").options.map((o) => o.text) ?? [];
         assert.notInclude(options, later, `n-${i}`);
       });
     }
@@ -44,12 +44,12 @@ test("next-raidwide questions ask for the name, not the exact time", () => {
   assert.isAbove(raidwide.length, 0);
   for (const item of raidwide) {
     const q = item.build("H1");
-    for (const o of q.options) assert.notMatch(o.t, /\d+:\d\d/, `${item.id}: ${o.t}`);
+    for (const o of q.options) assert.notMatch(o.text, /\d+:\d\d/, `${item.id}: ${o.text}`);
     // The correct answer is a row with raid damage in the fight list. When it is the same
     // raidwide as the one that just happened, it ends with " again".
-    const correct = (q.options.find((o) => o.correct)?.t ?? "").replace(/ again$/, "");
+    const correct = (q.options.find((o) => o.correct)?.text ?? "").replace(/ again$/, "");
     assert.ok(
-      TIMELINE.some((e, i) => rowAbilities(i).some((a) => a.cats.includes("raid")) && e.n === correct),
+      TIMELINE.some((e, i) => rowAbilities(i).some((a) => a.cats.includes("raid")) && e.name === correct),
       item.id,
     );
   }
@@ -65,27 +65,27 @@ test("every raidwide on the ability list is a next-raidwide answer, in fight ord
   const answered = new Set<Ability>();
   /** Checks the next-raidwide card with this id, just after the moment t. */
   function check(id: string, t: number): void {
-    const next = raids.find((a) => a.t > t);
+    const next = raids.find((a) => a.time > t);
     const card = TIMELINE_CARDS.find((x) => x.id === id);
     if (!next) {
       assert.isUndefined(card, `${id}: no raidwide comes after it`);
       return;
     }
     assert.ok(card, `${id} is a next-raidwide card`);
-    const correct = (card.build("H1").options.find((o) => o.correct)?.t ?? "").replace(/ again$/, "");
-    assert.equal(correct, TIMELINE[rowOf(next)].n, `${id}: next is ${next.name}`);
+    const correct = (card.build("H1").options.find((o) => o.correct)?.text ?? "").replace(/ again$/, "");
+    assert.equal(correct, TIMELINE[rowOf(next)].name, `${id}: next is ${next.name}`);
     answered.add(next);
   }
   TIMELINE.forEach((_ev, i) => {
-    check(`r-${i}`, rowAbilities(i)[0].t);
+    check(`r-${i}`, rowAbilities(i)[0].time);
     // A row whose raidwide comes after its cast also asks what comes after that raidwide.
     const hit = rowAbilities(i).find((a) => a.cats.includes("raid"));
-    if (hit && hit !== rowAbilities(i)[0]) check(`h-${i}`, hit.hit?.times?.at(-1)?.t ?? hit.t);
+    if (hit && hit !== rowAbilities(i)[0]) check(`h-${i}`, hit.hit?.times?.at(-1)?.time ?? hit.time);
   });
   // Only the Crown of Arcadia at the pull has no card before it.
   assert.sameMembers(
-    raids.filter((a) => !answered.has(a)).map((a) => `${a.name} ${a.t}`),
-    [`Crown of Arcadia ${raids[0].t}`],
+    raids.filter((a) => !answered.has(a)).map((a) => `${a.name} ${a.time}`),
+    [`Crown of Arcadia ${raids[0].time}`],
   );
   // The cards are in fight order.
   const orders = TIMELINE_CARDS.map((x) => x.order);

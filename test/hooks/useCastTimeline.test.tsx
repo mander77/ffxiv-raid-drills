@@ -25,7 +25,7 @@ function Casts() {
 test("a frame of the fight clock puts the casts coming up in view", () => {
   const frame = renderOnClock(<Casts />);
   const s = newFightState("watch", TEST_FIGHT.fullFight.build("H1", "K7Q2", {}));
-  s.t = 30;
+  s.time = 30;
   frame(s);
   const names = screen.getAllByRole("listitem").map((li) => li.textContent);
   assert.deepEqual(

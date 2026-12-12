@@ -33,7 +33,7 @@ export const LANDED_FACING = 180;
     no facing: south for LANDED_FOR seconds after he jumps back to the middle, then to the tanks.
     Before the first mechanic he faces the tanks too. */
 export function middleFacing(f: Fight, t: number): number {
-  const landed = f.lines.find((e) => e.name === "--middle--" && e.t <= t && t < e.t + LANDED_FOR);
+  const landed = f.lines.find((e) => e.name === "--middle--" && e.time <= t && t < e.time + LANDED_FOR);
   return landed ? LANDED_FACING : FACING_TANKS;
 }
 
@@ -49,8 +49,8 @@ export function bossAfter(f: Fight, t: number): { si: number; boss: Boss; since:
   if (si < 0) return { si, boss: MIDDLE, since: Number.NEGATIVE_INFINITY };
   const seg = f.segs[si];
   const end = endOf(si);
-  const middle = f.lines.find((e) => e.name === "--middle--" && e.t > end && e.t <= t);
-  if (middle) return { si, boss: MIDDLE, since: middle.t };
+  const middle = f.lines.find((e) => e.name === "--middle--" && e.time > end && e.time <= t);
+  if (middle) return { si, boss: MIDDLE, since: middle.time };
   const sc = seg.scene;
   const boss = sc.bossByStep ? sc.bossByStep(seg.due.length) : sc.boss ? rotOverlay(sc.boss, seg.quarterTurns) : MIDDLE;
   // In the middle the arena draws him facing no way, as before the first mechanic.

@@ -12,10 +12,10 @@ import { type LearnGroup, mq } from "./shared";
 const RAW_AXE_TANK: Question = {
   prompt: "Raw Steel Trophy: the boss pulls out an axe. Where do you go?",
   options: [
-    { t: "Stack with the other tank in front of the boss.", correct: true },
-    { t: "Spread far out, like the party." },
-    { t: "Stack south behind the boss with the party." },
-    { t: "Spread NW and NE, one tank each." },
+    { text: "Stack with the other tank in front of the boss.", correct: true },
+    { text: "Spread far out, like the party." },
+    { text: "Stack south behind the boss with the party." },
+    { text: "Spread NW and NE, one tank each." },
   ],
   why: [
     "The axe: one Shared Tank Buster on the two tanks, and six spread hits.",
@@ -31,10 +31,10 @@ export const RAW_STEEL: LearnGroup = {
     mq("k-raw-first", 1, P1, "0:18", () => ({
       prompt: "Raw Steel Trophy: the boss pulls out a scythe. What happens?",
       options: [
-        { t: "Tanks spread, and the party stacks south behind the boss.", correct: true },
-        { t: "Tanks stack, and the party spreads." },
-        { t: "Every player takes a clock spot." },
-        { t: "The party stacks north, in front of the boss." },
+        { text: "Tanks spread, and the party stacks south behind the boss.", correct: true },
+        { text: "Tanks stack, and the party spreads." },
+        { text: "Every player takes a clock spot." },
+        { text: "The party stacks north, in front of the boss." },
       ],
       why: [
         "The scythe cleaves three times.",
@@ -51,13 +51,13 @@ export const RAW_STEEL: LearnGroup = {
             prompt: "Raw Steel Trophy: the boss pulls out an axe. Where do you go?",
             options: [
               {
-                t: `Spread ${axeSpreadOf(role)}.`,
+                text: `Spread ${axeSpreadOf(role)}.`,
                 correct: true,
               },
               // The other light party's spot: the mirror image.
-              { t: `Spread ${axeSpreadOf(otherLightParty(role))}.` },
-              { t: "Stack south behind the boss with the party." },
-              { t: "Stack with the tanks in front of the boss." },
+              { text: `Spread ${axeSpreadOf(otherLightParty(role))}.` },
+              { text: "Stack south behind the boss with the party." },
+              { text: "Stack with the tanks in front of the boss." },
             ],
             why: [
               "The two tanks stack in front for a Shared Tank Buster.",
@@ -75,10 +75,10 @@ export const RAW_STEEL: LearnGroup = {
     mq("k-raw-second", 9, P1, "2:36", () => ({
       prompt: "The first Raw Steel Trophy was an axe. What is the second one, at 2:36?",
       options: [
-        { t: "A scythe. It is always the opposite of the first.", correct: true },
-        { t: "An axe again." },
-        { t: "It is random." },
-        { t: "A sword." },
+        { text: "A scythe. It is always the opposite of the first.", correct: true },
+        { text: "An axe again." },
+        { text: "It is random." },
+        { text: "A sword." },
       ],
       why: ["The second Raw Steel Trophy always uses the weapon you did not see first."],
       rule: ["The second Raw Steel Trophy is the opposite of the first."],
@@ -86,10 +86,10 @@ export const RAW_STEEL: LearnGroup = {
     mq("k-raw-second-axe", 9.1, P1, "2:36", () => ({
       prompt: "The first Raw Steel Trophy was a scythe. What is the second one, at 2:36?",
       options: [
-        { t: "An axe. It is always the opposite of the first.", correct: true },
-        { t: "A scythe again." },
-        { t: "It is random." },
-        { t: "A sword." },
+        { text: "An axe. It is always the opposite of the first.", correct: true },
+        { text: "A scythe again." },
+        { text: "It is random." },
+        { text: "A sword." },
       ],
       why: ["The second Raw Steel Trophy always uses the weapon you did not see first."],
       rule: ["The second Raw Steel Trophy is the opposite of the first."],
@@ -103,10 +103,10 @@ export const WEAPONS: LearnGroup = {
     mq("k-first-weapon", 3, P1, "0:48", () => ({
       prompt: "Trophy Weapons: three weapons are on the floor. Which one does the boss do first?",
       options: [
-        { t: "The one he turns to face. Then the other two, clockwise.", correct: true },
-        { t: "Always the sword first." },
-        { t: "The one closest to the tank, then counterclockwise." },
-        { t: "A random one each time." },
+        { text: "The one he turns to face. Then the other two, clockwise.", correct: true },
+        { text: "Always the sword first." },
+        { text: "The one closest to the tank, then counterclockwise." },
+        { text: "A random one each time." },
       ],
       why: ["During the Assault Evolved cast, he faces his first weapon.", "After it, he goes clockwise through the other two."],
       rule: FIRST_WEAPON_RULE,
@@ -115,7 +115,7 @@ export const WEAPONS: LearnGroup = {
       prompt: "The boss jumps to the SWORD. Where do you go?",
       options: [
         {
-          t: byRole(role, {
+          text: byRole(role, {
             H1: "The pocket behind him on his left, on the side he jumped from. Light party 1 stacks on you.",
             H2: "The pocket behind him on his right, on the side he jumped from. Light party 2 stacks on you.",
             M1: "The pocket behind him on his left, on the side he jumped from. Stack with H1.",
@@ -128,7 +128,7 @@ export const WEAPONS: LearnGroup = {
           correct: true,
         },
         {
-          t: byRole(role, {
+          text: byRole(role, {
             H1: "The pocket behind him on his right. Your light party stacks on you.",
             H2: "The pocket behind him on his left. Your light party stacks on you.",
             M1: "The pocket behind him on his right. Stack with your healer.",
@@ -139,8 +139,8 @@ export const WEAPONS: LearnGroup = {
             OT: "The pocket behind him on his left. Stack with your healer.",
           }),
         },
-        { t: "Take your clock spot around the boss." },
-        { t: "Party Stack in the middle." },
+        { text: "Take your clock spot around the boss." },
+        { text: "Party Stack in the middle." },
       ],
       why: [
         "The sword's cross lines up with the way he jumped.",
@@ -167,10 +167,10 @@ export const WEAPONS: LearnGroup = {
     mq("k-axe", 3.2, P1, "0:50 to 1:45", () => ({
       prompt: "The boss jumps to the AXE. Where do you go?",
       options: [
-        { t: "Party Stack in the middle, out of the axe AoE.", correct: true },
-        { t: "Take your clock spot." },
-        { t: "Light Party Stacks, left and right." },
-        { t: "Inside the axe AoE, next to the boss." },
+        { text: "Party Stack in the middle, out of the axe AoE.", correct: true },
+        { text: "Take your clock spot." },
+        { text: "Light Party Stacks, left and right." },
+        { text: "Inside the axe AoE, next to the boss." },
       ],
       why: [
         "The axe is a point-blank AoE where it lands.",
@@ -183,7 +183,7 @@ export const WEAPONS: LearnGroup = {
       prompt: "The boss jumps to the SCYTHE. Where do you go?",
       options: [
         {
-          t: byRole(role, {
+          text: byRole(role, {
             H1: "Close in, at the butt (handle end) of the scythe.",
             H2: "Close in, at the point (blade end) of the scythe.",
             M1: "Close in, relative SW: between the butt and directly behind the boss.",
@@ -196,7 +196,7 @@ export const WEAPONS: LearnGroup = {
           correct: true,
         },
         {
-          t: byRole(role, {
+          text: byRole(role, {
             H1: "Close in, at the point (blade end) of the scythe.",
             H2: "Close in, at the butt (handle end) of the scythe.",
             M1: "Close in, relative SE: between the point and directly behind the boss.",
@@ -207,8 +207,8 @@ export const WEAPONS: LearnGroup = {
             OT: "Close in, directly in front of the boss (relative north).",
           }),
         },
-        { t: "Far out at the edge of the arena." },
-        { t: "Stack with your light party." },
+        { text: "Far out at the edge of the arena." },
+        { text: "Stack with your light party." },
       ],
       why: [
         "The scythe puts a protean cone on every player.",
@@ -234,10 +234,10 @@ export const WEAPONS: LearnGroup = {
     mq("k-assault-2", 5, P1, "1:33", () => ({
       prompt: "Void Stardust is over and the second set of three weapons hangs around the boss. Which weapon does he go to first?",
       options: [
-        { t: "The one with its flat side square to the boss. Then clockwise.", correct: true },
-        { t: "The one he faced for the first set. Then clockwise." },
-        { t: "The north one. Then counterclockwise." },
-        { t: "The one closest to you." },
+        { text: "The one with its flat side square to the boss. Then clockwise.", correct: true },
+        { text: "The one he faced for the first set. Then clockwise." },
+        { text: "The north one. Then counterclockwise." },
+        { text: "The one closest to you." },
       ],
       why: [
         "He does not face a weapon before the cast, so read the weapons themselves.",
@@ -255,10 +255,10 @@ export const ULTIMATE: LearnGroup = {
     mq("k-ult-spawn", 11.1, P1, "3:05", () => ({
       prompt: "Ultimate Trophy Weapons: the first weapon spawns south, slightly west. Where do the next ones spawn?",
       options: [
-        { t: "NW, then clockwise: east, south, west, and north last.", correct: true },
-        { t: "NE, then counterclockwise around the cardinals." },
-        { t: "In random spots." },
-        { t: "All six spawn immediately, and he faces the first." },
+        { text: "NW, then clockwise: east, south, west, and north last.", correct: true },
+        { text: "NE, then counterclockwise around the cardinals." },
+        { text: "In random spots." },
+        { text: "All six spawn immediately, and he faces the first." },
       ],
       why: [
         "The first spawn sets the direction.",
@@ -273,7 +273,7 @@ export const ULTIMATE: LearnGroup = {
       prompt: "The tornadoes are up after the last weapon. Which one do you bait?",
       options: [
         {
-          t: byRole(role, {
+          text: byRole(role, {
             H1: "The west tornado (D), on its north side.",
             H2: "The east tornado (B), on its south side.",
             M1: "The west tornado (D), on its south side.",
@@ -286,7 +286,7 @@ export const ULTIMATE: LearnGroup = {
           correct: true,
         },
         {
-          t: byRole(role, {
+          text: byRole(role, {
             H1: "The east tornado (B), on its south side.",
             H2: "The west tornado (D), on its north side.",
             M1: "The south tornado (C), on its east side.",
@@ -298,14 +298,14 @@ export const ULTIMATE: LearnGroup = {
           }),
         },
         {
-          t: byJobType(role, {
+          text: byJobType(role, {
             Healer: "The north tornado (A), on its west side.",
             Melee: "The north tornado (A), on its west side.",
             Ranged: "The south tornado (C), on its west side.",
             Tank: "The north tornado (A), on its west side.",
           }),
         },
-        { t: "None. Stay in the middle." },
+        { text: "None. Stay in the middle." },
       ],
       why: ["Each tornado cones its two closest players.", "Two players per tornado, so every player has one spot."],
       rule: TORNADO_RULE,
@@ -313,10 +313,10 @@ export const ULTIMATE: LearnGroup = {
     mq("k-ult-touch", 12.1, P1, "3:46", () => ({
       prompt: "What happens if you walk into a tornado?",
       options: [
-        { t: "Knockback and Damage Down.", correct: true },
-        { t: "Nothing." },
-        { t: "You die immediately." },
-        { t: "You get healed." },
+        { text: "Knockback and Damage Down.", correct: true },
+        { text: "Nothing." },
+        { text: "You die immediately." },
+        { text: "You get healed." },
       ],
       why: ["Bait at the edge of your tornado.", "Do not stand in it."],
       rule: ["Never stand in a tornado."],

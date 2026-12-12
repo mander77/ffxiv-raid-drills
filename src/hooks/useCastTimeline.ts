@@ -71,7 +71,7 @@ export function useCastTimeline({ axis, nowAt, end, gap }: CastTimelineLayout, c
 
   const invalidate = useFightFrame((s) => {
     const perSecond = Math.max(1, size.current - end - nowAt) / CASTS_AHEAD;
-    clock.current = { t: s.t, perSecond };
+    clock.current = { t: s.time, perSecond };
     // While you drag, the casts that went off stay in view as far back as the line goes before the
     // now mark, so you can drag back to them.
     const dragging = dragFrom.current !== null;
@@ -99,8 +99,8 @@ export function useCastTimeline({ axis, nowAt, end, gap }: CastTimelineLayout, c
       if (secs && secs.textContent !== text) secs.textContent = text;
     });
     // Only a playing clock shows a hit go off, not a drag or a slider moved while paused.
-    const gone = was.current === null || s.paused ? [] : hitsGoneOff(now, was.current, s.t);
-    was.current = s.t;
+    const gone = was.current === null || s.paused ? [] : hitsGoneOff(now, was.current, s.time);
+    was.current = s.time;
     if (gone.length > 0) {
       wentOff(nowMark.current, gone[0]);
       for (const m of gone) pop(items.current.get(m.i)?.secs);

@@ -82,7 +82,7 @@ test("after an incorrect pick, only the correct answer and your pick stay, with 
   assert.ok(incorrect);
   const pick = within(group)
     .getAllByRole("button")
-    .find((b) => b.textContent?.includes(incorrect.t));
+    .find((b) => b.textContent?.includes(incorrect.text));
   assert.ok(pick);
   const before = pick.textContent;
   await userEvent.click(pick);

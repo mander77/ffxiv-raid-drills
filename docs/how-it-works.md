@@ -127,7 +127,7 @@ fullFight.build ──► Fight ──newFightState──► FightState (clockRe
   (you are the moving marker), adds every `Hit` and the timeline lines, and gives a `Fight`
   ([src/types/fight.ts](../src/types/fight.ts)).
 - **The state.** `newFightState` ([src/lib/fight/clock.ts](../src/lib/fight/clock.ts)) makes a
-  `FightState`: the time `t`, the answers of each segment (`results`), your clicks, and the
+  `FightState`: its `time`, the answers of each segment (`results`), your clicks, and the
   `route` your marker runs. It is a plain object that changes on every frame, so the hook
   [src/hooks/useFightClock.ts](../src/hooks/useFightClock.ts) keeps it in a ref, `clockRef`,
   outside React state. Two screens call that hook: the run's
@@ -316,7 +316,7 @@ In the run:
    `correctRoute` ([src/lib/route.ts](../src/lib/route.ts)).
 2. `useFightClock`: an effect starts the `requestAnimationFrame` loop. Each frame calls `onFrame`,
    with the seconds since the last frame.
-3. [src/lib/fight/clock.ts](../src/lib/fight/clock.ts): `tickFight` moves `t` on (times the
+3. [src/lib/fight/clock.ts](../src/lib/fight/clock.ts): `tickFight` moves `time` on (times the
    speed). At each step's time (`watchTime`) it calls `answerFightStep` with that step's spot on
    the route.
 4. `useFightClock`: `refresh` calls `viewOf` ([src/lib/fight/view.ts](../src/lib/fight/view.ts))

@@ -44,7 +44,7 @@ export function RunScreen({ fight, you: role, pauseAtMechanics = false, onDone, 
   /** Show the result of an answer over the arena, and count a finished mechanic. */
   function showAnswer(a: Answered): void {
     const s = clockRef.current;
-    const si = activeSeg(s.fight, s.t);
+    const si = activeSeg(s.fight, s.time);
     setResult((was) => ({ n: (was?.n ?? 0) + 1, si, kind: a.kind }));
     if (a.scored) score({ fightId, role, id: a.scored.drill, correct: a.scored.allCorrect });
   }

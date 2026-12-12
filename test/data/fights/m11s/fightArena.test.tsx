@@ -241,7 +241,7 @@ test("Arena Split: every tethered player's tether follows their marker, and all 
         assert.equal(mine.length, seg.scene.tethers?.you ? 1 : 0, `${mode} ${seg.title}: yours`);
       }
       // A round's tethers resolve as their lines go off: none is left after that hit.
-      const resolve = seg.scene.tethers?.resolve;
+      const resolve = seg.scene.tethers?.resolveStep;
       if (resolve != null) {
         const { party, mine } = tethersAt(seg.due[resolve] + 0.5);
         assert.equal(party.length + mine.length, 0, `${mode} ${seg.title}: the tethers are gone once they resolve`);
@@ -257,7 +257,7 @@ test("Arena Split: in your tether round, a portal at the picture's edge says you
   // Your round with a tether: your portal is on the other platform's side, off the picture.
   const seg = s.fight.segs.find((x) => x.scene.tethers?.you && x.scene.steps.length > 1);
   const portal = seg?.scene.tethers?.you?.portal;
-  const resolve = seg?.scene.tethers?.resolve;
+  const resolve = seg?.scene.tethers?.resolveStep;
   if (!seg || !portal || resolve == null) throw new Error("no tether round");
   const half = portal[1] < 50 ? "north" : "south";
   const edgeAt = (t: number) => {
@@ -361,7 +361,7 @@ test("Meteorain: a tether a tank takes ends at that tank, not at the rock, until
 test("Meteorain: in the run, the other tank's tether runs to its rock until you answer", () => {
   for (const role of ["MT", "OT"] as const) {
     const s = newFightState("run", buildFight(role, "K7Q2"), { paused: true });
-    for (const seg of s.fight.segs.filter((x) => x.scene.tethers?.take && x.scene.tethers?.resolve === 0)) {
+    for (const seg of s.fight.segs.filter((x) => x.scene.tethers?.take && x.scene.tethers?.resolveStep === 0)) {
       seek(s, seg.due[0] - 0.5);
       tickFight(s, 0, 1);
       const frame = renderOnClock(

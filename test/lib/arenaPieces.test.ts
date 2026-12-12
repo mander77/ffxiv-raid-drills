@@ -101,8 +101,8 @@ describe.each(ENGINE_FIGHTS)("$id", (fight) => {
       const input = { scene, quarterTurns, results, showLast: true, hint: false, sizes: fight.arena };
       const puddles = (clock?: { boss: Boss | null; wentOff: (i: number) => boolean }) =>
         arenaPieces({ ...input, ...(clock ? { clock } : {}) }).drops.flatMap((d) => ("leave" in d ? [] : [d]));
-      for (const d of puddles({ boss: null, wentOff: () => true })) assert.isTrue(d.fading, `${m.id} ${d.step}`);
-      for (const d of puddles({ boss: null, wentOff: () => false })) assert.isFalse(d.fading, `${m.id} ${d.step}`);
+      for (const d of puddles({ boss: null, wentOff: () => true })) assert.isTrue(d.fading, `${m.id} ${d.stepIndex}`);
+      for (const d of puddles({ boss: null, wentOff: () => false })) assert.isFalse(d.fading, `${m.id} ${d.stepIndex}`);
     }
   });
 });

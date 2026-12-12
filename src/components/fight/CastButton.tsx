@@ -19,7 +19,7 @@ export function CastButton({ mark, onGoTo, className, children }: CastButtonProp
       type="button"
       aria-label={`Go to ${mark.name}`}
       className={cn("cursor-pointer rounded-md outline-hidden hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring", className)}
-      onClick={() => onGoTo(mark.t)}
+      onClick={() => onGoTo(mark.time)}
     >
       {children}
     </button>

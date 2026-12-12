@@ -79,7 +79,7 @@ export function QuestionCard({
   /** The arena picture, when it sits under the answers or beside them. */
   const figure = useRef<HTMLElement>(null);
   /** A timed card: its timer, made once, and whether the time ran out (you froze). */
-  const [timer] = useState(() => (decideSecs ? timerOf([q.prompt, ...q.options.map((o) => o.t)], decideSecs) : null));
+  const [timer] = useState(() => (decideSecs ? timerOf([q.prompt, ...q.options.map((o) => o.text)], decideSecs) : null));
   const [slow, setSlow] = useState(false);
 
   const answered = pick !== null || slow;
@@ -89,7 +89,7 @@ export function QuestionCard({
   /** The pick shows on the picture. */
   const previews = picks && Boolean(fig?.options);
   const row = fig ? null : timelineRowOf(item);
-  const correctName = q.options.find((o) => o.correct)?.t ?? "";
+  const correctName = q.options.find((o) => o.correct)?.text ?? "";
   const shown = hover ?? sel;
   const preview = !answered && shown !== null ? fig?.options?.[opts[shown].k] : undefined;
 
@@ -200,10 +200,10 @@ export function QuestionCard({
       {opts.map((o, i) =>
         answered && !o.correct && i !== pick ? null : (
           <AnswerButton
-            key={o.t}
+            key={o.text}
             ref={o.correct ? correct : i === pick ? picked : undefined}
             n={i + 1}
-            text={o.t}
+            text={o.text}
             state={!answered ? (picks && sel === i ? "picked" : "open") : o.correct ? "correct" : "incorrect"}
             why={answered && o.correct ? q.why : undefined}
             pressed={picks && !answered ? sel === i : undefined}

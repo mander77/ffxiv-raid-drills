@@ -62,7 +62,7 @@ export function FightPlayBar({
 
   // Each frame moves the time. The text changes through a ref, so the bar does not draw again.
   useFightFrame((s) => {
-    const text = `${clock(s.t)} / ${clock(end)}`;
+    const text = `${clock(s.time)} / ${clock(end)}`;
     if (time.current && time.current.textContent !== text) time.current.textContent = text;
   });
 
@@ -138,7 +138,7 @@ function FightTimeSlider({ end, onSeek }: FightTimeSliderProps) {
   // Each frame moves the slider to the fight time, to its step of 0.1 seconds. The state changes
   // only when that step changes, so the slider draws again a few times a second, not every frame.
   useFightFrame((s) => {
-    if (!dragging.current) setT(Math.round(s.t * 10) / 10);
+    if (!dragging.current) setT(Math.round(s.time * 10) / 10);
   });
 
   return (
@@ -194,7 +194,7 @@ function MechanicRow({ fight, onGoTo }: MechanicRowProps) {
   const [place, setPlace] = useState(() => placeAt(fight, 0));
   // The row draws again only when the clock reaches another mechanic, not every frame.
   useFightFrame((s) => {
-    const next = placeAt(s.fight, s.t);
+    const next = placeAt(s.fight, s.time);
     setPlace((was) => (was.on === next.on && was.before === next.before && was.after === next.after ? was : next));
   });
   const { on, before, after } = place;

@@ -22,14 +22,14 @@ test("opens paused at the start time, and stays there while paused", async () =>
   const { result } = clockOf({ startTime: 12 });
   await act(() => vi.advanceTimersByTimeAsync(500));
   assert.isTrue(result.current.view.paused);
-  assert.equal(result.current.clockRef.current.t, 12);
+  assert.equal(result.current.clockRef.current.time, 12);
 });
 
 test("plays on each frame, and a pause tells the moment", async () => {
   const onPause = vi.fn();
   const { result } = clockOf({ onPause });
   await act(() => vi.advanceTimersByTimeAsync(1000));
-  const t = result.current.clockRef.current.t;
+  const t = result.current.clockRef.current.time;
   assert.isAbove(t, 0.5, "the clock moved");
   act(() => result.current.togglePause());
   assert.isTrue(result.current.view.paused);
@@ -40,13 +40,13 @@ test("pauseAt pauses, then goes to the moment", () => {
   const { result } = clockOf();
   act(() => result.current.pauseAt(20));
   assert.isTrue(result.current.clockRef.current.paused);
-  assert.equal(result.current.clockRef.current.t, 20);
+  assert.equal(result.current.clockRef.current.time, 20);
 });
 
 test("restart goes back to the pull, paused or playing as it was", () => {
   const { result } = clockOf({ startTime: 30 });
   act(() => result.current.restart());
-  assert.equal(result.current.clockRef.current.t, 0);
+  assert.equal(result.current.clockRef.current.time, 0);
   assert.isTrue(result.current.clockRef.current.paused);
 });
 
@@ -55,7 +55,7 @@ test("a new fight goes on at the same moment", () => {
   const next = TEST_FIGHT.fullFight.build("M1", "K7Q2", {});
   rerender({ mode: "watch", fight: next, onDone: () => {} });
   assert.equal(result.current.clockRef.current.fight, next);
-  assert.equal(result.current.clockRef.current.t, 15);
+  assert.equal(result.current.clockRef.current.time, 15);
   assert.isTrue(result.current.clockRef.current.paused);
 });
 

@@ -21,7 +21,7 @@ export function timelineRowOf(item: QuizItem): number | null {
     `after` names a row that has not happened yet. Before that row, such a name ("the second
     time") gives the answer away as incorrect. */
 export function canOffer(timeline: readonly TimelineRow[], e: TimelineRow, i: number): boolean {
-  return e.after === undefined || timeline.findIndex((x) => x.n === e.after) <= i;
+  return e.after === undefined || timeline.findIndex((x) => x.name === e.after) <= i;
 }
 
 /** Every Timeline card of a fight, in timeline order: for each row but the last, the
@@ -39,7 +39,7 @@ export function timelineCards(abilities: readonly (Ability & { phase: Phase })[]
     return hit !== undefined && hit !== rowAbilities(i)[0];
   };
   // Each raidwide name once: a raidwide that happens several times is offered once.
-  const raidwideNames = [...new Set(timeline.filter((_e, i) => isRaidwide(i)).map((e) => e.n))];
+  const raidwideNames = [...new Set(timeline.filter((_e, i) => isRaidwide(i)).map((e) => e.name))];
 
   /** A next-raidwide card: it is just after `after` (at `time`, during row i), and row j's
       raidwide comes next. j is i when row i's own raidwide is still to come. */
@@ -52,22 +52,29 @@ export function timelineCards(abilities: readonly (Ability & { phase: Phase })[]
       build: (role) => {
         const correct = timeline[j],
           between = timeline.slice(i + 1, j);
-        const others = shuffle(raidwideNames.filter((n) => n !== correct.n)).slice(0, 3);
+        const others = shuffle(raidwideNames.filter((n) => n !== correct.name)).slice(0, 3);
         // A row named for the boss's cast: say which hit is the raidwide.
         const hit = raidwideLater(j) ? [`Its raidwide is the ${raidwideOf(j)?.name}.`] : [];
         const when =
           j === i
-            ? [`${correct.n} is not over yet: its raidwide comes soon.`, ...hit, "Have a mitigation ready for it."]
+            ? [`${correct.name} is not over yet: its raidwide comes soon.`, ...hit, "Have a mitigation ready for it."]
             : between.length === 0
-              ? [`${correct.n} is next, and it comes soon.`, ...hit, "Have a mitigation ready for it."]
+              ? [`${correct.name} is next, and it comes soon.`, ...hit, "Have a mitigation ready for it."]
               : between.length <= 2
-                ? [`${correct.n} is the next raidwide.`, ...hit, `First comes ${between.map((e) => e.n).join(", then ")}.`]
-                : [`${correct.n} is the next raidwide.`, ...hit, `${between.length} mechanics come first, starting with ${between[0].n}.`];
+                ? [`${correct.name} is the next raidwide.`, ...hit, `First comes ${between.map((e) => e.name).join(", then ")}.`]
+                : [
+                    `${correct.name} is the next raidwide.`,
+                    ...hit,
+                    `${between.length} mechanics come first, starting with ${between[0].name}.`,
+                  ];
         // A raidwide that comes again: "again" says the same raidwide repeats, so the answer
         // does not read as the one that just happened.
         return {
           prompt: `It is just after ${after} (${time}). Which raidwide comes next, so you can plan a mitigation for it?`,
-          options: [{ t: correct.n + (j > i && correct.n === after ? " again" : ""), correct: true }, ...others.map((n) => ({ t: n }))],
+          options: [
+            { text: correct.name + (j > i && correct.name === after ? " again" : ""), correct: true },
+            ...others.map((n) => ({ text: n })),
+          ],
           why: [...when, ...correct.job(role)],
           rule: ["Know the next raidwide and whether it is soon, so your mitigation is ready."],
         };
@@ -80,22 +87,22 @@ export function timelineCards(abilities: readonly (Ability & { phase: Phase })[]
     cards.push({
       id: ID.next + i,
       order: i,
-      phase: phaseNear(abilities, sec(ev.t)),
-      time: ev.t,
+      phase: phaseNear(abilities, sec(ev.time)),
+      time: ev.time,
       build: (role) => {
         const correct = timeline[i + 1];
-        const names = new Set([correct.n, ev.n]);
+        const names = new Set([correct.name, ev.name]);
         const picks: TimelineRow[] = [];
         shuffle(timeline.slice()).forEach((e) => {
-          if (picks.length < 3 && !names.has(e.n) && canOffer(timeline, e, i)) {
-            names.add(e.n);
+          if (picks.length < 3 && !names.has(e.name) && canOffer(timeline, e, i)) {
+            names.add(e.name);
             picks.push(e);
           }
         });
         return {
-          prompt: `${ev.n} (${ev.t}) just happened. What comes next?`,
-          options: [{ t: correct.n, correct: true }, ...picks.map((p) => ({ t: p.n }))],
-          why: [`Next is ${correct.n} at ${correct.t}.`, ...correct.job(role)],
+          prompt: `${ev.name} (${ev.time}) just happened. What comes next?`,
+          options: [{ text: correct.name, correct: true }, ...picks.map((p) => ({ text: p.name }))],
+          why: [`Next is ${correct.name} at ${correct.time}.`, ...correct.job(role)],
           rule: ["Know the next thing, and you know how long you have."],
         };
       },
@@ -107,10 +114,10 @@ export function timelineCards(abilities: readonly (Ability & { phase: Phase })[]
     if (hit !== undefined && raidwideLater(i)) {
       // Just after the boss's cast, the row's own raidwide is still to come. A second card asks
       // what comes after it, at its last hit.
-      cards.push(raidwideCard(ID.raidwide + i, i + 0.5, i, ev.n, ev.t, i));
-      const end = hit.hit?.times?.at(-1)?.t ?? hit.t;
+      cards.push(raidwideCard(ID.raidwide + i, i + 0.5, i, ev.name, ev.time, i));
+      const end = hit.hit?.times?.at(-1)?.time ?? hit.time;
       if (next > i) cards.push(raidwideCard(ID.afterHit + i, i + 0.75, i, `the ${hit.name}`, nearClock(end), next));
-    } else if (next > i) cards.push(raidwideCard(ID.raidwide + i, i + 0.5, i, ev.n, ev.t, next));
+    } else if (next > i) cards.push(raidwideCard(ID.raidwide + i, i + 0.5, i, ev.name, ev.time, next));
   });
   return cards;
 }

@@ -73,10 +73,10 @@ const N = {
 };
 
 // TS note: Row is a tuple type: a fixed-length array where each position has its own type. The
-// names (t:, name:, ...) only label the positions for the reader and the editor. The `?` makes the
+// names (time:, name:, ...) only label the positions for the reader and the editor. The `?` makes the
 // last position optional. Tuples keep the long list below short.
-type Row = [t: number, name: string, cats: Category[], note: string, hit?: HitRule];
-const rows = (list: Row[]): Ability[] => list.map(([t, name, cats, note, hit]) => ({ t, name, cats, note, ...(hit ? { hit } : {}) }));
+type Row = [time: number, name: string, cats: Category[], note: string, hit?: HitRule];
+const rows = (list: Row[]): Ability[] => list.map(([time, name, cats, note, hit]) => ({ time, name, cats, note, ...(hit ? { hit } : {}) }));
 
 /** Dance of Domination: seven raidwide hits, each at its own cactbot line (the gaps are not even). */
 const DANCE_HITS = [
@@ -88,7 +88,7 @@ const DANCE_HITS = [
   "Dance of Domination 6",
   "Dance of Domination 7",
 ] as const;
-const DANCE: HitRule = { times: DANCE_HITS.map((name) => ({ t: cactbot(name), name })) };
+const DANCE: HitRule = { times: DANCE_HITS.map((name) => ({ time: cactbot(name), name })) };
 /** Triple Tyrannhilation: its three Shockwaves, each its own cactbot line. */
 const TRIPLE: HitRule = { lines: "Shockwave" };
 /** Heartbreak Kick: each hit on the tower is its own cactbot line. Only the tower flashes: in the

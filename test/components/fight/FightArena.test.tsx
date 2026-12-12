@@ -84,11 +84,11 @@ test("a hit with an area flashes only its area; one without flashes the whole fl
         onPointClick={() => {}}
       />,
     ).container.querySelector(".hitfx");
-  const tower = draw({ t: 10, name: "Test Tower", kind: "shared", cat: "spot", area: { c: [30, 40], r: 8 } });
+  const tower = draw({ time: 10, name: "Test Tower", kind: "shared", cat: "spot", area: { c: [30, 40], r: 8 } });
   assert.equal(tower?.tagName.toLowerCase(), "circle");
   assert.deepEqual([tower?.getAttribute("cx"), tower?.getAttribute("cy"), tower?.getAttribute("r")], ["30", "40", "8"]);
   cleanup();
-  const floor = draw({ t: 10, name: "Test Raidwide", kind: "raid", cat: "raid" });
+  const floor = draw({ time: 10, name: "Test Raidwide", kind: "raid", cat: "raid" });
   assert.equal(floor?.tagName.toLowerCase(), "rect");
   assert.deepEqual([floor?.getAttribute("width"), floor?.getAttribute("height")], ["100", "100"]);
 });
@@ -174,7 +174,7 @@ test("every tethered player's tether follows their marker, and all go when they 
         assert.equal(mine.length, seg.scene.tethers?.you ? 1 : 0, `${mode} ${seg.title}: yours`);
       }
       // The tethers resolve as their step hits: none is left after that hit.
-      const resolve = seg.scene.tethers?.resolve;
+      const resolve = seg.scene.tethers?.resolveStep;
       if (resolve != null) {
         const { party, mine } = tethersAt(seg.due[resolve] + 0.5);
         assert.equal(party.length + mine.length, 0, `${mode} ${seg.title}: the tethers are gone once they resolve`);

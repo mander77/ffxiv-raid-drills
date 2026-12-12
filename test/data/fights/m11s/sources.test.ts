@@ -66,12 +66,12 @@ test("the generated file has the fight from the pull to the enrage", () => {
 });
 
 test("every ability in the ability list is at a cactbot line", () => {
-  for (const a of ABILITIES) assert.ok(isLine(a.t), `${a.name} at ${a.t}`);
+  for (const a of ABILITIES) assert.ok(isLine(a.time), `${a.name} at ${a.time}`);
 });
 
 test("every timeline line, hit and turn of the full fight is at a cactbot line, a cast start or a line's end", () => {
   for (const f of everyFight()) {
-    for (const e of f.lines) assert.ok(isLine(e.t) || isCastStart(e.t) || isLineEnd(e.t), `${e.name} at ${e.t}`);
+    for (const e of f.lines) assert.ok(isLine(e.time) || isCastStart(e.time) || isLineEnd(e.time), `${e.name} at ${e.time}`);
     for (const seg of f.segs) {
       for (const d of seg.due) assert.ok(isLine(d) || isCastStart(d) || isLineEnd(d), `${seg.title}: a hit at ${d}`);
       if (seg.turn) assert.ok(isCastStart(seg.turn.at), `${seg.title}: the turn at ${seg.turn.at}`);
@@ -139,10 +139,10 @@ test("each scene start that matches no source is still a question for the owner"
 test("every time the text shows is a cactbot line, to the nearest second", () => {
   const texts: [string, string][] = [];
   for (const role of READY_ROLES) {
-    for (const row of TIMELINE) for (const line of [row.t, ...row.job(role)]) texts.push([row.n, line]);
+    for (const row of TIMELINE) for (const line of [row.time, ...row.job(role)]) texts.push([row.name, line]);
     for (const c of [...LEARN_CARDS, ...TIMELINE_CARDS]) {
       const q = c.build(role);
-      for (const line of [c.time, q.prompt, ...q.options.map((o) => o.t), ...q.why, ...q.rule]) texts.push([c.id, line]);
+      for (const line of [c.time, q.prompt, ...q.options.map((o) => o.text), ...q.why, ...q.rule]) texts.push([c.id, line]);
     }
     for (const m of DRILLS) texts.push([m.id, m.time]);
   }

@@ -54,8 +54,8 @@ test("a mechanic's Timeline card answers with the timeline row the mechanic is i
     // before the mechanic, and the row after it starts later.
     const i = Number(e.timeline.replace("n-", ""));
     const start = secs(learnCard(e.picture).time);
-    assert.isAtMost(secs(TIMELINE[i + 1].t), start, e.name);
-    assert.isAbove(secs(TIMELINE[i + 2].t), start, e.name);
+    assert.isAtMost(secs(TIMELINE[i + 1].time), start, e.name);
+    assert.isAbove(secs(TIMELINE[i + 2].time), start, e.name);
   }
 });
 

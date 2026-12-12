@@ -25,29 +25,29 @@ test("each row but the last asks what comes next, and the next raidwide is asked
   for (const c of timelineCards.filter((x) => x.id.startsWith("n-"))) {
     const row = timelineRowOf(c) ?? -1;
     const q = c.build("H1");
-    assert.equal(q.options.find((o) => o.correct)?.t, timeline[row + 1].n, c.id);
+    assert.equal(q.options.find((o) => o.correct)?.text, timeline[row + 1].name, c.id);
     assert.notInclude(
-      q.options.map((o) => o.t),
-      timeline[row].n,
+      q.options.map((o) => o.text),
+      timeline[row].name,
       `${c.id} does not offer the row that just happened`,
     );
   }
   const raidwide = timelineCards.find((c) => c.id === "r-0")?.build("H1");
-  assert.equal(raidwide?.options.find((o) => o.correct)?.t, "Test Raidwide");
+  assert.equal(raidwide?.options.find((o) => o.correct)?.text, "Test Raidwide");
 });
 
 test("a row that comes back to an earlier row is offered only once that row has happened", () => {
   const job = () => ["Do it."];
   const timeline: TimelineRow[] = [
-    { t: "0:10", n: "Spread", job },
-    { t: "0:20", n: "Stack", job },
-    { t: "0:30", n: "Spread (Second Time)", after: "Spread", job },
+    { time: "0:10", name: "Spread", job },
+    { time: "0:20", name: "Stack", job },
+    { time: "0:30", name: "Spread (Second Time)", after: "Spread", job },
   ];
   // Spread is row 0, so row 2 can be offered from the first card on; a row with no `after` always.
   assert.isTrue(canOffer(timeline, timeline[2], 0));
   assert.isTrue(canOffer(timeline, timeline[1], 0));
-  const later: TimelineRow[] = [{ t: "0:05", n: "Stack", job }, ...timeline.slice(0, 1).map((r) => ({ ...r, t: "0:15" }))];
-  const back: TimelineRow = { t: "0:30", n: "Spread (Second Time)", after: "Spread", job };
+  const later: TimelineRow[] = [{ time: "0:05", name: "Stack", job }, ...timeline.slice(0, 1).map((r) => ({ ...r, t: "0:15" }))];
+  const back: TimelineRow = { time: "0:30", name: "Spread (Second Time)", after: "Spread", job };
   assert.isFalse(canOffer(later, back, 0), "before Spread happened");
   assert.isTrue(canOffer(later, back, 1), "once Spread happened");
 });
