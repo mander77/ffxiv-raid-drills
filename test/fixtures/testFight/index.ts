@@ -10,7 +10,7 @@ import type { FightEntry } from "../../../src/data/fights";
 import { cleanChoices, finishFight, timelineCategories } from "../../../src/lib/fightBuild";
 import { rot } from "../../../src/lib/geometry";
 import { isTank, partyBy, partyOf } from "../../../src/lib/party";
-import { random, withSeed } from "../../../src/lib/random";
+import { random, withPartSeed } from "../../../src/lib/random";
 import { timelineCards } from "../../../src/lib/timelineCard";
 import type {
   Ability,
@@ -459,10 +459,10 @@ const ROCKS: RockChange[] = [
 
 function build(role: Role, code: string, picked: Choices): Fight {
   const choices = testChoices(picked);
-  const { side, dodge } = withSeed(code, () => {
-    const side = sideOf(choices.side);
-    return { side, dodge: dodgeScene(role, side) };
-  });
+  // Each random part rolls from its own seed (withPartSeed), as a new fight's parts do: a side
+  // you pick rolls nothing, and the dodge's own roll stays the same.
+  const side = withPartSeed(code, "dodge side", () => sideOf(choices.side));
+  const dodge = withPartSeed(code, "dodge", () => dodgeScene(role, side));
   const buster: FightSeg = {
     title: "Test Buster",
     drills: [BUSTER_DRILL.id],

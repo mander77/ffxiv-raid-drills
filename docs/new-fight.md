@@ -172,6 +172,11 @@ Rules, each one checked by a test or by the owner:
   Every word follows docs/vocabulary.md. Mechanic names in Title Case. "Look Ahead:" starts
   any line that tells the player to spot something early. Never quiz an exact raidwide time.
 - Every random part goes through random(), so a code always builds the same pattern.
+- The full fight builds each random part with its own seed: withPartSeed(code, "<part>", fn)
+  in src/lib/random.ts, one name per part, never one withSeed stream for the whole fight.
+  Then a part can change, or a new part can come in, and every other part keeps its pattern.
+  A pick that replaces a roll needs no dummy roll. M11S keeps its one stream, so its codes keep
+  their patterns. The test fight (test/fixtures/testFight) shows the shape.
 - Use the common library for every mechanic the plan marks "common". If you need to change
   the library for the new fight, change it for every fight, and run the M11S comparison again.
 - Follow "Rules for the code": one component per file, no fight's name in the engine, theme

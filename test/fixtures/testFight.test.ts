@@ -4,7 +4,7 @@
 import { describe, expect, test } from "vitest";
 import { READY_ROLES } from "../../src/lib/party";
 import { buildPattern } from "../../src/lib/practice";
-import type { Fight, FightSeg, Scene, Step } from "../../src/types";
+import type { Choices, Fight, FightSeg, Scene, Step } from "../../src/types";
 import { CODES } from "../codes";
 import { everyPickOf } from "../fights";
 import { TEST_FIGHT } from "./testFight";
@@ -136,4 +136,20 @@ test("the test fight has a mechanic whose kind differs for one job type", () => 
 
 test("the test fight has a hit of each kind", () => {
   expect(new Set(build("H1").hits.map((h) => h.kind))).toEqual(new Set(["raid", "tank", "shared", "enrage", "aoe"]));
+});
+
+test("each random part of the test fight rolls from its own seed: a picked side keeps the dodge's own roll", () => {
+  /** The tank who goes early in the test dodge, for a code and picks. */
+  const earlyTank = (code: string, choices: Choices): string | undefined =>
+    TEST_FIGHT.fullFight
+      .build("H1", code, choices)
+      .segs.find((seg) => seg.title === "Test Dodge")
+      ?.scene.steps[0].early?.join();
+  for (const code of CODES) {
+    // A side picked rolls nothing for the side, so with one stream it would move the tank's roll.
+    const tanks = [TEST_FIGHT.fullFight.random, ...everyPickOf(TEST_FIGHT)].map((choices) => earlyTank(code, choices));
+    expect(new Set(tanks).size, code).toBe(1);
+  }
+  // The roll still matters: the codes give both tanks.
+  expect(new Set(CODES.map((code) => earlyTank(code, TEST_FIGHT.fullFight.random)))).toEqual(new Set(["MT", "OT"]));
 });
