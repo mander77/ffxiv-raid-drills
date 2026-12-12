@@ -362,7 +362,7 @@ src/data/vocabulary.ts  the conversion table and the Checklist searches of docs/
 test/                Vitest tests, in folders that mirror src/: the test of src/lib/route.ts is
                      test/lib/route.test.ts, of src/components/fight/CastBar.tsx is
                      test/components/fight/CastBar.test.tsx. The safety tests every fight must
-                     pass are in test/data/fights/ itself (reveal, answers, spread, standing, cards,
+                     pass are in test/data/fights/ itself (reveal, answers, spread, standing/, cards,
                      pictures, codes)
                      and in test/data/vocabulary.test.ts: each loops over FIGHT_DATA with
                      describe.each, so a fight added to FIGHTS runs through them with no test
@@ -609,7 +609,8 @@ rebase, run CI or approve a preview again when `main` moves.
   player's spread as a spread step (`Step.spread`) hits. Mark every spread step with it. Place
   the players who spread with no set spot with `spreadSpots`. Never move a set spot to make it
   pass: ask the owner.
-- `test/data/fights/standing.test.ts` fails, for every fight, when two marks stand closer than
+- The standing tests (`test/data/fights/standing/`: one file per job type on Watch, from
+  `test/standing.ts`, and one for Practice) fail, for every fight, when two marks stand closer than
   half a mark (2.4 units): players who stand still on Watch, and Practice before and after each
   answer (`pictures.test.tsx` checks the Learn pictures). Every arena draws each mark where its
   player stands, so one would hide the other. Fix the positions (a stack spot, `stackSpot`;

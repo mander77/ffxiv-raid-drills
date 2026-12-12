@@ -1254,7 +1254,7 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
     moves: whether they stand on its line is a clue too.
   - A click is scored as before (`scoreClick`): anywhere in the correct area is correct. The stack
     spots come after it, around where you clicked.
-  - `test/data/fights/standing.test.ts` fails, for every fight, when two marks stand closer than
+  - The standing tests in `test/data/fights/standing/` fail, for every fight, when two marks stand closer than
     half a mark (2.4 units): players who stand still on Watch, and Practice before and after each
     answer. `test/data/fights/pictures.test.tsx` checks every Learn picture the same way. Fix the
     positions (with the owner), never the drawing.
