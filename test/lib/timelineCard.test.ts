@@ -1,17 +1,18 @@
-// The Timeline cards, built from a timeline, and the row each one asks about, on the made-up test
-// fight. M11S's cards are in test/data/fights/m11s/timelineCard.test.ts and cards.test.ts.
+// The Timeline cards, built from a timeline, on the made-up test fight, and the row each one asks
+// about, on every fight (ENGINE_FIGHTS). M11S's cards are in test/data/fights/m11s/cards.test.ts.
 import { assert, test } from "vitest";
 import { canOffer, timelineRowOf } from "../../src/lib/timelineCard";
 import type { TimelineRow } from "../../src/types";
+import { ENGINE_FIGHTS } from "../fights";
 import { TEST_FIGHT } from "../fixtures/testFight";
 
-test("a Timeline card's id names its row; any other card has none", () => {
-  const card = TEST_FIGHT.timelineCards[0];
+test.each(ENGINE_FIGHTS)("$id: a Timeline card's id names its row; any other card has none", (fight) => {
+  const card = fight.timelineCards[0];
   assert.equal(timelineRowOf({ ...card, id: "n-12" }), 12);
   assert.equal(timelineRowOf({ ...card, id: "r-4" }), 4);
   assert.equal(timelineRowOf({ ...card, id: "h-3" }), 3);
-  for (const c of TEST_FIGHT.timelineCards) assert.isAtLeast(timelineRowOf(c) ?? -1, 0, c.id);
-  assert.isNull(timelineRowOf(TEST_FIGHT.learnCards[0]));
+  for (const c of fight.timelineCards) assert.isAtLeast(timelineRowOf(c) ?? -1, 0, c.id);
+  for (const c of fight.learnCards) assert.isNull(timelineRowOf(c), c.id);
   assert.isNull(timelineRowOf({ ...card, id: "k-sword" }));
 });
 

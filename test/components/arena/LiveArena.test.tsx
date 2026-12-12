@@ -1,19 +1,21 @@
-// The live arena's rules, on the made-up test fight: its name, the labels, your own mark, the
-// tethers, the head marker and the rocks on the fight clock. M11S's own cases are in
-// test/data/fights/m11s/liveArena.test.tsx.
+// The live arena's rules: its name, the labels, your own mark, the tethers, the head marker and
+// the rocks on the fight clock, on the made-up test fight, and those every fight shares on each one
+// (ENGINE_FIGHTS). M11S's own cases are in test/data/fights/m11s/liveArena.test.tsx.
 import { cleanup, screen } from "@testing-library/react";
-import { assert, test } from "vitest";
+import type { ReactNode } from "react";
+import { assert, describe, test } from "vitest";
 import { LiveArena, type LiveArenaProps } from "../../../src/components/arena/LiveArena";
 import { newFightState, seek, tickFight, viewOf } from "../../../src/lib/fight";
 import { isPoint, round2, takeTetherEnd, zoneCenter } from "../../../src/lib/geometry";
 import { READY_ROLES } from "../../../src/lib/party";
 import { partyStart, youStart } from "../../../src/lib/partyRoute";
-import { buildPattern, drillFor } from "../../../src/lib/practice";
+import { buildPattern, drillFor, drillsFor } from "../../../src/lib/practice";
 import { practiceDrill } from "../../../src/lib/reference";
 import { restSpot } from "../../../src/lib/rest";
 import { stepZone } from "../../../src/lib/scoring";
 import type { Role, Scene, StepResult } from "../../../src/types";
 import { CODES } from "../../codes";
+import { ENGINE_FIGHTS } from "../../fights";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render } from "../../render";
 import { rolesOf } from "../../roles";
@@ -60,44 +62,75 @@ function tethersOn(container: HTMLElement): { name: string; from: [number, numbe
 /** Two points the same, to the arena's drawn precision. */
 const samePoint = (a: readonly number[], b: readonly number[]): boolean => Math.abs(a[0] - b[0]) < 0.01 && Math.abs(a[1] - b[1]) < 0.01;
 
-test("the Correct spot label stays out of the boss's ring", () => {
-  const { scene, quarterTurns } = patternOf("t-spread");
-  const { container } = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={answered(scene, 1)} showLast hint={false} />);
-  const label = screen.getByText("Correct spot");
-  const box = label.parentElement?.querySelector("rect");
-  const ring = container.querySelector(".ring")?.closest("g[transform]");
-  const [bx, by] = (ring?.getAttribute("transform") ?? "").match(/-?[\d.]+/g)?.map(Number) ?? [];
-  const x = Number(box?.getAttribute("x")),
-    y = Number(box?.getAttribute("y")),
-    w = Number(box?.getAttribute("width")),
-    h = Number(box?.getAttribute("height"));
-  // The label box's nearest point to the boss is outside his hitbox ring.
-  const nx = Math.max(x, Math.min(bx, x + w)),
-    ny = Math.max(y, Math.min(by, y + h));
-  assert.isAbove(Math.hypot(nx - bx, ny - by), TEST_FIGHT.arena.hitbox);
-});
+// The rules every fight shares, on each one (ENGINE_FIGHTS): the first mechanic H1 plays.
+describe.each(ENGINE_FIGHTS)("$id", (fight) => {
+  /** Draws ui in the fight. */
+  const draw = (ui: ReactNode) => render(ui, { fight });
+  /** The pattern of the first mechanic H1 plays. */
+  const first = () => buildPattern(drillsFor(fight.drills, "H1")[0], "H1", CODES[0]);
 
-test("the arena's name says that a click picks where you stand, only when it does", () => {
-  const { scene, quarterTurns } = patternOf("t-spread");
-  const { rerender } = render(
-    <LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} onPointClick={() => {}} />,
-  );
-  assert.ok(screen.getByRole("img", { name: "Arena map. Click where you stand." }));
-  // Watch the correct moves: a click pauses the player, so the name leaves it out.
-  rerender(
-    <LiveArena
-      scene={scene}
-      quarterTurns={quarterTurns}
-      results={[]}
-      showLast={false}
-      hint={false}
-      onPointClick={() => {}}
-      clock={{ boss: null, runner: null, pickSpot: false }}
-    />,
-  );
-  assert.ok(screen.getByRole("img", { name: "Arena map." }));
-  rerender(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
-  assert.ok(screen.getByRole("img", { name: "Arena map." }));
+  test("the Correct spot label stays out of the boss's ring", () => {
+    const { scene, quarterTurns } = first();
+    const { container } = draw(<LiveArena scene={scene} quarterTurns={quarterTurns} results={answered(scene, 1)} showLast hint={false} />);
+    const label = screen.getByText("Correct spot");
+    const box = label.parentElement?.querySelector("rect");
+    const ring = container.querySelector(".ring")?.closest("g[transform]");
+    const [bx, by] = (ring?.getAttribute("transform") ?? "").match(/-?[\d.]+/g)?.map(Number) ?? [];
+    const x = Number(box?.getAttribute("x")),
+      y = Number(box?.getAttribute("y")),
+      w = Number(box?.getAttribute("width")),
+      h = Number(box?.getAttribute("height"));
+    // The label box's nearest point to the boss is outside his hitbox ring.
+    const nx = Math.max(x, Math.min(bx, x + w)),
+      ny = Math.max(y, Math.min(by, y + h));
+    assert.isAbove(Math.hypot(nx - bx, ny - by), fight.arena.hitbox);
+  });
+
+  test("the arena's name says that a click picks where you stand, only when it does", () => {
+    const { scene, quarterTurns } = first();
+    const { rerender } = render(
+      <LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} onPointClick={() => {}} />,
+    );
+    assert.ok(screen.getByRole("img", { name: "Arena map. Click where you stand." }));
+    // Watch the correct moves: a click pauses the player, so the name leaves it out.
+    rerender(
+      <LiveArena
+        scene={scene}
+        quarterTurns={quarterTurns}
+        results={[]}
+        showLast={false}
+        hint={false}
+        onPointClick={() => {}}
+        clock={{ boss: null, runner: null, pickSpot: false }}
+      />,
+    );
+    assert.ok(screen.getByRole("img", { name: "Arena map." }));
+    rerender(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
+    assert.ok(screen.getByRole("img", { name: "Arena map." }));
+  });
+
+  test("Practice: before your first click your own mark stands at your rest spot, like the others", () => {
+    const { scene, quarterTurns } = first();
+    const { rerender } = draw(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
+    const mine = screen.getByText("H1").closest("g.start");
+    const [x, y] = restSpot("H1", scene.boss ?? { x: 50, y: 50, f: 0 }, fight.arena);
+    assert.equal(mine?.getAttribute("transform"), `translate(${round2(x)} ${round2(y)})`, "on your rest spot");
+    assert.ok(screen.getByText("H2"), "with the others");
+    rerender(<LiveArena scene={scene} quarterTurns={quarterTurns} results={answered(scene, 1)} showLast hint={false} />);
+    assert.isNull(screen.queryByText("H1"), "after your click, your answer shows instead");
+  });
+
+  test("Practice: before your first click every mechanic shows your own mark once", () => {
+    for (const drill of fight.drills)
+      for (const role of READY_ROLES.filter((x) => drillFor(drill, x)))
+        for (const code of CODES.slice(0, 3)) {
+          const { scene, quarterTurns } = buildPattern(drill, role, code);
+          if (!scene.party) continue;
+          draw(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
+          assert.lengthOf(screen.queryAllByText(role), 1, `${drill.id} ${role} ${code}`);
+          cleanup();
+        }
+  });
 });
 
 test("an attack the fight draws on the floor is clipped to the arena, as the ground is", () => {
@@ -115,28 +148,6 @@ test("an attack the fight draws on the floor is clipped to the arena, as the gro
   const ground = container.querySelector('[data-layer="ground"]');
   assert.ok(ground?.querySelector('[data-testid="trail"]'), "in the ground layer");
   assert.match(ground?.getAttribute("clip-path") ?? "", /^url\(#/);
-});
-
-test("Practice: before your first click your own mark stands at your rest spot, like the others", () => {
-  const { scene, quarterTurns } = patternOf("t-spread");
-  const { rerender } = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
-  const mine = screen.getByText("H1").closest("g.start");
-  const [x, y] = restSpot("H1", scene.boss ?? { x: 50, y: 50, f: 0 }, TEST_FIGHT.arena);
-  assert.equal(mine?.getAttribute("transform"), `translate(${round2(x)} ${round2(y)})`, "on your rest spot");
-  assert.ok(screen.getByText("H2"), "with the others");
-  rerender(<LiveArena scene={scene} quarterTurns={quarterTurns} results={answered(scene, 1)} showLast hint={false} />);
-  assert.isNull(screen.queryByText("H1"), "after your click, your answer shows instead");
-});
-
-test("Practice: before your first click every mechanic shows your own mark once", () => {
-  for (const drill of TEST_FIGHT.drills)
-    for (const role of READY_ROLES.filter((x) => drillFor(drill, x))) {
-      const { scene, quarterTurns } = buildPattern(drill, role, CODES[0]);
-      if (!scene.party) continue;
-      render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
-      assert.lengthOf(screen.queryAllByText(role), 1, `${drill.id} ${role}`);
-      cleanup();
-    }
 });
 
 test("a tether of yours follows you, red until it is stretched, and the others' show lighter", () => {

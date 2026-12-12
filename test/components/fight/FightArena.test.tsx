@@ -6,6 +6,7 @@ import { FightArena } from "../../../src/components/fight/FightArena";
 import { type FightMode, type FightState, newFightState, partyRoutesOf, playerAt, seek, tickFight, viewOf } from "../../../src/lib/fight";
 import { ROLE_NAMES } from "../../../src/lib/party";
 import type { FightSeg, Hit, Role, TakeTether } from "../../../src/types";
+import { ENGINE_FIGHTS } from "../../fights";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { nearDrawn } from "../../points";
 import { render, renderOnClock } from "../../render";
@@ -104,12 +105,13 @@ test("a bait circle the size of the attack is on your marker until the bait hits
   assert.equal(baitAt(seg.due[i] + 0.1).length, 0, "it goes when the bait hits");
 });
 
-test("the other players show in every mechanic of the fight", () => {
-  const s = clockOf("watch");
+test.each(ENGINE_FIGHTS)("$id: the other players show in every mechanic of the fight", (fight) => {
+  const s = newFightState("watch", fight.fullFight.build("H1", "K7Q2", fight.fullFight.random), { paused: true });
   for (const seg of s.fight.segs) {
     seek(s, seg.from + 0.1);
     const { container, unmount } = render(
       <FightArena view={viewOf(s)} you="H1" correctLabel={false} pickSpot={false} hit={null} replay={0} onPointClick={() => {}} />,
+      { fight },
     );
     const names = [...container.querySelectorAll(".party .mk text")].map((t) => t.textContent ?? "");
     unmount();

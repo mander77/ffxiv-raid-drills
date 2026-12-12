@@ -6,7 +6,6 @@ import { assert, test } from "vitest";
 import { LiveArena, type LiveArenaProps } from "../../../../src/components/arena/LiveArena";
 import { M11S } from "../../../../src/data/fights/m11s";
 import { crushingComet } from "../../../../src/data/fights/m11s/attacks";
-import { DRILLS } from "../../../../src/data/fights/m11s/drills";
 import { CHOICE_ROWS, RANDOM } from "../../../../src/data/fights/m11s/fight/picks";
 import { METEOR_ROCKS } from "../../../../src/data/fights/m11s/mechanics/meteorain";
 import { avalancheScene, firstTowersScene, lineupPlan, portalAt, splitRound } from "../../../../src/data/fights/m11s/mechanics/split";
@@ -17,9 +16,8 @@ import { newFightState, RESULT_HOLD, seek, tickFight, viewOf } from "../../../..
 import { round2, takeTetherEnd, zoneCenter } from "../../../../src/lib/geometry";
 import { partyOf, READY_ROLES } from "../../../../src/lib/party";
 import { partyStart, withYourSpot, youStart } from "../../../../src/lib/partyRoute";
-import { buildPattern, drillFor } from "../../../../src/lib/practice";
+import { buildPattern } from "../../../../src/lib/practice";
 import { practiceDrill } from "../../../../src/lib/reference";
-import { restSpot } from "../../../../src/lib/rest";
 import { stepZone } from "../../../../src/lib/scoring";
 import type { StepResult } from "../../../../src/types";
 import { CODES, eachOf, variantOf } from "../../../codes";
@@ -49,7 +47,7 @@ test("once the boss stands on a weapon, its name goes; the other weapons keep th
   assert.equal(shown.length, names.length - 1, "one weapon name is gone");
 });
 
-test("the Correct spot label stays out of the boss's ring", () => {
+test("after the boss jumps to the first weapon, the Correct spot label stays out of his ring", () => {
   const { scene, quarterTurns, results } = afterFirstJump();
   const { container } = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={results} showLast hint={false} />);
   const label = screen.getByText("Correct spot");
@@ -64,29 +62,6 @@ test("the Correct spot label stays out of the boss's ring", () => {
   const nx = Math.max(x, Math.min(bx, x + w)),
     ny = Math.max(y, Math.min(by, y + h));
   assert.isAbove(Math.hypot(nx - bx, ny - by), 12.5);
-});
-
-test("the arena's name says that a click picks where you stand, only when it does", () => {
-  const { scene, quarterTurns } = afterFirstJump();
-  const { rerender } = render(
-    <LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} onPointClick={() => {}} />,
-  );
-  assert.ok(screen.getByRole("img", { name: "Arena map. Click where you stand." }));
-  // Watch the correct moves: a click pauses the player, so the name leaves it out.
-  rerender(
-    <LiveArena
-      scene={scene}
-      quarterTurns={quarterTurns}
-      results={[]}
-      showLast={false}
-      hint={false}
-      onPointClick={() => {}}
-      clock={{ boss: null, runner: null, pickSpot: false }}
-    />,
-  );
-  assert.ok(screen.getByRole("img", { name: "Arena map." }));
-  rerender(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
-  assert.ok(screen.getByRole("img", { name: "Arena map." }));
 });
 
 test("the next step's cue shows after a correct answer, and waits after an incorrect one", () => {
@@ -584,40 +559,6 @@ test("Meteorain: Second Set: both healers carry a meteor marker from the markers
   assert.equal(held.length, 2, "yours and the other healer's");
   assert.include(held, `translate(${round2(you[0])} ${round2(you[1])})`, "yours is on you");
   assert.deepEqual(markersAfter(2), [], "gone once the meteors drop");
-});
-
-test("Practice: before your first click your own mark stands at your rest spot, like the others", () => {
-  const drill = practiceDrill(M11S, "m-hb");
-  const { scene, quarterTurns } = buildPattern(drill, "H1", "K7Q2");
-  const { rerender } = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
-  const mine = screen.getByText("H1").closest("g.start");
-  const [x, y] = restSpot("H1", scene.boss ?? { x: 50, y: 50, f: 0 }, M11S.arena);
-  assert.equal(mine?.getAttribute("transform"), `translate(${round2(x)} ${round2(y)})`, "on your rest spot");
-  assert.ok(screen.getByText("H2"), "with the others");
-  const z = stepZone(scene.steps[0], []);
-  if (!z) throw new Error("no zone");
-  rerender(
-    <LiveArena
-      scene={scene}
-      quarterTurns={quarterTurns}
-      results={[{ spot: zoneCenter(z), correct: true, zone: z, drop: null }]}
-      showLast
-      hint={false}
-    />,
-  );
-  assert.isNull(screen.queryByText("H1"), "after your click, your answer shows instead");
-});
-
-test("Practice: before your first click every mechanic shows your own mark once", () => {
-  for (const drill of DRILLS)
-    for (const role of (["H1", "H2", "MT", "OT"] as const).filter((x) => drillFor(drill, x)))
-      for (const code of ["K7Q2", "5MPA", "ZZ99"]) {
-        const { scene, quarterTurns } = buildPattern(drill, role, code);
-        if (!scene.party) continue;
-        render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
-        assert.lengthOf(screen.queryAllByText(role), 1, `${drill.id} ${role} ${code}`);
-        cleanup();
-      }
 });
 
 test("Meteorain: Last Line Stack: the tethers and their portals are gone once they hit", () => {

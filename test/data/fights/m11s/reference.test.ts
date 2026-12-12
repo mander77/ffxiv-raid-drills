@@ -70,7 +70,7 @@ test("an id that is not a Learn card throws", () => {
   assert.throws(() => learnCard("k-nothing"));
 });
 
-test("only the answers that differ between H1 and H2 are your own", () => {
+test("the sword card's answer is H1's or H2's own; the axe card's is the same for both", () => {
   assert.match(ref.roleAnswer(M11S, "k-sword", "H1") ?? "", /on his left/);
   assert.match(ref.roleAnswer(M11S, "k-sword", "H2") ?? "", /on his right/);
   assert.equal(ref.roleAnswer(M11S, "k-axe", "H1"), undefined);

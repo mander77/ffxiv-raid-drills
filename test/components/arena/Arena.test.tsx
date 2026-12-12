@@ -1,20 +1,22 @@
-// The arena: its layers, its pieces, and how the Arena Split frames it, on the made-up test fight.
-// M11S's own split framings are in test/data/fights/m11s/arenaPictures.test.tsx.
-import { act, screen } from "@testing-library/react";
+// The arena: its layers and its pieces, and how the Arena Split frames it on every fight whose
+// arena splits (ENGINE_FIGHTS). M11S's own split cases are in
+// test/data/fights/m11s/arenaPictures.test.tsx.
+import { screen } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { assert, describe, test, vi } from "vitest";
 import { Arena, type ArenaProps } from "../../../src/components/arena/Arena";
 import { LearnPicture } from "../../../src/components/arena/LearnPicture";
 import { LiveArena } from "../../../src/components/arena/LiveArena";
 import { Pieces } from "../../../src/components/arena/Pieces";
-import { FightFrameContext, FightFrames } from "../../../src/hooks/useFightFrame";
-import type { FightState } from "../../../src/lib/fight";
 import { LAYERS, pieceLayers } from "../../../src/lib/layers";
-import { buildPattern } from "../../../src/lib/practice";
+import { buildPattern, drillsFor } from "../../../src/lib/practice";
 import { practiceDrill } from "../../../src/lib/reference";
 import { stepZone } from "../../../src/lib/scoring";
 import { framingTransform, SPLIT_EASE, SplitEase, type SplitView, splitFramingOf } from "../../../src/lib/splitFraming";
 import type { Overlay, Picture, StepResult, ZoneShape } from "../../../src/types";
+import { arenaOnClock, shiftOf, transformOf, worldOf } from "../../arena";
 import { CODES } from "../../codes";
+import { ENGINE_FIGHTS } from "../../fights";
 import { TEST_FIGHT } from "../../fixtures/testFight";
 import { render } from "../../render";
 
@@ -122,49 +124,41 @@ test("a line stack has arrows from both edges pointing in at its middle line; a 
 });
 
 // The Arena Split frames your platform at the square arena's size (smaller while portals past its
-// north or south wall show), or shows the whole split when your spots are on both platforms.
-describe("the Arena Split", () => {
-  const split = TEST_FIGHT.arena.split;
-  if (!split) throw new Error("the test fight has no split arena");
-  /** The CSS transform of a framing of the test fight's split arena. */
+// north or south wall show), or shows the whole split when your spots are on both platforms. On
+// every fight whose arena splits.
+describe.each(ENGINE_FIGHTS.filter((f) => f.arena.split))("$id: the Arena Split", (fight) => {
+  const split = fight.arena.split;
+  if (!split) throw new Error(`${fight.id} has no split arena`);
+  /** The CSS transform of a framing of the fight's split arena. */
   const framed = (view: SplitView, pastEnds = 0): string => framingTransform(splitFramingOf(split, view, pastEnds));
   const WEST = framed("west");
   const EAST = framed("east");
   const WHOLE = framed("whole");
-
-  /** The CSS transform of an arena's floor and pieces. */
-  const transformOf = (container: HTMLElement): string =>
-    (container.querySelector("rect.floor")?.parentElement as HTMLElement | null)?.style.transform ?? "";
+  const [westL, westR] = split.platformX.west,
+    eastR = split.platformX.east[1];
+  /** The middle of the west platform, from west to east. */
+  const westMid = (westL + westR) / 2;
 
   /** A split Learn picture: H1's mark on the west platform, and the answer areas given. */
   const splitPicture = (answer: ZoneShape[], more: Overlay[] = []): Picture => ({
     split: true,
-    overlays: [{ t: "mark", x: 25, y: 60, label: "H1" }, ...more],
+    overlays: [{ t: "mark", x: westMid, y: 60, label: "H1" }, ...more],
     answer,
   });
-  const WEST_SPOT: ZoneShape = { c: [18, 70], r: 5 };
-
-  test("Practice frames the platform you stand on, and shows both when your answer is on the other", () => {
-    const drill = practiceDrill(TEST_FIGHT, "t-split");
-    // H1 starts on the west platform, and clicks past the east one, further than a framed west
-    // platform shows.
-    const { scene, quarterTurns } = buildPattern(drill, "H1", CODES[0]);
-    const asked = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
-    assert.equal(transformOf(asked.container), WEST, "asked on your platform");
-    asked.unmount();
-    const z = stepZone(scene.steps[0], []);
-    if (!z) throw new Error("no zone");
-    const results: StepResult[] = [{ spot: [98, 50], correct: false, zone: z, drop: null }];
-    const across = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={results} showLast hint={false} />);
-    assert.equal(transformOf(across.container), WHOLE, "your click and the correct area");
-  });
+  const WEST_SPOT: ZoneShape = { c: [westMid, 70], r: 3 };
+  /** Draws ui in the fight. */
+  const draw = (ui: ReactNode) => render(ui, { fight });
 
   test("the full fight frames the platform it is given", () => {
-    const { scene, quarterTurns } = buildPattern(practiceDrill(TEST_FIGHT, "t-split"), "H1", CODES[0]);
-    const { container } = render(
+    // A mechanic on the split arena from its start.
+    const scene = drillsFor(fight.drills, "H1")
+      .map((d) => buildPattern(d, "H1", CODES[0]).scene)
+      .find((sc) => sc.platforms && sc.platforms.splitAfter === undefined);
+    if (!scene) throw new Error("no mechanic on the split arena");
+    const { container } = draw(
       <LiveArena
         scene={scene}
-        quarterTurns={quarterTurns}
+        quarterTurns={0}
         results={[]}
         showLast={false}
         hint={false}
@@ -176,22 +170,22 @@ describe("the Arena Split", () => {
 
   test("a Learn picture frames your platform, and only with your role", () => {
     const fig = splitPicture([WEST_SPOT]);
-    const mine = render(<LearnPicture fig={fig} answered you="H1" label="x" />);
+    const mine = draw(<LearnPicture fig={fig} answered you="H1" label="x" />);
     assert.equal(transformOf(mine.container), WEST);
     mine.unmount();
-    const any = render(<LearnPicture fig={fig} answered label="x" />);
+    const any = draw(<LearnPicture fig={fig} answered label="x" />);
     assert.equal(transformOf(any.container), WHOLE);
   });
 
   test("portals past the north or south wall zoom a framed platform out, so they show", () => {
-    const fig = splitPicture([WEST_SPOT], [{ t: "portal", x: 25, y: 110, vert: false }]);
-    const { container } = render(<LearnPicture fig={fig} answered you="H1" label="x" />);
+    const fig = splitPicture([WEST_SPOT], [{ t: "portal", x: westMid, y: 110, vert: false }]);
+    const { container } = draw(<LearnPicture fig={fig} answered you="H1" label="x" />);
     assert.equal(transformOf(container), framed("west", 10));
     assert.notEqual(framed("west", 10), WEST, "drawn smaller");
   });
 
   test("a split arena is clipped to the floor's width, so nothing draws under what sits beside it", () => {
-    const { container } = render(<LearnPicture fig={splitPicture([WEST_SPOT])} answered you="H1" label="x" />);
+    const { container } = draw(<LearnPicture fig={splitPicture([WEST_SPOT])} answered you="H1" label="x" />);
     const world = container.querySelector("rect.floor")?.parentElement;
     const clip = world?.parentElement?.getAttribute("clip-path")?.match(/^url\(#(.+)\)$/)?.[1];
     const box = [...container.querySelectorAll("clipPath")].find((c) => c.id === clip)?.querySelector("rect");
@@ -201,26 +195,21 @@ describe("the Arena Split", () => {
   test("an answer with an area on each platform shows the whole split, so no area is cut", () => {
     // Each at the outer edge of its platform.
     const fig = splitPicture([
-      { c: [12, 50], r: 6 },
-      { c: [88, 50], r: 6 },
+      { c: [westL + 2, 50], r: 6 },
+      { c: [eastR - 2, 50], r: 6 },
     ]);
-    const { container } = render(<LearnPicture fig={fig} answered you="H1" label="x" />);
+    const { container } = draw(<LearnPicture fig={fig} answered you="H1" label="x" />);
     assert.equal(transformOf(container), WHOLE);
   });
 
   test("a square arena has no split transform", () => {
-    const fig = TEST_FIGHT.pictures["t-learn"]?.("H1");
-    if (!fig) throw new Error("no t-learn");
-    const { container } = render(<LearnPicture fig={fig} answered you="H1" label="x" />);
+    const fig: Picture = { overlays: [{ t: "mark", x: 50, y: 60, label: "H1" }], answer: [{ c: [50, 80], r: 5 }] };
+    const { container } = draw(<LearnPicture fig={fig} answered you="H1" label="x" />);
     assert.equal(transformOf(container), "");
   });
 
-  /** The floor's group of the arena in `container`. */
-  const worldOf = (container: HTMLElement): HTMLElement | null =>
-    (container.querySelector("rect.floor")?.parentElement as HTMLElement | null) ?? null;
-
   test("off the fight clock, the arena keeps its floor's group when it splits, so it slides there", () => {
-    const { container, rerender } = render(<Arena label="x" layers={{}} />);
+    const { container, rerender } = draw(<Arena label="x" layers={{}} />);
     const square = worldOf(container);
     assert.equal(square?.style.transform, "", "the square arena is not moved");
     rerender(<Arena label="x" layers={{}} split view="west" />);
@@ -230,30 +219,11 @@ describe("the Arena Split", () => {
   });
 
   describe("on the fight clock", () => {
-    /** Draws an arena on a fight clock; returns its container, a frame at fight time t, and a
-        redraw with new props. */
-    function onClock(props: Partial<ArenaProps>, ease = new SplitEase()) {
-      const frames = new FightFrames();
-      const ui = (p: Partial<ArenaProps>) => (
-        <FightFrameContext value={frames}>
-          <Arena label="x" layers={{}} ease={ease} {...p} />
-        </FightFrameContext>
-      );
-      const { container, rerender, unmount } = render(ui(props));
-      const frame = (t: number) =>
-        act(() => {
-          frames.run({ time: t } as FightState);
-        });
-      return { container, frame, redraw: (p: Partial<ArenaProps>) => rerender(ui(p)), unmount };
-    }
-
-    /** The x the floor's group is moved by, in arena units. */
-    const shiftOf = (container: HTMLElement): number =>
-      Number(/translate\(([-\d.]+)px/.exec(worldOf(container)?.style.transform ?? "")?.[1] ?? 0);
     /** The x a framed west platform is moved by. */
     const westX = splitFramingOf(split, "west", 0).x;
-    /** When the arena splits, in seconds on the test fight's clock. */
-    const [splits, joins] = TEST_FIGHT.fullFight.build("H1", CODES[0], {}).platforms?.split ?? [0, 0];
+    /** When the arena splits and joins again, in seconds on the fight's clock. */
+    const [splits, joins] = fight.fullFight.build("H1", CODES[0], fight.fullFight.random).platforms?.split ?? [0, 0];
+    const onClock = (props: Partial<ArenaProps>, ease?: SplitEase) => arenaOnClock(fight, props, ease);
 
     test("the arena moves into the split over the clock: midway it lies between the two views", () => {
       assert.notEqual(westX, 0, "the west platform is framed off the middle");
@@ -308,4 +278,20 @@ describe("the Arena Split", () => {
       assert.isNull(worldOf(next.container)?.parentElement?.getAttribute("clip-path") ?? null, "and no longer clipped");
     });
   });
+});
+
+// The test fight's own case: H1 starts on the west platform and clicks past the east one.
+test("Practice frames the platform you stand on, and shows both when your answer is on the other", () => {
+  const split = TEST_FIGHT.arena.split;
+  if (!split) throw new Error("the test fight has no split arena");
+  const drill = practiceDrill(TEST_FIGHT, "t-split");
+  const { scene, quarterTurns } = buildPattern(drill, "H1", CODES[0]);
+  const asked = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={[]} showLast={false} hint={false} />);
+  assert.equal(transformOf(asked.container), framingTransform(splitFramingOf(split, "west", 0)), "asked on your platform");
+  asked.unmount();
+  const z = stepZone(scene.steps[0], []);
+  if (!z) throw new Error("no zone");
+  const results: StepResult[] = [{ spot: [98, 50], correct: false, zone: z, drop: null }];
+  const across = render(<LiveArena scene={scene} quarterTurns={quarterTurns} results={results} showLast hint={false} />);
+  assert.equal(transformOf(across.container), framingTransform(splitFramingOf(split, "whole", 0)), "your click and the correct area");
 });
