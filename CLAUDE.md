@@ -252,7 +252,7 @@ src/components/quiz/ the question cards: QuizDeck (Back, Next, chips, the round)
                      (answers, previews, Lock In, keys, the timer of a timed card), AnswerButton
                      (one answer, before and after you answer), TimerBar,
                      TimelinePicture
-src/hooks/           custom hooks: useTimeout, useScrollToTopOnNewTab, useCastTimeline (the casts coming up, moving with the fight clock), useLineDrag (drag the
+src/hooks/           custom hooks: useTimeout, useScrollToTopOnNewTab, useRound (the round on Learn or Practice), useCastTimeline (the casts coming up, moving with the fight clock), useLineDrag (drag the
                      casts coming up, or the list of mechanics), useFightFrame (run code on
                      each frame of the fight clock), useFightKeys (the fight's keys: Space, the arrows, Enter),
                      useFightClock (the fight clock: its frame loop, play, pause and seek),

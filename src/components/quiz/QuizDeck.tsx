@@ -1,10 +1,10 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router";
 import { Button } from "@/components/ui/button";
-import { useFight } from "../../hooks/useFight";
 import { useFightLink } from "../../hooks/useFightLink";
+import { useRound } from "../../hooks/useRound";
 import type { ChipGroup } from "../../lib/learnDeck";
-import { type RoundTab, roundOf, useProgressStore } from "../../stores/progress";
+import type { RoundTab } from "../../stores/progress";
 import { useRoleStore } from "../../stores/role";
 import type { QuizItem } from "../../types";
 import { ChipRow } from "../ChipRow";
@@ -33,24 +33,15 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
   const { card } = useParams();
   const navigate = useNavigate();
   const role = useRoleStore((s) => s.role);
-  const fightId = useFight().id;
   const inFight = useFightLink();
-  const round = useProgressStore((s) => roundOf(s, fightId, tab));
-  const record = useProgressStore((s) => s.record);
-  const visit = useProgressStore((s) => s.visit);
-  const newRound = useProgressStore((s) => s.newRound);
-  const finish = useProgressStore((s) => s.finish);
   /** You went from card to card here: each new card puts the focus on its question, as the button
       you used goes with the old card. Not on the first card the page opens on. */
   const [moved, setMoved] = useState(false);
 
   const i = items.findIndex((it) => it.id === card);
   const item = i >= 0 ? items[i] : undefined;
-
-  // Remember the card, so the tab opens on it again.
-  useEffect(() => {
-    if (item) visit(fightId, tab, item.id);
-  }, [item, fightId, tab, visit]);
+  // The round remembers the card, so the tab opens on it again.
+  const { round, record, finish, newRound } = useRound(tab, item?.id);
 
   const link = (id: string): string => inFight(`/${tab}/${id}`);
   function goTo(id: string): void {
@@ -79,7 +70,7 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
             correct={mine ? round.correct : 0}
             done={mine ? round.done : 0}
             onAgain={() => {
-              newRound(fightId, tab);
+              newRound();
               navigate(link(items[0].id));
             }}
           />
@@ -94,7 +85,7 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
   function goNext(): void {
     if (i < items.length - 1) goTo(items[i + 1].id);
     else {
-      finish(fightId, tab);
+      finish();
       navigate(inFight(`/${tab}`));
     }
   }
@@ -145,7 +136,7 @@ export function QuizDeck({ tab, items, chips, chipLabel, previewAnswers = false 
         you={role}
         previewAnswers={previewAnswers}
         top={top}
-        onAnswer={(correct) => record({ fightId, role, id: item.id, correct, tab })}
+        onAnswer={(correct) => record(item.id, correct)}
         onNext={goNext}
         focusQuestion={moved}
       />
