@@ -431,7 +431,7 @@ Check each line of new or converted text:
 9. Is every phrase from the [conversion table](#conversion-table) converted?
 10. Did the strat, the position and the fight time stay as the owner set them?
 
-Checks a tool can run on the text (`src/data/`, `src/lib/`, `src/components/`):
+Checks a tool can run on the text (`src/data/`, `src/lib/`, `src/components/`, `src/pages/`). `test/data/vocabulary.test.ts` runs them on every fight's text and on the strings in the code; it skips comments and class names:
 
 | Search for | Means |
 |------------|-------|

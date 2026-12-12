@@ -1043,13 +1043,13 @@ These were the Timeline tab until December 8 (issue #442).
   blade, a gently bent crossguard and a round pommel (owner's choices).
 - When the boss jumps onto a weapon (Practice and the full fight), the picture stays clear (owner's
   choice): the weapon he stands on loses its name tag (his ring on its icon says which one), the
-  weapons he has left fade, and the "Correct spot", "Go here" and "Look ahead" labels move
+  weapons he has left fade, and the "Correct spot", "Go here" and "Look Ahead" labels move
   straight out from him past his ring, so they never cover him or the weapon. A weapon on a
   waymark still covers the waymark: the owner chose to keep that.
 - The boss turns smoothly to face his next target. He does not flip.
-- "Look ahead" (purple) marks a mechanic shown early and resolved later, for example the
+- "Look Ahead" (purple) marks a mechanic shown early and resolved later, for example the
   first weapon during Void Stardust. It is never a spot to stand on. Every line that tells you to
-  spot something early starts with "Look ahead:" (owner's choice, issue #58). It replaced "Saved
+  spot something early starts with "Look Ahead:" (owner's choice, issue #58). It replaced "Saved
   for later", which new players did not understand.
 - Below lg (1024 px) the tabs are one button with the tab you are on, in celery like a tab
   ("☰ Learn"). It opens a sheet from the left with the six tabs (`TabMenu`, shadcn's Sheet). The

@@ -47,11 +47,11 @@ export function promptOf(s: FightState): Prompt {
     return { tone: x.correct ? "correct" : "incorrect", count: x.correct ? "✓" : "✗", text, ring: null };
   }
   if (seg && held >= 0) {
-    // Look ahead: the first line of the look-ahead answer, up to its first colon or full stop.
+    // Look Ahead: the first line of the look-ahead answer, up to its first colon or full stop.
     const a = seg.scene.steps[held].answer[0];
     const cut = a.search(/[:.]/);
     const what = cut > 0 ? a.slice(0, cut) : a;
-    return { tone: "later", count: "✓", text: `Look ahead: ${what.charAt(0).toLowerCase()}${what.slice(1)}.`, ring: null };
+    return { tone: "later", count: "✓", text: `Look Ahead: ${what.charAt(0).toLowerCase()}${what.slice(1)}.`, ring: null };
   }
   if (seg && j < seg.due.length && s.time < askFrom(seg, j))
     // The tell: a weapon question waits for the boss to turn to the first weapon.

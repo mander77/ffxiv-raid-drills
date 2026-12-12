@@ -12,8 +12,8 @@ import { restSpot } from "./rest";
 import { sceneRocksAt } from "./rocks";
 import { type Stop, showOf } from "./route";
 
-/** How far from the middle of a stack another player stands. The app's choice (owner, issue
-    #486): a tight cluster that reads as a stack. On this ring the eight roles' neighbours stand
+/** How far from the middle of a stack another player stands. The app's choice, with the
+    owner: a tight cluster that reads as a stack. On this ring the eight roles' neighbours stand
     STACK_APART apart. */
 const WITH_YOU = 4;
 
