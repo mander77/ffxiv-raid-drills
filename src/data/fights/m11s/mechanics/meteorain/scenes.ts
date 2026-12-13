@@ -54,15 +54,25 @@ const fuse = (explosion: number, from: number): string => round2(cactbot("Explos
 const burningRock = ([x, y]: Point): Overlay => ({ t: "rock", x, y, state: "burning" });
 /** The answer line for a Line Stack that breaks a rock: how long until it explodes. */
 const walkOut = (explosion: number, from: number): string => `It explodes ${fuse(explosion, from)} seconds later: walk out.`;
+/** A library part, built once for what it is built from: a builder's area takes a while to draw,
+    and the full fight builds Meteorain many times. */
+function partOf<T>(from: unknown[], build: () => T): T {
+  const key = JSON.stringify(from);
+  if (!PARTS.has(key)) PARTS.set(key, build());
+  return PARTS.get(key) as T;
+}
+const PARTS = new Map<string, unknown>();
 /** Shockwave n (from 1), the library's lineOfSightAOE: it hits all but the shadow of the nearest
     rock still standing, from the boss in the middle. `spot` is where you hide, when the step asks. */
 const shockwavePart = (n: number, spot?: Point): StepPart =>
-  lineOfSightAOE(ATTACK, {
-    ability: bossmod("Shockwave"),
-    from: CENTER,
-    blocker: { at: SW_ROW[n - 1], radius: BOSSMOD_LOS.cometRadius },
-    ...(spot ? { spot } : {}),
-  });
+  partOf(["shockwave", n, spot], () =>
+    lineOfSightAOE(ATTACK, {
+      ability: bossmod("Shockwave"),
+      from: CENTER,
+      blocker: { at: SW_ROW[n - 1], radius: BOSSMOD_LOS.cometRadius },
+      ...(spot ? { spot } : {}),
+    }),
+  );
 /** Shockwave n, then it cracks that rock: it blocks no more hits. A rock cracked by the Shockwave
     before is gone, and so is the NE rock, which the fourth Line Stack broke and which exploded. */
 const tripleHit = (n: number): Pick<StepPart, "reveal" | "hits"> => {
@@ -86,14 +96,16 @@ const LINE_STACK_REACH = 7;
     the rock at `deg`, with `players` in it. You stand at `at`. `also` are the other attacks
     that hit as it goes off. */
 function fireball(role: Role, deg: number, at: Point, players: readonly Role[], also: readonly Overlay[] = []): StepPart {
-  return lineStackPart(ATTACK, {
-    ability: bossmod("FearsomeFireballCharge"),
-    role,
-    charges: [{ from: CENTER, to: stackBehind(deg), players }],
-    spots: { [role]: at },
-    reach: LINE_STACK_REACH,
-    also,
-  });
+  return partOf(["fireball", role, deg, at, players, also], () =>
+    lineStackPart(ATTACK, {
+      ability: bossmod("FearsomeFireballCharge"),
+      role,
+      charges: [{ from: CENTER, to: stackBehind(deg), players }],
+      spots: { [role]: at },
+      reach: LINE_STACK_REACH,
+      also,
+    }),
+  );
 }
 /** You and the party with you (`"you"` in `party`). */
 const withYou = (role: Role, party: PartySpots): Role[] => [role, ...ROLE_NAMES.filter((x) => party[x] === "you")];
@@ -101,13 +113,15 @@ const withYou = (role: Role, party: PartySpots): Role[] => [role, ...ROLE_NAMES.
     baiter's at `theirs`. Each lands where its player stands; `also` are the attacks that go off
     with them. The meteor marker already shows on you, so the step shows no bait circle. */
 function meteorDrop(role: Role, other: Role, mine: Point, theirs: Point, also: readonly Overlay[]): Omit<StepPart, "bait"> {
-  const { bait: _bait, ...part } = baitAway(ATTACK, {
-    ability: bossmod("CosmicKiss"),
-    role,
-    baits: [{ on: role }, { on: other }],
-    spots: { [role]: mine, [other]: theirs },
-    also,
-  });
+  const { bait: _bait, ...part } = partOf(["meteorDrop", role, other, mine, theirs, also], () =>
+    baitAway(ATTACK, {
+      ability: bossmod("CosmicKiss"),
+      role,
+      baits: [{ on: role }, { on: other }],
+      spots: { [role]: mine, [other]: theirs },
+      also,
+    }),
+  );
   return part;
 }
 /** A meteor drop step's reveal: the meteors and what goes off with them, then the rocks the
@@ -118,19 +132,24 @@ const meteorStep = (
   rocks: readonly Overlay[],
   later: readonly Overlay[] = [],
 ): Pick<StepPart, "reveal" | "revealOnSpot" | "hits"> => ({
-  reveal: [...drop.reveal.filter((o) => !later.includes(o)), ...rocks],
+  // By value: a cached part keeps the objects it was first built with.
+  reveal: [...drop.reveal.filter((o) => !later.some((l) => JSON.stringify(l) === JSON.stringify(o))), ...rocks],
   revealOnSpot: (p) => [...(drop.revealOnSpot?.(p) ?? []), rock(p)],
   hits: drop.hits,
 });
 /** The meteors (Cosmic Kiss, the library's baitAway) that the players in `drops` drop where they
     stand, as they land: each must miss you at `at`. */
 const meteorsOn = (role: Role, drops: Partial<Record<Role, Point>>, at: Point): Overlay[] =>
-  baitAway(ATTACK, {
-    ability: bossmod("CosmicKiss"),
-    role,
-    baits: (Object.keys(drops) as Role[]).map((on) => ({ on })),
-    spots: { ...drops, [role]: at },
-  }).hits;
+  partOf(
+    ["meteorsOn", role, drops, at],
+    () =>
+      baitAway(ATTACK, {
+        ability: bossmod("CosmicKiss"),
+        role,
+        baits: (Object.keys(drops) as Role[]).map((on) => ({ on })),
+        spots: { ...drops, [role]: at },
+      }).hits,
+  );
 /** The meteor markers on two DPS of the party, `a` and `b`, while the first step is asked: they
     go when the meteors land. `at` is where `a` drops theirs. */
 const meteorBaiters = (a: Role, b: Role, [x, y]: Point): Scene["headMark"] => ({

@@ -100,16 +100,28 @@ export function areaAround(spot: Point, open: (p: Point) => boolean, reach = FAR
 function inRays(p: Point, spot: Point, poly: readonly Point[]): boolean {
   const along = angOf([p[0] - spot[0], p[1] - spot[1]]),
     deg = Math.floor(along);
+  // On a ray itself, between two rays that have length, the outline is star-shaped around the
+  // spot, so p is inside when it is nearer than that ray's end. (The party's spots around you all
+  // lie on whole degrees.) At the end itself, or beside a ray of no length (a spot on the wall,
+  // where the ray is part of the outline), inPoly answers, so the answer there is the same too.
+  if (deg === along) {
+    const out = (i: number): number => dist(poly[(i + 360) % 360], spot),
+      past = dist(p, spot) - out(deg);
+    return Math.abs(past) < ON_RAY || out(deg - 1) < ON_RAY || out(deg + 1) < ON_RAY ? inPoly(p, poly) : past < 0;
+  }
   const a = poly[deg % 360],
     b = poly[(deg + 1) % 360];
   // p is inside when it is on the spot's side of the edge from a to b. A point on or next to the
-  // edge, or on a ray, asks inPoly, so the answer there is the same too.
+  // edge asks inPoly, so the answer there is the same too.
   const side = (q: Point): number => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
   const mine = side(p) * side(spot);
-  return Math.abs(mine) < ON_EDGE || Number.isInteger(along) ? inPoly(p, poly) : mine > 0;
+  return Math.abs(mine) < ON_EDGE ? inPoly(p, poly) : mine > 0;
 }
 /** How close to an outline's edge a point is asked of inPoly (a squared area, in arena units). */
 const ON_EDGE = 1e-6;
+/** How close to a ray's end a point on that ray is asked of inPoly, and how short a ray counts
+    as none (in arena units). */
+const ON_RAY = 1e-9;
 
 /** How many points a round hole is drawn with. */
 const ROUND = 72;
