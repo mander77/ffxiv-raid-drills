@@ -64,15 +64,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #042bf4
+    drawn: poly 360 points, area 455.7, box [50.0, 35.9, 75.0, 67.8], #5e5fd1
+    rule: 107 of 5041 grid points, #4670ca
 spot: (56.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -83,12 +87,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -99,13 +106,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #ec6380
+    drawn: poly 360 points, area 680.5, box [37.0, 50.0, 75.0, 72.0], #bede4d
+    rule: 158 of 5041 grid points, #c3d3ae
 spot: (56.0, 53.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -116,13 +125,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #ec6380
+    drawn: poly 360 points, area 680.5, box [37.0, 50.0, 75.0, 72.0], #bede4d
+    rule: 158 of 5041 grid points, #c3d3ae
 spot: (56.0, 53.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 2
@@ -185,15 +196,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 132 of 5041 grid points, #02c5a3
+    drawn: poly 360 points, area 254.4, box [25.0, 50.0, 50.1, 67.8], #d4a8d5
+    rule: 53 of 5041 grid points, #6370e8
 spot: (44.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -204,12 +219,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 47.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    rule: 144 of 5041 grid points, #9126fc
+    drawn: poly 360 points, area 470.3, box [50.0, 28.0, 75.0, 50.0], #4dcd57
+    rule: 104 of 5041 grid points, #56fb99
 spot: (56.0, 47.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -220,13 +238,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 300 of 5041 grid points, #7a8c62
+    drawn: poly 360 points, area 791.1, box [25.0, 34.0, 50.0, 72.0], #9420f8
+    rule: 184 of 5041 grid points, #44df4f
 spot: (44.0, 53.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -237,13 +257,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 300 of 5041 grid points, #7a8c62
+    drawn: poly 360 points, area 1134.1, box [25.0, 34.0, 63.0, 72.0], #2b5cba
+    rule: 278 of 5041 grid points, #c7cd3f
 spot: (44.0, 53.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 3
@@ -306,15 +328,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (56.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    rule: 132 of 5041 grid points, #402562
+    drawn: poly 360 points, area 254.4, box [49.9, 32.2, 75.0, 50.0], #1e9b23
+    rule: 54 of 5041 grid points, #6426f2
 spot: (56.0, 47.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -325,12 +351,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 144 of 5041 grid points, #4a346c
+    drawn: poly 360 points, area 470.3, box [25.0, 50.0, 50.0, 72.0], #9edd05
+    rule: 104 of 5041 grid points, #a9d004
 spot: (44.0, 53.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -341,13 +370,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (56.0, 47.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #b12d51
+    drawn: poly 360 points, area 791.1, box [50.0, 28.0, 75.0, 66.0], #8f8111
+    rule: 184 of 5041 grid points, #ae21dc
 spot: (56.0, 47.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -356,15 +387,14 @@ question: The #3 lines went off. The #4 lines are next. Where now?
 answer:
   Stay there.
   The #4 lines miss it too.
-zone:
-  area, label (56.0, 47.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #b12d51
+zone: circle at (56.0, 47.0) r 19.0
 spot: (56.0, 47.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 4
@@ -427,15 +457,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #042bf4
+    drawn: poly 360 points, area 455.7, box [50.0, 35.9, 75.0, 67.8], #5e5fd1
+    rule: 107 of 5041 grid points, #4670ca
 spot: (56.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -446,12 +480,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -462,13 +499,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #ec6380
+    drawn: poly 360 points, area 680.5, box [37.0, 50.0, 75.0, 72.0], #bede4d
+    rule: 158 of 5041 grid points, #c3d3ae
 spot: (56.0, 53.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -479,13 +518,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #ec6380
+    drawn: poly 360 points, area 680.5, box [37.0, 50.0, 75.0, 72.0], #bede4d
+    rule: 158 of 5041 grid points, #c3d3ae
 spot: (56.0, 53.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 5
@@ -548,17 +589,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 288 of 5041 grid points, #d61c0c
+    drawn: poly 360 points, area 459.8, box [25.0, 32.2, 61.1, 64.1], #815a25
+    rule: 107 of 5041 grid points, #e3004f
 spot: (44.0, 47.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -569,12 +612,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #423380
+    drawn: poly 360 points, area 470.3, box [50.0, 50.0, 75.0, 72.0], #5308c9
+    rule: 104 of 5041 grid points, #b7793b
 spot: (56.0, 53.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -585,12 +631,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -601,12 +650,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 6
@@ -669,15 +721,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #042bf4
+    drawn: poly 360 points, area 455.7, box [50.0, 35.9, 75.0, 67.8], #5e5fd1
+    rule: 107 of 5041 grid points, #4670ca
 spot: (56.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -688,12 +744,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -704,13 +763,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #ec6380
+    drawn: poly 360 points, area 680.5, box [37.0, 50.0, 75.0, 72.0], #bede4d
+    rule: 158 of 5041 grid points, #c3d3ae
 spot: (56.0, 53.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -719,15 +780,14 @@ question: The #3 lines went off. The #4 lines are next. Where now?
 answer:
   Stay there.
   The #4 lines miss it too.
-zone:
-  area, label (56.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #ec6380
+zone: circle at (56.0, 53.0) r 19.0
 spot: (56.0, 53.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 7
@@ -790,17 +850,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 288 of 5041 grid points, #d61c0c
+    drawn: poly 360 points, area 459.8, box [25.0, 32.2, 61.1, 64.1], #815a25
+    rule: 107 of 5041 grid points, #e3004f
 spot: (44.0, 47.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -811,12 +873,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #423380
+    drawn: poly 360 points, area 470.3, box [50.0, 50.0, 75.0, 72.0], #5308c9
+    rule: 104 of 5041 grid points, #b7793b
 spot: (56.0, 53.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -827,12 +892,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -843,12 +911,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 1134.1, box [25.0, 28.0, 63.0, 66.0], #6739f5
+    rule: 278 of 5041 grid points, #99ab00
 spot: (44.0, 47.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 8
@@ -911,17 +982,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 288 of 5041 grid points, #d61c0c
+    drawn: poly 360 points, area 459.8, box [25.0, 35.9, 61.1, 67.8], #1dd2e2
+    rule: 107 of 5041 grid points, #730609
 spot: (44.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -932,12 +1005,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 47.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    rule: 144 of 5041 grid points, #9126fc
+    drawn: poly 360 points, area 470.3, box [50.0, 28.0, 75.0, 50.0], #4dcd57
+    rule: 104 of 5041 grid points, #56fb99
 spot: (56.0, 47.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -948,12 +1024,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 144 of 5041 grid points, #4a346c
+    drawn: poly 360 points, area 470.3, box [25.0, 50.0, 50.0, 72.0], #9edd05
+    rule: 104 of 5041 grid points, #a9d004
 spot: (44.0, 53.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -964,12 +1043,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 144 of 5041 grid points, #4a346c
+    drawn: poly 360 points, area 791.1, box [25.0, 34.0, 50.0, 72.0], #9420f8
+    rule: 184 of 5041 grid points, #44df4f
 spot: (44.0, 53.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 9
@@ -1032,14 +1114,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 66 of 5041 grid points, #e4efe2
+    drawn: poly 360 points, area 254.3, box [25.0, 32.2, 49.9, 50.0], #165eb2
+    rule: 53 of 5041 grid points, #e96f4c
 spot: (44.0, 47.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -1050,12 +1137,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #423380
+    drawn: poly 360 points, area 470.3, box [50.0, 50.0, 75.0, 72.0], #5308c9
+    rule: 104 of 5041 grid points, #b7793b
 spot: (56.0, 53.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -1066,15 +1156,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 625 of 5041 grid points, #e753eb
+    drawn: poly 360 points, area 1134.1, box [25.0, 28.0, 63.0, 66.0], #6739f5
+    rule: 278 of 5041 grid points, #99ab00
 spot: (44.0, 47.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -1083,17 +1173,14 @@ question: The #3 lines went off. The #4 lines are next. Where now?
 answer:
   Stay there.
   The #4 lines miss it too.
-zone:
-  area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 625 of 5041 grid points, #e753eb
+zone: circle at (44.0, 47.0) r 19.0
 spot: (44.0, 47.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 10
@@ -1156,17 +1243,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 288 of 5041 grid points, #d61c0c
+    drawn: poly 360 points, area 459.8, box [38.9, 35.9, 75.0, 67.8], #55d92f
+    rule: 109 of 5041 grid points, #4da9b1
 spot: (56.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -1177,12 +1266,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -1193,12 +1285,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #423380
+    drawn: poly 360 points, area 470.3, box [50.0, 50.0, 75.0, 72.0], #5308c9
+    rule: 104 of 5041 grid points, #b7793b
 spot: (56.0, 53.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -1209,12 +1304,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #423380
+    drawn: poly 360 points, area 680.5, box [37.0, 50.0, 75.0, 72.0], #bede4d
+    rule: 158 of 5041 grid points, #c3d3ae
 spot: (56.0, 53.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 11
@@ -1277,17 +1375,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 288 of 5041 grid points, #d61c0c
+    drawn: poly 360 points, area 459.8, box [25.0, 32.2, 61.1, 64.1], #815a25
+    rule: 107 of 5041 grid points, #e3004f
 spot: (44.0, 47.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -1298,12 +1398,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #423380
+    drawn: poly 360 points, area 470.3, box [50.0, 50.0, 75.0, 72.0], #5308c9
+    rule: 104 of 5041 grid points, #b7793b
 spot: (56.0, 53.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -1314,12 +1417,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -1328,14 +1434,14 @@ question: The #3 lines went off. The #4 lines are next. Where now?
 answer:
   Stay there.
   The #4 lines miss it too.
-zone:
-  area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+zone: circle at (44.0, 47.0) r 19.0
 spot: (44.0, 47.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 12
@@ -1398,14 +1504,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 66 of 5041 grid points, #142dad
+    drawn: poly 360 points, area 254.3, box [50.1, 50.0, 75.0, 67.8], #56d597
+    rule: 54 of 5041 grid points, #0bee91
 spot: (56.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -1416,12 +1527,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -1430,17 +1544,14 @@ question: The #2 lines went off. Where do you go now?
 answer:
   Cross back to where the #2 lines crossed.
   The #3 and #4 lines miss it, so stay there.
-zone:
-  area, label (56.0, 53.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 625 of 5041 grid points, #e753eb
+zone: circle at (56.0, 53.0) r 19.0
 spot: (56.0, 53.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -1449,17 +1560,14 @@ question: The #3 lines went off. The #4 lines are next. Where now?
 answer:
   Stay there.
   The #4 lines miss it too.
-zone:
-  area, label (56.0, 53.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 625 of 5041 grid points, #e753eb
+zone: circle at (56.0, 53.0) r 19.0
 spot: (56.0, 53.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 13
@@ -1522,17 +1630,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 288 of 5041 grid points, #d61c0c
+    drawn: poly 360 points, area 459.8, box [25.0, 35.9, 61.1, 67.8], #1dd2e2
+    rule: 107 of 5041 grid points, #730609
 spot: (44.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -1543,12 +1653,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 47.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    rule: 144 of 5041 grid points, #9126fc
+    drawn: poly 360 points, area 470.3, box [50.0, 28.0, 75.0, 50.0], #4dcd57
+    rule: 104 of 5041 grid points, #56fb99
 spot: (56.0, 47.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -1559,12 +1672,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 144 of 5041 grid points, #4a346c
+    drawn: poly 360 points, area 470.3, box [25.0, 50.0, 50.0, 72.0], #9edd05
+    rule: 104 of 5041 grid points, #a9d004
 spot: (44.0, 53.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -1575,12 +1691,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 144 of 5041 grid points, #4a346c
+    drawn: poly 360 points, area 680.5, box [25.0, 50.0, 63.0, 72.0], #006718
+    rule: 158 of 5041 grid points, #9a9d6e
 spot: (44.0, 53.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 14
@@ -1643,15 +1762,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    rule: 132 of 5041 grid points, #402562
+    drawn: poly 360 points, area 254.4, box [25.0, 32.2, 50.1, 50.0], #c760a5
+    rule: 53 of 5041 grid points, #e96f4c
 spot: (44.0, 47.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -1662,12 +1785,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #423380
+    drawn: poly 360 points, area 470.3, box [50.0, 50.0, 75.0, 72.0], #5308c9
+    rule: 104 of 5041 grid points, #b7793b
 spot: (56.0, 53.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -1678,13 +1804,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 300 of 5041 grid points, #7a8c62
+    drawn: poly 360 points, area 791.1, box [25.0, 28.0, 50.0, 66.0], #7ed828
+    rule: 184 of 5041 grid points, #f30241
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -1695,13 +1823,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 300 of 5041 grid points, #7a8c62
+    drawn: poly 360 points, area 1134.1, box [25.0, 28.0, 63.0, 66.0], #6739f5
+    rule: 278 of 5041 grid points, #99ab00
 spot: (44.0, 47.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 15
@@ -1764,15 +1894,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 132 of 5041 grid points, #02c5a3
+    drawn: poly 360 points, area 254.4, box [49.9, 50.0, 75.0, 67.8], #fc372d
+    rule: 54 of 5041 grid points, #0bee91
 spot: (56.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -1783,12 +1917,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -1799,13 +1936,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #b12d51
+    drawn: poly 360 points, area 791.1, box [50.0, 34.0, 75.0, 72.0], #6d3a33
+    rule: 184 of 5041 grid points, #4ac6a0
 spot: (56.0, 53.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -1816,13 +1955,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #b12d51
+    drawn: poly 360 points, area 791.1, box [50.0, 34.0, 75.0, 72.0], #6d3a33
+    rule: 184 of 5041 grid points, #4ac6a0
 spot: (56.0, 53.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 16
@@ -1885,17 +2026,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 288 of 5041 grid points, #d61c0c
+    drawn: poly 360 points, area 459.8, box [25.0, 35.9, 61.1, 67.8], #1dd2e2
+    rule: 107 of 5041 grid points, #730609
 spot: (44.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -1906,12 +2049,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 47.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    rule: 144 of 5041 grid points, #9126fc
+    drawn: poly 360 points, area 470.3, box [50.0, 28.0, 75.0, 50.0], #4dcd57
+    rule: 104 of 5041 grid points, #56fb99
 spot: (56.0, 47.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -1922,12 +2068,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 144 of 5041 grid points, #4a346c
+    drawn: poly 360 points, area 470.3, box [25.0, 50.0, 50.0, 72.0], #9edd05
+    rule: 104 of 5041 grid points, #a9d004
 spot: (44.0, 53.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -1938,12 +2087,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 144 of 5041 grid points, #4a346c
+    drawn: poly 360 points, area 791.1, box [25.0, 34.0, 50.0, 72.0], #9420f8
+    rule: 184 of 5041 grid points, #44df4f
 spot: (44.0, 53.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 17
@@ -2006,15 +2158,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #042bf4
+    drawn: poly 360 points, area 455.7, box [50.0, 35.9, 75.0, 67.8], #5e5fd1
+    rule: 107 of 5041 grid points, #4670ca
 spot: (56.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -2025,12 +2181,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -2041,13 +2200,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #ec6380
+    drawn: poly 360 points, area 680.5, box [37.0, 50.0, 75.0, 72.0], #bede4d
+    rule: 158 of 5041 grid points, #c3d3ae
 spot: (56.0, 53.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -2058,13 +2219,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #ec6380
+    drawn: poly 360 points, area 680.5, box [37.0, 50.0, 75.0, 72.0], #bede4d
+    rule: 158 of 5041 grid points, #c3d3ae
 spot: (56.0, 53.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 18
@@ -2127,15 +2290,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #042bf4
+    drawn: poly 360 points, area 455.7, box [50.0, 35.9, 75.0, 67.8], #5e5fd1
+    rule: 107 of 5041 grid points, #4670ca
 spot: (56.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -2146,12 +2313,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -2162,13 +2332,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #ec6380
+    drawn: poly 360 points, area 680.5, box [37.0, 50.0, 75.0, 72.0], #bede4d
+    rule: 158 of 5041 grid points, #c3d3ae
 spot: (56.0, 53.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -2177,15 +2349,14 @@ question: The #3 lines went off. The #4 lines are next. Where now?
 answer:
   Stay there.
   The #4 lines miss it too.
-zone:
-  area, label (56.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #ec6380
+zone: circle at (56.0, 53.0) r 19.0
 spot: (56.0, 53.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 19
@@ -2248,15 +2419,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (56.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    rule: 132 of 5041 grid points, #402562
+    drawn: poly 360 points, area 254.4, box [49.9, 32.2, 75.0, 50.0], #1e9b23
+    rule: 54 of 5041 grid points, #6426f2
 spot: (56.0, 47.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -2267,12 +2442,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 144 of 5041 grid points, #4a346c
+    drawn: poly 360 points, area 470.3, box [25.0, 50.0, 50.0, 72.0], #9edd05
+    rule: 104 of 5041 grid points, #a9d004
 spot: (44.0, 53.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -2283,13 +2461,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (56.0, 47.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #b12d51
+    drawn: poly 360 points, area 791.1, box [50.0, 28.0, 75.0, 66.0], #8f8111
+    rule: 184 of 5041 grid points, #ae21dc
 spot: (56.0, 47.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -2298,15 +2478,14 @@ question: The #3 lines went off. The #4 lines are next. Where now?
 answer:
   Stay there.
   The #4 lines miss it too.
-zone:
-  area, label (56.0, 47.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #b12d51
+zone: circle at (56.0, 47.0) r 19.0
 spot: (56.0, 47.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 20
@@ -2369,17 +2548,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 288 of 5041 grid points, #d61c0c
+    drawn: poly 360 points, area 459.8, box [25.0, 35.9, 61.1, 67.8], #1dd2e2
+    rule: 107 of 5041 grid points, #730609
 spot: (44.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -2390,12 +2571,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 47.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    rule: 144 of 5041 grid points, #9126fc
+    drawn: poly 360 points, area 470.3, box [50.0, 28.0, 75.0, 50.0], #4dcd57
+    rule: 104 of 5041 grid points, #56fb99
 spot: (56.0, 47.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -2406,12 +2590,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 144 of 5041 grid points, #4a346c
+    drawn: poly 360 points, area 470.3, box [25.0, 50.0, 50.0, 72.0], #9edd05
+    rule: 104 of 5041 grid points, #a9d004
 spot: (44.0, 53.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -2422,12 +2609,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 144 of 5041 grid points, #4a346c
+    drawn: poly 360 points, area 791.1, box [25.0, 34.0, 50.0, 72.0], #9420f8
+    rule: 184 of 5041 grid points, #44df4f
 spot: (44.0, 53.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 21
@@ -2490,17 +2680,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 288 of 5041 grid points, #d61c0c
+    drawn: poly 360 points, area 459.8, box [25.0, 32.2, 61.1, 64.1], #815a25
+    rule: 107 of 5041 grid points, #e3004f
 spot: (44.0, 47.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -2511,12 +2703,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #423380
+    drawn: poly 360 points, area 470.3, box [50.0, 50.0, 75.0, 72.0], #5308c9
+    rule: 104 of 5041 grid points, #b7793b
 spot: (56.0, 53.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -2527,12 +2722,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -2541,14 +2739,14 @@ question: The #3 lines went off. The #4 lines are next. Where now?
 answer:
   Stay there.
   The #4 lines miss it too.
-zone:
-  area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+zone: circle at (44.0, 47.0) r 19.0
 spot: (44.0, 47.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 22
@@ -2611,14 +2809,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 66 of 5041 grid points, #ff04e3
+    drawn: poly 360 points, area 254.3, box [25.0, 50.0, 49.9, 67.8], #658e90
+    rule: 53 of 5041 grid points, #6370e8
 spot: (44.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -2629,12 +2832,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 47.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    rule: 144 of 5041 grid points, #9126fc
+    drawn: poly 360 points, area 470.3, box [50.0, 28.0, 75.0, 50.0], #4dcd57
+    rule: 104 of 5041 grid points, #56fb99
 spot: (56.0, 47.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -2645,15 +2851,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 625 of 5041 grid points, #e753eb
+    drawn: poly 360 points, area 1134.1, box [25.0, 34.0, 63.0, 72.0], #2b5cba
+    rule: 278 of 5041 grid points, #c7cd3f
 spot: (44.0, 53.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -2664,15 +2870,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 625 of 5041 grid points, #e753eb
+    drawn: poly 360 points, area 1134.1, box [25.0, 34.0, 63.0, 72.0], #2b5cba
+    rule: 278 of 5041 grid points, #c7cd3f
 spot: (44.0, 53.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 23
@@ -2735,17 +2941,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 288 of 5041 grid points, #d61c0c
+    drawn: poly 360 points, area 459.8, box [25.0, 32.2, 61.1, 64.1], #815a25
+    rule: 107 of 5041 grid points, #e3004f
 spot: (44.0, 47.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -2756,12 +2964,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #423380
+    drawn: poly 360 points, area 470.3, box [50.0, 50.0, 75.0, 72.0], #5308c9
+    rule: 104 of 5041 grid points, #b7793b
 spot: (56.0, 53.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -2772,12 +2983,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -2788,12 +3002,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 24
@@ -2856,15 +3073,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 132 of 5041 grid points, #02c5a3
+    drawn: poly 360 points, area 254.4, box [49.9, 50.0, 75.0, 67.8], #fc372d
+    rule: 54 of 5041 grid points, #0bee91
 spot: (56.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -2875,12 +3096,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -2891,13 +3115,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #b12d51
+    drawn: poly 360 points, area 791.1, box [50.0, 34.0, 75.0, 72.0], #6d3a33
+    rule: 184 of 5041 grid points, #4ac6a0
 spot: (56.0, 53.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -2908,13 +3134,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 300 of 5041 grid points, #b12d51
+    drawn: poly 360 points, area 791.1, box [50.0, 34.0, 75.0, 72.0], #6d3a33
+    rule: 184 of 5041 grid points, #4ac6a0
 spot: (56.0, 53.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 25
@@ -2977,17 +3205,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 288 of 5041 grid points, #d61c0c
+    drawn: poly 360 points, area 459.8, box [38.9, 35.9, 75.0, 67.8], #55d92f
+    rule: 109 of 5041 grid points, #4da9b1
 spot: (56.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -2998,12 +3228,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    rule: 144 of 5041 grid points, #d45387
+    drawn: poly 360 points, area 470.3, box [25.0, 28.0, 50.0, 50.0], #ddda0e
+    rule: 104 of 5041 grid points, #5039da
 spot: (44.0, 47.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -3014,12 +3247,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #423380
+    drawn: poly 360 points, area 470.3, box [50.0, 50.0, 75.0, 72.0], #5308c9
+    rule: 104 of 5041 grid points, #b7793b
 spot: (56.0, 53.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -3028,14 +3264,14 @@ question: The #3 lines went off. The #4 lines are next. Where now?
 answer:
   Stay there.
   The #4 lines miss it too.
-zone:
-  area, label (56.0, 53.0)
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #423380
+zone: circle at (56.0, 53.0) r 19.0
 spot: (56.0, 53.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 26
@@ -3098,15 +3334,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 144 of 5041 grid points, #feb8ce
+    drawn: poly 360 points, area 455.7, box [25.0, 32.2, 50.0, 64.1], #47bb5d
+    rule: 105 of 5041 grid points, #b5af77
 spot: (44.0, 47.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -3117,12 +3357,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 53.0)
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 144 of 5041 grid points, #423380
+    drawn: poly 360 points, area 470.3, box [50.0, 50.0, 75.0, 72.0], #5308c9
+    rule: 104 of 5041 grid points, #b7793b
 spot: (56.0, 53.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -3133,13 +3376,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    rule: 300 of 5041 grid points, #edf3c7
+    drawn: poly 360 points, area 680.5, box [25.0, 28.0, 63.0, 50.0], #07bad4
+    rule: 158 of 5041 grid points, #677f09
 spot: (44.0, 47.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -3150,13 +3395,15 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (44.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    rule: 300 of 5041 grid points, #edf3c7
+    drawn: poly 360 points, area 680.5, box [25.0, 28.0, 63.0, 50.0], #07bad4
+    rule: 158 of 5041 grid points, #677f09
 spot: (44.0, 47.0)
 reveal:
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 27
@@ -3219,17 +3466,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (56.0, 47.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 288 of 5041 grid points, #d61c0c
+    drawn: poly 360 points, area 459.8, box [38.9, 32.2, 75.0, 64.1], #8d1078
+    rule: 109 of 5041 grid points, #afeca1
 spot: (56.0, 47.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -3240,12 +3489,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 144 of 5041 grid points, #4a346c
+    drawn: poly 360 points, area 470.3, box [25.0, 50.0, 50.0, 72.0], #9edd05
+    rule: 104 of 5041 grid points, #a9d004
 spot: (44.0, 53.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -3256,12 +3508,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (56.0, 47.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    rule: 144 of 5041 grid points, #9126fc
+    drawn: poly 360 points, area 470.3, box [50.0, 28.0, 75.0, 50.0], #4dcd57
+    rule: 104 of 5041 grid points, #56fb99
 spot: (56.0, 47.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -3270,14 +3525,14 @@ question: The #3 lines went off. The #4 lines are next. Where now?
 answer:
   Stay there.
   The #4 lines miss it too.
-zone:
-  area, label (56.0, 47.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    rule: 144 of 5041 grid points, #9126fc
+zone: circle at (56.0, 47.0) r 19.0
 spot: (56.0, 47.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 28
@@ -3340,15 +3595,19 @@ answer [OT, H1, H2, M1, M2, R1, R2]:
   Best start: the square where the #2 lines cross.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    drawn: rect [50.0, 50.0, 75.0, 75.0]
-    rule: 132 of 5041 grid points, #02c5a3
+    drawn: poly 360 points, area 254.4, box [25.0, 50.0, 50.1, 67.8], #d4a8d5
+    rule: 53 of 5041 grid points, #6370e8
 spot: (44.0, 53.0)
 reveal:
   poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
   poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
-  lane rect [0.0, 0.0, 25.0, 100.0]
-  lane rect [0.0, 25.0, 100.0, 50.0]
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
+hits:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  band at (12.5, 0.0), to (12.5, 150.0), w 25.0
+  band at (100.0, 37.5), to (-50.0, 37.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 2
@@ -3359,12 +3618,15 @@ answer:
   The #2 lines miss it.
 zone:
   area, label (56.0, 47.0)
-    drawn: rect [50.0, 25.0, 75.0, 50.0]
-    rule: 144 of 5041 grid points, #9126fc
+    drawn: poly 360 points, area 470.3, box [50.0, 28.0, 75.0, 50.0], #4dcd57
+    rule: 104 of 5041 grid points, #56fb99
 spot: (56.0, 47.0)
 reveal:
-  lane rect [25.0, 0.0, 50.0, 100.0]
-  lane rect [0.0, 50.0, 100.0, 75.0]
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
+hits:
+  band at (37.5, 0.0), to (37.5, 150.0), w 25.0
+  band at (100.0, 62.5), to (-50.0, 62.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -3375,13 +3637,15 @@ answer:
   The #3 and #4 lines miss it, so stay there.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 300 of 5041 grid points, #7a8c62
+    drawn: poly 360 points, area 791.1, box [25.0, 34.0, 50.0, 72.0], #9420f8
+    rule: 184 of 5041 grid points, #44df4f
 spot: (44.0, 53.0)
 reveal:
-  lane rect [75.0, 0.0, 100.0, 100.0]
-  lane rect [0.0, 0.0, 100.0, 25.0]
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
+hits:
+  band at (87.5, 0.0), to (87.5, 150.0), w 25.0
+  band at (100.0, 12.5), to (-50.0, 12.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -3392,11 +3656,13 @@ answer:
   The #4 lines miss it too.
 zone:
   area, label (44.0, 53.0)
-    drawn: rect [25.0, 25.0, 50.0, 50.0]
-    drawn: rect [25.0, 50.0, 50.0, 75.0]
-    rule: 300 of 5041 grid points, #7a8c62
+    drawn: poly 360 points, area 791.1, box [25.0, 34.0, 50.0, 72.0], #9420f8
+    rule: 184 of 5041 grid points, #44df4f
 spot: (44.0, 53.0)
 reveal:
-  lane rect [50.0, 0.0, 75.0, 100.0]
-  lane rect [0.0, 75.0, 100.0, 100.0]
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
+hits:
+  band at (62.5, 0.0), to (62.5, 150.0), w 25.0
+  band at (100.0, 87.5), to (-50.0, 87.5), w 25.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
