@@ -1,14 +1,15 @@
 // Great Wall of Fire: the scenes, with their text and what they draw, for the tanks who play it
 // and for the party who only watches it.
 
-import { addVec, angOf, CENTER } from "../../../../../lib/geometry";
+import { addVec, angOf, CENTER, polar } from "../../../../../lib/geometry";
 import { standardAOEs } from "../../../../../lib/mechanics/genericAOEs";
 import type { StepPart } from "../../../../../lib/mechanics/part";
-import { isTank, otherTank, partyBy } from "../../../../../lib/party";
+import { type Charge, wildCharge } from "../../../../../lib/mechanics/wildCharge";
+import { isTank, otherTank, partyBy, ROLE_NAMES } from "../../../../../lib/party";
 import { restSpot } from "../../../../../lib/rest";
 import { byTank } from "../../../../../lib/roles";
-import type { Boss, Drill, Point, Role, Scene } from "../../../../../types";
-import { ATTACK, REACH, WALL_SECOND_FACING, wallOfFire, wallTrail } from "../../attacks";
+import type { Boss, Drill, Overlay, Point, Role, Scene } from "../../../../../types";
+import { ATTACK, REACH, WALL_SECOND_FACING, wallTrail } from "../../attacks";
 import { WALL_INVULN_RULE, WALL_NO_INVULN, WALL_OT_WAITS, WALL_SHARED_RULE } from "../../rules";
 import { bossmod } from "../../sources";
 import { BOSS } from "../shared";
@@ -38,6 +39,35 @@ function stepOffTrail(spot: Point): StepPart {
   return part;
 }
 
+/** How far from a tank's spot on a line a click still counts: well inside the line, clear of the
+    boss's hitbox. The app's choice. */
+const ON_LINE = 4;
+
+/** A Wild Charge from the boss toward `facing` (BossMod's Firewall, a GenericWildCharge), with
+    `players` in it and `first` in front. The builder makes the zone, the line and the party from
+    every player's spot (`spotOf`); `also` are the fire trails that must miss you. */
+function wallCharge(
+  role: Role,
+  spotOf: (x: Role) => Point,
+  lines: readonly { facing: number; players: readonly Role[]; first?: Role }[],
+  also: readonly Overlay[] = [],
+): StepPart {
+  const charges: Charge[] = lines.map(({ facing, players, first }) => ({
+    from: CENTER,
+    to: polar(facing, 40),
+    players,
+    ...(first ? { first } : {}),
+  }));
+  return wildCharge(ATTACK, {
+    ability: bossmod("GreatWallOfFireRect"),
+    role,
+    charges,
+    spots: Object.fromEntries(ROLE_NAMES.map((x) => [x, spotOf(x)])),
+    reach: ON_LINE,
+    also,
+  });
+}
+
 /** The second Great Wall of Fire: the tanks share each hit, with no invuln, so it is back for
     Heartbreak Kick (the owner, 2026-12-04). */
 function wallOfFireScene(role: Role): Scene {
@@ -56,29 +86,27 @@ function wallOfFireScene(role: Role): Scene {
     overlays: [],
     party: { role },
     steps: [
-      // The radius is the app's choice: well inside the line, clear of the boss's hitbox.
       {
         question: "The first Wild Charge. Where do you stand?",
-        zone: { c: spot(0, role), r: 4 },
         answer: byTank(role, {
           MT: ["North of the boss, in front on the line.", "OT stands behind you: you share the hit."],
           OT: ["North of the boss, behind MT on the line.", "You share the hit with MT."],
         }),
-        reveal: [wallOfFire(CENTER, 0)],
-        hits: [],
-        party: partyBy(role, (x) => spot(0, x)),
+        ...wallCharge(role, (x) => spot(0, x), [{ facing: 0, players: ["MT", "OT"], first: "MT" }]),
       },
       {
         question: "The second one turns 45 degrees clockwise. Where now?",
-        zone: { c: spot(1, role), r: 4 },
         answer: byTank(role, {
           OT: ["NE of the boss, in front on the line.", "MT stands behind you.", "Stay out of the first fire trail."],
           MT: ["NE of the boss, behind OT on the line.", "Stay out of the first fire trail."],
         }),
         // The first line's fire trail goes off just after the second hit: it must miss you.
-        reveal: [wallOfFire(CENTER, WALL_SECOND_FACING), wallTrail(CENTER, 0)],
-        hits: [wallTrail(CENTER, 0)],
-        party: partyBy(role, (x) => spot(1, x)),
+        ...wallCharge(
+          role,
+          (x) => spot(1, x),
+          [{ facing: WALL_SECOND_FACING, players: ["MT", "OT"], first: "OT" }],
+          [wallTrail(CENTER, 0)],
+        ),
       },
       {
         question: "The second fire trail goes off on your line. Where do you go?",
@@ -117,22 +145,15 @@ function invulnMtScene(): Scene {
     overlays: [],
     party: { role },
     steps: [
-      // The radius is the app's choice, as in the shared version.
       {
         question: "The first Wild Charge. Where do you stand?",
-        zone: { c: invulnSpot(0, role), r: 4 },
         answer: ["North of the boss, in front on the line.", "Invuln: you take both hits alone."],
-        reveal: [wallOfFire(CENTER, 0)],
-        hits: [],
-        party: partyBy(role, (x) => invulnSpot(0, x)),
+        ...wallCharge(role, (x) => invulnSpot(0, x), [{ facing: 0, players: ["MT"] }]),
       },
       {
         question: "The second one turns 45 degrees clockwise. Where now?",
-        zone: { c: invulnSpot(1, role), r: 4 },
         answer: ["NE of the boss, in front on the line.", "Your invuln still covers this hit.", "Stay out of the first fire trail."],
-        reveal: [wallOfFire(CENTER, WALL_SECOND_FACING), wallTrail(CENTER, 0)],
-        hits: [wallTrail(CENTER, 0)],
-        party: partyBy(role, (x) => invulnSpot(1, x)),
+        ...wallCharge(role, (x) => invulnSpot(1, x), [{ facing: WALL_SECOND_FACING, players: ["MT"] }], [wallTrail(CENTER, 0)]),
       },
       {
         question: "The second fire trail goes off on your line. Where do you go?",
@@ -147,7 +168,6 @@ function invulnMtScene(): Scene {
 
 function invulnOtScene(): Scene {
   const role: Role = "OT";
-  const all = [wallOfFire(CENTER, 0), wallOfFire(CENTER, WALL_SECOND_FACING), wallTrail(CENTER, 0), wallTrail(CENTER, WALL_SECOND_FACING)];
   return {
     setup: INVULN_SETUP,
     ordered: true,
@@ -159,11 +179,17 @@ function invulnOtScene(): Scene {
       // The MT is shown where it ends, stepped off the second line, as the full fight has it then.
       {
         question: "MT invulns both hits. Where do you wait?",
-        zone: { c: invulnSpot(0, role), r: 4 },
         answer: ["NW of the boss, in max melee, off both lines.", "Stay out of both fire trails too."],
-        reveal: all,
-        hits: all,
-        party: partyBy(role, (x) => invulnSpot(2, x)),
+        // Both Wild Charges, the MT alone in each, and both fire trails: all must miss you.
+        ...wallCharge(
+          role,
+          (x) => (x === role ? invulnSpot(0, x) : invulnSpot(2, x)),
+          [
+            { facing: 0, players: [] },
+            { facing: WALL_SECOND_FACING, players: [] },
+          ],
+          [wallTrail(CENTER, 0), wallTrail(CENTER, WALL_SECOND_FACING)],
+        ),
       },
     ],
     rule: WALL_INVULN_RULE,
