@@ -3,11 +3,14 @@
 // made. Its abilities, sizes and spots are the tests' own choice, not a real fight.
 import { type BossmodShape, standardAttacks } from "../../../src/lib/attacks";
 import { CENTER, polar } from "../../../src/lib/geometry";
+import { baitAway } from "../../../src/lib/mechanics/baitAway";
 import { genericAOEs, groupedAOEs, standardAOEs } from "../../../src/lib/mechanics/genericAOEs";
+import { knockback } from "../../../src/lib/mechanics/knockback";
 import { protean } from "../../../src/lib/mechanics/protean";
 import { sharedTankbuster } from "../../../src/lib/mechanics/sharedTankbuster";
 import { spread, stack } from "../../../src/lib/mechanics/stackSpread";
 import { towers } from "../../../src/lib/mechanics/towers";
+import { voidzone } from "../../../src/lib/mechanics/voidzone";
 import { lineStack, wildCharge } from "../../../src/lib/mechanics/wildCharge";
 import { partyOf, ROLE_NAMES } from "../../../src/lib/party";
 import type { Drill, FightData, Point, Role, Scene } from "../../../src/types";
@@ -30,6 +33,9 @@ export const ABILITY = {
   buster: { shape: "circle", range: 4 },
   busterCone: { shape: "cone", range: 30, angle: 60 },
   charge: { shape: "rect", range: 40, width: 4 },
+  bait: { shape: "circle", range: 3 },
+  tankCleave: { shape: "cone", range: 30, angle: 90 },
+  sharedCleave: { shape: "cone", range: 30, angle: 45 },
   cast: { shape: "single-target" },
   unsized: { shape: "unknown", text: "a cone of some size" },
 } as const satisfies Record<string, BossmodShape>;
@@ -92,7 +98,22 @@ export const PLAN = {
     M2: [68, 50],
     R2: [62, 50],
   },
+  /** A cleave on each tank, MT northwest and OT northeast, and one the six others share south,
+      on H1. */
+  cleaves: {
+    MT: [36, 36],
+    OT: [64, 36],
+    H1: [50, 75],
+    H2: [50, 80],
+    M1: [47, 72],
+    M2: [53, 72],
+    R1: [47, 78],
+    R2: [53, 78],
+  },
 } as const satisfies Record<string, unknown>;
+
+/** The six who are not tanks. */
+const NOT_TANKS = ROLE_NAMES.filter((who) => partyOf(who).jobType !== "Tank");
 
 /** Each role's clock spot for the proteans: eight spots around the boss, MT north. */
 export const clockSpot = (role: Role): Point => polar(45 * ROLE_NAMES.indexOf(role), 10, CENTER);
@@ -266,6 +287,63 @@ export const chargeScene = (role: Role): Scene =>
     },
   ]);
 
+/** A circle baited on each healer, then a cleave on each tank and one the six others share. */
+export const baitScene = (role: Role): Scene =>
+  scene(role, "The boss casts two test baits.", [
+    {
+      question: "The healers bait a circle. Click your spot.",
+      answer: ["Your spread spot."],
+      ...baitAway(ATTACK, { ability: ABILITY.bait, role, baits: [{ on: "H1" }, { on: "H2" }], spots: PLAN.spread, reach: 6 }),
+    },
+    {
+      question: "The boss cleaves. Click your spot.",
+      answer: ["Tanks: your corner. Others: south, with H1."],
+      ...baitAway(ATTACK, {
+        ability: ABILITY.tankCleave,
+        role,
+        baits: [
+          { on: "MT", from: CENTER },
+          { on: "OT", from: CENTER },
+          { on: "H1", from: CENTER, ability: ABILITY.sharedCleave, with: NOT_TANKS.filter((who) => who !== "H1") },
+        ],
+        spots: PLAN.cleaves,
+        reach: 5,
+      }),
+    },
+  ]);
+
+/** A voidzone in the middle: anywhere out of it, then near your spot. */
+export const voidzoneScene = (role: Role): Scene =>
+  scene(role, "A test voidzone stays in the middle.", [
+    {
+      question: "Click a spot out of the voidzone.",
+      answer: ["Anywhere but the middle."],
+      ...voidzone(ATTACK, { radius: 4, at: [CENTER] }),
+    },
+    {
+      question: "Click your spot.",
+      answer: ["Your spread spot."],
+      ...voidzone(ATTACK, { radius: 4, at: [CENTER], spot: PLAN.spread[role], reach: 6 }),
+    },
+  ]);
+
+/** A knockback from the boss, with a circle around him where the players land. */
+export const knockbackScene = (role: Role): Scene =>
+  scene(role, "The boss knocks the party back.", [
+    {
+      question: "Click where you stand for the knockback.",
+      answer: ["Your clock spot, close in."],
+      ...knockback(ATTACK, {
+        from: CENTER,
+        distance: 8,
+        role,
+        spots: CLOCK_SPOTS,
+        after: [ATTACK.circle(CENTER, 10)],
+        reach: 5,
+      }),
+    },
+  ]);
+
 const drill = (id: string, order: number, title: string, kind: Drill["kind"], build: (role: Role) => Scene): Drill => ({
   id,
   order,
@@ -285,6 +363,9 @@ export const LIBRARY_DRILLS: readonly Drill[] = [
   drill("t-lib-protean", 5, "Test Library Proteans", "protean", proteanScene),
   drill("t-lib-buster", 6, "Test Library Shared Tank Buster", "sharedTankBuster", sharedBusterScene),
   drill("t-lib-charge", 7, "Test Library Wild Charge", ["wildCharge", "lineStack"], chargeScene),
+  drill("t-lib-bait", 8, "Test Library Baits", "bait", baitScene),
+  drill("t-lib-voidzone", 9, "Test Library Voidzone", "sequence", voidzoneScene),
+  drill("t-lib-knockback", 10, "Test Library Knockback", "knockback", knockbackScene),
 ];
 
 /** The test fight with the library's drills as its drills, for the safety checks. */
