@@ -31,8 +31,8 @@ const KINDS_BY_JOB_TYPE: Record<string, Record<JobType, string>> = {
   "m-meteor-2": { Tank: "tankBuster", Healer: "bait wildCharge", Melee: "bait wildCharge", Ranged: "bait wildCharge" },
   "m-meteor-3": { Tank: "tankBuster", Healer: "bait wildCharge", Melee: "bait wildCharge", Ranged: "bait wildCharge" },
   "m-meteor-4": { Tank: "tankBuster", Healer: "wildCharge", Melee: "wildCharge", Ranged: "wildCharge" },
-  "m-gwof-invuln": { Tank: "tankBuster", Healer: "-", Melee: "-", Ranged: "-" },
-  "m-gwof": { Tank: "sharedTankBuster", Healer: "-", Melee: "-", Ranged: "-" },
+  "m-gwof-invuln": { Tank: "wildCharge", Healer: "-", Melee: "-", Ranged: "-" },
+  "m-gwof": { Tank: "wildCharge", Healer: "-", Melee: "-", Ranged: "-" },
   "m-ecl-start": { Tank: "-", Healer: "puddles", Melee: "-", Ranged: "puddles" },
   "m-ecl-towers": { Tank: "tankTower", Healer: "tower", Melee: "tower", Ranged: "tower" },
 };

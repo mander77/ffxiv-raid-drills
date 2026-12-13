@@ -13,7 +13,7 @@ Rolls:
 ### Scene
 
 setup:
-  Second Great Wall of Fire: two Shared Tank Busters, each a line from the boss.
+  Second Great Wall of Fire: two Wild Charges, each a line from the boss.
   The tanks share each one: one in front, one behind on the line.
   No invuln: keep it for Heartbreak Kick.
   Each line leaves a fire trail that goes off a few seconds later.
@@ -29,7 +29,7 @@ ordered: yes
 
 ### Step 1
 
-question: The first Shared Tank Buster. Where do you stand?
+question: The first Wild Charge. Where do you stand?
 answer [MT]:
   North of the boss, in front on the line.
   OT stands behind you: you share the hit.

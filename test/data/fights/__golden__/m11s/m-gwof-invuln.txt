@@ -13,7 +13,7 @@ Rolls:
 ### Scene
 
 setup:
-  First Great Wall of Fire: two Tank Busters, each a line from the boss.
+  First Great Wall of Fire: two Wild Charges, each a line from the boss.
   MT uses an invuln and takes both hits alone.
   OT waits in front, off both lines.
   Each line leaves a fire trail that goes off a few seconds later.
@@ -29,7 +29,7 @@ boss: at (50.0, 50.0), f 0.0
 
 ### Step 1
 
-question [MT]: The first Tank Buster. Where do you stand?
+question [MT]: The first Wild Charge. Where do you stand?
 question [OT]: MT invulns both hits. Where do you wait?
 answer [MT]:
   North of the boss, in front on the line.

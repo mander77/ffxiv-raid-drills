@@ -23,7 +23,7 @@ export const WALL_PICTURES: Partial<Record<string, (role: Role) => Picture>> = {
     return {
       overlays: tankMarks,
       boss: BOSS,
-      after: [...lines, say("2 TANK BUSTERS", 8)],
+      after: [...lines, say("2 WILD CHARGES", 8)],
       answer: [circle(mt, 7)],
       note: byJobType(role, {
         Healer: "The first time, MT takes both with an invuln (green). Heal the MT.",
@@ -32,7 +32,7 @@ export const WALL_PICTURES: Partial<Record<string, (role: Role) => Picture>> = {
         Tank: "The first time, MT takes both with an invuln (green).",
       }),
       options: [
-        show([...lines, say("2 TANK BUSTERS", 8)], [circle(mt, 7)]),
+        show([...lines, say("2 WILD CHARGES", 8)], [circle(mt, 7)]),
         show([RAIDWIDE, say("RAIDWIDE", 8)]),
         show([stackHit(stack), ...stack, target([30, 66]), say("STACK ON A HEALER", 94)]),
         show([...proteans(CENTER, [...tankMarks, ...spread]), ...spread]),

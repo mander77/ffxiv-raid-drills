@@ -322,7 +322,7 @@ screen.
 | Ultimate Trophy Weapons | Six weapons in spawn order. |
 | Powerful Gust | The tornadoes. |
 | One and Only, Crown of Arcadia | Raidwides. |
-| Great Wall of Fire | Two Shared Tank Busters and a fire trail. |
+| Great Wall of Fire | Two Wild Charges and a fire trail. |
 | Orbital Omen, Fire and Fury | The portal lines and the front and back cleave. |
 | Meteorain, Triple Tyrannhilation | The meteors, then hide behind the row of rocks. |
 | Flatliner, Majestic Meteor, Fire Breath, Massive Meteor, Arcadion Avalanche | The two-platform part. |

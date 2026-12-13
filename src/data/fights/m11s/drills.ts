@@ -112,7 +112,7 @@ export const DRILLS: readonly Drill[] = [
     phase: P2,
     time: "4:13",
     title: "Great Wall of Fire: Invuln",
-    kind: "tankBuster",
+    kind: "wildCharge",
     build: wallOfFireInvulnDrill,
   },
   {
@@ -236,7 +236,7 @@ export const DRILLS: readonly Drill[] = [
     phase: P4,
     time: "8:11",
     title: "Great Wall of Fire: Shared",
-    kind: "sharedTankBuster",
+    kind: "wildCharge",
     build: wallOfFireDrill,
   },
   // The variants are your puddles' wall. With no puddles, it is the next drill.

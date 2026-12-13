@@ -45,7 +45,7 @@ function wallOfFireScene(role: Role): Scene {
     spot = (j: number, x: Role): Point => (isTank(x) ? WALL_TANKS[j][x] : restSpot(x, BOSS, REACH));
   return {
     setup: [
-      "Second Great Wall of Fire: two Shared Tank Busters, each a line from the boss.",
+      "Second Great Wall of Fire: two Wild Charges, each a line from the boss.",
       "The tanks share each one: one in front, one behind on the line.",
       WALL_NO_INVULN,
       "Each line leaves a fire trail that goes off a few seconds later.",
@@ -58,7 +58,7 @@ function wallOfFireScene(role: Role): Scene {
     steps: [
       // The radius is the app's choice: well inside the line, clear of the boss's hitbox.
       {
-        question: "The first Shared Tank Buster. Where do you stand?",
+        question: "The first Wild Charge. Where do you stand?",
         zone: { c: spot(0, role), r: 4 },
         answer: byTank(role, {
           MT: ["North of the boss, in front on the line.", "OT stands behind you: you share the hit."],
@@ -101,7 +101,7 @@ function wallOfFireInvulnScene(role: Role): Scene {
 const invulnSpot = (j: number, x: Role): Point => (isTank(x) ? WALL_INVULN_TANKS[j][x] : restSpot(x, BOSS, REACH));
 
 const INVULN_SETUP = [
-  "First Great Wall of Fire: two Tank Busters, each a line from the boss.",
+  "First Great Wall of Fire: two Wild Charges, each a line from the boss.",
   "MT uses an invuln and takes both hits alone.",
   WALL_OT_WAITS,
   "Each line leaves a fire trail that goes off a few seconds later.",
@@ -119,7 +119,7 @@ function invulnMtScene(): Scene {
     steps: [
       // The radius is the app's choice, as in the shared version.
       {
-        question: "The first Tank Buster. Where do you stand?",
+        question: "The first Wild Charge. Where do you stand?",
         zone: { c: invulnSpot(0, role), r: 4 },
         answer: ["North of the boss, in front on the line.", "Invuln: you take both hits alone."],
         reveal: [wallOfFire(CENTER, 0)],
@@ -171,7 +171,7 @@ function invulnOtScene(): Scene {
 }
 
 /** Great Wall of Fire for a player who does not play it: nothing to answer, so the full fight only
-    moves the party with it (Fight.crowd). The tanks take the line busters at their spots, and the
+    moves the party with it (Fight.crowd). The tanks take the Wild Charges at their spots, and the
     rest of the party stays in the rest formation. The first time (`invuln`) the MT takes both hits
     alone and the OT waits off the lines; the second time the tanks share each hit. */
 export function wallOfFireCrowd(role: Role, invuln: boolean): Scene {
