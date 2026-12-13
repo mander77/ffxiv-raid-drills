@@ -56,8 +56,8 @@ export const PLAN = {
     { at: [70, 70], soakers: ["H2", "R2"] },
   ],
   tankTowers: [
-    { at: [50, 20], soakers: ["MT"], tank: true },
-    { at: [50, 80], soakers: ["OT"], tank: true },
+    { at: [50, 20], soakers: ["MT"], role: "Tank" },
+    { at: [50, 80], soakers: ["OT"], role: "Tank" },
   ],
   /** Out of the tank towers and the middle. */
   awayFromTankTowers: { H1: [20, 35], M1: [20, 50], R1: [20, 65], H2: [80, 35], M2: [80, 50], R2: [80, 65] },

@@ -16,15 +16,21 @@ test("towers: your zone is the tower you were given; the towers show while the s
   assert.notProperty(part.party, "H1");
 });
 
-test("towers: a tank tower is drawn as one, and only a tank may soak it", () => {
+test("towers: a role tower takes only its job type; the tanks' is drawn as a tank tower", () => {
   const given = { ability: ABILITY.tower, towers: PLAN.tankTowers, spots: PLAN.awayFromTankTowers };
   const part = towers(ATTACK, { ...given, role: "MT" });
   assert.deepEqual(part.cue?.[0], { t: "tower", x: 50, y: 20, r: 8, soak: 1, tank: true });
   assert.deepEqual(part.party?.OT, [50, 80], "a tower's only soaker stands on its middle");
   assert.deepEqual(part.party?.H1, PLAN.awayFromTankTowers.H1);
   assert.throws(
-    () => towers(ATTACK, { ...given, role: "MT", towers: [{ at: [50, 20], soakers: ["H1"], tank: true }] }),
-    "towers: H1 may not soak a tank tower",
+    () => towers(ATTACK, { ...given, role: "MT", towers: [{ at: [50, 20], soakers: ["H1"], role: "Tank" }] }),
+    "towers: H1 may not soak a Tank tower",
+  );
+  const healers = towers(ATTACK, { ability: ABILITY.tower, role: "H1", towers: [{ at: [50, 20], soakers: ["H1"], role: "Healer" }] });
+  assert.deepEqual(healers.cue?.[0], { t: "tower", x: 50, y: 20, r: 8, soak: 1 }, "only the tanks' tower has the shield");
+  assert.throws(
+    () => towers(ATTACK, { ability: ABILITY.tower, role: "MT", towers: [{ at: [50, 20], soakers: ["MT"], role: "Healer" }] }),
+    "towers: MT may not soak a Healer tower",
   );
 });
 
