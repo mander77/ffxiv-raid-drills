@@ -4,7 +4,7 @@ import { BUILDERS, buildersOf } from "../../../src/lib/mechanics/components";
 test("a BossMod component gives its builders; one the library does not build yet gives none", () => {
   assert.deepEqual(buildersOf("CastTowers"), ["towers"]);
   assert.deepEqual(buildersOf("GenericStackSpread"), ["stack", "spread"]);
-  assert.deepEqual(buildersOf("GenericWildCharge"), []);
+  assert.deepEqual(buildersOf("BossComponent"), [], "a module's own code");
   assert.deepEqual(buildersOf("toString"), [], "not a name every object has");
 });
 

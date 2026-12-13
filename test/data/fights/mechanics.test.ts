@@ -51,6 +51,28 @@ test.each(FIGHTS)("%s: every AOE with a shape draws through its builder", (_id, 
   assert.isAbove(found, 0, "the fight has such abilities");
 });
 
+test("every Wild Charge and Line Stack with a shape is a rect, and every Shared Tank Buster draws", () => {
+  const found: Record<string, string[]> = { wildCharge: [], lineStack: [], sharedTankbuster: [] };
+  for (const [id, gen] of FIGHTS) {
+    const kit = standardAttacks(gen.BOSSMOD_ARENA_HALF);
+    for (const [name, ability] of Object.entries(gen.BOSSMOD_ABILITIES)) {
+      if (shapeless(ability)) continue;
+      for (const builder of buildersFor(ability)) {
+        if (builder === "wildCharge" || builder === "lineStack") assert.equal(ability.shape, "rect", name);
+        else if (builder === "sharedTankbuster") assert.isAbove(drawn(kit, ability, { at: [50, 50] }, builder).length, 0, name);
+        else continue;
+        found[builder].push(`${id} ${name}`);
+      }
+    }
+  }
+  // No fight builds proteans on BossMod's protean component yet: M11S's scythe draws them by shape.
+  assert.deepEqual(found, {
+    wildCharge: ["m11s GreatWallOfFireRect", "m11s FearsomeFireballCharge"],
+    lineStack: ["m11s GreatWallOfFireRect", "m11s FearsomeFireballCharge"],
+    sharedTankbuster: ["m10s HotImpact1", "m10s HotImpact2"],
+  });
+});
+
 test("the fights' towers, stacks and spreads are found by their component", () => {
   const of = (gen: typeof M10S | typeof M11S, builder: string): string[] =>
     Object.entries(gen.BOSSMOD_ABILITIES)
