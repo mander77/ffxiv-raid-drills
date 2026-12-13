@@ -81,6 +81,32 @@ test("stack: with several stacks, yours is your zone and the others must miss yo
   assert.isBelow(dist(r1, [25, 25]), 10, "in their stack's circle");
 });
 
+test("stack: a stack with a head icon shows its stack marker on each stack, yours on you", () => {
+  // As BossMod's StackWithIcon: the game puts the stack marker on the player the stack goes on.
+  const marked = { ...ABILITY.stack, components: ["StackWithIcon"] };
+  const part = stack(ATTACK, { ability: marked, role: "H1", stacks: PLAN.pairStacks, min: 2, max: 2, hits: 3 });
+  assert.deepEqual(
+    part.reveal.filter((o) => o.t === "stackMark"),
+    [
+      { t: "stackMark", x: 25, y: 25, n: 3 },
+      { t: "stackMark", x: 75, y: 25, n: 3 },
+      { t: "stackMark", x: 75, y: 75, n: 3 },
+    ],
+    "a marker on each other stack's spot",
+  );
+  assert.deepEqual(part.revealOnSpot?.([27, 77]), [
+    { t: "aoe", x: 27, y: 77, r: 10 },
+    { t: "stackMark", x: 27, y: 77, n: 3 },
+  ]);
+  // A stack the game puts on cast targets (StackWithCastTargets) has no marker.
+  const unmarked = stack(ATTACK, {
+    ability: { ...ABILITY.stack, components: ["StackWithCastTargets"] },
+    role: "H1",
+    stacks: PLAN.pairStacks,
+  });
+  assert.isFalse([...unmarked.reveal, ...(unmarked.revealOnSpot?.([27, 77]) ?? [])].some((o) => o.t === "stackMark"));
+});
+
 test("stack: where two stacks overlap, only the part of yours outside the other is correct", () => {
   const stacks = [
     { at: [40, 50] as Point, players: ["MT", "H1"] as const },
