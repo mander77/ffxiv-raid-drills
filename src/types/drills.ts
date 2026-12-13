@@ -209,7 +209,7 @@ export type Marker = "stack" | "spread" | "meteor";
 /** What you do in a Practice mechanic: spread out, stack (the whole party, in pairs, in light
     parties, with the four on your platform, or by role), stack in a line from the boss, bait an attack (bring it to where it should
     go), drop puddles in order, take your clock spot for proteans, dodge a set order of attacks, soak a tower (one that knocks
-    you back, or one for a tank), line up behind a blocker for a wild charge, act on what the boss showed earlier
+    you back, or one only one job type soaks), line up behind a blocker for a wild charge, act on what the boss showed earlier
     (look ahead), get knocked back to your spot, stretch a tether, stay close to the player
     you are tethered to, or take a tank buster alone or shared. Practice's list of mechanics shows it as an icon. */
 export type DrillKind =
@@ -226,7 +226,7 @@ export type DrillKind =
   | "sequence"
   | "tower"
   | "towerKnockback"
-  | "tankTower"
+  | "roleTower"
   | "wildCharge"
   | "later"
   | "knockback"
@@ -235,10 +235,12 @@ export type DrillKind =
   | "tankBuster"
   | "sharedTankBuster";
 
-/** One job type's own kind in a mechanic (Drill.kindFor), and for a tower, how many soak it. */
+/** One job type's own kind in a mechanic (Drill.kindFor), for a tower, how many soak it, and for
+    a role tower, the job type that soaks it. */
 export interface JobKind {
   kind: DrillKind | readonly DrillKind[];
   soak?: number;
+  soakedBy?: JobType;
 }
 
 /** One Practice mechanic: its name, where it sits in the fight, its kinds, and `build`, which
@@ -262,9 +264,11 @@ export interface Drill {
   kind: DrillKind | readonly DrillKind[];
   /** A tower: how many players soak each tower. Its icon shows the number. */
   soak?: number;
+  /** A role tower: the job type that soaks it. The screen names the kind after it ("Tank Tower"). */
+  soakedBy?: JobType;
   /** What a job type does instead, when its own move is another kind (on Raw Steel's axe the tanks
-      share a buster while the others spread). Its soak, for a tower, replaces `soak`. kindsOf and
-      soakOf (lib/practice.ts) read it for your role. */
+      share a buster while the others spread). Its soak, for a tower, replaces `soak`, and its
+      soakedBy `soakedBy`. kindsOf, soakOf and soakedByOf (lib/practice.ts) read it for your role. */
   // TS note: Partial<Record<JobType, ...>> is a map with a key for some job types only, like a C#
   // Dictionary<JobType, ...> that may lack a key.
   kindFor?: Partial<Record<JobType, JobKind>>;

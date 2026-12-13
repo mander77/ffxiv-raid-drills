@@ -262,7 +262,7 @@ export const DRILLS: readonly Drill[] = [
     kind: "tower",
     soak: 2,
     // A tank soaks a tank tower alone.
-    kindFor: { Tank: { kind: "tankTower", soak: 1 } },
+    kindFor: { Tank: { kind: "roleTower", soakedBy: "Tank", soak: 1 } },
     build: eclTowersDrill,
   },
   {

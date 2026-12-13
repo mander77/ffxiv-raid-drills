@@ -5,7 +5,7 @@ import { useFight } from "../../hooks/useFight";
 import { useFightLink } from "../../hooks/useFightLink";
 import { useLineDrag } from "../../hooks/useLineDrag";
 import { prefersLessMotion } from "../../lib/dom";
-import { drillsFor, kindsOf, soakOf } from "../../lib/practice";
+import { drillsFor, kindsOf, soakedByOf, soakOf } from "../../lib/practice";
 import { useRoleStore } from "../../stores/role";
 import type { Drill, Role } from "../../types";
 import { CastSquare } from "../CastSquare";
@@ -291,7 +291,11 @@ function Row({ drill: d, you, axis, current, onRef, onClick }: RowProps) {
       {/* One square per kind it can be, fanned like a hand of cards when there are several. */}
       <span className={cn("flex shrink-0", kinds.length > 1 && "-space-x-4 px-1")}>
         {kinds.map((kind, i) => (
-          <CastSquare key={kind} mark={{ cats: NO_CATS, kind, soak: soakOf(d, you) }} className={FAN[kinds.length]?.[i]} />
+          <CastSquare
+            key={kind}
+            mark={{ cats: NO_CATS, kind, soak: soakOf(d, you), soakedBy: soakedByOf(d, you) }}
+            className={FAN[kinds.length]?.[i]}
+          />
         ))}
       </span>
       <span className={look.name}>

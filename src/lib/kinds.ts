@@ -21,7 +21,7 @@ import {
   TowerIcon,
   WildChargeIcon,
 } from "../components/icons";
-import type { DrillKind } from "../types";
+import type { DrillKind, JobType } from "../types";
 
 /** A kind of mechanic: its name, what you do in it, and its icon. */
 export interface KindInfo {
@@ -36,6 +36,8 @@ export interface KindInfo {
   countLook?: string;
   /** A tower: each mechanic gives its own number, how many players soak it (Drill.soak). */
   soaked?: boolean;
+  /** A role tower: its name and meaning for the job type that soaks it (Drill.soakedBy). */
+  soakedBy?: Partial<Record<JobType, Pick<KindInfo, "name" | "meaning">>>;
 }
 
 /** Each kind of mechanic. A stack also has the number of its players, in the middle of its icon: 2
@@ -73,7 +75,7 @@ export const KINDS: Record<DrillKind, KindInfo> = {
   },
   sequence: { name: "Dodge Sequence", meaning: "Dodge a set order of attacks.", icon: DodgeSequenceIcon },
   tower: {
-    name: "Tower",
+    name: "Towers",
     meaning: "Stand in a tower to soak it. The number says how many players soak it.",
     icon: TowerIcon,
     // Up a little, in the column, clear of the ring.
@@ -88,13 +90,15 @@ export const KINDS: Record<DrillKind, KindInfo> = {
     countLook: "-translate-y-[2cqw] text-[42cqw]",
     soaked: true,
   },
-  tankTower: {
-    name: "Tank Tower",
-    meaning: "A tower only a tank soaks. The number says how many players soak it.",
+  // A tower only one job type soaks. Only the tanks have one today, so its icon is a shield.
+  roleTower: {
+    name: "Role Tower",
+    meaning: "A tower only one job type soaks. The number says how many players soak it.",
     icon: TankTowerIcon,
     // In the shield's wide upper half, clear of its tip.
     countLook: "-translate-y-[8cqw] text-[42cqw]",
     soaked: true,
+    soakedBy: { Tank: { name: "Tank Tower", meaning: "A tower only a tank soaks. The number says how many players soak it." } },
   },
   wildCharge: {
     name: "Wild Charge",
@@ -122,3 +126,10 @@ export const KINDS: Record<DrillKind, KindInfo> = {
     countLook: "text-[50cqw]",
   },
 };
+
+/** A kind as the screen shows it: a role tower takes its name and meaning from the job type that
+    soaks it ("Tank Tower"); every other kind is as KINDS has it. */
+export function kindInfo(kind: DrillKind, soakedBy?: JobType): KindInfo {
+  const info = KINDS[kind];
+  return { ...info, ...(soakedBy ? info.soakedBy?.[soakedBy] : undefined) };
+}

@@ -241,7 +241,7 @@ November 24: every fight draws its attacks with one set of functions, `src/lib/a
   app) and the dots in a pill. A puddle can
   carry its life in seconds (`life`).
 - On the styles page, "Knockback Arrows" and "Tower to Soak" have these names because the
-  mechanic kinds "Knockback" and "Tower" already have cards there. "Knocked Back" shows the
+  mechanic kinds "Knockback" and "Towers" already have cards there. "Knocked Back" shows the
   knockback on one player: its arrow from the player to where they land.
 - A line stack has its own look (issue #216, owner's choice, November 27): the same orange line as
   a line to dodge, with pairs of arrows from both edges pointing in at its middle line, like the
@@ -783,9 +783,14 @@ These were the Timeline tab until December 8 (issue #442).
   shows the kind's icon, and the mechanic's panel names it. The owner chose the kinds and the icons
   with Claude:
   - The kind is the one your job type plays (owner, December 8, issue #433): a job type whose own
-    move is another kind has its own (`Drill.kindFor`; `kindsOf` and `soakOf` read it for your
+    move is another kind has its own (`Drill.kindFor`; `kindsOf`, `soakOf` and `soakedByOf` read it for your
     role). A mechanic that shows several kinds keeps them all when listing only yours would give
     away the move: Practice tests you, so the icon never tells you what to do.
+  - The kind a player reads is "Towers", not "Tower" (owner, December 12, issue #553). A tower
+    only one job type soaks is a role tower in the code (`roleTower`), with that job type as
+    its option (`Drill.soakedBy`): the screen names it after the job type, "Tank Tower" for the
+    tanks (`kindInfo`). The Knockback Tower kind is unchanged until the library has a knockback
+    builder.
   - The icons follow rules (the owner's): a ring is a spot, a tower a column standing in its
     ring, a filled dot a player (in the highlight colour, like the number of players: owner's choice), chevrons a hit from the boss, arrows a move you make, a burst and a
     wide hollow arrow a knockback, a row of dots players lined up (a line stack; a wild charge puts

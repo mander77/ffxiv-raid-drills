@@ -4,7 +4,7 @@
 import { assert, describe, test } from "vitest";
 import { inZone, rotZone, zoneCenter } from "../../src/lib/geometry";
 import { partyOf, READY_ROLES } from "../../src/lib/party";
-import { answerStep, buildPattern, drillsFor, everyKindOf, kindsOf, soakOf, statusAfter } from "../../src/lib/practice";
+import { answerStep, buildPattern, drillsFor, everyKindOf, kindsOf, soakedByOf, soakOf, statusAfter } from "../../src/lib/practice";
 import { practiceDrill } from "../../src/lib/reference";
 import { stepZone } from "../../src/lib/scoring";
 import type { Drill, Point, Role, Scene, StepResult } from "../../src/types";
@@ -130,11 +130,15 @@ test("a tower's soak is the job type's own, when it has one", () => {
     ...practiceDrill(TEST_FIGHT, "t-spread"),
     kind: "tower",
     soak: 2,
-    kindFor: { Tank: { kind: "tankTower", soak: 1 } },
+    kindFor: { Tank: { kind: "roleTower", soakedBy: "Tank", soak: 1 } },
   };
   assert.equal(soakOf(towers, "H1"), 2);
   assert.equal(soakOf(towers, "MT"), 1);
-  assert.deepEqual(kindsOf(towers, "MT"), ["tankTower"]);
+  assert.deepEqual(kindsOf(towers, "MT"), ["roleTower"]);
+  // A role tower names the job type that soaks it, for that job type only.
+  assert.equal(soakedByOf(towers, "MT"), "Tank");
+  assert.equal(soakedByOf(towers, "H1"), undefined);
+  assert.equal(soakedByOf({ ...towers, soakedBy: "Healer" }, "H1"), "Healer");
   // A job type's own kind with no soak keeps the mechanic's.
   assert.equal(soakOf({ ...towers, kindFor: { Tank: { kind: "tower" } } }, "MT"), 2);
 });

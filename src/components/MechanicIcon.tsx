@@ -1,22 +1,24 @@
 // The icon of each kind of mechanic. Its name and meaning are in src/lib/kinds.ts; the icons
 // themselves, and the rules they follow, are in icons.tsx.
 import { cn } from "@/lib/utils";
-import { KINDS } from "../lib/kinds";
-import type { DrillKind } from "../types";
+import { kindInfo } from "../lib/kinds";
+import type { DrillKind, JobType } from "../types";
 
 export interface MechanicIconProps {
   kind: DrillKind;
   /** A tower's number: how many players soak it (Drill.soak). Other kinds take theirs from KINDS. */
   soak?: number;
+  /** A role tower: the job type that soaks it (Drill.soakedBy). */
+  soakedBy?: JobType;
   /** The size and colour of the icon. */
   className?: string;
 }
 
 /** The icon of what you do in a mechanic (spread, stack...), with a stack's number in its middle.
     It is only a picture: the text next to it, or a label, says the same in words. */
-export function MechanicIcon({ kind, soak, className }: MechanicIconProps) {
-  const { icon: Icon, countLook, soaked } = KINDS[kind];
-  const count = soaked ? soak?.toString() : KINDS[kind].count;
+export function MechanicIcon({ kind, soak, soakedBy, className }: MechanicIconProps) {
+  const { icon: Icon, count: own, countLook, soaked } = kindInfo(kind, soakedBy);
+  const count = soaked ? soak?.toString() : own;
   if (!count) return <Icon aria-hidden="true" className={cn("size-4", className)} />;
   // A container, so the number takes its size from the icon's (cqw is a percent of its width), at
   // any size.

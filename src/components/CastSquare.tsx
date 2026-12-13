@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { CATEGORY_BORDER, CATEGORY_FILL } from "../lib/categoryStyle";
-import { KINDS } from "../lib/kinds";
-import type { Category, DrillKind } from "../types";
+import { kindInfo } from "../lib/kinds";
+import type { Category, DrillKind, JobType } from "../types";
 import { MechanicIcon } from "./MechanicIcon";
 
 export interface CastSquareProps {
   /** The row's categories (the first one colours the square), whether it is the boss's own cast,
       or, for a Practice mechanic, what you do in it. */
-  mark: { cats: readonly Category[]; cast?: boolean; kind?: DrillKind; soak?: number };
+  mark: { cats: readonly Category[]; cast?: boolean; kind?: DrillKind; soak?: number; soakedBy?: JobType };
   className?: string;
   /** Its seconds, for a sample that no cast list writes into (the styles page). */
   children?: ReactNode;
@@ -35,9 +35,9 @@ export function CastSquare({ mark, className, children }: CastSquareProps) {
             : cn("shadow-sm", CATEGORY_FILL[cat]),
         className,
       )}
-      title={mark.kind && KINDS[mark.kind].name}
+      title={mark.kind && kindInfo(mark.kind, mark.soakedBy).name}
     >
-      {mark.kind && <MechanicIcon kind={mark.kind} soak={mark.soak} className="size-6" />}
+      {mark.kind && <MechanicIcon kind={mark.kind} soak={mark.soak} soakedBy={mark.soakedBy} className="size-6" />}
       {children}
     </span>
   );

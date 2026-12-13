@@ -38,7 +38,7 @@ import { RuleBox } from "../../components/RuleBox";
 import { StepChips } from "../../components/StepChips";
 import { Tally } from "../../components/Tally";
 import { standardAttacks } from "../../lib/attacks";
-import type { Category, DrillKind, Overlay, Point } from "../../types";
+import type { Category, DrillKind, JobType, Overlay, Point } from "../../types";
 
 /** What each ability category means, for its card. */
 export const CATEGORY_MEANING: Record<Category, string> = {
@@ -56,7 +56,7 @@ export const CATEGORY_MEANING: Record<Category, string> = {
 export const KIND_GROUPS: readonly { title: string; kinds: readonly DrillKind[] }[] = [
   { title: "Spread and Stacks", kinds: ["spread", "stack", "pairStack", "lightPartyStack", "platformStack", "roleStack"] },
   { title: "Lines From the Boss", kinds: ["lineStack", "wildCharge"] },
-  { title: "Towers", kinds: ["tower", "towerKnockback", "tankTower"] },
+  { title: "Towers", kinds: ["tower", "towerKnockback", "roleTower"] },
   { title: "Tethers", kinds: ["chains", "pairTether"] },
   { title: "Tank Busters", kinds: ["tankBuster", "sharedTankBuster"] },
   { title: "Your Spot", kinds: ["bait", "protean", "knockback"] },
@@ -355,6 +355,9 @@ export const ATTACKS: readonly AttackSample[] = [
 
 /** The number a tower's icon shows on this page, as an example. */
 export const EXAMPLE_SOAK = 2;
+/** The job type a role tower's card shows on this page: the tanks, the only one with such a tower
+    today. */
+export const EXAMPLE_SOAKED_BY: JobType = "Tank";
 
 /** A sample answer's buttons do nothing. */
 function noop(): void {}
