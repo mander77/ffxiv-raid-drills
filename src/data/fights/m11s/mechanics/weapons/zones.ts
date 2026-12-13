@@ -1,15 +1,16 @@
-// The boss's weapons: the correct areas: the scythe spot, the axe spread, the tornado baits and
-// the scythe's party stack.
+// The boss's weapons: the correct areas with a shape of their own: the scythe spot, the tornado
+// baits and the scythe's party stack. The library's builders make the others (the axe's spread
+// and Party Stack).
 
-import { crossCircle, cutOut, far, fullCircle, MIN_STRETCH, rayArea, type Stretch } from "../../../../../lib/areas";
+import { crossCircle, MIN_STRETCH, rayArea, type Stretch } from "../../../../../lib/areas";
 import { addVec, angOf, CENTER, dist, polar, unit } from "../../../../../lib/geometry";
-import type { Point, Role, Zone } from "../../../../../types";
-import { RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, SPREAD_R, TORNADO_R } from "../../attacks";
-import { AXE_SPREAD_SPOTS, SCYTHE_STACK_AT } from "./plan";
+import type { Point, Zone } from "../../../../../types";
+import { RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, TORNADO_R } from "../../attacks";
+import { SCYTHE_STACK_AT } from "./plan";
 
 /** How far from the scythe spot a click still counts, before the safe ground cuts it down: the
     app's choice. */
-const SCYTHE_REACH = 5;
+export const SCYTHE_REACH = 5;
 
 /* The scythe's correct area: within SCYTHE_REACH of your spot (its best spot), but only where
    nothing else hits you. The donut leaves only SCYTHE_SAFE around him, and the next player's
@@ -31,23 +32,6 @@ export function scytheSpot(P: Point, spot: Point): Zone {
   return { fn, label: spot, show: rayArea(P, degs, part) };
 }
 
-/** How far from your axe spread spot a click still counts: the app's choice. */
-const AXE_SPOT_REACH = 10;
-/* Your axe spread area: near your spot, but a spread (6 yalms) away from the other five spread
-   spots, so your AoE misses them and theirs misses you. */
-export function axeSpread(role: Role): Zone {
-  const c = AXE_SPREAD_SPOTS[role];
-  const holes = Object.entries(AXE_SPREAD_SPOTS)
-    .filter(([l]) => l !== role)
-    .map(([, q]) => ({ q, r: SPREAD_R }));
-  const fn = (p: Point): boolean => dist(p, c) <= AXE_SPOT_REACH && holes.every((h) => far(p, h.q, h.r));
-  const part = (deg: number): Stretch | null => cutOut([[0, AXE_SPOT_REACH]], c, deg, holes)[0] ?? null;
-  return {
-    fn,
-    label: c,
-    show: rayArea(c, fullCircle(), part),
-  };
-}
 /** How far from its middle a click on a tornado bait spot still counts. The app's choice. */
 const TORNADO_BAIT_R = 6.5;
 /** Your tornado bait spot: around `bait`, but never inside the tornado, where you would be knocked

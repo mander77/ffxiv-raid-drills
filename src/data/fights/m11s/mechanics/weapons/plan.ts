@@ -35,11 +35,13 @@ export const atAngle = (a: number): Point => polar(a, 29);
 /** How far from the boss the party takes its clock spots for the scythe: the healers' spot, 9.5
     units out (the app's choice). */
 export const SCYTHE_CLOCK_R = 9.5;
-/* Where the other players go for a weapon at P (wtfdig): the axe's Party Stack is with you; the
-   sword's Light Party stacks are with you for your light party, and for the other one on the
-   other healer in the pocket on his other side (`pocket`), the others around them; the scythe's
-   proteans put each player on their clock spot (CLOCK) around him, from his front (`front`,
-   degrees clockwise from north). */
+/** How far from the axe's Party Stack spot a click still counts: the app's choice. */
+export const AXE_STACK_REACH = 7;
+/* Where the other players go for a sword or a scythe at P (wtfdig): the sword's Light Party
+   stacks are with you for your light party, and for the other one on the other healer in the
+   pocket on his other side (`pocket`), the others around them; the scythe's proteans put each
+   player on their clock spot (CLOCK) around him, from his front (`front`, degrees clockwise from
+   north). The axe's Party Stack places its own party (the library's stack). */
 export function weaponParty(
   role: Role,
   type: JumpWeaponType,
@@ -57,13 +59,7 @@ export function weaponParty(
   return Object.fromEntries(
     ROLE_NAMES.filter((x) => x !== role).map((x): [Role, PartySpot] => [
       x,
-      type === "axe"
-        ? "you"
-        : type === "sword"
-          ? partyOf(x).lp === mine
-            ? "you"
-            : (theirs.get(x) ?? pocket)
-          : polar(front + CLOCK[x], SCYTHE_CLOCK_R, P),
+      type === "sword" ? (partyOf(x).lp === mine ? "you" : (theirs.get(x) ?? pocket)) : polar(front + CLOCK[x], SCYTHE_CLOCK_R, P),
     ]),
   );
 }
@@ -117,11 +113,8 @@ export const AXE_SPREAD_SPOTS: Record<string, Point> = {
 export const AXE_TANK_SPOTS: Record<"MT" | "OT", Point> = { MT: [AXE_TANKS[0] - 3, AXE_TANKS[1]], OT: [AXE_TANKS[0] + 3, AXE_TANKS[1]] };
 /** The tanks' spots for the scythe's two tank cones, NW and NE (wtfdig). */
 export const SCYTHE_TANK_SPOTS: Record<"MT" | "OT", Point> = { MT: [37, 36], OT: [63, 36] };
-/** Where the others go for the axe: the tanks together in front, the other six on their spread spots. */
-export const axeParty = (role: Role): PartySpots => ({
-  ...AXE_TANK_SPOTS,
-  ...Object.fromEntries(Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== role)),
-});
+/** How far from your axe spread spot a click still counts: the app's choice. */
+export const AXE_SPOT_REACH = 10;
 /** Where the others go for the scythe: the tanks on their cones, the other five stacked with you. */
 export const scytheParty = (role: Role): PartySpots => ({
   ...SCYTHE_TANK_SPOTS,

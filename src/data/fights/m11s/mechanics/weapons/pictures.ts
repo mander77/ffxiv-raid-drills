@@ -59,11 +59,14 @@ function jump(role: Role, type: JumpWeaponType, a: number) {
     b = R.states[1],
     st2 = buildJumpSet(otherLightParty(role), W).steps[0];
   if (!st.zone || !st2.zone) throw new Error("a weapon step has no zone");
+  const mine = st.stand ?? zoneCenter(st.zone);
+  // What the step shows, and what lands on you (the axe's Party Stack), drawn on your spot.
+  const hits = [...(st.reveal ?? []), ...(st.revealOnSpot?.(mine) ?? [])];
   // The answer shows you on your spot, on top of the boss's ring: a close spot is under it.
   const fig: Picture = {
     overlays: [guide(CENTER, [b.x, b.y]), ...R.overlays.filter((o) => o.t !== "tag")],
     boss: b,
-    after: [...(st.reveal ?? []), you(role, st.stand ?? zoneCenter(st.zone))],
+    after: [...hits, you(role, mine)],
     answer: [st.zone],
   };
   return {
@@ -72,7 +75,7 @@ function jump(role: Role, type: JumpWeaponType, a: number) {
     at: [b.x, b.y] as Point,
     zone: st.zone,
     zoneOther: st2.zone,
-    hits: st.reveal ?? [],
+    hits,
     stand: st.stand,
     standOther: st2.stand,
   };
@@ -120,6 +123,12 @@ const AXE_SPREAD = NONTANK.map((l) => mark(...AXE_SPREAD_SPOTS[l], l));
 const AXE_HITS = [rawSteelBuster(AXE_TANKS), ...spreadHits(AXE_SPREAD, rawSteelImpact)];
 
 /** Raw Steel Trophy's axe, for the six who spread. */
+/** Every circle of Raw Steel's axe on a picture of the drill's step. For the six who spread, the
+    step shows the others' and draws yours where you click, so the picture adds yours on your
+    spot. A tank's step shows every circle already. */
+const everySpread = (d: { hits: Overlay[] }, role: Role): Overlay[] =>
+  isTank(role) ? d.hits : [...d.hits, rawSteelImpact(AXE_SPREAD_SPOTS[role])];
+
 function rawAxePic(role: Role): Picture {
   const d = fromDrill("m-raw-axe", role),
     co = AXE_SPREAD_SPOTS[otherLightParty(role)];
@@ -128,12 +137,14 @@ function rawAxePic(role: Role): Picture {
   const onThem = [...AXE_SPREAD.filter((o) => !(o.t === "mark" && o.label === role)), you(role, [co[0] - 7, co[1]])];
   const south = cluster([50, 66], NONTANK, 3),
     front = cluster([50, 14], NONTANK, 3);
+  const hits = everySpread(d, role);
   return {
     ...d,
     // The tanks stand together in front from the start: the picture draws them itself.
     overlays: [...d.overlays, ...TANKS_TOGETHER],
+    after: [...hits, ...(d.after ?? []).slice(d.hits.length)],
     options: [
-      hit(youIn(role, d.zone), d.hits),
+      hit(youIn(role, d.zone), hits),
       show([rawSteelBuster(AXE_TANKS), ...spreadHits(onThem, rawSteelImpact), ...onThem]),
       show([...spreadHits(south), ...south]),
       show([...spreadHits(front), ...front]),
@@ -220,7 +231,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (role: Role) => Picture>> 
       overlays: [tag(50, 8, "0:18 WAS SCYTHE")],
       boss: d.boss,
       before: [tag(...HELD_TAG, "?")],
-      after: [...d.overlays, ...(d.after ?? [])],
+      after: [...d.overlays, ...everySpread(d, role), ...(d.after ?? []).slice(d.hits.length)],
       party: d.party,
       answer: d.answer,
       options: [
