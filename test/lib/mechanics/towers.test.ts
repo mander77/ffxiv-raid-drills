@@ -28,6 +28,22 @@ test("towers: a tank tower is drawn as one, and only a tank may soak it", () => 
   );
 });
 
+test("towers: a tower with its own ability has its own size", () => {
+  const [first, ...rest] = PLAN.towers;
+  const part = towers(ATTACK, { ability: ABILITY.tower, role: "H2", towers: [{ ...first, ability: ABILITY.stack }, ...rest] });
+  assert.deepEqual(part.cue?.[0], { t: "tower", x: 30, y: 30, r: 10, soak: 2 });
+  assert.deepEqual(part.hits[0], ATTACK.circle([30, 30], ABILITY.stack.range), "it goes off at its own size");
+  assert.deepEqual(part.cue?.[1], { t: "tower", x: 70, y: 30, r: 8, soak: 2 }, "the others keep the step's");
+  assert.deepEqual(towers(ATTACK, { ability: ABILITY.tower, role: "MT", towers: [{ ...first, ability: ABILITY.stack }, ...rest] }).zone, {
+    c: [30, 30],
+    r: 10,
+  });
+  assert.throws(
+    () => towers(ATTACK, { ability: ABILITY.tower, role: "H2", towers: [{ ...first, ability: ABILITY.cleave }, ...rest] }),
+    "towers: the ability is a cone, not a circle",
+  );
+});
+
 test("towers: a player with no tower stays out of every tower, around their spot", () => {
   const also = standardAOEs(ATTACK, { ability: ABILITY.middle, at: [{ at: [50, 50] }] }).hits;
   const part = towers(ATTACK, { ability: ABILITY.tower, role: "M1", towers: PLAN.tankTowers, spots: PLAN.awayFromTankTowers, also });
