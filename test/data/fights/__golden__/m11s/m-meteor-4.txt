@@ -119,8 +119,8 @@ answer:
   Stay until the third hit.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 cue:
   aoe at (62.7, 37.3), r 20.0, until 1.0
@@ -129,6 +129,7 @@ reveal:
   raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state broken
+hits: raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -139,14 +140,15 @@ answer:
   Each Shockwave breaks the nearest rock.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state broken
+hits: raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -157,8 +159,8 @@ answer:
   It blocks the third and last Shockwave.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
@@ -166,6 +168,7 @@ reveal:
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state gone
   rock at (10.0, 90.0), state broken
+hits: raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 2
@@ -284,8 +287,8 @@ answer:
   Stay until the third hit.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 cue:
   aoe at (62.7, 37.3), r 20.0, until 1.0
@@ -294,6 +297,7 @@ reveal:
   raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state broken
+hits: raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -304,14 +308,15 @@ answer:
   Each Shockwave breaks the nearest rock.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state broken
+hits: raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -322,8 +327,8 @@ answer:
   It blocks the third and last Shockwave.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
@@ -331,6 +336,7 @@ reveal:
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state gone
   rock at (10.0, 90.0), state broken
+hits: raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 3
@@ -448,8 +454,8 @@ answer:
   Stay until the third hit.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 cue:
   aoe at (62.7, 37.3), r 20.0, until 1.0
@@ -458,6 +464,7 @@ reveal:
   raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state broken
+hits: raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -468,14 +475,15 @@ answer:
   Each Shockwave breaks the nearest rock.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state broken
+hits: raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -486,8 +494,8 @@ answer:
   It blocks the third and last Shockwave.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
@@ -495,6 +503,7 @@ reveal:
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state gone
   rock at (10.0, 90.0), state broken
+hits: raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 4
@@ -613,8 +622,8 @@ answer:
   Stay until the third hit.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 cue:
   aoe at (62.7, 37.3), r 20.0, until 1.0
@@ -623,6 +632,7 @@ reveal:
   raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state broken
+hits: raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -633,14 +643,15 @@ answer:
   Each Shockwave breaks the nearest rock.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state broken
+hits: raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -651,8 +662,8 @@ answer:
   It blocks the third and last Shockwave.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
@@ -660,6 +671,7 @@ reveal:
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state gone
   rock at (10.0, 90.0), state broken
+hits: raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 5
@@ -779,8 +791,8 @@ answer:
   Stay until the third hit.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 cue:
   aoe at (62.7, 37.3), r 20.0, until 1.0
@@ -789,6 +801,7 @@ reveal:
   raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state broken
+hits: raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -799,14 +812,15 @@ answer:
   Each Shockwave breaks the nearest rock.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state broken
+hits: raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -817,8 +831,8 @@ answer:
   It blocks the third and last Shockwave.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
@@ -826,6 +840,7 @@ reveal:
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state gone
   rock at (10.0, 90.0), state broken
+hits: raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 6
@@ -945,8 +960,8 @@ answer:
   Stay until the third hit.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 cue:
   aoe at (62.7, 37.3), r 20.0, until 1.0
@@ -955,6 +970,7 @@ reveal:
   raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state broken
+hits: raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -965,14 +981,15 @@ answer:
   Each Shockwave breaks the nearest rock.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state broken
+hits: raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -983,8 +1000,8 @@ answer:
   It blocks the third and last Shockwave.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
@@ -992,6 +1009,7 @@ reveal:
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state gone
   rock at (10.0, 90.0), state broken
+hits: raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 7
@@ -1110,8 +1128,8 @@ answer:
   Stay until the third hit.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 cue:
   aoe at (62.7, 37.3), r 20.0, until 1.0
@@ -1120,6 +1138,7 @@ reveal:
   raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state broken
+hits: raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -1130,14 +1149,15 @@ answer:
   Each Shockwave breaks the nearest rock.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state broken
+hits: raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -1148,8 +1168,8 @@ answer:
   It blocks the third and last Shockwave.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
@@ -1157,6 +1177,7 @@ reveal:
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state gone
   rock at (10.0, 90.0), state broken
+hits: raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 8
@@ -1274,8 +1295,8 @@ answer:
   Stay until the third hit.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 cue:
   aoe at (62.7, 37.3), r 20.0, until 1.0
@@ -1284,6 +1305,7 @@ reveal:
   raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state broken
+hits: raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -1294,14 +1316,15 @@ answer:
   Each Shockwave breaks the nearest rock.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state broken
+hits: raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -1312,8 +1335,8 @@ answer:
   It blocks the third and last Shockwave.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
@@ -1321,6 +1344,7 @@ reveal:
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state gone
   rock at (10.0, 90.0), state broken
+hits: raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 9
@@ -1438,8 +1462,8 @@ answer:
   Stay until the third hit.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 cue:
   aoe at (62.7, 37.3), r 20.0, until 1.0
@@ -1448,6 +1472,7 @@ reveal:
   raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state broken
+hits: raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -1458,14 +1483,15 @@ answer:
   Each Shockwave breaks the nearest rock.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state broken
+hits: raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -1476,8 +1502,8 @@ answer:
   It blocks the third and last Shockwave.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
@@ -1485,6 +1511,7 @@ reveal:
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state gone
   rock at (10.0, 90.0), state broken
+hits: raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 10
@@ -1602,8 +1629,8 @@ answer:
   Stay until the third hit.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 cue:
   aoe at (62.7, 37.3), r 20.0, until 1.0
@@ -1612,6 +1639,7 @@ reveal:
   raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state broken
+hits: raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -1622,14 +1650,15 @@ answer:
   Each Shockwave breaks the nearest rock.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state broken
+hits: raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -1640,8 +1669,8 @@ answer:
   It blocks the third and last Shockwave.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
@@ -1649,6 +1678,7 @@ reveal:
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state gone
   rock at (10.0, 90.0), state broken
+hits: raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 11
@@ -1766,8 +1796,8 @@ answer:
   Stay until the third hit.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 cue:
   aoe at (62.7, 37.3), r 20.0, until 1.0
@@ -1776,6 +1806,7 @@ reveal:
   raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state broken
+hits: raidwide cover (43.5, 63.2) (-16.2, 184.6) (-84.6, 116.2) (36.8, 56.5)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 3
@@ -1786,14 +1817,15 @@ answer:
   Each Shockwave breaks the nearest rock.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
   rock at (62.7, 37.3), state gone
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state broken
+hits: raidwide cover (30.0, 77.0) (-39.3, 170.5) (-70.5, 139.3) (23.0, 70.0)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ### Step 4
@@ -1804,8 +1836,8 @@ answer:
   It blocks the third and last Shockwave.
 zone:
   area, label (5.0, 96.0)
-    drawn: poly (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
-    rule: 45 of 5041 grid points, #21fd84
+    drawn: poly 360 points, area 127.9, box [0.0, 86.2, 13.8, 100.0], #397329
+    rule: 28 of 5041 grid points, #d53f47
 spot: (5.0, 96.0)
 reveal:
   raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
@@ -1813,4 +1845,5 @@ reveal:
   rock at (39.0, 61.0), state gone
   rock at (26.0, 74.0), state gone
   rock at (10.0, 90.0), state broken
+hits: raidwide cover (13.8, 93.2) (-46.3, 165.0) (-65.0, 146.3) (6.8, 86.2)
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you

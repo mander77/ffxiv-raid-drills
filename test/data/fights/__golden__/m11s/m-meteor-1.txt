@@ -105,21 +105,21 @@ zone [M2]:
 spot [M1]: (64.1, 35.9)
 spot [M2]: (39.0, 61.0)
 reveal [M1]:
-  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
   aoe at (39.0, 61.0), r 10.0
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
   rock at (39.0, 61.0)
   aoe at (64.1, 35.9), r 10.0
   rock at (64.1, 35.9)
 reveal [M2]:
-  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
   aoe at (64.1, 35.9), r 10.0
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
   rock at (64.1, 35.9)
   aoe at (39.0, 61.0), r 10.0
   rock at (39.0, 61.0)
 hits [M1]:
-  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
   aoe at (39.0, 61.0), r 10.0
-hits [M2]:
   band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+hits [M2]:
   aoe at (64.1, 35.9), r 10.0
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
 party: MT (42.2, 45.5), OT (45.5, 42.2), H1 (38.7, 36.5), H2 (36.5, 38.7), M2 (39.0, 61.0), R1 (31.3, 33.4), R2 (33.4, 31.3), M1 (64.1, 35.9)

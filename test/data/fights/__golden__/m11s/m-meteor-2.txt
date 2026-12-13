@@ -117,8 +117,8 @@ reveal [MT, OT]:
 reveal [M1, M2, R1, R2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
-  rock at (35.9, 35.9)
   aoe at (26.0, 74.0), r 10.0
+  rock at (35.9, 35.9)
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
 hits [MT, OT]:
@@ -164,25 +164,25 @@ zone [H2]:
 spot [H1]: (35.9, 35.9)
 spot [H2]: (26.0, 74.0)
 reveal [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
   aoe at (35.9, 35.9), r 10.0
   rock at (35.9, 35.9)
 reveal [H2]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (35.9, 35.9)
   rock at (64.1, 35.9), state burning
   aoe at (26.0, 74.0), r 10.0
   rock at (26.0, 74.0)
 hits [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
-hits [H2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+hits [H2]:
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
 party: MT (15.3, 47.1), OT (45.4, 82.1), H2 (26.0, 74.0), M1 (69.7, 32.5), M2 (67.5, 30.3), R1 (67.5, 27.3), R2 (69.7, 25.1), H1 (35.9, 35.9)
 
 ## Pattern 2
@@ -298,8 +298,8 @@ reveal [MT, OT]:
 reveal [M1, M2, R1, R2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
-  rock at (35.9, 35.9)
   aoe at (26.0, 74.0), r 10.0
+  rock at (35.9, 35.9)
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
 hits [MT, OT]:
@@ -345,25 +345,25 @@ zone [H2]:
 spot [H1]: (35.9, 35.9)
 spot [H2]: (26.0, 74.0)
 reveal [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
   aoe at (35.9, 35.9), r 10.0
   rock at (35.9, 35.9)
 reveal [H2]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (35.9, 35.9)
   rock at (64.1, 35.9), state burning
   aoe at (26.0, 74.0), r 10.0
   rock at (26.0, 74.0)
 hits [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
-hits [H2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+hits [H2]:
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
 party: MT (53.7, 81.3), OT (87.6, 51.8), H2 (26.0, 74.0), M1 (69.7, 32.5), M2 (67.5, 30.3), R1 (67.5, 27.3), R2 (69.7, 25.1), H1 (35.9, 35.9)
 
 ## Pattern 3
@@ -479,8 +479,8 @@ reveal [MT, OT]:
 reveal [M1, M2, R1, R2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
-  rock at (35.9, 35.9)
   aoe at (26.0, 74.0), r 10.0
+  rock at (35.9, 35.9)
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
 hits [MT, OT]:
@@ -526,25 +526,25 @@ zone [H2]:
 spot [H1]: (35.9, 35.9)
 spot [H2]: (26.0, 74.0)
 reveal [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
   aoe at (35.9, 35.9), r 10.0
   rock at (35.9, 35.9)
 reveal [H2]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (35.9, 35.9)
   rock at (64.1, 35.9), state burning
   aoe at (26.0, 74.0), r 10.0
   rock at (26.0, 74.0)
 hits [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
-hits [H2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+hits [H2]:
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
 party: MT (53.1, 10.0), OT (45.4, 82.1), H2 (26.0, 74.0), M1 (69.7, 32.5), M2 (67.5, 30.3), R1 (67.5, 27.3), R2 (69.7, 25.1), H1 (35.9, 35.9)
 
 ## Pattern 4
@@ -660,8 +660,8 @@ reveal [MT, OT]:
 reveal [M1, M2, R1, R2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
-  rock at (35.9, 35.9)
   aoe at (26.0, 74.0), r 10.0
+  rock at (35.9, 35.9)
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
 hits [MT, OT]:
@@ -707,25 +707,25 @@ zone [H2]:
 spot [H1]: (35.9, 35.9)
 spot [H2]: (26.0, 74.0)
 reveal [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
   aoe at (35.9, 35.9), r 10.0
   rock at (35.9, 35.9)
 reveal [H2]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (35.9, 35.9)
   rock at (64.1, 35.9), state burning
   aoe at (26.0, 74.0), r 10.0
   rock at (26.0, 74.0)
 hits [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
-hits [H2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+hits [H2]:
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
 party: MT (15.3, 47.1), OT (87.6, 51.8), H2 (26.0, 74.0), M1 (69.7, 32.5), M2 (67.5, 30.3), R1 (67.5, 27.3), R2 (69.7, 25.1), H1 (35.9, 35.9)
 
 ## Pattern 5
@@ -841,8 +841,8 @@ reveal [MT, OT]:
 reveal [M1, M2, R1, R2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
-  rock at (35.9, 35.9)
   aoe at (26.0, 74.0), r 10.0
+  rock at (35.9, 35.9)
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
 hits [MT, OT]:
@@ -888,25 +888,25 @@ zone [H2]:
 spot [H1]: (35.9, 35.9)
 spot [H2]: (26.0, 74.0)
 reveal [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
   aoe at (35.9, 35.9), r 10.0
   rock at (35.9, 35.9)
 reveal [H2]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (35.9, 35.9)
   rock at (64.1, 35.9), state burning
   aoe at (26.0, 74.0), r 10.0
   rock at (26.0, 74.0)
 hits [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
-hits [H2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+hits [H2]:
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
 party: MT (53.7, 81.3), OT (48.2, 12.4), H2 (26.0, 74.0), M1 (69.7, 32.5), M2 (67.5, 30.3), R1 (67.5, 27.3), R2 (69.7, 25.1), H1 (35.9, 35.9)
 
 ## Pattern 6
@@ -1022,8 +1022,8 @@ reveal [MT, OT]:
 reveal [M1, M2, R1, R2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
-  rock at (35.9, 35.9)
   aoe at (26.0, 74.0), r 10.0
+  rock at (35.9, 35.9)
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
 hits [MT, OT]:
@@ -1069,25 +1069,25 @@ zone [H2]:
 spot [H1]: (35.9, 35.9)
 spot [H2]: (26.0, 74.0)
 reveal [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
   aoe at (35.9, 35.9), r 10.0
   rock at (35.9, 35.9)
 reveal [H2]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (35.9, 35.9)
   rock at (64.1, 35.9), state burning
   aoe at (26.0, 74.0), r 10.0
   rock at (26.0, 74.0)
 hits [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
-hits [H2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+hits [H2]:
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
 party: MT (90.0, 46.9), OT (48.2, 12.4), H2 (26.0, 74.0), M1 (69.7, 32.5), M2 (67.5, 30.3), R1 (67.5, 27.3), R2 (69.7, 25.1), H1 (35.9, 35.9)
 
 ## Pattern 7
@@ -1203,8 +1203,8 @@ reveal [MT, OT]:
 reveal [M1, M2, R1, R2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
-  rock at (35.9, 35.9)
   aoe at (26.0, 74.0), r 10.0
+  rock at (35.9, 35.9)
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
 hits [MT, OT]:
@@ -1250,25 +1250,25 @@ zone [H2]:
 spot [H1]: (35.9, 35.9)
 spot [H2]: (26.0, 74.0)
 reveal [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
   aoe at (35.9, 35.9), r 10.0
   rock at (35.9, 35.9)
 reveal [H2]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (35.9, 35.9)
   rock at (64.1, 35.9), state burning
   aoe at (26.0, 74.0), r 10.0
   rock at (26.0, 74.0)
 hits [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
-hits [H2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+hits [H2]:
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
 party: MT (53.1, 10.0), OT (87.6, 51.8), H2 (26.0, 74.0), M1 (69.7, 32.5), M2 (67.5, 30.3), R1 (67.5, 27.3), R2 (69.7, 25.1), H1 (35.9, 35.9)
 
 ## Pattern 8
@@ -1384,8 +1384,8 @@ reveal [MT, OT]:
 reveal [M1, M2, R1, R2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
-  rock at (35.9, 35.9)
   aoe at (26.0, 74.0), r 10.0
+  rock at (35.9, 35.9)
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
 hits [MT, OT]:
@@ -1431,25 +1431,25 @@ zone [H2]:
 spot [H1]: (35.9, 35.9)
 spot [H2]: (26.0, 74.0)
 reveal [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
   aoe at (35.9, 35.9), r 10.0
   rock at (35.9, 35.9)
 reveal [H2]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (35.9, 35.9)
   rock at (64.1, 35.9), state burning
   aoe at (26.0, 74.0), r 10.0
   rock at (26.0, 74.0)
 hits [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
-hits [H2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+hits [H2]:
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
 party: MT (90.0, 46.9), OT (17.9, 54.6), H2 (26.0, 74.0), M1 (69.7, 32.5), M2 (67.5, 30.3), R1 (67.5, 27.3), R2 (69.7, 25.1), H1 (35.9, 35.9)
 
 ## Pattern 9
@@ -1565,8 +1565,8 @@ reveal [MT, OT]:
 reveal [M1, M2, R1, R2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
-  rock at (35.9, 35.9)
   aoe at (26.0, 74.0), r 10.0
+  rock at (35.9, 35.9)
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
 hits [MT, OT]:
@@ -1612,25 +1612,25 @@ zone [H2]:
 spot [H1]: (35.9, 35.9)
 spot [H2]: (26.0, 74.0)
 reveal [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
   aoe at (35.9, 35.9), r 10.0
   rock at (35.9, 35.9)
 reveal [H2]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (35.9, 35.9)
   rock at (64.1, 35.9), state burning
   aoe at (26.0, 74.0), r 10.0
   rock at (26.0, 74.0)
 hits [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
-hits [H2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+hits [H2]:
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
 party: MT (53.7, 81.3), OT (17.9, 54.6), H2 (26.0, 74.0), M1 (69.7, 32.5), M2 (67.5, 30.3), R1 (67.5, 27.3), R2 (69.7, 25.1), H1 (35.9, 35.9)
 
 ## Pattern 10
@@ -1746,8 +1746,8 @@ reveal [MT, OT]:
 reveal [M1, M2, R1, R2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
-  rock at (35.9, 35.9)
   aoe at (26.0, 74.0), r 10.0
+  rock at (35.9, 35.9)
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
 hits [MT, OT]:
@@ -1793,25 +1793,25 @@ zone [H2]:
 spot [H1]: (35.9, 35.9)
 spot [H2]: (26.0, 74.0)
 reveal [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
   aoe at (35.9, 35.9), r 10.0
   rock at (35.9, 35.9)
 reveal [H2]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (35.9, 35.9)
   rock at (64.1, 35.9), state burning
   aoe at (26.0, 74.0), r 10.0
   rock at (26.0, 74.0)
 hits [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
-hits [H2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+hits [H2]:
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
 party: MT (90.0, 46.9), OT (45.4, 82.1), H2 (26.0, 74.0), M1 (69.7, 32.5), M2 (67.5, 30.3), R1 (67.5, 27.3), R2 (69.7, 25.1), H1 (35.9, 35.9)
 
 ## Pattern 11
@@ -1927,8 +1927,8 @@ reveal [MT, OT]:
 reveal [M1, M2, R1, R2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
-  rock at (35.9, 35.9)
   aoe at (26.0, 74.0), r 10.0
+  rock at (35.9, 35.9)
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
 hits [MT, OT]:
@@ -1974,23 +1974,23 @@ zone [H2]:
 spot [H1]: (35.9, 35.9)
 spot [H2]: (26.0, 74.0)
 reveal [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (26.0, 74.0)
   rock at (64.1, 35.9), state burning
   aoe at (35.9, 35.9), r 10.0
   rock at (35.9, 35.9)
 reveal [H2]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   rock at (35.9, 35.9)
   rock at (64.1, 35.9), state burning
   aoe at (26.0, 74.0), r 10.0
   rock at (26.0, 74.0)
 hits [H1]:
-  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
   aoe at (26.0, 74.0), r 10.0
-hits [H2]:
   band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+hits [H2]:
   aoe at (35.9, 35.9), r 10.0
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
 party: MT (53.1, 10.0), OT (17.9, 54.6), H2 (26.0, 74.0), M1 (69.7, 32.5), M2 (67.5, 30.3), R1 (67.5, 27.3), R2 (69.7, 25.1), H1 (35.9, 35.9)
