@@ -243,8 +243,8 @@ zone:
     rule: 144 of 5041 grid points, #d6319d
 spot: (98.3, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 450.0
-reveal: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
-hits: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
+reveal: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
+hits: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 2
@@ -480,8 +480,8 @@ zone:
     rule: 144 of 5041 grid points, #0893bc
 spot: (1.7, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to -90.0
-reveal: poly pts (35.0, 100.0) (-15.0, 75.0) (-15.0, 0.0) (35.0, 0.0)
-hits: poly pts (35.0, 100.0) (-15.0, 75.0) (-15.0, 0.0) (35.0, 0.0)
+reveal: band at (-5.0, 80.0), to (39.7, -9.4), w 100.0
+hits: band at (-5.0, 80.0), to (39.7, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 3
@@ -698,8 +698,8 @@ zone:
     rule: 144 of 5041 grid points, #d6319d
 spot: (98.3, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 450.0
-reveal: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
-hits: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
+reveal: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
+hits: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 4
@@ -929,8 +929,8 @@ zone:
     rule: 144 of 5041 grid points, #d6319d
 spot: (98.3, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 450.0
-reveal: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
-hits: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
+reveal: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
+hits: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 5
@@ -1177,8 +1177,8 @@ zone:
     rule: 144 of 5041 grid points, #0893bc
 spot: (1.7, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to -90.0
-reveal: poly pts (35.0, 100.0) (-15.0, 75.0) (-15.0, 0.0) (35.0, 0.0)
-hits: poly pts (35.0, 100.0) (-15.0, 75.0) (-15.0, 0.0) (35.0, 0.0)
+reveal: band at (-5.0, 80.0), to (39.7, -9.4), w 100.0
+hits: band at (-5.0, 80.0), to (39.7, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 6
@@ -1414,8 +1414,8 @@ zone:
     rule: 144 of 5041 grid points, #d6319d
 spot: (98.3, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 450.0
-reveal: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
-hits: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
+reveal: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
+hits: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 7
@@ -1646,8 +1646,8 @@ zone:
     rule: 144 of 5041 grid points, #0893bc
 spot: (1.7, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to -90.0
-reveal: poly pts (35.0, 100.0) (-15.0, 75.0) (-15.0, 0.0) (35.0, 0.0)
-hits: poly pts (35.0, 100.0) (-15.0, 75.0) (-15.0, 0.0) (35.0, 0.0)
+reveal: band at (-5.0, 80.0), to (39.7, -9.4), w 100.0
+hits: band at (-5.0, 80.0), to (39.7, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 8
@@ -1888,8 +1888,8 @@ zone:
     rule: 169 of 5041 grid points, #1eea37
 spot: (1.7, 8.3)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to 270.0
-reveal: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
-hits: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
+reveal: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
+hits: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 9
@@ -2125,8 +2125,8 @@ zone:
     rule: 169 of 5041 grid points, #1eea37
 spot: (1.7, 8.3)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to 270.0
-reveal: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
-hits: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
+reveal: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
+hits: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 10
@@ -2353,8 +2353,8 @@ zone:
     rule: 144 of 5041 grid points, #d6319d
 spot: (98.3, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 450.0
-reveal: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
-hits: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
+reveal: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
+hits: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 11
@@ -2601,8 +2601,8 @@ zone:
     rule: 169 of 5041 grid points, #1eea37
 spot: (1.7, 8.3)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to 270.0
-reveal: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
-hits: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
+reveal: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
+hits: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 12
@@ -2835,8 +2835,8 @@ zone:
     rule: 169 of 5041 grid points, #ae70d3
 spot: (98.3, 8.3)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 90.0
-reveal: poly pts (65.0, 0.0) (115.0, 25.0) (115.0, 100.0) (65.0, 100.0)
-hits: poly pts (65.0, 0.0) (115.0, 25.0) (115.0, 100.0) (65.0, 100.0)
+reveal: band at (105.0, 20.0), to (60.3, 109.4), w 100.0
+hits: band at (105.0, 20.0), to (60.3, 109.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 13
@@ -3057,8 +3057,8 @@ zone:
     rule: 169 of 5041 grid points, #1eea37
 spot: (1.7, 8.3)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to 270.0
-reveal: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
-hits: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
+reveal: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
+hits: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 14
@@ -3298,8 +3298,8 @@ zone:
     rule: 144 of 5041 grid points, #0893bc
 spot: (1.7, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to -90.0
-reveal: poly pts (35.0, 100.0) (-15.0, 75.0) (-15.0, 0.0) (35.0, 0.0)
-hits: poly pts (35.0, 100.0) (-15.0, 75.0) (-15.0, 0.0) (35.0, 0.0)
+reveal: band at (-5.0, 80.0), to (39.7, -9.4), w 100.0
+hits: band at (-5.0, 80.0), to (39.7, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 15
@@ -3537,8 +3537,8 @@ zone:
     rule: 144 of 5041 grid points, #d6319d
 spot: (98.3, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 450.0
-reveal: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
-hits: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
+reveal: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
+hits: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 16
@@ -3778,8 +3778,8 @@ zone:
     rule: 169 of 5041 grid points, #1eea37
 spot: (1.7, 8.3)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to 270.0
-reveal: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
-hits: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
+reveal: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
+hits: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 17
@@ -4017,8 +4017,8 @@ zone:
     rule: 169 of 5041 grid points, #ae70d3
 spot: (98.3, 8.3)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 90.0
-reveal: poly pts (65.0, 0.0) (115.0, 25.0) (115.0, 100.0) (65.0, 100.0)
-hits: poly pts (65.0, 0.0) (115.0, 25.0) (115.0, 100.0) (65.0, 100.0)
+reveal: band at (105.0, 20.0), to (60.3, 109.4), w 100.0
+hits: band at (105.0, 20.0), to (60.3, 109.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 18
@@ -4254,8 +4254,8 @@ zone:
     rule: 169 of 5041 grid points, #ae70d3
 spot: (98.3, 8.3)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 90.0
-reveal: poly pts (65.0, 0.0) (115.0, 25.0) (115.0, 100.0) (65.0, 100.0)
-hits: poly pts (65.0, 0.0) (115.0, 25.0) (115.0, 100.0) (65.0, 100.0)
+reveal: band at (105.0, 20.0), to (60.3, 109.4), w 100.0
+hits: band at (105.0, 20.0), to (60.3, 109.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 19
@@ -4503,8 +4503,8 @@ zone:
     rule: 144 of 5041 grid points, #d6319d
 spot: (98.3, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 450.0
-reveal: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
-hits: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
+reveal: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
+hits: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 20
@@ -4732,8 +4732,8 @@ zone:
     rule: 144 of 5041 grid points, #d6319d
 spot: (98.3, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 450.0
-reveal: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
-hits: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
+reveal: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
+hits: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 21
@@ -4975,8 +4975,8 @@ zone:
     rule: 144 of 5041 grid points, #0893bc
 spot: (1.7, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to -90.0
-reveal: poly pts (35.0, 100.0) (-15.0, 75.0) (-15.0, 0.0) (35.0, 0.0)
-hits: poly pts (35.0, 100.0) (-15.0, 75.0) (-15.0, 0.0) (35.0, 0.0)
+reveal: band at (-5.0, 80.0), to (39.7, -9.4), w 100.0
+hits: band at (-5.0, 80.0), to (39.7, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 22
@@ -5208,8 +5208,8 @@ zone:
     rule: 169 of 5041 grid points, #1eea37
 spot: (1.7, 8.3)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to 270.0
-reveal: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
-hits: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
+reveal: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
+hits: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 23
@@ -5443,8 +5443,8 @@ zone:
     rule: 144 of 5041 grid points, #0893bc
 spot: (1.7, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to -90.0
-reveal: poly pts (35.0, 100.0) (-15.0, 75.0) (-15.0, 0.0) (35.0, 0.0)
-hits: poly pts (35.0, 100.0) (-15.0, 75.0) (-15.0, 0.0) (35.0, 0.0)
+reveal: band at (-5.0, 80.0), to (39.7, -9.4), w 100.0
+hits: band at (-5.0, 80.0), to (39.7, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 24
@@ -5685,8 +5685,8 @@ zone:
     rule: 169 of 5041 grid points, #ae70d3
 spot: (98.3, 8.3)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 90.0
-reveal: poly pts (65.0, 0.0) (115.0, 25.0) (115.0, 100.0) (65.0, 100.0)
-hits: poly pts (65.0, 0.0) (115.0, 25.0) (115.0, 100.0) (65.0, 100.0)
+reveal: band at (105.0, 20.0), to (60.3, 109.4), w 100.0
+hits: band at (105.0, 20.0), to (60.3, 109.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 25
@@ -5916,8 +5916,8 @@ zone:
     rule: 169 of 5041 grid points, #1eea37
 spot: (1.7, 8.3)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to 270.0
-reveal: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
-hits: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
+reveal: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
+hits: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 26
@@ -6158,8 +6158,8 @@ zone:
     rule: 144 of 5041 grid points, #d6319d
 spot: (98.3, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 450.0
-reveal: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
-hits: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
+reveal: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
+hits: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 27
@@ -6384,8 +6384,8 @@ zone:
     rule: 144 of 5041 grid points, #d6319d
 spot: (98.3, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 450.0
-reveal: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
-hits: poly pts (65.0, 100.0) (115.0, 75.0) (115.0, 0.0) (65.0, 0.0)
+reveal: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
+hits: band at (105.0, 80.0), to (60.3, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 28
@@ -6618,8 +6618,8 @@ zone:
     rule: 144 of 5041 grid points, #0893bc
 spot: (1.7, 91.7)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to -90.0
-reveal: poly pts (35.0, 100.0) (-15.0, 75.0) (-15.0, 0.0) (35.0, 0.0)
-hits: poly pts (35.0, 100.0) (-15.0, 75.0) (-15.0, 0.0) (35.0, 0.0)
+reveal: band at (-5.0, 80.0), to (39.7, -9.4), w 100.0
+hits: band at (-5.0, 80.0), to (39.7, -9.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 29
@@ -6849,8 +6849,8 @@ zone:
     rule: 169 of 5041 grid points, #ae70d3
 spot: (98.3, 8.3)
 cue: turn at (50.0, 50.0), r 17.0, from 270.0, to 90.0
-reveal: poly pts (65.0, 0.0) (115.0, 25.0) (115.0, 100.0) (65.0, 100.0)
-hits: poly pts (65.0, 0.0) (115.0, 25.0) (115.0, 100.0) (65.0, 100.0)
+reveal: band at (105.0, 20.0), to (60.3, 109.4), w 100.0
+hits: band at (105.0, 20.0), to (60.3, 109.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
 
 ## Pattern 30
@@ -7096,6 +7096,6 @@ zone:
     rule: 169 of 5041 grid points, #1eea37
 spot: (1.7, 8.3)
 cue: turn at (50.0, 50.0), r 17.0, from 90.0, to 270.0
-reveal: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
-hits: poly pts (35.0, 0.0) (-15.0, 25.0) (-15.0, 100.0) (35.0, 100.0)
+reveal: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
+hits: band at (-5.0, 20.0), to (39.7, 109.4), w 100.0
 party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you

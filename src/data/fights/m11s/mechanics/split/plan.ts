@@ -1,6 +1,9 @@
 // Arena Split: the platforms, the towers and the portals, where everyone resolves each round,
 // and the random rolls.
 
+import { addVec, angOf, leftOf, unit, zoneCenter } from "../../../../../lib/geometry";
+import type { Placed } from "../../../../../lib/mechanics/part";
+import type { Stack } from "../../../../../lib/mechanics/stackSpread";
 import { isTank, partyOf, ROLE_NAMES } from "../../../../../lib/party";
 import { pickOne, random, shuffle } from "../../../../../lib/random";
 import { assertEveryKey, byLp } from "../../../../../lib/roles";
@@ -305,4 +308,45 @@ export function randomStackWearer(role: Role, plan: SplitPlan): StackWearer {
   const mates = ROLE_NAMES.filter((x) => plan[x].side === plan[role].side);
   const who = pickOne(mates);
   return { who, end: plan[who].end };
+}
+/** Massive Meteor's two stacks: the four players of each platform, in close at the middle of its
+    inner edge (Hector's video, 16:40). */
+export const massiveStacks = (plan: SplitPlan): Stack[] =>
+  SIDES.map((side) => ({ at: zoneCenter(SPLIT_INNER[side]), players: ROLE_NAMES.filter((x) => plan[x].side === side) }));
+
+/* Arcadion Avalanche's slam (cactbot names its four casts by the safe corner: "NE Safe",
+   "SW Safe"...). BossMod gives a 40 x 40 yalm rect with no origin or angle, so where it lands is
+   the app's choice, from the telegraph in FFXIVSiggy's video (https://youtu.be/TWoeJotgc3U, 8:07)
+   as the owner read it: its edge runs from the platform's far corner closest to the boss to the
+   outer wall, AVALANCHE_CUT in from the far end (10 yalms, about 27 degrees). The far outer
+   corner is safe. */
+export const AVALANCHE_CUT = 25;
+/** The edges of the platform `back` that the slam's shape reads: the inner one by the boss, the
+    outer one at the wall, the end `safe` (far from his turn), the near end, and where the slam's
+    edge meets the outer wall. */
+export function avalancheEdges(back: SplitSide, safe: SplitEnd) {
+  const [x0, x1] = PLATFORM_X[back],
+    far = safe === "north" ? 0 : 100;
+  return {
+    inner: back === "west" ? x1 : x0,
+    outer: back === "west" ? x0 : x1,
+    far,
+    near: 100 - far,
+    cut: safe === "north" ? AVALANCHE_CUT : 100 - AVALANCHE_CUT,
+  };
+}
+/** Where the slam's rect lands on the platform `back`: it starts on the slam's edge and points
+    at the near end, so it covers all of the platform but the far outer corner. Its start is the
+    point of that edge halfway along the platform's shadow on it, so the rect's width covers both
+    walls. */
+export function avalancheSlam(back: SplitSide, safe: SplitEnd): Placed {
+  const { inner, outer, far, near, cut } = avalancheEdges(back, safe);
+  const from: Point = [inner, far],
+    along = unit([outer - inner, cut - far]),
+    // The near outer corner is the platform's furthest point along the edge.
+    reach = (outer - inner) * along[0] + (near - far) * along[1],
+    left = leftOf(along),
+    // The side of the edge the near end is on.
+    toNear: Point = left[1] * (near - far) > 0 ? left : [-left[0], -left[1]];
+  return { at: addVec(from, along, reach / 2), facing: angOf(toNear) };
 }
