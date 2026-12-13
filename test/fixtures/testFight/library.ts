@@ -6,6 +6,7 @@ import { CENTER, polar } from "../../../src/lib/geometry";
 import { baitAway } from "../../../src/lib/mechanics/baitAway";
 import { genericAOEs, groupedAOEs, standardAOEs } from "../../../src/lib/mechanics/genericAOEs";
 import { knockback } from "../../../src/lib/mechanics/knockback";
+import { lineOfSightAOE } from "../../../src/lib/mechanics/lineOfSightAOE";
 import { protean } from "../../../src/lib/mechanics/protean";
 import { sharedTankbuster } from "../../../src/lib/mechanics/sharedTankbuster";
 import { spread, stack } from "../../../src/lib/mechanics/stackSpread";
@@ -36,6 +37,7 @@ export const ABILITY = {
   bait: { shape: "circle", range: 3 },
   tankCleave: { shape: "cone", range: 30, angle: 90 },
   sharedCleave: { shape: "cone", range: 30, angle: 45 },
+  shockwave: { shape: "circle", range: 30 },
   cast: { shape: "single-target" },
   unsized: { shape: "unknown", text: "a cone of some size" },
 } as const satisfies Record<string, BossmodShape>;
@@ -344,6 +346,22 @@ export const knockbackScene = (role: Role): Scene =>
     },
   ]);
 
+/** A rock north of the boss; he sends out a hit that only its shadow blocks. */
+export const SIGHT_ROCK = { at: [50, 25] as Point, radius: 2 };
+export const sightScene = (role: Role): Scene =>
+  scene(role, "The boss sends out a test hit. Hide behind the rock.", [
+    {
+      question: "Click where you hide.",
+      answer: ["Behind the rock, north."],
+      ...lineOfSightAOE(ATTACK, { ability: ABILITY.shockwave, from: CENTER, blocker: SIGHT_ROCK }),
+    },
+    {
+      question: "Click your spot behind the rock.",
+      answer: ["Just behind the rock."],
+      ...lineOfSightAOE(ATTACK, { ability: ABILITY.shockwave, from: CENTER, blocker: SIGHT_ROCK, spot: [50, 10], reach: 5 }),
+    },
+  ]);
+
 const drill = (id: string, order: number, title: string, kind: Drill["kind"], build: (role: Role) => Scene): Drill => ({
   id,
   order,
@@ -366,6 +384,7 @@ export const LIBRARY_DRILLS: readonly Drill[] = [
   drill("t-lib-bait", 8, "Test Library Baits", "bait", baitScene),
   drill("t-lib-voidzone", 9, "Test Library Voidzone", "sequence", voidzoneScene),
   drill("t-lib-knockback", 10, "Test Library Knockback", "knockback", knockbackScene),
+  drill("t-lib-sight", 11, "Test Library Line of Sight", "sequence", sightScene),
 ];
 
 /** The test fight with the library's drills as its drills, for the safety checks. */

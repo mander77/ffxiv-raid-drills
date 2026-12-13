@@ -7,7 +7,9 @@ import * as M10S from "../../../src/data/fights/m10s/source.gen";
 import * as M11S from "../../../src/data/fights/m11s/source.gen";
 import { type BossmodShape, standardAttacks } from "../../../src/lib/attacks";
 import { type BuilderName, buildersOf } from "../../../src/lib/mechanics/components";
+import { lineOfSightAOE } from "../../../src/lib/mechanics/lineOfSightAOE";
 import { drawn, radiusOf } from "../../../src/lib/mechanics/part";
+import { raidwideCast, raidwideCastDelay, raidwideInstant } from "../../../src/lib/mechanics/unavoidableDamage";
 
 const FIGHTS = [
   ["m10s", M10S],
@@ -95,6 +97,28 @@ test("a voidzone's radius and a knockback's distance come from the fight's sourc
   for (const gen of [M10S, M11S])
     for (const [name, a] of Object.entries(gen.BOSSMOD_ABILITIES))
       if (buildersFor(a).includes("knockback")) assert.notEqual(a.shape, "unknown", name);
+});
+
+test("every raidwide of the fights' sources is taken by its builder", () => {
+  const BUILD = { raidwideCast, raidwideInstant, raidwideCastDelay } as const;
+  let found = 0;
+  for (const [id, gen] of FIGHTS)
+    for (const [name, ability] of Object.entries(gen.BOSSMOD_ABILITIES))
+      for (const builder of buildersFor(ability)) {
+        if (!(builder in BUILD)) continue;
+        const given = { name: `${id} ${name}`, note: "", ability, time: 1, hits: [{ time: 1, name }] };
+        assert.include(BUILD[builder as keyof typeof BUILD](given).cats, "raid", name);
+        found++;
+      }
+  assert.isAbove(found, 10);
+});
+
+test("every line of sight hit reaches the whole arena from the boss", () => {
+  const kit = standardAttacks(M11S.BOSSMOD_ARENA_HALF);
+  const shockwave = M11S.BOSSMOD_ABILITIES.Shockwave;
+  assert.include(buildersFor(shockwave), "lineOfSightAOE");
+  const part = lineOfSightAOE(kit, { ability: shockwave, from: [50, 50], blocker: { at: [40, 60], radius: M11S.BOSSMOD_LOS.cometRadius } });
+  assert.equal(part.hits.length, 1);
 });
 
 test("the fights' towers, stacks and spreads are found by their component", () => {

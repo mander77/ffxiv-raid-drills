@@ -306,7 +306,10 @@ src/lib/mechanics/   the shared mechanic library: builders that make a step's zo
                      (genericAOEs, standardAOEs, groupedAOEs), stackSpread.ts (stack, spread),
                      towers.ts (towers), protean.ts (protean), sharedTankbuster.ts
                      (sharedTankbuster), wildCharge.ts (wildCharge, lineStack), baitAway.ts
-                     (baitAway), voidzone.ts (voidzone), knockback.ts (knockback); part.ts holds
+                     (baitAway), voidzone.ts (voidzone), knockback.ts (knockback),
+                     lineOfSightAOE.ts (lineOfSightAOE), unavoidableDamage.ts (raidwideCast,
+                     raidwideInstant, raidwideCastDelay: a raidwide is a row of the ability list,
+                     with no step); part.ts holds
                      what they share (StepPart, areaAround, floorBut, the check at build),
                      components.ts the builder of each BossMod component (buildersOf)
 src/lib/spread.ts    spreads: spreadSpots, where the players who spread with no set spot stand, each

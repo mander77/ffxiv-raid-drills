@@ -19,7 +19,11 @@ export type BuilderName =
   | "lineStack"
   | "baitAway"
   | "voidzone"
-  | "knockback";
+  | "knockback"
+  | "lineOfSightAOE"
+  | "raidwideCast"
+  | "raidwideInstant"
+  | "raidwideCastDelay";
 
 /** Each BossMod component the library has a builder for, with its builders. */
 export const BUILDERS = {
@@ -59,6 +63,13 @@ export const BUILDERS = {
   VoidzoneAtCastTarget: ["voidzone"],
   Knockback: ["knockback"],
   KnockbackFromCastTarget: ["knockback"],
+  GenericLineOfSightAOE: ["lineOfSightAOE"],
+  CastLineOfSightAOE: ["lineOfSightAOE"],
+  RaidwideCast: ["raidwideCast"],
+  RaidwideCastDelay: ["raidwideCastDelay"],
+  RaidwideInstant: ["raidwideInstant"],
+  RaidwideMultiHit: ["raidwideInstant"],
+  RaidwideAfterNPCYell: ["raidwideInstant"],
 } as const satisfies Record<string, readonly BuilderName[]>;
 
 /** The builders for a BossMod component: none for a component the library does not build yet. */
