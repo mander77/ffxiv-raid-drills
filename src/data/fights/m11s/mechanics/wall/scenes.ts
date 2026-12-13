@@ -2,12 +2,14 @@
 // and for the party who only watches it.
 
 import { addVec, angOf, CENTER } from "../../../../../lib/geometry";
+import { standardAOEs } from "../../../../../lib/mechanics/genericAOEs";
 import { isTank, otherTank, partyBy } from "../../../../../lib/party";
 import { restSpot } from "../../../../../lib/rest";
 import { byTank } from "../../../../../lib/roles";
-import type { Boss, Drill, Point, Role, Scene } from "../../../../../types";
-import { REACH, WALL_SECOND_FACING, wallOfFire, wallTrail } from "../../attacks";
+import type { Boss, Drill, Point, Role, Scene, Step } from "../../../../../types";
+import { ATTACK, REACH, WALL_SECOND_FACING, wallOfFire, wallTrail } from "../../attacks";
 import { WALL_INVULN_RULE, WALL_NO_INVULN, WALL_OT_WAITS, WALL_SHARED_RULE } from "../../rules";
+import { bossmod } from "../../sources";
 import { BOSS } from "../shared";
 import { WALL_INVULN_TANKS, WALL_TANKS } from "./plan";
 import { WALL_STEP_OFF } from "./zones";
@@ -18,6 +20,30 @@ import { WALL_STEP_OFF } from "./zones";
 const followsMt =
   (spots: ReadonlyArray<Record<"MT" | "OT", Point>>) =>
   (n: number): Boss => ({ ...BOSS, f: angOf(addVec(spots[Math.min(n, spots.length - 1)].MT, [BOSS.x, BOSS.y], -1)) });
+
+/** The last step of both drills: the second line's fire trail goes off (BossMod's
+    FirewallExplosion, a StandardAOEs), and a tank steps off it to `spot`, his spot in plan.ts.
+    The builder draws the trail and fails at build if it hits the spot. The zone stays the
+    fight's own (WALL_STEP_OFF): max melee is the boss's reach, which no builder knows.
+    A builder's zone costs some milliseconds and the tests build this step many times, so each
+    spot's part is built once (the step has only the MT's and the OT's spot). */
+// TS note: Pick<Step, "zone" | ...> is a type with only those fields of Step.
+type StepOff = Pick<Step, "zone" | "stand" | "reveal" | "hits">;
+const STEP_OFF_PARTS = new Map<string, StepOff>();
+function stepOffTrail(spot: Point): StepOff {
+  const key = spot.join();
+  let part = STEP_OFF_PARTS.get(key);
+  if (!part) {
+    const { reveal, hits } = standardAOEs(ATTACK, {
+      ability: bossmod("WallExplosion"),
+      at: [{ at: CENTER, facing: WALL_SECOND_FACING }],
+      spot,
+    });
+    part = { zone: WALL_STEP_OFF, stand: spot, reveal, hits };
+    STEP_OFF_PARTS.set(key, part);
+  }
+  return part;
+}
 
 /** The second Great Wall of Fire: the tanks share each hit, with no invuln, so it is back for
     Heartbreak Kick (the owner, 2026-12-04). */
@@ -63,11 +89,8 @@ function wallOfFireScene(role: Role): Scene {
       },
       {
         question: "The second fire trail goes off on your line. Where do you go?",
-        zone: WALL_STEP_OFF,
-        stand: spot(2, role),
         answer: ["Step out of the line, back to his front.", "Its fire trail goes off a few seconds after the hit."],
-        reveal: [wallTrail(CENTER, WALL_SECOND_FACING)],
-        hits: [wallTrail(CENTER, WALL_SECOND_FACING)],
+        ...stepOffTrail(spot(2, role)),
         party: partyBy(role, (x) => (x === other ? spot(2, x) : restSpot(x, BOSS, REACH))),
       },
     ],
@@ -120,11 +143,8 @@ function invulnMtScene(): Scene {
       },
       {
         question: "The second fire trail goes off on your line. Where do you go?",
-        zone: WALL_STEP_OFF,
-        stand: invulnSpot(2, role),
         answer: ["Step out of the line, back to his front.", "Its fire trail goes off a few seconds after the hit."],
-        reveal: [wallTrail(CENTER, WALL_SECOND_FACING)],
-        hits: [wallTrail(CENTER, WALL_SECOND_FACING)],
+        ...stepOffTrail(invulnSpot(2, role)),
         party: partyBy(role, (x) => invulnSpot(2, x)),
       },
     ],
