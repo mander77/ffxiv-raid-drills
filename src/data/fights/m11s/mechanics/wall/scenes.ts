@@ -3,16 +3,16 @@
 
 import { addVec, angOf, CENTER } from "../../../../../lib/geometry";
 import { standardAOEs } from "../../../../../lib/mechanics/genericAOEs";
+import type { StepPart } from "../../../../../lib/mechanics/part";
 import { isTank, otherTank, partyBy } from "../../../../../lib/party";
 import { restSpot } from "../../../../../lib/rest";
 import { byTank } from "../../../../../lib/roles";
-import type { Boss, Drill, Point, Role, Scene, Step } from "../../../../../types";
+import type { Boss, Drill, Point, Role, Scene } from "../../../../../types";
 import { ATTACK, REACH, WALL_SECOND_FACING, wallOfFire, wallTrail } from "../../attacks";
 import { WALL_INVULN_RULE, WALL_NO_INVULN, WALL_OT_WAITS, WALL_SHARED_RULE } from "../../rules";
 import { bossmod } from "../../sources";
 import { BOSS } from "../shared";
 import { WALL_INVULN_TANKS, WALL_TANKS } from "./plan";
-import { WALL_STEP_OFF } from "./zones";
 
 /** The boss once n steps are done: he follows the MT (the owner, 2026-12-10), so he faces the MT's
     spot of the next step, or of the last one once they are all done. `spots` are the tanks' spots
@@ -23,23 +23,16 @@ const followsMt =
 
 /** The last step of both drills: the second line's fire trail goes off (BossMod's
     FirewallExplosion, a StandardAOEs), and a tank steps off it to `spot`, his spot in plan.ts.
-    The builder draws the trail and fails at build if it hits the spot. The zone stays the
-    fight's own (WALL_STEP_OFF): max melee is the boss's reach, which no builder knows.
-    A builder's zone costs some milliseconds and the tests build this step many times, so each
-    spot's part is built once (the step has only the MT's and the OT's spot). */
-// TS note: Pick<Step, "zone" | ...> is a type with only those fields of Step.
-type StepOff = Pick<Step, "zone" | "stand" | "reveal" | "hits">;
-const STEP_OFF_PARTS = new Map<string, StepOff>();
-function stepOffTrail(spot: Point): StepOff {
+    The builder draws the trail, makes the correct area around the spot (the ground the trail
+    misses) and fails at build if the trail hits the spot. A builder's zone costs some
+    milliseconds and the tests build this step many times, so each spot's part is built once (the
+    step has only the MT's and the OT's spot). */
+const STEP_OFF_PARTS = new Map<string, StepPart>();
+function stepOffTrail(spot: Point): StepPart {
   const key = spot.join();
   let part = STEP_OFF_PARTS.get(key);
   if (!part) {
-    const { reveal, hits } = standardAOEs(ATTACK, {
-      ability: bossmod("WallExplosion"),
-      at: [{ at: CENTER, facing: WALL_SECOND_FACING }],
-      spot,
-    });
-    part = { zone: WALL_STEP_OFF, stand: spot, reveal, hits };
+    part = standardAOEs(ATTACK, { ability: bossmod("WallExplosion"), at: [{ at: CENTER, facing: WALL_SECOND_FACING }], spot });
     STEP_OFF_PARTS.set(key, part);
   }
   return part;
