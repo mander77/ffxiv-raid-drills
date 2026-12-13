@@ -1,10 +1,10 @@
 // The towers builder, from BossMod's Towers.cs. BossMod's variants only say how the game shows a
 // tower (a cast, or the module's own code), so CastTowers and GenericTowers are one builder here.
 
-import type { PartySpots, Point, Role } from "../../types";
+import type { JobType, PartySpots, Point, Role } from "../../types";
 import type { BossmodShape } from "../attacks";
 import { dist } from "../geometry";
-import { isTank } from "../party";
+import { partyOf } from "../party";
 import { stackSpot } from "../partyRoute";
 import { type Attacks, areaAround, type Common, checked, missedBy, radiusOf, type StepPart } from "./part";
 
@@ -15,8 +15,8 @@ export interface Tower {
   soakers: readonly Role[];
   /** How many players it needs. Left out: as many as the strat sends. */
   soak?: number;
-  /** A tank tower: only tanks may soak it. */
-  tank?: boolean;
+  /** A role tower: only this job type may soak it. A tanks' tower is drawn as a tank tower. */
+  role?: JobType;
   /** Its own BossMod ability, when the towers of one step are not all one ability (BossMod's
       Tower has its own radius). Left out: the step's ability. */
   ability?: BossmodShape;
@@ -41,8 +41,8 @@ export function towers(
   for (const t of list) {
     const need = t.soak ?? t.soakers.length;
     if (t.soakers.length !== need) throw new Error(`towers: a tower for ${need} has ${t.soakers.length} soakers (${t.soakers.join(", ")})`);
-    const barred = t.soakers.find((who) => t.tank && !isTank(who));
-    if (barred) throw new Error(`towers: ${barred} may not soak a tank tower`);
+    const barred = t.soakers.find((who) => t.role && partyOf(who).jobType !== t.role);
+    if (barred) throw new Error(`towers: ${barred} may not soak a ${t.role} tower`);
   }
   const mine = list.filter((t) => t.soakers.includes(role));
   if (mine.length > 1) throw new Error(`towers: ${role} soaks ${mine.length} towers`);
@@ -59,7 +59,7 @@ export function towers(
   const zone = own ? areaAround(own.at, missedBy(hits), sized[list.indexOf(own)].r) : areaAround(spot ?? [0, 0], outside, reach);
   return checked("towers", {
     zone,
-    cue: list.map((t, i) => attack.tower(t.at, sized[i].range, t.soak ?? t.soakers.length, t.tank)),
+    cue: list.map((t, i) => attack.tower(t.at, sized[i].range, t.soak ?? t.soakers.length, t.role === "Tank")),
     reveal: [...also],
     hits,
     party,
