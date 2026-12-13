@@ -93,9 +93,11 @@ test("the area's rule agrees with its drawn outline at every point, near the spo
     ...ATTACK.fromBossmod(ABILITY.cleave, [50, 50], 30),
     ...ATTACK.fromBossmod(ABILITY.laneWest, [15, 0], 180),
   ];
+  // The last spot is on the wall, so some of its rays have no length.
   for (const spot of [
     [46, 58],
     [40.3, 71.7],
+    [0, 50],
   ] as Point[]) {
     const zone = areaAround(spot, missedBy(hits));
     if (!("fn" in zone) || !("poly" in zone.show[0])) throw new Error("a drawn rule zone");
