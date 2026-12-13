@@ -9,7 +9,9 @@ import { drawnMatchesRule } from "../../zones";
 test("spread: the step's spread, a circle on every player, and the others at their spots", () => {
   const part = spread(ATTACK, { ability: ABILITY.spread, role: "H1", spots: PLAN.spread });
   assert.deepEqual(part.spread, { r: 12 });
-  assert.equal(part.reveal.length, 8);
+  assert.equal(part.reveal.length, 7, "every other player's circle, on their spot");
+  // Your own circle is on you: it is drawn where you clicked, not on the plan's spot.
+  assert.deepEqual(part.revealOnSpot?.([22, 52]), [{ t: "aoe", x: 22, y: 52, r: 12 }]);
   assert.equal(part.hits.length, 7, "every circle but yours must miss you");
   assert.deepEqual(part.party?.MT, PLAN.spread.MT);
   assert.notProperty(part.party, "H1");
@@ -35,10 +37,28 @@ test("spread: players who carry no circle may stand together, out of every circl
   const tank = spread(ATTACK, { ability: ABILITY.spread, role: "MT", spots, on });
   assert.deepEqual(tank.spread, { r: 12, on });
   assert.equal(tank.reveal.length, 6, "no circle on a tank");
+  assert.isUndefined(tank.revealOnSpot, "nor on you, a tank");
   assert.isTrue(inZone(PLAN.spreadNoTanks.OT, tank.zone), "beside the other tank");
   assert.isFalse(inZone([30, 20], tank.zone), "in M1's circle");
   const melee = spread(ATTACK, { ability: ABILITY.spread, role: "M1", spots, on });
   assert.isFalse(inZone([40, 14], melee.zone), "your circle would reach a tank");
+});
+
+test("spread: a spread with a head icon shows its spread marker on each player, yours on you", () => {
+  // As BossMod's SpreadFromIcon: the game puts the spread marker on every player it goes on.
+  const part = spread(ATTACK, { ability: { ...ABILITY.spread, components: ["SpreadFromIcon"] }, role: "H1", spots: PLAN.spread });
+  assert.deepEqual(part.reveal.filter((o) => o.t === "target").length, 7);
+  assert.deepEqual(part.revealOnSpot?.([22, 52]), [
+    { t: "aoe", x: 22, y: 52, r: 12 },
+    { t: "target", x: 22, y: 52 },
+  ]);
+  assert.isFalse(
+    part.hits.some((o) => o.t === "target"),
+    "a marker is not an attack",
+  );
+  // A spread the game puts on cast targets (SpreadFromCastTargets) has no marker.
+  const plain = spread(ATTACK, { ability: { ...ABILITY.spread, components: ["SpreadFromCastTargets"] }, role: "H1", spots: PLAN.spread });
+  assert.isFalse([...plain.reveal, ...(plain.revealOnSpot?.([22, 52]) ?? [])].some((o) => o.t === "target"));
 });
 
 test("spread: a spot inside another player's spread, or a missing spot, fails at build", () => {
