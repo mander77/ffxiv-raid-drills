@@ -648,7 +648,10 @@ rebase, run CI or approve a preview again when `main` moves.
   component (`source.gen.ts` lists each ability's `components`; `buildersOf` gives the builder).
   The fight gives the ability and each role's spot from its `plan.ts`; the builder makes the
   zone, `reveal`, `hits` and `spread`, and fails at build when a spot stands in an attack of
-  its own step. A zone with a shape of its own stays hand-written in the fight's `zones.ts`.
+  its own step. What lands on a player (a stack's or a spread's circle, and its marker when
+  BossMod puts a head icon on them) the builder draws on you where you clicked (`revealOnSpot`)
+  and on each other player's spot; what lands on the floor (AOEs, towers) stays where it lands.
+  A zone with a shape of its own stays hand-written in the fight's `zones.ts`.
   A new builder goes in the file named after BossMod's file, with its test in
   `test/lib/mechanics/` on the test fight's `library.ts`. `test/data/fights/mechanics.test.ts`
   checks the builders against the abilities of every fight's sources.
