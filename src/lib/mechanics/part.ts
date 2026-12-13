@@ -10,7 +10,7 @@
 import type { CircleZone, Overlay, Point, PolyShape, RectZone, Step, Zone } from "../../types";
 import { nearestTo } from "../areas";
 import type { BossmodShape, standardAttacks } from "../attacks";
-import { attackHits, CENTER, dist, inArena, inPoly, leftOf, polar, unit } from "../geometry";
+import { angOf, attackHits, CENTER, dist, inArena, inPoly, leftOf, polar, unit } from "../geometry";
 
 /** A fight's standard attacks, drawn to its arena (`standardAttacks(BOSSMOD_ARENA_HALF)`). A
     builder draws its attacks with them, so a size in yalms is to scale. */
@@ -90,8 +90,25 @@ export function areaAround(spot: Point, open: (p: Point) => boolean, reach = FAR
   const poly = ends.map((d, deg) => polar(deg, d, spot));
   // Between two rays the outline is a straight edge, so the rule also asks `open`: a sliver of
   // an attack between two rays is never correct.
-  return { fn: (p) => dist(p, spot) < 1e-9 || (inPoly(p, poly) && open(p)), label: spot, show: [{ poly }] };
+  return { fn: (p) => dist(p, spot) < 1e-9 || (inRays(p, spot, poly) && open(p)), label: spot, show: [{ poly }] };
 }
+
+/** True when p is inside an outline drawn one ray per degree from `spot` (areaAround): the same
+    answer as inPoly, but it looks only at the two rays p lies between, so the many calls a zone
+    gets (placing the party in it, the tests) stay fast. */
+function inRays(p: Point, spot: Point, poly: readonly Point[]): boolean {
+  const along = angOf([p[0] - spot[0], p[1] - spot[1]]),
+    deg = Math.floor(along);
+  const a = poly[deg % 360],
+    b = poly[(deg + 1) % 360];
+  // p is inside when it is on the spot's side of the edge from a to b. A point on or next to the
+  // edge, or on a ray, asks inPoly, so the answer there is the same too.
+  const side = (q: Point): number => (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0]);
+  const mine = side(p) * side(spot);
+  return Math.abs(mine) < ON_EDGE || Number.isInteger(along) ? inPoly(p, poly) : mine > 0;
+}
+/** How close to an outline's edge a point is asked of inPoly (a squared area, in arena units). */
+const ON_EDGE = 1e-6;
 
 /** How many points a round hole is drawn with. */
 const ROUND = 72;
