@@ -5,7 +5,7 @@
 // lives in the file named after BossMod's: `towers` in towers.ts, from Towers.cs. A fight gives a
 // builder what is its own: the BossMod ability (its size), where the attack lands, and each
 // role's spot, from its plan.ts. The builder makes the rest: the step's correct zone, what the
-// arena shows on the click (`reveal`), the attacks that must miss you (`hits`), and for a spread
+// arena shows on the click (`reveal`, and `revealOnSpot` for what lands on you), the attacks that must miss you (`hits`), and for a spread
 // its `spread`. So the safety tests of a fight (answers, spread, reveal) hold by construction.
 import type { CircleZone, Overlay, Point, PolyShape, RectZone, Step, Zone } from "../../types";
 import { nearestTo } from "../areas";
@@ -27,7 +27,7 @@ export interface Placed {
     `{ question, answer, ...towers(ATTACK, {...}) }`. */
 // TS note: Pick<Step, "zone" | ...> is a type with only those fields of Step, and Required<...>
 // makes each of them mandatory. The `&` joins it with the fields that stay optional.
-export type StepPart = Required<Pick<Step, "zone" | "reveal" | "hits">> & Pick<Step, "cue" | "party" | "spread">;
+export type StepPart = Required<Pick<Step, "zone" | "reveal" | "hits">> & Pick<Step, "cue" | "party" | "spread" | "revealOnSpot">;
 
 /** What every builder takes besides its own fields. */
 export interface Common {

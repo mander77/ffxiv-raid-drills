@@ -44,7 +44,7 @@ export const PLAN = {
   partyStack: [50, 72],
   lightPartyStacks: { 1: [28, 50], 2: [72, 50] },
   pairStacks: [
-    { at: [25, 25], players: ["MT", "R1"] },
+    { at: [25, 25], players: ["MT", "R1"], on: "MT" },
     { at: [75, 25], players: ["OT", "R2"] },
     { at: [25, 75], players: ["H1", "M1"] },
     { at: [75, 75], players: ["H2", "M2"] },
