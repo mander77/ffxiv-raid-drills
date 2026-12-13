@@ -1,0 +1,97 @@
+import { assert, test } from "vitest";
+import { dist, inZone } from "../../../src/lib/geometry";
+import { spread, stack } from "../../../src/lib/mechanics/stackSpread";
+import { ROLE_NAMES } from "../../../src/lib/party";
+import type { Point } from "../../../src/types";
+import { ABILITY, ATTACK, PLAN } from "../../fixtures/testFight/library";
+import { drawnMatchesRule } from "../../zones";
+
+test("spread: the step's spread, a circle on every player, and the others at their spots", () => {
+  const part = spread(ATTACK, { ability: ABILITY.spread, role: "H1", spots: PLAN.spread });
+  assert.deepEqual(part.spread, { r: 12 });
+  assert.equal(part.reveal.length, 8);
+  assert.equal(part.hits.length, 7, "every circle but yours must miss you");
+  assert.deepEqual(part.party?.MT, PLAN.spread.MT);
+  assert.notProperty(part.party, "H1");
+});
+
+test("spread: the zone is around your spot, a spread from every other player", () => {
+  const { zone } = spread(ATTACK, { ability: ABILITY.spread, role: "H1", spots: PLAN.spread });
+  assert.isTrue(inZone(PLAN.spread.H1, zone));
+  assert.isTrue(inZone([5, 50], zone), "as far as the spread allows");
+  for (const who of ROLE_NAMES) if (who !== "H1") assert.isFalse(inZone(PLAN.spread[who], zone));
+  assert.isFalse(inZone([26, 38], zone), "within M1's spread");
+  drawnMatchesRule(zone);
+});
+
+test("spread: a reach keeps the zone near your spot", () => {
+  const { zone } = spread(ATTACK, { ability: ABILITY.spread, role: "H1", spots: PLAN.spread, reach: 6 });
+  assert.deepEqual(zone, { c: PLAN.spread.H1, r: 6 });
+});
+
+test("spread: players who carry no circle may stand together, out of every circle", () => {
+  const spots = { ...PLAN.spread, ...PLAN.spreadNoTanks };
+  const on = ROLE_NAMES.filter((who) => who !== "MT" && who !== "OT");
+  const tank = spread(ATTACK, { ability: ABILITY.spread, role: "MT", spots, on });
+  assert.deepEqual(tank.spread, { r: 12, on });
+  assert.equal(tank.reveal.length, 6, "no circle on a tank");
+  assert.isTrue(inZone(PLAN.spreadNoTanks.OT, tank.zone), "beside the other tank");
+  assert.isFalse(inZone([30, 20], tank.zone), "in M1's circle");
+  const melee = spread(ATTACK, { ability: ABILITY.spread, role: "M1", spots, on });
+  assert.isFalse(inZone([40, 14], melee.zone), "your circle would reach a tank");
+});
+
+test("spread: a spot inside another player's spread, or a missing spot, fails at build", () => {
+  const close = { ...PLAN.spread, H1: [30, 36] as Point };
+  assert.throws(
+    () => spread(ATTACK, { ability: ABILITY.spread, role: "H1", spots: close }),
+    "spread: the spot (30.0, 36.0) is in an attack",
+  );
+  assert.throws(() => spread(ATTACK, { ability: ABILITY.spread, role: "H1", spots: { MT: [50, 20] } }), "spread: no spot for H1");
+  assert.throws(() => spread(ATTACK, { ability: ABILITY.cast, role: "H1", spots: PLAN.spread }), "not a circle");
+});
+
+test("stack: a party stack is one stack of eight, and everyone stands with you", () => {
+  const part = stack(ATTACK, { ability: ABILITY.stack, role: "R2", stacks: [{ at: PLAN.partyStack, players: ROLE_NAMES }] });
+  assert.deepEqual(part.zone, { c: PLAN.partyStack, r: 10 });
+  assert.deepEqual(part.reveal, [{ t: "aoe", x: 50, y: 72, r: 10 }]);
+  assert.deepEqual(part.hits, [], "your own stack is the one you take");
+  assert.equal(Object.keys(part.party ?? {}).length, 7);
+  assert.equal(part.party?.MT, "you");
+});
+
+test("stack: with several stacks, yours is your zone and the others must miss you", () => {
+  const part = stack(ATTACK, { ability: ABILITY.stack, role: "H1", stacks: PLAN.pairStacks, min: 2, max: 2 });
+  assert.deepEqual(part.zone, { c: [25, 75], r: 10 });
+  assert.equal(part.reveal.length, 4);
+  assert.equal(part.hits.length, 3);
+  assert.equal(part.party?.M1, "you");
+  const mt = part.party?.MT;
+  if (!mt || mt === "you") throw new Error("MT stands in their own stack");
+  assert.isBelow(dist(mt, [25, 25]), 10, "in the other stack's circle");
+});
+
+test("stack: where two stacks overlap, only the part of yours outside the other is correct", () => {
+  const stacks = [
+    { at: [40, 50] as Point, players: ["MT", "H1"] as const },
+    { at: [56, 50] as Point, players: ["OT", "H2"] as const },
+  ];
+  const { zone } = stack(ATTACK, { ability: ABILITY.stack, role: "MT", stacks });
+  assert.isTrue(inZone([36, 50], zone));
+  assert.isFalse(inZone([48, 50], zone), "in both stacks");
+  drawnMatchesRule(zone);
+});
+
+test("stack: a player in no stack or in two, or a stack of the wrong size, fails at build", () => {
+  const pairs = PLAN.pairStacks;
+  assert.throws(() => stack(ATTACK, { ability: ABILITY.stack, role: "MT", stacks: pairs.slice(1) }), "stack: MT is in 0 stacks, not 1");
+  assert.throws(
+    () => stack(ATTACK, { ability: ABILITY.stack, role: "MT", stacks: [...pairs, pairs[0]] }),
+    "stack: MT is in 2 stacks, not 1",
+  );
+  assert.throws(
+    () => stack(ATTACK, { ability: ABILITY.stack, role: "MT", stacks: pairs, min: 4 }),
+    "stack: a stack of 2 (MT, R1), outside 4 to Infinity",
+  );
+  assert.throws(() => stack(ATTACK, { ability: ABILITY.stack, role: "MT", stacks: [{ at: [50, 50], players: ["MT"] }] }), "a stack of 1");
+});

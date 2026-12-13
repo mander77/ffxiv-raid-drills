@@ -300,6 +300,13 @@ src/lib/random.ts    seeded random (random, withSeed; withPartSeed, one stream p
                      fight), pattern codes (newCode, isCode), shuffle
 src/lib/geometry.ts  arena geometry: the arena's CENTER, zones, rotation, inZone, thrownTo (where a
                      knockback lands)
+src/lib/mechanics/   the shared mechanic library: builders that make a step's zone, reveal, hits and
+                     spread from a fight's BossMod ability and each role's spot. One file per BossMod
+                     component file, each builder named after its component: genericAOEs.ts
+                     (genericAOEs, standardAOEs, groupedAOEs), stackSpread.ts (stack, spread),
+                     towers.ts (towers); part.ts holds what they share (StepPart, areaAround,
+                     floorBut, the check at build), components.ts the builder of each BossMod
+                     component (buildersOf). No fight uses them yet
 src/lib/spread.ts    spreads: spreadSpots, where the players who spread with no set spot stand, each
                      a spread from the others (a free-for-all's correct area is cut in stepZone)
 src/lib/areas.ts     correct areas drawn one ray at a time (rayArea, cutOut, crossCircle, toEdge,
@@ -392,6 +399,10 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      a free-for-all spread, rocks, tethers, a split arena, a crowd mechanic, a
                      turned arena, a pick, variants, a puddle drop, a knockback, a boss who jumps
                      and pieces that spawn), so no engine test checks a part on M11S alone;
+                     test/fixtures/testFight/library.ts holds its mechanics built with the
+                     mechanic library (its plan, abilities and one drill per builder file), which
+                     the tests in test/lib/mechanics/ read, and library.test.ts runs the safety
+                     checks on them;
                      test/fixtures/testFight.test.ts fails when one is missing, and its list of
                      the optional fields of Step, Scene and FightSeg fails the type check when a
                      new one is not on it; its TEST_ENTRY is its catalogue entry, for a component that reads
@@ -632,6 +643,15 @@ rebase, run CI or approve a preview again when `main` moves.
   `cue` of that step or an earlier one. Draw it in `reveal`, never as a cue.
 - The player marks are always the top layer of an arena picture.
 - New attack sizes go in the fight's `attacks.ts`, not in a drill or a picture.
+- The mechanic library (`src/lib/mechanics/`): a step that is a standard mechanic (attacks to
+  stand out of, a stack, a spread, towers) is built by the builder named after its BossMod
+  component (`source.gen.ts` lists each ability's `components`; `buildersOf` gives the builder).
+  The fight gives the ability and each role's spot from its `plan.ts`; the builder makes the
+  zone, `reveal`, `hits` and `spread`, and fails at build when a spot stands in an attack of
+  its own step. A zone with a shape of its own stays hand-written in the fight's `zones.ts`.
+  A new builder goes in the file named after BossMod's file, with its test in
+  `test/lib/mechanics/` on the test fight's `library.ts`. `test/data/fights/mechanics.test.ts`
+  checks the builders against the abilities of every fight's sources.
 - A mechanic folder: each area of a fight in its `mechanics/` is a folder, whatever its size,
   with the same files (`mechanics/dance/` is the smallest, `mechanics/split/` the largest):
   - `plan.ts`: the types, the fixed spots, who goes where, and the random rolls.
