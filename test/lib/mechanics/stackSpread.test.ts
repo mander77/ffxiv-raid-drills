@@ -54,7 +54,9 @@ test("spread: a spot inside another player's spread, or a missing spot, fails at
 test("stack: a party stack is one stack of eight, and everyone stands with you", () => {
   const part = stack(ATTACK, { ability: ABILITY.stack, role: "R2", stacks: [{ at: PLAN.partyStack, players: ROLE_NAMES }] });
   assert.deepEqual(part.zone, { c: PLAN.partyStack, r: 10 });
-  assert.deepEqual(part.reveal, [{ t: "aoe", x: 50, y: 72, r: 10 }]);
+  assert.deepEqual(part.reveal, [], "no other stack to show");
+  // Your own stack is on you: it is drawn where you clicked, not on the plan's spot.
+  assert.deepEqual(part.revealOnSpot?.([46, 70]), [{ t: "aoe", x: 46, y: 70, r: 10 }]);
   assert.deepEqual(part.hits, [], "your own stack is the one you take");
   assert.equal(Object.keys(part.party ?? {}).length, 7);
   assert.equal(part.party?.MT, "you");
@@ -63,12 +65,20 @@ test("stack: a party stack is one stack of eight, and everyone stands with you",
 test("stack: with several stacks, yours is your zone and the others must miss you", () => {
   const part = stack(ATTACK, { ability: ABILITY.stack, role: "H1", stacks: PLAN.pairStacks, min: 2, max: 2 });
   assert.deepEqual(part.zone, { c: [25, 75], r: 10 });
-  assert.equal(part.reveal.length, 4);
   assert.equal(part.hits.length, 3);
+  assert.deepEqual(part.reveal, part.hits, "the other three stacks show, each on its spot");
+  assert.lengthOf(part.revealOnSpot?.([27, 77]) ?? [], 1, "and yours on you");
   assert.equal(part.party?.M1, "you");
-  const mt = part.party?.MT;
-  if (!mt || mt === "you") throw new Error("MT stands in their own stack");
-  assert.isBelow(dist(mt, [25, 25]), 10, "in the other stack's circle");
+  // The player a stack is on stands on its spot, and their partner beside them. With nobody named,
+  // both stand around the spot.
+  const ot = part.party?.OT;
+  if (!ot || ot === "you") throw new Error("OT stands in their own stack");
+  assert.isAbove(dist(ot, [75, 25]), 2.4, "beside the spot");
+  assert.deepEqual(part.party?.MT, [25, 25]);
+  const r1 = part.party?.R1;
+  if (!r1 || r1 === "you") throw new Error("R1 stands in their own stack");
+  assert.isAbove(dist(r1, [25, 25]), 2.4, "not on MT's mark");
+  assert.isBelow(dist(r1, [25, 25]), 10, "in their stack's circle");
 });
 
 test("stack: where two stacks overlap, only the part of yours outside the other is correct", () => {
@@ -94,4 +104,8 @@ test("stack: a player in no stack or in two, or a stack of the wrong size, fails
     "stack: a stack of 2 (MT, R1), outside 4 to Infinity",
   );
   assert.throws(() => stack(ATTACK, { ability: ABILITY.stack, role: "MT", stacks: [{ at: [50, 50], players: ["MT"] }] }), "a stack of 1");
+  assert.throws(
+    () => stack(ATTACK, { ability: ABILITY.stack, role: "MT", stacks: [{ at: [50, 50], players: ["MT", "OT"], on: "H1" }] }),
+    "H1 is not in the stack they are on",
+  );
 });
