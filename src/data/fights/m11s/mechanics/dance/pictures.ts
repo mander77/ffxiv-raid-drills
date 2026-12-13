@@ -108,7 +108,8 @@ export const DANCE_PICTURES: Partial<Record<string, (role: Role) => Picture>> = 
     });
     return {
       ...d,
-      after: [...d.hits, you(role, pairDrawn(own))],
+      // Every pair's stack: the step shows the other three, and yours is on you.
+      after: [...d.hits, eyeOfTheHurricane(pairDrawn(own)), you(role, pairDrawn(own))],
       options: [
         pair(own, d.zone),
         pair(oth, d2.zone),
