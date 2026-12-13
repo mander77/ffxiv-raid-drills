@@ -15,8 +15,9 @@
 //   its triggers (what each callout says, and which mechanics have random parts, for the draft of
 //   a new fight; the site does not read them).
 // - bossmod.mjs: BossMod's module folder for the fight: every attack's size and shape, the boss's
-//   hitbox and the arena, from the enums and module files. Its mechanic files hold positions and
-//   safe spots (for the draft too).
+//   hitbox and the arena, from the enums and module files, and the BossMod components that build
+//   each ability (the shared mechanic library, src/lib/mechanics/, has a builder for each
+//   component). Its mechanic files hold positions and safe spots (for the draft too).
 // - states.mjs: BossMod's state list for the fight (<module>States.cs): the boss's states in
 //   fight order, grouped by phase block, with their delays and the components they turn on and
 //   off (for the draft; cactbot stays the source of every time, and
@@ -35,7 +36,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { fillShapes, parseBossmod, parseMechanics, parseVoidzones } from "./import/bossmod.mjs";
+import { addComponents, fillShapes, parseBossmod, parseMechanics, parseVoidzones } from "./import/bossmod.mjs";
 import { parseCactbot, parseTriggers } from "./import/cactbot.mjs";
 import { generate, generateExtra } from "./import/generate.mjs";
 import { parseStates } from "./import/states.mjs";
@@ -120,6 +121,7 @@ export async function importFight(fight, s = readSources(fight)) {
     Object.assign(bossmod.voidzones, parseVoidzones(text));
   }
   fillShapes(bossmod.abilities, mechanics);
+  addComponents(bossmod.abilities, [...parseMechanics(moduleText), ...mechanics.flatMap((m) => m.classes)]);
   const statesPath = `${folder}/${name}States.cs`;
   const states = { path: statesPath, phases: parseStates(await get(s.bossmod.repo, statesPath)) };
   const parsers = await extrasOf(fight, s);

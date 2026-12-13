@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { assert, test } from "vitest";
 // @ts-expect-error: a plain Node.js script with no type declarations.
-import { fillShapes, parseBossmod, parseMechanics, parseVoidzones } from "../../scripts/import/bossmod.mjs";
+import { addComponents, fillShapes, parseBossmod, parseMechanics, parseVoidzones } from "../../scripts/import/bossmod.mjs";
 // @ts-expect-error: a plain Node.js script with no type declarations.
 import { parseTriggers } from "../../scripts/import/cactbot.mjs";
 // @ts-expect-error: a plain Node.js script with no type declarations.
@@ -140,6 +140,36 @@ test("a shape the enums leave out comes from the one class that names it, in ful
   });
   assert.equal(out.Two.shape, "unknown", "two sizes: the sources do not say which");
   assert.equal(out.Lost.shape, "unknown", "no class names it");
+});
+
+test("each ability gets the BossMod components of the classes that name it", () => {
+  const classes = parseMechanics(
+    [
+      "class Towers(BossModule module) : Components.CastTowers(module, AID.Tower, 4);",
+      "class TowerKnockback(BossModule module) : Components.KnockbackFromCastTarget(module, AID.Tower, 23);",
+      "class WeaponsAOE(BossModule module) : Components.GenericAOEs(module, AID.Axe)",
+      "{",
+      "}",
+      "class SecondWeaponsAOE(BossModule module) : WeaponsAOE(module)",
+      "{",
+      "    void Cast() => Use(AID.Scythe);",
+      "}",
+      "class Hints(BossModule module) : BossComponent(module)",
+      "{",
+      "    void Cast() => Use(AID.Scythe, AID.Scythe);",
+      "}",
+      "public class Fight(ModuleInit init) : BossModule(init, new(100, 100), new ArenaBoundsSquare(20))",
+      "{",
+      "    void Cast() => Use(AID.Lost);",
+      "}",
+    ].join("\n"),
+  );
+  const cast = { id: "B5F5", from: "Helper->self", cast: 0, shape: "circle", range: 4 };
+  const out = addComponents({ Tower: cast, Axe: cast, Scythe: cast, Lost: cast }, classes);
+  assert.deepEqual(out.Tower.components, ["CastTowers", "KnockbackFromCastTarget"]);
+  assert.deepEqual(out.Axe.components, ["GenericAOEs"]);
+  assert.deepEqual(out.Scythe.components, ["GenericAOEs", "BossComponent"], "a class built on a class of the module takes its component");
+  assert.notProperty(out.Lost, "components", "only the module's own class names it");
 });
 
 test("an ability with no shape BossMod states keeps its text", () => {
