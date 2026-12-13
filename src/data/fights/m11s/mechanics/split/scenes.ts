@@ -1,9 +1,12 @@
 // Arena Split, Massive Meteor and Arcadion Avalanche: the scenes, with their text and what they draw.
 
 import type { Band } from "../../../../../lib/attacks";
-import { addVec, attackHits, CENTER, dist, inZone, zoneCenter } from "../../../../../lib/geometry";
+import { attackHits, CENTER, dist, inZone, zoneCenter } from "../../../../../lib/geometry";
+import { baitAway } from "../../../../../lib/mechanics/baitAway";
 import { groupedAOEs } from "../../../../../lib/mechanics/genericAOEs";
+import { knockback } from "../../../../../lib/mechanics/knockback";
 import { stack } from "../../../../../lib/mechanics/stackSpread";
+import { type Tower, towers } from "../../../../../lib/mechanics/towers";
 import { partyBy, ROLE_NAMES } from "../../../../../lib/party";
 import { stackSpot } from "../../../../../lib/partyRoute";
 import { random } from "../../../../../lib/random";
@@ -16,6 +19,7 @@ import type {
   PartySpot,
   PartySpots,
   Point,
+  Puddle,
   Role,
   Scene,
   Step,
@@ -24,23 +28,19 @@ import type {
 } from "../../../../../types";
 import {
   ATTACK,
-  FLATLINER_KNOCKBACK,
   fireBreath,
-  flatlinerThrow,
   isStretched,
   LINE_PORTAL_OUT,
   MAJESTIC_PUDDLE,
   PLATFORM_X,
   soakTower,
-  TOWER_KNOCKBACK,
-  TOWER_R,
   towerHit,
-  towerThrow,
   wrathLine,
 } from "../../attacks";
 import { AVALANCHE_RULE, FLATLINER_RULE, massiveRule } from "../../rules";
+import { BOSSMOD_SPLIT } from "../../source.gen";
 import { bossmod } from "../../sources";
-import { BOSS } from "../shared";
+import { BOSS, partOf } from "../shared";
 import {
   avalancheEdges,
   avalancheSlam,
@@ -89,6 +89,7 @@ import {
 } from "./plan";
 import {
   clearOf,
+  flatlinerLands,
   flatlinerSpot,
   flatlinerSpotOf,
   INNER_STRIP,
@@ -104,6 +105,7 @@ import {
   tetherBest,
   tetherSpot,
   towerHalf,
+  towerLands,
   WALL_STRIP,
 } from "./zones";
 
@@ -118,16 +120,39 @@ const FLATLINER_NE = ["Close to the boss, on his east side, a little north.", "Y
 const LINEUP_NW = ["West platform (light party 1), north end.", "Tanks and ranged go north."];
 const LINEUP_NE = ["East platform (light party 2), north end.", "Tanks and ranged go north."];
 const SPLIT_TOWERS: Overlay[] = SPLIT_TOWER_SPOTS.map((p) => soakTower(p, SPLIT_SOAK));
-/** What your tower step shows after the answer: the four towers going off (Explosion) and your
-    knockback, from the best spot of your tower. The other three towers must miss you. */
-function towerReveal(side: SplitSide, end: SplitEnd, knock: Knock): Pick<Step, "reveal" | "hits"> {
-  const c = SPLIT_TOWER[side][end],
-    best = addVec(c, knockDir(side, end, knock), TOWER_R / 2);
-  return {
-    reveal: [...SPLIT_TOWER_SPOTS.map(towerHit), ...towerThrow(c, best)],
-    hits: SPLIT_TOWER_SPOTS.filter((p) => p !== c).map(towerHit),
-  };
+/** Your tower step, from the library: the towers (towers), each soaked by the players `assigned`
+    sends there, and your tower's knockback (knockback), which throws you from where you click.
+    The step shows all four towers going off (Explosion); the three that are not yours must miss
+    you. The zone stays M11S's own (towerHalf): the part of your tower that throws you `knock`. */
+function towerStep(
+  role: Role,
+  side: SplitSide,
+  end: SplitEnd,
+  knock: Knock,
+  assigned: Record<Role, Quad>,
+): Pick<Step, "knock" | "reveal" | "revealOnSpot" | "hits"> {
+  const list: Tower[] = SPLIT_TOWER_SPOTS.map((at) => {
+    const q = QUADS.find(({ sd, e }) => SPLIT_TOWER[sd][e] === at);
+    // No count: the Avalanche Learn picture rolls a plan that may not fill each tower with two.
+    return { at, soakers: ROLE_NAMES.filter((x) => assigned[x].side === q?.sd && assigned[x].end === q?.e) };
+  });
+  const soaked = partOf(["splitTowers", role, list.map((t) => t.soakers)], () =>
+    towers(ATTACK, { ability: bossmod("ExplosionTower"), role, towers: list }),
+  );
+  const half = towerHalf(side, end, knock);
+  const thrown = partOf(["splitTowerKnock", role, side, end, knock], () =>
+    knockback(ATTACK, {
+      from: SPLIT_TOWER[side][end],
+      distance: BOSSMOD_SPLIT.towerKnockback,
+      role,
+      spots: { [role]: "fn" in half ? half.label : zoneCenter(half) },
+      land: towerLands(side, end, knock),
+    }),
+  );
+  return { knock: thrown.knock, reveal: SPLIT_TOWER_SPOTS.map(towerHit), revealOnSpot: thrown.revealOnSpot, hits: soaked.hits };
 }
+/** The four quadrants, in the order of SIDES, then ENDS. */
+const QUADS = SIDES.flatMap((sd) => ENDS.map((e) => ({ sd, e })));
 const quadrant = (side: SplitSide, end: SplitEnd): string => (end === "north" ? "N" : "S") + (side === "west" ? "W" : "E");
 /** Your mark on the arena, where you stood at the end of the last tethers and markers: the outer
     corner at that end of the platform, clear of its tower and of the tower's label. */
@@ -275,11 +300,35 @@ const otherBreaths = (r: SplitRound): Band[] => markersAtLineup(r).map((p) => fi
 function otherMarkers(r: SplitRound): Overlay[] {
   return markersWho(r).map(({ p }) => ({ ...fireBreath(CENTER, p), faint: true }));
 }
+/** Your best spot with a marker, without a tether. */
+const yourMarkerSpot = (r: SplitRound): Point =>
+  markerSpots(r).find(({ sd, e }) => sd === r.side && e === r.end)?.p ?? markerCorner(r.side, r.end, r.covered);
 /** Your own Fire Breath, without a tether: through your best spot. */
-const yourBreath = (r: SplitRound): Band => {
-  const mine = markerSpots(r).find(({ sd, e }) => sd === r.side && e === r.end);
-  return fireBreath(CENTER, mine ? mine.p : markerCorner(r.side, r.end, r.covered));
-};
+const yourBreath = (r: SplitRound): Band => fireBreath(CENTER, yourMarkerSpot(r));
+/** The lines at the lineup (the library's baitAway): each tether's Majestic Meteowrath from its
+    portal through its player, and each marker's Fire Breath from the boss through theirs. You
+    stand at `at` with your own, from your `portal` or, without a tether, from the boss. The
+    others' lines must miss you. */
+function lineupHits(role: Role, r: SplitRound, at: Point, portal: Point | null): Overlay[] {
+  const wrath = bossmod("MajesticMeteowrathRect"),
+    others = othersAtLineup(r),
+    markers = markersWho(r).map(({ who, p }) => {
+      if (!who) throw new Error("Arena Split: a Fire Breath marker with no player");
+      return { who, p };
+    });
+  return partOf(["lineup", role, at, portal, others, markers], () =>
+    baitAway(ATTACK, {
+      ability: bossmod("FireBreathRect"),
+      role,
+      baits: [
+        portal ? { on: role, from: portal, ability: wrath } : { on: role, from: CENTER },
+        ...others.map(({ who, portal: from }) => ({ on: who, from, ability: wrath })),
+        ...markers.map(({ who }) => ({ on: who, from: CENTER })),
+      ],
+      spots: { [role]: at, ...Object.fromEntries([...others, ...markers].map(({ who, p }) => [who, p])) },
+    }),
+  ).hits;
+}
 
 /** Why a lineup spot at p is not correct, as one sentence, for the screen after an incorrect click:
     the wrong platform or end, the third puddle, the portal lines, another marker's Fire Breath or
@@ -382,7 +431,8 @@ export function splitRound(role: Role, r: SplitRound): Scene {
         : `${pair.who} walked to the other end.`
       : "Your end is where you got knocked.";
   // Before your first answer you stand where the towers threw you, like the others.
-  const party = roundParty(role, r, knocked, pair?.who);
+  const party = roundParty(role, r, knocked, pair?.who),
+    puddle = majesticDrop(role, side);
   const you: MarkOverlay = {
     t: "mark",
     x: party.you[0],
@@ -428,7 +478,7 @@ export function splitRound(role: Role, r: SplitRound): Scene {
             {
               question: "Where do you bait the first puddle?",
               zone: SPLIT_INNER[side],
-              drop: MAJESTIC_PUDDLE,
+              drop: puddle,
               cue: [yourEnd],
               party: party.first,
               answer: ["In close, at the middle of the platform's inner edge.", "Bait the puddles with the party."],
@@ -438,7 +488,7 @@ export function splitRound(role: Role, r: SplitRound): Scene {
             {
               question: "No tether. Where do you go?",
               zone: SPLIT_INNER[side],
-              drop: MAJESTIC_PUDDLE,
+              drop: puddle,
               cue: [yourEnd],
               party: party.first,
               answer: ["In close, at the middle of the platform's inner edge.", "Bait Fire Breath and the first puddle there."],
@@ -447,14 +497,14 @@ export function splitRound(role: Role, r: SplitRound): Scene {
       {
         question: "Second puddle?",
         zoneFrom: next,
-        drop: MAJESTIC_PUDDLE,
+        drop: puddle,
         party: party.puddle(1),
         answer: ["Just outside the first puddle, toward the " + end + " end.", whyEnd, "Stay tight against the inner edge."],
       },
       {
         question: "Third puddle?",
         zoneFrom: next,
-        drop: MAJESTIC_PUDDLE,
+        drop: puddle,
         party: party.puddle(2),
         answer: ["Just outside the second puddle, toward the " + end + " end again.", "Stay tight against the inner edge."],
       },
@@ -478,7 +528,7 @@ export function splitRound(role: Role, r: SplitRound): Scene {
               ...otherWraths(r),
               ...otherMarkers(r),
             ],
-            hits: [...otherWraths(r), ...otherBreaths(r)],
+            hits: lineupHits(role, r, tetherBest(side, end, covered), portal),
             party: party.lineup,
             answer: [
               "The " + end + " wall, just outside the portal lines.",
@@ -494,7 +544,7 @@ export function splitRound(role: Role, r: SplitRound): Scene {
             whyNot: lineupWhyNot(r, null),
             cue: portalLinePortals(side, covered, r.lineEnd ?? "north"),
             reveal: [...portalLines(side, covered), yourBreath(r), ...otherWraths(r), ...otherMarkers(r)],
-            hits: [...otherWraths(r), ...otherBreaths(r)],
+            hits: lineupHits(role, r, yourMarkerSpot(r), null),
             party: party.lineup,
             answer: [
               "The wall-side corner of waymark " + wm.n + ", out of the portal lines.",
@@ -507,6 +557,23 @@ export function splitRound(role: Role, r: SplitRound): Scene {
   };
   // Every tether resolves at the last step: each one's line goes off (Majestic Meteowrath).
   return { ...sc, tethers: { ...sc.tethers, resolveStep: sc.steps.length - 1 } };
+}
+
+/** A Majestic Meteor puddle (the library's baitAway with `drop`): one drops on every player in
+    turn and stays on the floor. Its spot is where you bait the first one, the middle of your
+    platform's inner edge. */
+function majesticDrop(role: Role, side: SplitSide): Puddle {
+  const { drop } = partOf(["majesticDrop", role, side], () =>
+    baitAway(ATTACK, {
+      ability: bossmod("MajesticMeteorAOE"),
+      role,
+      baits: ROLE_NAMES.map((on) => ({ on })),
+      spots: { [role]: zoneCenter(SPLIT_INNER[side]) },
+      drop: bossmod("MajesticMeteorAOE").cast,
+    }),
+  );
+  if (!drop) throw new Error("Majestic Meteor drops no puddle");
+  return drop;
 }
 
 /** "east", "south"...: the way a unit vector points. */
@@ -558,8 +625,7 @@ export function firstTowersScene(role: Role, tether: { portal: Point } | null, e
       {
         question: "Where in your tower do you stand?",
         zoneFrom: () => towerHalf(home, end, knock),
-        knock: { from: at, dist: TOWER_KNOCKBACK },
-        ...towerReveal(home, end, knock),
+        ...towerStep(role, home, end, knock, firstTowers()),
         party: towers.party,
         partyKnock: towers.from,
         answer: [
@@ -613,8 +679,7 @@ export function splitTowers(role: Role, { side, end, tether, endsSide, plans }: 
       {
         question: "Which tower, and which side of it?",
         zoneFrom: () => towerHalf(side, end, knock),
-        knock: { from: SPLIT_TOWER[side][end], dist: TOWER_KNOCKBACK },
-        ...towerReveal(side, end, knock),
+        ...towerStep(role, side, end, knock, r1),
         party: towers.party,
         partyKnock: towers.from,
         answer: [...towerAnswer(side, end, knock, tether !== null), "Your tower is in the quadrant you ended in."],
@@ -708,7 +773,8 @@ export function avalancheScene(role: Role, { side, end, face, swing, plan }: Ava
     r2 = splitPlans(role, t1, randomPath(role, pathT1).you1, { side, end }).r2;
   }
   const land = (q: Quad): Quad => (q.side === back ? { side: back, end: otherEnd(q.end) } : { side: back, end: q.end });
-  const towers = towerParty(role, { ...r2, [role]: { side, end, tether: false } }, (x) => land(x === role ? { side, end } : r2[x]));
+  const assigned = { ...r2, [role]: { side, end, tether: false } },
+    towers = towerParty(role, assigned, (x) => land(x === role ? { side, end } : r2[x]));
   const f = face === "west" ? 270 : 90,
     dir = (f === 270) === (swing === "north") ? 1 : -1;
   // His turn: half a circle around him, 17 units out, with an arrowhead at its end. The app's choice.
@@ -745,8 +811,7 @@ export function avalancheScene(role: Role, { side, end, face, swing, plan }: Ava
         party: towers.party,
         partyKnock: towers.from,
         zoneFrom: () => towerHalf(side, end, side === back ? "along" : "across"),
-        knock: { from: SPLIT_TOWER[side][end], dist: TOWER_KNOCKBACK },
-        ...towerReveal(side, end, side === back ? "along" : "across"),
+        ...towerStep(role, side, end, side === back ? "along" : "across", assigned),
         answer: [
           side === back
             ? "The " + way(knockDir(side, end, "along")) + " side of the " + quadrant(side, end) + " tower: stay on this platform."
@@ -779,6 +844,21 @@ export function avalancheScene(role: Role, { side, end, face, swing, plan }: Ava
   };
 }
 
+/** Flatliner's knockback (the library's knockback), out from the arena's center, which throws you
+    from where you click. The zone stays M11S's own (flatlinerSpot): close to the boss, where the
+    throw lands you in your lineup spot. */
+const flatliner = (role: Role, side: SplitSide, end: SplitEnd): Pick<Step, "knock" | "revealOnSpot"> => {
+  const { knock, revealOnSpot } = partOf(["flatliner", role], () =>
+    knockback(ATTACK, {
+      from: CENTER,
+      distance: BOSSMOD_SPLIT.flatlinerKnockback,
+      role,
+      spots: { [role]: flatlinerSpotOf(role) },
+      land: flatlinerLands(side, end),
+    }),
+  );
+  return { knock, revealOnSpot };
+};
 /** Practice's Arena Split: Lineup (m-split-line). */
 export const lineupDrill: Drill["build"] = (role) => {
   const home = homeSide(role),
@@ -797,8 +877,7 @@ export const lineupDrill: Drill["build"] = (role) => {
       {
         question: "Flatliner is coming. Where do you stand?",
         zone: flatlinerSpot(home, end),
-        knock: { from: CENTER, dist: FLATLINER_KNOCKBACK },
-        revealOnSpot: flatlinerThrow,
+        ...flatliner(role, home, end),
         party: partyBy(role, (x) => (x === pair ? "you" : flatlinerSpotOf(x))),
         answer: byRole(role, {
           H1: FLATLINER_WEST,

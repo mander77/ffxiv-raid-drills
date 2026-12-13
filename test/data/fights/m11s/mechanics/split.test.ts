@@ -402,18 +402,20 @@ test("each Arena Split tower shows how many players soak it, as its drill says",
   }
 });
 
-test("each Arena Split tower step shows the four towers going off and your knockback after the answer", () => {
+test("each Arena Split tower step shows the four towers going off, and your knockback from your click", () => {
   for (const id of ["m-split-tower", "m-split-towers2", "m-avalanche"]) {
     const d = drillById(id);
     for (const v of d.variants ?? [null]) {
       const step = d.build("H1", v).steps[0],
         reveal = step.reveal ?? [];
       assert.equal(reveal.filter((o) => o.t === "aoe").length, 4, `${id} ${v}: the four towers go off`);
-      const push = reveal.filter((o) => o.t === "knockback");
+      assert.ok(step.knock, `${id} ${v}: a knockback step`);
+      // Your knockback is drawn from where you click in your tower.
+      const from = step.knock.from,
+        click: Point = [from[0] + TOWER_R / 2, from[1]],
+        push = (step.revealOnSpot?.(click) ?? []).filter((o) => o.t === "knockback");
       assert.equal(push.length, 1, `${id} ${v}: your knockback`);
-      assert.ok(step.knock && push[0].t === "knockback", `${id} ${v}: a knockback step`);
-      const from = step.knock.from;
-      assert.isBelow(Math.hypot(push[0].x - from[0], push[0].y - from[1]), TOWER_R, `${id} ${v}: it starts in your tower`);
+      assert.ok(push[0].t === "knockback" && push[0].x === click[0] && push[0].y === click[1], `${id} ${v}: it starts where you click`);
       assert.equal(step.hits?.length, 3, `${id} ${v}: only the other towers must miss you`);
     }
   }

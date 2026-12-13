@@ -299,6 +299,12 @@ const knockedFrom = (c: Point, p: Point): Point => thrownTo(c, TOWER_KNOCKBACK, 
     spot must be to have a clear way out: the app's choice. */
 const LAND_MARGIN = 2.5,
   TOWER_CORE = 1;
+/** Where the tower at (side, end) must throw you to send you `knock`: the landing rule of its
+    knockback (landsWell). */
+export const towerLands =
+  (side: SplitSide, end: SplitEnd, knock: Knock) =>
+  (q: Point): boolean =>
+    landsWell(side, end, knock, q);
 /** True when a landing at q is where `knock` must send you from the tower at (side, end): on the
     other platform, or on yours at its other end. Off the platforms you fall. */
 function landsWell(side: SplitSide, end: SplitEnd, knock: Knock, q: Point): boolean {
@@ -331,8 +337,7 @@ export const flatlinerSpotOf = (x: Role): Point => {
 export function flatlinerSpot(side: SplitSide, end: SplitEnd = "south"): Zone {
   const known = FLATLINER_ZONES.get(side + end);
   if (known) return known;
-  const [x0, y0, x1, y1] = lineupZone(side, end).rect;
-  const lands = (q: Point): boolean => q[0] >= x0 + LAND_MARGIN && q[0] <= x1 - LAND_MARGIN && q[1] >= y0 && q[1] <= y1;
+  const lands = flatlinerLands(side, end);
   const fn = (p: Point): boolean => {
     const r = dist(p, CENTER);
     return r > 0.5 && r <= MELEE_R && lands(thrownTo(CENTER, FLATLINER_KNOCKBACK, p));
@@ -358,3 +363,8 @@ export function flatlinerSpot(side: SplitSide, end: SplitEnd = "south"): Zone {
   return zone;
 }
 const FLATLINER_ZONES = new Map<string, Zone>();
+/** Where Flatliner must throw you: inside your lineup spot, clear of the platform's sides. */
+export function flatlinerLands(side: SplitSide, end: SplitEnd = "south"): (q: Point) => boolean {
+  const [x0, y0, x1, y1] = lineupZone(side, end).rect;
+  return (q) => q[0] >= x0 + LAND_MARGIN && q[0] <= x1 - LAND_MARGIN && q[1] >= y0 && q[1] <= y1;
+}

@@ -114,7 +114,7 @@ test("Arena Split: each Majestic Meteor puddle goes off at its cactbot hit", { t
           assert.equal(seg.due[0], cactbot("--Fire Breath Markers--", i + 1), `${seg.title}: wait until the markers`);
         }
         seg.scene.steps.slice(k, k + 3).forEach((st, j) => {
-          assert.equal(st.drop, MAJESTIC_PUDDLE, `${seg.title}: puddle ${j + 1}`);
+          assert.deepEqual(st.drop, MAJESTIC_PUDDLE, `${seg.title}: puddle ${j + 1}`);
           assert.closeTo(seg.due[k + j] + MAJESTIC_PUDDLE.life, hits[j], 0.05, `${seg.title}: puddle ${j + 1} goes off`);
         });
         assert.isUndefined(seg.scene.steps[k + 3].drop);
