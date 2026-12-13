@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { dist, inZone } from "../../../src/lib/geometry";
+import { dist, inPoly, inZone } from "../../../src/lib/geometry";
 import { areaAround, checked, drawn, floorBut, missedBy, radiusOf } from "../../../src/lib/mechanics/part";
 import type { Overlay, Point } from "../../../src/types";
 import { ABILITY, ATTACK } from "../../fixtures/testFight/library";
@@ -85,4 +85,25 @@ test("a part whose spot is in one of its own attacks fails at build, with the at
   );
   const part = { zone: { c: [80, 50] as Point, r: 4 }, reveal: [hit], hits: [hit] };
   assert.equal(checked("towers", part), part);
+});
+
+test("the area's rule agrees with its drawn outline at every point, near the spot and far off", () => {
+  const hits: Overlay[] = [
+    { t: "aoe", x: 62, y: 50, r: 8 },
+    ...ATTACK.fromBossmod(ABILITY.cleave, [50, 50], 30),
+    ...ATTACK.fromBossmod(ABILITY.laneWest, [15, 0], 180),
+  ];
+  for (const spot of [
+    [46, 58],
+    [40.3, 71.7],
+  ] as Point[]) {
+    const zone = areaAround(spot, missedBy(hits));
+    if (!("fn" in zone) || !("poly" in zone.show[0])) throw new Error("a drawn rule zone");
+    const { poly } = zone.show[0];
+    for (let y = 0; y <= 100; y += 0.5)
+      for (let x = 0; x <= 100; x += 0.5) {
+        const p: Point = [x, y];
+        assert.equal(zone.fn(p), dist(p, spot) < 1e-9 || (inPoly(p, poly) && missedBy(hits)(p)), `at (${x}, ${y})`);
+      }
+  }
 });
