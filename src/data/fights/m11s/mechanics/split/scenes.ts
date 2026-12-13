@@ -136,9 +136,9 @@ function towerStep(
     // No count: the Avalanche Learn picture rolls a plan that may not fill each tower with two.
     return { at, soakers: ROLE_NAMES.filter((x) => assigned[x].side === q?.sd && assigned[x].end === q?.e) };
   });
-  const soaked = partOf(["splitTowers", role, list.map((t) => t.soakers)], () =>
-    towers(ATTACK, { ability: bossmod("ExplosionTower"), role, towers: list }),
-  );
+  // The hits are the three towers that are not yours, the same whoever soaks them, so the part is
+  // kept for your tower alone: the full fight soaks the towers in many orders.
+  const soaked = partOf(["splitTowers", role, side, end], () => towers(ATTACK, { ability: bossmod("ExplosionTower"), role, towers: list }));
   const half = towerHalf(side, end, knock);
   const thrown = partOf(["splitTowerKnock", role, side, end, knock], () =>
     knockback(ATTACK, {
@@ -305,30 +305,33 @@ const yourMarkerSpot = (r: SplitRound): Point =>
   markerSpots(r).find(({ sd, e }) => sd === r.side && e === r.end)?.p ?? markerCorner(r.side, r.end, r.covered);
 /** Your own Fire Breath, without a tether: through your best spot. */
 const yourBreath = (r: SplitRound): Band => fireBreath(CENTER, yourMarkerSpot(r));
-/** The lines at the lineup (the library's baitAway): each tether's Majestic Meteowrath from its
-    portal through its player, and each marker's Fire Breath from the boss through theirs. You
-    stand at `at` with your own, from your `portal` or, without a tether, from the boss. The
-    others' lines must miss you. */
-function lineupHits(role: Role, r: SplitRound, at: Point, portal: Point | null): Overlay[] {
+/** The other players' lines at the lineup (the library's baitAway): each tether's Majestic
+    Meteowrath from its portal through its player, and each marker's Fire Breath from the boss
+    through theirs. They must miss you where you stand, at `at`. Your own line is drawn by the
+    step's reveal and the lineup zones are M11S's own, so only these hits are used. */
+function lineupHits(role: Role, r: SplitRound, at: Point): Overlay[] {
   const wrath = bossmod("MajesticMeteowrathRect"),
     others = othersAtLineup(r),
     markers = markersWho(r).map(({ who, p }) => {
       if (!who) throw new Error("Arena Split: a Fire Breath marker with no player");
       return { who, p };
     });
-  return partOf(["lineup", role, at, portal, others, markers], () =>
+  return partOf(["lineup", role, at, others, markers], () =>
     baitAway(ATTACK, {
       ability: bossmod("FireBreathRect"),
       role,
       baits: [
-        portal ? { on: role, from: portal, ability: wrath } : { on: role, from: CENTER },
         ...others.map(({ who, portal: from }) => ({ on: who, from, ability: wrath })),
         ...markers.map(({ who }) => ({ on: who, from: CENTER })),
       ],
       spots: { [role]: at, ...Object.fromEntries([...others, ...markers].map(({ who, p }) => [who, p])) },
+      // The full fight builds many lineups, and the area is not used, so it reaches only a unit.
+      reach: LINEUP_REACH,
     }),
   ).hits;
 }
+/** How far the unused area of a lineup part reaches, in units: the app's choice. */
+const LINEUP_REACH = 1;
 
 /** Why a lineup spot at p is not correct, as one sentence, for the screen after an incorrect click:
     the wrong platform or end, the third puddle, the portal lines, another marker's Fire Breath or
@@ -528,7 +531,7 @@ export function splitRound(role: Role, r: SplitRound): Scene {
               ...otherWraths(r),
               ...otherMarkers(r),
             ],
-            hits: lineupHits(role, r, tetherBest(side, end, covered), portal),
+            hits: lineupHits(role, r, tetherBest(side, end, covered)),
             party: party.lineup,
             answer: [
               "The " + end + " wall, just outside the portal lines.",
@@ -544,7 +547,7 @@ export function splitRound(role: Role, r: SplitRound): Scene {
             whyNot: lineupWhyNot(r, null),
             cue: portalLinePortals(side, covered, r.lineEnd ?? "north"),
             reveal: [...portalLines(side, covered), yourBreath(r), ...otherWraths(r), ...otherMarkers(r)],
-            hits: lineupHits(role, r, yourMarkerSpot(r), null),
+            hits: lineupHits(role, r, yourMarkerSpot(r)),
             party: party.lineup,
             answer: [
               "The wall-side corner of waymark " + wm.n + ", out of the portal lines.",
