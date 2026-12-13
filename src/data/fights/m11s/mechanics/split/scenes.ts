@@ -635,8 +635,7 @@ export function massiveScene(role: Role, side: SplitSide, w: StackWearer, plan: 
     IN = 8;
   // The four on each platform stack in close at its inner edge: one stack a platform.
   const stacks = massiveStacks(plan);
-  const part = stack(ATTACK, { ability: bossmod("MassiveMeteorStack"), role, stacks, min: 4, max: 4 });
-  const [x, y] = zoneCenter(SPLIT_INNER[side]);
+  const part = stack(ATTACK, { ability: bossmod("MassiveMeteorStack"), role, stacks, min: 4, max: 4, hits: MASSIVE_HITS });
   const on: MarkOverlay = {
     t: "mark",
     x: side === "west" ? PLATFORM_X.west[0] + IN : PLATFORM_X.east[1] - IN,
@@ -661,8 +660,6 @@ export function massiveScene(role: Role, side: SplitSide, w: StackWearer, plan: 
         ...part,
         // The zone on a platform is M11S's own: the middle of its inner edge, not the whole circle.
         zone: SPLIT_INNER[side],
-        // Your platform's stack keeps its marker, with its five hits.
-        reveal: [...part.reveal, { t: "stackMark", x, y, n: MASSIVE_HITS }],
         answer: [
           "In close, at the middle of the platform's inner edge.",
           "All four on the platform stack, so the melee can hit the boss.",

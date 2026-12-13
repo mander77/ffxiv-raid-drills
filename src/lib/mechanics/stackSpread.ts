@@ -4,11 +4,20 @@
 // SpreadFromCastTargets); a component that holds both (GenericStackSpread, CastStackSpread) is
 // one call of each.
 
-import type { PartySpots, Point, Role } from "../../types";
+import type { Overlay, PartySpots, Point, Role } from "../../types";
 import type { BossmodShape } from "../attacks";
 import { dist } from "../geometry";
 import { stackSpot } from "../partyRoute";
 import { type Attacks, areaAround, type Common, checked, missedBy, radiusOf, type StepPart } from "./part";
+
+/** BossMod's stack components that put a head icon, the stack marker, on the player the stack
+    goes on. A stack of the others (StackWithCastTargets) has no marker. */
+const ICON_COMPONENTS: readonly string[] = ["StackWithIcon", "IconStackSpread"];
+
+/** A BossMod ability as a fight's source.gen.ts lists it: its shape, and the components that
+    use it. */
+// TS note: the `&` adds an optional field to every shape of the union.
+export type StackAbility = BossmodShape & { components?: readonly string[] };
 
 /** One stack: where it is, and the players the strat puts in it. */
 export interface Stack {
@@ -24,14 +33,16 @@ export interface Stack {
     eight; pair stacks are four of two; light party, role and platform stacks are two of four.
     Your zone is your stack's circle, out of every other stack. A stack is on its players, so your
     own circle is drawn on you, where you clicked (`revealOnSpot`), and each other stack's on its
-    spot. It fails at build when you are in no stack or in two, or
+    spot. When the ability's component puts a head icon on the player (StackWithIcon), each stack
+    also shows its stack marker, yours on you; `hits` is how many times it hits, when more than
+    once. It fails at build when you are in no stack or in two, or
     when a stack is smaller than `min` or larger than `max`, or when its `on` is not one of its
     players. */
 export function stack(
   attack: Attacks,
-  given: Common & { ability: BossmodShape; role: Role; stacks: readonly Stack[]; min?: number; max?: number },
+  given: Common & { ability: StackAbility; role: Role; stacks: readonly Stack[]; min?: number; max?: number; hits?: number },
 ): StepPart {
-  const { ability, role, stacks, min = 2, max = Number.POSITIVE_INFINITY, also = [] } = given;
+  const { ability, role, stacks, min = 2, max = Number.POSITIVE_INFINITY, hits: n, also = [] } = given;
   const r = radiusOf(attack, ability, "stack");
   const mine = stacks.filter((s) => s.players.includes(role));
   if (mine.length !== 1) throw new Error(`stack: ${role} is in ${mine.length} stacks, not 1`);
@@ -40,12 +51,25 @@ export function stack(
   for (const s of stacks)
     if (s.players.length < min || s.players.length > max)
       throw new Error(`stack: a stack of ${s.players.length} (${s.players.join(", ")}), outside ${min} to ${max}`);
+  const marked = ability.components?.some((c) => ICON_COMPONENTS.includes(c)) ?? false;
   const circle = (at: Point) => attack.circle(at, ability.shape === "circle" ? ability.range : 0);
-  const hits = [...stacks.filter((s) => s !== own).map((s) => circle(s.at)), ...also];
+  // A stack as the arena shows it: its circle, and its marker when it has one.
+  const drawnAt = (at: Point): Overlay[] => [
+    circle(at),
+    ...(marked ? [{ t: "stackMark" as const, x: at[0], y: at[1], ...(n ? { n } : {}) }] : []),
+  ];
+  const others = stacks.filter((s) => s !== own);
+  const hits = [...others.map((s) => circle(s.at)), ...also];
   const party: PartySpots = {};
   for (const s of stacks)
     for (const who of s.players) if (who !== role) party[who] = s === own ? "you" : who === s.on ? s.at : stackSpot(who, s.at);
-  return checked("stack", { zone: areaAround(own.at, missedBy(hits), r), reveal: hits, revealOnSpot: (p) => [circle(p)], hits, party });
+  return checked("stack", {
+    zone: areaAround(own.at, missedBy(hits), r),
+    reveal: [...others.flatMap((s) => drawnAt(s.at)), ...also],
+    revealOnSpot: drawnAt,
+    hits,
+    party,
+  });
 }
 
 /** A spread (BossMod's Spread: a target and a radius). The fight gives every player's spot, from

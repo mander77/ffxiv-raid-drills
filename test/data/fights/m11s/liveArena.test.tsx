@@ -341,15 +341,16 @@ test("Massive Meteor: the stack marker shows on its player, then the stack goes 
   const after = render(
     <LiveArena scene={scene} quarterTurns={0} results={[{ spot: p, correct: true, zone: z, drop: null }]} showLast hint={false} />,
   );
-  // The player with the marker stands with you, or it is you.
-  const at = after.container
-    .querySelector(".stackmk")
-    ?.getAttribute("transform")
-    ?.match(/translate\(([\d.]+) ([\d.]+)\)/);
-  assert.ok(at, "the marker moves to the stack");
-  assert.isBelow(Math.hypot(Number(at[1]) - p[0], Number(at[2]) - p[1]), 6, "the stack is where you went");
-  assert.ok(after.container.querySelector(`circle.aoe[cx="${at[1]}"][cy="${at[2]}"]`), "the stack's circle, on the marker");
-  assert.equal(after.container.querySelectorAll(".stackmk").length, 1, "one marker");
+  // Each platform's stack shows its marker: yours where you went, the other on its platform.
+  const marks = [...after.container.querySelectorAll(".stackmk")].map((m) => {
+    const t = m.getAttribute("transform")?.match(/translate\(([\d.]+) ([\d.]+)\)/);
+    if (!t) throw new Error("a marker with no place");
+    return [Number(t[1]), Number(t[2])] as const;
+  });
+  assert.lengthOf(marks, 2, "one marker a platform");
+  const mine = marks.find(([x, y]) => Math.hypot(x - p[0], y - p[1]) < 6);
+  assert.ok(mine, "the stack is where you went");
+  assert.ok(after.container.querySelector(`circle.aoe[cx="${mine[0]}"][cy="${mine[1]}"]`), "the stack's circle, on the marker");
 });
 
 test("Crushing Comet: the stack marker shows on the other healer, who stands with you, once the puddles are done", () => {
