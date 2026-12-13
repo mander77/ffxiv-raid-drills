@@ -184,3 +184,25 @@ export function fillShapes(abilities, mechanics) {
   }
   return abilities;
 }
+
+/** Give each ability the BossMod components its module builds it with: for every class that
+    names the ability (AID.x), the component class it is built on, as BossMod names it
+    ("StandardAOEs", "CastTowers"), each once, in file order. A class built on another class of
+    the module takes that class's component ("TrophyWeaponsAOE : WeaponsAOE" is "GenericAOEs").
+    "BossComponent" is code of the module's own, on no shared component. An ability no class names
+    gets no list. `classes` are the classes of the module file and of every mechanic file. */
+export function addComponents(abilities, classes) {
+  const byName = new Map(classes.map((c) => [c.name, c]));
+  /** The base outside the module that a class is built on, at the end of its chain. */
+  const component = (c) => {
+    let base = c.base;
+    for (let own = byName.get(base); own && own !== c; own = byName.get(base)) base = own.base;
+    return base.replace(/^Components\./, "").replace(/<.*$/, "");
+  };
+  for (const [name, a] of Object.entries(abilities)) {
+    // The module's own class (": BossModule") is not a component.
+    const components = [...new Set(classes.filter((c) => c.aids.includes(name)).map(component))].filter((b) => b !== "BossModule");
+    if (components.length) abilities[name] = { ...a, components };
+  }
+  return abilities;
+}
