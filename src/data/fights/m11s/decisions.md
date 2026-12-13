@@ -26,7 +26,7 @@ the same commit.
 
 - M11S on the library (the second pull request): `m11s/attacks.ts` makes `ATTACK =
   standardAttacks(BOSSMOD_ARENA_HALF)` and names M11S's attacks on it (`spreadHit`, `towerHit`,
-  `lineStack`, `proteanCone`, `scytheProteans`, `fireAndFury`, `gust`...), each at its BossMod size
+  `lineStack`, `proteanCone`, `fireAndFury`, `gust`...), each at its BossMod size
   in yalms. The old helpers in arena units (`aoe`, `donut`, `cleave`, `lineTo`) are gone. Sizes
   that answer zones and geometry also use stay in arena units (`SPREAD_R`, `TOWER_R`, `PUDDLE_R`,
   `SCYTHE_SAFE`, `SWORD_HALF`, `RAW_STACK_HALF`). The made-up attacks of the Learn pictures

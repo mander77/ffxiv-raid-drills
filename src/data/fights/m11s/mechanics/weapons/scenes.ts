@@ -2,10 +2,15 @@
 // Weapons scenes, the held weapon, the cleaves and gusts, and Raw Steel Trophy for a tank.
 
 import { addVec, angOf, CENTER, dist, inArena, leftOf, polar, unit } from "../../../../../lib/geometry";
+import { baitAway } from "../../../../../lib/mechanics/baitAway";
 import { genericAOEs } from "../../../../../lib/mechanics/genericAOEs";
 import type { StepPart } from "../../../../../lib/mechanics/part";
+import { protean } from "../../../../../lib/mechanics/protean";
+import { sharedTankbuster } from "../../../../../lib/mechanics/sharedTankbuster";
 import { spread, stack } from "../../../../../lib/mechanics/stackSpread";
-import { isTank, otherTank, partyBy, ROLE_NAMES } from "../../../../../lib/party";
+import { voidzone } from "../../../../../lib/mechanics/voidzone";
+import { lineStack } from "../../../../../lib/mechanics/wildCharge";
+import { isTank, otherTank, partyBy, partyOf, ROLE_NAMES } from "../../../../../lib/party";
 import { stackSpot } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
 import { byJobType, byLp, byRole, byTank } from "../../../../../lib/roles";
@@ -14,19 +19,17 @@ import {
   ATTACK,
   AXE_SPREAD_R,
   gust,
-  rawSteelBuster,
   rawSteelImpact,
   SCYTHE_SAFE,
   SWORD_HALF,
   safeRing,
-  scytheProteans,
   sharedCone,
-  swordLine,
   swordPocket,
   TORNADO_R,
   tankCone,
 } from "../../attacks";
 import { AXE_JUMP_RULE, FIRST_WEAPON_RULE, RAW_STEEL_RULE, SCYTHE_RULE, TORNADO_RULE } from "../../rules";
+import { BOSSMOD_VOIDZONES } from "../../source.gen";
 import { bossmod } from "../../sources";
 import { asLine, axeSpreadOf } from "../../spots";
 import { BOSS } from "../shared";
@@ -54,7 +57,7 @@ import {
   WEAPON_TYPES,
   weaponParty,
 } from "./plan";
-import { SCYTHE_REACH, SCYTHE_STACK, scytheSpot, tornadoBait } from "./zones";
+import { SCYTHE_REACH, SCYTHE_STACK, TORNADO_BAIT_R } from "./zones";
 
 const ORDINALS = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"];
 // TS note: `as const` makes the array read-only and keeps each entry as its exact text type.
@@ -102,8 +105,8 @@ function partOf(key: readonly unknown[], build: () => StepPart): StepPart {
 /* Each weapon's step is two parts. The weapon's own attack around the boss (the axe's circle, the
    scythe's donut, the sword's cross) is the library's genericAOEs, with your spot: it draws the
    attack and fails at build if the spot stands in it. The attack on the players comes after it:
-   the axe's Party Stack is the library's stack; the scythe's proteans and the sword's Light
-   Party line stacks are still drawn here by hand. */
+   the axe's Party Stack is the library's stack, the scythe's the library's protean, and the
+   sword's two Light Party Line Stacks the library's lineStack. */
 
 /** The axe at P: the party stacks in the middle, out of the axe's AoE. */
 function axeStep(role: Role, P: Point, where: string): WeaponStep {
@@ -133,10 +136,6 @@ function scytheStep(role: Role, P: Point, pointFacing: number, where: string): W
   // The point and the butt (H2 and H1) are two of the eight spots, opposite each other.
   // And a donut: only close to him is out of it, so the clock spots are close in. Its inner
   // edge shows as a green ring. Each player still takes their own protean cone there.
-  const cones = scytheProteans(P, pointFacing);
-  // Your own cone is the one on your clock spot: cone 0 is at the point (H2's spot, 90 on the
-  // clock), and they go clockwise, so the butt (H1) is cone 4.
-  const mine = ((CLOCK[role] - 90 + 360) % 360) / 45;
   // Your clock spot around him, close in: H1 at the butt end, H2 at the point end, as the
   // scythe is drawn; M1 behind him on the butt side, M2 on the point side; R1 in front of him on the
   // butt side, R2 on the point side (wtfdig).
@@ -144,9 +143,16 @@ function scytheStep(role: Role, P: Point, pointFacing: number, where: string): W
   const aoe = partOf(["scythe", P, spot], () =>
     genericAOEs(ATTACK, { aoes: [{ shape: bossmod("AssaultEvolvedScytheAOE"), at: P }], spot, reach: SCYTHE_REACH }),
   );
+  // The proteans (Sweeping Victory): a cone from him toward each player on their clock spot. Your
+  // zone is the wedge at your spot that the donut and every other cone miss.
+  // The spots go clockwise from the point (H2's, 90 on the clock), so the cones keep that order.
+  const byClock = [...ROLE_NAMES].sort((x, y) => ((CLOCK[x] + 270) % 360) - ((CLOCK[y] + 270) % 360));
+  const spots = Object.fromEntries(byClock.map((x) => [x, polar(pointFacing - 90 + CLOCK[x], SCYTHE_CLOCK_R, P)]));
+  const cones = partOf(["proteans", role, P, pointFacing], () =>
+    protean(ATTACK, { ability: bossmod("SweepingVictory"), from: P, role, spots, reach: SCYTHE_REACH, also: aoe.hits }),
+  );
   return {
-    // The zone stays the fight's own: the next player's protean cone cuts it, not only the donut.
-    zone: scytheSpot(P, spot),
+    zone: cones.zone,
     answer: [
       "Scythe, " +
         where +
@@ -162,8 +168,9 @@ function scytheStep(role: Role, P: Point, pointFacing: number, where: string): W
           OT: "directly behind the boss (relative south).",
         }),
     ],
-    reveal: [...aoe.reveal, safeRing(P, SCYTHE_SAFE), ...cones],
-    hits: [...aoe.hits, ...cones.filter((_c, k) => k !== mine)],
+    reveal: [...aoe.reveal, safeRing(P, SCYTHE_SAFE), ...cones.reveal.filter((o) => !aoe.hits.includes(o))],
+    revealOnSpot: cones.revealOnSpot,
+    hits: [...aoe.hits, ...cones.hits.filter((h) => !aoe.hits.includes(h))],
   };
 }
 
@@ -209,6 +216,24 @@ function swordStep(role: Role, { P, d, sv, own, where, floor }: SwordStepOptions
   const stand = pocketSpot(P, d, sv);
   // The Light Party line stack from him through the other healer, in the pocket on his other side.
   const other = pocketSpot(P, d, [-sv[0], -sv[1]]);
+  // The two Light Party Line Stacks (Sharp Taste), one from him through each healer: yours
+  // through your stand spot, the other light party's through theirs. A line on you follows you.
+  const mine = partyOf(role).lp,
+    healerOf = (lp: 1 | 2): Role => (lp === 1 ? "H1" : "H2");
+  const lines = partOf(["swordLines", role, P, stand, other], () =>
+    lineStack(ATTACK, {
+      ability: bossmod("SharpTaste"),
+      role,
+      charges: ([1, 2] as const).map((lp) => ({
+        from: P,
+        to: lp === mine ? stand : other,
+        players: ROLE_NAMES.filter((x) => partyOf(x).lp === lp),
+        on: healerOf(lp),
+      })),
+      spots: { [role]: stand, [healerOf(mine === 1 ? 2 : 1)]: other },
+      reach: SWORD_CLEAR,
+    }),
+  );
   // The cross through him. The pocket below is the fight's own zone: the cross leaves four
   // pockets, and the strat picks yours.
   const aoe = partOf(["sword", P, d, stand], () =>
@@ -240,8 +265,9 @@ function swordStep(role: Role, { P, d, sv, own, where, floor }: SwordStepOptions
     ],
     // The cross, and a Light Party line stack from him through each healer: yours, and the
     // other healer's.
-    reveal: [...aoe.reveal, swordLine(P, stand), swordLine(P, other)],
-    hits: [...aoe.hits, swordLine(P, other)],
+    reveal: [...aoe.reveal, ...lines.reveal],
+    ...(lines.revealOnSpot ? { revealOnSpot: lines.revealOnSpot } : {}),
+    hits: [...aoe.hits, ...lines.hits],
     stand,
   };
 }
@@ -466,20 +492,37 @@ const NOT_TANKS = ROLE_NAMES.filter((x) => !isTank(x));
 /** The axe going off for one of the six who are not tanks: the library's spread, with a circle on
     each of the six on their spots and the tanks together in front. It makes your zone (near your
     spot, a spread away from everyone else), the circles, and where the others stand. The tanks'
-    Shared Tank Buster is still drawn here by hand, first: it must miss you too. */
+    Shared Tank Buster comes first: it must miss you too. */
 function axeSpreadStep(role: Role): StepPart {
-  const part = partOf(["axeSpread", role], () =>
-    spread(ATTACK, {
+  return partOf(["axeSpread", role], () => {
+    const buster = axeBuster(role, AXE_SPREAD_SPOTS[role as keyof typeof AXE_SPREAD_SPOTS]).hits;
+    const part = spread(ATTACK, {
       ability: bossmod("RawSteelAxeImpact"),
       role,
       spots: { ...AXE_TANK_SPOTS, ...AXE_SPREAD_SPOTS },
       on: NOT_TANKS,
       reach: AXE_SPOT_REACH,
-    }),
-  );
-  const buster = rawSteelBuster(AXE_TANKS);
-  return { ...part, reveal: [buster, ...part.reveal], hits: [buster, ...part.hits] };
+      also: buster,
+    });
+    const own = (o: Overlay) => !buster.includes(o);
+    return { ...part, reveal: [...buster, ...part.reveal.filter(own)], hits: [...buster, ...part.hits.filter(own)] };
+  });
 }
+/** Raw Steel Trophy's axe buster: the library's Shared Tank Buster, on the two tanks together in
+    front of him. You stand at `spot`: a tank shares it, anyone else stays out of it. */
+function axeBuster(role: Role, spot: Point, also: readonly Overlay[] = []): StepPart {
+  return sharedTankbuster(ATTACK, {
+    ability: bossmod("RawSteelAxeBuster"),
+    at: AXE_TANKS,
+    role,
+    sharers: ["MT", "OT"],
+    spots: { ...AXE_TANK_SPOTS, [role]: spot },
+    reach: AXE_TANK_REACH,
+    also,
+  });
+}
+/** How far a tank's axe zone reaches around the tanks' spot: the app's choice. */
+const AXE_TANK_REACH = 5;
 /** The axe's spread, for a tank's step: a circle on each of the six who are not tanks. The tanks
     stack, out of every circle. */
 const AXE_SPREAD: Spread = { r: AXE_SPREAD_R, on: NOT_TANKS };
@@ -492,14 +535,37 @@ export const GUST_CONES: Overlay[] = TORNADO_BAITS.flatMap(({ tornado, support, 
   ...gust(tornado, support),
   ...gust(tornado, dps),
 ]);
-/** The Powerful Gust cones on every bait spot but `bait`: the cones that must miss you there. */
-const gustsBut = (bait: Point): Overlay[] =>
-  TORNADO_BAITS.flatMap(({ tornado, support, dps }) => [support, dps].filter((p) => p !== bait).flatMap((p) => gust(tornado, p)));
+/** The tornadoes' baits (the library's baitAway): each tornado cones its two baits, and the
+    tornadoes themselves stay on the floor (the library's voidzone). Your cone follows your click,
+    with its arrow; each other cone keeps its arrow too. */
+function tornadoBaits(role: Role): StepPart {
+  const tornadoes = TORNADO_BAITS.map((t) => t.tornado);
+  const floor = voidzone(ATTACK, { radius: BOSSMOD_VOIDZONES.Maelstrom.radius, at: tornadoes }).hits;
+  const part = baitAway(ATTACK, {
+    ability: bossmod("PowerfulGust"),
+    role,
+    baits: ROLE_NAMES.map((x) => ({ on: x, from: tornadoOf(x) })),
+    spots: TORNADO_BAIT_OF,
+    reach: TORNADO_BAIT_R,
+    also: floor,
+  });
+  const aims = TORNADO_BAITS.flatMap(({ tornado, support, dps }) =>
+    [support, dps].filter((p) => p !== TORNADO_BAIT_OF[role]).flatMap((p) => gust(tornado, p).filter((o) => o.t === "aim")),
+  );
+  return {
+    ...part,
+    // The tornadoes are drawn already: only their cones show on the click.
+    reveal: [...part.reveal.filter((o) => !floor.includes(o)), ...aims],
+    revealOnSpot: (p) => gust(tornadoOf(role), p),
+  };
+}
 /* Raw Steel Trophy's axe for a tank: you and the other tank stack in front of the boss for the
    Shared Tank Buster, while the other six spread (wtfdig: "Stack for TB"). */
 function tankRawAxe(role: Role): Scene {
   const spreads = Object.values(AXE_SPREAD_SPOTS).map((p) => rawSteelImpact(p)),
     other = otherTank(role);
+  // You share the buster on purpose; the six spreads must miss you.
+  const buster = partOf(["axeBuster", role], () => axeBuster(role, AXE_TANKS, spreads));
   return {
     setup: [
       "The boss pulls out an axe.",
@@ -512,12 +578,11 @@ function tankRawAxe(role: Role): Scene {
     steps: [
       {
         question: "Click where you stand.",
-        zone: { c: AXE_TANKS, r: 5 },
+        zone: buster.zone,
         stand: byTank(role, AXE_TANK_SPOTS),
         answer: ["In front of the boss, stacked with " + other + ".", "You share the tank buster. The other six spread."],
-        // You share the buster on purpose; the six spreads must miss you.
-        reveal: [rawSteelBuster(AXE_TANKS), ...spreads],
-        hits: spreads,
+        reveal: buster.reveal,
+        hits: buster.hits,
         party: { [other]: byTank(other, AXE_TANK_SPOTS), ...AXE_SPREAD_SPOTS },
         spread: AXE_SPREAD,
       },
@@ -525,12 +590,38 @@ function tankRawAxe(role: Role): Scene {
     rule: RAW_STEEL_RULE,
   };
 }
+/** Raw Steel Trophy's scythe: three baits from him, a 90-degree cone on each tank and a
+    45-degree cone that the six others share (the library's baitAway). `target` is the one the
+    shared cone is aimed at, standing at the stack's spot; the other five share it, around it. */
+function scytheBaits(role: Role, target: Role): StepPart {
+  const six = NOT_TANKS.filter((x) => x !== target);
+  return baitAway(ATTACK, {
+    ability: bossmod("RawSteelScytheBuster"),
+    role,
+    baits: [
+      { on: "MT", from: CENTER },
+      { on: "OT", from: CENTER },
+      { on: target, from: CENTER, ability: bossmod("RawSteelScytheHeavyHitter"), with: six },
+    ],
+    spots: {
+      ...SCYTHE_TANK_SPOTS,
+      ...Object.fromEntries(six.map((x) => [x, stackSpot(x, SCYTHE_STACK_AT)])),
+      [target]: SCYTHE_STACK_AT,
+    },
+    reach: SCYTHE_TANK_REACH,
+  });
+}
+/** A builder's part with its zone and party left out, for a step whose zone and party are the fight's own. */
+const withoutZone = ({ zone: _zone, party: _party, ...rest }: StepPart): Omit<StepPart, "zone" | "party"> => rest;
+/** How far a tank's scythe zone reaches around their spot: the app's choice. The circle takes in
+    wtfdig's spot and stays clear of the other tank's cone and the party's. */
+const SCYTHE_TANK_REACH = 8;
 /* Raw Steel Trophy's scythe for a tank: a cone on each tank, MT NW and OT NE (wtfdig: "NW for split
    TB", "NE for split TB"), and the party stacks south. */
 function tankRawScythe(role: Role): Scene {
-  const mine = byTank(role, { MT: 0, OT: 1 }),
-    spot = byTank(role, SCYTHE_TANK_SPOTS),
-    other = otherTank(role);
+  const other = otherTank(role);
+  // The shared cone is aimed at the party's stack spot: H1 stands on it here.
+  const baits = partOf(["scytheBaits", role, "H1"], () => scytheBaits(role, "H1"));
   return {
     setup: [
       "The boss pulls out a scythe.",
@@ -541,12 +632,10 @@ function tankRawScythe(role: Role): Scene {
     boss: BOSS,
     overlays: heldWeapon("scythe"),
     party: { role },
-    // The radius is the app's choice: the circle takes in wtfdig's spot and stays clear of the other
-    // tank's cone and the party's.
     steps: [
       {
         question: "Click where you stand.",
-        zone: { c: spot, r: 8 },
+        zone: baits.zone,
         answer: [
           byTank(role, {
             MT: "NW, in front of the boss, for your own tank cone.",
@@ -554,8 +643,9 @@ function tankRawScythe(role: Role): Scene {
           }),
           `${other} takes the other cone. The party stacks south.`,
         ],
-        reveal: SCYTHE_CLEAVES,
-        hits: SCYTHE_CLEAVES.filter((_c, i) => i !== mine),
+        reveal: baits.reveal,
+        ...(baits.revealOnSpot ? { revealOnSpot: baits.revealOnSpot } : {}),
+        hits: baits.hits,
         party: partyBy(role, (x) => (x === other ? byTank(other, SCYTHE_TANK_SPOTS) : stackSpot(x, SCYTHE_STACK_AT))),
       },
     ],
@@ -603,14 +693,14 @@ export const rawScytheDrill: Drill["build"] = (role) =>
         overlays: heldWeapon("scythe"),
         // The tanks stand on their cones from the start: their spots give nothing away.
         party: { role, start: SCYTHE_TANK_SPOTS },
-        // The party takes the shared cone (the third), so only the two tank cones must miss it.
+        // The party takes the shared cone, aimed at you, so only the two tank cones must miss it.
+        // The zone stays the fight's own: the cone's whole width behind him, out of his hitbox.
         steps: [
           {
             question: "Click where the party stacks.",
-            zone: SCYTHE_STACK,
             answer: ["South, directly behind the boss, inside the shared cone."],
-            reveal: SCYTHE_CLEAVES,
-            hits: SCYTHE_CLEAVES.slice(0, 2),
+            ...withoutZone(partOf(["scytheBaits", role, role], () => scytheBaits(role, role))),
+            zone: SCYTHE_STACK,
             party: scytheParty(role),
           },
         ],
@@ -630,7 +720,7 @@ export const tornadoDrill: Drill["build"] = (role) => ({
     {
       question: "Click your tornado bait spot.",
       party: partyBy(role, (x) => TORNADO_BAIT_OF[x]),
-      zone: tornadoBait(TORNADO_BAIT_OF[role], tornadoOf(role)),
+      ...partOf(["tornado", role], () => tornadoBaits(role)),
       answer: byRole(role, {
         H1: ["West tornado, on its north side."],
         H2: ["East tornado, on its south side."],
@@ -642,8 +732,6 @@ export const tornadoDrill: Drill["build"] = (role) => ({
         OT: ["South tornado, on its west side."],
       }),
       // You bait the cone of your own tornado; the other seven must miss you.
-      reveal: GUST_CONES,
-      hits: gustsBut(TORNADO_BAIT_OF[role]),
     },
   ],
   rule: TORNADO_RULE,
