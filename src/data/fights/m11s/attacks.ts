@@ -157,9 +157,6 @@ export const rawSteelImpact = (p: Point): Overlay => ATTACK.circle(p, bossmod("R
 /** Raw Steel Trophy, axe: the Shared Tank Buster the two tanks stack for (RawSteelAxeBuster,
     "range 6 circle"), on the tanks at p. */
 export const rawSteelBuster = (p: Point): Overlay => ATTACK.circle(p, bossmod("RawSteelAxeBuster").range);
-/** Massive Meteor, the stack on one player of each platform, hit five times ("range 6 circle"),
-    on the stack spot p. */
-export const massiveMeteor = (p: Point): Overlay => ATTACK.circle(p, bossmod("MassiveMeteorStack").range);
 /** Crushing Comet, the Party Stack that can end Void Stardust ("range 6 circle"), on the stack
     spot p. */
 export const crushingComet = (p: Point): Overlay => ATTACK.circle(p, bossmod("CrushingCometStack").range);

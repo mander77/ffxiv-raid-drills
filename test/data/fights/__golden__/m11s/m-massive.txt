@@ -92,30 +92,28 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-reveal [MT, M1, R1]:
-  aoe at (33.4, 51.5), r 15.0
-  stackMark at (33.4, 51.5), n 5.0
-reveal [OT, M2, R2]:
-  aoe at (71.8, 53.7), r 15.0
-  stackMark at (71.8, 53.7), n 5.0
-reveal [H1]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-reveal [H2]:
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-party OT [MT, H1, M1, R1]: (73.9, 48.5)
-party OT [H2, M2, R2]: with you
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
 party H1 [MT, M1, R1]: with you
 party H1 [OT, H2, M2, R2]: (33.4, 51.5)
-party H2 [MT, H1, M1, R1]: (71.8, 53.7)
-party H2 [OT, M2, R2]: with you
 party M1 [MT, H1, R1]: with you
 party M1 [OT, H2, M2, R2]: (28.2, 53.7)
-party M2 [MT, H1, M1, R1]: (66.6, 51.5)
-party M2 [OT, H2, R2]: with you
 party R1 [MT, H1, M1]: with you
 party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT, M2, R2]: with you
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2, R2]: with you
 party R2 [MT, H1, M1, R1]: (68.7, 46.3)
 party R2 [OT, H2, M2]: with you
 party MT [OT, H2, M2, R2]: (31.3, 46.3)
@@ -209,25 +207,18 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-reveal [MT]:
+reveal [MT, H1, M1, R1]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [OT, H2]:
+reveal [OT, H2, M2, R2]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-reveal [H1, M1, R1]:
-  aoe at (71.8, 46.3), r 15.0
-  stackMark at (71.8, 46.3), n 5.0
-reveal [M2, R2]:
-  aoe at (28.2, 53.7), r 15.0
-  stackMark at (28.2, 53.7), n 5.0
+hits [MT, H1, M1, R1]: aoe at (29.8, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (70.3, 50.0), r 15.0
 party OT [MT, H1, M1, R1]: (33.4, 48.5)
 party OT [H2, M2, R2]: (73.9, 48.5)
-party H1 [MT]: with you
-party H1 [OT, H2, M2, R2]: (73.9, 51.5)
-party H1 [M1, R1]: (33.4, 51.5)
-party H2 [MT, H1, M1, R1]: with you
-party H2 [OT, M2, R2]: (71.8, 53.7)
 party M1 [MT, H1, R1]: (28.2, 53.7)
 party M1 [OT, H2, M2, R2]: with you
 party M2 [MT, H1, M1, R1]: (26.1, 51.5)
@@ -235,6 +226,11 @@ party M2 [OT, H2]: (66.6, 51.5)
 party M2 [R2]: with you
 party R1 [MT, H1, M1]: (26.1, 48.5)
 party R1 [OT, H2, M2, R2]: with you
+party H1 [MT]: with you
+party H1 [OT, H2, M2, R2]: (73.9, 51.5)
+party H1 [M1, R1]: (33.4, 51.5)
+party H2 [MT, H1, M1, R1]: with you
+party H2 [OT, M2, R2]: (71.8, 53.7)
 party: R2 with you
 party MT [OT, H2, M2, R2]: (71.8, 46.3)
 party MT [H1, M1, R1]: with you
@@ -328,30 +324,28 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-reveal [MT, H1, M1]:
-  aoe at (26.1, 48.5), r 15.0
-  stackMark at (26.1, 48.5), n 5.0
-reveal [OT, H2, M2]:
-  aoe at (68.7, 46.3), r 15.0
-  stackMark at (68.7, 46.3), n 5.0
-reveal [R1]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-reveal [R2]:
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-party OT [MT, H1, M1, R1]: (73.9, 48.5)
-party OT [H2, M2, R2]: with you
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
 party H1 [MT, M1, R1]: with you
 party H1 [OT, H2, M2, R2]: (33.4, 51.5)
-party H2 [MT, H1, M1, R1]: (71.8, 53.7)
-party H2 [OT, M2, R2]: with you
 party M1 [MT, H1, R1]: with you
 party M1 [OT, H2, M2, R2]: (28.2, 53.7)
-party M2 [MT, H1, M1, R1]: (66.6, 51.5)
-party M2 [OT, H2, R2]: with you
 party R1 [MT, H1, M1]: with you
 party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT, M2, R2]: with you
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2, R2]: with you
 party R2 [MT, H1, M1, R1]: (68.7, 46.3)
 party R2 [OT, H2, M2]: with you
 party MT [OT, H2, M2, R2]: (31.3, 46.3)
@@ -447,34 +441,32 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-reveal [MT, H1, R1]:
-  aoe at (68.7, 53.7), r 15.0
-  stackMark at (68.7, 53.7), n 5.0
-reveal [OT, H2, R2]:
-  aoe at (26.1, 51.5), r 15.0
-  stackMark at (26.1, 51.5), n 5.0
-reveal [M1]:
+reveal [MT, H1, M1, R1]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [M2]:
+reveal [OT, H2, M2, R2]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-party OT [MT, H1, M1, R1]: with you
-party OT [H2, M2, R2]: (73.9, 48.5)
+hits [MT, H1, M1, R1]: aoe at (29.8, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (70.3, 50.0), r 15.0
 party H1 [MT]: (33.4, 51.5)
 party H1 [OT, H2, M2, R2]: (73.9, 51.5)
 party H1 [M1, R1]: with you
 party H2 [MT, H1, M1, R1]: (31.3, 53.7)
 party H2 [OT]: (71.8, 53.7)
 party H2 [M2, R2]: with you
-party M1 [MT, H1, R1]: with you
-party M1 [OT, H2, M2, R2]: (68.7, 53.7)
 party M2 [MT, H1, M1, R1]: (26.1, 51.5)
 party M2 [OT, H2, R2]: with you
-party R1 [MT, H1, M1]: with you
-party R1 [OT, H2, M2, R2]: (66.6, 48.5)
 party R2 [MT, H1, M1, R1]: (28.2, 46.3)
 party R2 [OT, H2, M2]: with you
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (73.9, 48.5)
+party M1 [MT, H1, R1]: with you
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (66.6, 48.5)
 party MT [OT, H2, M2, R2]: with you
 party MT [H1, M1, R1]: (31.3, 46.3)
 
@@ -559,31 +551,32 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-reveal [MT]:
+reveal [MT, H1, M1, R1]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
 reveal [OT, H2, M2, R2]:
-  aoe at (31.3, 46.3), r 15.0
-  stackMark at (31.3, 46.3), n 5.0
-reveal [H1, M1, R1]:
-  aoe at (73.9, 48.5), r 15.0
-  stackMark at (73.9, 48.5), n 5.0
-party OT [MT, H1, M1, R1]: with you
-party OT [H2, M2, R2]: (73.9, 48.5)
+  aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+hits [MT, H1, M1, R1]: aoe at (29.8, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (70.3, 50.0), r 15.0
 party H1 [MT]: (33.4, 51.5)
 party H1 [OT, H2, M2, R2]: (73.9, 51.5)
 party H1 [M1, R1]: with you
 party H2 [MT, H1, M1, R1]: (31.3, 53.7)
 party H2 [OT]: (71.8, 53.7)
 party H2 [M2, R2]: with you
-party M1 [MT, H1, R1]: with you
-party M1 [OT, H2, M2, R2]: (68.7, 53.7)
 party M2 [MT, H1, M1, R1]: (26.1, 51.5)
 party M2 [OT, H2, R2]: with you
-party R1 [MT, H1, M1]: with you
-party R1 [OT, H2, M2, R2]: (66.6, 48.5)
 party R2 [MT, H1, M1, R1]: (28.2, 46.3)
 party R2 [OT, H2, M2]: with you
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (73.9, 48.5)
+party M1 [MT, H1, R1]: with you
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (66.6, 48.5)
 party MT [OT, H2, M2, R2]: with you
 party MT [H1, M1, R1]: (31.3, 46.3)
 
@@ -674,30 +667,28 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-reveal [MT, H1, M1]:
-  aoe at (26.1, 48.5), r 15.0
-  stackMark at (26.1, 48.5), n 5.0
-reveal [OT, H2, M2]:
-  aoe at (68.7, 46.3), r 15.0
-  stackMark at (68.7, 46.3), n 5.0
-reveal [R1]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-reveal [R2]:
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-party OT [MT, H1, M1, R1]: (73.9, 48.5)
-party OT [H2, M2, R2]: with you
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
 party H1 [MT, M1, R1]: with you
 party H1 [OT, H2, M2, R2]: (33.4, 51.5)
-party H2 [MT, H1, M1, R1]: (71.8, 53.7)
-party H2 [OT, M2, R2]: with you
 party M1 [MT, H1, R1]: with you
 party M1 [OT, H2, M2, R2]: (28.2, 53.7)
-party M2 [MT, H1, M1, R1]: (66.6, 51.5)
-party M2 [OT, H2, R2]: with you
 party R1 [MT, H1, M1]: with you
 party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT, M2, R2]: with you
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2, R2]: with you
 party R2 [MT, H1, M1, R1]: (68.7, 46.3)
 party R2 [OT, H2, M2]: with you
 party MT [OT, H2, M2, R2]: (31.3, 46.3)
@@ -798,18 +789,23 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-reveal [MT, H1]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-reveal [OT]:
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [H2, M2, R2]:
-  aoe at (73.9, 51.5), r 15.0
-  stackMark at (73.9, 51.5), n 5.0
-reveal [M1, R1]:
-  aoe at (33.4, 51.5), r 15.0
-  stackMark at (33.4, 51.5), n 5.0
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
+party M1 [MT, H1]: with you
+party M1 [OT, H2, M2, R2]: (28.2, 53.7)
+party M1 [R1]: (68.7, 53.7)
+party M2 [MT, OT, H1, H2, M1, R1]: with you
+party M2 [R2]: (26.1, 51.5)
+party R2 [MT, H1, M1, R1]: with you
+party R2 [OT, H2, M2]: (28.2, 46.3)
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: (33.4, 48.5)
 party H1 [MT]: (73.9, 51.5)
@@ -817,15 +813,8 @@ party H1 [OT, H2, M1, M2, R1, R2]: with you
 party H2 [MT, H1, M1, R1]: (71.8, 53.7)
 party H2 [OT]: (31.3, 53.7)
 party H2 [M2, R2]: with you
-party M1 [MT, H1]: with you
-party M1 [OT, H2, M2, R2]: (28.2, 53.7)
-party M1 [R1]: (68.7, 53.7)
-party M2 [MT, OT, H1, H2, M1, R1]: with you
-party M2 [R2]: (26.1, 51.5)
 party R1 [MT, H1, M1]: (66.6, 48.5)
 party R1 [OT, H2, M2, R2]: with you
-party R2 [MT, H1, M1, R1]: with you
-party R2 [OT, H2, M2]: (28.2, 46.3)
 party MT [OT, H2, M2, R2]: (31.3, 46.3)
 party MT [H1, M1, R1]: (71.8, 46.3)
 
@@ -915,22 +904,24 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-reveal [MT, H1]:
+reveal [MT, H1, M1, R1]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [OT]:
+reveal [OT, H2, M2, R2]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-reveal [H2, M2, R2]:
-  aoe at (33.4, 48.5), r 15.0
-  stackMark at (33.4, 48.5), n 5.0
-reveal [M1, R1]:
-  aoe at (73.9, 51.5), r 15.0
-  stackMark at (73.9, 51.5), n 5.0
+hits [MT, H1, M1, R1]: aoe at (29.8, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (70.3, 50.0), r 15.0
 party OT [MT, H1, M1, R1]: (33.4, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT]: (33.4, 51.5)
 party H1 [OT, H2, M1, M2, R1, R2]: with you
+party R1 [MT, H1, M1]: (26.1, 48.5)
+party R1 [OT, H2, M2, R2]: with you
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: (68.7, 46.3)
 party H2 [MT, OT, H1, M1, R1]: with you
 party H2 [M2, R2]: (71.8, 53.7)
 party M1 [MT, H1]: with you
@@ -938,10 +929,6 @@ party M1 [OT, H2, M2, R2]: (68.7, 53.7)
 party M1 [R1]: (28.2, 53.7)
 party M2 [MT, H1, M1, R1]: with you
 party M2 [OT, H2, R2]: (66.6, 51.5)
-party R1 [MT, H1, M1]: (26.1, 48.5)
-party R1 [OT, H2, M2, R2]: with you
-party R2 [MT, H1, M1, R1]: (28.2, 46.3)
-party R2 [OT, H2, M2]: (68.7, 46.3)
 party MT [OT, H2, M2, R2]: (71.8, 46.3)
 party MT [H1, M1, R1]: (31.3, 46.3)
 
@@ -1040,35 +1027,30 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-reveal [MT]:
-  aoe at (73.9, 48.5), r 15.0
-  stackMark at (73.9, 48.5), n 5.0
-reveal [OT]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
-  stackMark at (29.8, 50.0), n 5.0
-reveal [H1]:
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [H2, M2, R2]:
-  aoe at (33.4, 51.5), r 15.0
-  stackMark at (33.4, 51.5), n 5.0
-reveal [M1, R1]:
-  aoe at (71.8, 53.7), r 15.0
-  stackMark at (71.8, 53.7), n 5.0
-party OT [MT, H1, M1, R1]: with you
-party OT [H2, M2, R2]: (73.9, 48.5)
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+hits [MT, H1, M1, R1]: aoe at (29.8, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (70.3, 50.0), r 15.0
 party H1 [MT, M1, R1]: (33.4, 51.5)
 party H1 [OT, H2, M2, R2]: with you
-party H2 [MT, H1, M1, R1]: with you
-party H2 [OT, M2, R2]: (71.8, 53.7)
 party M1 [MT, H1, R1]: (28.2, 53.7)
 party M1 [OT, H2, M2, R2]: (68.7, 53.7)
-party M2 [MT, H1, M1, R1]: with you
-party M2 [OT, H2, R2]: (66.6, 51.5)
 party R1 [MT, H1, M1]: (26.1, 48.5)
 party R1 [OT, H2, M2, R2]: with you
 party R2 [MT, H1, M1, R1]: (28.2, 46.3)
 party R2 [OT, H2, M2]: (68.7, 46.3)
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (73.9, 48.5)
+party H2 [MT, H1, M1, R1]: with you
+party H2 [OT, M2, R2]: (71.8, 53.7)
+party M2 [MT, H1, M1, R1]: with you
+party M2 [OT, H2, R2]: (66.6, 51.5)
 party MT [OT, H2, M2, R2]: with you
 party MT [H1, M1, R1]: (31.3, 46.3)
 
@@ -1174,27 +1156,21 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-reveal [MT]:
-  aoe at (33.4, 51.5), r 15.0
-  stackMark at (33.4, 51.5), n 5.0
-reveal [OT]:
-  aoe at (71.8, 53.7), r 15.0
-  stackMark at (71.8, 53.7), n 5.0
-reveal [H1, M1]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-reveal [H2, M2]:
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [R1]:
-  aoe at (28.2, 53.7), r 15.0
-  stackMark at (28.2, 53.7), n 5.0
-reveal [R2]:
-  aoe at (66.6, 51.5), r 15.0
-  stackMark at (66.6, 51.5), n 5.0
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
 party: OT with you
 party H1 [MT, OT, H2, M2, R2]: with you
 party H1 [M1, R1]: (73.9, 51.5)
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (26.1, 48.5)
 party H2 [MT, H1, M1, R1]: (71.8, 53.7)
 party H2 [OT]: with you
 party H2 [M2, R2]: (31.3, 53.7)
@@ -1204,8 +1180,6 @@ party M1 [R1]: with you
 party M2 [MT, H1, M1, R1]: (66.6, 51.5)
 party M2 [OT, H2]: (26.1, 51.5)
 party M2 [R2]: with you
-party R1 [MT, H1, M1]: with you
-party R1 [OT, H2, M2, R2]: (26.1, 48.5)
 party R2 [MT, H1, M1, R1]: (68.7, 46.3)
 party R2 [OT, H2, M2]: with you
 party MT [OT, H2, M2, R2]: (31.3, 46.3)
@@ -1292,32 +1266,30 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-reveal [MT, H1, M1]:
-  aoe at (66.6, 48.5), r 15.0
-  stackMark at (66.6, 48.5), n 5.0
-reveal [OT, H2, M2]:
-  aoe at (28.2, 46.3), r 15.0
-  stackMark at (28.2, 46.3), n 5.0
-reveal [R1]:
+reveal [MT, H1, M1, R1]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [R2]:
+reveal [OT, H2, M2, R2]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
+hits [MT, H1, M1, R1]: aoe at (29.8, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (70.3, 50.0), r 15.0
 party OT [MT, H1, M1, R1]: (33.4, 48.5)
 party OT [H2, M2, R2]: with you
-party H1 [MT, M1, R1]: with you
-party H1 [OT, H2, M2, R2]: (73.9, 51.5)
 party H2 [MT, H1, M1, R1]: (31.3, 53.7)
 party H2 [OT, M2, R2]: with you
-party M1 [MT, H1, R1]: with you
-party M1 [OT, H2, M2, R2]: (68.7, 53.7)
 party M2 [MT, H1, M1, R1]: (26.1, 51.5)
 party M2 [OT, H2, R2]: with you
-party R1 [MT, H1, M1]: with you
-party R1 [OT, H2, M2, R2]: (66.6, 48.5)
 party R2 [MT, H1, M1, R1]: (28.2, 46.3)
 party R2 [OT, H2, M2]: with you
+party H1 [MT, M1, R1]: with you
+party H1 [OT, H2, M2, R2]: (73.9, 51.5)
+party M1 [MT, H1, R1]: with you
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (66.6, 48.5)
 party MT [OT, H2, M2, R2]: (71.8, 46.3)
 party MT [H1, M1, R1]: with you
 
@@ -1402,29 +1374,30 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-reveal [MT]:
+reveal [MT, H1, M1, R1]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
 reveal [OT, H2, M2, R2]:
-  aoe at (31.3, 46.3), r 15.0
-  stackMark at (31.3, 46.3), n 5.0
-reveal [H1, M1, R1]:
-  aoe at (73.9, 48.5), r 15.0
-  stackMark at (73.9, 48.5), n 5.0
-party OT [MT, H1, M1, R1]: with you
-party OT [H2, M2, R2]: (73.9, 48.5)
+  aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+hits [MT, H1, M1, R1]: aoe at (29.8, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (70.3, 50.0), r 15.0
 party H1 [MT, M1, R1]: (33.4, 51.5)
 party H1 [OT, H2, M2, R2]: (73.9, 51.5)
 party H2 [MT, H1, M1, R1]: (31.3, 53.7)
 party H2 [OT, M2, R2]: (71.8, 53.7)
 party M1 [MT, H1]: (28.2, 53.7)
 party M1 [OT, H2, M2, R1, R2]: with you
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: with you
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (73.9, 48.5)
 party M2 [MT, H1, M1, R1, R2]: with you
 party M2 [OT, H2]: (66.6, 51.5)
 party R1 [MT, H1, M1]: with you
 party R1 [OT, H2, M2, R2]: (66.6, 48.5)
-party R2 [MT, H1, M1, R1]: (28.2, 46.3)
-party R2 [OT, H2, M2]: with you
 party MT [OT, H2, M2, R2]: with you
 party MT [H1, M1, R1]: (31.3, 46.3)
 
@@ -1513,30 +1486,28 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-reveal [MT, H1, R1]:
-  aoe at (28.2, 53.7), r 15.0
-  stackMark at (28.2, 53.7), n 5.0
-reveal [OT, H2, R2]:
-  aoe at (66.6, 51.5), r 15.0
-  stackMark at (66.6, 51.5), n 5.0
-reveal [M1]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-reveal [M2]:
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-party OT [MT, H1, M1, R1]: (73.9, 48.5)
-party OT [H2, M2, R2]: with you
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
 party H1 [MT, M1, R1]: with you
 party H1 [OT, H2, M2, R2]: (33.4, 51.5)
-party H2 [MT, H1, M1, R1]: (71.8, 53.7)
-party H2 [OT, M2, R2]: with you
 party M1 [MT, H1, R1]: with you
 party M1 [OT, H2, M2, R2]: (28.2, 53.7)
-party M2 [MT, H1, M1, R1]: (66.6, 51.5)
-party M2 [OT, H2, R2]: with you
 party R1 [MT, H1, M1]: with you
 party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT, M2, R2]: with you
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2, R2]: with you
 party R2 [MT, H1, M1, R1]: (68.7, 46.3)
 party R2 [OT, H2, M2]: with you
 party MT [OT, H2, M2, R2]: (31.3, 46.3)
@@ -1624,17 +1595,15 @@ zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
 reveal [MT, H1, M1, R1]:
-  aoe at (33.4, 48.5), r 15.0
-  stackMark at (33.4, 48.5), n 5.0
-reveal [OT]:
-  aoe at (73.9, 51.5), r 15.0
-  stackMark at (73.9, 51.5), n 5.0
-reveal [H2, M2]:
+  aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [R2]:
-  aoe at (66.6, 51.5), r 15.0
-  stackMark at (66.6, 51.5), n 5.0
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
 party OT [MT, H1, M1, R1]: with you
 party OT [H2, M2, R2]: (33.4, 48.5)
 party H1 [MT, OT, H2, M2, R2]: with you
@@ -1748,25 +1717,16 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-reveal [MT]:
-  aoe at (73.9, 51.5), r 15.0
-  stackMark at (73.9, 51.5), n 5.0
-reveal [OT, H2, R2]:
-  aoe at (26.1, 51.5), r 15.0
-  stackMark at (26.1, 51.5), n 5.0
-reveal [H1, M1]:
+reveal [MT, H1, M1, R1]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [M2]:
+reveal [OT, H2, M2, R2]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-reveal [R1]:
-  aoe at (68.7, 53.7), r 15.0
-  stackMark at (68.7, 53.7), n 5.0
-party OT [MT, H1, M1, R1]: with you
-party OT [H2, M2, R2]: (73.9, 48.5)
-party H1 [MT, OT, H2, M2, R2]: with you
-party H1 [M1, R1]: (33.4, 51.5)
+hits [MT, H1, M1, R1]: aoe at (29.8, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (70.3, 50.0), r 15.0
 party H2 [MT, H1, M1, R1]: (31.3, 53.7)
 party H2 [OT]: (71.8, 53.7)
 party H2 [M2, R2]: with you
@@ -1775,10 +1735,14 @@ party M1 [OT, H2, M2, R2]: (68.7, 53.7)
 party M1 [R1]: with you
 party M2 [MT, H1, M1, R1]: (26.1, 51.5)
 party M2 [OT, H2, R2]: with you
-party R1 [MT, H1, M1]: with you
-party R1 [OT, H2, M2, R2]: (66.6, 48.5)
 party R2 [MT, H1, M1, R1]: (28.2, 46.3)
 party R2 [OT, H2, M2]: with you
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (73.9, 48.5)
+party H1 [MT, OT, H2, M2, R2]: with you
+party H1 [M1, R1]: (33.4, 51.5)
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (66.6, 48.5)
 party MT [OT, H2, M2, R2]: (71.8, 46.3)
 party MT [H1, M1, R1]: with you
 
@@ -1867,31 +1831,32 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-reveal [MT, H1]:
-  aoe at (28.2, 53.7), r 15.0
-  stackMark at (28.2, 53.7), n 5.0
-reveal [OT, H2, M2, R2]:
-  aoe at (66.6, 48.5), r 15.0
-  stackMark at (66.6, 48.5), n 5.0
-reveal [M1, R1]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-party OT [MT, H1, M1, R1]: (73.9, 48.5)
-party OT [H2, M2, R2]: with you
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
 party H1 [MT, M1, R1]: with you
 party H1 [OT, H2, M2, R2]: (33.4, 51.5)
-party H2 [MT, H1, M1, R1]: (71.8, 53.7)
-party H2 [OT]: with you
-party H2 [M2, R2]: (31.3, 53.7)
 party M1 [MT, H1]: with you
 party M1 [OT, H2, M2, R2]: (28.2, 53.7)
 party M1 [R1]: (68.7, 53.7)
+party: R2 with you
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT]: with you
+party H2 [M2, R2]: (31.3, 53.7)
 party M2 [MT, H1, M1, R1]: (66.6, 51.5)
 party M2 [OT, H2]: (26.1, 51.5)
 party M2 [R2]: with you
 party R1 [MT, H1, M1]: (66.6, 48.5)
 party R1 [OT, H2, M2, R2]: with you
-party: R2 with you
 party MT [OT, H2, M2, R2]: (31.3, 46.3)
 party MT [H1, M1, R1]: with you
 
@@ -1977,30 +1942,31 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-reveal [MT, H1]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
 reveal [OT, H2, M2, R2]:
-  aoe at (71.8, 46.3), r 15.0
-  stackMark at (71.8, 46.3), n 5.0
-reveal [M1, R1]:
-  aoe at (33.4, 51.5), r 15.0
-  stackMark at (33.4, 51.5), n 5.0
+  aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
+party H2 [MT, OT, H1, M1, R1]: with you
+party H2 [M2, R2]: (31.3, 53.7)
+party M1 [MT, OT, H1, H2, M2, R2]: with you
+party M1 [R1]: (68.7, 53.7)
+party R2 [MT, H1, M1, R1]: with you
+party R2 [OT, H2, M2]: (28.2, 46.3)
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT]: (73.9, 51.5)
 party H1 [OT, H2, M2, R2]: (33.4, 51.5)
 party H1 [M1, R1]: with you
-party H2 [MT, OT, H1, M1, R1]: with you
-party H2 [M2, R2]: (31.3, 53.7)
-party M1 [MT, OT, H1, H2, M2, R2]: with you
-party M1 [R1]: (68.7, 53.7)
 party M2 [MT, H1, M1, R1]: (66.6, 51.5)
 party M2 [OT, H2, R2]: (26.1, 51.5)
 party R1 [MT, H1, M1]: (66.6, 48.5)
 party R1 [OT, H2, M2, R2]: (26.1, 48.5)
-party R2 [MT, H1, M1, R1]: with you
-party R2 [OT, H2, M2]: (28.2, 46.3)
 party MT [OT, H2, M2, R2]: with you
 party MT [H1, M1, R1]: (71.8, 46.3)
 
@@ -2106,40 +2072,32 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-reveal [MT, H1]:
-  aoe at (68.7, 53.7), r 15.0
-  stackMark at (68.7, 53.7), n 5.0
-reveal [OT]:
-  aoe at (31.3, 53.7), r 15.0
-  stackMark at (31.3, 53.7), n 5.0
-reveal [H2, M2]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
-  stackMark at (29.8, 50.0), n 5.0
-reveal [M1]:
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [R1]:
-  aoe at (66.6, 51.5), r 15.0
-  stackMark at (66.6, 51.5), n 5.0
-reveal [R2]:
-  aoe at (26.1, 48.5), r 15.0
-  stackMark at (26.1, 48.5), n 5.0
-party: OT with you
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+hits [MT, H1, M1, R1]: aoe at (29.8, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (70.3, 50.0), r 15.0
 party H1 [MT]: (33.4, 51.5)
 party H1 [OT, H2, M2, R2]: (73.9, 51.5)
 party H1 [M1, R1]: with you
 party H2 [MT, H1, M1, R1]: (31.3, 53.7)
 party H2 [OT]: with you
 party H2 [M2, R2]: (71.8, 53.7)
+party R1 [MT, H1, M1]: (26.1, 48.5)
+party R1 [OT, H2, M2, R2]: with you
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: (68.7, 46.3)
+party: OT with you
 party M1 [MT, H1]: with you
 party M1 [OT, H2, M2, R2]: (68.7, 53.7)
 party M1 [R1]: (28.2, 53.7)
 party M2 [MT, H1, M1, R1]: with you
 party M2 [OT, H2, R2]: (66.6, 51.5)
-party R1 [MT, H1, M1]: (26.1, 48.5)
-party R1 [OT, H2, M2, R2]: with you
-party R2 [MT, H1, M1, R1]: (28.2, 46.3)
-party R2 [OT, H2, M2]: (68.7, 46.3)
 party MT [OT, H2, M2, R2]: with you
 party MT [H1, M1, R1]: (31.3, 46.3)
 
@@ -2231,19 +2189,24 @@ zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
 reveal [MT, H1, M1, R1]:
-  aoe at (28.2, 46.3), r 15.0
-  stackMark at (28.2, 46.3), n 5.0
-reveal [OT, H2]:
-  aoe at (66.6, 51.5), r 15.0
-  stackMark at (66.6, 51.5), n 5.0
-reveal [M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-party OT [MT, H1, M1, R1]: (73.9, 48.5)
-party OT [H2, M2, R2]: with you
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
 party H1 [MT]: with you
 party H1 [OT, H2, M2, R2]: (33.4, 51.5)
 party H1 [M1, R1]: (73.9, 51.5)
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party R2 [MT, H1, M1, R1]: with you
+party R2 [OT, H2, M2]: (28.2, 46.3)
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
 party H2 [MT, H1, M1, R1]: (71.8, 53.7)
 party H2 [OT, M2, R2]: with you
 party M1 [MT, H1]: (68.7, 53.7)
@@ -2251,10 +2214,6 @@ party M1 [OT, H2, M2, R1, R2]: with you
 party M2 [MT, H1, M1, R1]: (66.6, 51.5)
 party M2 [OT, H2]: with you
 party M2 [R2]: (26.1, 51.5)
-party R1 [MT, H1, M1]: with you
-party R1 [OT, H2, M2, R2]: (26.1, 48.5)
-party R2 [MT, H1, M1, R1]: with you
-party R2 [OT, H2, M2]: (28.2, 46.3)
 party MT [OT, H2, M2, R2]: (31.3, 46.3)
 party MT [H1, M1, R1]: with you
 
@@ -2344,32 +2303,30 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-reveal [MT]:
+reveal [MT, H1, M1, R1]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [OT]:
+reveal [OT, H2, M2, R2]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-reveal [H1, M1, R1]:
-  aoe at (71.8, 46.3), r 15.0
-  stackMark at (71.8, 46.3), n 5.0
-reveal [H2, M2, R2]:
-  aoe at (33.4, 48.5), r 15.0
-  stackMark at (33.4, 48.5), n 5.0
+hits [MT, H1, M1, R1]: aoe at (29.8, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (70.3, 50.0), r 15.0
 party OT [MT, H1, M1, R1]: (33.4, 48.5)
 party OT [H2, M2, R2]: with you
-party H1 [MT, M1, R1]: with you
-party H1 [OT, H2, M2, R2]: (73.9, 51.5)
 party H2 [MT, H1, M1, R1]: (31.3, 53.7)
 party H2 [OT, M2, R2]: with you
-party M1 [MT, H1, R1]: with you
-party M1 [OT, H2, M2, R2]: (68.7, 53.7)
 party M2 [MT, H1, M1, R1]: (26.1, 51.5)
 party M2 [OT, H2, R2]: with you
-party R1 [MT, H1, M1]: with you
-party R1 [OT, H2, M2, R2]: (66.6, 48.5)
 party R2 [MT, H1, M1, R1]: (28.2, 46.3)
 party R2 [OT, H2, M2]: with you
+party H1 [MT, M1, R1]: with you
+party H1 [OT, H2, M2, R2]: (73.9, 51.5)
+party M1 [MT, H1, R1]: with you
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (66.6, 48.5)
 party MT [OT, H2, M2, R2]: (71.8, 46.3)
 party MT [H1, M1, R1]: with you
 
@@ -2465,23 +2422,24 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-reveal [MT, H1, M1]:
-  aoe at (26.1, 48.5), r 15.0
-  stackMark at (26.1, 48.5), n 5.0
-reveal [OT, H2, R2]:
-  aoe at (66.6, 51.5), r 15.0
-  stackMark at (66.6, 51.5), n 5.0
-reveal [M2]:
+reveal [MT, H1, M1, R1]:
+  aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [R1]:
-  aoe at (29.8, 50.0), r 15.0
-  stackMark at (29.8, 50.0), n 5.0
-party OT [MT, H1, M1, R1]: (73.9, 48.5)
-party OT [H2, M2, R2]: (33.4, 48.5)
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
 party H1 [MT]: with you
 party H1 [OT, H2, M2, R2]: (33.4, 51.5)
 party H1 [M1, R1]: (73.9, 51.5)
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party: R2 with you
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: (33.4, 48.5)
 party H2 [MT, H1, M1, R1]: (71.8, 53.7)
 party H2 [OT]: (31.3, 53.7)
 party H2 [M2, R2]: with you
@@ -2489,9 +2447,6 @@ party M1 [MT, H1]: (68.7, 53.7)
 party M1 [OT, H2, M2, R1, R2]: with you
 party M2 [MT, H1, M1, R1]: (66.6, 51.5)
 party M2 [OT, H2, R2]: with you
-party R1 [MT, H1, M1]: with you
-party R1 [OT, H2, M2, R2]: (26.1, 48.5)
-party: R2 with you
 party MT [OT, H2, M2, R2]: (31.3, 46.3)
 party MT [H1, M1, R1]: with you
 
@@ -2582,33 +2537,31 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-reveal [MT, M1, R1]:
-  aoe at (33.4, 51.5), r 15.0
-  stackMark at (33.4, 51.5), n 5.0
-reveal [OT, H2, R2]:
-  aoe at (66.6, 51.5), r 15.0
-  stackMark at (66.6, 51.5), n 5.0
-reveal [H1]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-reveal [M2]:
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-party OT [MT, H1, M1, R1]: (73.9, 48.5)
-party OT [H2, M2, R2]: (33.4, 48.5)
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
 party H1 [MT, M1, R1]: with you
 party H1 [OT, H2, M2, R2]: (33.4, 51.5)
-party H2 [MT, H1, M1, R1]: (71.8, 53.7)
-party H2 [OT]: (31.3, 53.7)
-party H2 [M2, R2]: with you
 party M1 [MT, H1]: with you
 party M1 [OT, H2, M2, R2]: (28.2, 53.7)
 party M1 [R1]: (68.7, 53.7)
+party: R2 with you
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: (33.4, 48.5)
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT]: (31.3, 53.7)
+party H2 [M2, R2]: with you
 party M2 [MT, H1, M1, R1]: (66.6, 51.5)
 party M2 [OT, H2, R2]: with you
 party R1 [MT, H1, M1]: (66.6, 48.5)
 party R1 [OT, H2, M2, R2]: with you
-party: R2 with you
 party MT [OT, H2, M2, R2]: (31.3, 46.3)
 party MT [H1, M1, R1]: with you
 
@@ -2695,28 +2648,29 @@ zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
 reveal [MT, H1, M1, R1]:
-  aoe at (28.2, 46.3), r 15.0
-  stackMark at (28.2, 46.3), n 5.0
-reveal [OT, H2, M2]:
-  aoe at (66.6, 48.5), r 15.0
-  stackMark at (66.6, 48.5), n 5.0
-reveal [R2]:
+  aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
+party H2 [MT, H1, M1, R1]: with you
+party H2 [OT, M2, R2]: (31.3, 53.7)
+party M2 [MT, H1, M1, R1]: with you
+party M2 [OT, H2, R2]: (26.1, 51.5)
+party R2 [MT, H1, M1, R1]: with you
+party R2 [OT, H2, M2]: (28.2, 46.3)
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: (33.4, 48.5)
 party H1 [MT, M1, R1]: (73.9, 51.5)
 party H1 [OT, H2, M2, R2]: with you
-party H2 [MT, H1, M1, R1]: with you
-party H2 [OT, M2, R2]: (31.3, 53.7)
 party M1 [MT, H1, R1]: (68.7, 53.7)
 party M1 [OT, H2, M2, R2]: with you
-party M2 [MT, H1, M1, R1]: with you
-party M2 [OT, H2, R2]: (26.1, 51.5)
 party R1 [MT, H1, M1]: (66.6, 48.5)
 party R1 [OT, H2, M2, R2]: with you
-party R2 [MT, H1, M1, R1]: with you
-party R2 [OT, H2, M2]: (28.2, 46.3)
 party MT [OT, H2, M2, R2]: (31.3, 46.3)
 party MT [H1, M1, R1]: (71.8, 46.3)
 
@@ -2817,35 +2771,30 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-reveal [MT, H1]:
-  aoe at (31.3, 53.7), r 15.0
-  stackMark at (31.3, 53.7), n 5.0
-reveal [OT, H2]:
-  aoe at (68.7, 53.7), r 15.0
-  stackMark at (68.7, 53.7), n 5.0
-reveal [M1, R1]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-reveal [M2]:
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [R2]:
-  aoe at (66.6, 48.5), r 15.0
-  stackMark at (66.6, 48.5), n 5.0
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
 party OT [MT, H1, M1, R1]: with you
 party OT [H2, M2, R2]: (33.4, 48.5)
-party H1 [MT, M1, R1]: (73.9, 51.5)
-party H1 [OT, H2, M2, R2]: with you
 party H2 [MT, H1, M1, R1]: with you
 party H2 [OT, M2, R2]: (31.3, 53.7)
+party R2 [MT, H1, M1, R1]: with you
+party R2 [OT, H2, M2]: (28.2, 46.3)
+party H1 [MT, M1, R1]: (73.9, 51.5)
+party H1 [OT, H2, M2, R2]: with you
 party M1 [MT, H1, R1]: (68.7, 53.7)
 party M1 [OT, H2, M2, R2]: with you
 party M2 [MT, H1, M1, R1]: (66.6, 51.5)
 party M2 [OT, H2, R2]: (26.1, 51.5)
 party R1 [MT, H1, M1]: (66.6, 48.5)
 party R1 [OT, H2, M2, R2]: with you
-party R2 [MT, H1, M1, R1]: with you
-party R2 [OT, H2, M2]: (28.2, 46.3)
 party MT [OT, H2, M2, R2]: (31.3, 46.3)
 party MT [H1, M1, R1]: (71.8, 46.3)
 
@@ -2930,30 +2879,31 @@ zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
 reveal [MT, H1, M1, R1]:
-  aoe at (68.7, 46.3), r 15.0
-  stackMark at (68.7, 46.3), n 5.0
-reveal [OT, H2, M2]:
-  aoe at (26.1, 48.5), r 15.0
-  stackMark at (26.1, 48.5), n 5.0
-reveal [R2]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-party OT [MT, H1, M1, R1]: with you
-party OT [H2, M2, R2]: (73.9, 48.5)
+hits [MT, H1, M1, R1]: aoe at (29.8, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (70.3, 50.0), r 15.0
 party H1 [MT]: (33.4, 51.5)
 party H1 [OT, H2, M2, R2]: (73.9, 51.5)
 party H1 [M1, R1]: with you
 party H2 [MT, H1, M1, R1]: (31.3, 53.7)
 party H2 [OT]: (71.8, 53.7)
 party H2 [M2, R2]: with you
-party M1 [MT, H1]: with you
-party M1 [OT, H2, M2, R2]: (68.7, 53.7)
-party M1 [R1]: (28.2, 53.7)
 party M2 [MT, H1, M1, R1]: (26.1, 51.5)
 party M2 [OT, H2]: with you
 party M2 [R2]: (66.6, 51.5)
 party R1 [MT, H1, M1]: (26.1, 48.5)
 party R1 [OT, H2, M2, R2]: with you
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (73.9, 48.5)
+party M1 [MT, H1]: with you
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party M1 [R1]: (28.2, 53.7)
 party R2 [MT, H1, M1, R1]: with you
 party R2 [OT, H2, M2]: (68.7, 46.3)
 party MT [OT, H2, M2, R2]: with you
@@ -3046,30 +2996,28 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-reveal [MT, M1, R1]:
-  aoe at (33.4, 51.5), r 15.0
-  stackMark at (33.4, 51.5), n 5.0
-reveal [OT, M2, R2]:
-  aoe at (71.8, 53.7), r 15.0
-  stackMark at (71.8, 53.7), n 5.0
-reveal [H1]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-reveal [H2]:
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-party OT [MT, H1, M1, R1]: (73.9, 48.5)
-party OT [H2, M2, R2]: with you
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
 party H1 [MT, M1, R1]: with you
 party H1 [OT, H2, M2, R2]: (33.4, 51.5)
-party H2 [MT, H1, M1, R1]: (71.8, 53.7)
-party H2 [OT, M2, R2]: with you
 party M1 [MT, H1, R1]: with you
 party M1 [OT, H2, M2, R2]: (28.2, 53.7)
-party M2 [MT, H1, M1, R1]: (66.6, 51.5)
-party M2 [OT, H2, R2]: with you
 party R1 [MT, H1, M1]: with you
 party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT, M2, R2]: with you
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2, R2]: with you
 party R2 [MT, H1, M1, R1]: (68.7, 46.3)
 party R2 [OT, H2, M2]: with you
 party MT [OT, H2, M2, R2]: (31.3, 46.3)
@@ -3166,20 +3114,24 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-reveal [MT, M1, R1]:
-  aoe at (73.9, 51.5), r 15.0
-  stackMark at (73.9, 51.5), n 5.0
-reveal [OT, H2]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
-  stackMark at (29.8, 50.0), n 5.0
-reveal [H1]:
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [M2, R2]:
-  aoe at (31.3, 53.7), r 15.0
-  stackMark at (31.3, 53.7), n 5.0
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+hits [MT, H1, M1, R1]: aoe at (29.8, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (70.3, 50.0), r 15.0
 party OT [MT, H1, M1, R1]: (33.4, 48.5)
 party OT [H2, M2, R2]: (73.9, 48.5)
+party M2 [MT, H1, M1, R1]: (26.1, 51.5)
+party M2 [OT, H2, R2]: with you
+party R1 [MT, H1, M1]: (26.1, 48.5)
+party R1 [OT, H2, M2, R2]: (66.6, 48.5)
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: with you
 party H1 [MT, M1, R1]: with you
 party H1 [OT, H2, M2, R2]: (73.9, 51.5)
 party H2 [MT, H1, M1, M2, R1, R2]: with you
@@ -3187,12 +3139,6 @@ party H2 [OT]: (71.8, 53.7)
 party M1 [MT, H1]: with you
 party M1 [OT, H2, M2, R2]: (68.7, 53.7)
 party M1 [R1]: (28.2, 53.7)
-party M2 [MT, H1, M1, R1]: (26.1, 51.5)
-party M2 [OT, H2, R2]: with you
-party R1 [MT, H1, M1]: (26.1, 48.5)
-party R1 [OT, H2, M2, R2]: (66.6, 48.5)
-party R2 [MT, H1, M1, R1]: (28.2, 46.3)
-party R2 [OT, H2, M2]: with you
 party: MT with you
 
 ## Pattern 28
@@ -3282,30 +3228,28 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-reveal [MT]:
-  aoe at (33.4, 51.5), r 15.0
-  stackMark at (33.4, 51.5), n 5.0
-reveal [OT, H2, M2, R2]:
-  aoe at (68.7, 53.7), r 15.0
-  stackMark at (68.7, 53.7), n 5.0
-reveal [H1, M1]:
+reveal [MT, H1, M1, R1]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-reveal [R1]:
-  aoe at (26.1, 51.5), r 15.0
-  stackMark at (26.1, 51.5), n 5.0
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
 party OT [MT, H1, M1, R1]: with you
 party OT [H2, M2, R2]: (33.4, 48.5)
 party H1 [MT]: with you
 party H1 [OT, H2, M2, R2]: (33.4, 51.5)
 party H1 [M1, R1]: (73.9, 51.5)
+party M2 [MT, OT, H1, H2, M1, R1]: with you
+party M2 [R2]: (26.1, 51.5)
 party H2 [MT, H1, M1, R1]: (71.8, 53.7)
 party H2 [OT]: (31.3, 53.7)
 party H2 [M2, R2]: with you
 party M1 [MT, H1, R1]: (68.7, 53.7)
 party M1 [OT, H2, M2, R2]: with you
-party M2 [MT, OT, H1, H2, M1, R1]: with you
-party M2 [R2]: (26.1, 51.5)
 party R1 [MT, H1, M1]: (66.6, 48.5)
 party R1 [OT, H2, M2, R2]: (26.1, 48.5)
 party R2 [MT, H1, M1, R1]: (68.7, 46.3)
@@ -3407,35 +3351,30 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-reveal [MT]:
-  aoe at (33.4, 48.5), r 15.0
-  stackMark at (33.4, 48.5), n 5.0
-reveal [OT]:
+reveal [MT, H1, M1, R1]:
+  aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [OT, H2, M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [H1, M1]:
-  aoe at (29.8, 50.0), r 15.0
-  stackMark at (29.8, 50.0), n 5.0
-reveal [H2, M2, R2]:
-  aoe at (73.9, 51.5), r 15.0
-  stackMark at (73.9, 51.5), n 5.0
-reveal [R1]:
-  aoe at (26.1, 51.5), r 15.0
-  stackMark at (26.1, 51.5), n 5.0
+hits [MT, H1, M1, R1]: aoe at (70.3, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (29.8, 50.0), r 15.0
 party OT [MT, H1, M1, R1]: with you
 party OT [H2, M2, R2]: (33.4, 48.5)
+party M2 [MT, H1, M1, R1]: with you
+party M2 [OT, H2, R2]: (26.1, 51.5)
+party R2 [MT, H1, M1, R1]: with you
+party R2 [OT, H2, M2]: (28.2, 46.3)
 party H1 [MT, M1, R1]: (73.9, 51.5)
 party H1 [OT, H2, M2, R2]: with you
 party H2 [MT, H1, M1, R1]: (71.8, 53.7)
 party H2 [OT, M2, R2]: (31.3, 53.7)
 party M1 [MT, H1, R1]: (68.7, 53.7)
 party M1 [OT, H2, M2, R2]: (28.2, 53.7)
-party M2 [MT, H1, M1, R1]: with you
-party M2 [OT, H2, R2]: (26.1, 51.5)
 party R1 [MT, H1, M1]: (66.6, 48.5)
 party R1 [OT, H2, M2, R2]: with you
-party R2 [MT, H1, M1, R1]: with you
-party R2 [OT, H2, M2]: (28.2, 46.3)
 party MT [OT, H2, M2, R2]: with you
 party MT [H1, M1, R1]: (71.8, 46.3)
 
@@ -3542,24 +3481,16 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-reveal [MT, H1]:
-  aoe at (71.8, 53.7), r 15.0
-  stackMark at (71.8, 53.7), n 5.0
-reveal [OT, H2]:
-  aoe at (28.2, 53.7), r 15.0
-  stackMark at (28.2, 53.7), n 5.0
-reveal [M1, R1]:
+reveal [MT, H1, M1, R1]:
+  aoe at (29.8, 50.0), r 15.0
   aoe at (70.3, 50.0), r 15.0
   stackMark at (70.3, 50.0), n 5.0
-reveal [M2, R2]:
+reveal [OT, H2, M2, R2]:
   aoe at (29.8, 50.0), r 15.0
+  aoe at (70.3, 50.0), r 15.0
   stackMark at (29.8, 50.0), n 5.0
-party: OT with you, MT with you
-party H1 [MT]: with you
-party H1 [OT, H2, M2, R2]: (73.9, 51.5)
-party H1 [M1, R1]: (33.4, 51.5)
-party H2 [MT, OT, H1, M1, R1]: with you
-party H2 [M2, R2]: (71.8, 53.7)
+hits [MT, H1, M1, R1]: aoe at (29.8, 50.0), r 15.0
+hits [OT, H2, M2, R2]: aoe at (70.3, 50.0), r 15.0
 party M1 [MT, H1, R1]: (28.2, 53.7)
 party M1 [OT, H2, M2, R2]: with you
 party M2 [MT, H1, M1, R1]: (26.1, 51.5)
@@ -3568,3 +3499,9 @@ party R1 [MT, H1, M1]: (26.1, 48.5)
 party R1 [OT, H2, M2, R2]: (66.6, 48.5)
 party R2 [MT, H1, M1, R1]: (28.2, 46.3)
 party R2 [OT, H2, M2]: (68.7, 46.3)
+party: OT with you, MT with you
+party H1 [MT]: with you
+party H1 [OT, H2, M2, R2]: (73.9, 51.5)
+party H1 [M1, R1]: (33.4, 51.5)
+party H2 [MT, OT, H1, M1, R1]: with you
+party H2 [M2, R2]: (71.8, 53.7)

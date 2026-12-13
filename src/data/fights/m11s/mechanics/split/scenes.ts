@@ -2,6 +2,8 @@
 
 import type { Band } from "../../../../../lib/attacks";
 import { addVec, attackHits, CENTER, dist, inZone, zoneCenter } from "../../../../../lib/geometry";
+import { groupedAOEs } from "../../../../../lib/mechanics/genericAOEs";
+import { stack } from "../../../../../lib/mechanics/stackSpread";
 import { partyBy, ROLE_NAMES } from "../../../../../lib/party";
 import { stackSpot } from "../../../../../lib/partyRoute";
 import { random } from "../../../../../lib/random";
@@ -21,13 +23,13 @@ import type {
   Zone,
 } from "../../../../../types";
 import {
+  ATTACK,
   FLATLINER_KNOCKBACK,
   fireBreath,
   flatlinerThrow,
   isStretched,
   LINE_PORTAL_OUT,
   MAJESTIC_PUDDLE,
-  massiveMeteor,
   PLATFORM_X,
   soakTower,
   TOWER_KNOCKBACK,
@@ -37,8 +39,11 @@ import {
   wrathLine,
 } from "../../attacks";
 import { AVALANCHE_RULE, FLATLINER_RULE, massiveRule } from "../../rules";
+import { bossmod } from "../../sources";
 import { BOSS } from "../shared";
 import {
+  avalancheEdges,
+  avalancheSlam,
   cornersAfter,
   ENDS,
   firstTower,
@@ -48,6 +53,7 @@ import {
   homeSide,
   type Knock,
   knockFor,
+  massiveStacks,
   otherEnd,
   otherHalf,
   otherSide,
@@ -627,8 +633,10 @@ const MASSIVE_HITS = 5;
 export function massiveScene(role: Role, side: SplitSide, w: StackWearer, plan: SplitPlan): Scene {
   const you = w.who === role,
     IN = 8;
-  // The four on each platform stack in close at its inner edge (Hector's video, 16:40).
-  const party = partyBy(role, (x) => (plan[x].side === side ? "you" : stackSpot(x, zoneCenter(SPLIT_INNER[plan[x].side]))));
+  // The four on each platform stack in close at its inner edge: one stack a platform.
+  const stacks = massiveStacks(plan);
+  const part = stack(ATTACK, { ability: bossmod("MassiveMeteorStack"), role, stacks, min: 4, max: 4 });
+  const [x, y] = zoneCenter(SPLIT_INNER[side]);
   const on: MarkOverlay = {
     t: "mark",
     x: side === "west" ? PLATFORM_X.west[0] + IN : PLATFORM_X.east[1] - IN,
@@ -650,20 +658,16 @@ export function massiveScene(role: Role, side: SplitSide, w: StackWearer, plan: 
     steps: [
       {
         question: "Where do you stack?",
+        ...part,
+        // The zone on a platform is M11S's own: the middle of its inner edge, not the whole circle.
         zone: SPLIT_INNER[side],
-        party,
+        // Your platform's stack keeps its marker, with its five hits.
+        reveal: [...part.reveal, { t: "stackMark", x, y, n: MASSIVE_HITS }],
         answer: [
           "In close, at the middle of the platform's inner edge.",
           "All four on the platform stack, so the melee can hit the boss.",
           ...byJobType(role, { Healer: ["Both healers may end on one platform: stay near the middle."], Melee: [], Ranged: [], Tank: [] }),
         ],
-        // You take the stack on purpose, so it is not an attack you must miss. The player with the
-        // marker came to the stack with the others, and it goes off on them.
-        revealOnSpot: (p) => {
-          const [x, y] = you ? p : stackSpot(w.who, p);
-          return [massiveMeteor([x, y]), { t: "stackMark", x, y, n: MASSIVE_HITS }];
-        },
-        hits: [],
       },
     ],
     rule: massiveRule(role),
@@ -673,12 +677,14 @@ export function massiveScene(role: Role, side: SplitSide, w: StackWearer, plan: 
 /** Arcadion Avalanche: the boss faces one platform and grabs it. The towers knock you to the
     other platform, behind him. He turns to it over the north or the south side and slams the
     platform down on most of it; the far end, away from his turn, is safe (wtfdig). */
-/* The slam (cactbot names its four casts by the safe corner: "NE Safe", "SW Safe"...). BossMod
-   gives a 40 x 40 yalm rect with no origin or angle, so the shape is the app's choice, from the
-   telegraph in FFXIVSiggy's video (https://youtu.be/TWoeJotgc3U, 8:07) as the owner read it: its
-   edge runs from the platform's far corner closest to the boss to the outer wall, AVALANCHE_CUT
-   in from the far end (10 yalms, about 27 degrees). The far outer corner is safe. */
-const AVALANCHE_CUT = 25;
+/** The slam's four abilities, one for each safe corner: one attack (BossMod's GroupedAOEs). The
+    boss's own casts (ArcadionAvalancheBoss1 to 4) have no size; these hit. */
+const AVALANCHE_SLAMS = [
+  bossmod("ArcadionAvalanchePlatform1"),
+  bossmod("ArcadionAvalanchePlatform2"),
+  bossmod("ArcadionAvalanchePlatform3"),
+  bossmod("ArcadionAvalanchePlatform4"),
+];
 
 /** Arcadion Avalanche: you stand in the quadrant `side` and `end`, the boss faces `face`
     and turns toward `swing`. `plan` is the second round's; left out (a Learn picture), any
@@ -710,14 +716,8 @@ export function avalancheScene(role: Role, { side, end, face, swing, plan }: Ava
     dir = (f === 270) === (swing === "north") ? 1 : -1;
   // His turn: half a circle around him, 17 units out, with an arrowhead at its end. The app's choice.
   const turn: Overlay[] = [{ t: "turn", x: 50, y: 50, r: 17, from: f, to: f + dir * 180 }];
-  // Your platform's edges: the inner one by the boss, the outer one at the wall, the far end
-  // away from his turn and the near end.
-  const [x0, x1] = PLATFORM_X[back],
-    inner = back === "west" ? x1 : x0,
-    outer = back === "west" ? x0 : x1;
-  const far = safe === "north" ? 0 : 100,
-    near = 100 - far,
-    cut = safe === "north" ? AVALANCHE_CUT : 100 - AVALANCHE_CUT;
+  // The far outer corner of your platform, past the slam's edge. The zone on a platform is M11S's own.
+  const { inner, outer, far, cut } = avalancheEdges(back, safe);
   const tri: Point[] = [
     [inner, far],
     [outer, far],
@@ -729,15 +729,7 @@ export function avalancheScene(role: Role, { side, end, face, swing, plan }: Ava
     show: [{ poly: tri }],
   };
   // The slam: the rest of your platform.
-  const slam: Overlay = {
-    t: "poly",
-    pts: [
-      [inner, far],
-      [outer, cut],
-      [outer, near],
-      [inner, near],
-    ],
-  };
+  const slam = groupedAOEs(ATTACK, { abilities: AVALANCHE_SLAMS, at: [avalancheSlam(back, safe)], spot: corner.label });
   return {
     setup: [
       "Towers appear, one in each quadrant.",
@@ -768,6 +760,7 @@ export function avalancheScene(role: Role, { side, end, face, swing, plan }: Ava
       },
       {
         question: "He turns over the " + swing + " side. Where do you go?",
+        ...slam,
         zone: corner,
         cue: turn,
         answer: [
@@ -782,8 +775,6 @@ export function avalancheScene(role: Role, { side, end, face, swing, plan }: Ava
           "He turns from the " + swing + ", so go to the other end.",
           "Then step inside the square before Crown of Arcadia.",
         ],
-        reveal: [slam],
-        hits: [slam],
         party: partyBy(role, () => "you"),
       },
     ],
