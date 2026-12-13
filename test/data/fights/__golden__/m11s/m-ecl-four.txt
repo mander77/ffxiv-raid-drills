@@ -1,0 +1,4595 @@
+# m-ecl-four: Ecliptic Stampede: Four-way Fireball
+
+What this mechanic builds today, written by test/data/fights/golden.test.ts. Never edit it by hand.
+Each pattern is named by its rolls. A step's spot is the one the safety tests answer with.
+Numbers are arena units to 0.1. A changed line here is a changed zone, spot, piece or text.
+
+## Pattern 1
+
+Rolls:
+  variant north
+  boss at (50.0, 50.0), f 0.0
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 5.0), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  ordered: yes
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (5.0, 5.0), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (5.0, 95.0)
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (5.0, 95.0)
+  party start: MT (95.0, 5.0), OT (5.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the NE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the NORTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H2, M1, M2, R1, R2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+on the arena [H1]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+party start MT [MT, M1, M2]: (95.0, 5.0)
+party start MT [OT]: (95.0, 95.0)
+party start MT [H1, H2, R1, R2]: (5.0, 5.0)
+party start OT [MT]: (95.0, 95.0)
+party start OT [OT, H1, H2, R1, R2]: (95.0, 5.0)
+party start OT [M1, M2]: (5.0, 95.0)
+party start H1 [MT, OT, M1, M2]: (5.0, 5.0)
+party start H1 [H1]: (46.5, 46.5)
+party start H1 [H2, R1, R2]: (53.5, 46.5)
+party start H2 [MT, OT]: (5.0, 95.0)
+party start H2 [H1, M1, M2]: (53.5, 46.5)
+party start H2 [H2]: (46.5, 46.5)
+party start H2 [R1, R2]: (95.0, 95.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT]: (53.5, 46.5)
+party start R1 [H1, H2]: (95.0, 95.0)
+party start R1 [M1, M2, R1]: (46.5, 46.5)
+party start R1 [R2]: (5.0, 95.0)
+party start R2 [MT, OT, R2]: (46.5, 46.5)
+party start R2 [H1, H2, R1]: (5.0, 95.0)
+party start R2 [M1, M2]: (95.0, 95.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: NE, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NW, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (67.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 26.0, 74.0, 40.0], #4688df
+    rule: 31 of 5041 grid points, #1fcd79
+zone [H1, H2, R1, R2]:
+  area, label (43.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 37.5, 48.1, 48.1], #84d75d
+    rule: 17 of 5041 grid points, #18bfae
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (67.0, 33.0)
+spot [H1, H2, R1, R2]: (43.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT]: (67.0, 67.0)
+party OT [H1, H2, R1, R2]: (67.0, 33.0)
+party OT [M1, M2]: (33.0, 67.0)
+party H1 [MT, OT, M1, M2]: (33.0, 33.0)
+party H1 [H2, R1, R2]: (57.0, 43.0)
+party H2 [MT, OT]: (33.0, 67.0)
+party H2 [H1, M1, M2]: (57.0, 43.0)
+party H2 [R1, R2]: (67.0, 67.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT]: (57.0, 43.0)
+party R1 [H1, H2]: (67.0, 67.0)
+party R1 [M1, M2]: (43.0, 43.0)
+party R1 [R2]: (33.0, 67.0)
+party R2 [MT, OT]: (43.0, 43.0)
+party R2 [H1, H2, R1]: (33.0, 67.0)
+party R2 [M1, M2]: (67.0, 67.0)
+party MT [OT]: (67.0, 67.0)
+party MT [H1, H2, R1, R2]: (33.0, 33.0)
+party MT [M1, M2]: (67.0, 33.0)
+
+## Pattern 2
+
+Rolls:
+  variant none
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (95.0, 5.0), OT (5.0, 95.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  ordered: yes
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (53.5, 46.5), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (95.0, 95.0)
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (95.0, 5.0)
+
+### Scene
+
+setup [MT, OT, H1, H2, R1, R2]:
+  You took a tether. You stretched it to the NE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1, H2, R1, R2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [M1, M2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT]: (95.0, 5.0)
+party start MT [OT]: (5.0, 95.0)
+party start MT [H1, H2, M1, M2, R1, R2]: (5.0, 5.0)
+party start OT [MT, H1, H2, R1, R2]: (5.0, 95.0)
+party start OT [OT, M1, M2]: (95.0, 5.0)
+party start H1 [MT, OT]: (95.0, 95.0)
+party start H1 [H1]: (95.0, 5.0)
+party start H1 [H2]: (53.5, 46.5)
+party start H1 [M1, M2]: (5.0, 95.0)
+party start H1 [R1, R2]: (46.5, 46.5)
+party start H2 [MT, OT, H1, M1, M2, R1, R2]: (53.5, 46.5)
+party start H2 [H2]: (95.0, 5.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT]: (5.0, 5.0)
+party start R1 [H1, H2]: (46.5, 46.5)
+party start R1 [M1, M2, R2]: (95.0, 95.0)
+party start R1 [R1]: (95.0, 5.0)
+party start R2 [MT, OT, M1, M2]: (46.5, 46.5)
+party start R2 [H1, H2, R1]: (95.0, 95.0)
+party start R2 [R2]: (95.0, 5.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT, H1, H2, R1, R2]: NE, on your corner's intercardinal, behind the player by the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT, H1, H2, R1, R2]:
+  area, label (67.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 26.0, 74.0, 40.0], #4688df
+    rule: 31 of 5041 grid points, #1fcd79
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT, H1, H2, R1, R2]: (67.0, 33.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT, H1, H2, R1, R2]: (33.0, 67.0)
+party OT [M1, M2]: (67.0, 33.0)
+party H1 [MT, OT]: (67.0, 67.0)
+party H1 [H2]: (57.0, 43.0)
+party H1 [M1, M2]: (33.0, 67.0)
+party H1 [R1, R2]: (43.0, 43.0)
+party: H2 (57.0, 43.0), M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT]: (33.0, 33.0)
+party R1 [H1, H2]: (43.0, 43.0)
+party R1 [M1, M2, R2]: (67.0, 67.0)
+party R2 [MT, OT, M1, M2]: (43.0, 43.0)
+party R2 [H1, H2, R1]: (67.0, 67.0)
+party MT [OT]: (33.0, 67.0)
+party MT [H1, H2, M1, M2, R1, R2]: (33.0, 33.0)
+
+## Pattern 3
+
+Rolls:
+  variant north
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+  ordered: yes
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (5.0, 95.0)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (5.0, 95.0)
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (95.0, 5.0)
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the NE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the NORTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [H2, M1, M2, R1, R2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT]: (95.0, 5.0)
+party start MT [OT, H1, H2, R1, R2]: (95.0, 95.0)
+party start MT [M1, M2]: (5.0, 5.0)
+party start OT [MT]: (95.0, 95.0)
+party start OT [OT, H1, H2, R1, R2]: (95.0, 5.0)
+party start OT [M1, M2]: (5.0, 95.0)
+party start H1 [MT, OT]: (5.0, 5.0)
+party start H1 [H1]: (46.5, 46.5)
+party start H1 [H2, M1, M2, R1, R2]: (53.5, 46.5)
+party start H2 [MT, OT, H1]: (53.5, 46.5)
+party start H2 [H2, M1, M2]: (46.5, 46.5)
+party start H2 [R1, R2]: (5.0, 5.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, R2]: (5.0, 95.0)
+party start R1 [H1, H2]: (5.0, 5.0)
+party start R1 [M1, M2]: (95.0, 95.0)
+party start R1 [R1]: (46.5, 46.5)
+party start R2 [MT, OT, R2]: (46.5, 46.5)
+party start R2 [H1, H2, R1]: (5.0, 95.0)
+party start R2 [M1, M2]: (95.0, 5.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: NE, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NW, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (67.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 26.0, 74.0, 40.0], #4688df
+    rule: 31 of 5041 grid points, #1fcd79
+zone [H1, H2, R1, R2]:
+  area, label (43.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 37.5, 48.1, 48.1], #84d75d
+    rule: 17 of 5041 grid points, #18bfae
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (67.0, 33.0)
+spot [H1, H2, R1, R2]: (43.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT]: (67.0, 67.0)
+party OT [H1, H2, R1, R2]: (67.0, 33.0)
+party OT [M1, M2]: (33.0, 67.0)
+party H1 [MT, OT]: (33.0, 33.0)
+party H1 [H2, M1, M2, R1, R2]: (57.0, 43.0)
+party H2 [MT, OT, H1]: (57.0, 43.0)
+party H2 [M1, M2]: (43.0, 43.0)
+party H2 [R1, R2]: (33.0, 33.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT, R2]: (33.0, 67.0)
+party R1 [H1, H2]: (33.0, 33.0)
+party R1 [M1, M2]: (67.0, 67.0)
+party R2 [MT, OT]: (43.0, 43.0)
+party R2 [H1, H2, R1]: (33.0, 67.0)
+party R2 [M1, M2]: (67.0, 33.0)
+party MT [OT, H1, H2, R1, R2]: (67.0, 67.0)
+party MT [M1, M2]: (33.0, 33.0)
+
+## Pattern 4
+
+Rolls:
+  variant south
+  boss at (50.0, 50.0), f 0.0
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  party start: MT (95.0, 5.0), OT (5.0, 95.0), H1 (5.0, 5.0), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  ordered: yes
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (5.0, 5.0), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (95.0, 95.0)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (95.0, 5.0), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 5.0), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 5.0), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the NE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the SOUTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1, H2, M1, M2, R1]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+on the arena [R2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+party start MT [MT]: (95.0, 5.0)
+party start MT [OT, H1, H2, R1, R2]: (5.0, 95.0)
+party start MT [M1, M2]: (5.0, 5.0)
+party start OT [MT, M1, M2]: (5.0, 95.0)
+party start OT [OT]: (95.0, 5.0)
+party start OT [H1, H2, R1, R2]: (5.0, 5.0)
+party start H1 [MT, OT]: (5.0, 5.0)
+party start H1 [H1]: (53.5, 46.5)
+party start H1 [H2, M1, M2, R1, R2]: (95.0, 5.0)
+party start H2 [MT, OT, M1, M2, R1, R2]: (95.0, 95.0)
+party start H2 [H1]: (46.5, 46.5)
+party start H2 [H2]: (53.5, 46.5)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, M1, M2, R1]: (53.5, 46.5)
+party start R1 [H1]: (95.0, 5.0)
+party start R1 [H2, R2]: (46.5, 46.5)
+party start R2 [MT, OT, M1, M2, R1]: (46.5, 46.5)
+party start R2 [H1, H2]: (95.0, 95.0)
+party start R2 [R2]: (53.5, 46.5)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: NE, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NE, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (67.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 26.0, 74.0, 40.0], #4688df
+    rule: 31 of 5041 grid points, #1fcd79
+zone [H1, H2, R1, R2]:
+  area, label (57.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 37.5, 62.5, 48.1], #e72e28
+    rule: 17 of 5041 grid points, #e60a0d
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (67.0, 33.0)
+spot [H1, H2, R1, R2]: (57.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT, M1, M2]: (33.0, 67.0)
+party OT [H1, H2, R1, R2]: (33.0, 33.0)
+party H1 [MT, OT]: (33.0, 33.0)
+party H1 [H2, M1, M2, R1, R2]: (67.0, 33.0)
+party H2 [MT, OT, M1, M2, R1, R2]: (67.0, 67.0)
+party H2 [H1]: (43.0, 43.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT, M1, M2]: (57.0, 43.0)
+party R1 [H1]: (67.0, 33.0)
+party R1 [H2, R2]: (43.0, 43.0)
+party R2 [MT, OT, M1, M2, R1]: (43.0, 43.0)
+party R2 [H1, H2]: (67.0, 67.0)
+party MT [OT, H1, H2, R1, R2]: (33.0, 67.0)
+party MT [M1, M2]: (33.0, 33.0)
+
+## Pattern 5
+
+Rolls:
+  variant none
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (95.0, 95.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+  ordered: yes
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 95.0), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 5.0), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (95.0, 5.0)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+
+### Scene
+
+setup [MT, OT, H1, H2, R1, R2]:
+  You took a tether. You stretched it to the SE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1, H2, R1, R2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [M1, M2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT]: (95.0, 95.0)
+party start MT [OT]: (5.0, 5.0)
+party start MT [H1, H2, M1, M2, R1, R2]: (5.0, 95.0)
+party start OT [MT, H1, H2, M1, M2, R1, R2]: (5.0, 5.0)
+party start OT [OT]: (95.0, 95.0)
+party start H1 [MT, OT, M1, M2]: (53.5, 46.5)
+party start H1 [H1]: (95.0, 95.0)
+party start H1 [H2, R1, R2]: (95.0, 5.0)
+party start H2 [MT, OT, H1]: (95.0, 5.0)
+party start H2 [H2]: (95.0, 95.0)
+party start H2 [M1, M2]: (46.5, 46.5)
+party start H2 [R1, R2]: (53.5, 46.5)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, H1, H2, R2]: (46.5, 46.5)
+party start R1 [M1, M2, R1]: (95.0, 95.0)
+party start R2 [MT, OT]: (5.0, 95.0)
+party start R2 [H1, H2]: (53.5, 46.5)
+party start R2 [M1, M2]: (95.0, 5.0)
+party start R2 [R1]: (46.5, 46.5)
+party start R2 [R2]: (95.0, 95.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT, H1, H2, R1, R2]: SE, on your corner's intercardinal, behind the player by the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT, H1, H2, R1, R2]:
+  area, label (67.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 60.0, 74.0, 74.0], #6aec33
+    rule: 31 of 5041 grid points, #dd004e
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT, H1, H2, R1, R2]: (67.0, 67.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, M2, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+party: OT (33.0, 33.0), M1 (43.0, 57.0), M2 (57.0, 57.0)
+party H1 [MT, OT, M1, M2]: (57.0, 43.0)
+party H1 [H2, R1, R2]: (67.0, 33.0)
+party H2 [MT, OT, H1]: (67.0, 33.0)
+party H2 [M1, M2]: (43.0, 43.0)
+party H2 [R1, R2]: (57.0, 43.0)
+party R1 [MT, OT, H1, H2, R2]: (43.0, 43.0)
+party R1 [M1, M2]: (67.0, 67.0)
+party R2 [MT, OT]: (33.0, 67.0)
+party R2 [H1, H2]: (57.0, 43.0)
+party R2 [M1, M2]: (67.0, 33.0)
+party R2 [R1]: (43.0, 43.0)
+party MT [OT]: (33.0, 33.0)
+party MT [H1, H2, M1, M2, R1, R2]: (33.0, 67.0)
+
+## Pattern 6
+
+Rolls:
+  variant north
+  boss at (50.0, 50.0), f 0.0
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  ordered: yes
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (5.0, 95.0)
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (5.0, 95.0)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the NE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the NORTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H2, M1, M2, R1, R2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+on the arena [H1]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+party start MT [MT, M1, M2]: (95.0, 5.0)
+party start MT [OT]: (95.0, 95.0)
+party start MT [H1, H2, R1, R2]: (5.0, 5.0)
+party start OT [MT, H1, H2, M1, M2, R1, R2]: (95.0, 95.0)
+party start OT [OT]: (95.0, 5.0)
+party start H1 [MT, OT, M1, M2]: (5.0, 95.0)
+party start H1 [H1]: (46.5, 46.5)
+party start H1 [H2, R1, R2]: (53.5, 46.5)
+party start H2 [MT, OT, H1, M1, M2]: (53.5, 46.5)
+party start H2 [H2]: (46.5, 46.5)
+party start H2 [R1, R2]: (95.0, 5.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT]: (5.0, 5.0)
+party start R1 [H1, H2]: (95.0, 5.0)
+party start R1 [M1, M2, R1]: (46.5, 46.5)
+party start R1 [R2]: (5.0, 95.0)
+party start R2 [MT, OT, R2]: (46.5, 46.5)
+party start R2 [H1, H2, R1]: (5.0, 95.0)
+party start R2 [M1, M2]: (5.0, 5.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: NE, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NW, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (67.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 26.0, 74.0, 40.0], #4688df
+    rule: 31 of 5041 grid points, #1fcd79
+zone [H1, H2, R1, R2]:
+  area, label (43.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 37.5, 48.1, 48.1], #84d75d
+    rule: 17 of 5041 grid points, #18bfae
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (67.0, 33.0)
+spot [H1, H2, R1, R2]: (43.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party: OT (67.0, 67.0), M1 (43.0, 57.0), M2 (57.0, 57.0)
+party H1 [MT, OT, M1, M2]: (33.0, 67.0)
+party H1 [H2, R1, R2]: (57.0, 43.0)
+party H2 [MT, OT, H1, M1, M2]: (57.0, 43.0)
+party H2 [R1, R2]: (67.0, 33.0)
+party R1 [MT, OT]: (33.0, 33.0)
+party R1 [H1, H2]: (67.0, 33.0)
+party R1 [M1, M2]: (43.0, 43.0)
+party R1 [R2]: (33.0, 67.0)
+party R2 [MT, OT]: (43.0, 43.0)
+party R2 [H1, H2, R1]: (33.0, 67.0)
+party R2 [M1, M2]: (33.0, 33.0)
+party MT [OT]: (67.0, 67.0)
+party MT [H1, H2, R1, R2]: (33.0, 33.0)
+party MT [M1, M2]: (67.0, 33.0)
+
+## Pattern 7
+
+Rolls:
+  variant none
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  ordered: yes
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  party start: MT (95.0, 95.0), OT (5.0, 95.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  party start: MT (95.0, 95.0), OT (5.0, 95.0), H1 (53.5, 46.5), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (5.0, 95.0)
+  party start: MT (95.0, 95.0), OT (5.0, 95.0), H1 (53.5, 46.5), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (46.5, 46.5)
+  party start: MT (95.0, 95.0), OT (5.0, 95.0), H1 (53.5, 46.5), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+
+### Scene
+
+setup [MT, OT, H1, H2, R1, R2]:
+  You took a tether. You stretched it to the NE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1, H2, R1, R2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [M1, M2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT, M1, M2]: (95.0, 5.0)
+party start MT [OT, H1, H2, R1, R2]: (95.0, 95.0)
+party start OT [MT, M1, M2]: (95.0, 95.0)
+party start OT [OT]: (95.0, 5.0)
+party start OT [H1, H2, R1, R2]: (5.0, 95.0)
+party start H1 [MT, OT]: (5.0, 95.0)
+party start H1 [H1]: (95.0, 5.0)
+party start H1 [H2, M1, M2, R1, R2]: (53.5, 46.5)
+party start H2 [MT, OT, H1]: (53.5, 46.5)
+party start H2 [H2]: (95.0, 5.0)
+party start H2 [M1, M2]: (46.5, 46.5)
+party start H2 [R1, R2]: (5.0, 5.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, R2]: (46.5, 46.5)
+party start R1 [H1, H2, M1, M2]: (5.0, 5.0)
+party start R1 [R1]: (95.0, 5.0)
+party start R2 [MT, OT]: (5.0, 5.0)
+party start R2 [H1, H2, R1]: (46.5, 46.5)
+party start R2 [M1, M2]: (5.0, 95.0)
+party start R2 [R2]: (95.0, 5.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT, H1, H2, R1, R2]: NE, on your corner's intercardinal, behind the player by the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT, H1, H2, R1, R2]:
+  area, label (67.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 26.0, 74.0, 40.0], #4688df
+    rule: 31 of 5041 grid points, #1fcd79
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT, H1, H2, R1, R2]: (67.0, 33.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT, M1, M2]: (67.0, 67.0)
+party OT [H1, H2, R1, R2]: (33.0, 67.0)
+party H1 [MT, OT]: (33.0, 67.0)
+party H1 [H2, M1, M2, R1, R2]: (57.0, 43.0)
+party H2 [MT, OT, H1]: (57.0, 43.0)
+party H2 [M1, M2]: (43.0, 43.0)
+party H2 [R1, R2]: (33.0, 33.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT, R2]: (43.0, 43.0)
+party R1 [H1, H2, M1, M2]: (33.0, 33.0)
+party R2 [MT, OT]: (33.0, 33.0)
+party R2 [H1, H2, R1]: (43.0, 43.0)
+party R2 [M1, M2]: (33.0, 67.0)
+party MT [OT, H1, H2, R1, R2]: (67.0, 67.0)
+party MT [M1, M2]: (67.0, 33.0)
+
+## Pattern 8
+
+Rolls:
+  variant none
+  boss at (50.0, 50.0), f 0.0
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+  ordered: yes
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+
+### Scene
+
+setup [MT, OT, H1, H2, R1, R2]:
+  You took a tether. You stretched it to the SW corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1, H2, R1, R2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+on the arena [M1, M2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+party start MT [MT, M1, M2]: (5.0, 95.0)
+party start MT [OT]: (5.0, 5.0)
+party start MT [H1, H2, R1, R2]: (95.0, 95.0)
+party start OT [MT]: (5.0, 5.0)
+party start OT [OT]: (5.0, 95.0)
+party start OT [H1, H2, M1, M2, R1, R2]: (95.0, 5.0)
+party start H1 [MT, OT]: (95.0, 5.0)
+party start H1 [H1]: (5.0, 95.0)
+party start H1 [H2, R1, R2]: (53.5, 46.5)
+party start H1 [M1, M2]: (95.0, 95.0)
+party start H2 [MT, OT, H1, M1, M2]: (53.5, 46.5)
+party start H2 [H2]: (5.0, 95.0)
+party start H2 [R1, R2]: (5.0, 5.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, M1, M2, R2]: (46.5, 46.5)
+party start R1 [H1, H2]: (5.0, 5.0)
+party start R1 [R1]: (5.0, 95.0)
+party start R2 [MT, OT]: (95.0, 95.0)
+party start R2 [H1, H2, R1]: (46.5, 46.5)
+party start R2 [M1, M2]: (5.0, 5.0)
+party start R2 [R2]: (5.0, 95.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT, H1, H2, R1, R2]: SW, on your corner's intercardinal, behind the player by the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT, H1, H2, R1, R2]:
+  area, label (33.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [26.0, 60.0, 40.0, 74.0], #8a552e
+    rule: 31 of 5041 grid points, #0ad014
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT, H1, H2, R1, R2]: (33.0, 67.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, M1, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT]: (33.0, 33.0)
+party OT [H1, H2, M1, M2, R1, R2]: (67.0, 33.0)
+party H1 [MT, OT]: (67.0, 33.0)
+party H1 [H2, R1, R2]: (57.0, 43.0)
+party H1 [M1, M2]: (67.0, 67.0)
+party H2 [MT, OT, H1, M1, M2]: (57.0, 43.0)
+party H2 [R1, R2]: (33.0, 33.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT, M1, M2, R2]: (43.0, 43.0)
+party R1 [H1, H2]: (33.0, 33.0)
+party R2 [MT, OT]: (67.0, 67.0)
+party R2 [H1, H2, R1]: (43.0, 43.0)
+party R2 [M1, M2]: (33.0, 33.0)
+party MT [OT]: (33.0, 33.0)
+party MT [H1, H2, R1, R2]: (67.0, 67.0)
+party MT [M1, M2]: (33.0, 67.0)
+
+## Pattern 9
+
+Rolls:
+  variant none
+  boss at (50.0, 50.0), f 0.0
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  ordered: yes
+  party start: MT (95.0, 95.0), OT (5.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (46.5, 46.5)
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (53.5, 46.5), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+
+### Scene
+
+setup [MT, OT, H1, H2, R1, R2]:
+  You took a tether. You stretched it to the SW corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1, H2, R1, R2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+on the arena [M1, M2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+party start MT [MT]: (5.0, 95.0)
+party start MT [OT]: (95.0, 95.0)
+party start MT [H1, H2, M1, M2, R1, R2]: (5.0, 5.0)
+party start OT [MT]: (95.0, 95.0)
+party start OT [OT, M1, M2]: (5.0, 95.0)
+party start OT [H1, H2, R1, R2]: (95.0, 5.0)
+party start H1 [MT, OT]: (5.0, 5.0)
+party start H1 [H1]: (5.0, 95.0)
+party start H1 [H2, M1, M2, R1, R2]: (53.5, 46.5)
+party start H2 [MT, OT, H1]: (53.5, 46.5)
+party start H2 [H2]: (5.0, 95.0)
+party start H2 [M1, M2]: (95.0, 5.0)
+party start H2 [R1, R2]: (95.0, 95.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, R2]: (46.5, 46.5)
+party start R1 [H1, H2, M1, M2]: (95.0, 95.0)
+party start R1 [R1]: (5.0, 95.0)
+party start R2 [MT, OT]: (95.0, 5.0)
+party start R2 [H1, H2, M1, M2, R1]: (46.5, 46.5)
+party start R2 [R2]: (5.0, 95.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT, H1, H2, R1, R2]: SW, on your corner's intercardinal, behind the player by the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT, H1, H2, R1, R2]:
+  area, label (33.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [26.0, 60.0, 40.0, 74.0], #8a552e
+    rule: 31 of 5041 grid points, #0ad014
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT, H1, H2, R1, R2]: (33.0, 67.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, M1, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT]: (67.0, 67.0)
+party OT [H1, H2, R1, R2]: (67.0, 33.0)
+party OT [M1, M2]: (33.0, 67.0)
+party H1 [MT, OT]: (33.0, 33.0)
+party H1 [H2, M1, M2, R1, R2]: (57.0, 43.0)
+party H2 [MT, OT, H1]: (57.0, 43.0)
+party H2 [M1, M2]: (67.0, 33.0)
+party H2 [R1, R2]: (67.0, 67.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT, R2]: (43.0, 43.0)
+party R1 [H1, H2, M1, M2]: (67.0, 67.0)
+party R2 [MT, OT]: (67.0, 33.0)
+party R2 [H1, H2, M1, M2, R1]: (43.0, 43.0)
+party MT [OT]: (67.0, 67.0)
+party MT [H1, H2, M1, M2, R1, R2]: (33.0, 33.0)
+
+## Pattern 10
+
+Rolls:
+  variant north
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (95.0, 5.0), OT (5.0, 5.0), H1 (5.0, 95.0), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+  ordered: yes
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (5.0, 95.0), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (95.0, 5.0)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (95.0, 5.0)
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (46.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the NE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the NORTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [H2, M1, M2, R1, R2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT]: (95.0, 5.0)
+party start MT [OT]: (5.0, 5.0)
+party start MT [H1, H2, M1, M2, R1, R2]: (5.0, 95.0)
+party start OT [MT]: (5.0, 5.0)
+party start OT [OT]: (95.0, 5.0)
+party start OT [H1, H2, M1, M2, R1, R2]: (95.0, 95.0)
+party start H1 [MT, OT]: (5.0, 95.0)
+party start H1 [H1]: (46.5, 46.5)
+party start H1 [H2]: (53.5, 46.5)
+party start H1 [M1, M2]: (95.0, 5.0)
+party start H1 [R1, R2]: (5.0, 5.0)
+party start H2 [MT, OT]: (95.0, 95.0)
+party start H2 [H1, M1, M2, R1, R2]: (53.5, 46.5)
+party start H2 [H2]: (46.5, 46.5)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, R1]: (46.5, 46.5)
+party start R1 [H1, H2, M1, M2]: (5.0, 5.0)
+party start R1 [R2]: (95.0, 5.0)
+party start R2 [MT, OT]: (53.5, 46.5)
+party start R2 [H1, H2, R1]: (95.0, 5.0)
+party start R2 [M1, M2, R2]: (46.5, 46.5)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: NE, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NW, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (67.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 26.0, 74.0, 40.0], #4688df
+    rule: 31 of 5041 grid points, #1fcd79
+zone [H1, H2, R1, R2]:
+  area, label (43.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 37.5, 48.1, 48.1], #84d75d
+    rule: 17 of 5041 grid points, #18bfae
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (67.0, 33.0)
+spot [H1, H2, R1, R2]: (43.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT]: (33.0, 33.0)
+party OT [H1, H2, M1, M2, R1, R2]: (67.0, 67.0)
+party H1 [MT, OT]: (33.0, 67.0)
+party H1 [H2]: (57.0, 43.0)
+party H1 [M1, M2]: (67.0, 33.0)
+party H1 [R1, R2]: (33.0, 33.0)
+party H2 [MT, OT]: (67.0, 67.0)
+party H2 [H1, M1, M2, R1, R2]: (57.0, 43.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT]: (43.0, 43.0)
+party R1 [H1, H2, M1, M2]: (33.0, 33.0)
+party R1 [R2]: (67.0, 33.0)
+party R2 [MT, OT]: (57.0, 43.0)
+party R2 [H1, H2, R1]: (67.0, 33.0)
+party R2 [M1, M2]: (43.0, 43.0)
+party MT [OT]: (33.0, 33.0)
+party MT [H1, H2, M1, M2, R1, R2]: (33.0, 67.0)
+
+## Pattern 11
+
+Rolls:
+  variant south
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (95.0, 95.0)
+  ordered: yes
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (95.0, 95.0)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (5.0, 5.0)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 95.0), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 95.0), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the SW corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the SOUTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1, H2, M1, M2, R2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [R1]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT, M1, M2]: (5.0, 95.0)
+party start MT [OT]: (5.0, 5.0)
+party start MT [H1, H2, R1, R2]: (95.0, 5.0)
+party start OT [MT]: (5.0, 5.0)
+party start OT [OT]: (5.0, 95.0)
+party start OT [H1, H2, R1, R2]: (95.0, 95.0)
+party start OT [M1, M2]: (95.0, 5.0)
+party start H1 [MT, OT, M1, M2]: (46.5, 46.5)
+party start H1 [H1]: (53.5, 46.5)
+party start H1 [H2, R1, R2]: (5.0, 95.0)
+party start H2 [MT, OT, H2, M1, M2]: (53.5, 46.5)
+party start H2 [H1]: (5.0, 95.0)
+party start H2 [R1, R2]: (5.0, 5.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT]: (95.0, 5.0)
+party start R1 [H1, H2, R2]: (46.5, 46.5)
+party start R1 [M1, M2]: (95.0, 95.0)
+party start R1 [R1]: (53.5, 46.5)
+party start R2 [MT, OT]: (95.0, 95.0)
+party start R2 [H1, H2, M1, M2]: (5.0, 5.0)
+party start R2 [R1]: (46.5, 46.5)
+party start R2 [R2]: (53.5, 46.5)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: SW, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NE, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (33.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [26.0, 60.0, 40.0, 74.0], #8a552e
+    rule: 31 of 5041 grid points, #0ad014
+zone [H1, H2, R1, R2]:
+  area, label (57.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 37.5, 62.5, 48.1], #e72e28
+    rule: 17 of 5041 grid points, #e60a0d
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (33.0, 67.0)
+spot [H1, H2, R1, R2]: (57.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT]: (33.0, 33.0)
+party OT [H1, H2, R1, R2]: (67.0, 67.0)
+party OT [M1, M2]: (67.0, 33.0)
+party H1 [MT, OT, M1, M2]: (43.0, 43.0)
+party H1 [H2, R1, R2]: (33.0, 67.0)
+party H2 [MT, OT, M1, M2]: (57.0, 43.0)
+party H2 [H1]: (33.0, 67.0)
+party H2 [R1, R2]: (33.0, 33.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT]: (67.0, 33.0)
+party R1 [H1, H2, R2]: (43.0, 43.0)
+party R1 [M1, M2]: (67.0, 67.0)
+party R2 [MT, OT]: (67.0, 67.0)
+party R2 [H1, H2, M1, M2]: (33.0, 33.0)
+party R2 [R1]: (43.0, 43.0)
+party MT [OT]: (33.0, 33.0)
+party MT [H1, H2, R1, R2]: (67.0, 33.0)
+party MT [M1, M2]: (33.0, 67.0)
+
+## Pattern 12
+
+Rolls:
+  variant north
+  boss at (50.0, 50.0), f 0.0
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+  ordered: yes
+  party start: MT (95.0, 95.0), OT (5.0, 5.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (95.0, 5.0)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (95.0, 5.0)
+  party start: MT (95.0, 95.0), OT (5.0, 5.0), H1 (5.0, 95.0), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 95.0), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (46.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the NW corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the NORTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+on the arena [H1, M1, M2, R1, R2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+party start MT [MT]: (5.0, 5.0)
+party start MT [OT, M1, M2]: (95.0, 95.0)
+party start MT [H1, H2, R1, R2]: (5.0, 95.0)
+party start OT [MT]: (95.0, 95.0)
+party start OT [OT, H1, H2, M1, M2, R1, R2]: (5.0, 5.0)
+party start H1 [MT, OT]: (95.0, 5.0)
+party start H1 [H1]: (46.5, 46.5)
+party start H1 [H2]: (53.5, 46.5)
+party start H1 [M1, M2]: (5.0, 95.0)
+party start H1 [R1, R2]: (95.0, 95.0)
+party start H2 [MT, OT, H1, R2]: (53.5, 46.5)
+party start H2 [H2]: (46.5, 46.5)
+party start H2 [M1, M2, R1]: (95.0, 5.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, M1, M2, R1]: (46.5, 46.5)
+party start R1 [H1, H2]: (95.0, 95.0)
+party start R1 [R2]: (95.0, 5.0)
+party start R2 [MT, OT]: (5.0, 95.0)
+party start R2 [H1, H2]: (95.0, 5.0)
+party start R2 [M1, M2, R1]: (53.5, 46.5)
+party start R2 [R2]: (46.5, 46.5)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: NW, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NW, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (33.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [26.0, 26.0, 40.0, 40.0], #8d49c6
+    rule: 31 of 5041 grid points, #8ccd34
+zone [H1, H2, R1, R2]:
+  area, label (43.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 37.5, 48.1, 48.1], #84d75d
+    rule: 17 of 5041 grid points, #18bfae
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (33.0, 33.0)
+spot [H1, H2, R1, R2]: (43.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT]: (67.0, 67.0)
+party OT [H1, H2, M1, M2, R1, R2]: (33.0, 33.0)
+party H1 [MT, OT]: (67.0, 33.0)
+party H1 [H2]: (57.0, 43.0)
+party H1 [M1, M2]: (33.0, 67.0)
+party H1 [R1, R2]: (67.0, 67.0)
+party H2 [MT, OT, H1, R2]: (57.0, 43.0)
+party H2 [M1, M2, R1]: (67.0, 33.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT, M1, M2]: (43.0, 43.0)
+party R1 [H1, H2]: (67.0, 67.0)
+party R1 [R2]: (67.0, 33.0)
+party R2 [MT, OT]: (33.0, 67.0)
+party R2 [H1, H2]: (67.0, 33.0)
+party R2 [M1, M2, R1]: (57.0, 43.0)
+party MT [OT, M1, M2]: (67.0, 67.0)
+party MT [H1, H2, R1, R2]: (33.0, 67.0)
+
+## Pattern 13
+
+Rolls:
+  variant south
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  ordered: yes
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (53.5, 46.5), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  party start: MT (95.0, 95.0), OT (5.0, 95.0), H1 (53.5, 46.5), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  party start: MT (95.0, 95.0), OT (5.0, 95.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (95.0, 95.0), OT (5.0, 95.0), H1 (95.0, 5.0), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  party start: MT (95.0, 95.0), OT (5.0, 95.0), H1 (95.0, 5.0), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the SW corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the SOUTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1, H2, M1, M2, R2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [R1]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT, M1, M2]: (5.0, 95.0)
+party start MT [OT]: (5.0, 5.0)
+party start MT [H1, H2, R1, R2]: (95.0, 95.0)
+party start OT [MT]: (5.0, 5.0)
+party start OT [OT, H1, H2, R1, R2]: (5.0, 95.0)
+party start OT [M1, M2]: (95.0, 95.0)
+party start H1 [MT, OT, H1, M1, M2]: (53.5, 46.5)
+party start H1 [H2, R1, R2]: (95.0, 5.0)
+party start H2 [MT, OT]: (95.0, 95.0)
+party start H2 [H1]: (95.0, 5.0)
+party start H2 [H2]: (53.5, 46.5)
+party start H2 [M1, M2, R1, R2]: (5.0, 5.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, H1, H2, M1, M2, R2]: (46.5, 46.5)
+party start R1 [R1]: (53.5, 46.5)
+party start R2 [MT, OT, M1, M2]: (95.0, 5.0)
+party start R2 [H1, H2]: (5.0, 5.0)
+party start R2 [R1]: (46.5, 46.5)
+party start R2 [R2]: (53.5, 46.5)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: SW, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NE, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (33.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [26.0, 60.0, 40.0, 74.0], #8a552e
+    rule: 31 of 5041 grid points, #0ad014
+zone [H1, H2, R1, R2]:
+  area, label (57.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 37.5, 62.5, 48.1], #e72e28
+    rule: 17 of 5041 grid points, #e60a0d
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (33.0, 67.0)
+spot [H1, H2, R1, R2]: (57.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT]: (33.0, 33.0)
+party OT [H1, H2, R1, R2]: (33.0, 67.0)
+party OT [M1, M2]: (67.0, 67.0)
+party H1 [MT, OT, M1, M2]: (57.0, 43.0)
+party H1 [H2, R1, R2]: (67.0, 33.0)
+party H2 [MT, OT]: (67.0, 67.0)
+party H2 [H1]: (67.0, 33.0)
+party H2 [M1, M2, R1, R2]: (33.0, 33.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0), R1 (43.0, 43.0)
+party R2 [MT, OT, M1, M2]: (67.0, 33.0)
+party R2 [H1, H2]: (33.0, 33.0)
+party R2 [R1]: (43.0, 43.0)
+party MT [OT]: (33.0, 33.0)
+party MT [H1, H2, R1, R2]: (67.0, 67.0)
+party MT [M1, M2]: (33.0, 67.0)
+
+## Pattern 14
+
+Rolls:
+  variant none
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (95.0, 5.0), OT (5.0, 5.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (95.0, 95.0)
+  ordered: yes
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (95.0, 95.0)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 5.0), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 95.0), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (46.5, 46.5)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+
+### Scene
+
+setup [MT, OT, H1, H2, R1, R2]:
+  You took a tether. You stretched it to the NE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1, H2, R1, R2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [M1, M2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT]: (95.0, 5.0)
+party start MT [OT]: (5.0, 5.0)
+party start MT [H1, H2, M1, M2, R1, R2]: (5.0, 95.0)
+party start OT [MT, H1, H2, M1, M2, R1, R2]: (5.0, 5.0)
+party start OT [OT]: (95.0, 5.0)
+party start H1 [MT, OT]: (46.5, 46.5)
+party start H1 [H1]: (95.0, 5.0)
+party start H1 [H2, R1, R2]: (95.0, 95.0)
+party start H1 [M1, M2]: (53.5, 46.5)
+party start H2 [MT, OT, R1, R2]: (53.5, 46.5)
+party start H2 [H1]: (95.0, 95.0)
+party start H2 [H2, M1, M2]: (95.0, 5.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT]: (5.0, 95.0)
+party start R1 [H1, H2, M1, M2, R2]: (46.5, 46.5)
+party start R1 [R1]: (95.0, 5.0)
+party start R2 [MT, OT, M1, M2]: (95.0, 95.0)
+party start R2 [H1, H2]: (53.5, 46.5)
+party start R2 [R1]: (46.5, 46.5)
+party start R2 [R2]: (95.0, 5.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT, H1, H2, R1, R2]: NE, on your corner's intercardinal, behind the player by the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT, H1, H2, R1, R2]:
+  area, label (67.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 26.0, 74.0, 40.0], #4688df
+    rule: 31 of 5041 grid points, #1fcd79
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT, H1, H2, R1, R2]: (67.0, 33.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party: OT (33.0, 33.0), M1 (43.0, 57.0), M2 (57.0, 57.0)
+party H1 [MT, OT]: (43.0, 43.0)
+party H1 [H2, R1, R2]: (67.0, 67.0)
+party H1 [M1, M2]: (57.0, 43.0)
+party H2 [MT, OT, R1, R2]: (57.0, 43.0)
+party H2 [H1]: (67.0, 67.0)
+party H2 [M1, M2]: (67.0, 33.0)
+party R1 [MT, OT]: (33.0, 67.0)
+party R1 [H1, H2, M1, M2, R2]: (43.0, 43.0)
+party R2 [MT, OT, M1, M2]: (67.0, 67.0)
+party R2 [H1, H2]: (57.0, 43.0)
+party R2 [R1]: (43.0, 43.0)
+party MT [OT]: (33.0, 33.0)
+party MT [H1, H2, M1, M2, R1, R2]: (33.0, 67.0)
+
+## Pattern 15
+
+Rolls:
+  variant north
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (95.0, 95.0), OT (5.0, 95.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  ordered: yes
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (5.0, 5.0)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (5.0, 5.0)
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the SE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the NORTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [H2, M1, M2, R1, R2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT]: (95.0, 95.0)
+party start MT [OT, H1, H2, R1, R2]: (5.0, 95.0)
+party start MT [M1, M2]: (5.0, 5.0)
+party start OT [MT]: (5.0, 95.0)
+party start OT [OT]: (95.0, 95.0)
+party start OT [H1, H2, M1, M2, R1, R2]: (95.0, 5.0)
+party start H1 [MT, OT]: (95.0, 5.0)
+party start H1 [H1]: (46.5, 46.5)
+party start H1 [H2]: (53.5, 46.5)
+party start H1 [M1, M2]: (5.0, 95.0)
+party start H1 [R1, R2]: (95.0, 95.0)
+party start H2 [MT, OT, H1, M1, M2, R1, R2]: (53.5, 46.5)
+party start H2 [H2]: (46.5, 46.5)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, M1, M2, R1]: (46.5, 46.5)
+party start R1 [H1, H2]: (95.0, 95.0)
+party start R1 [R2]: (5.0, 5.0)
+party start R2 [MT, OT, H1, H2, R1]: (5.0, 5.0)
+party start R2 [M1, M2]: (95.0, 95.0)
+party start R2 [R2]: (46.5, 46.5)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: SE, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NW, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (67.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 60.0, 74.0, 74.0], #6aec33
+    rule: 31 of 5041 grid points, #dd004e
+zone [H1, H2, R1, R2]:
+  area, label (43.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 37.5, 48.1, 48.1], #84d75d
+    rule: 17 of 5041 grid points, #18bfae
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (67.0, 67.0)
+spot [H1, H2, R1, R2]: (43.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+hits [H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+party OT [MT]: (33.0, 67.0)
+party OT [H1, H2, M1, M2, R1, R2]: (67.0, 33.0)
+party H1 [MT, OT]: (67.0, 33.0)
+party H1 [H2]: (57.0, 43.0)
+party H1 [M1, M2]: (33.0, 67.0)
+party H1 [R1, R2]: (67.0, 67.0)
+party: H2 (57.0, 43.0), M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT, M1, M2]: (43.0, 43.0)
+party R1 [H1, H2]: (67.0, 67.0)
+party R1 [R2]: (33.0, 33.0)
+party R2 [MT, OT, H1, H2, R1]: (33.0, 33.0)
+party R2 [M1, M2]: (67.0, 67.0)
+party MT [OT, H1, H2, R1, R2]: (33.0, 67.0)
+party MT [M1, M2]: (33.0, 33.0)
+
+## Pattern 16
+
+Rolls:
+  variant none
+  boss at (50.0, 50.0), f 0.0
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (46.5, 46.5)
+  ordered: yes
+  party start: MT (95.0, 5.0), OT (5.0, 95.0), H1 (53.5, 46.5), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 95.0), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 5.0), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  party start: MT (95.0, 5.0), OT (5.0, 95.0), H1 (53.5, 46.5), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+
+### Scene
+
+setup [MT, OT, H1, H2, R1, R2]:
+  You took a tether. You stretched it to the SW corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1, H2, R1, R2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+on the arena [M1, M2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+party start MT [MT]: (5.0, 95.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (95.0, 5.0)
+party start OT [MT]: (95.0, 5.0)
+party start OT [OT, M1, M2]: (5.0, 95.0)
+party start OT [H1, H2, R1, R2]: (95.0, 95.0)
+party start H1 [MT, OT, M1, M2]: (53.5, 46.5)
+party start H1 [H1]: (5.0, 95.0)
+party start H1 [H2, R1, R2]: (5.0, 5.0)
+party start H2 [MT, OT, H1, M1, M2]: (5.0, 5.0)
+party start H2 [H2]: (5.0, 95.0)
+party start H2 [R1, R2]: (53.5, 46.5)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT]: (95.0, 95.0)
+party start R1 [H1, H2]: (53.5, 46.5)
+party start R1 [M1, M2, R2]: (46.5, 46.5)
+party start R1 [R1]: (5.0, 95.0)
+party start R2 [MT, OT, H1, H2, R1]: (46.5, 46.5)
+party start R2 [M1, M2]: (95.0, 95.0)
+party start R2 [R2]: (5.0, 95.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT, H1, H2, R1, R2]: SW, on your corner's intercardinal, behind the player by the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT, H1, H2, R1, R2]:
+  area, label (33.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [26.0, 60.0, 40.0, 74.0], #8a552e
+    rule: 31 of 5041 grid points, #0ad014
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT, H1, H2, R1, R2]: (33.0, 67.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, M1, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT]: (67.0, 33.0)
+party OT [H1, H2, R1, R2]: (67.0, 67.0)
+party OT [M1, M2]: (33.0, 67.0)
+party H1 [MT, OT, M1, M2]: (57.0, 43.0)
+party H1 [H2, R1, R2]: (33.0, 33.0)
+party H2 [MT, OT, H1, M1, M2]: (33.0, 33.0)
+party H2 [R1, R2]: (57.0, 43.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0), MT (67.0, 33.0)
+party R1 [MT, OT]: (67.0, 67.0)
+party R1 [H1, H2]: (57.0, 43.0)
+party R1 [M1, M2, R2]: (43.0, 43.0)
+party R2 [MT, OT, H1, H2, R1]: (43.0, 43.0)
+party R2 [M1, M2]: (67.0, 67.0)
+
+## Pattern 17
+
+Rolls:
+  variant north
+  boss at (50.0, 50.0), f 0.0
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+  ordered: yes
+  party start: MT (95.0, 5.0), OT (5.0, 95.0), H1 (53.5, 46.5), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (95.0, 5.0)
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (95.0, 5.0)
+  party start: MT (95.0, 5.0), OT (5.0, 95.0), H1 (95.0, 95.0), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (53.5, 46.5), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (46.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the SW corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the NORTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+on the arena [H1, M1, M2, R1, R2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+party start MT [MT]: (5.0, 95.0)
+party start MT [OT, M1, M2]: (95.0, 5.0)
+party start MT [H1, H2, R1, R2]: (5.0, 5.0)
+party start OT [MT]: (95.0, 5.0)
+party start OT [OT, H1, H2, M1, M2, R1, R2]: (5.0, 95.0)
+party start H1 [MT, OT, H2, R2]: (53.5, 46.5)
+party start H1 [H1]: (46.5, 46.5)
+party start H1 [M1, M2, R1]: (95.0, 95.0)
+party start H2 [MT, OT, M1, M2]: (5.0, 5.0)
+party start H2 [H1, R1]: (53.5, 46.5)
+party start H2 [H2]: (46.5, 46.5)
+party start H2 [R2]: (95.0, 95.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, M1, M2, R1]: (46.5, 46.5)
+party start R1 [H1, H2]: (95.0, 95.0)
+party start R1 [R2]: (95.0, 5.0)
+party start R2 [MT, OT]: (95.0, 95.0)
+party start R2 [H1, H2, R1]: (95.0, 5.0)
+party start R2 [M1, M2]: (53.5, 46.5)
+party start R2 [R2]: (46.5, 46.5)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: SW, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NW, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (33.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [26.0, 60.0, 40.0, 74.0], #8a552e
+    rule: 31 of 5041 grid points, #0ad014
+zone [H1, H2, R1, R2]:
+  area, label (43.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 37.5, 48.1, 48.1], #84d75d
+    rule: 17 of 5041 grid points, #18bfae
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (33.0, 67.0)
+spot [H1, H2, R1, R2]: (43.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT]: (67.0, 33.0)
+party OT [H1, H2, M1, M2, R1, R2]: (33.0, 67.0)
+party H1 [MT, OT, H2, R2]: (57.0, 43.0)
+party H1 [M1, M2, R1]: (67.0, 67.0)
+party H2 [MT, OT, M1, M2]: (33.0, 33.0)
+party H2 [H1, R1]: (57.0, 43.0)
+party H2 [R2]: (67.0, 67.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT, M1, M2]: (43.0, 43.0)
+party R1 [H1, H2]: (67.0, 67.0)
+party R1 [R2]: (67.0, 33.0)
+party R2 [MT, OT]: (67.0, 67.0)
+party R2 [H1, H2, R1]: (67.0, 33.0)
+party R2 [M1, M2]: (57.0, 43.0)
+party MT [OT, M1, M2]: (67.0, 33.0)
+party MT [H1, H2, R1, R2]: (33.0, 33.0)
+
+## Pattern 18
+
+Rolls:
+  variant north
+  boss at (50.0, 50.0), f 0.0
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (46.5, 46.5)
+  ordered: yes
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (46.5, 46.5)
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (5.0, 95.0)
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (5.0, 95.0)
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (95.0, 5.0), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the NW corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the NORTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+on the arena [H1, M1, M2, R1, R2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+party start MT [MT, H1, H2, R1, R2]: (5.0, 5.0)
+party start MT [OT, M1, M2]: (5.0, 95.0)
+party start OT [MT]: (5.0, 95.0)
+party start OT [OT]: (5.0, 5.0)
+party start OT [H1, H2, R1, R2]: (95.0, 95.0)
+party start OT [M1, M2]: (95.0, 5.0)
+party start H1 [MT, OT, R1, R2]: (95.0, 5.0)
+party start H1 [H1]: (46.5, 46.5)
+party start H1 [H2]: (53.5, 46.5)
+party start H1 [M1, M2]: (5.0, 5.0)
+party start H2 [MT, OT, H1, M1, M2, R2]: (53.5, 46.5)
+party start H2 [H2]: (46.5, 46.5)
+party start H2 [R1]: (5.0, 95.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT]: (95.0, 95.0)
+party start R1 [H1, H2]: (95.0, 5.0)
+party start R1 [M1, M2, R1]: (46.5, 46.5)
+party start R1 [R2]: (5.0, 95.0)
+party start R2 [MT, OT, R2]: (46.5, 46.5)
+party start R2 [H1, H2]: (5.0, 95.0)
+party start R2 [M1, M2]: (95.0, 95.0)
+party start R2 [R1]: (53.5, 46.5)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: NW, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NW, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (33.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [26.0, 26.0, 40.0, 40.0], #8d49c6
+    rule: 31 of 5041 grid points, #8ccd34
+zone [H1, H2, R1, R2]:
+  area, label (43.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 37.5, 48.1, 48.1], #84d75d
+    rule: 17 of 5041 grid points, #18bfae
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (33.0, 33.0)
+spot [H1, H2, R1, R2]: (43.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT]: (33.0, 67.0)
+party OT [H1, H2, R1, R2]: (67.0, 67.0)
+party OT [M1, M2]: (67.0, 33.0)
+party H1 [MT, OT, R1, R2]: (67.0, 33.0)
+party H1 [H2]: (57.0, 43.0)
+party H1 [M1, M2]: (33.0, 33.0)
+party H2 [MT, OT, H1, M1, M2, R2]: (57.0, 43.0)
+party H2 [R1]: (33.0, 67.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT]: (67.0, 67.0)
+party R1 [H1, H2]: (67.0, 33.0)
+party R1 [M1, M2]: (43.0, 43.0)
+party R1 [R2]: (33.0, 67.0)
+party R2 [MT, OT]: (43.0, 43.0)
+party R2 [H1, H2]: (33.0, 67.0)
+party R2 [M1, M2]: (67.0, 67.0)
+party R2 [R1]: (57.0, 43.0)
+party MT [OT, M1, M2]: (33.0, 67.0)
+party MT [H1, H2, R1, R2]: (33.0, 33.0)
+
+## Pattern 19
+
+Rolls:
+  variant south
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (5.0, 5.0)
+  ordered: yes
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (5.0, 5.0)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  party start: MT (95.0, 5.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (95.0, 95.0)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 95.0), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 95.0), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the NE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the SOUTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, R2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [H1, H2, M1, M2, R1]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT, H1, H2, M1, M2, R1, R2]: (95.0, 5.0)
+party start MT [OT]: (95.0, 95.0)
+party start OT [MT, H1, H2, R1, R2]: (95.0, 95.0)
+party start OT [OT]: (95.0, 5.0)
+party start OT [M1, M2]: (5.0, 5.0)
+party start H1 [MT, OT]: (46.5, 46.5)
+party start H1 [H1, M1, M2]: (53.5, 46.5)
+party start H1 [H2, R1, R2]: (5.0, 95.0)
+party start H2 [MT, OT, H2]: (53.5, 46.5)
+party start H2 [H1]: (5.0, 95.0)
+party start H2 [M1, M2]: (46.5, 46.5)
+party start H2 [R1, R2]: (5.0, 5.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, M1, M2]: (5.0, 95.0)
+party start R1 [H1, R2]: (46.5, 46.5)
+party start R1 [H2]: (5.0, 5.0)
+party start R1 [R1]: (53.5, 46.5)
+party start R2 [MT, OT, H1]: (5.0, 5.0)
+party start R2 [H2, R1]: (46.5, 46.5)
+party start R2 [M1, M2]: (95.0, 95.0)
+party start R2 [R2]: (53.5, 46.5)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: NE, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NE, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (67.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 26.0, 74.0, 40.0], #4688df
+    rule: 31 of 5041 grid points, #1fcd79
+zone [H1, H2, R1, R2]:
+  area, label (57.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 37.5, 62.5, 48.1], #e72e28
+    rule: 17 of 5041 grid points, #e60a0d
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (67.0, 33.0)
+spot [H1, H2, R1, R2]: (57.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT, H1, H2, R1, R2]: (67.0, 67.0)
+party OT [M1, M2]: (33.0, 33.0)
+party H1 [MT, OT]: (43.0, 43.0)
+party H1 [H2, R1, R2]: (33.0, 67.0)
+party H1 [M1, M2]: (57.0, 43.0)
+party H2 [MT, OT]: (57.0, 43.0)
+party H2 [H1]: (33.0, 67.0)
+party H2 [M1, M2]: (43.0, 43.0)
+party H2 [R1, R2]: (33.0, 33.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT, M1, M2]: (33.0, 67.0)
+party R1 [H1, R2]: (43.0, 43.0)
+party R1 [H2]: (33.0, 33.0)
+party R2 [MT, OT, H1]: (33.0, 33.0)
+party R2 [H2, R1]: (43.0, 43.0)
+party R2 [M1, M2]: (67.0, 67.0)
+party MT [OT]: (67.0, 67.0)
+party MT [H1, H2, M1, M2, R1, R2]: (67.0, 33.0)
+
+## Pattern 20
+
+Rolls:
+  variant north
+  boss at (50.0, 50.0), f 0.0
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  party start: MT (95.0, 5.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+  ordered: yes
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (95.0, 5.0)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (95.0, 5.0)
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (95.0, 95.0), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (46.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the NE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the NORTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H2, M1, M2, R1, R2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+on the arena [H1]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+party start MT [MT]: (95.0, 5.0)
+party start MT [OT]: (5.0, 5.0)
+party start MT [H1, H2, M1, M2, R1, R2]: (5.0, 95.0)
+party start OT [MT, H1, H2, R1, R2]: (5.0, 5.0)
+party start OT [OT, M1, M2]: (95.0, 5.0)
+party start H1 [MT, OT, H2, R1, R2]: (53.5, 46.5)
+party start H1 [H1]: (46.5, 46.5)
+party start H1 [M1, M2]: (95.0, 95.0)
+party start H2 [MT, OT, R1, R2]: (95.0, 95.0)
+party start H2 [H1]: (53.5, 46.5)
+party start H2 [H2]: (46.5, 46.5)
+party start H2 [M1, M2]: (5.0, 5.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, R1]: (46.5, 46.5)
+party start R1 [H1, H2]: (95.0, 95.0)
+party start R1 [M1, M2]: (53.5, 46.5)
+party start R1 [R2]: (95.0, 5.0)
+party start R2 [MT, OT]: (5.0, 95.0)
+party start R2 [H1, H2, R1]: (95.0, 5.0)
+party start R2 [M1, M2, R2]: (46.5, 46.5)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: NE, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NW, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (67.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 26.0, 74.0, 40.0], #4688df
+    rule: 31 of 5041 grid points, #1fcd79
+zone [H1, H2, R1, R2]:
+  area, label (43.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 37.5, 48.1, 48.1], #84d75d
+    rule: 17 of 5041 grid points, #18bfae
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (67.0, 33.0)
+spot [H1, H2, R1, R2]: (43.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT, H1, H2, R1, R2]: (33.0, 33.0)
+party OT [M1, M2]: (67.0, 33.0)
+party H1 [MT, OT, H2, R1, R2]: (57.0, 43.0)
+party H1 [M1, M2]: (67.0, 67.0)
+party H2 [MT, OT, R1, R2]: (67.0, 67.0)
+party H2 [H1]: (57.0, 43.0)
+party H2 [M1, M2]: (33.0, 33.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT]: (43.0, 43.0)
+party R1 [H1, H2]: (67.0, 67.0)
+party R1 [M1, M2]: (57.0, 43.0)
+party R1 [R2]: (67.0, 33.0)
+party R2 [MT, OT]: (33.0, 67.0)
+party R2 [H1, H2, R1]: (67.0, 33.0)
+party R2 [M1, M2]: (43.0, 43.0)
+party MT [OT]: (33.0, 33.0)
+party MT [H1, H2, M1, M2, R1, R2]: (33.0, 67.0)
+
+## Pattern 21
+
+Rolls:
+  variant none
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  ordered: yes
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  party start: MT (95.0, 5.0), OT (5.0, 5.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (95.0, 5.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+  party start: MT (95.0, 5.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (95.0, 5.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+
+### Scene
+
+setup [MT, OT, H1, H2, R1, R2]:
+  You took a tether. You stretched it to the SE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1, H2, R1, R2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [M1, M2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT]: (95.0, 95.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (95.0, 5.0)
+party start OT [MT]: (95.0, 5.0)
+party start OT [OT, M1, M2]: (95.0, 95.0)
+party start OT [H1, H2, R1, R2]: (5.0, 5.0)
+party start H1 [MT, OT]: (5.0, 95.0)
+party start H1 [H1]: (95.0, 95.0)
+party start H1 [H2, R1, R2]: (53.5, 46.5)
+party start H1 [M1, M2]: (5.0, 5.0)
+party start H2 [MT, OT, H1, M1, M2]: (53.5, 46.5)
+party start H2 [H2]: (95.0, 95.0)
+party start H2 [R1, R2]: (5.0, 95.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, M1, M2, R2]: (46.5, 46.5)
+party start R1 [H1, H2]: (5.0, 95.0)
+party start R1 [R1]: (95.0, 95.0)
+party start R2 [MT, OT]: (5.0, 5.0)
+party start R2 [H1, H2, R1]: (46.5, 46.5)
+party start R2 [M1, M2]: (5.0, 95.0)
+party start R2 [R2]: (95.0, 95.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT, H1, H2, R1, R2]: SE, on your corner's intercardinal, behind the player by the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT, H1, H2, R1, R2]:
+  area, label (67.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 60.0, 74.0, 74.0], #6aec33
+    rule: 31 of 5041 grid points, #dd004e
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT, H1, H2, R1, R2]: (67.0, 67.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, M2, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+party OT [MT]: (67.0, 33.0)
+party OT [H1, H2, R1, R2]: (33.0, 33.0)
+party OT [M1, M2]: (67.0, 67.0)
+party H1 [MT, OT]: (33.0, 67.0)
+party H1 [H2, R1, R2]: (57.0, 43.0)
+party H1 [M1, M2]: (33.0, 33.0)
+party H2 [MT, OT, H1, M1, M2]: (57.0, 43.0)
+party H2 [R1, R2]: (33.0, 67.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0), MT (67.0, 33.0)
+party R1 [MT, OT, M1, M2, R2]: (43.0, 43.0)
+party R1 [H1, H2]: (33.0, 67.0)
+party R2 [MT, OT]: (33.0, 33.0)
+party R2 [H1, H2, R1]: (43.0, 43.0)
+party R2 [M1, M2]: (33.0, 67.0)
+
+## Pattern 22
+
+Rolls:
+  variant none
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  ordered: yes
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (5.0, 5.0)
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+
+### Scene
+
+setup [MT, OT, H1, H2, R1, R2]:
+  You took a tether. You stretched it to the NW corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+party start MT [MT]: (5.0, 5.0)
+party start MT [OT, M1, M2]: (5.0, 95.0)
+party start MT [H1, H2, R1, R2]: (95.0, 95.0)
+party start OT [MT]: (5.0, 95.0)
+party start OT [OT]: (5.0, 5.0)
+party start OT [H1, H2, R1, R2]: (95.0, 5.0)
+party start OT [M1, M2]: (95.0, 95.0)
+party start H1 [MT, OT]: (95.0, 95.0)
+party start H1 [H1]: (5.0, 5.0)
+party start H1 [H2, R1, R2]: (53.5, 46.5)
+party start H1 [M1, M2]: (46.5, 46.5)
+party start H2 [MT, OT, H1, M1, M2]: (53.5, 46.5)
+party start H2 [H2]: (5.0, 5.0)
+party start H2 [R1, R2]: (5.0, 95.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, R2]: (46.5, 46.5)
+party start R1 [H1, H2]: (5.0, 95.0)
+party start R1 [M1, M2]: (95.0, 5.0)
+party start R1 [R1]: (5.0, 5.0)
+party start R2 [MT, OT]: (95.0, 5.0)
+party start R2 [H1, H2, R1]: (46.5, 46.5)
+party start R2 [M1, M2, R2]: (5.0, 5.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT, H1, H2, R1, R2]: NW, on your corner's intercardinal, behind the player by the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT, H1, H2, R1, R2]:
+  area, label (33.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [26.0, 26.0, 40.0, 40.0], #8d49c6
+    rule: 31 of 5041 grid points, #8ccd34
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT, H1, H2, R1, R2]: (33.0, 33.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT]: (33.0, 67.0)
+party OT [H1, H2, R1, R2]: (67.0, 33.0)
+party OT [M1, M2]: (67.0, 67.0)
+party H1 [MT, OT]: (67.0, 67.0)
+party H1 [H2, R1, R2]: (57.0, 43.0)
+party H1 [M1, M2]: (43.0, 43.0)
+party H2 [MT, OT, H1, M1, M2]: (57.0, 43.0)
+party H2 [R1, R2]: (33.0, 67.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT, R2]: (43.0, 43.0)
+party R1 [H1, H2]: (33.0, 67.0)
+party R1 [M1, M2]: (67.0, 33.0)
+party R2 [MT, OT]: (67.0, 33.0)
+party R2 [H1, H2, R1]: (43.0, 43.0)
+party R2 [M1, M2]: (33.0, 33.0)
+party MT [OT, M1, M2]: (33.0, 67.0)
+party MT [H1, H2, R1, R2]: (67.0, 67.0)
+
+## Pattern 23
+
+Rolls:
+  variant none
+  boss at (50.0, 50.0), f 0.0
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 5.0), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  ordered: yes
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (5.0, 5.0), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (95.0, 95.0), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (5.0, 95.0)
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (95.0, 5.0)
+
+### Scene
+
+setup [MT, OT, H1, H2, R1, R2]:
+  You took a tether. You stretched it to the NE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT]: (95.0, 5.0)
+party start MT [OT]: (95.0, 95.0)
+party start MT [H1, H2, M1, M2, R1, R2]: (5.0, 5.0)
+party start OT [MT, H1, H2, R1, R2]: (95.0, 95.0)
+party start OT [OT]: (95.0, 5.0)
+party start OT [M1, M2]: (5.0, 95.0)
+party start H1 [MT, OT]: (5.0, 5.0)
+party start H1 [H1]: (95.0, 5.0)
+party start H1 [H2, R1, R2]: (53.5, 46.5)
+party start H1 [M1, M2]: (95.0, 95.0)
+party start H2 [MT, OT]: (5.0, 95.0)
+party start H2 [H1]: (53.5, 46.5)
+party start H2 [H2, M1, M2]: (95.0, 5.0)
+party start H2 [R1, R2]: (46.5, 46.5)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, M1, M2]: (53.5, 46.5)
+party start R1 [H1, H2]: (46.5, 46.5)
+party start R1 [R1]: (95.0, 5.0)
+party start R1 [R2]: (5.0, 95.0)
+party start R2 [MT, OT, M1, M2]: (46.5, 46.5)
+party start R2 [H1, H2, R1]: (5.0, 95.0)
+party start R2 [R2]: (95.0, 5.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT, H1, H2, R1, R2]: NE, on your corner's intercardinal, behind the player by the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT, H1, H2, R1, R2]:
+  area, label (67.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 26.0, 74.0, 40.0], #4688df
+    rule: 31 of 5041 grid points, #1fcd79
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT, H1, H2, R1, R2]: (67.0, 33.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT, H1, H2, R1, R2]: (67.0, 67.0)
+party OT [M1, M2]: (33.0, 67.0)
+party H1 [MT, OT]: (33.0, 33.0)
+party H1 [H2, R1, R2]: (57.0, 43.0)
+party H1 [M1, M2]: (67.0, 67.0)
+party H2 [MT, OT]: (33.0, 67.0)
+party H2 [H1]: (57.0, 43.0)
+party H2 [M1, M2]: (67.0, 33.0)
+party H2 [R1, R2]: (43.0, 43.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT, M1, M2]: (57.0, 43.0)
+party R1 [H1, H2]: (43.0, 43.0)
+party R1 [R2]: (33.0, 67.0)
+party R2 [MT, OT, M1, M2]: (43.0, 43.0)
+party R2 [H1, H2, R1]: (33.0, 67.0)
+party MT [OT]: (67.0, 67.0)
+party MT [H1, H2, M1, M2, R1, R2]: (33.0, 33.0)
+
+## Pattern 24
+
+Rolls:
+  variant north
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (5.0, 5.0), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+  ordered: yes
+  party start: MT (95.0, 5.0), OT (5.0, 95.0), H1 (5.0, 5.0), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (5.0, 5.0)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (5.0, 5.0)
+  party start: MT (5.0, 5.0), OT (5.0, 95.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  party start: MT (5.0, 95.0), OT (95.0, 5.0), H1 (95.0, 95.0), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the SW corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the NORTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1, M1, M2, R1]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [H2, R2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT, H1, H2, R1, R2]: (5.0, 95.0)
+party start MT [OT]: (95.0, 5.0)
+party start MT [M1, M2]: (5.0, 5.0)
+party start OT [MT, H1, H2, R1, R2]: (95.0, 5.0)
+party start OT [OT, M1, M2]: (5.0, 95.0)
+party start H1 [MT, OT]: (5.0, 5.0)
+party start H1 [H1]: (46.5, 46.5)
+party start H1 [H2, R1]: (53.5, 46.5)
+party start H1 [M1, M2, R2]: (95.0, 95.0)
+party start H2 [MT, OT, R1]: (95.0, 95.0)
+party start H2 [H1, M1, M2]: (53.5, 46.5)
+party start H2 [H2]: (46.5, 46.5)
+party start H2 [R2]: (5.0, 5.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, M1, M2, R1]: (46.5, 46.5)
+party start R1 [H1, H2]: (95.0, 95.0)
+party start R1 [R2]: (53.5, 46.5)
+party start R2 [MT, OT]: (53.5, 46.5)
+party start R2 [H1, H2, R1]: (5.0, 5.0)
+party start R2 [M1, M2]: (95.0, 5.0)
+party start R2 [R2]: (46.5, 46.5)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: SW, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NW, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (33.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [26.0, 60.0, 40.0, 74.0], #8a552e
+    rule: 31 of 5041 grid points, #0ad014
+zone [H1, H2, R1, R2]:
+  area, label (43.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 37.5, 48.1, 48.1], #84d75d
+    rule: 17 of 5041 grid points, #18bfae
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (33.0, 67.0)
+spot [H1, H2, R1, R2]: (43.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT, H1, H2, R1, R2]: (67.0, 33.0)
+party OT [M1, M2]: (33.0, 67.0)
+party H1 [MT, OT]: (33.0, 33.0)
+party H1 [H2, R1]: (57.0, 43.0)
+party H1 [M1, M2, R2]: (67.0, 67.0)
+party H2 [MT, OT, R1]: (67.0, 67.0)
+party H2 [H1, M1, M2]: (57.0, 43.0)
+party H2 [R2]: (33.0, 33.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT, M1, M2]: (43.0, 43.0)
+party R1 [H1, H2]: (67.0, 67.0)
+party R1 [R2]: (57.0, 43.0)
+party R2 [MT, OT]: (57.0, 43.0)
+party R2 [H1, H2, R1]: (33.0, 33.0)
+party R2 [M1, M2]: (67.0, 33.0)
+party MT [OT]: (67.0, 33.0)
+party MT [H1, H2, R1, R2]: (33.0, 67.0)
+party MT [M1, M2]: (33.0, 33.0)
+
+## Pattern 25
+
+Rolls:
+  variant none
+  boss at (50.0, 50.0), f 0.0
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  ordered: yes
+  party start: MT (95.0, 95.0), OT (5.0, 95.0), H1 (53.5, 46.5), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (95.0, 5.0)
+  party start: MT (5.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (5.0, 95.0)
+
+### Scene
+
+setup [MT, OT, H1, H2, R1, R2]:
+  You took a tether. You stretched it to the SW corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1, H2, R1, R2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+on the arena [M1, M2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+party start MT [MT]: (5.0, 95.0)
+party start MT [OT]: (95.0, 95.0)
+party start MT [H1, H2, M1, M2, R1, R2]: (5.0, 5.0)
+party start OT [MT, H1, H2, R1, R2]: (95.0, 95.0)
+party start OT [OT]: (5.0, 95.0)
+party start OT [M1, M2]: (95.0, 5.0)
+party start H1 [MT, OT, H2, M1, M2, R1, R2]: (53.5, 46.5)
+party start H1 [H1]: (5.0, 95.0)
+party start H2 [MT, OT]: (95.0, 5.0)
+party start H2 [H1]: (53.5, 46.5)
+party start H2 [H2, M1, M2]: (5.0, 95.0)
+party start H2 [R1, R2]: (46.5, 46.5)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT]: (5.0, 5.0)
+party start R1 [H1, H2, M1, M2]: (46.5, 46.5)
+party start R1 [R1]: (5.0, 95.0)
+party start R1 [R2]: (95.0, 5.0)
+party start R2 [MT, OT]: (46.5, 46.5)
+party start R2 [H1, H2, R1]: (95.0, 5.0)
+party start R2 [M1, M2]: (95.0, 95.0)
+party start R2 [R2]: (5.0, 95.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT, H1, H2, R1, R2]: SW, on your corner's intercardinal, behind the player by the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT, H1, H2, R1, R2]:
+  area, label (33.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [26.0, 60.0, 40.0, 74.0], #8a552e
+    rule: 31 of 5041 grid points, #0ad014
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT, H1, H2, R1, R2]: (33.0, 67.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, M1, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT, H1, H2, R1, R2]: (67.0, 67.0)
+party OT [M1, M2]: (67.0, 33.0)
+party: H1 (57.0, 43.0), M1 (43.0, 57.0), M2 (57.0, 57.0)
+party H2 [MT, OT]: (67.0, 33.0)
+party H2 [H1]: (57.0, 43.0)
+party H2 [M1, M2]: (33.0, 67.0)
+party H2 [R1, R2]: (43.0, 43.0)
+party R1 [MT, OT]: (33.0, 33.0)
+party R1 [H1, H2, M1, M2]: (43.0, 43.0)
+party R1 [R2]: (67.0, 33.0)
+party R2 [MT, OT]: (43.0, 43.0)
+party R2 [H1, H2, R1]: (67.0, 33.0)
+party R2 [M1, M2]: (67.0, 67.0)
+party MT [OT]: (67.0, 67.0)
+party MT [H1, H2, M1, M2, R1, R2]: (33.0, 33.0)
+
+## Pattern 26
+
+Rolls:
+  variant north
+  boss at (50.0, 50.0), f 0.0
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  ordered: yes
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (95.0, 5.0)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (95.0, 5.0)
+  party start: MT (95.0, 5.0), OT (5.0, 5.0), H1 (5.0, 95.0), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  party start: MT (5.0, 95.0), OT (5.0, 5.0), H1 (95.0, 95.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (46.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the SE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the NORTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H2, M1, M2, R1, R2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+on the arena [H1]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+party start MT [MT]: (95.0, 95.0)
+party start MT [OT, M1, M2]: (95.0, 5.0)
+party start MT [H1, H2, R1, R2]: (5.0, 95.0)
+party start OT [MT]: (95.0, 5.0)
+party start OT [OT]: (95.0, 95.0)
+party start OT [H1, H2, M1, M2, R1, R2]: (5.0, 5.0)
+party start H1 [MT, OT, M1, M2]: (5.0, 95.0)
+party start H1 [H1]: (46.5, 46.5)
+party start H1 [H2]: (53.5, 46.5)
+party start H1 [R1, R2]: (95.0, 95.0)
+party start H2 [MT, OT, H1, R1, R2]: (53.5, 46.5)
+party start H2 [H2]: (46.5, 46.5)
+party start H2 [M1, M2]: (95.0, 95.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, R1]: (46.5, 46.5)
+party start R1 [H1, H2]: (95.0, 95.0)
+party start R1 [M1, M2]: (53.5, 46.5)
+party start R1 [R2]: (95.0, 5.0)
+party start R2 [MT, OT]: (5.0, 5.0)
+party start R2 [H1, H2, R1]: (95.0, 5.0)
+party start R2 [M1, M2, R2]: (46.5, 46.5)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: SE, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NW, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (67.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 60.0, 74.0, 74.0], #6aec33
+    rule: 31 of 5041 grid points, #dd004e
+zone [H1, H2, R1, R2]:
+  area, label (43.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 37.5, 48.1, 48.1], #84d75d
+    rule: 17 of 5041 grid points, #18bfae
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (67.0, 67.0)
+spot [H1, H2, R1, R2]: (43.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+hits [H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+party OT [MT]: (67.0, 33.0)
+party OT [H1, H2, M1, M2, R1, R2]: (33.0, 33.0)
+party H1 [MT, OT, M1, M2]: (33.0, 67.0)
+party H1 [H2]: (57.0, 43.0)
+party H1 [R1, R2]: (67.0, 67.0)
+party H2 [MT, OT, H1, R1, R2]: (57.0, 43.0)
+party H2 [M1, M2]: (67.0, 67.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT]: (43.0, 43.0)
+party R1 [H1, H2]: (67.0, 67.0)
+party R1 [M1, M2]: (57.0, 43.0)
+party R1 [R2]: (67.0, 33.0)
+party R2 [MT, OT]: (33.0, 33.0)
+party R2 [H1, H2, R1]: (67.0, 33.0)
+party R2 [M1, M2]: (43.0, 43.0)
+party MT [OT, M1, M2]: (67.0, 33.0)
+party MT [H1, H2, R1, R2]: (33.0, 67.0)
+
+## Pattern 27
+
+Rolls:
+  variant north
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (95.0, 95.0), OT (5.0, 95.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  ordered: yes
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (95.0, 5.0)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (95.0, 5.0)
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 5.0)
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (46.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the SE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the NORTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [H2, M1, M2, R1, R2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT, M1, M2]: (95.0, 95.0)
+party start MT [OT, H1, H2, R1, R2]: (5.0, 95.0)
+party start OT [MT]: (5.0, 95.0)
+party start OT [OT, H1, H2, R1, R2]: (95.0, 95.0)
+party start OT [M1, M2]: (95.0, 5.0)
+party start H1 [MT, OT]: (95.0, 5.0)
+party start H1 [H1]: (46.5, 46.5)
+party start H1 [H2]: (53.5, 46.5)
+party start H1 [M1, M2, R1, R2]: (5.0, 5.0)
+party start H2 [MT, OT, H1, M1, M2, R1, R2]: (53.5, 46.5)
+party start H2 [H2]: (46.5, 46.5)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, H1, H2]: (5.0, 5.0)
+party start R1 [M1, M2]: (5.0, 95.0)
+party start R1 [R1]: (46.5, 46.5)
+party start R1 [R2]: (95.0, 5.0)
+party start R2 [MT, OT, M1, M2, R2]: (46.5, 46.5)
+party start R2 [H1, H2, R1]: (95.0, 5.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: SE, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NW, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (67.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 60.0, 74.0, 74.0], #6aec33
+    rule: 31 of 5041 grid points, #dd004e
+zone [H1, H2, R1, R2]:
+  area, label (43.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 37.5, 48.1, 48.1], #84d75d
+    rule: 17 of 5041 grid points, #18bfae
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (67.0, 67.0)
+spot [H1, H2, R1, R2]: (43.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+hits [H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+party OT [MT]: (33.0, 67.0)
+party OT [H1, H2, R1, R2]: (67.0, 67.0)
+party OT [M1, M2]: (67.0, 33.0)
+party H1 [MT, OT]: (67.0, 33.0)
+party H1 [H2]: (57.0, 43.0)
+party H1 [M1, M2, R1, R2]: (33.0, 33.0)
+party: H2 (57.0, 43.0), M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT, H1, H2]: (33.0, 33.0)
+party R1 [M1, M2]: (33.0, 67.0)
+party R1 [R2]: (67.0, 33.0)
+party R2 [MT, OT, M1, M2]: (43.0, 43.0)
+party R2 [H1, H2, R1]: (67.0, 33.0)
+party MT [OT, H1, H2, R1, R2]: (33.0, 67.0)
+party MT [M1, M2]: (67.0, 67.0)
+
+## Pattern 28
+
+Rolls:
+  variant none
+  boss at (50.0, 50.0), f 0.0
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  party start: MT (95.0, 95.0), OT (95.0, 5.0), H1 (53.5, 46.5), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  ordered: yes
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 5.0)
+  party start: MT (95.0, 5.0), OT (5.0, 95.0), H1 (95.0, 95.0), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  party start: MT (95.0, 5.0), OT (5.0, 95.0), H1 (5.0, 5.0), H2 (95.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (5.0, 95.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  party start: MT (95.0, 5.0), OT (5.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (46.5, 46.5)
+  party start: MT (95.0, 5.0), OT (5.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (95.0, 95.0)
+
+### Scene
+
+setup [MT, OT, H1, H2, R1, R2]:
+  You took a tether. You stretched it to the SE corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT]: (95.0, 95.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (95.0, 5.0)
+party start OT [MT]: (95.0, 5.0)
+party start OT [OT, M1, M2]: (95.0, 95.0)
+party start OT [H1, H2, R1, R2]: (5.0, 95.0)
+party start H1 [MT, OT, M1, M2]: (53.5, 46.5)
+party start H1 [H1]: (95.0, 95.0)
+party start H1 [H2, R1, R2]: (5.0, 5.0)
+party start H2 [MT, OT, M1, M2]: (5.0, 95.0)
+party start H2 [H1]: (5.0, 5.0)
+party start H2 [H2]: (95.0, 95.0)
+party start H2 [R1, R2]: (53.5, 46.5)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, R2]: (46.5, 46.5)
+party start R1 [H1, H2]: (53.5, 46.5)
+party start R1 [M1, M2]: (5.0, 5.0)
+party start R1 [R1]: (95.0, 95.0)
+party start R2 [MT, OT]: (5.0, 5.0)
+party start R2 [H1, H2, M1, M2, R1]: (46.5, 46.5)
+party start R2 [R2]: (95.0, 95.0)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT, H1, H2, R1, R2]: SE, on your corner's intercardinal, behind the player by the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT, H1, H2, R1, R2]:
+  area, label (67.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [60.0, 60.0, 74.0, 74.0], #6aec33
+    rule: 31 of 5041 grid points, #dd004e
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT, H1, H2, R1, R2]: (67.0, 67.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, M2, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+party OT [MT]: (67.0, 33.0)
+party OT [H1, H2, R1, R2]: (33.0, 67.0)
+party OT [M1, M2]: (67.0, 67.0)
+party H1 [MT, OT, M1, M2]: (57.0, 43.0)
+party H1 [H2, R1, R2]: (33.0, 33.0)
+party H2 [MT, OT, M1, M2]: (33.0, 67.0)
+party H2 [H1]: (33.0, 33.0)
+party H2 [R1, R2]: (57.0, 43.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0), MT (67.0, 33.0)
+party R1 [MT, OT, R2]: (43.0, 43.0)
+party R1 [H1, H2]: (57.0, 43.0)
+party R1 [M1, M2]: (33.0, 33.0)
+party R2 [MT, OT]: (33.0, 33.0)
+party R2 [H1, H2, M1, M2, R1]: (43.0, 43.0)
+
+## Pattern 29
+
+Rolls:
+  variant north
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (5.0, 5.0), OT (95.0, 5.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (5.0, 95.0)
+  ordered: yes
+  party start: MT (95.0, 5.0), OT (5.0, 5.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 95.0), R2 (5.0, 95.0)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (5.0, 95.0)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (46.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (5.0, 95.0)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+  party start: MT (95.0, 5.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 95.0), R2 (46.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the NW corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the NORTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H1, M1, M2, R1, R2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [H2]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT]: (5.0, 5.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (95.0, 5.0)
+party start OT [MT]: (95.0, 5.0)
+party start OT [OT]: (5.0, 5.0)
+party start OT [H1, H2, M1, M2, R1, R2]: (95.0, 95.0)
+party start H1 [MT, OT, H1, M1, M2]: (46.5, 46.5)
+party start H1 [H2, R2]: (53.5, 46.5)
+party start H1 [R1]: (5.0, 5.0)
+party start H2 [MT, OT, H1, M1, M2, R1]: (53.5, 46.5)
+party start H2 [H2]: (46.5, 46.5)
+party start H2 [R2]: (5.0, 5.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT]: (95.0, 95.0)
+party start R1 [H1, H2, M1, M2]: (5.0, 5.0)
+party start R1 [R1]: (46.5, 46.5)
+party start R1 [R2]: (5.0, 95.0)
+party start R2 [MT, OT, H1, H2, M1, M2, R1]: (5.0, 95.0)
+party start R2 [R2]: (46.5, 46.5)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: NW, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NW, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (33.0, 33.0)
+    drawn: poly 66 points, area 146.9, box [26.0, 26.0, 40.0, 40.0], #8d49c6
+    rule: 31 of 5041 grid points, #8ccd34
+zone [H1, H2, R1, R2]:
+  area, label (43.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 37.5, 48.1, 48.1], #84d75d
+    rule: 17 of 5041 grid points, #18bfae
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (33.0, 33.0)
+spot [H1, H2, R1, R2]: (43.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT]: (67.0, 33.0)
+party OT [H1, H2, M1, M2, R1, R2]: (67.0, 67.0)
+party H1 [MT, OT, M1, M2]: (43.0, 43.0)
+party H1 [H2, R2]: (57.0, 43.0)
+party H1 [R1]: (33.0, 33.0)
+party H2 [MT, OT, H1, M1, M2, R1]: (57.0, 43.0)
+party H2 [R2]: (33.0, 33.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0), R2 (33.0, 67.0), MT (67.0, 33.0)
+party R1 [MT, OT]: (67.0, 67.0)
+party R1 [H1, H2, M1, M2]: (33.0, 33.0)
+party R1 [R2]: (33.0, 67.0)
+
+## Pattern 30
+
+Rolls:
+  variant south
+  boss at (50.0, 50.0), f 0.0
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (46.5, 46.5)
+  ordered: yes
+  party start: MT (95.0, 95.0), OT (5.0, 95.0), H1 (5.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (46.5, 46.5)
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (53.5, 46.5), H2 (95.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (5.0, 5.0), R2 (46.5, 46.5)
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (46.5, 46.5), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (95.0, 5.0), R2 (5.0, 5.0)
+  party start: MT (95.0, 95.0), OT (5.0, 5.0), H1 (95.0, 5.0), H2 (53.5, 46.5), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (5.0, 95.0)
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (95.0, 5.0), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (53.5, 46.5), R2 (46.5, 46.5)
+  party start: MT (5.0, 95.0), OT (95.0, 95.0), H1 (95.0, 5.0), H2 (5.0, 5.0), M1 (46.5, 53.5), M2 (53.5, 53.5), R1 (46.5, 46.5), R2 (53.5, 46.5)
+
+### Scene
+
+setup [MT, OT]:
+  You took a tether. You stretched it to the SW corner.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [H1, H2, R1, R2]:
+  You were marked. You dropped your puddles along the SOUTH wall.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+setup [M1, M2]:
+  You waited by the boss.
+  The boss casts Four-way Fireball: Pair Stacks on the four closest players.
+rule:
+  Four-way: north puddles = NW, south puddles = NE.
+  M1 is always SW, M2 always SE.
+  Tethered: your corner's intercardinal, farther out.
+boss: at (50.0, 50.0), f 0.0
+on the arena [MT, OT, H2, M1, M2, R2]:
+  puddle at (25.0, 5.0), r 12.5
+  puddle at (40.0, 5.0), r 12.5
+  puddle at (55.0, 5.0), r 12.5
+  puddle at (70.0, 5.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (75.0, 95.0), r 12.5
+  puddle at (60.0, 95.0), r 12.5
+  puddle at (45.0, 95.0), r 12.5
+  puddle at (30.0, 95.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+on the arena [H1, R1]:
+  puddle at (75.0, 5.0), r 12.5
+  puddle at (60.0, 5.0), r 12.5
+  puddle at (45.0, 5.0), r 12.5
+  puddle at (30.0, 5.0), r 12.5
+  puddle at (43.5, 18.0), r 12.5
+  puddle at (56.5, 18.0), r 12.5
+  puddle at (25.0, 95.0), r 12.5
+  puddle at (40.0, 95.0), r 12.5
+  puddle at (55.0, 95.0), r 12.5
+  puddle at (70.0, 95.0), r 12.5
+  puddle at (56.5, 82.0), r 12.5
+  puddle at (43.5, 82.0), r 12.5
+party start MT [MT, H1, H2, R1, R2]: (5.0, 95.0)
+party start MT [OT, M1, M2]: (95.0, 95.0)
+party start OT [MT, H1, H2, R1, R2]: (95.0, 95.0)
+party start OT [OT]: (5.0, 95.0)
+party start OT [M1, M2]: (5.0, 5.0)
+party start H1 [MT, OT]: (5.0, 5.0)
+party start H1 [H1]: (53.5, 46.5)
+party start H1 [H2]: (46.5, 46.5)
+party start H1 [M1, M2, R1, R2]: (95.0, 5.0)
+party start H2 [MT, OT, H2, M1, M2]: (53.5, 46.5)
+party start H2 [H1]: (95.0, 5.0)
+party start H2 [R1, R2]: (5.0, 5.0)
+party start: M1 (46.5, 53.5), M2 (53.5, 53.5)
+party start R1 [MT, OT, H2]: (95.0, 5.0)
+party start R1 [H1]: (5.0, 5.0)
+party start R1 [M1, M2, R2]: (46.5, 46.5)
+party start R1 [R1]: (53.5, 46.5)
+party start R2 [MT, OT, H1, R1]: (46.5, 46.5)
+party start R2 [H2]: (5.0, 5.0)
+party start R2 [M1, M2]: (5.0, 95.0)
+party start R2 [R2]: (53.5, 46.5)
+ordered: yes
+
+### Step 1
+
+question: Which Pair Stack do you take?
+answer [MT, OT]: SW, on your corner's intercardinal, behind the player by the boss.
+answer [H1, H2, R1, R2]: NE, under the boss.
+answer [M1]: SW, under the boss.
+answer [M2]: SE, under the boss.
+zone [MT, OT]:
+  area, label (33.0, 67.0)
+    drawn: poly 66 points, area 146.9, box [26.0, 60.0, 40.0, 74.0], #8a552e
+    rule: 31 of 5041 grid points, #0ad014
+zone [H1, H2, R1, R2]:
+  area, label (57.0, 43.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 37.5, 62.5, 48.1], #e72e28
+    rule: 17 of 5041 grid points, #e60a0d
+zone [M1]:
+  area, label (43.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [37.5, 51.9, 48.1, 62.5], #8fcd41
+    rule: 17 of 5041 grid points, #dadc23
+zone [M2]:
+  area, label (57.0, 57.0)
+    drawn: poly 134 points, area 73.0, box [51.9, 51.9, 62.5, 62.5], #35108b
+    rule: 17 of 5041 grid points, #19494d
+spot [MT, OT]: (33.0, 67.0)
+spot [H1, H2, R1, R2]: (57.0, 43.0)
+spot [M1]: (43.0, 57.0)
+spot [M2]: (57.0, 57.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [MT, OT, M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [H1, H2, R1, R2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, 156.1), w 15.0, stack yes
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0, stack yes
+  band at (50.0, 50.0), to (-56.1, 156.1), w 15.0, stack yes
+party OT [MT, H1, H2, R1, R2]: (67.0, 67.0)
+party OT [M1, M2]: (33.0, 33.0)
+party H1 [MT, OT]: (33.0, 33.0)
+party H1 [H2]: (43.0, 43.0)
+party H1 [M1, M2, R1, R2]: (67.0, 33.0)
+party H2 [MT, OT, M1, M2]: (57.0, 43.0)
+party H2 [H1]: (67.0, 33.0)
+party H2 [R1, R2]: (33.0, 33.0)
+party: M1 (43.0, 57.0), M2 (57.0, 57.0)
+party R1 [MT, OT, H2]: (67.0, 33.0)
+party R1 [H1]: (33.0, 33.0)
+party R1 [M1, M2, R2]: (43.0, 43.0)
+party R2 [MT, OT, H1, R1]: (43.0, 43.0)
+party R2 [H2]: (33.0, 33.0)
+party R2 [M1, M2]: (33.0, 67.0)
+party MT [OT, M1, M2]: (67.0, 67.0)
+party MT [H1, H2, R1, R2]: (33.0, 67.0)

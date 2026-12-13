@@ -1,0 +1,80 @@
+# m-gwof: Great Wall of Fire: Shared
+
+What this mechanic builds today, written by test/data/fights/golden.test.ts. Never edit it by hand.
+Each pattern is named by its rolls. A step's spot is the one the safety tests answer with.
+Numbers are arena units to 0.1. A changed line here is a changed zone, spot, piece or text.
+
+## Pattern 1
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  ordered: yes
+
+### Scene
+
+setup:
+  Second Great Wall of Fire: two Shared Tank Busters, each a line from the boss.
+  The tanks share each one: one in front, one behind on the line.
+  No invuln: keep it for Heartbreak Kick.
+  Each line leaves a fire trail that goes off a few seconds later.
+rule:
+  No invuln: keep it for Heartbreak Kick.
+  First hit north: MT in front, OT behind.
+  Second hit 45 degrees clockwise: OT in front, MT behind.
+  Then step off the line before its fire trail.
+boss after 0 answers: at (50.0, 50.0), f 0.0
+boss after 1 answers: at (50.0, 50.0), f 45.0
+boss after 2 answers: at (50.0, 50.0), f 330.0
+ordered: yes
+
+### Step 1
+
+question: The first Shared Tank Buster. Where do you stand?
+answer [MT]:
+  North of the boss, in front on the line.
+  OT stands behind you: you share the hit.
+answer [OT]:
+  North of the boss, behind MT on the line.
+  You share the hit with MT.
+zone [MT]: circle at (50.0, 31.0) r 4.0
+zone [OT]: circle at (50.0, 22.0) r 4.0
+spot [MT]: (50.0, 31.0)
+spot [OT]: (50.0, 22.0)
+reveal: band at (50.0, 50.0), to (50.0, -100.0), w 15.0
+party: OT (50.0, 22.0), H1 (50.0, 63.9), H2 (50.0, 69.9), M1 (44.0, 63.9), M2 (56.0, 63.9), R1 (44.0, 69.9), R2 (56.0, 69.9), MT (50.0, 31.0)
+
+### Step 2
+
+question: The second one turns 45 degrees clockwise. Where now?
+answer [MT]:
+  NE of the boss, behind OT on the line.
+  Stay out of the first fire trail.
+answer [OT]:
+  NE of the boss, in front on the line.
+  MT stands behind you.
+  Stay out of the first fire trail.
+zone [MT]: circle at (69.8, 30.2) r 4.0
+zone [OT]: circle at (63.4, 36.6) r 4.0
+spot [MT]: (69.8, 30.2)
+spot [OT]: (63.4, 36.6)
+reveal:
+  band at (50.0, 50.0), to (156.1, -56.1), w 15.0
+  band at (50.0, 50.0), to (50.0, -100.0), w 15.0
+hits: band at (50.0, 50.0), to (50.0, -100.0), w 15.0
+party: OT (63.4, 36.6), H1 (50.0, 63.9), H2 (50.0, 69.9), M1 (44.0, 63.9), M2 (56.0, 63.9), R1 (44.0, 69.9), R2 (56.0, 69.9), MT (69.8, 30.2)
+
+### Step 3
+
+question: The second fire trail goes off on your line. Where do you go?
+answer:
+  Step out of the line, back to his front.
+  Its fire trail goes off a few seconds after the hit.
+zone:
+  area, label (38.0, 38.0)
+    drawn: poly 638 points, area 791.1, box [28.8, 28.8, 71.3, 71.3], #575f92
+    rule: 193 of 5041 grid points, #a48080
+spot [MT]: (41.5, 35.3), its stand
+spot [OT]: (35.3, 41.5), its stand
+reveal: band at (50.0, 50.0), to (156.1, -56.1), w 15.0
+hits: band at (50.0, 50.0), to (156.1, -56.1), w 15.0
+party: OT (35.3, 41.5), H1 (50.0, 63.9), H2 (50.0, 69.9), M1 (44.0, 63.9), M2 (56.0, 63.9), R1 (44.0, 69.9), R2 (56.0, 69.9), MT (41.5, 35.3)

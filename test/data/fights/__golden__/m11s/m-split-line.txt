@@ -1,0 +1,122 @@
+# m-split-line: Arena Split: Lineup
+
+What this mechanic builds today, written by test/data/fights/golden.test.ts. Never edit it by hand.
+Each pattern is named by its rolls. A step's spot is the one the safety tests answer with.
+Numbers are arena units to 0.1. A changed line here is a changed zone, spot, piece or text.
+
+## Pattern 1
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  ordered: yes
+  platforms: splitAfter 0.0
+
+### Scene
+
+setup:
+  Flatliner knocks the party back from the middle.
+  It splits the arena into two platforms.
+rule:
+  Before Flatliner: stand close to the boss, on your side.
+  Light party 1 west, light party 2 east.
+  Tanks and ranged north, healers and melee south.
+boss: at (50.0, 50.0), f 0.0
+ordered: yes
+platforms: splitAfter 0.0
+
+### Step 1
+
+question: Flatliner is coming. Where do you stand?
+answer [MT, R1]:
+  Close to the boss, on his west side, a little north.
+  You get knocked to the west platform, north end.
+answer [OT, R2]:
+  Close to the boss, on his east side, a little north.
+  You get knocked to the east platform, north end.
+answer [H1, M1]:
+  Close to the boss, on his west side, a little south.
+  You get knocked to the west platform, south end.
+answer [H2, M2]:
+  Close to the boss, on his east side, a little south.
+  You get knocked to the east platform, south end.
+zone [MT, R1]:
+  area, label (42.9, 46.1)
+    drawn: poly 132 points, area 204.4, box [28.8, 35.0, 49.8, 50.0], #4e7fb7
+    rule: 48 of 5041 grid points, #e9d57b
+zone [OT, R2]:
+  area, label (57.1, 46.1)
+    drawn: poly 132 points, area 203.9, box [50.2, 35.0, 71.2, 50.0], #eefa74
+    rule: 48 of 5041 grid points, #005334
+zone [H1, M1]:
+  area, label (42.9, 53.9)
+    drawn: poly 132 points, area 204.8, box [28.8, 50.0, 49.8, 64.9], #d2c9d8
+    rule: 48 of 5041 grid points, #3fd840
+zone [H2, M2]:
+  area, label (57.1, 53.9)
+    drawn: poly 132 points, area 203.9, box [50.2, 50.0, 71.2, 65.0], #d5a160
+    rule: 48 of 5041 grid points, #6b574f
+spot [MT, R1]: (42.9, 46.1)
+spot [OT, R2]: (57.1, 46.1)
+spot [H1, M1]: (42.9, 53.9)
+spot [H2, M2]: (57.1, 53.9)
+reveal [MT, R1]: knockback at (42.9, 46.1), to (10.0, 28.0)
+reveal [OT, R2]: knockback at (57.1, 46.1), to (90.0, 28.0)
+reveal [H1, M1]: knockback at (42.9, 53.9), to (10.0, 72.0)
+reveal [H2, M2]: knockback at (57.1, 53.9), to (90.0, 72.0)
+party OT [MT, H1, H2, M1, M2, R1]: (57.1, 46.1)
+party OT [R2]: with you
+party H1 [MT, OT, H2, M2, R1, R2]: (42.9, 53.9)
+party H1 [M1]: with you
+party H2 [MT, OT, H1, M1, R1, R2]: (57.1, 53.9)
+party H2 [M2]: with you
+party M1 [MT, OT, H2, M2, R1, R2]: (41.3, 57.6)
+party M1 [H1]: with you
+party M2 [MT, OT, H1, M1, R1, R2]: (53.4, 55.5)
+party M2 [H2]: with you
+party R1 [MT]: with you
+party R1 [OT, H1, H2, M1, M2, R2]: (39.2, 44.5)
+party R2 [MT, H1, H2, M1, M2, R1]: (55.6, 42.4)
+party R2 [OT]: with you
+knock: from (50.0, 50.0), dist 37.5
+party MT [OT, H1, H2, M1, M2, R2]: (42.9, 46.1)
+party MT [R1]: with you
+
+### Step 2
+
+question: Click your lineup spot.
+answer [MT, R1]:
+  West platform (light party 1), north end.
+  Tanks and ranged go north.
+answer [OT, R2]:
+  East platform (light party 2), north end.
+  Tanks and ranged go north.
+answer [H1, M1]:
+  West platform (light party 1), south end.
+  Healers and melee go south.
+answer [H2, M2]:
+  East platform (light party 2), south end.
+  Healers and melee go south.
+zone [MT, R1]: rect [-15.0, 8.0, 35.0, 48.0]
+zone [OT, R2]: rect [65.0, 8.0, 115.0, 48.0]
+zone [H1, M1]: rect [-15.0, 52.0, 35.0, 92.0]
+zone [H2, M2]: rect [65.0, 52.0, 115.0, 92.0]
+spot [MT, R1]: (10.0, 28.0)
+spot [OT, R2]: (90.0, 28.0)
+spot [H1, M1]: (10.0, 72.0)
+spot [H2, M2]: (90.0, 72.0)
+party OT [MT, H1, H2, M1, M2, R1]: (90.0, 28.0)
+party OT [R2]: with you
+party H1 [MT, OT, H2, M2, R1, R2]: (10.0, 72.0)
+party H1 [M1]: with you
+party H2 [MT, OT, H1, M1, R1, R2]: (90.0, 72.0)
+party H2 [M2]: with you
+party M1 [MT, OT, H2, M2, R1, R2]: (8.5, 75.7)
+party M1 [H1]: with you
+party M2 [MT, OT, H1, M1, R1, R2]: (86.3, 73.5)
+party M2 [H2]: with you
+party R1 [MT]: with you
+party R1 [OT, H1, H2, M1, M2, R2]: (6.3, 26.5)
+party R2 [MT, H1, H2, M1, M2, R1]: (88.5, 24.3)
+party R2 [OT]: with you
+party MT [OT, H1, H2, M1, M2, R2]: (10.0, 28.0)
+party MT [R1]: with you

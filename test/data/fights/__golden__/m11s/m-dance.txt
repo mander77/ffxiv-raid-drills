@@ -1,0 +1,425 @@
+# m-dance: Dance of Domination: Pairs
+
+What this mechanic builds today, written by test/data/fights/golden.test.ts. Never edit it by hand.
+Each pattern is named by its rolls. A step's spot is the one the safety tests answer with.
+Numbers are arena units to 0.1. A changed line here is a changed zone, spot, piece or text.
+
+## Pattern 1
+
+Rolls:
+  turned 1 quarter turns
+  boss at (50.0, 50.0), f none
+  lineaoe at (0.0, 12.0), to (100.0, 12.0)
+  lineaoe at (12.0, 0.0), to (12.0, 100.0)
+  lineaoe at (88.0, 0.0), to (88.0, 100.0)
+  lineaoe at (0.0, 0.0), to (100.0, 100.0)
+  lineaoe at (100.0, 0.0), to (0.0, 100.0)
+  lineaoe at (50.0, 0.0), to (50.0, 100.0)
+  ordered: yes
+
+### Scene
+
+setup:
+  The seven hits are over. The lines are on the floor.
+  Find the side with no outer line.
+  That open side is new south.
+rule [MT, OT, M1, M2]:
+  Open side = new south.
+  MT and M1: relative west, the inner spot.
+  OT and M2: relative east, the inner spot.
+rule [H1, H2, R1, R2]:
+  Open side = new south.
+  H1 and R1: relative SW.
+  H2 and R2: relative SE.
+boss: at (50.0, 50.0), f none
+on the arena:
+  lineaoe at (0.0, 12.0), to (100.0, 12.0)
+  lineaoe at (12.0, 0.0), to (12.0, 100.0)
+  lineaoe at (88.0, 0.0), to (88.0, 100.0)
+  lineaoe at (0.0, 0.0), to (100.0, 100.0)
+  lineaoe at (100.0, 0.0), to (0.0, 100.0)
+  lineaoe at (50.0, 0.0), to (50.0, 100.0)
+ordered: yes
+
+### Step 1
+
+question: Click your pair spot.
+answer [MT]: Relative west, the inner spot, with M1.
+answer [OT]: Relative east, the inner spot, with M2.
+answer [H1]: Relative SW, the outer spot, with R1.
+answer [H2]: Relative SE, the outer spot, with R2.
+answer [M1]: Relative west, the inner spot, with MT.
+answer [M2]: Relative east, the inner spot, with OT.
+answer [R1]: Relative SW, the outer spot, with H1.
+answer [R2]: Relative SE, the outer spot, with H2.
+zone [MT, M1]: circle at (27.5, 50.0) r 2.8
+zone [OT, M2]: circle at (72.5, 50.0) r 3.0
+zone [H1, R1]: circle at (31.5, 93.5) r 5.0
+zone [H2, R2]: circle at (68.5, 93.5) r 5.0
+spot [MT, M1]: (27.5, 50.0)
+spot [OT, M2]: (72.5, 50.0)
+spot [H1, R1]: (31.5, 93.5)
+spot [H2, R2]: (68.5, 93.5)
+reveal [MT, M1]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (27.5, 50.0), r 15.0
+reveal [OT, M2]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (72.5, 50.0), r 15.0
+reveal [H1, R1]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (31.5, 93.5), r 15.0
+reveal [H2, R2]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (68.5, 93.5), r 15.0
+party OT [MT, H1, H2, M1, R1, R2]: (72.5, 50.0)
+party OT [M2]: with you
+party H1 [MT, OT, H2, M1, M2, R2]: (31.5, 93.5)
+party H1 [R1]: with you
+party H2 [MT, OT, H1, M1, M2, R1]: (68.5, 93.5)
+party H2 [R2]: with you
+party M1 [MT]: with you
+party M1 [OT, H1, H2, M2, R1, R2]: (26.0, 53.7)
+party M2 [MT, H1, H2, M1, R1, R2]: (68.8, 51.5)
+party M2 [OT]: with you
+party R1 [MT, OT, H2, M1, M2, R2]: (27.8, 92.0)
+party R1 [H1]: with you
+party R2 [MT, OT, H1, M1, M2, R1]: (67.0, 89.8)
+party R2 [H2]: with you
+party MT [OT, H1, H2, M2, R1, R2]: (27.5, 50.0)
+party MT [M1]: with you
+
+## Pattern 2
+
+Rolls:
+  turned 3 quarter turns
+  boss at (50.0, 50.0), f none
+  lineaoe at (0.0, 12.0), to (100.0, 12.0)
+  lineaoe at (12.0, 0.0), to (12.0, 100.0)
+  lineaoe at (88.0, 0.0), to (88.0, 100.0)
+  lineaoe at (0.0, 0.0), to (100.0, 100.0)
+  lineaoe at (100.0, 0.0), to (0.0, 100.0)
+  lineaoe at (50.0, 0.0), to (50.0, 100.0)
+  ordered: yes
+
+### Scene
+
+setup:
+  The seven hits are over. The lines are on the floor.
+  Find the side with no outer line.
+  That open side is new south.
+rule [MT, OT, M1, M2]:
+  Open side = new south.
+  MT and M1: relative west, the inner spot.
+  OT and M2: relative east, the inner spot.
+rule [H1, H2, R1, R2]:
+  Open side = new south.
+  H1 and R1: relative SW.
+  H2 and R2: relative SE.
+boss: at (50.0, 50.0), f none
+on the arena:
+  lineaoe at (0.0, 12.0), to (100.0, 12.0)
+  lineaoe at (12.0, 0.0), to (12.0, 100.0)
+  lineaoe at (88.0, 0.0), to (88.0, 100.0)
+  lineaoe at (0.0, 0.0), to (100.0, 100.0)
+  lineaoe at (100.0, 0.0), to (0.0, 100.0)
+  lineaoe at (50.0, 0.0), to (50.0, 100.0)
+ordered: yes
+
+### Step 1
+
+question: Click your pair spot.
+answer [MT]: Relative west, the inner spot, with M1.
+answer [OT]: Relative east, the inner spot, with M2.
+answer [H1]: Relative SW, the outer spot, with R1.
+answer [H2]: Relative SE, the outer spot, with R2.
+answer [M1]: Relative west, the inner spot, with MT.
+answer [M2]: Relative east, the inner spot, with OT.
+answer [R1]: Relative SW, the outer spot, with H1.
+answer [R2]: Relative SE, the outer spot, with H2.
+zone [MT, M1]: circle at (27.5, 50.0) r 2.8
+zone [OT, M2]: circle at (72.5, 50.0) r 3.0
+zone [H1, R1]: circle at (31.5, 93.5) r 5.0
+zone [H2, R2]: circle at (68.5, 93.5) r 5.0
+spot [MT, M1]: (27.5, 50.0)
+spot [OT, M2]: (72.5, 50.0)
+spot [H1, R1]: (31.5, 93.5)
+spot [H2, R2]: (68.5, 93.5)
+reveal [MT, M1]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (27.5, 50.0), r 15.0
+reveal [OT, M2]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (72.5, 50.0), r 15.0
+reveal [H1, R1]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (31.5, 93.5), r 15.0
+reveal [H2, R2]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (68.5, 93.5), r 15.0
+party OT [MT, H1, H2, M1, R1, R2]: (72.5, 50.0)
+party OT [M2]: with you
+party H1 [MT, OT, H2, M1, M2, R2]: (31.5, 93.5)
+party H1 [R1]: with you
+party H2 [MT, OT, H1, M1, M2, R1]: (68.5, 93.5)
+party H2 [R2]: with you
+party M1 [MT]: with you
+party M1 [OT, H1, H2, M2, R1, R2]: (26.0, 53.7)
+party M2 [MT, H1, H2, M1, R1, R2]: (68.8, 51.5)
+party M2 [OT]: with you
+party R1 [MT, OT, H2, M1, M2, R2]: (27.8, 92.0)
+party R1 [H1]: with you
+party R2 [MT, OT, H1, M1, M2, R1]: (67.0, 89.8)
+party R2 [H2]: with you
+party MT [OT, H1, H2, M2, R1, R2]: (27.5, 50.0)
+party MT [M1]: with you
+
+## Pattern 3
+
+Rolls:
+  turned 0 quarter turns
+  boss at (50.0, 50.0), f none
+  lineaoe at (0.0, 12.0), to (100.0, 12.0)
+  lineaoe at (12.0, 0.0), to (12.0, 100.0)
+  lineaoe at (88.0, 0.0), to (88.0, 100.0)
+  lineaoe at (0.0, 0.0), to (100.0, 100.0)
+  lineaoe at (100.0, 0.0), to (0.0, 100.0)
+  lineaoe at (50.0, 0.0), to (50.0, 100.0)
+  ordered: yes
+
+### Scene
+
+setup:
+  The seven hits are over. The lines are on the floor.
+  Find the side with no outer line.
+  That open side is new south.
+rule [MT, OT, M1, M2]:
+  Open side = new south.
+  MT and M1: relative west, the inner spot.
+  OT and M2: relative east, the inner spot.
+rule [H1, H2, R1, R2]:
+  Open side = new south.
+  H1 and R1: relative SW.
+  H2 and R2: relative SE.
+boss: at (50.0, 50.0), f none
+on the arena:
+  lineaoe at (0.0, 12.0), to (100.0, 12.0)
+  lineaoe at (12.0, 0.0), to (12.0, 100.0)
+  lineaoe at (88.0, 0.0), to (88.0, 100.0)
+  lineaoe at (0.0, 0.0), to (100.0, 100.0)
+  lineaoe at (100.0, 0.0), to (0.0, 100.0)
+  lineaoe at (50.0, 0.0), to (50.0, 100.0)
+ordered: yes
+
+### Step 1
+
+question: Click your pair spot.
+answer [MT]: Relative west, the inner spot, with M1.
+answer [OT]: Relative east, the inner spot, with M2.
+answer [H1]: Relative SW, the outer spot, with R1.
+answer [H2]: Relative SE, the outer spot, with R2.
+answer [M1]: Relative west, the inner spot, with MT.
+answer [M2]: Relative east, the inner spot, with OT.
+answer [R1]: Relative SW, the outer spot, with H1.
+answer [R2]: Relative SE, the outer spot, with H2.
+zone [MT, M1]: circle at (27.5, 50.0) r 2.8
+zone [OT, M2]: circle at (72.5, 50.0) r 3.0
+zone [H1, R1]: circle at (31.5, 93.5) r 5.0
+zone [H2, R2]: circle at (68.5, 93.5) r 5.0
+spot [MT, M1]: (27.5, 50.0)
+spot [OT, M2]: (72.5, 50.0)
+spot [H1, R1]: (31.5, 93.5)
+spot [H2, R2]: (68.5, 93.5)
+reveal [MT, M1]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (27.5, 50.0), r 15.0
+reveal [OT, M2]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (72.5, 50.0), r 15.0
+reveal [H1, R1]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (31.5, 93.5), r 15.0
+reveal [H2, R2]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (68.5, 93.5), r 15.0
+party OT [MT, H1, H2, M1, R1, R2]: (72.5, 50.0)
+party OT [M2]: with you
+party H1 [MT, OT, H2, M1, M2, R2]: (31.5, 93.5)
+party H1 [R1]: with you
+party H2 [MT, OT, H1, M1, M2, R1]: (68.5, 93.5)
+party H2 [R2]: with you
+party M1 [MT]: with you
+party M1 [OT, H1, H2, M2, R1, R2]: (26.0, 53.7)
+party M2 [MT, H1, H2, M1, R1, R2]: (68.8, 51.5)
+party M2 [OT]: with you
+party R1 [MT, OT, H2, M1, M2, R2]: (27.8, 92.0)
+party R1 [H1]: with you
+party R2 [MT, OT, H1, M1, M2, R1]: (67.0, 89.8)
+party R2 [H2]: with you
+party MT [OT, H1, H2, M2, R1, R2]: (27.5, 50.0)
+party MT [M1]: with you
+
+## Pattern 4
+
+Rolls:
+  turned 2 quarter turns
+  boss at (50.0, 50.0), f none
+  lineaoe at (0.0, 12.0), to (100.0, 12.0)
+  lineaoe at (12.0, 0.0), to (12.0, 100.0)
+  lineaoe at (88.0, 0.0), to (88.0, 100.0)
+  lineaoe at (0.0, 0.0), to (100.0, 100.0)
+  lineaoe at (100.0, 0.0), to (0.0, 100.0)
+  lineaoe at (50.0, 0.0), to (50.0, 100.0)
+  ordered: yes
+
+### Scene
+
+setup:
+  The seven hits are over. The lines are on the floor.
+  Find the side with no outer line.
+  That open side is new south.
+rule [MT, OT, M1, M2]:
+  Open side = new south.
+  MT and M1: relative west, the inner spot.
+  OT and M2: relative east, the inner spot.
+rule [H1, H2, R1, R2]:
+  Open side = new south.
+  H1 and R1: relative SW.
+  H2 and R2: relative SE.
+boss: at (50.0, 50.0), f none
+on the arena:
+  lineaoe at (0.0, 12.0), to (100.0, 12.0)
+  lineaoe at (12.0, 0.0), to (12.0, 100.0)
+  lineaoe at (88.0, 0.0), to (88.0, 100.0)
+  lineaoe at (0.0, 0.0), to (100.0, 100.0)
+  lineaoe at (100.0, 0.0), to (0.0, 100.0)
+  lineaoe at (50.0, 0.0), to (50.0, 100.0)
+ordered: yes
+
+### Step 1
+
+question: Click your pair spot.
+answer [MT]: Relative west, the inner spot, with M1.
+answer [OT]: Relative east, the inner spot, with M2.
+answer [H1]: Relative SW, the outer spot, with R1.
+answer [H2]: Relative SE, the outer spot, with R2.
+answer [M1]: Relative west, the inner spot, with MT.
+answer [M2]: Relative east, the inner spot, with OT.
+answer [R1]: Relative SW, the outer spot, with H1.
+answer [R2]: Relative SE, the outer spot, with H2.
+zone [MT, M1]: circle at (27.5, 50.0) r 2.8
+zone [OT, M2]: circle at (72.5, 50.0) r 3.0
+zone [H1, R1]: circle at (31.5, 93.5) r 5.0
+zone [H2, R2]: circle at (68.5, 93.5) r 5.0
+spot [MT, M1]: (27.5, 50.0)
+spot [OT, M2]: (72.5, 50.0)
+spot [H1, R1]: (31.5, 93.5)
+spot [H2, R2]: (68.5, 93.5)
+reveal [MT, M1]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (27.5, 50.0), r 15.0
+reveal [OT, M2]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (72.5, 50.0), r 15.0
+reveal [H1, R1]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (31.5, 93.5), r 15.0
+reveal [H2, R2]:
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+  aoe at (68.5, 93.5), r 15.0
+party OT [MT, H1, H2, M1, R1, R2]: (72.5, 50.0)
+party OT [M2]: with you
+party H1 [MT, OT, H2, M1, M2, R2]: (31.5, 93.5)
+party H1 [R1]: with you
+party H2 [MT, OT, H1, M1, M2, R1]: (68.5, 93.5)
+party H2 [R2]: with you
+party M1 [MT]: with you
+party M1 [OT, H1, H2, M2, R1, R2]: (26.0, 53.7)
+party M2 [MT, H1, H2, M1, R1, R2]: (68.8, 51.5)
+party M2 [OT]: with you
+party R1 [MT, OT, H2, M1, M2, R2]: (27.8, 92.0)
+party R1 [H1]: with you
+party R2 [MT, OT, H1, M1, M2, R1]: (67.0, 89.8)
+party R2 [H2]: with you
+party MT [OT, H1, H2, M2, R1, R2]: (27.5, 50.0)
+party MT [M1]: with you

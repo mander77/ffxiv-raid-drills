@@ -1,0 +1,177 @@
+# m-raw-axe: Raw Steel Trophy: Axe
+
+What this mechanic builds today, written by test/data/fights/golden.test.ts. Never edit it by hand.
+Each pattern is named by its rolls. A step's spot is the one the safety tests answer with.
+Numbers are arena units to 0.1. A changed line here is a changed zone, spot, piece or text.
+
+## Pattern 1
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  axe at (50.0, 50.0), ux 1.0, uy 0.0, held yes
+  party start: MT (47.0, 35.0), OT (53.0, 35.0)
+
+### Scene
+
+setup:
+  The boss pulls out an axe.
+  The two tanks stack for a Shared Tank Buster.
+  The other six players each get an AoE, so they spread.
+rule:
+  Raw Steel Trophy: he holds the weapon.
+  Axe: tanks stack, party spreads.
+  Scythe: tanks spread, party stacks.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  axe at (50.0, 50.0), ux 1.0, uy 0.0, held yes
+  tag at (50.0, 58.5), text AXE
+party start: MT (47.0, 35.0), OT (53.0, 35.0)
+
+### Step 1
+
+question [MT, OT]: Click where you stand.
+question [H1, H2, M1, M2, R1, R2]: Click your spread spot.
+answer [MT]:
+  In front of the boss, stacked with OT.
+  You share the tank buster. The other six spread.
+answer [OT]:
+  In front of the boss, stacked with MT.
+  You share the tank buster. The other six spread.
+answer [H1]: SSW, far out.
+answer [H2]: SSE, far out.
+answer [M1]: SW, in max melee.
+answer [M2]: SE, in max melee.
+answer [R1]: WSW, at the west wall.
+answer [R2]: ESE, at the east wall.
+zone [MT, OT]: circle at (50.0, 35.0) r 5.0
+zone [H1]:
+  area, label (34.0, 84.5)
+    drawn: poly 361 points, area 293.8, box [24.0, 75.4, 44.0, 94.5], #ee18b9
+    rule: 72 of 5041 grid points, #4d1b94
+zone [H2]:
+  area, label (66.0, 84.5)
+    drawn: poly 361 points, area 293.8, box [56.0, 75.4, 76.0, 94.5], #90d7ea
+    rule: 72 of 5041 grid points, #267bad
+zone [M1]:
+  area, label (37.5, 62.5)
+    drawn: poly 361 points, area 293.8, box [27.5, 52.5, 47.5, 71.6], #d70a9c
+    rule: 73 of 5041 grid points, #a911b9
+zone [M2]:
+  area, label (62.5, 62.5)
+    drawn: poly 361 points, area 293.8, box [52.5, 52.5, 72.5, 71.6], #214017
+    rule: 73 of 5041 grid points, #9cc3fe
+zone [R1]:
+  area, label (9.0, 68.5)
+    drawn: poly 361 points, area 314.1, box [-1.0, 58.5, 19.0, 78.5], #faeafd
+    rule: 80 of 5041 grid points, #d0165d
+zone [R2]:
+  area, label (91.0, 68.5)
+    drawn: poly 361 points, area 314.1, box [81.0, 58.5, 101.0, 78.5], #6bddb5
+    rule: 80 of 5041 grid points, #2d8499
+spot [MT]: (47.0, 35.0), its stand
+spot [OT]: (53.0, 35.0), its stand
+spot [H1]: (34.0, 84.5)
+spot [H2]: (66.0, 84.5)
+spot [M1]: (37.5, 62.5)
+spot [M2]: (62.5, 62.5)
+spot [R1]: (9.0, 68.5)
+spot [R2]: (91.0, 68.5)
+reveal [MT, OT, H2]:
+  aoe at (50.0, 35.0), r 15.0
+  aoe at (37.5, 62.5), r 15.0
+  aoe at (62.5, 62.5), r 15.0
+  aoe at (9.0, 68.5), r 15.0
+  aoe at (91.0, 68.5), r 15.0
+  aoe at (34.0, 84.5), r 15.0
+  aoe at (66.0, 84.5), r 15.0
+reveal [H1]:
+  aoe at (50.0, 35.0), r 15.0
+  aoe at (37.5, 62.5), r 15.0
+  aoe at (62.5, 62.5), r 15.0
+  aoe at (9.0, 68.5), r 15.0
+  aoe at (91.0, 68.5), r 15.0
+  aoe at (66.0, 84.5), r 15.0
+  aoe at (34.0, 84.5), r 15.0
+reveal [M1]:
+  aoe at (50.0, 35.0), r 15.0
+  aoe at (62.5, 62.5), r 15.0
+  aoe at (9.0, 68.5), r 15.0
+  aoe at (91.0, 68.5), r 15.0
+  aoe at (34.0, 84.5), r 15.0
+  aoe at (66.0, 84.5), r 15.0
+  aoe at (37.5, 62.5), r 15.0
+reveal [M2]:
+  aoe at (50.0, 35.0), r 15.0
+  aoe at (37.5, 62.5), r 15.0
+  aoe at (9.0, 68.5), r 15.0
+  aoe at (91.0, 68.5), r 15.0
+  aoe at (34.0, 84.5), r 15.0
+  aoe at (66.0, 84.5), r 15.0
+  aoe at (62.5, 62.5), r 15.0
+reveal [R1]:
+  aoe at (50.0, 35.0), r 15.0
+  aoe at (37.5, 62.5), r 15.0
+  aoe at (62.5, 62.5), r 15.0
+  aoe at (91.0, 68.5), r 15.0
+  aoe at (34.0, 84.5), r 15.0
+  aoe at (66.0, 84.5), r 15.0
+  aoe at (9.0, 68.5), r 15.0
+reveal [R2]:
+  aoe at (50.0, 35.0), r 15.0
+  aoe at (37.5, 62.5), r 15.0
+  aoe at (62.5, 62.5), r 15.0
+  aoe at (9.0, 68.5), r 15.0
+  aoe at (34.0, 84.5), r 15.0
+  aoe at (66.0, 84.5), r 15.0
+  aoe at (91.0, 68.5), r 15.0
+hits [MT, OT]:
+  aoe at (37.5, 62.5), r 15.0
+  aoe at (62.5, 62.5), r 15.0
+  aoe at (9.0, 68.5), r 15.0
+  aoe at (91.0, 68.5), r 15.0
+  aoe at (34.0, 84.5), r 15.0
+  aoe at (66.0, 84.5), r 15.0
+hits [H1]:
+  aoe at (50.0, 35.0), r 15.0
+  aoe at (37.5, 62.5), r 15.0
+  aoe at (62.5, 62.5), r 15.0
+  aoe at (9.0, 68.5), r 15.0
+  aoe at (91.0, 68.5), r 15.0
+  aoe at (66.0, 84.5), r 15.0
+hits [H2]:
+  aoe at (50.0, 35.0), r 15.0
+  aoe at (37.5, 62.5), r 15.0
+  aoe at (62.5, 62.5), r 15.0
+  aoe at (9.0, 68.5), r 15.0
+  aoe at (91.0, 68.5), r 15.0
+  aoe at (34.0, 84.5), r 15.0
+hits [M1]:
+  aoe at (50.0, 35.0), r 15.0
+  aoe at (62.5, 62.5), r 15.0
+  aoe at (9.0, 68.5), r 15.0
+  aoe at (91.0, 68.5), r 15.0
+  aoe at (34.0, 84.5), r 15.0
+  aoe at (66.0, 84.5), r 15.0
+hits [M2]:
+  aoe at (50.0, 35.0), r 15.0
+  aoe at (37.5, 62.5), r 15.0
+  aoe at (9.0, 68.5), r 15.0
+  aoe at (91.0, 68.5), r 15.0
+  aoe at (34.0, 84.5), r 15.0
+  aoe at (66.0, 84.5), r 15.0
+hits [R1]:
+  aoe at (50.0, 35.0), r 15.0
+  aoe at (37.5, 62.5), r 15.0
+  aoe at (62.5, 62.5), r 15.0
+  aoe at (91.0, 68.5), r 15.0
+  aoe at (34.0, 84.5), r 15.0
+  aoe at (66.0, 84.5), r 15.0
+hits [R2]:
+  aoe at (50.0, 35.0), r 15.0
+  aoe at (37.5, 62.5), r 15.0
+  aoe at (62.5, 62.5), r 15.0
+  aoe at (9.0, 68.5), r 15.0
+  aoe at (34.0, 84.5), r 15.0
+  aoe at (66.0, 84.5), r 15.0
+party: OT (53.0, 35.0), M1 (37.5, 62.5), M2 (62.5, 62.5), R1 (9.0, 68.5), R2 (91.0, 68.5), H1 (34.0, 84.5), H2 (66.0, 84.5), MT (47.0, 35.0)
+spread: r 15.0, on [H1, H2, M1, M2, R1, R2]

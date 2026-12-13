@@ -1,0 +1,76 @@
+# m-raw-scythe: Raw Steel Trophy: Scythe
+
+What this mechanic builds today, written by test/data/fights/golden.test.ts. Never edit it by hand.
+Each pattern is named by its rolls. A step's spot is the one the safety tests answer with.
+Numbers are arena units to 0.1. A changed line here is a changed zone, spot, piece or text.
+
+## Pattern 1
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  scythe at (50.0, 50.0), ux 1.0, uy 0.0, dx 0.0, dy -1.0, held yes
+  party start: MT (37.0, 36.0), OT (63.0, 36.0)
+
+### Scene
+
+setup:
+  The boss pulls out a scythe.
+  He cleaves three times.
+  One cone on each tank, and one cone the rest of the party shares.
+  So the tanks spread, and the rest of the party stacks.
+rule:
+  Scythe: three cleaves.
+  The tanks spread to the front: MT NW, OT NE.
+  The party stacks behind.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  scythe at (50.0, 50.0), ux 1.0, uy 0.0, dx 0.0, dy -1.0, held yes
+  tag at (50.0, 58.5), text SCYTHE
+party start: MT (37.0, 36.0), OT (63.0, 36.0)
+
+### Step 1
+
+question [MT, OT]: Click where you stand.
+question [H1, H2, M1, M2, R1, R2]: Click where the party stacks.
+answer [MT]:
+  NW, in front of the boss, for your own tank cone.
+  OT takes the other cone. The party stacks south.
+answer [OT]:
+  NE, in front of the boss, for your own tank cone.
+  MT takes the other cone. The party stacks south.
+answer [H1, H2, M1, M2, R1, R2]: South, directly behind the boss, inside the shared cone.
+zone [MT]: circle at (37.0, 36.0) r 8.0
+zone [OT]: circle at (63.0, 36.0) r 8.0
+zone [H1, H2, M1, M2, R1, R2]:
+  area, label (50.0, 69.0)
+    drawn: poly 10 points, area 403.8, box [37.0, 60.2, 63.0, 84.0], #7489ca
+    rule: 143 of 5041 grid points, #53fe6e
+spot [MT]: (37.0, 36.0)
+spot [OT]: (63.0, 36.0)
+spot [H1, H2, M1, M2, R1, R2]: (50.0, 69.0)
+reveal:
+  poly pts (50.0, 50.0) (-99.9, 44.8) (-52.3, -59.7) (55.2, -99.9)
+  poly pts (50.0, 50.0) (44.8, -99.9) (152.3, -59.7) (199.9, 44.8)
+  poly pts (50.0, 50.0) (107.4, 188.6) (50.0, 200.0) (-7.4, 188.6)
+hits [MT]:
+  poly pts (50.0, 50.0) (44.8, -99.9) (152.3, -59.7) (199.9, 44.8)
+  poly pts (50.0, 50.0) (107.4, 188.6) (50.0, 200.0) (-7.4, 188.6)
+hits [OT]:
+  poly pts (50.0, 50.0) (-99.9, 44.8) (-52.3, -59.7) (55.2, -99.9)
+  poly pts (50.0, 50.0) (107.4, 188.6) (50.0, 200.0) (-7.4, 188.6)
+hits [H1, H2, M1, M2, R1, R2]:
+  poly pts (50.0, 50.0) (-99.9, 44.8) (-52.3, -59.7) (55.2, -99.9)
+  poly pts (50.0, 50.0) (44.8, -99.9) (152.3, -59.7) (199.9, 44.8)
+party: OT (63.0, 36.0), MT (37.0, 36.0)
+party H1 [MT, OT]: (53.7, 70.5)
+party H1 [H2, M1, M2, R1, R2]: with you
+party H2 [MT, OT]: (51.5, 72.7)
+party H2 [H1, M1, M2, R1, R2]: with you
+party M1 [MT, OT]: (48.5, 72.7)
+party M1 [H1, H2, M2, R1, R2]: with you
+party M2 [MT, OT]: (46.3, 70.5)
+party M2 [H1, H2, M1, R1, R2]: with you
+party R1 [MT, OT]: (46.3, 67.5)
+party R1 [H1, H2, M1, M2, R2]: with you
+party R2 [MT, OT]: (48.5, 65.3)
+party R2 [H1, H2, M1, M2, R1]: with you

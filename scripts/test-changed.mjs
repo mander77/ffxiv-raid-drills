@@ -16,6 +16,7 @@ import { fileURLToPath } from "node:url";
     test file that imports node:fs is missing here. */
 export const FILE_READERS = [
   "test/app.css.test.ts",
+  "test/data/fights/golden.test.ts",
   "test/data/vocabulary.test.ts",
   "test/docs/how-it-works.test.ts",
   "test/scripts/ci-changes.test.ts",

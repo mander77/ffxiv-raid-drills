@@ -45,7 +45,7 @@ const CODE_CHARS = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 export const CODES_TRIED = 5000;
 
 /** The code number i, in a fixed order: "2222", "2223" ... "222Z", "2232" ... */
-const codeAt = (i: number): string =>
+export const codeAt = (i: number): string =>
   [3, 2, 1, 0].map((k) => CODE_CHARS[Math.floor(i / CODE_CHARS.length ** k) % CODE_CHARS.length]).join("");
 
 /** n fixed codes: CODES first, then the codes in a fixed order. */
