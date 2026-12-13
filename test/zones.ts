@@ -28,8 +28,16 @@ export function drawnMatchesRule(z: Zone): void {
   const near = (pt: Point, sh: PolyShape): boolean => nearEdge(pt, sh.poly, 0.8) || Boolean(sh.hole && nearEdge(pt, sh.hole, 0.8));
   const inside = (pt: Point, sh: PolyShape): boolean => inPoly(pt, sh.poly) && !(sh.hole && inPoly(pt, sh.hole));
   const holes = z.holes ?? [];
-  const nearHole = (pt: Point): boolean => holes.some((h) => Math.abs(dist(pt, h.c) - h.r) < 0.8);
-  const inHole = (pt: Point): boolean => holes.some((h) => dist(pt, h.c) < h.r);
+  // A hole is a circle, a rectangle (as its four corners) or a polygon, which may be a ring.
+  const corners = (r: readonly number[]): Point[] => [
+    [r[0], r[1]],
+    [r[2], r[1]],
+    [r[2], r[3]],
+    [r[0], r[3]],
+  ];
+  const asPoly = (h: PolyShape | { rect: readonly number[] }): PolyShape => ("poly" in h ? h : { poly: corners(h.rect) });
+  const nearHole = (pt: Point): boolean => holes.some((h) => ("c" in h ? Math.abs(dist(pt, h.c) - h.r) < 0.8 : near(pt, asPoly(h))));
+  const inHole = (pt: Point): boolean => holes.some((h) => ("c" in h ? dist(pt, h.c) < h.r : inside(pt, asPoly(h))));
   for (let x = 0; x <= 100; x++)
     for (let y = 0; y <= 100; y++) {
       const pt: Point = [x, y];

@@ -37,9 +37,10 @@ export interface RuleZone {
   fn: (p: Point) => boolean;
   label: Point;
   show: Array<CircleZone | RectZone | PolyShape>;
-  /** Circles cut out of `show`: the map draws them as holes in the area. A free-for-all spread
-      cuts one around each other player (stepZone). */
-  holes?: CircleZone[];
+  /** Shapes cut out of `show`: the map draws them as holes in the area. A free-for-all spread
+      cuts a circle around each other player (stepZone); a zone that is all the floor the attacks
+      miss cuts out each attack (the mechanic library's floorBut). */
+  holes?: Array<CircleZone | RectZone | PolyShape>;
 }
 
 // TS note: a union of object types. A Zone is one of the three shapes.
