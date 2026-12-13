@@ -109,6 +109,6 @@ export function wildCharge(attack: Attacks, given: LinesGiven): StepPart {
     who stands `first`. */
 export function lineStack(attack: Attacks, given: LinesGiven): StepPart {
   const first = given.charges.find((c) => c.first);
-  if (first) throw new Error(`lineStack: nobody stands first in a line stack (${first.first})`);
+  if (first) throw new Error(`lineStack: nobody stands first in a Line Stack (${first.first})`);
   return lines("lineStack", attack, given);
 }

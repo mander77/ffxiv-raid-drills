@@ -70,6 +70,6 @@ test("lineStack: the line on you follows your click", () => {
 test("lineStack: nobody stands first", () => {
   assert.throws(
     () => lineStack(ATTACK, { ...stacks, charges: [{ ...lightParties[0], first: "H1" }], role: "H1" }),
-    "lineStack: nobody stands first in a line stack (H1)",
+    "lineStack: nobody stands first in a Line Stack (H1)",
   );
 });
