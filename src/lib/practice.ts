@@ -1,6 +1,6 @@
 // The rules of a Practice mechanic, as plain functions: build its pattern from a code, and answer
 // a step with a click. The Practice page and its tests both use them.
-import type { Boss, Drill, DrillKind, Point, Role, Scene, StepResult } from "../types";
+import type { Boss, Drill, DrillKind, JobType, Point, Role, Scene, StepResult } from "../types";
 import { rotOverlay } from "./geometry";
 import { partyOf } from "./party";
 import { pickOne, random, withSeed } from "./random";
@@ -28,6 +28,10 @@ export function kindsOf(drill: Drill, role: Role): readonly DrillKind[] {
 
 /** How many players soak a tower mechanic's tower, for your role (Drill.soak, or kindFor's). */
 export const soakOf = (drill: Drill, role: Role): number | undefined => drill.kindFor?.[partyOf(role).jobType]?.soak ?? drill.soak;
+
+/** The job type that soaks a role tower mechanic's tower, for your role (Drill.soakedBy, or kindFor's). */
+export const soakedByOf = (drill: Drill, role: Role): JobType | undefined =>
+  drill.kindFor?.[partyOf(role).jobType]?.soakedBy ?? drill.soakedBy;
 
 /** Every kind a mechanic is for any job type, once each, in order: the styles page lists the
     mechanics of each kind. */

@@ -187,7 +187,7 @@ export const LIBRARY_DRILLS: readonly Drill[] = [
   drill("t-lib-aoe", 1, "Test AOEs", "sequence", aoeScene),
   drill("t-lib-spread", 2, "Test Library Spread", "spread", spreadScene),
   drill("t-lib-stack", 3, "Test Library Stacks", ["stack", "lightPartyStack", "pairStack"], stackScene),
-  drill("t-lib-towers", 4, "Test Library Towers", ["tower", "tankTower"], towerScene),
+  { ...drill("t-lib-towers", 4, "Test Library Towers", ["tower", "roleTower"], towerScene), soakedBy: "Tank" },
 ];
 
 /** The test fight with the library's drills as its drills, for the safety checks. */

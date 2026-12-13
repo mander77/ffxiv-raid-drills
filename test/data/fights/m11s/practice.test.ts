@@ -34,7 +34,7 @@ const KINDS_BY_JOB_TYPE: Record<string, Record<JobType, string>> = {
   "m-gwof-invuln": { Tank: "wildCharge", Healer: "-", Melee: "-", Ranged: "-" },
   "m-gwof": { Tank: "wildCharge", Healer: "-", Melee: "-", Ranged: "-" },
   "m-ecl-start": { Tank: "-", Healer: "puddles", Melee: "-", Ranged: "puddles" },
-  "m-ecl-towers": { Tank: "tankTower", Healer: "tower", Melee: "tower", Ranged: "tower" },
+  "m-ecl-towers": { Tank: "roleTower", Healer: "tower", Melee: "tower", Ranged: "tower" },
 };
 
 test("each job type sees its own kind on every mechanic", () => {

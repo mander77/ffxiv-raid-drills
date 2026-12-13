@@ -16,7 +16,7 @@ import { CATEGORIES } from "../data/categories";
 import { loadEveryFight } from "../data/fights";
 import { CATEGORY_ICON, CATEGORY_TEXT } from "../lib/categoryStyle";
 import { FightDataContext } from "../lib/fightScope";
-import { KINDS } from "../lib/kinds";
+import { KINDS, kindInfo } from "../lib/kinds";
 import { hitsFirst } from "../lib/layers";
 import { READY_ROLES } from "../lib/party";
 import { drillFor, everyKindOf } from "../lib/practice";
@@ -30,6 +30,7 @@ import {
   type AttackSample,
   CATEGORY_MEANING,
   EXAMPLE_SOAK,
+  EXAMPLE_SOAKED_BY,
   INTERFACE_GROUPS,
   KIND_GROUPS,
   MID,
@@ -329,7 +330,9 @@ interface KindItemProps {
 
 /** A kind of mechanic: its icon large and in its square on the list, and the mechanics that use it. */
 function KindItem({ kind, fights }: KindItemProps) {
-  const { name, meaning, soaked } = KINDS[kind];
+  // A role tower shows as the tanks' own, the only one today.
+  const soakedBy = KINDS[kind].soakedBy ? EXAMPLE_SOAKED_BY : undefined;
+  const { name, meaning, soaked } = kindInfo(kind, soakedBy);
   const drills = drillsOf(fights, kind);
   // A tower's number comes from each mechanic; 2 shows where it goes.
   const soak = soaked ? EXAMPLE_SOAK : undefined;
@@ -338,17 +341,17 @@ function KindItem({ kind, fights }: KindItemProps) {
       picture={
         <>
           <span className="flex size-12 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <MechanicIcon kind={kind} soak={soak} className="size-10" />
+            <MechanicIcon kind={kind} soak={soak} soakedBy={soakedBy} className="size-10" />
           </span>
-          <CastSquare mark={{ cats: [], kind, soak }} />
+          <CastSquare mark={{ cats: [], kind, soak, soakedBy }} />
         </>
       }
       zoomed={
         <>
           <span className="flex size-56 items-center justify-center rounded-3xl bg-primary text-primary-foreground">
-            <MechanicIcon kind={kind} soak={soak} className="size-48" />
+            <MechanicIcon kind={kind} soak={soak} soakedBy={soakedBy} className="size-48" />
           </span>
-          <CastSquare mark={{ cats: [], kind, soak }} />
+          <CastSquare mark={{ cats: [], kind, soak, soakedBy }} />
         </>
       }
       name={name}

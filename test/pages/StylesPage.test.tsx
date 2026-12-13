@@ -4,8 +4,9 @@ import userEvent from "@testing-library/user-event";
 import { assert, beforeAll, test } from "vitest";
 import * as icons from "../../src/components/icons";
 import { loadEveryFight } from "../../src/data/fights";
-import { KINDS } from "../../src/lib/kinds";
+import { KINDS, type KindInfo, kindInfo } from "../../src/lib/kinds";
 import { StylesPage } from "../../src/pages/StylesPage";
+import type { DrillKind } from "../../src/types";
 import { drawsIcon, iconShape, render } from "../render";
 
 // The page waits for every fight's data. Loaded first, it draws at once.
@@ -48,7 +49,10 @@ test("the styles page shows how an answer looks, with the site's own components"
 
 test("the styles page names every kind of mechanic and the boss's weapons", () => {
   render(<StylesPage />);
-  for (const { name } of Object.values(KINDS)) assert.ok(screen.getByRole("heading", { name }));
+  // A role tower's card is the tanks' own: "Tank Tower".
+  for (const [kind, { soakedBy }] of Object.entries(KINDS) as [DrillKind, KindInfo][])
+    assert.isNotEmpty(screen.getAllByRole("heading", { name: kindInfo(kind, soakedBy && "Tank").name }));
+  assert.deepEqual(cardNames("Towers"), ["Towers", "Knockback Tower", "Tank Tower"]);
   for (const name of ["Axe", "Scythe", "Sword"]) assert.ok(screen.getByRole("heading", { name }));
 });
 

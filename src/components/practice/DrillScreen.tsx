@@ -3,8 +3,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useWindowKeydown } from "../../hooks/useWindowKeydown";
 import { isPageKey } from "../../lib/dom";
-import { KINDS } from "../../lib/kinds";
-import { answerStep, kindsOf, type Pattern, type StepStatus, soakOf, statusAfter } from "../../lib/practice";
+import { kindInfo } from "../../lib/kinds";
+import { answerStep, kindsOf, type Pattern, type StepStatus, soakedByOf, soakOf, statusAfter } from "../../lib/practice";
 import { useRoleStore } from "../../stores/role";
 import type { Drill, Point, StepResult } from "../../types";
 import { LiveArena } from "../arena/LiveArena";
@@ -287,8 +287,8 @@ export function DrillScreen({
       <div className="flex flex-wrap gap-1.5">
         {kindsOf(drill, role).map((kind) => (
           <Badge key={kind}>
-            <MechanicIcon kind={kind} soak={soakOf(drill, role)} />
-            {KINDS[kind].name}
+            <MechanicIcon kind={kind} soak={soakOf(drill, role)} soakedBy={soakedByOf(drill, role)} />
+            {kindInfo(kind, soakedByOf(drill, role)).name}
           </Badge>
         ))}
       </div>

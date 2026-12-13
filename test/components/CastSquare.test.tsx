@@ -21,6 +21,13 @@ test("a tower shows how many players soak it, and nothing when the mechanic does
   cleanup();
   assert.equal(kindSquare("tower").textContent, "");
   cleanup();
-  render(<CastSquare mark={{ cats: [], kind: "tankTower", soak: 1 }} />);
-  assert.equal(screen.getByTitle(KINDS.tankTower.name).textContent, "1");
+  render(<CastSquare mark={{ cats: [], kind: "roleTower", soak: 1 }} />);
+  assert.equal(screen.getByTitle(KINDS.roleTower.name).textContent, "1");
+});
+
+test("a role tower is named after the job type that soaks it", () => {
+  render(<CastSquare mark={{ cats: [], kind: "roleTower", soak: 1, soakedBy: "Tank" }} />);
+  assert.equal(screen.getByTitle("Tank Tower").textContent, "1");
+  cleanup();
+  assert.ok(kindSquare("roleTower"), "with no job type: Role Tower");
 });
