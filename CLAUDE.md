@@ -305,7 +305,8 @@ src/lib/mechanics/   the shared mechanic library: builders that make a step's zo
                      component file, each builder named after its component: genericAOEs.ts
                      (genericAOEs, standardAOEs, groupedAOEs), stackSpread.ts (stack, spread),
                      towers.ts (towers), protean.ts (protean), sharedTankbuster.ts
-                     (sharedTankbuster), wildCharge.ts (wildCharge, lineStack); part.ts holds
+                     (sharedTankbuster), wildCharge.ts (wildCharge, lineStack), baitAway.ts
+                     (baitAway), voidzone.ts (voidzone), knockback.ts (knockback); part.ts holds
                      what they share (StepPart, areaAround, floorBut, the check at build),
                      components.ts the builder of each BossMod component (buildersOf)
 src/lib/spread.ts    spreads: spreadSpots, where the players who spread with no set spot stand, each

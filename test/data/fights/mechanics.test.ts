@@ -73,6 +73,30 @@ test("every Wild Charge and Line Stack with a shape is a rect, and every Shared 
   });
 });
 
+test.each(FIGHTS)("%s: every bait with a shape draws through baitAway", (_id, gen) => {
+  const kit = standardAttacks(gen.BOSSMOD_ARENA_HALF);
+  let found = 0;
+  for (const [name, ability] of Object.entries(gen.BOSSMOD_ABILITIES)) {
+    if (shapeless(ability) || !buildersFor(ability).includes("baitAway")) continue;
+    assert.isAbove(drawn(kit, ability, { at: [50, 50] }, "baitAway").length, 0, name);
+    found++;
+  }
+  assert.isAbove(found, 0, "the fight has such abilities");
+});
+
+test("a voidzone's radius and a knockback's distance come from the fight's sources, not from an ability", () => {
+  // BossMod gives a voidzone a radius and a knockback a distance, apart from the ability that
+  // casts it: M11S's are in BOSSMOD_VOIDZONES and BOSSMOD_SPLIT. Atomic Impact's puddle is the
+  // one voidzone left at a cast, the size of its ability.
+  assert.equal(M11S.BOSSMOD_VOIDZONES.Maelstrom.radius, 4);
+  assert.isAbove(M11S.BOSSMOD_SPLIT.towerKnockback, 0);
+  assert.isAbove(M11S.BOSSMOD_SPLIT.flatlinerKnockback, 0);
+  assert.include(M11S.BOSSMOD_ABILITIES.AtomicImpact.components, "VoidzoneAtCastTarget");
+  for (const gen of [M10S, M11S])
+    for (const [name, a] of Object.entries(gen.BOSSMOD_ABILITIES))
+      if (buildersFor(a).includes("knockback")) assert.notEqual(a.shape, "unknown", name);
+});
+
 test("the fights' towers, stacks and spreads are found by their component", () => {
   const of = (gen: typeof M10S | typeof M11S, builder: string): string[] =>
     Object.entries(gen.BOSSMOD_ABILITIES)

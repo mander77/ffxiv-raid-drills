@@ -16,7 +16,10 @@ export type BuilderName =
   | "protean"
   | "sharedTankbuster"
   | "wildCharge"
-  | "lineStack";
+  | "lineStack"
+  | "baitAway"
+  | "voidzone"
+  | "knockback";
 
 /** Each BossMod component the library has a builder for, with its builders. */
 export const BUILDERS = {
@@ -44,6 +47,18 @@ export const BUILDERS = {
   SimpleLineStack: ["lineStack"],
   IconLineStack: ["lineStack"],
   MultiLineStack: ["lineStack"],
+  GenericBaitAway: ["baitAway"],
+  BaitAwayEveryone: ["baitAway"],
+  BaitAwayTethers: ["baitAway"],
+  BaitAwayIcon: ["baitAway"],
+  BaitAwayCast: ["baitAway"],
+  BaitAwayChargeCast: ["baitAway"],
+  UntelegraphedBait: ["baitAway"],
+  // An invertible voidzone, which you must enter at a set time, is another mechanic: not here.
+  Voidzone: ["voidzone"],
+  VoidzoneAtCastTarget: ["voidzone"],
+  Knockback: ["knockback"],
+  KnockbackFromCastTarget: ["knockback"],
 } as const satisfies Record<string, readonly BuilderName[]>;
 
 /** The builders for a BossMod component: none for a component the library does not build yet. */

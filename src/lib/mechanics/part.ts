@@ -27,7 +27,8 @@ export interface Placed {
     `{ question, answer, ...towers(ATTACK, {...}) }`. */
 // TS note: Pick<Step, "zone" | ...> is a type with only those fields of Step, and Required<...>
 // makes each of them mandatory. The `&` joins it with the fields that stay optional.
-export type StepPart = Required<Pick<Step, "zone" | "reveal" | "hits">> & Pick<Step, "cue" | "party" | "spread" | "revealOnSpot">;
+export type StepPart = Required<Pick<Step, "zone" | "reveal" | "hits">> &
+  Pick<Step, "cue" | "party" | "spread" | "revealOnSpot" | "bait" | "knock" | "leave">;
 
 /** What every builder takes besides its own fields. */
 export interface Common {
