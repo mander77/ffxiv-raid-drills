@@ -22,7 +22,7 @@ export const FIRST_PUDDLE: Point = [50, 50 - OUTSIDE];
    The spots go by the boss's facing f (degrees clockwise from north): MT front left, OT front
    right, M1 back left, M2 back right. In the first Void Stardust he counts as facing north, so
    that is MT NW, OT NE, M1 SW, M2 SE. In the second the spots turn with him (owner, 2026-11-25).
-   Each puddle goes off VOID_PUDDLE.life (3) seconds after it drops (BossMod: Cometite, 3.0 s
+   Each puddle goes off its cast (3) seconds after it drops (BossMod: Cometite, 3.0 s
    cast) and then it is gone. The last one goes off 2 seconds before Comet, so by the spread
    every puddle is gone: the spread does not check them, and the map fades them (puddlesOff). */
 const FIXED_SPREAD: { l: Role; off: Point; dir: string }[] = [
