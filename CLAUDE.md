@@ -655,7 +655,8 @@ rebase, run CI or approve a preview again when `main` moves.
 - A mechanic folder: each area of a fight in its `mechanics/` is a folder, whatever its size,
   with the same files (`mechanics/dance/` is the smallest, `mechanics/split/` the largest):
   - `plan.ts`: the types, the fixed spots, who goes where, and the random rolls.
-  - `zones.ts`: the correct areas a step asks for.
+  - `zones.ts`: the correct areas a step asks for, when they have a shape of their own. A folder
+    whose areas all come from the mechanic library has none (`mechanics/dance/`).
   - `scenes.ts`: the scenes, with their text and the pieces they draw, and each Practice drill's
     build function, `<name>Drill` (a `Drill["build"]`). `drills.ts` holds no scene of its own:
     each entry's `build` names one of these.

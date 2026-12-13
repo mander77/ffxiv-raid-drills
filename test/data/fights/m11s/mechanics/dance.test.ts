@@ -4,6 +4,7 @@ import { ATTACK } from "../../../../../src/data/fights/m11s/attacks";
 import { drillById } from "../../../../../src/data/fights/m11s/drills";
 import { DANCE_LINES, DANCE_PAIRS } from "../../../../../src/data/fights/m11s/mechanics/dance";
 import { bossmod } from "../../../../../src/data/fights/m11s/sources";
+import { attackHits } from "../../../../../src/lib/geometry";
 import { partyOf, READY_ROLES } from "../../../../../src/lib/party";
 import type { Point, Role } from "../../../../../src/types";
 import { zoneOf } from "../../../../zones";
@@ -19,15 +20,32 @@ test("Dance of Domination: every pair spot is clear of the 10-yalm Hurricane Exp
       assert.isAbove(d, 12.5 + (who[0] === "H" ? 5 : 0), `${who} is too close to the line from ${l.x},${l.y}`);
     }
   // The H1 and H2 answers are those spots, and a ranged pairs on its healer's. A melee pairs on its
-  // tank's spot, with a smaller circle: that spot is close to two lines.
+  // tank's spot. The stack builder makes each correct area: the ground around the pair spot that
+  // every line and every other pair's stack misses.
   const drill = drillById("m-dance");
   const SUPPORT_OF: Partial<Record<Role, Role>> = { M1: "MT", M2: "OT", R1: "H1", R2: "H2" };
   for (const role of READY_ROLES) {
-    const z = zoneOf(drill.build(role, null).steps[0].zone);
-    if (!("c" in z)) throw new Error("a pair spot is a circle");
-    assert.deepEqual(z.c, DANCE_PAIRS[SUPPORT_OF[role] ?? role], role);
-    if (partyOf(role).jobType === "Healer" || partyOf(role).jobType === "Ranged") assert.equal(z.r, 5, role);
-    else assert.isAtLeast(z.r, 2.5, role);
+    const step = drill.build(role, null).steps[0];
+    const z = zoneOf(step.zone);
+    if (!("fn" in z)) throw new Error("a pair spot's area is a rule zone");
+    const spot = DANCE_PAIRS[SUPPORT_OF[role] ?? role];
+    assert.deepEqual(z.label, spot, role);
+    assert.isTrue(z.fn(spot), `${role}: the pair spot is correct`);
+    // The inner spots sit close to two lines: 2.5 units to each side still count, and 4 toward the wall is in its line.
+    for (const [dx, dy] of [
+      [2.5, 0],
+      [-2.5, 0],
+      [0, 2.5],
+      [0, -2.5],
+    ])
+      assert.isTrue(z.fn([spot[0] + dx, spot[1] + dy]), role);
+    if (partyOf(role).jobType === "Tank" || partyOf(role).jobType === "Melee")
+      assert.isFalse(z.fn([spot[0] + (spot[0] < 50 ? -4 : 4), spot[1]]), role);
+    // No correct point is in a line, on a grid over the whole floor.
+    for (let x = 0; x <= 100; x += 2)
+      for (let y = 0; y <= 100; y += 2)
+        if (z.fn([x, y])) for (const o of step.hits ?? []) assert.isFalse(attackHits(o, [x, y]), `${role} at ${x},${y}`);
+    assert.lengthOf(step.hits ?? [], DANCE_LINES.length + 3, role);
   }
   // The pair shares the 6-yalm Eye of the Hurricane stack where it stands.
   const at: Point = [30, 90];

@@ -40,7 +40,8 @@ export const DANCE_PICTURES: Partial<Record<string, (role: Role) => Picture>> = 
       options: [
         show([
           RAIDWIDE,
-          ...d.hits,
+          // The lines only: this answer draws all four pair stacks itself.
+          ...d.hits.filter((o) => o.t === "band"),
           ...tankPairs,
           ...pairs.map((p) => stackHit(p)),
           ...pairs.flat(),

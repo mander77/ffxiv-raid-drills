@@ -1,8 +1,9 @@
-// Dance of Domination: the cuts in the floor, the pair spots, and where everyone stands.
+// Dance of Domination: the cuts in the floor, the pair spots, and who stacks on each.
 
-import { isSupport, partyBy } from "../../../../../lib/party";
-import { stackSpot } from "../../../../../lib/partyRoute";
-import type { PartySpots, Point, Role } from "../../../../../types";
+import { angOf } from "../../../../../lib/geometry";
+import type { Placed } from "../../../../../lib/mechanics/part";
+import type { Stack } from "../../../../../lib/mechanics/stackSpread";
+import type { Point } from "../../../../../types";
 
 /* Dance of Domination, with the open side south: the cuts in the floor, and the four pair spots
    from wtfdig (Toxic), all clear of the 10-yalm Hurricane Explosion lines along the cuts. */
@@ -16,16 +17,14 @@ export const DANCE_LINES = [
 ];
 export const DANCE_PAIRS: Record<string, Point> = { MT: [27.5, 50], OT: [72.5, 50], H1: [31.5, 93.5], H2: [68.5, 93.5] };
 
-/** Each player's Dance of Domination pair spot: the four pairs of wtfdig, the support on its
-    spot and the DPS beside them (MT with M1, OT with M2, H1 with R1, H2 with R2). Your partner
-    stands with you. */
-const DANCE_PARTNER: Record<Role, Role> = { MT: "M1", M1: "MT", OT: "M2", M2: "OT", H1: "R1", R1: "H1", H2: "R2", R2: "H2" };
-/** The support of a role's Dance of Domination pair: the tank or healer, whose spot is the pair's. */
-export const danceSupport = (x: Role): Role => (isSupport(x) ? x : DANCE_PARTNER[x]);
-export function danceParty(role: Role): PartySpots {
-  return partyBy(role, (x) => {
-    if (DANCE_PARTNER[x] === role) return "you";
-    const support = danceSupport(x);
-    return support === x ? DANCE_PAIRS[x] : stackSpot(x, DANCE_PAIRS[support]);
-  });
-}
+/** Where each Hurricane Explosion goes off: from the start of its cut, along the cut. */
+export const DANCE_EXPLOSIONS: readonly Placed[] = DANCE_LINES.map((l) => ({ at: [l.x, l.y], facing: angOf([l.x2 - l.x, l.y2 - l.y]) }));
+
+/** The four pair stacks of wtfdig (Eye of the Hurricane): the support on its spot and the DPS
+    beside them. */
+export const DANCE_STACKS: readonly Stack[] = [
+  { at: DANCE_PAIRS.MT, players: ["MT", "M1"], on: "MT" },
+  { at: DANCE_PAIRS.OT, players: ["OT", "M2"], on: "OT" },
+  { at: DANCE_PAIRS.H1, players: ["H1", "R1"], on: "H1" },
+  { at: DANCE_PAIRS.H2, players: ["H2", "R2"], on: "H2" },
+];

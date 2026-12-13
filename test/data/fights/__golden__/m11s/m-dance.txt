@@ -52,15 +52,30 @@ answer [M1]: Relative west, the inner spot, with MT.
 answer [M2]: Relative east, the inner spot, with OT.
 answer [R1]: Relative SW, the outer spot, with H1.
 answer [R2]: Relative SE, the outer spot, with H2.
-zone [MT, M1]: circle at (27.5, 50.0) r 2.8
-zone [OT, M2]: circle at (72.5, 50.0) r 3.0
-zone [H1, R1]: circle at (31.5, 93.5) r 5.0
-zone [H2, R2]: circle at (68.5, 93.5) r 5.0
+zone [MT, M1]:
+  area, label (27.5, 50.0)
+    drawn: poly 360 points, area 61.2, box [24.5, 42.2, 32.3, 57.8], #f19c20
+    rule: 16 of 5041 grid points, #9a1932
+zone [OT, M2]:
+  area, label (72.5, 50.0)
+    drawn: poly 360 points, area 61.2, box [67.7, 42.2, 75.5, 57.8], #ad9856
+    rule: 16 of 5041 grid points, #93dd98
+zone [H1, R1]:
+  area, label (31.5, 93.5)
+    drawn: poly 360 points, area 173.1, box [24.5, 80.3, 37.5, 100.0], #ef4dcf
+    rule: 39 of 5041 grid points, #ce3b23
+zone [H2, R2]:
+  area, label (68.5, 93.5)
+    drawn: poly 360 points, area 173.1, box [62.5, 80.3, 75.5, 100.0], #9ca3dd
+    rule: 39 of 5041 grid points, #49d575
 spot [MT, M1]: (27.5, 50.0)
 spot [OT, M2]: (72.5, 50.0)
 spot [H1, R1]: (31.5, 93.5)
 spot [H2, R2]: (68.5, 93.5)
 reveal [MT, M1]:
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -69,6 +84,9 @@ reveal [MT, M1]:
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (27.5, 50.0), r 15.0
 reveal [OT, M2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -77,6 +95,9 @@ reveal [OT, M2]:
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (72.5, 50.0), r 15.0
 reveal [H1, R1]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (68.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -85,6 +106,9 @@ reveal [H1, R1]:
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (31.5, 93.5), r 15.0
 reveal [H2, R2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -92,18 +116,58 @@ reveal [H2, R2]:
   band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (68.5, 93.5), r 15.0
-party OT [MT, H1, H2, M1, R1, R2]: (72.5, 50.0)
-party OT [M2]: with you
-party H1 [MT, OT, H2, M1, M2, R2]: (31.5, 93.5)
-party H1 [R1]: with you
-party H2 [MT, OT, H1, M1, M2, R1]: (68.5, 93.5)
-party H2 [R2]: with you
+hits [MT, M1]:
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+hits [OT, M2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+hits [H1, R1]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (68.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+hits [H2, R2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
 party M1 [MT]: with you
 party M1 [OT, H1, H2, M2, R1, R2]: (26.0, 53.7)
+party OT [MT, H1, H2, M1, R1, R2]: (72.5, 50.0)
+party OT [M2]: with you
 party M2 [MT, H1, H2, M1, R1, R2]: (68.8, 51.5)
 party M2 [OT]: with you
+party H1 [MT, OT, H2, M1, M2, R2]: (31.5, 93.5)
+party H1 [R1]: with you
 party R1 [MT, OT, H2, M1, M2, R2]: (27.8, 92.0)
 party R1 [H1]: with you
+party H2 [MT, OT, H1, M1, M2, R1]: (68.5, 93.5)
+party H2 [R2]: with you
 party R2 [MT, OT, H1, M1, M2, R1]: (67.0, 89.8)
 party R2 [H2]: with you
 party MT [OT, H1, H2, M2, R1, R2]: (27.5, 50.0)
@@ -157,15 +221,30 @@ answer [M1]: Relative west, the inner spot, with MT.
 answer [M2]: Relative east, the inner spot, with OT.
 answer [R1]: Relative SW, the outer spot, with H1.
 answer [R2]: Relative SE, the outer spot, with H2.
-zone [MT, M1]: circle at (27.5, 50.0) r 2.8
-zone [OT, M2]: circle at (72.5, 50.0) r 3.0
-zone [H1, R1]: circle at (31.5, 93.5) r 5.0
-zone [H2, R2]: circle at (68.5, 93.5) r 5.0
+zone [MT, M1]:
+  area, label (27.5, 50.0)
+    drawn: poly 360 points, area 61.2, box [24.5, 42.2, 32.3, 57.8], #f19c20
+    rule: 16 of 5041 grid points, #9a1932
+zone [OT, M2]:
+  area, label (72.5, 50.0)
+    drawn: poly 360 points, area 61.2, box [67.7, 42.2, 75.5, 57.8], #ad9856
+    rule: 16 of 5041 grid points, #93dd98
+zone [H1, R1]:
+  area, label (31.5, 93.5)
+    drawn: poly 360 points, area 173.1, box [24.5, 80.3, 37.5, 100.0], #ef4dcf
+    rule: 39 of 5041 grid points, #ce3b23
+zone [H2, R2]:
+  area, label (68.5, 93.5)
+    drawn: poly 360 points, area 173.1, box [62.5, 80.3, 75.5, 100.0], #9ca3dd
+    rule: 39 of 5041 grid points, #49d575
 spot [MT, M1]: (27.5, 50.0)
 spot [OT, M2]: (72.5, 50.0)
 spot [H1, R1]: (31.5, 93.5)
 spot [H2, R2]: (68.5, 93.5)
 reveal [MT, M1]:
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -174,6 +253,9 @@ reveal [MT, M1]:
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (27.5, 50.0), r 15.0
 reveal [OT, M2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -182,6 +264,9 @@ reveal [OT, M2]:
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (72.5, 50.0), r 15.0
 reveal [H1, R1]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (68.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -190,6 +275,9 @@ reveal [H1, R1]:
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (31.5, 93.5), r 15.0
 reveal [H2, R2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -197,18 +285,58 @@ reveal [H2, R2]:
   band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (68.5, 93.5), r 15.0
-party OT [MT, H1, H2, M1, R1, R2]: (72.5, 50.0)
-party OT [M2]: with you
-party H1 [MT, OT, H2, M1, M2, R2]: (31.5, 93.5)
-party H1 [R1]: with you
-party H2 [MT, OT, H1, M1, M2, R1]: (68.5, 93.5)
-party H2 [R2]: with you
+hits [MT, M1]:
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+hits [OT, M2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+hits [H1, R1]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (68.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+hits [H2, R2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
 party M1 [MT]: with you
 party M1 [OT, H1, H2, M2, R1, R2]: (26.0, 53.7)
+party OT [MT, H1, H2, M1, R1, R2]: (72.5, 50.0)
+party OT [M2]: with you
 party M2 [MT, H1, H2, M1, R1, R2]: (68.8, 51.5)
 party M2 [OT]: with you
+party H1 [MT, OT, H2, M1, M2, R2]: (31.5, 93.5)
+party H1 [R1]: with you
 party R1 [MT, OT, H2, M1, M2, R2]: (27.8, 92.0)
 party R1 [H1]: with you
+party H2 [MT, OT, H1, M1, M2, R1]: (68.5, 93.5)
+party H2 [R2]: with you
 party R2 [MT, OT, H1, M1, M2, R1]: (67.0, 89.8)
 party R2 [H2]: with you
 party MT [OT, H1, H2, M2, R1, R2]: (27.5, 50.0)
@@ -262,15 +390,30 @@ answer [M1]: Relative west, the inner spot, with MT.
 answer [M2]: Relative east, the inner spot, with OT.
 answer [R1]: Relative SW, the outer spot, with H1.
 answer [R2]: Relative SE, the outer spot, with H2.
-zone [MT, M1]: circle at (27.5, 50.0) r 2.8
-zone [OT, M2]: circle at (72.5, 50.0) r 3.0
-zone [H1, R1]: circle at (31.5, 93.5) r 5.0
-zone [H2, R2]: circle at (68.5, 93.5) r 5.0
+zone [MT, M1]:
+  area, label (27.5, 50.0)
+    drawn: poly 360 points, area 61.2, box [24.5, 42.2, 32.3, 57.8], #f19c20
+    rule: 16 of 5041 grid points, #9a1932
+zone [OT, M2]:
+  area, label (72.5, 50.0)
+    drawn: poly 360 points, area 61.2, box [67.7, 42.2, 75.5, 57.8], #ad9856
+    rule: 16 of 5041 grid points, #93dd98
+zone [H1, R1]:
+  area, label (31.5, 93.5)
+    drawn: poly 360 points, area 173.1, box [24.5, 80.3, 37.5, 100.0], #ef4dcf
+    rule: 39 of 5041 grid points, #ce3b23
+zone [H2, R2]:
+  area, label (68.5, 93.5)
+    drawn: poly 360 points, area 173.1, box [62.5, 80.3, 75.5, 100.0], #9ca3dd
+    rule: 39 of 5041 grid points, #49d575
 spot [MT, M1]: (27.5, 50.0)
 spot [OT, M2]: (72.5, 50.0)
 spot [H1, R1]: (31.5, 93.5)
 spot [H2, R2]: (68.5, 93.5)
 reveal [MT, M1]:
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -279,6 +422,9 @@ reveal [MT, M1]:
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (27.5, 50.0), r 15.0
 reveal [OT, M2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -287,6 +433,9 @@ reveal [OT, M2]:
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (72.5, 50.0), r 15.0
 reveal [H1, R1]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (68.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -295,6 +444,9 @@ reveal [H1, R1]:
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (31.5, 93.5), r 15.0
 reveal [H2, R2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -302,18 +454,58 @@ reveal [H2, R2]:
   band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (68.5, 93.5), r 15.0
-party OT [MT, H1, H2, M1, R1, R2]: (72.5, 50.0)
-party OT [M2]: with you
-party H1 [MT, OT, H2, M1, M2, R2]: (31.5, 93.5)
-party H1 [R1]: with you
-party H2 [MT, OT, H1, M1, M2, R1]: (68.5, 93.5)
-party H2 [R2]: with you
+hits [MT, M1]:
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+hits [OT, M2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+hits [H1, R1]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (68.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+hits [H2, R2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
 party M1 [MT]: with you
 party M1 [OT, H1, H2, M2, R1, R2]: (26.0, 53.7)
+party OT [MT, H1, H2, M1, R1, R2]: (72.5, 50.0)
+party OT [M2]: with you
 party M2 [MT, H1, H2, M1, R1, R2]: (68.8, 51.5)
 party M2 [OT]: with you
+party H1 [MT, OT, H2, M1, M2, R2]: (31.5, 93.5)
+party H1 [R1]: with you
 party R1 [MT, OT, H2, M1, M2, R2]: (27.8, 92.0)
 party R1 [H1]: with you
+party H2 [MT, OT, H1, M1, M2, R1]: (68.5, 93.5)
+party H2 [R2]: with you
 party R2 [MT, OT, H1, M1, M2, R1]: (67.0, 89.8)
 party R2 [H2]: with you
 party MT [OT, H1, H2, M2, R1, R2]: (27.5, 50.0)
@@ -367,15 +559,30 @@ answer [M1]: Relative west, the inner spot, with MT.
 answer [M2]: Relative east, the inner spot, with OT.
 answer [R1]: Relative SW, the outer spot, with H1.
 answer [R2]: Relative SE, the outer spot, with H2.
-zone [MT, M1]: circle at (27.5, 50.0) r 2.8
-zone [OT, M2]: circle at (72.5, 50.0) r 3.0
-zone [H1, R1]: circle at (31.5, 93.5) r 5.0
-zone [H2, R2]: circle at (68.5, 93.5) r 5.0
+zone [MT, M1]:
+  area, label (27.5, 50.0)
+    drawn: poly 360 points, area 61.2, box [24.5, 42.2, 32.3, 57.8], #f19c20
+    rule: 16 of 5041 grid points, #9a1932
+zone [OT, M2]:
+  area, label (72.5, 50.0)
+    drawn: poly 360 points, area 61.2, box [67.7, 42.2, 75.5, 57.8], #ad9856
+    rule: 16 of 5041 grid points, #93dd98
+zone [H1, R1]:
+  area, label (31.5, 93.5)
+    drawn: poly 360 points, area 173.1, box [24.5, 80.3, 37.5, 100.0], #ef4dcf
+    rule: 39 of 5041 grid points, #ce3b23
+zone [H2, R2]:
+  area, label (68.5, 93.5)
+    drawn: poly 360 points, area 173.1, box [62.5, 80.3, 75.5, 100.0], #9ca3dd
+    rule: 39 of 5041 grid points, #49d575
 spot [MT, M1]: (27.5, 50.0)
 spot [OT, M2]: (72.5, 50.0)
 spot [H1, R1]: (31.5, 93.5)
 spot [H2, R2]: (68.5, 93.5)
 reveal [MT, M1]:
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -384,6 +591,9 @@ reveal [MT, M1]:
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (27.5, 50.0), r 15.0
 reveal [OT, M2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -392,6 +602,9 @@ reveal [OT, M2]:
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (72.5, 50.0), r 15.0
 reveal [H1, R1]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (68.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -400,6 +613,9 @@ reveal [H1, R1]:
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (31.5, 93.5), r 15.0
 reveal [H2, R2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
   band at (0.0, 12.0), to (150.0, 12.0), w 25.0
   band at (12.0, 0.0), to (12.0, 150.0), w 25.0
   band at (88.0, 0.0), to (88.0, 150.0), w 25.0
@@ -407,18 +623,58 @@ reveal [H2, R2]:
   band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
   band at (50.0, 0.0), to (50.0, 150.0), w 25.0
   aoe at (68.5, 93.5), r 15.0
-party OT [MT, H1, H2, M1, R1, R2]: (72.5, 50.0)
-party OT [M2]: with you
-party H1 [MT, OT, H2, M1, M2, R2]: (31.5, 93.5)
-party H1 [R1]: with you
-party H2 [MT, OT, H1, M1, M2, R1]: (68.5, 93.5)
-party H2 [R2]: with you
+hits [MT, M1]:
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+hits [OT, M2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  aoe at (68.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+hits [H1, R1]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (68.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
+hits [H2, R2]:
+  aoe at (27.5, 50.0), r 15.0
+  aoe at (72.5, 50.0), r 15.0
+  aoe at (31.5, 93.5), r 15.0
+  band at (0.0, 12.0), to (150.0, 12.0), w 25.0
+  band at (12.0, 0.0), to (12.0, 150.0), w 25.0
+  band at (88.0, 0.0), to (88.0, 150.0), w 25.0
+  band at (0.0, 0.0), to (106.1, 106.1), w 25.0
+  band at (100.0, 0.0), to (-6.1, 106.1), w 25.0
+  band at (50.0, 0.0), to (50.0, 150.0), w 25.0
 party M1 [MT]: with you
 party M1 [OT, H1, H2, M2, R1, R2]: (26.0, 53.7)
+party OT [MT, H1, H2, M1, R1, R2]: (72.5, 50.0)
+party OT [M2]: with you
 party M2 [MT, H1, H2, M1, R1, R2]: (68.8, 51.5)
 party M2 [OT]: with you
+party H1 [MT, OT, H2, M1, M2, R2]: (31.5, 93.5)
+party H1 [R1]: with you
 party R1 [MT, OT, H2, M1, M2, R2]: (27.8, 92.0)
 party R1 [H1]: with you
+party H2 [MT, OT, H1, M1, M2, R1]: (68.5, 93.5)
+party H2 [R2]: with you
 party R2 [MT, OT, H1, M1, M2, R1]: (67.0, 89.8)
 party R2 [H2]: with you
 party MT [OT, H1, H2, M2, R1, R2]: (27.5, 50.0)
