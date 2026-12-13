@@ -2,13 +2,16 @@
 
 import { fullCircle, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
 import { CENTER, dist, inArena, polar } from "../../../../../lib/geometry";
-import { partyBy, partyOf } from "../../../../../lib/party";
+import type { StepPart } from "../../../../../lib/mechanics/part";
+import { towers } from "../../../../../lib/mechanics/towers";
+import { partyBy, partyOf, ROLE_NAMES } from "../../../../../lib/party";
 import { pickOne } from "../../../../../lib/random";
 import { restSpot } from "../../../../../lib/rest";
 import { byJobType, byLp } from "../../../../../lib/roles";
 import type { Drill, Lines, Overlay, PartySpots, Point, RectZone, Role, Scene, Step, Zone } from "../../../../../types";
 import {
   ATOMIC_PUDDLE,
+  ATTACK,
   atomicPuddle,
   eclipticWrath,
   eclTowerHit,
@@ -35,6 +38,7 @@ import {
   kickRule,
   TWO_WAY_RULE,
 } from "../../rules";
+import { bossmod } from "../../sources";
 import { asLine, ECL_MELEE_WAIT, ECL_START_AT, ECL_TOWER_WAY, spotOf, TWO_WAY_MELEE_SIDE } from "../../spots";
 import { BOSS } from "../shared";
 import {
@@ -64,6 +68,7 @@ import {
   eclPlan,
   eclSoakers,
   eclStartParty,
+  eclTowerOf,
   eclWallOf,
   FOUR_WAY_NEAR,
   fireballParty,
@@ -91,6 +96,18 @@ import {
 } from "./plan";
 import { fourWayNear, fourWayOut, innerPuddle, meleeTowerZone, tankTowerZone, twoWaySpot } from "./zones";
 
+/** What the towers builder takes, but the fight's attacks. */
+type TowersGiven = Parameters<typeof towers>[1];
+/** A towers part, built once for what it is built from: a builder's area takes a while to draw,
+    and the patterns share many of them (a few tank tower pairs, corners and marked players). */
+function towersPart(given: TowersGiven): StepPart {
+  const key = JSON.stringify(given);
+  const part = TOWERS_PARTS.get(key) ?? towers(ATTACK, given);
+  TOWERS_PARTS.set(key, part);
+  return part;
+}
+const TOWERS_PARTS = new Map<string, StepPart>();
+
 /** Both walls' fire puddles, once every one is down. */
 const allPuddles = (m: EclMeteors): Overlay[] => [...wallSpots("north", m), ...wallSpots("south", m)].map(atomicPuddle);
 /* Heartbreak Kick: one tower in the middle of the arena (BossMod's HeartbreakKick: the arena's
@@ -98,7 +115,12 @@ const allPuddles = (m: EclMeteors): Overlay[] => [...wallSpots("north", m), ...w
    invuln, the OT the 6, and the whole party the 7 (KICK_SETS, the owner, 2026-12-10). While a
    tank soaks, any spot out of the tower is correct; for a melee or the other tank, any spot in
    max melee (the owner, 2026-11-28), which is all out of the tower: the tower is inside the
-   boss's hitbox. */
+   boss's hitbox.
+   The library's towers builder makes each set's tower: the zone of the players who soak it, and
+   the hit that must miss the others. M11S's own, here: the two zones out of the tower (each
+   has its own shape), where a tank stands in it and where the others wait, and the tower going
+   off on the click (the builder shows no attack for a soaked tower). The tower itself is on the
+   arena for all three sets, with all 8 soakers, so the builder's own drawing of it is left out. */
 /** Where a tank soaks Heartbreak Kick's tower alone: in it, south, clear of the boss's dot (the
     app's choice). */
 const KICK_SOAK_SPOT: Point = [50, 58.5];
@@ -119,6 +141,14 @@ function kickScene(role: Role): Scene {
   const steps = KICK_SETS.map(({ hits, soaker }): Step => {
     const party = soaker === "party",
       inTower = party || soaker === role;
+    // The players out of the tower wait on their rest spots (the app's choice: no source shows where).
+    const waiting = ROLE_NAMES.filter((x) => !party && x !== soaker);
+    const part = towersPart({
+      ability: bossmod("HeartbreakKickTower"),
+      role,
+      towers: [{ at: CENTER, soakers: party ? ROLE_NAMES : [soaker] }],
+      spots: Object.fromEntries(waiting.map((x) => [x, restSpot(x, BOSS, REACH)])),
+    });
     const answer: Lines = party
       ? byJobType(role, {
           Healer: ["In the tower, with the party.", "Heal between the hits."],
@@ -136,13 +166,14 @@ function kickScene(role: Role): Scene {
           });
     return {
       question: `Heartbreak Kick: ${hits} hits. Where do you stand?`,
-      zone: inTower ? { c: CENTER, r: TOWER_R } : byJobType<Zone>(role, { Healer: out, Melee: inMelee, Ranged: out, Tank: inMelee }),
+      zone: inTower ? part.zone : byJobType<Zone>(role, { Healer: out, Melee: inMelee, Ranged: out, Tank: inMelee }),
       // Alone in the tower, the tank stands on its edge, south; out of it, you wait on your rest spot.
       ...(party ? {} : { stand: inTower ? KICK_SOAK_SPOT : restSpot(role, BOSS, REACH) }),
       answer,
-      // In the tower you take the hits on purpose; out of it they must miss you.
+      // In the tower you take the hits on purpose: the builder leaves your own tower out of the
+      // hits. Out of it, the hit itself must miss you, as `reveal` already says.
       reveal: [hit],
-      ...(inTower ? { hits: [] } : {}),
+      ...(inTower ? { hits: part.hits } : {}),
       // The party soaks it with you; or this set's tank stands in it and the rest wait out of it on
       // their rest spots (the app's choice: no source shows where).
       party: partyBy(role, (x) => (party ? "you" : x === soaker ? KICK_SOAK_SPOT : restSpot(x, BOSS, REACH))),
@@ -305,7 +336,9 @@ const startMarkers = (marked: readonly EclBaiter[]): Overlay[] =>
 /** The first two lines of every Ecliptic Stampede drill's setup. */
 const ECL_SETUP_START: Lines = ["Tanks and melee stack under the boss.", "Healers and ranged stay out to bait the markers."];
 /** The Ecliptic towers, once the tank towers, the marked players and the proximity AoEs are known:
-    the plan for the others, who soaks which tower, the towers on the floor and their hits. */
+    the plan for the others, who soaks which tower, the towers on the floor and their hits. The
+    library's towers builder makes the towers and the hits that must miss you. Your zone in your
+    tower stays M11S's own: each job type's has its own shape (zones.ts). */
 function eclTowerRound(
   role: Role,
   tanks: readonly number[],
@@ -315,22 +348,34 @@ function eclTowerRound(
 ) {
   const plan = eclPlan(role, marked, meteors, corner),
     soakers = eclSoakers(plan, tanks),
+    towerOf = eclTowerOf(plan, tanks),
     hitsOf = towerHits(
       ECL_CORNERS.map((c) => ECL_TOWER_AT[c]),
       tanks,
     );
+  /** A marked player's puddle spot i along their wall. */
+  const onWall = (x: Role, i: number): Point => wallSpots(x === plan.north ? "north" : "south", meteors)[i];
+  // Two tank towers (Cosmic Kiss) for one tank each, and two towers (Weighty Impact) for two
+  // players each. The marked players soak none: they drop their last puddle.
+  const part = towersPart({
+    ability: bossmod("WeightyImpact"),
+    role,
+    towers: ECL_CORNERS.map((c, i) => ({
+      at: ECL_TOWER_AT[c],
+      soakers: ROLE_NAMES.filter((x) => towerOf[x] === i),
+      ...(tanks.includes(i) ? { soak: 1, role: "Tank" as const, ability: bossmod("CosmicKissEcliptic") } : { soak: 2 }),
+    })),
+    spots: Object.fromEntries(marked.map((x) => [x, onWall(x, 5)])),
+  });
   return {
     plan,
     soakers,
-    towers: ECL_CORNERS.map((c, i): Overlay => (tanks.includes(i) ? soloTower(ECL_TOWER_AT[c]) : pairTower(ECL_TOWER_AT[c]))),
-    /** The towers go off: you soak your own, at `mine`, and the other three must miss you. */
-    towersGoOff: (mine: EclCorner): Pick<Step, "reveal" | "hits"> => ({
-      reveal: hitsOf,
-      hits: hitsOf.filter((_h, i) => ECL_CORNERS[i] !== mine),
-    }),
+    towers: part.cue ?? [],
+    /** The towers go off: you soak your own, and the other three must miss you. All four show
+        going off (M11S's own: the builder shows no attack for a soaked tower). */
+    towersGoOff: (): Pick<Step, "reveal" | "hits"> => ({ reveal: hitsOf, hits: part.hits }),
     isMarked: (x: Role): boolean => x === plan.north || x === plan.south,
-    /** A marked player's puddle spot i along their wall. */
-    onWall: (x: Role, i: number): Point => wallSpots(x === plan.north ? "north" : "south", meteors)[i],
+    onWall,
   };
 }
 
@@ -428,7 +473,7 @@ export function eclipticFreeScene(role: EclBaiter, corner: EclCorner, meteors: E
         cue: [...allPuddles(meteors), ...towers],
         party: partyBy(role, (x) => (isMarked(x) ? onWall(x, 5) : (soakers[x] ?? underBoss(x)))),
         answer: [`The ${mine.toUpperCase()} two-player tower, dead center.`, why, "A melee stands on its edge, by the boss."],
-        ...towersGoOff(mine),
+        ...towersGoOff(),
       },
       eclTetherStep(role, corner, plan),
     ],
@@ -557,7 +602,7 @@ export function meleeEclScene(role: Role, meteors: EclMeteors = pickOne(ECL_METE
           `${role} takes the first two-player tower ${spotOf(ECL_TOWER_WAY, role)} from A.`,
           "A healer or ranged stands dead center, so the tether goes to them.",
         ],
-        ...towersGoOff(mine),
+        ...towersGoOff(),
       },
       {
         question: "The others take the tethers. Where do you wait?",
@@ -672,7 +717,7 @@ export function tankEclScene(role: Role, corner: EclCorner, meteors: EclMeteors)
           `The ${mine.toUpperCase()} tank tower, alone: anywhere in it.`,
           `${role} takes the first tank tower ${spotOf(ECL_TOWER_WAY, role)} from A.`,
         ],
-        ...towersGoOff(mine),
+        ...towersGoOff(),
       },
       eclTetherStep(role, corner, plan),
     ],

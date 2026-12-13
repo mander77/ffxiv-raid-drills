@@ -236,21 +236,33 @@ export const towerEdge = (t: Point): Point => addVec(t, unit([50 - t[0], 50 - t[
 /* Who soaks which Ecliptic tower (decisions, from the mini-guide and wtfdig): MT the first tank
    tower clockwise from A, OT the first counterclockwise; M1 the first two-player tower clockwise,
    M2 the first counterclockwise, each on its edge; the two in the middle dead center, the first in
-   H1 > H2 > R1 > R2 clockwise. `tanks` are the tank towers, as indexes of ECL_CORNERS. */
-export function eclSoakers(plan: EclPlan, tanks: readonly number[]): Partial<Record<Role, Point>> {
-  const at = (i: number): Point => ECL_TOWER_AT[ECL_CORNERS[i]];
+   H1 > H2 > R1 > R2 clockwise. `tanks` are the tank towers, as indexes of ECL_CORNERS. Each
+   soaker's tower is an index of ECL_CORNERS too. */
+export function eclTowerOf(plan: EclPlan, tanks: readonly number[]): Partial<Record<Role, number>> {
   const cw = [0, 1, 2, 3],
     ccw = [3, 2, 1, 0],
     pairs = cw.filter((i) => !tanks.includes(i));
   const [first, second] = eclMiddle(plan);
   return {
-    MT: at(cw.find((i) => tanks.includes(i)) ?? 0),
-    OT: at(ccw.find((i) => tanks.includes(i)) ?? 1),
-    M1: towerEdge(at(pairs[0])),
-    M2: towerEdge(at(pairs[1])),
-    [first]: at(pairs[0]),
-    [second]: at(pairs[1]),
+    MT: cw.find((i) => tanks.includes(i)) ?? 0,
+    OT: ccw.find((i) => tanks.includes(i)) ?? 1,
+    M1: pairs[0],
+    M2: pairs[1],
+    [first]: pairs[0],
+    [second]: pairs[1],
   };
+}
+/** Where each soaker stands in their Ecliptic tower (eclTowerOf): a melee on its edge, the others
+    on its middle. */
+export function eclSoakers(plan: EclPlan, tanks: readonly number[]): Partial<Record<Role, Point>> {
+  // TS note: Object.entries loses the key type, so the cast says the keys are roles again.
+  const taken = Object.entries(eclTowerOf(plan, tanks)) as [Role, number][];
+  return Object.fromEntries(
+    taken.map(([who, i]) => {
+      const tower = ECL_TOWER_AT[ECL_CORNERS[i]];
+      return [who, who === "M1" || who === "M2" ? towerEdge(tower) : tower];
+    }),
+  );
 }
 /* Where each player is when the tether lines go off: the tethered in their corners; the others in a
    square inside the hitbox, one on each intercard (Hector's video, 20:40): the north wall's player
