@@ -10,14 +10,32 @@ import { dist } from "../geometry";
 import { stackSpot } from "../partyRoute";
 import { type Attacks, areaAround, type Common, checked, missedBy, radiusOf, type StepPart } from "./part";
 
-/** BossMod's stack components that put a head icon, the stack marker, on the player the stack
-    goes on. A stack of the others (StackWithCastTargets) has no marker. */
-const ICON_COMPONENTS: readonly string[] = ["StackWithIcon", "IconStackSpread"];
-
 /** A BossMod ability as a fight's source.gen.ts lists it: its shape, and the components that
     use it. */
 // TS note: the `&` adds an optional field to every shape of the union.
-export type StackAbility = BossmodShape & { components?: readonly string[] };
+export type BossmodAbility = BossmodShape & { components?: readonly string[] };
+
+/** BossMod's components that put a head icon on each player a stack or a spread goes on: the
+    stack marker, or the spread marker. A stack or spread on cast targets (StackWithCastTargets,
+    SpreadFromCastTargets) has no marker. */
+const ICONS = { stack: ["StackWithIcon", "IconStackSpread"], spread: ["SpreadFromIcon", "IconStackSpread"] } as const;
+
+/** What a stack or a spread puts on a player, as the arena shows it: its circle, and its marker
+    when the ability's component gives one (`n`: how many times a stack hits). Both builders draw
+    it on the player: yours where you clicked (`revealOnSpot`), the others' on their spots. */
+function onPlayer(attack: Attacks, ability: BossmodAbility, kind: keyof typeof ICONS, n?: number): (at: Point) => Overlay[] {
+  const icons: readonly string[] = ICONS[kind];
+  const marked = ability.components?.some((c) => icons.includes(c)) ?? false;
+  const range = ability.shape === "circle" ? ability.range : 0;
+  return (at) => [
+    attack.circle(at, range),
+    ...(!marked
+      ? []
+      : kind === "stack"
+        ? [{ t: "stackMark" as const, x: at[0], y: at[1], ...(n ? { n } : {}) }]
+        : [{ t: "target" as const, x: at[0], y: at[1] }]),
+  ];
+}
 
 /** One stack: where it is, and the players the strat puts in it. */
 export interface Stack {
@@ -40,7 +58,7 @@ export interface Stack {
     players. */
 export function stack(
   attack: Attacks,
-  given: Common & { ability: StackAbility; role: Role; stacks: readonly Stack[]; min?: number; max?: number; hits?: number },
+  given: Common & { ability: BossmodAbility; role: Role; stacks: readonly Stack[]; min?: number; max?: number; hits?: number },
 ): StepPart {
   const { ability, role, stacks, min = 2, max = Number.POSITIVE_INFINITY, hits: n, also = [] } = given;
   const r = radiusOf(attack, ability, "stack");
@@ -51,13 +69,8 @@ export function stack(
   for (const s of stacks)
     if (s.players.length < min || s.players.length > max)
       throw new Error(`stack: a stack of ${s.players.length} (${s.players.join(", ")}), outside ${min} to ${max}`);
-  const marked = ability.components?.some((c) => ICON_COMPONENTS.includes(c)) ?? false;
-  const circle = (at: Point) => attack.circle(at, ability.shape === "circle" ? ability.range : 0);
-  // A stack as the arena shows it: its circle, and its marker when it has one.
-  const drawnAt = (at: Point): Overlay[] => [
-    circle(at),
-    ...(marked ? [{ t: "stackMark" as const, x: at[0], y: at[1], ...(n ? { n } : {}) }] : []),
-  ];
+  const drawnAt = onPlayer(attack, ability, "stack", n);
+  const circle = (at: Point) => drawnAt(at)[0];
   const others = stacks.filter((s) => s !== own);
   const hits = [...others.map((s) => circle(s.at)), ...also];
   const party: PartySpots = {};
@@ -76,10 +89,13 @@ export function stack(
     its plan.ts, yours too. `on` are the players who carry a circle (everyone with a spot, when
     left out): the others, such as two tanks who share a buster, only stay out of the circles.
     Your zone is the ground around your spot where no other player's circle reaches you, and
-    yours reaches none of them. */
+    yours reaches none of them. A spread is on its players, so your own circle is drawn on you,
+    where you clicked (`revealOnSpot`), and each other player's on their spot. When the ability's
+    component puts a head icon on the players (SpreadFromIcon), each circle also shows its spread
+    marker. */
 export function spread(
   attack: Attacks,
-  given: Common & { ability: BossmodShape; role: Role; spots: Readonly<Partial<Record<Role, Point>>>; on?: readonly Role[] },
+  given: Common & { ability: BossmodAbility; role: Role; spots: Readonly<Partial<Record<Role, Point>>>; on?: readonly Role[] },
 ): StepPart {
   const { ability, role, spots, on, reach, also = [] } = given;
   const r = radiusOf(attack, ability, "spread");
@@ -92,13 +108,13 @@ export function spread(
   // A player is too close when their circle reaches you, or yours reaches them.
   const apart = others.filter(([who]) => carries(who) || carries(role)).map(([, p]) => p);
   const open = (p: Point): boolean => missedBy(also)(p) && apart.every((q) => dist(p, q) >= r);
-  const circleOn = ([, p]: [Role, Point]) => attack.circle(p, ability.shape === "circle" ? ability.range : 0);
-  const theirs = others.filter(([who]) => carries(who)).map(circleOn);
-  const yours = carries(role) ? [circleOn([role, spot])] : [];
+  const drawnAt = onPlayer(attack, ability, "spread");
+  const carriers = others.filter(([who]) => carries(who)).map(([, p]) => p);
   return checked("spread", {
     zone: areaAround(spot, open, reach),
-    reveal: [...theirs, ...yours, ...also],
-    hits: [...theirs, ...also],
+    reveal: [...carriers.flatMap(drawnAt), ...also],
+    ...(carries(role) ? { revealOnSpot: drawnAt } : {}),
+    hits: [...carriers.map((p) => drawnAt(p)[0]), ...also],
     party: Object.fromEntries(others),
     spread: { r, ...(on ? { on } : {}) },
   });
