@@ -133,8 +133,6 @@ export function behindRock(from: Point, rock: Point, p: Point): boolean {
   const k = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((rock[0] - from[0]) * v[0] + (rock[1] - from[1]) * v[1]) / len2));
   return dist(addVec(from, v, k), rock) < COMET_R;
 }
-/** The shadow behind a Meteorain rock, as seen from `from`. */
-export const rockShadow = (from: Point, rock: Point): Point[] => ATTACK.shadow(from, rock, BOSSMOD_LOS.cometRadius);
 /** One Shockwave of Triple Tyrannhilation ("range 60 circle", from the boss): the whole arena but
     the shadow behind `rock`, the nearest rock still standing. The rocks stand in one line from the
     boss, so the nearest one's shadow holds the shadows of the rocks behind it. */

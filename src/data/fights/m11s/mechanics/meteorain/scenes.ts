@@ -1,13 +1,18 @@
 // Meteorain: the scenes, with their text and what they draw.
 
 import { CENTER, polar, round2, takeTetherEnd } from "../../../../../lib/geometry";
-import { isTank, otherHealer, otherLightParty, otherTank, partyBy, partyOf } from "../../../../../lib/party";
+import { baitAway } from "../../../../../lib/mechanics/baitAway";
+import { lineOfSightAOE } from "../../../../../lib/mechanics/lineOfSightAOE";
+import type { StepPart } from "../../../../../lib/mechanics/part";
+import { lineStack as lineStackPart } from "../../../../../lib/mechanics/wildCharge";
+import { isTank, otherHealer, otherLightParty, otherTank, partyBy, partyOf, ROLE_NAMES } from "../../../../../lib/party";
 import { stackSpot } from "../../../../../lib/partyRoute";
 import { byHealer, byJobType, byTank } from "../../../../../lib/roles";
-import type { Drill, Overlay, PartySpot, Point, Role, Scene } from "../../../../../types";
-import { HITBOX, lineStack, MELEE_R, meteorHit, rockBlast, rockExplosion, shockwave } from "../../attacks";
+import type { Drill, Overlay, PartySpot, PartySpots, Point, Role, Scene } from "../../../../../types";
+import { ATTACK, HITBOX, lineStack, MELEE_R, meteorHit, rockBlast, rockExplosion } from "../../attacks";
 import { LAST_TETHER_RULE, LINE_STACK_RULE, MELEE_METEOR_RULE, METEOR_ORDER_RULE, RANGED_METEOR_RULE, TRIPLE_RULE } from "../../rules";
-import { cactbot } from "../../sources";
+import { BOSSMOD_LOS } from "../../source.gen";
+import { bossmod, cactbot } from "../../sources";
 import { asLine, H2_METEOR_OUT, METEOR_DROP } from "../../spots";
 import { BOSS } from "../shared";
 import {
@@ -35,7 +40,7 @@ import {
   R1_METEOR,
   R2_METEOR,
   THIRD_BAIT,
-  TRIPLE_HIDE,
+  TRIPLE_SPOT,
   tetherLine,
   tetherSpot,
 } from "./zones";
@@ -49,14 +54,83 @@ const fuse = (explosion: number, from: number): string => round2(cactbot("Explos
 const burningRock = ([x, y]: Point): Overlay => ({ t: "rock", x, y, state: "burning" });
 /** The answer line for a Line Stack that breaks a rock: how long until it explodes. */
 const walkOut = (explosion: number, from: number): string => `It explodes ${fuse(explosion, from)} seconds later: walk out.`;
-/** Shockwave n (from 1): it hits all but the shadow of the nearest rock still standing, then
-    cracks that rock: it blocks no more hits. A rock cracked by the Shockwave before is gone, and so
-    is the NE rock, which the fourth Line Stack broke and which exploded. */
-const tripleHit = (n: number): Overlay[] => [
-  shockwave(CENTER, SW_ROW[n - 1]),
-  { t: "rock", x: METEOR_ROCKS.ne2[0], y: METEOR_ROCKS.ne2[1], state: "gone" },
-  ...SW_ROW.slice(0, n).map(([x, y], i): Overlay => ({ t: "rock", x, y, state: i === n - 1 ? "broken" : "gone" })),
-];
+/** Shockwave n (from 1), the library's lineOfSightAOE: it hits all but the shadow of the nearest
+    rock still standing, from the boss in the middle. `spot` is where you hide, when the step asks. */
+const shockwavePart = (n: number, spot?: Point): StepPart =>
+  lineOfSightAOE(ATTACK, {
+    ability: bossmod("Shockwave"),
+    from: CENTER,
+    blocker: { at: SW_ROW[n - 1], radius: BOSSMOD_LOS.cometRadius },
+    ...(spot ? { spot } : {}),
+  });
+/** Shockwave n, then it cracks that rock: it blocks no more hits. A rock cracked by the Shockwave
+    before is gone, and so is the NE rock, which the fourth Line Stack broke and which exploded. */
+const tripleHit = (n: number): Pick<StepPart, "reveal" | "hits"> => {
+  const { reveal, hits } = shockwavePart(n);
+  return {
+    reveal: [
+      ...reveal,
+      { t: "rock", x: METEOR_ROCKS.ne2[0], y: METEOR_ROCKS.ne2[1], state: "gone" },
+      ...SW_ROW.slice(0, n).map(([x, y], i): Overlay => ({ t: "rock", x, y, state: i === n - 1 ? "broken" : "gone" })),
+    ],
+    hits,
+  };
+};
+/** Where you hide from Triple Tyrannhilation: the shadow of the last rock of the SW row, around
+    its shown spot. Each Shockwave breaks the nearest rock, so only the last one still blocks the
+    third: you hide behind it from the first. */
+const TRIPLE_HIDE = shockwavePart(SW_ROW.length, TRIPLE_SPOT).zone;
+/** How far a click on a Line Stack spot still counts: the app's choice. */
+const LINE_STACK_REACH = 7;
+/** A Fearsome Fireball Line Stack (the library's lineStack) from the boss through the spot behind
+    the rock at `deg`, with `players` in it. You stand at `at`. `also` are the other attacks
+    that hit as it goes off. */
+function fireball(role: Role, deg: number, at: Point, players: readonly Role[], also: readonly Overlay[] = []): StepPart {
+  return lineStackPart(ATTACK, {
+    ability: bossmod("FearsomeFireballCharge"),
+    role,
+    charges: [{ from: CENTER, to: stackBehind(deg), players }],
+    spots: { [role]: at },
+    reach: LINE_STACK_REACH,
+    also,
+  });
+}
+/** You and the party with you (`"you"` in `party`). */
+const withYou = (role: Role, party: PartySpots): Role[] => [role, ...ROLE_NAMES.filter((x) => party[x] === "you")];
+/** Your meteor (Cosmic Kiss, the library's baitAway), which you drop at `mine`, and the other
+    baiter's at `theirs`. Each lands where its player stands; `also` are the attacks that go off
+    with them. The meteor marker already shows on you, so the step shows no bait circle. */
+function meteorDrop(role: Role, other: Role, mine: Point, theirs: Point, also: readonly Overlay[]): Omit<StepPart, "bait"> {
+  const { bait: _bait, ...part } = baitAway(ATTACK, {
+    ability: bossmod("CosmicKiss"),
+    role,
+    baits: [{ on: role }, { on: other }],
+    spots: { [role]: mine, [other]: theirs },
+    also,
+  });
+  return part;
+}
+/** A meteor drop step's reveal: the meteors and what goes off with them, then the rocks the
+    step leaves (`rocks`). Your meteor leaves a rock where you drop it. What goes off only after
+    the drop (`later`) must miss you, but does not show yet. */
+const meteorStep = (
+  drop: Omit<StepPart, "bait">,
+  rocks: readonly Overlay[],
+  later: readonly Overlay[] = [],
+): Pick<StepPart, "reveal" | "revealOnSpot" | "hits"> => ({
+  reveal: [...drop.reveal.filter((o) => !later.includes(o)), ...rocks],
+  revealOnSpot: (p) => [...(drop.revealOnSpot?.(p) ?? []), rock(p)],
+  hits: drop.hits,
+});
+/** The meteors (Cosmic Kiss, the library's baitAway) that the players in `drops` drop where they
+    stand, as they land: each must miss you at `at`. */
+const meteorsOn = (role: Role, drops: Partial<Record<Role, Point>>, at: Point): Overlay[] =>
+  baitAway(ATTACK, {
+    ability: bossmod("CosmicKiss"),
+    role,
+    baits: (Object.keys(drops) as Role[]).map((on) => ({ on })),
+    spots: { ...drops, [role]: at },
+  }).hits;
 /** The meteor markers on two DPS of the party, `a` and `b`, while the first step is asked: they
     go when the meteors land. `at` is where `a` drops theirs. */
 const meteorBaiters = (a: Role, b: Role, [x, y]: Point): Scene["headMark"] => ({
@@ -142,7 +216,8 @@ export const setTethers = (set: TetherSet): ReturnType<typeof fatality> =>
 function meleeFirstMeteor(role: Role): Scene {
   const ne = partyOf(role).lp === 1,
     other = otherLightParty(role),
-    otherRock = ne ? METEOR_ROCKS.sw : METEOR_ROCKS.ne;
+    otherRock = ne ? METEOR_ROCKS.sw : METEOR_ROCKS.ne,
+    mineRock = ne ? METEOR_ROCKS.ne : METEOR_ROCKS.sw;
   const party = (x: Role, with_: PartySpot): PartySpot =>
     isTank(x) ? FIRST_STACK_TANKS[x] : x === other ? with_ : stackSpot(x, FIRST_STACK);
   return {
@@ -177,10 +252,8 @@ function meleeFirstMeteor(role: Role): Scene {
         zone: ne ? M1_METEOR : M2_METEOR,
         answer: ne ? [asLine(METEOR_DROP.M1)] : [asLine(METEOR_DROP.M2), "It starts the SW row of rocks."],
         party: partyBy(role, (x) => party(x, otherRock)),
-        revealOnSpot: (p) => [meteorHit(p), rock(p)],
         // The first Line Stack goes NW through the party as the meteors land.
-        reveal: [lineThrough(315), meteorHit(otherRock), rock(otherRock)],
-        hits: [lineThrough(315), meteorHit(otherRock)],
+        ...meteorStep(meteorDrop(role, other, mineRock, otherRock, fireball(role, 315, mineRock, []).hits), [rock(otherRock)]),
       },
     ],
     rule: [...METEOR_ORDER_RULE, ...MELEE_METEOR_RULE],
@@ -193,6 +266,8 @@ function meleeFirstMeteor(role: Role): Scene {
 function secondLineStack(role: Role): Scene {
   const tethers = setTethers(2),
     healerRock = { H1: METEOR_ROCKS.nw, H2: METEOR_ROCKS.sw2 } as const;
+  const party = partyBy(role, (x) => (isTank(x) ? tethers.tanks[x] : x === "H1" || x === "H2" ? healerRock[x] : "you"));
+  const line = fireball(role, 45, stackBehind(45), withYou(role, party), meteorsOn(role, healerRock, stackBehind(45)));
   return {
     setup: [
       "Healers bait the second set of meteors.",
@@ -216,18 +291,12 @@ function secondLineStack(role: Role): Scene {
     steps: [
       {
         question: "Healers bait the second meteors. Where do you stand for the Line Stack?",
-        zone: { c: stackBehind(45), r: 7 },
+        zone: line.zone,
         answer: ["NE, behind the NE rock.", "The Line Stack breaks the rock.", walkOut(3, cactbot("Fearsome Fireball", 2))],
-        party: partyBy(role, (x) => (isTank(x) ? tethers.tanks[x] : x === "H1" || x === "H2" ? healerRock[x] : "you")),
-        reveal: [
-          lineThrough(45),
-          meteorHit(healerRock.H1),
-          rock(healerRock.H1),
-          meteorHit(healerRock.H2),
-          rock(healerRock.H2),
-          burningRock(METEOR_ROCKS.ne),
-        ],
-        hits: [meteorHit(healerRock.H1), meteorHit(healerRock.H2)],
+        party,
+        // The Line Stack and the healers' meteors, then the rocks the meteors leave.
+        reveal: [...line.reveal, rock(healerRock.H1), rock(healerRock.H2), burningRock(METEOR_ROCKS.ne)],
+        hits: line.hits,
       },
     ],
     rule: LINE_STACK_RULE,
@@ -240,7 +309,9 @@ function secondLineStack(role: Role): Scene {
 function rangedThirdMeteor(role: Role): Scene {
   const sw = partyOf(role).lp === 1,
     other = otherLightParty(role),
-    otherRock = sw ? METEOR_ROCKS.ne2 : METEOR_ROCKS.sw3;
+    otherRock = sw ? METEOR_ROCKS.ne2 : METEOR_ROCKS.sw3,
+    mineRock = sw ? METEOR_ROCKS.sw3 : METEOR_ROCKS.ne2,
+    nwBlast = rockExplosion(METEOR_ROCKS.nw);
   const tethers = setTethers(3);
   /** The others: the tanks on their tethers, the other ranged with you or on their rock, the rest
       in the Line Stack behind the NW rock. */
@@ -294,11 +365,13 @@ function rangedThirdMeteor(role: Role): Scene {
           ? [asLine(METEOR_DROP.R1), "In line with the other two SW rocks."]
           : [asLine(METEOR_DROP.R2), "The last Line Stack breaks it."],
         party: partyBy(role, (x) => party(x, otherRock)),
-        revealOnSpot: (p) => [meteorHit(p), rock(p)],
         // The third Line Stack breaks the NW rock just before the meteors land; it explodes after
         // the drop. Its spot must miss that explosion too.
-        reveal: [lineThrough(315), burningRock(METEOR_ROCKS.nw), meteorHit(otherRock), rock(otherRock)],
-        hits: [lineThrough(315), rockExplosion(METEOR_ROCKS.nw), meteorHit(otherRock)],
+        ...meteorStep(
+          meteorDrop(role, other, mineRock, otherRock, [...fireball(role, 315, mineRock, []).hits, nwBlast]),
+          [burningRock(METEOR_ROCKS.nw), rock(otherRock)],
+          [nwBlast],
+        ),
       },
     ],
     rule: [...METEOR_ORDER_RULE, ...RANGED_METEOR_RULE],
@@ -406,6 +479,11 @@ export function tankTetherScene(role: Role, set: TetherSet, given?: ReturnType<t
 /* Meteorain's first set, for a healer or a ranged: the melee bait the meteors and drop them NE and
    SW, and you take the first Line Stack NW, behind the tanks. */
 function firstLineStack(role: Role): Scene {
+  const party = partyBy(role, (x) =>
+    isTank(x) ? FIRST_STACK_TANKS[x] : x === "M1" ? METEOR_ROCKS.ne : x === "M2" ? METEOR_ROCKS.sw : "you",
+  );
+  const at = polar(315, MELEE_R),
+    line = fireball(role, 315, at, withYou(role, party));
   return {
     setup: ["The melee bait the first two meteors.", "They drop them in max melee, NE and SW.", "The first Line Stack goes off next."],
     ordered: true,
@@ -421,13 +499,11 @@ function firstLineStack(role: Role): Scene {
     steps: [
       {
         question: "Where do you stand for the first Line Stack?",
-        zone: { c: polar(315, MELEE_R), r: 7 },
-        party: partyBy(role, (x) =>
-          isTank(x) ? FIRST_STACK_TANKS[x] : x === "M1" ? METEOR_ROCKS.ne : x === "M2" ? METEOR_ROCKS.sw : "you",
-        ),
+        zone: line.zone,
+        party,
         answer: ["NW, in the Line Stack, behind the tanks.", "The tanks stand in front for this first one."],
-        reveal: [lineThrough(315), meteorHit(METEOR_ROCKS.ne), meteorHit(METEOR_ROCKS.sw)],
-        hits: [],
+        reveal: [...line.reveal, ...meteorsOn(role, { M1: METEOR_ROCKS.ne, M2: METEOR_ROCKS.sw }, at)],
+        hits: line.hits,
       },
     ],
     rule: METEOR_ORDER_RULE,
@@ -484,9 +560,16 @@ function healerSecondMeteor(role: Role): Scene {
         party: partyBy(role, (x) =>
           isTank(x) ? tethers.tanks[x] : partyOf(x).jobType === "Healer" ? otherHealerRock(role) : NE_STACK_AT(x),
         ),
-        revealOnSpot: (p) => [meteorHit(p), rock(p)],
-        reveal: [lineThrough(45), meteorHit(otherHealerRock(role)), rock(otherHealerRock(role)), burningRock(METEOR_ROCKS.ne)],
-        hits: [lineThrough(45), meteorHit(otherHealerRock(role))],
+        ...meteorStep(
+          meteorDrop(
+            role,
+            otherHealer(role),
+            otherHealerRock(otherHealer(role)),
+            otherHealerRock(role),
+            fireball(role, 45, otherHealerRock(otherHealer(role)), []).hits,
+          ),
+          [rock(otherHealerRock(role)), burningRock(METEOR_ROCKS.ne)],
+        ),
       },
     ],
     rule: [
@@ -507,6 +590,11 @@ function healerSecondMeteor(role: Role): Scene {
    behind the NW rock, so the Line Stack breaks it. */
 function thirdLineStack(role: Role): Scene {
   const tethers = setTethers(3);
+  const party = partyBy(role, (x) =>
+    isTank(x) ? tethers.tanks[x] : x === "R1" ? METEOR_ROCKS.sw3 : x === "R2" ? METEOR_ROCKS.ne2 : "you",
+  );
+  const at = stackBehind(315),
+    line = fireball(role, 315, at, withYou(role, party));
   return {
     setup: ["The ranged bait the third set.", "Rocks: NW (from H1), and a row of two SW.", "Each stack breaks the rock in front of it."],
     boss: BOSS,
@@ -526,14 +614,14 @@ function thirdLineStack(role: Role): Scene {
     steps: [
       {
         question: "Where do you stand for this Line Stack?",
-        zone: { c: stackBehind(315), r: 7 },
+        zone: line.zone,
         answer: ["NW, behind the NW rock.", "Farther from the boss than the rock.", walkOut(4, cactbot("Fearsome Fireball", 3))],
         // R1 drops far SW, R2 NE in max melee (Hector's video, 11:15; wtfdig).
-        party: partyBy(role, (x) => (isTank(x) ? tethers.tanks[x] : x === "R1" ? METEOR_ROCKS.sw3 : x === "R2" ? METEOR_ROCKS.ne2 : "you")),
+        party,
         // The NE rock, which the second Line Stack broke, explodes while you go.
         cue: rockBlast(METEOR_ROCKS.ne).map((o) => ({ ...o, until: 0 })),
-        reveal: [lineThrough(315), burningRock(METEOR_ROCKS.nw), meteorHit(METEOR_ROCKS.sw3), meteorHit(METEOR_ROCKS.ne2)],
-        hits: [],
+        reveal: [...line.reveal, burningRock(METEOR_ROCKS.nw), ...meteorsOn(role, { R1: METEOR_ROCKS.sw3, R2: METEOR_ROCKS.ne2 }, at)],
+        hits: line.hits,
       },
     ],
     rule: LINE_STACK_RULE,
@@ -572,6 +660,8 @@ function lastLineStack(role: Role): Scene {
   // The tanks take the last tethers; the rest stack behind the NE rock. Then everybody hides
   // behind the SW row (Hector's video, 11:35 to 12:02).
   const hide = partyBy(role, () => "you");
+  const stackParty = partyBy(role, (x) => (isTank(x) ? tethers.tanks[x] : "you")),
+    line = fireball(role, 45, stackBehind(45), withYou(role, stackParty));
   const scene: Scene = {
     setup: ["The last stack has no meteor baits.", "Rocks: NE (from R2), and a row of three SW."],
     boss: BOSS,
@@ -586,13 +676,13 @@ function lastLineStack(role: Role): Scene {
       // The broken NE rock explodes while you run SW.
       {
         question: "Where do you stand for the fourth Line Stack?",
-        zone: { c: stackBehind(45), r: 7 },
+        zone: line.zone,
         answer: ["Behind the NE rock, to break it.", walkOut(5, cactbot("Fearsome Fireball", 4))],
-        party: partyBy(role, (x) => (isTank(x) ? tethers.tanks[x] : "you")),
+        party: stackParty,
         // The NW rock, which the third Line Stack broke, explodes while you go.
         cue: rockBlast(METEOR_ROCKS.nw).map((o) => ({ ...o, until: 0 })),
-        reveal: [lineThrough(45), burningRock(METEOR_ROCKS.ne2)],
-        hits: [],
+        reveal: [...line.reveal, burningRock(METEOR_ROCKS.ne2)],
+        hits: line.hits,
       },
       // Three Shockwaves, one step each: each breaks the nearest rock of the SW row.
       {
@@ -601,21 +691,21 @@ function lastLineStack(role: Role): Scene {
         answer: ["SW, behind the row of three rocks.", "Stay until the third hit."],
         // The NE rock, which the fourth Line Stack broke, explodes while you go.
         cue: rockBlast(METEOR_ROCKS.ne2).map((o) => ({ ...o, until: 1 })),
-        reveal: tripleHit(1),
+        ...tripleHit(1),
         party: hide,
       },
       {
         question: "The first Shockwave broke the nearest rock. Where now?",
         zone: TRIPLE_HIDE,
         answer: ["Stay behind the row of rocks.", "Each Shockwave breaks the nearest rock."],
-        reveal: tripleHit(2),
+        ...tripleHit(2),
         party: hide,
       },
       {
         question: "Only the last rock is left. Where now?",
         zone: TRIPLE_HIDE,
         answer: ["Stay behind the last rock.", "It blocks the third and last Shockwave."],
-        reveal: tripleHit(3),
+        ...tripleHit(3),
         party: hide,
       },
     ],

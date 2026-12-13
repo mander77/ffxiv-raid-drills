@@ -19,5 +19,5 @@ test("a reveal drawn early as a cue fails, with a clear message", () => {
       };
     },
   };
-  expect(shownEarly(early, "H1", "2222")).toEqual(["m-meteor-2, H1, code 2222, step 2: band shows before the click"]);
+  expect(shownEarly(early, "H1", "2222")).toEqual(["m-meteor-2, H1, code 2222, step 2: aoe shows before the click"]);
 });

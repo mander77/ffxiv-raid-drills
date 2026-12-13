@@ -4,7 +4,7 @@
 import { crossCircle, cutOut, fullCircle, MIN_STRETCH, rayArea, type Stretch } from "../../../../../lib/areas";
 import { addVec, angOf, attackHits, CENTER, DEG, dist, inArena, polar, unit } from "../../../../../lib/geometry";
 import type { Overlay, Point, Zone } from "../../../../../types";
-import { behindRock, HITBOX, MELEE_R, ROCK_BLAST, ROCK_GAP, rockShadow } from "../../attacks";
+import { HITBOX, MELEE_R, ROCK_BLAST, ROCK_GAP } from "../../attacks";
 import {
   clearOfNeRock,
   clearOfRowEnd,
@@ -18,13 +18,9 @@ import {
   TETHER_HALF,
 } from "./plan";
 
-/** Where you hide from Triple Tyrannhilation: in the shadow of the last rock of the SW row. Each
-    Shockwave breaks the nearest rock, so only the last one still blocks the third. */
-export const TRIPLE_HIDE: Zone = {
-  fn: (p) => inArena(p) && behindRock(CENTER, METEOR_ROCKS.sw3, p),
-  label: [5, 96],
-  show: [{ poly: rockShadow(CENTER, METEOR_ROCKS.sw3) }],
-};
+/** Where you hide from Triple Tyrannhilation: the shown spot in the shadow of the last rock of
+    the SW row. */
+export const TRIPLE_SPOT: Point = [5, 96];
 /** H1's meteor: anywhere NW of the boss in his max melee, from 290 to 345 degrees, a ROCK_GAP
     from both melee rocks. The ends near west and near north lose the part too close to them. */
 export const H1_METEOR: Zone = {
