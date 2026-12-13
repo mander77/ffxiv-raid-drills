@@ -27,7 +27,18 @@ import { byJobType, byLp, byRole } from "../../../../../lib/roles";
 import type { Overlay, Picture, Point, Role } from "../../../../../types";
 import { axeHit, gust, rawSteelBuster, rawSteelImpact, sharedCone, swordCross, tankCone } from "../../attacks";
 import { FAKE, fakeCircle, fakeDonut, fromDrill, proteans, spreadHits, stackHit, weapons, yourMark } from "../../pictures/helpers";
-import { AXE_SPREAD_SPOTS, AXE_TANKS, atAngle, CLOCK, faceApproach, type JumpWeapon, type JumpWeaponType, TORNADO_BAITS } from "./plan";
+import {
+  AXE_SPREAD_SPOTS,
+  AXE_TANKS,
+  atAngle,
+  CLOCK,
+  faceApproach,
+  type JumpWeapon,
+  type JumpWeaponType,
+  TORNADO_BAIT_OF,
+  TORNADO_BAITS,
+  tornadoOf,
+} from "./plan";
 import { buildJumpSet, HELD_TAG, heldWeapon, SCYTHE_CLEAVES } from "./scenes";
 
 /** Everyone on their clock spot, r units from c, for a boss facing f (degrees clockwise from north). */
@@ -185,10 +196,11 @@ export const WEAPONS_PICTURES: Partial<Record<string, (role: Role) => Picture>> 
     return {
       overlays: heldWeapon("scythe"),
       boss: d.boss,
-      // A tank's own mark is the drill's, on their spot; the cluster draws the others.
+      // All three cleaves: the drill draws your own where you click. A tank's own mark is the
+      // drill's, on their spot; the cluster draws the others.
       after: [
         ...(isTank(role) ? [] : TANKS_APART),
-        ...d.hits,
+        ...SCYTHE_CLEAVES,
         ...cluster([50, 66], NONTANK, 3),
         ...(isTank(role) ? yourMark(d, role) : []),
       ],
@@ -211,7 +223,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (role: Role) => Picture>> 
       after: [
         ...d.overlays,
         ...(isTank(role) ? [] : TANKS_APART),
-        ...d.hits,
+        ...SCYTHE_CLEAVES,
         ...cluster([50, 66], NONTANK, 3),
         ...(isTank(role) ? yourMark(d, role) : []),
       ],
@@ -423,6 +435,8 @@ export const WEAPONS_PICTURES: Partial<Record<string, (role: Role) => Picture>> 
     });
     return {
       ...d,
+      // The drill draws your own gust where you click: the picture draws it on your spot.
+      after: [...gust(tornadoOf(role), TORNADO_BAIT_OF[role]), ...(d.after ?? [])],
       options: [
         hit(youIn(role, d.zone), gustsFrom(own)),
         hit(youIn(role, d2.zone), gustsFrom(oth)),

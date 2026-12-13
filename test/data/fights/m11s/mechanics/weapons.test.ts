@@ -12,6 +12,7 @@ import {
   TORNADO_BAITS,
   ultimateScene,
 } from "../../../../../src/data/fights/m11s/mechanics/weapons";
+import { TORNADO_BAIT_OF } from "../../../../../src/data/fights/m11s/mechanics/weapons/plan";
 import { AXE_JUMP_RULE } from "../../../../../src/data/fights/m11s/rules";
 import { bossmod } from "../../../../../src/data/fights/m11s/sources";
 import { angOf, dist, inZone, zoneCenter } from "../../../../../src/lib/geometry";
@@ -366,7 +367,9 @@ test("Powerful Gust: each tornado cones its two baits, support on its left and D
   const tornado = drillById("m-tornado");
   for (const role of READY_ROLES) {
     const step = tornado?.build(role, null).steps[0];
-    assert.deepEqual(step?.reveal, GUST_CONES, `${role} sees all eight cones after answering`);
+    // Your own cone follows your click: at your bait spot, the eight cones are all there.
+    const mine = step?.revealOnSpot?.(TORNADO_BAIT_OF[role]) ?? [];
+    assert.sameDeepMembers([...(step?.reveal ?? []), ...mine], GUST_CONES, `${role} sees all eight cones after answering`);
     const me = zoneCenter(zoneOf(step?.zone));
     // A support (tank or healer) baits on a tornado's support side, a DPS on its DPS side.
     const spot = (b: (typeof TORNADO_BAITS)[number]): Point =>

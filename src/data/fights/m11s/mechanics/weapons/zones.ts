@@ -1,47 +1,19 @@
-// The boss's weapons: the correct areas with a shape of their own: the scythe spot, the tornado
-// baits and the scythe's party stack. The library's builders make the others (the axe's spread
-// and Party Stack).
+// The boss's weapons: the correct area with a shape of its own, the scythe's party stack, and
+// how far the zones the library's builders make reach (the scythe spot, the tornado baits).
 
-import { crossCircle, MIN_STRETCH, rayArea, type Stretch } from "../../../../../lib/areas";
-import { addVec, angOf, CENTER, dist, polar, unit } from "../../../../../lib/geometry";
+import { angOf, CENTER, polar } from "../../../../../lib/geometry";
 import type { Point, Zone } from "../../../../../types";
-import { RAW_STACK_HALF, SCYTHE_CLEAR_DEG, SCYTHE_SAFE, TORNADO_R } from "../../attacks";
+import { RAW_STACK_HALF } from "../../attacks";
 import { SCYTHE_STACK_AT } from "./plan";
 
 /** How far from the scythe spot a click still counts, before the safe ground cuts it down: the
     app's choice. */
 export const SCYTHE_REACH = 5;
 
-/* The scythe's correct area: within SCYTHE_REACH of your spot (its best spot), but only where
-   nothing else hits you. The donut leaves only SCYTHE_SAFE around him, and the next player's
-   protean cone starts SCYTHE_CLEAR_DEG off your clock spot. The map draws the same area. */
-export function scytheSpot(P: Point, spot: Point): Zone {
-  const mine = angOf([spot[0] - P[0], spot[1] - P[1]]);
-  /** How many degrees the direction from him to p is off your clock spot. */
-  const off = (p: Point): number => Math.abs(((angOf([p[0] - P[0], p[1] - P[1]]) - mine + 540) % 360) - 180);
-  const fn = (p: Point): boolean => dist(p, spot) <= SCYTHE_REACH && dist(p, P) <= SCYTHE_SAFE && off(p) < SCYTHE_CLEAR_DEG;
-  // Each ray from him: the stretch of it that is near the spot and inside the safe ring.
-  const part = (deg: number): Stretch | null => {
-    const x = crossCircle(P, deg, spot, SCYTHE_REACH);
-    if (!x) return null;
-    const f: Stretch = [Math.max(0, x[0]), Math.min(x[1], SCYTHE_SAFE)];
-    return f[1] - f[0] > MIN_STRETCH ? f : null;
-  };
-  const edge = Math.ceil(SCYTHE_CLEAR_DEG) - 1;
-  const degs = Array.from({ length: 2 * edge + 1 }, (_x, k) => mine - edge + k);
-  return { fn, label: spot, show: rayArea(P, degs, part) };
-}
-
 /** How far from its middle a click on a tornado bait spot still counts. The app's choice. */
-const TORNADO_BAIT_R = 6.5;
-/** Your tornado bait spot: around `bait`, but never inside the tornado, where you would be knocked
-    back. After the answer it shows as the circle with the tornado cut out of it. */
-export function tornadoBait(bait: Point, tornado: Point): Zone {
-  const outline = Array.from({ length: 48 }, (_, i) => polar(i * 7.5, TORNADO_BAIT_R, bait)).map((p) =>
-    dist(p, tornado) < TORNADO_R ? addVec(tornado, unit([p[0] - tornado[0], p[1] - tornado[1]]), TORNADO_R) : p,
-  );
-  return { fn: (p) => dist(p, bait) <= TORNADO_BAIT_R && dist(p, tornado) >= TORNADO_R, label: bait, show: [{ poly: outline }] };
-}
+export const TORNADO_BAIT_R = 6.5;
+/** Raw Steel Trophy's scythe, for the six who share its cone: anywhere in the cone behind him, out
+    of his hitbox. */
 const STACK_EDGE = [-1, -0.5, 0, 0.5, 1].map((k) => 180 + k * RAW_STACK_HALF);
 export const SCYTHE_STACK: Zone = {
   fn: (p) => {
