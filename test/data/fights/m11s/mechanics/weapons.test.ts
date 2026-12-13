@@ -294,7 +294,9 @@ test("Raw Steel Trophy axe: the spread area stays a spread away from the other s
 test("Raw Steel Trophy axe: it draws the tank stack and six spreads, at BossMod's size", () => {
   const drill = drillById("m-raw-axe");
   const st = drill.build("H1", null).steps[0];
-  const circles = (st.reveal ?? []).filter((o) => o.t === "aoe");
+  // Your own spread is drawn on you where you click, the others' on their spots.
+  const spot = zoneCenter(zoneOf(st.zone));
+  const circles = [...(st.reveal ?? []), ...(st.revealOnSpot?.(spot) ?? [])].filter((o) => o.t === "aoe");
   assert.equal(circles.length, 7, "one Shared Tank Buster and six spreads");
   assert.equal(st.hits?.length, 6, "every hit but your own spread must miss you");
   const r = ATTACK.yalms(bossmod("RawSteelAxeImpact").range);

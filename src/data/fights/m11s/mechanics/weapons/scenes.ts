@@ -2,40 +2,42 @@
 // Weapons scenes, the held weapon, the cleaves and gusts, and Raw Steel Trophy for a tank.
 
 import { addVec, angOf, CENTER, dist, inArena, leftOf, polar, unit } from "../../../../../lib/geometry";
+import { genericAOEs } from "../../../../../lib/mechanics/genericAOEs";
+import type { StepPart } from "../../../../../lib/mechanics/part";
+import { spread, stack } from "../../../../../lib/mechanics/stackSpread";
 import { isTank, otherTank, partyBy, ROLE_NAMES } from "../../../../../lib/party";
 import { stackSpot } from "../../../../../lib/partyRoute";
 import { random, shuffle } from "../../../../../lib/random";
 import { byJobType, byLp, byRole, byTank } from "../../../../../lib/roles";
-import type { Boss, Drill, Lines, Overlay, Point, Role, Scene, Spread, Step, Zone } from "../../../../../types";
+import type { Boss, Drill, Lines, Overlay, PartySpots, Point, Role, Scene, Spread, Step, Zone } from "../../../../../types";
 import {
+  ATTACK,
   AXE_SPREAD_R,
-  axeHit,
-  axeStack,
   gust,
   rawSteelBuster,
   rawSteelImpact,
   SCYTHE_SAFE,
   SWORD_HALF,
   safeRing,
-  scytheDonut,
   scytheProteans,
   sharedCone,
-  swordCross,
   swordLine,
   swordPocket,
   TORNADO_R,
   tankCone,
 } from "../../attacks";
 import { AXE_JUMP_RULE, FIRST_WEAPON_RULE, RAW_STEEL_RULE, SCYTHE_RULE, TORNADO_RULE } from "../../rules";
+import { bossmod } from "../../sources";
 import { asLine, axeSpreadOf } from "../../spots";
 import { BOSS } from "../shared";
 import {
+  AXE_SPOT_REACH,
   AXE_SPREAD_SPOTS,
+  AXE_STACK_REACH,
   AXE_TANK_SPOTS,
   AXE_TANKS,
   assaultWeapons,
   atAngle,
-  axeParty,
   CLOCK,
   faceApproach,
   type JumpSet,
@@ -52,7 +54,7 @@ import {
   WEAPON_TYPES,
   weaponParty,
 } from "./plan";
-import { axeSpread, SCYTHE_STACK, scytheSpot, tornadoBait } from "./zones";
+import { SCYTHE_REACH, SCYTHE_STACK, scytheSpot, tornadoBait } from "./zones";
 
 const ORDINALS = ["First", "Second", "Third", "Fourth", "Fifth", "Sixth"];
 // TS note: `as const` makes the array read-only and keeps each entry as its exact text type.
@@ -71,24 +73,57 @@ function weaponTagAt(p: Point, u: Point): Point {
 }
 
 /** What one weapon's step asks: its zone, its answer, what it shows on the click, the attacks
-    that must miss you, and the spot to stand on when the zone has one. */
+    that must miss you, the spot to stand on when the zone has one, and where the others go when
+    a builder places them. */
 interface WeaponStep {
   zone: Zone;
   answer: Lines;
   reveal: Overlay[];
   hits: Overlay[];
   stand?: Point;
+  party?: PartySpots;
+  revealOnSpot?: Step["revealOnSpot"];
 }
 
+/** The library's parts of the weapon steps, by what each one is built from. A builder's zone
+    costs some milliseconds and the tests build the jump sets many times, but the weapons stand
+    on few places, so each part is built once. */
+const PARTS = new Map<string, StepPart>();
+function partOf(key: readonly unknown[], build: () => StepPart): StepPart {
+  const k = JSON.stringify(key);
+  let part = PARTS.get(k);
+  if (!part) {
+    part = build();
+    PARTS.set(k, part);
+  }
+  return part;
+}
+
+/* Each weapon's step is two parts. The weapon's own attack around the boss (the axe's circle, the
+   scythe's donut, the sword's cross) is the library's genericAOEs, with your spot: it draws the
+   attack and fails at build if the spot stands in it. The attack on the players comes after it:
+   the axe's Party Stack is the library's stack; the scythe's proteans and the sword's Light
+   Party line stacks are still drawn here by hand. */
+
 /** The axe at P: the party stacks in the middle, out of the axe's AoE. */
-function axeStep(P: Point, where: string): WeaponStep {
+function axeStep(role: Role, P: Point, where: string): WeaponStep {
   const middle = addVec(P, unit([50 - P[0], 50 - P[1]]), 28);
+  // The axe's hit around him: your zone is the ground around the stack spot that it misses.
+  const aoe = partOf(["axe", P], () =>
+    genericAOEs(ATTACK, { aoes: [{ shape: bossmod("AssaultEvolvedAxeAOE"), at: P }], spot: middle, reach: AXE_STACK_REACH }),
+  );
+  // The Party Stack (Heavy Weight) the party takes in the middle: its circle on you, and everyone
+  // with you.
+  const party = partOf(["axeStack", role, middle], () =>
+    stack(ATTACK, { ability: bossmod("HeavyWeight"), role, stacks: [{ at: middle, players: ROLE_NAMES }] }),
+  );
   return {
-    zone: { c: middle, r: 7 },
+    zone: aoe.zone,
     answer: ["Axe, " + where + ": Party Stack in the middle.", "Stay outside the axe AoE."],
-    // The axe's hit around him, and the Party Stack the party takes in the middle.
-    reveal: [axeHit(P), axeStack(middle)],
-    hits: [axeHit(P)],
+    reveal: [...aoe.reveal, ...party.reveal],
+    hits: [...aoe.hits, ...party.hits],
+    party: party.party,
+    revealOnSpot: party.revealOnSpot,
   };
 }
 
@@ -102,11 +137,16 @@ function scytheStep(role: Role, P: Point, pointFacing: number, where: string): W
   // Your own cone is the one on your clock spot: cone 0 is at the point (H2's spot, 90 on the
   // clock), and they go clockwise, so the butt (H1) is cone 4.
   const mine = ((CLOCK[role] - 90 + 360) % 360) / 45;
+  // Your clock spot around him, close in: H1 at the butt end, H2 at the point end, as the
+  // scythe is drawn; M1 behind him on the butt side, M2 on the point side; R1 in front of him on the
+  // butt side, R2 on the point side (wtfdig).
+  const spot = polar(pointFacing - 90 + CLOCK[role], SCYTHE_CLOCK_R, P);
+  const aoe = partOf(["scythe", P, spot], () =>
+    genericAOEs(ATTACK, { aoes: [{ shape: bossmod("AssaultEvolvedScytheAOE"), at: P }], spot, reach: SCYTHE_REACH }),
+  );
   return {
-    // Your clock spot around him, close in: H1 at the butt end, H2 at the point end, as the
-    // scythe is drawn; M1 behind him on the butt side, M2 on the point side; R1 in front of him on the
-    // butt side, R2 on the point side (wtfdig).
-    zone: scytheSpot(P, polar(pointFacing - 90 + CLOCK[role], SCYTHE_CLOCK_R, P)),
+    // The zone stays the fight's own: the next player's protean cone cuts it, not only the donut.
+    zone: scytheSpot(P, spot),
     answer: [
       "Scythe, " +
         where +
@@ -122,8 +162,8 @@ function scytheStep(role: Role, P: Point, pointFacing: number, where: string): W
           OT: "directly behind the boss (relative south).",
         }),
     ],
-    reveal: [scytheDonut(P), safeRing(P, SCYTHE_SAFE), ...cones],
-    hits: [scytheDonut(P), ...cones.filter((_c, k) => k !== mine)],
+    reveal: [...aoe.reveal, safeRing(P, SCYTHE_SAFE), ...cones],
+    hits: [...aoe.hits, ...cones.filter((_c, k) => k !== mine)],
   };
 }
 
@@ -169,6 +209,11 @@ function swordStep(role: Role, { P, d, sv, own, where, floor }: SwordStepOptions
   const stand = pocketSpot(P, d, sv);
   // The Light Party line stack from him through the other healer, in the pocket on his other side.
   const other = pocketSpot(P, d, [-sv[0], -sv[1]]);
+  // The cross through him. The pocket below is the fight's own zone: the cross leaves four
+  // pockets, and the strat picks yours.
+  const aoe = partOf(["sword", P, d, stand], () =>
+    genericAOEs(ATTACK, { aoes: [{ shape: bossmod("AssaultEvolvedSwordAOE"), at: P, facing: angOf(d) }], spot: stand, reach: SWORD_CLEAR }),
+  );
   return {
     zone: {
       fn,
@@ -195,8 +240,8 @@ function swordStep(role: Role, { P, d, sv, own, where, floor }: SwordStepOptions
     ],
     // The cross, and a Light Party line stack from him through each healer: yours, and the
     // other healer's.
-    reveal: [...swordCross(P, d), swordLine(P, stand), swordLine(P, other)],
-    hits: [...swordCross(P, d), swordLine(P, other)],
+    reveal: [...aoe.reveal, swordLine(P, stand), swordLine(P, other)],
+    hits: [...aoe.hits, swordLine(P, other)],
     stand,
   };
 }
@@ -257,8 +302,10 @@ export function buildJumpSet(role: Role, W: JumpWeapon[]): JumpSet {
       reveal,
       hits,
       stand,
+      party: placed,
+      revealOnSpot,
     } = w.type === "axe"
-      ? axeStep(P, where)
+      ? axeStep(role, P, where)
       : w.type === "scythe"
         ? scytheStep(role, P, pointFacing, where)
         : swordStep(role, { P, d, sv, own, where, floor: tornadoesAfter(i) });
@@ -272,8 +319,18 @@ export function buildJumpSet(role: Role, W: JumpWeapon[]): JumpSet {
         inArena(p) && v[0] * d[0] + v[1] * d[1] < -HW && -(v[0] * sv[0] + v[1] * sv[1]) > HW && floor.every((t) => dist(p, t) >= TORNADO_R)
       );
     };
-    const party = weaponParty(role, w.type, P, pointFacing - 90, pocketSpot(P, d, [-sv[0], -sv[1]]), otherPocket);
-    return { question: ORDINALS[i] + " weapon: click where you go.", zone: z, answer, reveal, leave, stand, party, hits };
+    const party = placed ?? weaponParty(role, w.type, P, pointFacing - 90, pocketSpot(P, d, [-sv[0], -sv[1]]), otherPocket);
+    return {
+      question: ORDINALS[i] + " weapon: click where you go.",
+      zone: z,
+      answer,
+      reveal,
+      ...(revealOnSpot ? { revealOnSpot } : {}),
+      leave,
+      stand,
+      party,
+      hits,
+    };
   });
   return { W, states, steps, overlays, role };
 }
@@ -404,16 +461,28 @@ export function heldWeapon(type: JumpWeaponType): Overlay[] {
     type === "scythe" ? { t: "scythe", x, y, ux: 1, uy: 0, dx: 0, dy: -1, held: true } : { t: type, x, y, ux: 1, uy: 0, held: true };
   return [icon, { t: "tag", x: HELD_TAG[0], y: HELD_TAG[1], text: type.toUpperCase() }];
 }
-/** The axe going off, as you (role) see it: the Shared Tank Buster on the tanks, and a spread on
-    each of the other six on their spots. `hits` leaves out your own spread: you take it, and only
-    the others must miss you. */
-function axeHits(role: Role): { reveal: Overlay[]; hits: Overlay[] } {
-  const others = Object.entries(AXE_SPREAD_SPOTS).filter(([l]) => l !== role);
-  const hits = [rawSteelBuster(AXE_TANKS), ...others.map(([, p]) => rawSteelImpact(p))];
-  return { reveal: [...hits, rawSteelImpact(AXE_SPREAD_SPOTS[role])], hits };
+/** The six who are not tanks: the axe's spread puts a circle on each of them. */
+const NOT_TANKS = ROLE_NAMES.filter((x) => !isTank(x));
+/** The axe going off for one of the six who are not tanks: the library's spread, with a circle on
+    each of the six on their spots and the tanks together in front. It makes your zone (near your
+    spot, a spread away from everyone else), the circles, and where the others stand. The tanks'
+    Shared Tank Buster is still drawn here by hand, first: it must miss you too. */
+function axeSpreadStep(role: Role): StepPart {
+  const part = partOf(["axeSpread", role], () =>
+    spread(ATTACK, {
+      ability: bossmod("RawSteelAxeImpact"),
+      role,
+      spots: { ...AXE_TANK_SPOTS, ...AXE_SPREAD_SPOTS },
+      on: NOT_TANKS,
+      reach: AXE_SPOT_REACH,
+    }),
+  );
+  const buster = rawSteelBuster(AXE_TANKS);
+  return { ...part, reveal: [buster, ...part.reveal], hits: [buster, ...part.hits] };
 }
-/** The axe's spread: a circle on each of the six who are not tanks. The tanks stack, out of every circle. */
-const AXE_SPREAD: Spread = { r: AXE_SPREAD_R, on: ROLE_NAMES.filter((x) => !isTank(x)) };
+/** The axe's spread, for a tank's step: a circle on each of the six who are not tanks. The tanks
+    stack, out of every circle. */
+const AXE_SPREAD: Spread = { r: AXE_SPREAD_R, on: NOT_TANKS };
 /* Raw Steel Trophy, scythe: three cleaves. A 90-degree cone on each tank (MT at 317 degrees, OT
    at 43), and a 45-degree cone behind him that the rest of the party shares. The party's spot is
    inside that shared cone, outside his hitbox. */
@@ -513,11 +582,8 @@ export const rawAxeDrill: Drill["build"] = (role) =>
         steps: [
           {
             question: "Click your spread spot.",
-            zone: axeSpread(role),
             answer: [asLine(axeSpreadOf(role))],
-            ...axeHits(role),
-            party: axeParty(role),
-            spread: AXE_SPREAD,
+            ...axeSpreadStep(role),
           },
         ],
         rule: RAW_STEEL_RULE,
