@@ -1,0 +1,125 @@
+# m-meteor-1: Meteorain: First Set
+
+What this mechanic builds today, written by test/data/fights/golden.test.ts. Never edit it by hand.
+Each pattern is named by its rolls. A step's spot is the one the safety tests answer with.
+Numbers are arena units to 0.1. A changed line here is a changed zone, spot, piece or text.
+
+## Pattern 1
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: M1 (64.1, 35.9), M2 (39.0, 61.0)
+  ordered: yes
+  headMark: on at (64.1, 35.9), t mark, label M1, also [M2], you no, marker meteor
+  headMark: on at (50.0, 50.0), t mark, label M1, also [M2], you yes, stepIndex 1.0, follow yes, marker meteor
+  headMark: on at (50.0, 50.0), t mark, label M2, also [M1], you yes, stepIndex 1.0, follow yes, marker meteor
+
+### Scene
+
+setup [MT, OT]:
+  The melee bait the first two meteors.
+  The first Line Stack goes off NW.
+  It is a Wild Charge: the first in line takes the most damage.
+setup [H1, H2, R1, R2]:
+  The melee bait the first two meteors.
+  They drop them in max melee, NE and SW.
+  The first Line Stack goes off next.
+setup [M1, M2]:
+  The melee bait the first two meteors.
+  The markers go on the two players closest to the boss.
+  The first Line Stack goes off NW, behind the tanks.
+rule [MT, OT]:
+  Tanks: in front of the first Line Stack.
+  Then MT takes the northern tether, OT the southern one.
+rule [H1, H2, R1, R2]: Meteor bait order: melee, then healers, then ranged.
+rule [M1, M2]:
+  Meteor bait order: melee, then healers, then ranged.
+  M1: NE, in max melee.
+  M2: SW, at the inner edge of max melee.
+boss: at (50.0, 50.0), f 0.0
+party start: M1 (64.1, 35.9), M2 (39.0, 61.0)
+ordered: yes
+headMark [MT, OT, H1, H2, R1, R2]: on at (64.1, 35.9), t mark, label M1, also [M2], you no, marker meteor
+headMark [M1]: on at (50.0, 50.0), t mark, label M1, also [M2], you yes, stepIndex 1.0, follow yes, marker meteor
+headMark [M2]: on at (50.0, 50.0), t mark, label M2, also [M1], you yes, stepIndex 1.0, follow yes, marker meteor
+
+### Step 1
+
+question [MT, OT, H1, H2, R1, R2]: Where do you stand for the first Line Stack?
+question [M1, M2]: The melee bait the first meteors. Where do you go?
+answer [MT, OT]:
+  NW, under the boss, in front of the Line Stack.
+  Farther out than the melee who bait the meteors.
+answer [H1, H2, R1, R2]:
+  NW, in the Line Stack, behind the tanks.
+  The tanks stand in front for this first one.
+answer [M1, M2]:
+  Under the boss.
+  Be one of the two closest players, so the marker goes to you.
+zone [MT, OT]:
+  area, label (43.0, 43.0)
+    drawn: poly (41.5, 47.2) (38.8, 44.5) (44.5, 38.8) (47.2, 41.5)
+    rule: 8 of 5041 grid points, #43c31c
+zone [H1, H2, R1, R2]: circle at (35.0, 35.0) r 7.0
+zone [M1, M2]: circle at (50.0, 50.0) r 7.0
+spot [MT]: (42.2, 45.5), its stand
+spot [OT]: (45.5, 42.2), its stand
+spot [H1, H2, R1, R2]: (35.0, 35.0)
+spot [M1, M2]: (50.0, 50.0)
+reveal:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  aoe at (64.1, 35.9), r 10.0
+  aoe at (39.0, 61.0), r 10.0
+hits:
+  aoe at (64.1, 35.9), r 10.0
+  aoe at (39.0, 61.0), r 10.0
+party: OT (45.5, 42.2), MT (42.2, 45.5)
+party H1 [MT, OT, M1, M2]: (38.7, 36.5)
+party H1 [H2, R1, R2]: with you
+party H2 [MT, OT, M1, M2]: (36.5, 38.7)
+party H2 [H1, R1, R2]: with you
+party M1 [MT, OT, H1, H2, R1, R2]: (64.1, 35.9)
+party M1 [M2]: with you
+party M2 [MT, OT, H1, H2, R1, R2]: (39.0, 61.0)
+party M2 [M1]: with you
+party R1 [MT, OT, M1, M2]: (31.3, 33.4)
+party R1 [H1, H2, R2]: with you
+party R2 [MT, OT, M1, M2]: (33.4, 31.3)
+party R2 [H1, H2, R1]: with you
+
+### Step 2
+
+question: You have a meteor marker. Where do you drop it?
+answer [M1]: NE, in max melee.
+answer [M2]:
+  SW, at the inner edge of max melee.
+  It starts the SW row of rocks.
+zone [M1]:
+  area, label (64.1, 35.9)
+    drawn: poly 58 points, area 49.1, box [59.1, 32.0, 68.0, 40.9], #c2fd81
+    rule: 12 of 5041 grid points, #8172f1
+zone [M2]:
+  area, label (39.0, 61.0)
+    drawn: poly 38 points, area 19.4, box [36.5, 58.5, 41.5, 63.5], #96fae1
+    rule: 4 of 5041 grid points, #05368e
+spot [M1]: (64.1, 35.9)
+spot [M2]: (39.0, 61.0)
+reveal [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  aoe at (39.0, 61.0), r 10.0
+  rock at (39.0, 61.0)
+  aoe at (64.1, 35.9), r 10.0
+  rock at (64.1, 35.9)
+reveal [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  aoe at (64.1, 35.9), r 10.0
+  rock at (64.1, 35.9)
+  aoe at (39.0, 61.0), r 10.0
+  rock at (39.0, 61.0)
+hits [M1]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  aoe at (39.0, 61.0), r 10.0
+hits [M2]:
+  band at (50.0, 50.0), to (-56.1, -56.1), w 15.0, stack yes
+  aoe at (64.1, 35.9), r 10.0
+party: MT (42.2, 45.5), OT (45.5, 42.2), H1 (38.7, 36.5), H2 (36.5, 38.7), M2 (39.0, 61.0), R1 (31.3, 33.4), R2 (33.4, 31.3), M1 (64.1, 35.9)

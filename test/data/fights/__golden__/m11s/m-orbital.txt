@@ -1,0 +1,3402 @@
+# m-orbital: Orbital Omen
+
+What this mechanic builds today, written by test/data/fights/golden.test.ts. Never edit it by hand.
+Each pattern is named by its rolls. A step's spot is the one the safety tests answer with.
+Numbers are arena units to 0.1. A changed line here is a changed zone, spot, piece or text.
+
+## Pattern 1
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (37.5, 2.6), vert yes, n 1.0
+  portal at (62.5, 2.6), vert yes, n 2.0
+  portal at (87.5, 2.6), vert yes, n 3.0
+  portal at (12.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 12.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 87.5), vert no, n 3.0
+  portal at (97.4, 37.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 1.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 2.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 3.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 3.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #042bf4
+spot: (56.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #ec6380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #ec6380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 2
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (87.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (62.5, 2.6), vert yes, n 3.0
+  portal at (12.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 37.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 12.5), vert no, n 3.0
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 3.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 3.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 132 of 5041 grid points, #02c5a3
+spot: (44.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    rule: 144 of 5041 grid points, #9126fc
+spot: (56.0, 47.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 300 of 5041 grid points, #7a8c62
+spot: (44.0, 53.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 300 of 5041 grid points, #7a8c62
+spot: (44.0, 53.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 3
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (87.5, 2.6), vert yes, n 1.0
+  portal at (62.5, 2.6), vert yes, n 2.0
+  portal at (37.5, 2.6), vert yes, n 3.0
+  portal at (12.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 62.5), vert no, n 1.0
+  portal at (97.4, 37.5), vert no, n 2.0
+  portal at (97.4, 87.5), vert no, n 3.0
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 1.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 2.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 3.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 1.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 2.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 3.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    rule: 132 of 5041 grid points, #402562
+spot: (56.0, 47.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 144 of 5041 grid points, #4a346c
+spot: (44.0, 53.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #b12d51
+spot: (56.0, 47.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #b12d51
+spot: (56.0, 47.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 4
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (37.5, 2.6), vert yes, n 1.0
+  portal at (62.5, 2.6), vert yes, n 2.0
+  portal at (87.5, 2.6), vert yes, n 3.0
+  portal at (12.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 87.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 12.5), vert no, n 3.0
+  portal at (97.4, 37.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 1.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 2.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 3.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 3.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #042bf4
+spot: (56.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #ec6380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #ec6380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 5
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (12.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (87.5, 2.6), vert yes, n 3.0
+  portal at (62.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 87.5), vert no, n 1.0
+  portal at (97.4, 37.5), vert no, n 2.0
+  portal at (97.4, 12.5), vert no, n 3.0
+  portal at (97.4, 62.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 3.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 1.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 2.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 3.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 288 of 5041 grid points, #d61c0c
+spot: (44.0, 47.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #423380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 6
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (37.5, 2.6), vert yes, n 1.0
+  portal at (62.5, 2.6), vert yes, n 2.0
+  portal at (87.5, 2.6), vert yes, n 3.0
+  portal at (12.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 12.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 37.5), vert no, n 3.0
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 1.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 2.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 3.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 3.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #042bf4
+spot: (56.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #ec6380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #ec6380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 7
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (87.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (62.5, 2.6), vert yes, n 3.0
+  portal at (12.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 87.5), vert no, n 1.0
+  portal at (97.4, 37.5), vert no, n 2.0
+  portal at (97.4, 62.5), vert no, n 3.0
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 3.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 1.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 2.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 3.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 288 of 5041 grid points, #d61c0c
+spot: (44.0, 47.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #423380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 8
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (87.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (12.5, 2.6), vert yes, n 3.0
+  portal at (62.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 87.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 37.5), vert no, n 3.0
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 3.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 3.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 288 of 5041 grid points, #d61c0c
+spot: (44.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    rule: 144 of 5041 grid points, #9126fc
+spot: (56.0, 47.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 144 of 5041 grid points, #4a346c
+spot: (44.0, 53.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 144 of 5041 grid points, #4a346c
+spot: (44.0, 53.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 9
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (62.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (12.5, 2.6), vert yes, n 3.0
+  portal at (87.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 62.5), vert no, n 1.0
+  portal at (97.4, 37.5), vert no, n 2.0
+  portal at (97.4, 87.5), vert no, n 3.0
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 3.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 1.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 2.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 3.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 66 of 5041 grid points, #e4efe2
+spot: (44.0, 47.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #423380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 625 of 5041 grid points, #e753eb
+spot: (44.0, 47.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 625 of 5041 grid points, #e753eb
+spot: (44.0, 47.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 10
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (87.5, 2.6), vert yes, n 1.0
+  portal at (62.5, 2.6), vert yes, n 2.0
+  portal at (37.5, 2.6), vert yes, n 3.0
+  portal at (12.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 12.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 87.5), vert no, n 3.0
+  portal at (97.4, 37.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 1.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 2.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 3.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 3.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 288 of 5041 grid points, #d61c0c
+spot: (56.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #423380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #423380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 11
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (12.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (62.5, 2.6), vert yes, n 3.0
+  portal at (87.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 12.5), vert no, n 1.0
+  portal at (97.4, 37.5), vert no, n 2.0
+  portal at (97.4, 62.5), vert no, n 3.0
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 3.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 1.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 2.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 3.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 288 of 5041 grid points, #d61c0c
+spot: (44.0, 47.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #423380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 12
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (37.5, 2.6), vert yes, n 1.0
+  portal at (62.5, 2.6), vert yes, n 2.0
+  portal at (12.5, 2.6), vert yes, n 3.0
+  portal at (87.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 37.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 87.5), vert no, n 3.0
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 1.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 2.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 3.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 3.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 66 of 5041 grid points, #142dad
+spot: (56.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 625 of 5041 grid points, #e753eb
+spot: (56.0, 53.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 625 of 5041 grid points, #e753eb
+spot: (56.0, 53.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 13
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (12.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (62.5, 2.6), vert yes, n 3.0
+  portal at (87.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 12.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 87.5), vert no, n 3.0
+  portal at (97.4, 37.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 3.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 3.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 288 of 5041 grid points, #d61c0c
+spot: (44.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    rule: 144 of 5041 grid points, #9126fc
+spot: (56.0, 47.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 144 of 5041 grid points, #4a346c
+spot: (44.0, 53.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 144 of 5041 grid points, #4a346c
+spot: (44.0, 53.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 14
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (87.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (62.5, 2.6), vert yes, n 3.0
+  portal at (12.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 62.5), vert no, n 1.0
+  portal at (97.4, 37.5), vert no, n 2.0
+  portal at (97.4, 12.5), vert no, n 3.0
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 3.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 1.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 2.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 3.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    rule: 132 of 5041 grid points, #402562
+spot: (44.0, 47.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #423380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 300 of 5041 grid points, #7a8c62
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 300 of 5041 grid points, #7a8c62
+spot: (44.0, 47.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 15
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (12.5, 2.6), vert yes, n 1.0
+  portal at (62.5, 2.6), vert yes, n 2.0
+  portal at (87.5, 2.6), vert yes, n 3.0
+  portal at (37.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 37.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 87.5), vert no, n 3.0
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 1.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 2.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 3.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 3.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 132 of 5041 grid points, #02c5a3
+spot: (56.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #b12d51
+spot: (56.0, 53.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #b12d51
+spot: (56.0, 53.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 16
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (87.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (12.5, 2.6), vert yes, n 3.0
+  portal at (62.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 12.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 37.5), vert no, n 3.0
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 3.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 3.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 288 of 5041 grid points, #d61c0c
+spot: (44.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    rule: 144 of 5041 grid points, #9126fc
+spot: (56.0, 47.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 144 of 5041 grid points, #4a346c
+spot: (44.0, 53.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 144 of 5041 grid points, #4a346c
+spot: (44.0, 53.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 17
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (37.5, 2.6), vert yes, n 1.0
+  portal at (62.5, 2.6), vert yes, n 2.0
+  portal at (12.5, 2.6), vert yes, n 3.0
+  portal at (87.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 12.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 87.5), vert no, n 3.0
+  portal at (97.4, 37.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 1.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 2.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 3.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 3.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #042bf4
+spot: (56.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #ec6380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #ec6380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 18
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (37.5, 2.6), vert yes, n 1.0
+  portal at (62.5, 2.6), vert yes, n 2.0
+  portal at (12.5, 2.6), vert yes, n 3.0
+  portal at (87.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 12.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 37.5), vert no, n 3.0
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 1.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 2.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 3.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 3.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #042bf4
+spot: (56.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #ec6380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #ec6380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 19
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (87.5, 2.6), vert yes, n 1.0
+  portal at (62.5, 2.6), vert yes, n 2.0
+  portal at (37.5, 2.6), vert yes, n 3.0
+  portal at (12.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 62.5), vert no, n 1.0
+  portal at (97.4, 37.5), vert no, n 2.0
+  portal at (97.4, 12.5), vert no, n 3.0
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 1.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 2.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 3.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 1.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 2.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 3.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    rule: 132 of 5041 grid points, #402562
+spot: (56.0, 47.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 144 of 5041 grid points, #4a346c
+spot: (44.0, 53.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #b12d51
+spot: (56.0, 47.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #b12d51
+spot: (56.0, 47.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 20
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (12.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (87.5, 2.6), vert yes, n 3.0
+  portal at (62.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 87.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 37.5), vert no, n 3.0
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 3.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 3.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 288 of 5041 grid points, #d61c0c
+spot: (44.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    rule: 144 of 5041 grid points, #9126fc
+spot: (56.0, 47.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 144 of 5041 grid points, #4a346c
+spot: (44.0, 53.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 144 of 5041 grid points, #4a346c
+spot: (44.0, 53.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 21
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (12.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (62.5, 2.6), vert yes, n 3.0
+  portal at (87.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 87.5), vert no, n 1.0
+  portal at (97.4, 37.5), vert no, n 2.0
+  portal at (97.4, 62.5), vert no, n 3.0
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 3.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 1.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 2.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 3.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 288 of 5041 grid points, #d61c0c
+spot: (44.0, 47.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #423380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 22
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (62.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (87.5, 2.6), vert yes, n 3.0
+  portal at (12.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 37.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 87.5), vert no, n 3.0
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 3.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 3.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 66 of 5041 grid points, #ff04e3
+spot: (44.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    rule: 144 of 5041 grid points, #9126fc
+spot: (56.0, 47.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 625 of 5041 grid points, #e753eb
+spot: (44.0, 53.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 625 of 5041 grid points, #e753eb
+spot: (44.0, 53.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 23
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (87.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (12.5, 2.6), vert yes, n 3.0
+  portal at (62.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 87.5), vert no, n 1.0
+  portal at (97.4, 37.5), vert no, n 2.0
+  portal at (97.4, 12.5), vert no, n 3.0
+  portal at (97.4, 62.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 3.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 1.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 2.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 3.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 288 of 5041 grid points, #d61c0c
+spot: (44.0, 47.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #423380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 24
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (87.5, 2.6), vert yes, n 1.0
+  portal at (62.5, 2.6), vert yes, n 2.0
+  portal at (12.5, 2.6), vert yes, n 3.0
+  portal at (37.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 37.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 87.5), vert no, n 3.0
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 1.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 2.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 3.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 3.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 132 of 5041 grid points, #02c5a3
+spot: (56.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #b12d51
+spot: (56.0, 53.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 300 of 5041 grid points, #b12d51
+spot: (56.0, 53.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 25
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (87.5, 2.6), vert yes, n 1.0
+  portal at (62.5, 2.6), vert yes, n 2.0
+  portal at (37.5, 2.6), vert yes, n 3.0
+  portal at (12.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 12.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 37.5), vert no, n 3.0
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 1.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 2.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 3.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 3.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 288 of 5041 grid points, #d61c0c
+spot: (56.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    rule: 144 of 5041 grid points, #d45387
+spot: (44.0, 47.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #423380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #423380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 26
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (62.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (87.5, 2.6), vert yes, n 3.0
+  portal at (12.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 12.5), vert no, n 1.0
+  portal at (97.4, 37.5), vert no, n 2.0
+  portal at (97.4, 87.5), vert no, n 3.0
+  portal at (97.4, 62.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 3.0
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 1.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 2.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 3.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 144 of 5041 grid points, #feb8ce
+spot: (44.0, 47.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 53.0)
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 144 of 5041 grid points, #423380
+spot: (56.0, 53.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    rule: 300 of 5041 grid points, #edf3c7
+spot: (44.0, 47.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    rule: 300 of 5041 grid points, #edf3c7
+spot: (44.0, 47.0)
+reveal:
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 27
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (12.5, 2.6), vert yes, n 1.0
+  portal at (62.5, 2.6), vert yes, n 2.0
+  portal at (37.5, 2.6), vert yes, n 3.0
+  portal at (87.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 12.5), vert no, n 1.0
+  portal at (97.4, 37.5), vert no, n 2.0
+  portal at (97.4, 62.5), vert no, n 3.0
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 1.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 2.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 3.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 1.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 2.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 3.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 288 of 5041 grid points, #d61c0c
+spot: (56.0, 47.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 144 of 5041 grid points, #4a346c
+spot: (44.0, 53.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    rule: 144 of 5041 grid points, #9126fc
+spot: (56.0, 47.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    rule: 144 of 5041 grid points, #9126fc
+spot: (56.0, 47.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 28
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  portal at (12.5, 2.6), vert yes, n 1.0
+  portal at (37.5, 2.6), vert yes, n 2.0
+  portal at (87.5, 2.6), vert yes, n 3.0
+  portal at (62.5, 2.6), vert yes, n 4.0
+  portal at (97.4, 37.5), vert no, n 1.0
+  portal at (97.4, 62.5), vert no, n 2.0
+  portal at (97.4, 12.5), vert no, n 3.0
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Scene
+
+setup:
+  The main tank points the boss north.
+  Portals on the north and east edges fire lines across the arena.
+  They fire in the order shown, 1 to 4.
+  Fire and Fury cleaves his front and back just after the #1 lines.
+  Hector's dodge: stay under the boss, at his side.
+  Cross under the boss to the middle square the next lines miss.
+rule:
+  Hector's dodge: stay under the boss, at his side.
+  Start at his side, where the #2 lines cross.
+  After #1 and Fire and Fury: cross to the opposite middle square.
+  After #2: cross back and stay.
+boss: at (50.0, 50.0), f 0.0
+on the arena:
+  guide at (12.5, 0.0), to (12.5, 100.0)
+  portal at (12.5, 2.6), vert yes, n 1.0
+  guide at (37.5, 0.0), to (37.5, 100.0)
+  portal at (37.5, 2.6), vert yes, n 2.0
+  guide at (87.5, 0.0), to (87.5, 100.0)
+  portal at (87.5, 2.6), vert yes, n 3.0
+  guide at (62.5, 0.0), to (62.5, 100.0)
+  portal at (62.5, 2.6), vert yes, n 4.0
+  guide at (0.0, 37.5), to (100.0, 37.5)
+  portal at (97.4, 37.5), vert no, n 1.0
+  guide at (0.0, 62.5), to (100.0, 62.5)
+  portal at (97.4, 62.5), vert no, n 2.0
+  guide at (0.0, 12.5), to (100.0, 12.5)
+  portal at (97.4, 12.5), vert no, n 3.0
+  guide at (0.0, 87.5), to (100.0, 87.5)
+  portal at (97.4, 87.5), vert no, n 4.0
+
+### Step 1
+
+question: Before the #1 lines and Fire and Fury: where do you stand?
+answer [MT]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+  Keep the boss facing north while you dodge.
+answer [OT, H1, H2, M1, M2, R1, R2]:
+  At his side, under the boss.
+  Pick a middle square the #1 lines miss.
+  Best start: the square where the #2 lines cross.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    drawn: rect [50.0, 50.0, 75.0, 75.0]
+    rule: 132 of 5041 grid points, #02c5a3
+spot: (44.0, 53.0)
+reveal:
+  poly pts (50.0, 50.0) (-56.1, -56.1) (50.0, -100.0) (156.1, -56.1)
+  poly pts (50.0, 50.0) (156.1, 156.1) (50.0, 200.0) (-56.1, 156.1)
+  lane rect [0.0, 0.0, 25.0, 100.0]
+  lane rect [0.0, 25.0, 100.0, 50.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 2
+
+question: The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?
+answer:
+  Cross under the boss to the opposite middle square.
+  The #2 lines miss it.
+zone:
+  area, label (56.0, 47.0)
+    drawn: rect [50.0, 25.0, 75.0, 50.0]
+    rule: 144 of 5041 grid points, #9126fc
+spot: (56.0, 47.0)
+reveal:
+  lane rect [25.0, 0.0, 50.0, 100.0]
+  lane rect [0.0, 50.0, 100.0, 75.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 3
+
+question: The #2 lines went off. Where do you go now?
+answer:
+  Cross back to where the #2 lines crossed.
+  The #3 and #4 lines miss it, so stay there.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 300 of 5041 grid points, #7a8c62
+spot: (44.0, 53.0)
+reveal:
+  lane rect [75.0, 0.0, 100.0, 100.0]
+  lane rect [0.0, 0.0, 100.0, 25.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+### Step 4
+
+question: The #3 lines went off. The #4 lines are next. Where now?
+answer:
+  Stay there.
+  The #4 lines miss it too.
+zone:
+  area, label (44.0, 53.0)
+    drawn: rect [25.0, 25.0, 50.0, 50.0]
+    drawn: rect [25.0, 50.0, 50.0, 75.0]
+    rule: 300 of 5041 grid points, #7a8c62
+spot: (44.0, 53.0)
+reveal:
+  lane rect [50.0, 0.0, 75.0, 100.0]
+  lane rect [0.0, 75.0, 100.0, 100.0]
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you

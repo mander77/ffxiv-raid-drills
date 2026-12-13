@@ -1,0 +1,129 @@
+# m-hb: Heartbreak Kick
+
+What this mechanic builds today, written by test/data/fights/golden.test.ts. Never edit it by hand.
+Each pattern is named by its rolls. A step's spot is the one the safety tests answer with.
+Numbers are arena units to 0.1. A changed line here is a changed zone, spot, piece or text.
+
+## Pattern 1
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  tower at (50.0, 50.0), r 10.0, soak 8.0
+
+### Scene
+
+setup:
+  One tower in the middle, hit 5, then 6, then 7 times.
+  The MT soaks it first, then the OT, then the party.
+rule [MT, OT]:
+  5 hits: the MT soaks it alone, with an invuln.
+  6 hits: the OT soaks it alone, with an invuln.
+  7 hits: the party soaks it.
+  When your co-tank soaks: stay in max melee, out of the tower.
+rule [H1, H2]:
+  5 hits: the MT soaks it alone, with an invuln.
+  6 hits: the OT soaks it alone, with an invuln.
+  7 hits: the party soaks it.
+  When a tank soaks: stay out of the tower and heal them.
+rule [M1, M2]:
+  5 hits: the MT soaks it alone, with an invuln.
+  6 hits: the OT soaks it alone, with an invuln.
+  7 hits: the party soaks it.
+  When a tank soaks: stay in max melee, out of the tower.
+rule [R1, R2]:
+  5 hits: the MT soaks it alone, with an invuln.
+  6 hits: the OT soaks it alone, with an invuln.
+  7 hits: the party soaks it.
+  When a tank soaks: stay anywhere out of the tower.
+boss: at (50.0, 50.0), f 0.0
+on the arena: tower at (50.0, 50.0), r 10.0, soak 8.0
+
+### Step 1
+
+question: Heartbreak Kick: 5 hits. Where do you stand?
+answer [MT]:
+  In the tower, alone, with an invuln.
+  The OT soaks the 6 hits.
+answer [OT]:
+  In max melee, out of the tower.
+  The MT soaks it alone, with an invuln.
+answer [H1, H2]:
+  Anywhere out of the tower.
+  The MT soaks it alone, with an invuln.
+  Heal the MT.
+answer [M1, M2]:
+  Anywhere in max melee, out of the tower.
+  The MT soaks it alone, with an invuln.
+answer [R1, R2]:
+  Anywhere out of the tower.
+  The MT soaks it alone, with an invuln.
+zone [MT]: circle at (50.0, 50.0) r 10.0
+zone [OT, M1, M2]:
+  area, label (50.0, 69.3)
+    drawn: poly 361 points, area 1418.6, box [28.8, 28.8, 71.3, 71.3], #86a20b, hole 361 points, area 314.1, box [40.0, 40.0, 60.0, 60.0], #ab3042
+    rule: 268 of 5041 grid points, #b07d44
+zone [H1, H2, R1, R2]:
+  area, label (50.0, 72.0)
+    drawn: poly 361 points, area 10000.0, box [0.0, 0.0, 100.0, 100.0], #f8fbe6, hole 361 points, area 314.1, box [40.0, 40.0, 60.0, 60.0], #ab3042
+    rule: 2520 of 5041 grid points, #7d0219
+spot [MT]: (50.0, 58.5), its stand
+spot [OT]: (53.0, 33.1), its stand
+spot [H1]: (50.0, 63.9), its stand
+spot [H2]: (50.0, 69.9), its stand
+spot [M1]: (44.0, 63.9), its stand
+spot [M2]: (56.0, 63.9), its stand
+spot [R1]: (44.0, 69.9), its stand
+spot [R2]: (56.0, 69.9), its stand
+reveal: aoe at (50.0, 50.0), r 10.0
+party: OT (53.0, 33.1), H1 (50.0, 63.9), H2 (50.0, 69.9), M1 (44.0, 63.9), M2 (56.0, 63.9), R1 (44.0, 69.9), R2 (56.0, 69.9), MT (50.0, 58.5)
+
+### Step 2
+
+question: Heartbreak Kick: 6 hits. Where do you stand?
+answer [MT]:
+  In max melee, out of the tower.
+  The OT soaks it alone, with an invuln.
+answer [OT]:
+  In the tower, alone, with an invuln.
+  The party soaks the 7 hits.
+answer [H1, H2]:
+  Anywhere out of the tower.
+  The OT soaks it alone, with an invuln.
+  Heal the OT.
+answer [M1, M2]:
+  Anywhere in max melee, out of the tower.
+  The OT soaks it alone, with an invuln.
+answer [R1, R2]:
+  Anywhere out of the tower.
+  The OT soaks it alone, with an invuln.
+zone [MT, M1, M2]:
+  area, label (50.0, 69.3)
+    drawn: poly 361 points, area 1418.6, box [28.8, 28.8, 71.3, 71.3], #86a20b, hole 361 points, area 314.1, box [40.0, 40.0, 60.0, 60.0], #ab3042
+    rule: 268 of 5041 grid points, #b07d44
+zone [OT]: circle at (50.0, 50.0) r 10.0
+zone [H1, H2, R1, R2]:
+  area, label (50.0, 72.0)
+    drawn: poly 361 points, area 10000.0, box [0.0, 0.0, 100.0, 100.0], #f8fbe6, hole 361 points, area 314.1, box [40.0, 40.0, 60.0, 60.0], #ab3042
+    rule: 2520 of 5041 grid points, #7d0219
+spot [MT]: (47.0, 33.1), its stand
+spot [OT]: (50.0, 58.5), its stand
+spot [H1]: (50.0, 63.9), its stand
+spot [H2]: (50.0, 69.9), its stand
+spot [M1]: (44.0, 63.9), its stand
+spot [M2]: (56.0, 63.9), its stand
+spot [R1]: (44.0, 69.9), its stand
+spot [R2]: (56.0, 69.9), its stand
+reveal: aoe at (50.0, 50.0), r 10.0
+party: OT (50.0, 58.5), H1 (50.0, 63.9), H2 (50.0, 69.9), M1 (44.0, 63.9), M2 (56.0, 63.9), R1 (44.0, 69.9), R2 (56.0, 69.9), MT (47.0, 33.1)
+
+### Step 3
+
+question: Heartbreak Kick: 7 hits. Where do you stand?
+answer [MT, OT, M1, M2, R1, R2]: In the tower, with the party.
+answer [H1, H2]:
+  In the tower, with the party.
+  Heal between the hits.
+zone: circle at (50.0, 50.0) r 10.0
+spot: (50.0, 50.0)
+reveal: aoe at (50.0, 50.0), r 10.0
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you

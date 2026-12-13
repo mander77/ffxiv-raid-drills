@@ -1,0 +1,3820 @@
+# m-void-2: Void Stardust (Second Time)
+
+What this mechanic builds today, written by test/data/fights/golden.test.ts. Never edit it by hand.
+Each pattern is named by its rolls. A step's spot is the one the safety tests answer with.
+Numbers are arena units to 0.1. A changed line here is a changed zone, spot, piece or text.
+
+## Pattern 1
+
+Rolls:
+  variant stack
+  boss at (29.5, 70.5), f 247.5, d (-0.9, 0.4)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you no, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a Party Stack on a healer (Crushing Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Stack one more step clockwise, just past the third puddle.
+  The second Void Stardust is always the opposite of the first.
+boss: at (29.5, 70.5), f 247.5, d (-0.9, 0.4)
+ordered: yes
+headMark [MT, OT, H1, M1, M2, R1, R2]: on at (50.0, 50.0), t mark, label H2, you no, n 1.0, stepIndex 3.0, follow yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (45.2, 64.0)
+    drawn: poly 128 points, area 190.9, box [36.2, 55.1, 50.7, 73.0], #8d2053
+    rule: 47 of 5041 grid points, #96b36b
+spot: (45.2, 64.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (42.6, 81.3)
+    drawn: circle at (42.6, 81.3) r 4.5
+    rule: 26 of 5041 grid points, #4700d7
+    made from the answers before
+spot: (42.6, 81.3)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (26.1, 87.2)
+    drawn: circle at (26.1, 87.2) r 4.5
+    rule: 25 of 5041 grid points, #75f8ba
+    made from the answers before
+spot: (26.1, 87.2)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Where does the party stack?
+answer:
+  Stack one more step clockwise, just past the third puddle.
+  Stay in max melee.
+zone:
+  area, label (13.2, 75.4)
+    drawn: circle at (13.2, 75.4) r 4.5
+    rule: 28 of 5041 grid points, #eb9750
+    made from the answers before
+spot: (13.2, 75.4)
+reveal: aoe at (13.2, 75.4), r 15.0
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 2
+
+Rolls:
+  variant spread
+  boss at (70.5, 29.5), f 67.5, d (0.9, -0.4)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a spread (Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+  The second Void Stardust is always the opposite of the first.
+boss: at (70.5, 29.5), f 67.5, d (0.9, -0.4)
+ordered: yes
+headMark [MT]: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [OT]: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M1]: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M2]: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R1]: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R2]: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (54.8, 36.0)
+    drawn: poly 128 points, area 190.9, box [49.3, 27.0, 63.8, 44.9], #a99ee0
+    rule: 47 of 5041 grid points, #e0c205
+spot: (54.8, 36.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (57.4, 18.7)
+    drawn: circle at (57.4, 18.7) r 4.5
+    rule: 26 of 5041 grid points, #0a727b
+    made from the answers before
+spot: (57.4, 18.7)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (73.9, 12.8)
+    drawn: circle at (73.9, 12.8) r 4.5
+    rule: 25 of 5041 grid points, #dcf000
+    made from the answers before
+spot: (73.9, 12.8)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?
+answer [MT]:
+  Your fixed spot: relative NW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [OT]:
+  Your fixed spot: relative NE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [H1, H2, R1, R2]:
+  Any open spot. Healers and ranged have no fixed spread spot.
+  Keep away from the tank and melee spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M1]:
+  Your fixed spot: relative SW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M2]:
+  Your fixed spot: relative SE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+zone [MT]:
+  area, label (78.6, 9.9)
+    drawn: poly 361 points, area 109.9, box [72.6, 3.9, 84.6, 15.9], #7a63f2
+    rule: 26 of 5041 grid points, #c52828
+zone [OT]:
+  area, label (90.1, 37.6)
+    drawn: poly 361 points, area 113.1, box [84.1, 31.6, 96.1, 43.6], #8cf9ac
+    rule: 28 of 5041 grid points, #ff4464
+zone [H1]:
+  area, label (83.1, 60.0)
+    drawn: poly 98 points, area 194.4, box [84.4, 0.0, 100.0, 25.7], #25adb7
+    drawn: poly 158 points, area 2189.6, box [41.3, 43.4, 100.0, 100.0], #e17ef8
+    drawn: poly 182 points, area 4215.8, box [0.0, 0.3, 56.6, 100.0], #60d5fc
+    drawn: poly 122 points, area 538.6, box [0.0, 0.0, 66.7, 15.6], #dbeb12
+    rule: 1874 of 5041 grid points, #0162ab
+    made from the answers before
+zone [H2]:
+  area, label (40.0, 42.1)
+    drawn: poly 98 points, area 194.4, box [84.4, 0.0, 100.0, 25.7], #25adb7
+    drawn: poly 158 points, area 2189.6, box [41.3, 43.4, 100.0, 100.0], #e17ef8
+    drawn: poly 182 points, area 4215.8, box [0.0, 0.3, 56.6, 100.0], #60d5fc
+    drawn: poly 122 points, area 538.6, box [0.0, 0.0, 66.7, 15.6], #dbeb12
+    rule: 1874 of 5041 grid points, #0162ab
+    made from the answers before
+zone [M1]:
+  area, label (50.9, 21.4)
+    drawn: poly 361 points, area 113.1, box [44.9, 15.4, 56.9, 27.4], #0a2ddf
+    rule: 29 of 5041 grid points, #e208c4
+zone [M2]:
+  area, label (62.4, 49.1)
+    drawn: poly 361 points, area 73.3, box [58.4, 43.1, 68.4, 55.1], #8d55ee
+    rule: 18 of 5041 grid points, #a4b3bc
+zone [R1]:
+  area, label (97.5, 16.9)
+    drawn: poly 98 points, area 194.4, box [84.4, 0.0, 100.0, 25.7], #25adb7
+    drawn: poly 158 points, area 2189.6, box [41.3, 43.4, 100.0, 100.0], #e17ef8
+    drawn: poly 182 points, area 4215.8, box [0.0, 0.3, 56.6, 100.0], #60d5fc
+    drawn: poly 122 points, area 538.6, box [0.0, 0.0, 66.7, 15.6], #dbeb12
+    rule: 1874 of 5041 grid points, #0162ab
+    made from the answers before
+zone [R2]:
+  area, label (47.5, 55.1)
+    drawn: poly 98 points, area 194.4, box [84.4, 0.0, 100.0, 25.7], #25adb7
+    drawn: poly 158 points, area 2189.6, box [41.3, 43.4, 100.0, 100.0], #e17ef8
+    drawn: poly 182 points, area 4215.8, box [0.0, 0.3, 56.6, 100.0], #60d5fc
+    drawn: poly 122 points, area 538.6, box [0.0, 0.0, 66.7, 15.6], #dbeb12
+    rule: 1874 of 5041 grid points, #0162ab
+    made from the answers before
+spot [MT]: (78.6, 9.9)
+spot [OT]: (90.1, 37.6)
+spot [H1]: (83.1, 60.0)
+spot [H2]: (40.0, 42.1)
+spot [M1]: (50.9, 21.4)
+spot [M2]: (62.4, 49.1)
+spot [R1]: (97.5, 16.9)
+spot [R2]: (47.5, 55.1)
+reveal [MT]:
+  aoe at (78.6, 9.9), r 15.0
+  aoe at (83.1, 60.0), r 15.0
+  aoe at (40.0, 42.1), r 15.0
+  aoe at (97.5, 16.9), r 15.0
+  aoe at (47.5, 55.1), r 15.0
+  aoe at (90.1, 37.6), r 15.0
+  aoe at (50.9, 21.4), r 15.0
+  aoe at (62.4, 49.1), r 15.0
+reveal [OT]:
+  aoe at (90.1, 37.6), r 15.0
+  aoe at (83.1, 60.0), r 15.0
+  aoe at (40.0, 42.1), r 15.0
+  aoe at (97.5, 16.9), r 15.0
+  aoe at (47.5, 55.1), r 15.0
+  aoe at (78.6, 9.9), r 15.0
+  aoe at (50.9, 21.4), r 15.0
+  aoe at (62.4, 49.1), r 15.0
+reveal [H1]:
+  aoe at (83.1, 60.0), r 15.0
+  aoe at (78.6, 9.9), r 15.0
+  aoe at (90.1, 37.6), r 15.0
+  aoe at (50.9, 21.4), r 15.0
+  aoe at (62.4, 49.1), r 15.0
+reveal [H2]:
+  aoe at (40.0, 42.1), r 15.0
+  aoe at (78.6, 9.9), r 15.0
+  aoe at (90.1, 37.6), r 15.0
+  aoe at (50.9, 21.4), r 15.0
+  aoe at (62.4, 49.1), r 15.0
+reveal [M1]:
+  aoe at (50.9, 21.4), r 15.0
+  aoe at (83.1, 60.0), r 15.0
+  aoe at (40.0, 42.1), r 15.0
+  aoe at (97.5, 16.9), r 15.0
+  aoe at (47.5, 55.1), r 15.0
+  aoe at (78.6, 9.9), r 15.0
+  aoe at (90.1, 37.6), r 15.0
+  aoe at (62.4, 49.1), r 15.0
+reveal [M2]:
+  aoe at (62.4, 49.1), r 15.0
+  aoe at (83.1, 60.0), r 15.0
+  aoe at (40.0, 42.1), r 15.0
+  aoe at (97.5, 16.9), r 15.0
+  aoe at (47.5, 55.1), r 15.0
+  aoe at (78.6, 9.9), r 15.0
+  aoe at (90.1, 37.6), r 15.0
+  aoe at (50.9, 21.4), r 15.0
+reveal [R1]:
+  aoe at (97.5, 16.9), r 15.0
+  aoe at (78.6, 9.9), r 15.0
+  aoe at (90.1, 37.6), r 15.0
+  aoe at (50.9, 21.4), r 15.0
+  aoe at (62.4, 49.1), r 15.0
+reveal [R2]:
+  aoe at (47.5, 55.1), r 15.0
+  aoe at (78.6, 9.9), r 15.0
+  aoe at (90.1, 37.6), r 15.0
+  aoe at (50.9, 21.4), r 15.0
+  aoe at (62.4, 49.1), r 15.0
+hits [MT]:
+  aoe at (83.1, 60.0), r 15.0
+  aoe at (40.0, 42.1), r 15.0
+  aoe at (97.5, 16.9), r 15.0
+  aoe at (47.5, 55.1), r 15.0
+  aoe at (90.1, 37.6), r 15.0
+  aoe at (50.9, 21.4), r 15.0
+  aoe at (62.4, 49.1), r 15.0
+hits [OT]:
+  aoe at (83.1, 60.0), r 15.0
+  aoe at (40.0, 42.1), r 15.0
+  aoe at (97.5, 16.9), r 15.0
+  aoe at (47.5, 55.1), r 15.0
+  aoe at (78.6, 9.9), r 15.0
+  aoe at (50.9, 21.4), r 15.0
+  aoe at (62.4, 49.1), r 15.0
+hits [H1, H2, R1, R2]:
+  aoe at (78.6, 9.9), r 15.0
+  aoe at (90.1, 37.6), r 15.0
+  aoe at (50.9, 21.4), r 15.0
+  aoe at (62.4, 49.1), r 15.0
+hits [M1]:
+  aoe at (83.1, 60.0), r 15.0
+  aoe at (40.0, 42.1), r 15.0
+  aoe at (97.5, 16.9), r 15.0
+  aoe at (47.5, 55.1), r 15.0
+  aoe at (78.6, 9.9), r 15.0
+  aoe at (90.1, 37.6), r 15.0
+  aoe at (62.4, 49.1), r 15.0
+hits [M2]:
+  aoe at (83.1, 60.0), r 15.0
+  aoe at (40.0, 42.1), r 15.0
+  aoe at (97.5, 16.9), r 15.0
+  aoe at (47.5, 55.1), r 15.0
+  aoe at (78.6, 9.9), r 15.0
+  aoe at (90.1, 37.6), r 15.0
+  aoe at (50.9, 21.4), r 15.0
+party: H1 (83.1, 60.0), H2 (40.0, 42.1), R1 (97.5, 16.9), R2 (47.5, 55.1), OT (90.1, 37.6), M1 (50.9, 21.4), M2 (62.4, 49.1), MT (78.6, 9.9)
+puddlesOff: yes
+early [MT]: [OT, M1, M2]
+early [OT]: [MT, M1, M2]
+early [H1, H2, R1, R2]: [MT, OT, M1, M2]
+early [M1]: [MT, OT, M2]
+early [M2]: [MT, OT, M1]
+spread: r 15.0
+
+## Pattern 3
+
+Rolls:
+  variant stack
+  boss at (50.0, 21.0), f 22.5, d (0.4, -0.9)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a Party Stack on a healer (Crushing Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Stack one more step clockwise, just past the third puddle.
+  The second Void Stardust is always the opposite of the first.
+boss: at (50.0, 21.0), f 22.5, d (0.4, -0.9)
+ordered: yes
+headMark [MT, OT, M1, M2, R1, R2]: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (43.5, 36.7)
+    drawn: poly 128 points, area 190.9, box [34.6, 27.7, 52.5, 42.3], #4ae68d
+    rule: 49 of 5041 grid points, #20fdc1
+spot: (43.5, 36.7)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (33.1, 22.6)
+    drawn: circle at (33.1, 22.6) r 4.5
+    rule: 28 of 5041 grid points, #17fed4
+    made from the answers before
+spot: (33.1, 22.6)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (40.6, 6.8)
+    drawn: circle at (40.6, 6.8) r 4.5
+    rule: 25 of 5041 grid points, #57d484
+    made from the answers before
+spot: (40.6, 6.8)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Where does the party stack?
+answer:
+  Stack one more step clockwise, just past the third puddle.
+  Stay in max melee.
+zone:
+  area, label (58.1, 6.0)
+    drawn: circle at (58.1, 6.0) r 4.5
+    rule: 26 of 5041 grid points, #d0fe18
+    made from the answers before
+spot: (58.1, 6.0)
+reveal: aoe at (58.1, 6.0), r 15.0
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 4
+
+Rolls:
+  variant stack
+  boss at (21.0, 50.0), f 292.5, d (-0.9, -0.4)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a Party Stack on a healer (Crushing Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Stack one more step clockwise, just past the third puddle.
+  The second Void Stardust is always the opposite of the first.
+boss: at (21.0, 50.0), f 292.5, d (-0.9, -0.4)
+ordered: yes
+headMark [MT, OT, M1, M2, R1, R2]: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (36.7, 56.5)
+    drawn: poly 128 points, area 190.9, box [27.7, 47.5, 42.3, 65.4], #6808e1
+    rule: 49 of 5041 grid points, #b03d21
+spot: (36.7, 56.5)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (22.6, 66.9)
+    drawn: circle at (22.6, 66.9) r 4.5
+    rule: 28 of 5041 grid points, #a8e75e
+    made from the answers before
+spot: (22.6, 66.9)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (6.8, 59.4)
+    drawn: circle at (6.8, 59.4) r 4.5
+    rule: 25 of 5041 grid points, #87cd12
+    made from the answers before
+spot: (6.8, 59.4)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Where does the party stack?
+answer:
+  Stack one more step clockwise, just past the third puddle.
+  Stay in max melee.
+zone:
+  area, label (6.0, 41.9)
+    drawn: circle at (6.0, 41.9) r 4.5
+    rule: 26 of 5041 grid points, #2bee68
+    made from the answers before
+spot: (6.0, 41.9)
+reveal: aoe at (6.0, 41.9), r 15.0
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 5
+
+Rolls:
+  variant spread
+  boss at (70.5, 70.5), f 157.5, d (0.4, 0.9)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a spread (Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+  The second Void Stardust is always the opposite of the first.
+boss: at (70.5, 70.5), f 157.5, d (0.4, 0.9)
+ordered: yes
+headMark [MT]: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [OT]: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M1]: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M2]: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R1]: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R2]: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (64.0, 54.8)
+    drawn: poly 128 points, area 190.9, box [55.1, 49.3, 73.0, 63.8], #eca4ce
+    rule: 47 of 5041 grid points, #ada79c
+spot: (64.0, 54.8)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (81.3, 57.4)
+    drawn: circle at (81.3, 57.4) r 4.5
+    rule: 26 of 5041 grid points, #86a93a
+    made from the answers before
+spot: (81.3, 57.4)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (87.2, 73.9)
+    drawn: circle at (87.2, 73.9) r 4.5
+    rule: 25 of 5041 grid points, #1ce808
+    made from the answers before
+spot: (87.2, 73.9)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?
+answer [MT]:
+  Your fixed spot: relative NW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [OT]:
+  Your fixed spot: relative NE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [H1, H2, R1, R2]:
+  Any open spot. Healers and ranged have no fixed spread spot.
+  Keep away from the tank and melee spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M1]:
+  Your fixed spot: relative SW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M2]:
+  Your fixed spot: relative SE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+zone [MT]:
+  area, label (90.1, 78.6)
+    drawn: poly 361 points, area 109.9, box [84.1, 72.6, 96.1, 84.6], #5f11a4
+    rule: 26 of 5041 grid points, #00c124
+zone [OT]:
+  area, label (62.4, 90.1)
+    drawn: poly 361 points, area 113.1, box [56.4, 84.1, 68.4, 96.1], #3349c1
+    rule: 28 of 5041 grid points, #439992
+zone [H1]:
+  area, label (40.0, 83.1)
+    drawn: poly 98 points, area 194.4, box [74.3, 84.4, 100.0, 100.0], #e5da78
+    drawn: poly 158 points, area 2189.6, box [0.0, 41.3, 56.6, 100.0], #af7ce5
+    drawn: poly 182 points, area 4215.8, box [0.0, 0.0, 99.7, 56.6], #aea752
+    drawn: poly 122 points, area 538.6, box [84.4, 0.0, 100.0, 66.7], #8ed465
+    rule: 1874 of 5041 grid points, #71393a
+    made from the answers before
+zone [H2]:
+  area, label (57.9, 40.0)
+    drawn: poly 98 points, area 194.4, box [74.3, 84.4, 100.0, 100.0], #e5da78
+    drawn: poly 158 points, area 2189.6, box [0.0, 41.3, 56.6, 100.0], #af7ce5
+    drawn: poly 182 points, area 4215.8, box [0.0, 0.0, 99.7, 56.6], #aea752
+    drawn: poly 122 points, area 538.6, box [84.4, 0.0, 100.0, 66.7], #8ed465
+    rule: 1874 of 5041 grid points, #71393a
+    made from the answers before
+zone [M1]:
+  area, label (78.6, 50.9)
+    drawn: poly 361 points, area 113.1, box [72.6, 44.9, 84.6, 56.9], #cf8618
+    rule: 29 of 5041 grid points, #ecd48f
+zone [M2]:
+  area, label (50.9, 62.4)
+    drawn: poly 361 points, area 113.1, box [44.9, 56.4, 56.9, 68.4], #783d5c
+    rule: 28 of 5041 grid points, #85133f
+zone [R1]:
+  area, label (83.1, 97.5)
+    drawn: poly 98 points, area 194.4, box [74.3, 84.4, 100.0, 100.0], #e5da78
+    drawn: poly 158 points, area 2189.6, box [0.0, 41.3, 56.6, 100.0], #af7ce5
+    drawn: poly 182 points, area 4215.8, box [0.0, 0.0, 99.7, 56.6], #aea752
+    drawn: poly 122 points, area 538.6, box [84.4, 0.0, 100.0, 66.7], #8ed465
+    rule: 1874 of 5041 grid points, #71393a
+    made from the answers before
+zone [R2]:
+  area, label (57.9, 25.0)
+    drawn: poly 98 points, area 194.4, box [74.3, 84.4, 100.0, 100.0], #e5da78
+    drawn: poly 158 points, area 2189.6, box [0.0, 41.3, 56.6, 100.0], #af7ce5
+    drawn: poly 182 points, area 4215.8, box [0.0, 0.0, 99.7, 56.6], #aea752
+    drawn: poly 122 points, area 538.6, box [84.4, 0.0, 100.0, 66.7], #8ed465
+    rule: 1874 of 5041 grid points, #71393a
+    made from the answers before
+spot [MT]: (90.1, 78.6)
+spot [OT]: (62.4, 90.1)
+spot [H1]: (40.0, 83.1)
+spot [H2]: (57.9, 40.0)
+spot [M1]: (78.6, 50.9)
+spot [M2]: (50.9, 62.4)
+spot [R1]: (83.1, 97.5)
+spot [R2]: (57.9, 25.0)
+reveal [MT]:
+  aoe at (90.1, 78.6), r 15.0
+  aoe at (40.0, 83.1), r 15.0
+  aoe at (57.9, 40.0), r 15.0
+  aoe at (83.1, 97.5), r 15.0
+  aoe at (57.9, 25.0), r 15.0
+  aoe at (62.4, 90.1), r 15.0
+  aoe at (78.6, 50.9), r 15.0
+  aoe at (50.9, 62.4), r 15.0
+reveal [OT]:
+  aoe at (62.4, 90.1), r 15.0
+  aoe at (40.0, 83.1), r 15.0
+  aoe at (57.9, 40.0), r 15.0
+  aoe at (83.1, 97.5), r 15.0
+  aoe at (57.9, 25.0), r 15.0
+  aoe at (90.1, 78.6), r 15.0
+  aoe at (78.6, 50.9), r 15.0
+  aoe at (50.9, 62.4), r 15.0
+reveal [H1]:
+  aoe at (40.0, 83.1), r 15.0
+  aoe at (90.1, 78.6), r 15.0
+  aoe at (62.4, 90.1), r 15.0
+  aoe at (78.6, 50.9), r 15.0
+  aoe at (50.9, 62.4), r 15.0
+reveal [H2]:
+  aoe at (57.9, 40.0), r 15.0
+  aoe at (90.1, 78.6), r 15.0
+  aoe at (62.4, 90.1), r 15.0
+  aoe at (78.6, 50.9), r 15.0
+  aoe at (50.9, 62.4), r 15.0
+reveal [M1]:
+  aoe at (78.6, 50.9), r 15.0
+  aoe at (40.0, 83.1), r 15.0
+  aoe at (57.9, 40.0), r 15.0
+  aoe at (83.1, 97.5), r 15.0
+  aoe at (57.9, 25.0), r 15.0
+  aoe at (90.1, 78.6), r 15.0
+  aoe at (62.4, 90.1), r 15.0
+  aoe at (50.9, 62.4), r 15.0
+reveal [M2]:
+  aoe at (50.9, 62.4), r 15.0
+  aoe at (40.0, 83.1), r 15.0
+  aoe at (57.9, 40.0), r 15.0
+  aoe at (83.1, 97.5), r 15.0
+  aoe at (57.9, 25.0), r 15.0
+  aoe at (90.1, 78.6), r 15.0
+  aoe at (62.4, 90.1), r 15.0
+  aoe at (78.6, 50.9), r 15.0
+reveal [R1]:
+  aoe at (83.1, 97.5), r 15.0
+  aoe at (90.1, 78.6), r 15.0
+  aoe at (62.4, 90.1), r 15.0
+  aoe at (78.6, 50.9), r 15.0
+  aoe at (50.9, 62.4), r 15.0
+reveal [R2]:
+  aoe at (57.9, 25.0), r 15.0
+  aoe at (90.1, 78.6), r 15.0
+  aoe at (62.4, 90.1), r 15.0
+  aoe at (78.6, 50.9), r 15.0
+  aoe at (50.9, 62.4), r 15.0
+hits [MT]:
+  aoe at (40.0, 83.1), r 15.0
+  aoe at (57.9, 40.0), r 15.0
+  aoe at (83.1, 97.5), r 15.0
+  aoe at (57.9, 25.0), r 15.0
+  aoe at (62.4, 90.1), r 15.0
+  aoe at (78.6, 50.9), r 15.0
+  aoe at (50.9, 62.4), r 15.0
+hits [OT]:
+  aoe at (40.0, 83.1), r 15.0
+  aoe at (57.9, 40.0), r 15.0
+  aoe at (83.1, 97.5), r 15.0
+  aoe at (57.9, 25.0), r 15.0
+  aoe at (90.1, 78.6), r 15.0
+  aoe at (78.6, 50.9), r 15.0
+  aoe at (50.9, 62.4), r 15.0
+hits [H1, H2, R1, R2]:
+  aoe at (90.1, 78.6), r 15.0
+  aoe at (62.4, 90.1), r 15.0
+  aoe at (78.6, 50.9), r 15.0
+  aoe at (50.9, 62.4), r 15.0
+hits [M1]:
+  aoe at (40.0, 83.1), r 15.0
+  aoe at (57.9, 40.0), r 15.0
+  aoe at (83.1, 97.5), r 15.0
+  aoe at (57.9, 25.0), r 15.0
+  aoe at (90.1, 78.6), r 15.0
+  aoe at (62.4, 90.1), r 15.0
+  aoe at (50.9, 62.4), r 15.0
+hits [M2]:
+  aoe at (40.0, 83.1), r 15.0
+  aoe at (57.9, 40.0), r 15.0
+  aoe at (83.1, 97.5), r 15.0
+  aoe at (57.9, 25.0), r 15.0
+  aoe at (90.1, 78.6), r 15.0
+  aoe at (62.4, 90.1), r 15.0
+  aoe at (78.6, 50.9), r 15.0
+party: H1 (40.0, 83.1), H2 (57.9, 40.0), R1 (83.1, 97.5), R2 (57.9, 25.0), OT (62.4, 90.1), M1 (78.6, 50.9), M2 (50.9, 62.4), MT (90.1, 78.6)
+puddlesOff: yes
+early [MT]: [OT, M1, M2]
+early [OT]: [MT, M1, M2]
+early [H1, H2, R1, R2]: [MT, OT, M1, M2]
+early [M1]: [MT, OT, M2]
+early [M2]: [MT, OT, M1]
+spread: r 15.0
+
+## Pattern 6
+
+Rolls:
+  variant stack
+  boss at (21.0, 50.0), f 292.5, d (-0.9, -0.4)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you no, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a Party Stack on a healer (Crushing Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Stack one more step clockwise, just past the third puddle.
+  The second Void Stardust is always the opposite of the first.
+boss: at (21.0, 50.0), f 292.5, d (-0.9, -0.4)
+ordered: yes
+headMark [MT, OT, H1, M1, M2, R1, R2]: on at (50.0, 50.0), t mark, label H2, you no, n 1.0, stepIndex 3.0, follow yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (36.7, 56.5)
+    drawn: poly 128 points, area 190.9, box [27.7, 47.5, 42.3, 65.4], #6808e1
+    rule: 49 of 5041 grid points, #b03d21
+spot: (36.7, 56.5)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (22.6, 66.9)
+    drawn: circle at (22.6, 66.9) r 4.5
+    rule: 28 of 5041 grid points, #a8e75e
+    made from the answers before
+spot: (22.6, 66.9)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (6.8, 59.4)
+    drawn: circle at (6.8, 59.4) r 4.5
+    rule: 25 of 5041 grid points, #87cd12
+    made from the answers before
+spot: (6.8, 59.4)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Where does the party stack?
+answer:
+  Stack one more step clockwise, just past the third puddle.
+  Stay in max melee.
+zone:
+  area, label (6.0, 41.9)
+    drawn: circle at (6.0, 41.9) r 4.5
+    rule: 26 of 5041 grid points, #2bee68
+    made from the answers before
+spot: (6.0, 41.9)
+reveal: aoe at (6.0, 41.9), r 15.0
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 7
+
+Rolls:
+  variant spread
+  boss at (29.5, 70.5), f 247.5, d (-0.9, 0.4)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a spread (Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+  The second Void Stardust is always the opposite of the first.
+boss: at (29.5, 70.5), f 247.5, d (-0.9, 0.4)
+ordered: yes
+headMark [MT]: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [OT]: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M1]: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M2]: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R1]: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R2]: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (45.2, 64.0)
+    drawn: poly 128 points, area 190.9, box [36.2, 55.1, 50.7, 73.0], #8d2053
+    rule: 47 of 5041 grid points, #96b36b
+spot: (45.2, 64.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (42.6, 81.3)
+    drawn: circle at (42.6, 81.3) r 4.5
+    rule: 26 of 5041 grid points, #4700d7
+    made from the answers before
+spot: (42.6, 81.3)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (26.1, 87.2)
+    drawn: circle at (26.1, 87.2) r 4.5
+    rule: 25 of 5041 grid points, #75f8ba
+    made from the answers before
+spot: (26.1, 87.2)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?
+answer [MT]:
+  Your fixed spot: relative NW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [OT]:
+  Your fixed spot: relative NE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [H1, H2, R1, R2]:
+  Any open spot. Healers and ranged have no fixed spread spot.
+  Keep away from the tank and melee spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M1]:
+  Your fixed spot: relative SW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M2]:
+  Your fixed spot: relative SE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+zone [MT]:
+  area, label (21.4, 90.1)
+    drawn: poly 361 points, area 109.9, box [15.4, 84.1, 27.4, 96.1], #48102d
+    rule: 26 of 5041 grid points, #223531
+zone [OT]:
+  area, label (9.9, 62.4)
+    drawn: poly 361 points, area 113.1, box [3.9, 56.4, 15.9, 68.4], #b9ae57
+    rule: 28 of 5041 grid points, #8aa4c8
+zone [H1]:
+  area, label (16.9, 40.0)
+    drawn: poly 98 points, area 194.4, box [0.0, 74.3, 15.6, 100.0], #9507c9
+    drawn: poly 158 points, area 2189.6, box [0.0, 0.0, 58.7, 56.6], #cb7c4a
+    drawn: poly 182 points, area 4215.8, box [43.4, 0.0, 100.0, 99.7], #ea502d
+    drawn: poly 122 points, area 538.6, box [33.3, 84.4, 100.0, 100.0], #08b4b9
+    rule: 1874 of 5041 grid points, #5905ed
+    made from the answers before
+zone [H2]:
+  area, label (60.0, 57.9)
+    drawn: poly 98 points, area 194.4, box [0.0, 74.3, 15.6, 100.0], #9507c9
+    drawn: poly 158 points, area 2189.6, box [0.0, 0.0, 58.7, 56.6], #cb7c4a
+    drawn: poly 182 points, area 4215.8, box [43.4, 0.0, 100.0, 99.7], #ea502d
+    drawn: poly 122 points, area 538.6, box [33.3, 84.4, 100.0, 100.0], #08b4b9
+    rule: 1874 of 5041 grid points, #5905ed
+    made from the answers before
+zone [M1]:
+  area, label (49.1, 78.6)
+    drawn: poly 361 points, area 113.1, box [43.1, 72.6, 55.1, 84.6], #c985bc
+    rule: 29 of 5041 grid points, #129680
+zone [M2]:
+  area, label (37.6, 50.9)
+    drawn: poly 361 points, area 113.1, box [31.6, 44.9, 43.6, 56.9], #aa105f
+    rule: 28 of 5041 grid points, #97fec5
+zone [R1]:
+  area, label (2.5, 83.1)
+    drawn: poly 98 points, area 194.4, box [0.0, 74.3, 15.6, 100.0], #9507c9
+    drawn: poly 158 points, area 2189.6, box [0.0, 0.0, 58.7, 56.6], #cb7c4a
+    drawn: poly 182 points, area 4215.8, box [43.4, 0.0, 100.0, 99.7], #ea502d
+    drawn: poly 122 points, area 538.6, box [33.3, 84.4, 100.0, 100.0], #08b4b9
+    rule: 1874 of 5041 grid points, #5905ed
+    made from the answers before
+zone [R2]:
+  area, label (60.0, 42.9)
+    drawn: poly 98 points, area 194.4, box [0.0, 74.3, 15.6, 100.0], #9507c9
+    drawn: poly 158 points, area 2189.6, box [0.0, 0.0, 58.7, 56.6], #cb7c4a
+    drawn: poly 182 points, area 4215.8, box [43.4, 0.0, 100.0, 99.7], #ea502d
+    drawn: poly 122 points, area 538.6, box [33.3, 84.4, 100.0, 100.0], #08b4b9
+    rule: 1874 of 5041 grid points, #5905ed
+    made from the answers before
+spot [MT]: (21.4, 90.1)
+spot [OT]: (9.9, 62.4)
+spot [H1]: (16.9, 40.0)
+spot [H2]: (60.0, 57.9)
+spot [M1]: (49.1, 78.6)
+spot [M2]: (37.6, 50.9)
+spot [R1]: (2.5, 83.1)
+spot [R2]: (60.0, 42.9)
+reveal [MT]:
+  aoe at (21.4, 90.1), r 15.0
+  aoe at (16.9, 40.0), r 15.0
+  aoe at (60.0, 57.9), r 15.0
+  aoe at (2.5, 83.1), r 15.0
+  aoe at (60.0, 42.9), r 15.0
+  aoe at (9.9, 62.4), r 15.0
+  aoe at (49.1, 78.6), r 15.0
+  aoe at (37.6, 50.9), r 15.0
+reveal [OT]:
+  aoe at (9.9, 62.4), r 15.0
+  aoe at (16.9, 40.0), r 15.0
+  aoe at (60.0, 57.9), r 15.0
+  aoe at (2.5, 83.1), r 15.0
+  aoe at (60.0, 42.9), r 15.0
+  aoe at (21.4, 90.1), r 15.0
+  aoe at (49.1, 78.6), r 15.0
+  aoe at (37.6, 50.9), r 15.0
+reveal [H1]:
+  aoe at (16.9, 40.0), r 15.0
+  aoe at (21.4, 90.1), r 15.0
+  aoe at (9.9, 62.4), r 15.0
+  aoe at (49.1, 78.6), r 15.0
+  aoe at (37.6, 50.9), r 15.0
+reveal [H2]:
+  aoe at (60.0, 57.9), r 15.0
+  aoe at (21.4, 90.1), r 15.0
+  aoe at (9.9, 62.4), r 15.0
+  aoe at (49.1, 78.6), r 15.0
+  aoe at (37.6, 50.9), r 15.0
+reveal [M1]:
+  aoe at (49.1, 78.6), r 15.0
+  aoe at (16.9, 40.0), r 15.0
+  aoe at (60.0, 57.9), r 15.0
+  aoe at (2.5, 83.1), r 15.0
+  aoe at (60.0, 42.9), r 15.0
+  aoe at (21.4, 90.1), r 15.0
+  aoe at (9.9, 62.4), r 15.0
+  aoe at (37.6, 50.9), r 15.0
+reveal [M2]:
+  aoe at (37.6, 50.9), r 15.0
+  aoe at (16.9, 40.0), r 15.0
+  aoe at (60.0, 57.9), r 15.0
+  aoe at (2.5, 83.1), r 15.0
+  aoe at (60.0, 42.9), r 15.0
+  aoe at (21.4, 90.1), r 15.0
+  aoe at (9.9, 62.4), r 15.0
+  aoe at (49.1, 78.6), r 15.0
+reveal [R1]:
+  aoe at (2.5, 83.1), r 15.0
+  aoe at (21.4, 90.1), r 15.0
+  aoe at (9.9, 62.4), r 15.0
+  aoe at (49.1, 78.6), r 15.0
+  aoe at (37.6, 50.9), r 15.0
+reveal [R2]:
+  aoe at (60.0, 42.9), r 15.0
+  aoe at (21.4, 90.1), r 15.0
+  aoe at (9.9, 62.4), r 15.0
+  aoe at (49.1, 78.6), r 15.0
+  aoe at (37.6, 50.9), r 15.0
+hits [MT]:
+  aoe at (16.9, 40.0), r 15.0
+  aoe at (60.0, 57.9), r 15.0
+  aoe at (2.5, 83.1), r 15.0
+  aoe at (60.0, 42.9), r 15.0
+  aoe at (9.9, 62.4), r 15.0
+  aoe at (49.1, 78.6), r 15.0
+  aoe at (37.6, 50.9), r 15.0
+hits [OT]:
+  aoe at (16.9, 40.0), r 15.0
+  aoe at (60.0, 57.9), r 15.0
+  aoe at (2.5, 83.1), r 15.0
+  aoe at (60.0, 42.9), r 15.0
+  aoe at (21.4, 90.1), r 15.0
+  aoe at (49.1, 78.6), r 15.0
+  aoe at (37.6, 50.9), r 15.0
+hits [H1, H2, R1, R2]:
+  aoe at (21.4, 90.1), r 15.0
+  aoe at (9.9, 62.4), r 15.0
+  aoe at (49.1, 78.6), r 15.0
+  aoe at (37.6, 50.9), r 15.0
+hits [M1]:
+  aoe at (16.9, 40.0), r 15.0
+  aoe at (60.0, 57.9), r 15.0
+  aoe at (2.5, 83.1), r 15.0
+  aoe at (60.0, 42.9), r 15.0
+  aoe at (21.4, 90.1), r 15.0
+  aoe at (9.9, 62.4), r 15.0
+  aoe at (37.6, 50.9), r 15.0
+hits [M2]:
+  aoe at (16.9, 40.0), r 15.0
+  aoe at (60.0, 57.9), r 15.0
+  aoe at (2.5, 83.1), r 15.0
+  aoe at (60.0, 42.9), r 15.0
+  aoe at (21.4, 90.1), r 15.0
+  aoe at (9.9, 62.4), r 15.0
+  aoe at (49.1, 78.6), r 15.0
+party: H1 (16.9, 40.0), H2 (60.0, 57.9), R1 (2.5, 83.1), R2 (60.0, 42.9), OT (9.9, 62.4), M1 (49.1, 78.6), M2 (37.6, 50.9), MT (21.4, 90.1)
+puddlesOff: yes
+early [MT]: [OT, M1, M2]
+early [OT]: [MT, M1, M2]
+early [H1, H2, R1, R2]: [MT, OT, M1, M2]
+early [M1]: [MT, OT, M2]
+early [M2]: [MT, OT, M1]
+spread: r 15.0
+
+## Pattern 8
+
+Rolls:
+  variant stack
+  boss at (70.5, 29.5), f 67.5, d (0.9, -0.4)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you no, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a Party Stack on a healer (Crushing Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Stack one more step clockwise, just past the third puddle.
+  The second Void Stardust is always the opposite of the first.
+boss: at (70.5, 29.5), f 67.5, d (0.9, -0.4)
+ordered: yes
+headMark [MT, OT, H1, M1, M2, R1, R2]: on at (50.0, 50.0), t mark, label H2, you no, n 1.0, stepIndex 3.0, follow yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (54.8, 36.0)
+    drawn: poly 128 points, area 190.9, box [49.3, 27.0, 63.8, 44.9], #a99ee0
+    rule: 47 of 5041 grid points, #e0c205
+spot: (54.8, 36.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (57.4, 18.7)
+    drawn: circle at (57.4, 18.7) r 4.5
+    rule: 26 of 5041 grid points, #0a727b
+    made from the answers before
+spot: (57.4, 18.7)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (73.9, 12.8)
+    drawn: circle at (73.9, 12.8) r 4.5
+    rule: 25 of 5041 grid points, #dcf000
+    made from the answers before
+spot: (73.9, 12.8)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Where does the party stack?
+answer:
+  Stack one more step clockwise, just past the third puddle.
+  Stay in max melee.
+zone:
+  area, label (86.8, 24.6)
+    drawn: circle at (86.8, 24.6) r 4.5
+    rule: 28 of 5041 grid points, #111189
+    made from the answers before
+spot: (86.8, 24.6)
+reveal: aoe at (86.8, 24.6), r 15.0
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 9
+
+Rolls:
+  variant spread
+  boss at (29.5, 29.5), f 0.0, d (0.0, -1.0)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a spread (Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+  The second Void Stardust is always the opposite of the first.
+boss: at (29.5, 29.5), f 0.0, d (0.0, -1.0)
+ordered: yes
+headMark [MT]: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [OT]: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M1]: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M2]: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R1]: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R2]: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (29.5, 46.5)
+    drawn: poly 126 points, area 190.0, box [20.5, 37.5, 38.5, 50.7], #8b23a0
+    rule: 50 of 5041 grid points, #10e637
+spot: (29.5, 46.5)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (14.5, 37.5)
+    drawn: circle at (14.5, 37.5) r 4.5
+    rule: 25 of 5041 grid points, #42f346
+    made from the answers before
+spot: (14.5, 37.5)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (15.4, 20.0)
+    drawn: circle at (15.4, 20.0) r 4.5
+    rule: 27 of 5041 grid points, #e2ca58
+    made from the answers before
+spot: (15.4, 20.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?
+answer [MT]:
+  Your fixed spot: NW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [OT]:
+  Your fixed spot: NE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [H1, H2, R1, R2]:
+  Any open spot. Healers and ranged have no fixed spread spot.
+  Keep away from the tank and melee spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M1]:
+  Your fixed spot: SW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M2]:
+  Your fixed spot: SE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+zone [MT]:
+  area, label (14.5, 14.5)
+    drawn: poly 361 points, area 113.0, box [8.5, 8.5, 20.5, 20.5], #ee8d7e
+    rule: 28 of 5041 grid points, #016bb5
+zone [OT]:
+  area, label (44.5, 14.5)
+    drawn: poly 361 points, area 88.4, box [38.7, 8.6, 50.5, 20.5], #aeebef
+    rule: 23 of 5041 grid points, #9e7f32
+zone [H1]:
+  area, label (62.5, 29.5)
+    drawn: poly 24 points, area 17.9, box [0.0, 0.0, 9.8, 3.9], #8b5a21
+    drawn: poly 78 points, area 84.2, box [19.3, 0.0, 39.6, 14.5], #2d40f2
+    drawn: poly 24 points, area 17.9, box [49.2, 0.0, 59.0, 3.9], #dc7cd5
+    drawn: poly 182 points, area 3375.0, box [44.5, 0.0, 100.0, 100.0], #952345
+    drawn: poly 182 points, area 3375.0, box [0.0, 44.5, 100.0, 100.0], #2755f9
+    drawn: poly 24 points, area 17.9, box [0.0, 49.2, 3.9, 59.0], #21b3d0
+    drawn: poly 78 points, area 84.2, box [0.0, 19.3, 14.5, 39.6], #b121c4
+    drawn: poly 24 points, area 17.9, box [0.0, 0.0, 3.9, 9.8], #2d4b8f
+    rule: 1839 of 5041 grid points, #39cc62
+    made from the answers before
+zone [H2]:
+  area, label (29.5, 62.5)
+    drawn: poly 24 points, area 17.9, box [0.0, 0.0, 9.8, 3.9], #8b5a21
+    drawn: poly 78 points, area 84.2, box [19.3, 0.0, 39.6, 14.5], #2d40f2
+    drawn: poly 24 points, area 17.9, box [49.2, 0.0, 59.0, 3.9], #dc7cd5
+    drawn: poly 182 points, area 3375.0, box [44.5, 0.0, 100.0, 100.0], #952345
+    drawn: poly 182 points, area 3375.0, box [0.0, 44.5, 100.0, 100.0], #2755f9
+    drawn: poly 24 points, area 17.9, box [0.0, 49.2, 3.9, 59.0], #21b3d0
+    drawn: poly 78 points, area 84.2, box [0.0, 19.3, 14.5, 39.6], #b121c4
+    drawn: poly 24 points, area 17.9, box [0.0, 0.0, 3.9, 9.8], #2d4b8f
+    rule: 1839 of 5041 grid points, #39cc62
+    made from the answers before
+zone [M1]:
+  area, label (14.5, 44.5)
+    drawn: poly 188 points, area 7.3, box [14.5, 38.5, 16.7, 44.5], #f835b5
+    drawn: poly 502 points, area 56.7, box [8.5, 38.5, 14.8, 50.5], #96bb9e
+    rule: 16 of 5041 grid points, #0503fc
+zone [M2]:
+  area, label (44.5, 44.5)
+    drawn: poly 502 points, area 56.9, box [44.2, 38.5, 50.5, 50.5], #17fb41
+    drawn: poly 188 points, area 7.3, box [42.2, 38.5, 44.5, 44.5], #66bbb8
+    rule: 15 of 5041 grid points, #31393b
+zone [R1]:
+  area, label (31.7, 2.6)
+    drawn: poly 24 points, area 17.9, box [0.0, 0.0, 9.8, 3.9], #8b5a21
+    drawn: poly 78 points, area 84.2, box [19.3, 0.0, 39.6, 14.5], #2d40f2
+    drawn: poly 24 points, area 17.9, box [49.2, 0.0, 59.0, 3.9], #dc7cd5
+    drawn: poly 182 points, area 3375.0, box [44.5, 0.0, 100.0, 100.0], #952345
+    drawn: poly 182 points, area 3375.0, box [0.0, 44.5, 100.0, 100.0], #2755f9
+    drawn: poly 24 points, area 17.9, box [0.0, 49.2, 3.9, 59.0], #21b3d0
+    drawn: poly 78 points, area 84.2, box [0.0, 19.3, 14.5, 39.6], #b121c4
+    drawn: poly 24 points, area 17.9, box [0.0, 0.0, 3.9, 9.8], #2d4b8f
+    rule: 1839 of 5041 grid points, #39cc62
+    made from the answers before
+zone [R2]:
+  area, label (29.5, 47.5)
+    drawn: poly 24 points, area 17.9, box [0.0, 0.0, 9.8, 3.9], #8b5a21
+    drawn: poly 78 points, area 84.2, box [19.3, 0.0, 39.6, 14.5], #2d40f2
+    drawn: poly 24 points, area 17.9, box [49.2, 0.0, 59.0, 3.9], #dc7cd5
+    drawn: poly 182 points, area 3375.0, box [44.5, 0.0, 100.0, 100.0], #952345
+    drawn: poly 182 points, area 3375.0, box [0.0, 44.5, 100.0, 100.0], #2755f9
+    drawn: poly 24 points, area 17.9, box [0.0, 49.2, 3.9, 59.0], #21b3d0
+    drawn: poly 78 points, area 84.2, box [0.0, 19.3, 14.5, 39.6], #b121c4
+    drawn: poly 24 points, area 17.9, box [0.0, 0.0, 3.9, 9.8], #2d4b8f
+    rule: 1839 of 5041 grid points, #39cc62
+    made from the answers before
+spot [MT]: (14.5, 14.5)
+spot [OT]: (44.5, 14.5)
+spot [H1]: (62.5, 29.5)
+spot [H2]: (29.5, 62.5)
+spot [M1]: (14.5, 44.5)
+spot [M2]: (44.5, 44.5)
+spot [R1]: (31.7, 2.6)
+spot [R2]: (29.5, 47.5)
+reveal [MT]:
+  aoe at (14.5, 14.5), r 15.0
+  aoe at (62.5, 29.5), r 15.0
+  aoe at (29.5, 62.5), r 15.0
+  aoe at (31.7, 2.6), r 15.0
+  aoe at (29.5, 47.5), r 15.0
+  aoe at (44.5, 14.5), r 15.0
+  aoe at (14.5, 44.5), r 15.0
+  aoe at (44.5, 44.5), r 15.0
+reveal [OT]:
+  aoe at (44.5, 14.5), r 15.0
+  aoe at (62.5, 29.5), r 15.0
+  aoe at (29.5, 62.5), r 15.0
+  aoe at (31.7, 2.6), r 15.0
+  aoe at (29.5, 47.5), r 15.0
+  aoe at (14.5, 14.5), r 15.0
+  aoe at (14.5, 44.5), r 15.0
+  aoe at (44.5, 44.5), r 15.0
+reveal [H1]:
+  aoe at (62.5, 29.5), r 15.0
+  aoe at (14.5, 14.5), r 15.0
+  aoe at (44.5, 14.5), r 15.0
+  aoe at (14.5, 44.5), r 15.0
+  aoe at (44.5, 44.5), r 15.0
+reveal [H2]:
+  aoe at (29.5, 62.5), r 15.0
+  aoe at (14.5, 14.5), r 15.0
+  aoe at (44.5, 14.5), r 15.0
+  aoe at (14.5, 44.5), r 15.0
+  aoe at (44.5, 44.5), r 15.0
+reveal [M1]:
+  aoe at (14.5, 44.5), r 15.0
+  aoe at (62.5, 29.5), r 15.0
+  aoe at (29.5, 62.5), r 15.0
+  aoe at (31.7, 2.6), r 15.0
+  aoe at (29.5, 47.5), r 15.0
+  aoe at (14.5, 14.5), r 15.0
+  aoe at (44.5, 14.5), r 15.0
+  aoe at (44.5, 44.5), r 15.0
+reveal [M2]:
+  aoe at (44.5, 44.5), r 15.0
+  aoe at (62.5, 29.5), r 15.0
+  aoe at (29.5, 62.5), r 15.0
+  aoe at (31.7, 2.6), r 15.0
+  aoe at (29.5, 47.5), r 15.0
+  aoe at (14.5, 14.5), r 15.0
+  aoe at (44.5, 14.5), r 15.0
+  aoe at (14.5, 44.5), r 15.0
+reveal [R1]:
+  aoe at (31.7, 2.6), r 15.0
+  aoe at (14.5, 14.5), r 15.0
+  aoe at (44.5, 14.5), r 15.0
+  aoe at (14.5, 44.5), r 15.0
+  aoe at (44.5, 44.5), r 15.0
+reveal [R2]:
+  aoe at (29.5, 47.5), r 15.0
+  aoe at (14.5, 14.5), r 15.0
+  aoe at (44.5, 14.5), r 15.0
+  aoe at (14.5, 44.5), r 15.0
+  aoe at (44.5, 44.5), r 15.0
+hits [MT]:
+  aoe at (62.5, 29.5), r 15.0
+  aoe at (29.5, 62.5), r 15.0
+  aoe at (31.7, 2.6), r 15.0
+  aoe at (29.5, 47.5), r 15.0
+  aoe at (44.5, 14.5), r 15.0
+  aoe at (14.5, 44.5), r 15.0
+  aoe at (44.5, 44.5), r 15.0
+hits [OT]:
+  aoe at (62.5, 29.5), r 15.0
+  aoe at (29.5, 62.5), r 15.0
+  aoe at (31.7, 2.6), r 15.0
+  aoe at (29.5, 47.5), r 15.0
+  aoe at (14.5, 14.5), r 15.0
+  aoe at (14.5, 44.5), r 15.0
+  aoe at (44.5, 44.5), r 15.0
+hits [H1, H2, R1, R2]:
+  aoe at (14.5, 14.5), r 15.0
+  aoe at (44.5, 14.5), r 15.0
+  aoe at (14.5, 44.5), r 15.0
+  aoe at (44.5, 44.5), r 15.0
+hits [M1]:
+  aoe at (62.5, 29.5), r 15.0
+  aoe at (29.5, 62.5), r 15.0
+  aoe at (31.7, 2.6), r 15.0
+  aoe at (29.5, 47.5), r 15.0
+  aoe at (14.5, 14.5), r 15.0
+  aoe at (44.5, 14.5), r 15.0
+  aoe at (44.5, 44.5), r 15.0
+hits [M2]:
+  aoe at (62.5, 29.5), r 15.0
+  aoe at (29.5, 62.5), r 15.0
+  aoe at (31.7, 2.6), r 15.0
+  aoe at (29.5, 47.5), r 15.0
+  aoe at (14.5, 14.5), r 15.0
+  aoe at (44.5, 14.5), r 15.0
+  aoe at (14.5, 44.5), r 15.0
+party: H1 (62.5, 29.5), H2 (29.5, 62.5), R1 (31.7, 2.6), R2 (29.5, 47.5), OT (44.5, 14.5), M1 (14.5, 44.5), M2 (44.5, 44.5), MT (14.5, 14.5)
+puddlesOff: yes
+early [MT]: [OT, M1, M2]
+early [OT]: [MT, M1, M2]
+early [H1, H2, R1, R2]: [MT, OT, M1, M2]
+early [M1]: [MT, OT, M2]
+early [M2]: [MT, OT, M1]
+spread: r 15.0
+
+## Pattern 10
+
+Rolls:
+  variant stack
+  boss at (50.0, 79.0), f 202.5, d (-0.4, 0.9)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a Party Stack on a healer (Crushing Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Stack one more step clockwise, just past the third puddle.
+  The second Void Stardust is always the opposite of the first.
+boss: at (50.0, 79.0), f 202.5, d (-0.4, 0.9)
+ordered: yes
+headMark [MT, OT, M1, M2, R1, R2]: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (56.5, 63.3)
+    drawn: poly 128 points, area 190.9, box [47.5, 57.8, 65.4, 72.3], #fc4537
+    rule: 49 of 5041 grid points, #96280f
+spot: (56.5, 63.3)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (66.9, 77.4)
+    drawn: circle at (66.9, 77.4) r 4.5
+    rule: 28 of 5041 grid points, #d0b973
+    made from the answers before
+spot: (66.9, 77.4)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (59.4, 93.2)
+    drawn: circle at (59.4, 93.2) r 4.5
+    rule: 25 of 5041 grid points, #b8350c
+    made from the answers before
+spot: (59.4, 93.2)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Where does the party stack?
+answer:
+  Stack one more step clockwise, just past the third puddle.
+  Stay in max melee.
+zone:
+  area, label (41.9, 94.0)
+    drawn: circle at (41.9, 94.0) r 4.5
+    rule: 26 of 5041 grid points, #91b80d
+    made from the answers before
+spot: (41.9, 94.0)
+reveal: aoe at (41.9, 94.0), r 15.0
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 11
+
+Rolls:
+  variant spread
+  boss at (79.0, 50.0), f 135.0, d (0.7, 0.7)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a spread (Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+  The second Void Stardust is always the opposite of the first.
+boss: at (79.0, 50.0), f 135.0, d (0.7, 0.7)
+ordered: yes
+headMark [MT]: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [OT]: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M1]: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M2]: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R1]: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R2]: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (67.0, 38.0)
+    drawn: poly 126 points, area 190.0, box [59.2, 30.2, 76.0, 47.0], #343979
+    rule: 46 of 5041 grid points, #1a3bd9
+spot: (67.0, 38.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (84.0, 33.7)
+    drawn: circle at (84.0, 33.7) r 4.5
+    rule: 27 of 5041 grid points, #2656e2
+    made from the answers before
+spot: (84.0, 33.7)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (95.7, 46.7)
+    drawn: circle at (95.7, 46.7) r 4.5
+    rule: 24 of 5041 grid points, #ba3822
+    made from the answers before
+spot: (95.7, 46.7)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?
+answer [MT]:
+  Your fixed spot: relative NW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [OT]:
+  Your fixed spot: relative NE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [H1, H2, R1, R2]:
+  Any open spot. Healers and ranged have no fixed spread spot.
+  Keep away from the tank and melee spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M1]:
+  Your fixed spot: relative SW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M2]:
+  Your fixed spot: relative SE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+zone [MT]:
+  area, label (100.0, 50.0)
+    drawn: poly 362 points, area 56.5, box [94.0, 44.0, 100.0, 56.0], #9c4608
+    rule: 18 of 5041 grid points, #7e8e71
+zone [OT]:
+  area, label (79.0, 71.2)
+    drawn: poly 361 points, area 99.5, box [73.0, 65.2, 83.9, 77.2], #2927db
+    rule: 26 of 5041 grid points, #73be10
+zone [H1]:
+  area, label (55.7, 73.3)
+    drawn: poly 110 points, area 473.8, box [79.0, 62.0, 100.0, 100.0], #1da6b1
+    drawn: poly 182 points, area 3194.8, box [0.0, 50.0, 79.0, 100.0], #dba418
+    drawn: poly 182 points, area 3194.8, box [0.0, 0.0, 79.0, 50.0], #a871bc
+    drawn: poly 110 points, area 473.8, box [79.0, 0.0, 100.0, 38.0], #c3c98d
+    rule: 1934 of 5041 grid points, #58fb5d
+    made from the answers before
+zone [H2]:
+  area, label (55.7, 26.7)
+    drawn: poly 110 points, area 473.8, box [79.0, 62.0, 100.0, 100.0], #1da6b1
+    drawn: poly 182 points, area 3194.8, box [0.0, 50.0, 79.0, 100.0], #dba418
+    drawn: poly 182 points, area 3194.8, box [0.0, 0.0, 79.0, 50.0], #a871bc
+    drawn: poly 110 points, area 473.8, box [79.0, 0.0, 100.0, 38.0], #c3c98d
+    rule: 1934 of 5041 grid points, #58fb5d
+    made from the answers before
+zone [M1]:
+  area, label (79.0, 28.8)
+    drawn: poly 361 points, area 113.1, box [73.0, 22.8, 85.0, 34.8], #57ed09
+    rule: 30 of 5041 grid points, #6d355c
+zone [M2]:
+  area, label (57.8, 50.0)
+    drawn: poly 361 points, area 113.1, box [51.8, 44.0, 63.8, 56.0], #677605
+    rule: 26 of 5041 grid points, #6ebfcc
+zone [R1]:
+  area, label (97.4, 74.2)
+    drawn: poly 110 points, area 473.8, box [79.0, 62.0, 100.0, 100.0], #1da6b1
+    drawn: poly 182 points, area 3194.8, box [0.0, 50.0, 79.0, 100.0], #dba418
+    drawn: poly 182 points, area 3194.8, box [0.0, 0.0, 79.0, 50.0], #a871bc
+    drawn: poly 110 points, area 473.8, box [79.0, 0.0, 100.0, 38.0], #c3c98d
+    rule: 1934 of 5041 grid points, #58fb5d
+    made from the answers before
+zone [R2]:
+  area, label (55.7, 11.7)
+    drawn: poly 110 points, area 473.8, box [79.0, 62.0, 100.0, 100.0], #1da6b1
+    drawn: poly 182 points, area 3194.8, box [0.0, 50.0, 79.0, 100.0], #dba418
+    drawn: poly 182 points, area 3194.8, box [0.0, 0.0, 79.0, 50.0], #a871bc
+    drawn: poly 110 points, area 473.8, box [79.0, 0.0, 100.0, 38.0], #c3c98d
+    rule: 1934 of 5041 grid points, #58fb5d
+    made from the answers before
+spot [MT]: (100.0, 50.0)
+spot [OT]: (79.0, 71.2)
+spot [H1]: (55.7, 73.3)
+spot [H2]: (55.7, 26.7)
+spot [M1]: (79.0, 28.8)
+spot [M2]: (57.8, 50.0)
+spot [R1]: (97.4, 74.2)
+spot [R2]: (55.7, 11.7)
+reveal [MT]:
+  aoe at (100.0, 50.0), r 15.0
+  aoe at (55.7, 73.3), r 15.0
+  aoe at (55.7, 26.7), r 15.0
+  aoe at (97.4, 74.2), r 15.0
+  aoe at (55.7, 11.7), r 15.0
+  aoe at (79.0, 71.2), r 15.0
+  aoe at (79.0, 28.8), r 15.0
+  aoe at (57.8, 50.0), r 15.0
+reveal [OT]:
+  aoe at (79.0, 71.2), r 15.0
+  aoe at (55.7, 73.3), r 15.0
+  aoe at (55.7, 26.7), r 15.0
+  aoe at (97.4, 74.2), r 15.0
+  aoe at (55.7, 11.7), r 15.0
+  aoe at (100.0, 50.0), r 15.0
+  aoe at (79.0, 28.8), r 15.0
+  aoe at (57.8, 50.0), r 15.0
+reveal [H1]:
+  aoe at (55.7, 73.3), r 15.0
+  aoe at (100.0, 50.0), r 15.0
+  aoe at (79.0, 71.2), r 15.0
+  aoe at (79.0, 28.8), r 15.0
+  aoe at (57.8, 50.0), r 15.0
+reveal [H2]:
+  aoe at (55.7, 26.7), r 15.0
+  aoe at (100.0, 50.0), r 15.0
+  aoe at (79.0, 71.2), r 15.0
+  aoe at (79.0, 28.8), r 15.0
+  aoe at (57.8, 50.0), r 15.0
+reveal [M1]:
+  aoe at (79.0, 28.8), r 15.0
+  aoe at (55.7, 73.3), r 15.0
+  aoe at (55.7, 26.7), r 15.0
+  aoe at (97.4, 74.2), r 15.0
+  aoe at (55.7, 11.7), r 15.0
+  aoe at (100.0, 50.0), r 15.0
+  aoe at (79.0, 71.2), r 15.0
+  aoe at (57.8, 50.0), r 15.0
+reveal [M2]:
+  aoe at (57.8, 50.0), r 15.0
+  aoe at (55.7, 73.3), r 15.0
+  aoe at (55.7, 26.7), r 15.0
+  aoe at (97.4, 74.2), r 15.0
+  aoe at (55.7, 11.7), r 15.0
+  aoe at (100.0, 50.0), r 15.0
+  aoe at (79.0, 71.2), r 15.0
+  aoe at (79.0, 28.8), r 15.0
+reveal [R1]:
+  aoe at (97.4, 74.2), r 15.0
+  aoe at (100.0, 50.0), r 15.0
+  aoe at (79.0, 71.2), r 15.0
+  aoe at (79.0, 28.8), r 15.0
+  aoe at (57.8, 50.0), r 15.0
+reveal [R2]:
+  aoe at (55.7, 11.7), r 15.0
+  aoe at (100.0, 50.0), r 15.0
+  aoe at (79.0, 71.2), r 15.0
+  aoe at (79.0, 28.8), r 15.0
+  aoe at (57.8, 50.0), r 15.0
+hits [MT]:
+  aoe at (55.7, 73.3), r 15.0
+  aoe at (55.7, 26.7), r 15.0
+  aoe at (97.4, 74.2), r 15.0
+  aoe at (55.7, 11.7), r 15.0
+  aoe at (79.0, 71.2), r 15.0
+  aoe at (79.0, 28.8), r 15.0
+  aoe at (57.8, 50.0), r 15.0
+hits [OT]:
+  aoe at (55.7, 73.3), r 15.0
+  aoe at (55.7, 26.7), r 15.0
+  aoe at (97.4, 74.2), r 15.0
+  aoe at (55.7, 11.7), r 15.0
+  aoe at (100.0, 50.0), r 15.0
+  aoe at (79.0, 28.8), r 15.0
+  aoe at (57.8, 50.0), r 15.0
+hits [H1, H2, R1, R2]:
+  aoe at (100.0, 50.0), r 15.0
+  aoe at (79.0, 71.2), r 15.0
+  aoe at (79.0, 28.8), r 15.0
+  aoe at (57.8, 50.0), r 15.0
+hits [M1]:
+  aoe at (55.7, 73.3), r 15.0
+  aoe at (55.7, 26.7), r 15.0
+  aoe at (97.4, 74.2), r 15.0
+  aoe at (55.7, 11.7), r 15.0
+  aoe at (100.0, 50.0), r 15.0
+  aoe at (79.0, 71.2), r 15.0
+  aoe at (57.8, 50.0), r 15.0
+hits [M2]:
+  aoe at (55.7, 73.3), r 15.0
+  aoe at (55.7, 26.7), r 15.0
+  aoe at (97.4, 74.2), r 15.0
+  aoe at (55.7, 11.7), r 15.0
+  aoe at (100.0, 50.0), r 15.0
+  aoe at (79.0, 71.2), r 15.0
+  aoe at (79.0, 28.8), r 15.0
+party: H1 (55.7, 73.3), H2 (55.7, 26.7), R1 (97.4, 74.2), R2 (55.7, 11.7), OT (79.0, 71.2), M1 (79.0, 28.8), M2 (57.8, 50.0), MT (100.0, 50.0)
+puddlesOff: yes
+early [MT]: [OT, M1, M2]
+early [OT]: [MT, M1, M2]
+early [H1, H2, R1, R2]: [MT, OT, M1, M2]
+early [M1]: [MT, OT, M2]
+early [M2]: [MT, OT, M1]
+spread: r 15.0
+
+## Pattern 12
+
+Rolls:
+  variant stack
+  boss at (50.0, 79.0), f 225.0, d (-0.7, 0.7)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a Party Stack on a healer (Crushing Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Stack one more step clockwise, just past the third puddle.
+  The second Void Stardust is always the opposite of the first.
+boss: at (50.0, 79.0), f 225.0, d (-0.7, 0.7)
+ordered: yes
+headMark [MT, OT, M1, M2, R1, R2]: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (62.0, 67.0)
+    drawn: poly 126 points, area 190.0, box [53.0, 59.2, 69.8, 76.0], #9e10ce
+    rule: 46 of 5041 grid points, #cb6730
+spot: (62.0, 67.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (66.3, 84.0)
+    drawn: circle at (66.3, 84.0) r 4.5
+    rule: 27 of 5041 grid points, #46d426
+    made from the answers before
+spot: (66.3, 84.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (53.3, 95.7)
+    drawn: circle at (53.3, 95.7) r 4.5
+    rule: 24 of 5041 grid points, #ba3188
+    made from the answers before
+spot: (53.3, 95.7)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Where does the party stack?
+answer:
+  Stack one more step clockwise, just past the third puddle.
+  Stay in max melee.
+zone:
+  area, label (36.8, 89.7)
+    drawn: circle at (36.8, 89.7) r 4.5
+    rule: 28 of 5041 grid points, #0a6cf9
+    made from the answers before
+spot: (36.8, 89.7)
+reveal: aoe at (36.8, 89.7), r 15.0
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 13
+
+Rolls:
+  variant spread
+  boss at (50.0, 79.0), f 202.5, d (-0.4, 0.9)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a spread (Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+  The second Void Stardust is always the opposite of the first.
+boss: at (50.0, 79.0), f 202.5, d (-0.4, 0.9)
+ordered: yes
+headMark [MT]: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [OT]: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M1]: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M2]: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R1]: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R2]: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (56.5, 63.3)
+    drawn: poly 128 points, area 190.9, box [47.5, 57.8, 65.4, 72.3], #fc4537
+    rule: 49 of 5041 grid points, #96280f
+spot: (56.5, 63.3)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (66.9, 77.4)
+    drawn: circle at (66.9, 77.4) r 4.5
+    rule: 28 of 5041 grid points, #d0b973
+    made from the answers before
+spot: (66.9, 77.4)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (59.4, 93.2)
+    drawn: circle at (59.4, 93.2) r 4.5
+    rule: 25 of 5041 grid points, #b8350c
+    made from the answers before
+spot: (59.4, 93.2)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?
+answer [MT]:
+  Your fixed spot: relative NW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [OT]:
+  Your fixed spot: relative NE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [H1, H2, R1, R2]:
+  Any open spot. Healers and ranged have no fixed spread spot.
+  Keep away from the tank and melee spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M1]:
+  Your fixed spot: relative SW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M2]:
+  Your fixed spot: relative SE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+zone [MT]:
+  area, label (58.1, 98.6)
+    drawn: poly 361 points, area 73.2, box [52.1, 92.6, 64.1, 100.0], #f1eca6
+    rule: 19 of 5041 grid points, #0b57b7
+zone [OT]:
+  area, label (30.4, 87.1)
+    drawn: poly 361 points, area 113.1, box [24.4, 81.1, 36.4, 93.1], #f38ea3
+    rule: 28 of 5041 grid points, #0670c4
+zone [H1]:
+  area, label (80.5, 91.6)
+    drawn: poly 22 points, area 11.5, box [38.6, 92.9, 44.3, 100.0], #06d409
+    drawn: poly 30 points, area 78.3, box [0.0, 92.9, 22.1, 100.0], #191935
+    drawn: poly 182 points, area 2420.2, box [0.0, 0.0, 36.1, 99.7], #96288c
+    drawn: poly 182 points, area 3969.8, box [17.3, 0.0, 100.0, 65.1], #138966
+    drawn: poly 130 points, area 833.3, box [63.9, 58.3, 100.0, 100.0], #8a124d
+    rule: 1920 of 5041 grid points, #84f0be
+    made from the answers before
+zone [H2]:
+  area, label (19.5, 66.4)
+    drawn: poly 22 points, area 11.5, box [38.6, 92.9, 44.3, 100.0], #06d409
+    drawn: poly 30 points, area 78.3, box [0.0, 92.9, 22.1, 100.0], #191935
+    drawn: poly 182 points, area 2420.2, box [0.0, 0.0, 36.1, 99.7], #96288c
+    drawn: poly 182 points, area 3969.8, box [17.3, 0.0, 100.0, 65.1], #138966
+    drawn: poly 130 points, area 833.3, box [63.9, 58.3, 100.0, 100.0], #8a124d
+    rule: 1920 of 5041 grid points, #84f0be
+    made from the answers before
+zone [M1]:
+  area, label (69.6, 70.9)
+    drawn: poly 361 points, area 113.1, box [63.6, 64.9, 75.6, 76.9], #f6c444
+    rule: 28 of 5041 grid points, #c49090
+zone [M2]:
+  area, label (41.9, 59.4)
+    drawn: poly 361 points, area 113.1, box [35.9, 53.4, 47.9, 65.4], #49d95b
+    rule: 27 of 5041 grid points, #e0601d
+zone [R1]:
+  area, label (62.6, 48.5)
+    drawn: poly 22 points, area 11.5, box [38.6, 92.9, 44.3, 100.0], #06d409
+    drawn: poly 30 points, area 78.3, box [0.0, 92.9, 22.1, 100.0], #191935
+    drawn: poly 182 points, area 2420.2, box [0.0, 0.0, 36.1, 99.7], #96288c
+    drawn: poly 182 points, area 3969.8, box [17.3, 0.0, 100.0, 65.1], #138966
+    drawn: poly 130 points, area 833.3, box [63.9, 58.3, 100.0, 100.0], #8a124d
+    rule: 1920 of 5041 grid points, #84f0be
+    made from the answers before
+zone [R2]:
+  area, label (62.6, 33.5)
+    drawn: poly 22 points, area 11.5, box [38.6, 92.9, 44.3, 100.0], #06d409
+    drawn: poly 30 points, area 78.3, box [0.0, 92.9, 22.1, 100.0], #191935
+    drawn: poly 182 points, area 2420.2, box [0.0, 0.0, 36.1, 99.7], #96288c
+    drawn: poly 182 points, area 3969.8, box [17.3, 0.0, 100.0, 65.1], #138966
+    drawn: poly 130 points, area 833.3, box [63.9, 58.3, 100.0, 100.0], #8a124d
+    rule: 1920 of 5041 grid points, #84f0be
+    made from the answers before
+spot [MT]: (58.1, 98.6)
+spot [OT]: (30.4, 87.1)
+spot [H1]: (80.5, 91.6)
+spot [H2]: (19.5, 66.4)
+spot [M1]: (69.6, 70.9)
+spot [M2]: (41.9, 59.4)
+spot [R1]: (62.6, 48.5)
+spot [R2]: (62.6, 33.5)
+reveal [MT]:
+  aoe at (58.1, 98.6), r 15.0
+  aoe at (80.5, 91.6), r 15.0
+  aoe at (19.5, 66.4), r 15.0
+  aoe at (62.6, 48.5), r 15.0
+  aoe at (62.6, 33.5), r 15.0
+  aoe at (30.4, 87.1), r 15.0
+  aoe at (69.6, 70.9), r 15.0
+  aoe at (41.9, 59.4), r 15.0
+reveal [OT]:
+  aoe at (30.4, 87.1), r 15.0
+  aoe at (80.5, 91.6), r 15.0
+  aoe at (19.5, 66.4), r 15.0
+  aoe at (62.6, 48.5), r 15.0
+  aoe at (62.6, 33.5), r 15.0
+  aoe at (58.1, 98.6), r 15.0
+  aoe at (69.6, 70.9), r 15.0
+  aoe at (41.9, 59.4), r 15.0
+reveal [H1]:
+  aoe at (80.5, 91.6), r 15.0
+  aoe at (58.1, 98.6), r 15.0
+  aoe at (30.4, 87.1), r 15.0
+  aoe at (69.6, 70.9), r 15.0
+  aoe at (41.9, 59.4), r 15.0
+reveal [H2]:
+  aoe at (19.5, 66.4), r 15.0
+  aoe at (58.1, 98.6), r 15.0
+  aoe at (30.4, 87.1), r 15.0
+  aoe at (69.6, 70.9), r 15.0
+  aoe at (41.9, 59.4), r 15.0
+reveal [M1]:
+  aoe at (69.6, 70.9), r 15.0
+  aoe at (80.5, 91.6), r 15.0
+  aoe at (19.5, 66.4), r 15.0
+  aoe at (62.6, 48.5), r 15.0
+  aoe at (62.6, 33.5), r 15.0
+  aoe at (58.1, 98.6), r 15.0
+  aoe at (30.4, 87.1), r 15.0
+  aoe at (41.9, 59.4), r 15.0
+reveal [M2]:
+  aoe at (41.9, 59.4), r 15.0
+  aoe at (80.5, 91.6), r 15.0
+  aoe at (19.5, 66.4), r 15.0
+  aoe at (62.6, 48.5), r 15.0
+  aoe at (62.6, 33.5), r 15.0
+  aoe at (58.1, 98.6), r 15.0
+  aoe at (30.4, 87.1), r 15.0
+  aoe at (69.6, 70.9), r 15.0
+reveal [R1]:
+  aoe at (62.6, 48.5), r 15.0
+  aoe at (58.1, 98.6), r 15.0
+  aoe at (30.4, 87.1), r 15.0
+  aoe at (69.6, 70.9), r 15.0
+  aoe at (41.9, 59.4), r 15.0
+reveal [R2]:
+  aoe at (62.6, 33.5), r 15.0
+  aoe at (58.1, 98.6), r 15.0
+  aoe at (30.4, 87.1), r 15.0
+  aoe at (69.6, 70.9), r 15.0
+  aoe at (41.9, 59.4), r 15.0
+hits [MT]:
+  aoe at (80.5, 91.6), r 15.0
+  aoe at (19.5, 66.4), r 15.0
+  aoe at (62.6, 48.5), r 15.0
+  aoe at (62.6, 33.5), r 15.0
+  aoe at (30.4, 87.1), r 15.0
+  aoe at (69.6, 70.9), r 15.0
+  aoe at (41.9, 59.4), r 15.0
+hits [OT]:
+  aoe at (80.5, 91.6), r 15.0
+  aoe at (19.5, 66.4), r 15.0
+  aoe at (62.6, 48.5), r 15.0
+  aoe at (62.6, 33.5), r 15.0
+  aoe at (58.1, 98.6), r 15.0
+  aoe at (69.6, 70.9), r 15.0
+  aoe at (41.9, 59.4), r 15.0
+hits [H1, H2, R1, R2]:
+  aoe at (58.1, 98.6), r 15.0
+  aoe at (30.4, 87.1), r 15.0
+  aoe at (69.6, 70.9), r 15.0
+  aoe at (41.9, 59.4), r 15.0
+hits [M1]:
+  aoe at (80.5, 91.6), r 15.0
+  aoe at (19.5, 66.4), r 15.0
+  aoe at (62.6, 48.5), r 15.0
+  aoe at (62.6, 33.5), r 15.0
+  aoe at (58.1, 98.6), r 15.0
+  aoe at (30.4, 87.1), r 15.0
+  aoe at (41.9, 59.4), r 15.0
+hits [M2]:
+  aoe at (80.5, 91.6), r 15.0
+  aoe at (19.5, 66.4), r 15.0
+  aoe at (62.6, 48.5), r 15.0
+  aoe at (62.6, 33.5), r 15.0
+  aoe at (58.1, 98.6), r 15.0
+  aoe at (30.4, 87.1), r 15.0
+  aoe at (69.6, 70.9), r 15.0
+party: H1 (80.5, 91.6), H2 (19.5, 66.4), R1 (62.6, 48.5), R2 (62.6, 33.5), OT (30.4, 87.1), M1 (69.6, 70.9), M2 (41.9, 59.4), MT (58.1, 98.6)
+puddlesOff: yes
+early [MT]: [OT, M1, M2]
+early [OT]: [MT, M1, M2]
+early [H1, H2, R1, R2]: [MT, OT, M1, M2]
+early [M1]: [MT, OT, M2]
+early [M2]: [MT, OT, M1]
+spread: r 15.0
+
+## Pattern 14
+
+Rolls:
+  variant stack
+  boss at (79.0, 50.0), f 112.5, d (0.9, 0.4)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a Party Stack on a healer (Crushing Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Stack one more step clockwise, just past the third puddle.
+  The second Void Stardust is always the opposite of the first.
+boss: at (79.0, 50.0), f 112.5, d (0.9, 0.4)
+ordered: yes
+headMark [MT, OT, M1, M2, R1, R2]: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (63.3, 43.5)
+    drawn: poly 128 points, area 190.9, box [57.8, 34.6, 72.3, 52.5], #50c922
+    rule: 49 of 5041 grid points, #59f332
+spot: (63.3, 43.5)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (77.4, 33.1)
+    drawn: circle at (77.4, 33.1) r 4.5
+    rule: 28 of 5041 grid points, #63fe75
+    made from the answers before
+spot: (77.4, 33.1)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (93.2, 40.6)
+    drawn: circle at (93.2, 40.6) r 4.5
+    rule: 25 of 5041 grid points, #32bcc3
+    made from the answers before
+spot: (93.2, 40.6)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Where does the party stack?
+answer:
+  Stack one more step clockwise, just past the third puddle.
+  Stay in max melee.
+zone:
+  area, label (94.0, 58.1)
+    drawn: circle at (94.0, 58.1) r 4.5
+    rule: 26 of 5041 grid points, #258d9f
+    made from the answers before
+spot: (94.0, 58.1)
+reveal: aoe at (94.0, 58.1), r 15.0
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 15
+
+Rolls:
+  variant stack
+  boss at (70.5, 70.5), f 180.0, d (0.0, 1.0)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a Party Stack on a healer (Crushing Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Stack one more step clockwise, just past the third puddle.
+  The second Void Stardust is always the opposite of the first.
+boss: at (70.5, 70.5), f 180.0, d (0.0, 1.0)
+ordered: yes
+headMark [MT, OT, M1, M2, R1, R2]: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (70.5, 53.5)
+    drawn: poly 126 points, area 190.0, box [61.5, 49.3, 79.5, 62.5], #114181
+    rule: 50 of 5041 grid points, #7e790d
+spot: (70.5, 53.5)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (85.5, 62.5)
+    drawn: circle at (85.5, 62.5) r 4.5
+    rule: 25 of 5041 grid points, #bd6423
+    made from the answers before
+spot: (85.5, 62.5)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (84.6, 80.0)
+    drawn: circle at (84.6, 80.0) r 4.5
+    rule: 27 of 5041 grid points, #781029
+    made from the answers before
+spot: (84.6, 80.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Where does the party stack?
+answer:
+  Stack one more step clockwise, just past the third puddle.
+  Stay in max melee.
+zone:
+  area, label (68.8, 87.4)
+    drawn: circle at (68.8, 87.4) r 4.5
+    rule: 24 of 5041 grid points, #f4524c
+    made from the answers before
+spot: (68.8, 87.4)
+reveal: aoe at (68.8, 87.4), r 15.0
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 16
+
+Rolls:
+  variant spread
+  boss at (50.0, 79.0), f 225.0, d (-0.7, 0.7)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a spread (Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+  The second Void Stardust is always the opposite of the first.
+boss: at (50.0, 79.0), f 225.0, d (-0.7, 0.7)
+ordered: yes
+headMark [MT]: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [OT]: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M1]: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M2]: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R1]: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R2]: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (62.0, 67.0)
+    drawn: poly 126 points, area 190.0, box [53.0, 59.2, 69.8, 76.0], #9e10ce
+    rule: 46 of 5041 grid points, #cb6730
+spot: (62.0, 67.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (66.3, 84.0)
+    drawn: circle at (66.3, 84.0) r 4.5
+    rule: 27 of 5041 grid points, #46d426
+    made from the answers before
+spot: (66.3, 84.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (53.3, 95.7)
+    drawn: circle at (53.3, 95.7) r 4.5
+    rule: 24 of 5041 grid points, #ba3188
+    made from the answers before
+spot: (53.3, 95.7)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?
+answer [MT]:
+  Your fixed spot: relative NW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [OT]:
+  Your fixed spot: relative NE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [H1, H2, R1, R2]:
+  Any open spot. Healers and ranged have no fixed spread spot.
+  Keep away from the tank and melee spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M1]:
+  Your fixed spot: relative SW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M2]:
+  Your fixed spot: relative SE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+zone [MT]:
+  area, label (50.0, 100.0)
+    drawn: poly 182 points, area 28.3, box [50.0, 94.0, 56.0, 100.0], #37a9df
+    drawn: poly 182 points, area 28.3, box [44.0, 94.0, 50.0, 100.0], #c57bc6
+    rule: 18 of 5041 grid points, #5f048b
+zone [OT]:
+  area, label (28.8, 79.0)
+    drawn: poly 361 points, area 97.8, box [22.8, 73.0, 34.8, 83.6], #6db1ca
+    rule: 26 of 5041 grid points, #69d5c5
+zone [H1]:
+  area, label (26.7, 55.7)
+    drawn: poly 110 points, area 473.8, box [0.0, 79.0, 38.0, 100.0], #834a8d
+    drawn: poly 182 points, area 3194.8, box [0.0, 0.0, 50.0, 79.0], #302242
+    drawn: poly 182 points, area 3194.8, box [50.0, 0.0, 100.0, 79.0], #dcbd98
+    drawn: poly 110 points, area 473.8, box [62.0, 79.0, 100.0, 100.0], #982c8e
+    rule: 1934 of 5041 grid points, #cfcdb2
+    made from the answers before
+zone [H2]:
+  area, label (73.3, 55.7)
+    drawn: poly 110 points, area 473.8, box [0.0, 79.0, 38.0, 100.0], #834a8d
+    drawn: poly 182 points, area 3194.8, box [0.0, 0.0, 50.0, 79.0], #302242
+    drawn: poly 182 points, area 3194.8, box [50.0, 0.0, 100.0, 79.0], #dcbd98
+    drawn: poly 110 points, area 473.8, box [62.0, 79.0, 100.0, 100.0], #982c8e
+    rule: 1934 of 5041 grid points, #cfcdb2
+    made from the answers before
+zone [M1]:
+  area, label (71.2, 79.0)
+    drawn: poly 361 points, area 113.1, box [65.2, 73.0, 77.2, 85.0], #308dd2
+    rule: 30 of 5041 grid points, #9a14b9
+zone [M2]:
+  area, label (50.0, 57.8)
+    drawn: poly 361 points, area 113.1, box [44.0, 51.8, 56.0, 63.8], #178f86
+    rule: 26 of 5041 grid points, #0ed2e9
+zone [R1]:
+  area, label (26.7, 97.3)
+    drawn: poly 110 points, area 473.8, box [0.0, 79.0, 38.0, 100.0], #834a8d
+    drawn: poly 182 points, area 3194.8, box [0.0, 0.0, 50.0, 79.0], #302242
+    drawn: poly 182 points, area 3194.8, box [50.0, 0.0, 100.0, 79.0], #dcbd98
+    drawn: poly 110 points, area 473.8, box [62.0, 79.0, 100.0, 100.0], #982c8e
+    rule: 1934 of 5041 grid points, #cfcdb2
+    made from the answers before
+zone [R2]:
+  area, label (73.3, 40.7)
+    drawn: poly 110 points, area 473.8, box [0.0, 79.0, 38.0, 100.0], #834a8d
+    drawn: poly 182 points, area 3194.8, box [0.0, 0.0, 50.0, 79.0], #302242
+    drawn: poly 182 points, area 3194.8, box [50.0, 0.0, 100.0, 79.0], #dcbd98
+    drawn: poly 110 points, area 473.8, box [62.0, 79.0, 100.0, 100.0], #982c8e
+    rule: 1934 of 5041 grid points, #cfcdb2
+    made from the answers before
+spot [MT]: (50.0, 100.0)
+spot [OT]: (28.8, 79.0)
+spot [H1]: (26.7, 55.7)
+spot [H2]: (73.3, 55.7)
+spot [M1]: (71.2, 79.0)
+spot [M2]: (50.0, 57.8)
+spot [R1]: (26.7, 97.3)
+spot [R2]: (73.3, 40.7)
+reveal [MT]:
+  aoe at (50.0, 100.0), r 15.0
+  aoe at (26.7, 55.7), r 15.0
+  aoe at (73.3, 55.7), r 15.0
+  aoe at (26.7, 97.3), r 15.0
+  aoe at (73.3, 40.7), r 15.0
+  aoe at (28.8, 79.0), r 15.0
+  aoe at (71.2, 79.0), r 15.0
+  aoe at (50.0, 57.8), r 15.0
+reveal [OT]:
+  aoe at (28.8, 79.0), r 15.0
+  aoe at (26.7, 55.7), r 15.0
+  aoe at (73.3, 55.7), r 15.0
+  aoe at (26.7, 97.3), r 15.0
+  aoe at (73.3, 40.7), r 15.0
+  aoe at (50.0, 100.0), r 15.0
+  aoe at (71.2, 79.0), r 15.0
+  aoe at (50.0, 57.8), r 15.0
+reveal [H1]:
+  aoe at (26.7, 55.7), r 15.0
+  aoe at (50.0, 100.0), r 15.0
+  aoe at (28.8, 79.0), r 15.0
+  aoe at (71.2, 79.0), r 15.0
+  aoe at (50.0, 57.8), r 15.0
+reveal [H2]:
+  aoe at (73.3, 55.7), r 15.0
+  aoe at (50.0, 100.0), r 15.0
+  aoe at (28.8, 79.0), r 15.0
+  aoe at (71.2, 79.0), r 15.0
+  aoe at (50.0, 57.8), r 15.0
+reveal [M1]:
+  aoe at (71.2, 79.0), r 15.0
+  aoe at (26.7, 55.7), r 15.0
+  aoe at (73.3, 55.7), r 15.0
+  aoe at (26.7, 97.3), r 15.0
+  aoe at (73.3, 40.7), r 15.0
+  aoe at (50.0, 100.0), r 15.0
+  aoe at (28.8, 79.0), r 15.0
+  aoe at (50.0, 57.8), r 15.0
+reveal [M2]:
+  aoe at (50.0, 57.8), r 15.0
+  aoe at (26.7, 55.7), r 15.0
+  aoe at (73.3, 55.7), r 15.0
+  aoe at (26.7, 97.3), r 15.0
+  aoe at (73.3, 40.7), r 15.0
+  aoe at (50.0, 100.0), r 15.0
+  aoe at (28.8, 79.0), r 15.0
+  aoe at (71.2, 79.0), r 15.0
+reveal [R1]:
+  aoe at (26.7, 97.3), r 15.0
+  aoe at (50.0, 100.0), r 15.0
+  aoe at (28.8, 79.0), r 15.0
+  aoe at (71.2, 79.0), r 15.0
+  aoe at (50.0, 57.8), r 15.0
+reveal [R2]:
+  aoe at (73.3, 40.7), r 15.0
+  aoe at (50.0, 100.0), r 15.0
+  aoe at (28.8, 79.0), r 15.0
+  aoe at (71.2, 79.0), r 15.0
+  aoe at (50.0, 57.8), r 15.0
+hits [MT]:
+  aoe at (26.7, 55.7), r 15.0
+  aoe at (73.3, 55.7), r 15.0
+  aoe at (26.7, 97.3), r 15.0
+  aoe at (73.3, 40.7), r 15.0
+  aoe at (28.8, 79.0), r 15.0
+  aoe at (71.2, 79.0), r 15.0
+  aoe at (50.0, 57.8), r 15.0
+hits [OT]:
+  aoe at (26.7, 55.7), r 15.0
+  aoe at (73.3, 55.7), r 15.0
+  aoe at (26.7, 97.3), r 15.0
+  aoe at (73.3, 40.7), r 15.0
+  aoe at (50.0, 100.0), r 15.0
+  aoe at (71.2, 79.0), r 15.0
+  aoe at (50.0, 57.8), r 15.0
+hits [H1, H2, R1, R2]:
+  aoe at (50.0, 100.0), r 15.0
+  aoe at (28.8, 79.0), r 15.0
+  aoe at (71.2, 79.0), r 15.0
+  aoe at (50.0, 57.8), r 15.0
+hits [M1]:
+  aoe at (26.7, 55.7), r 15.0
+  aoe at (73.3, 55.7), r 15.0
+  aoe at (26.7, 97.3), r 15.0
+  aoe at (73.3, 40.7), r 15.0
+  aoe at (50.0, 100.0), r 15.0
+  aoe at (28.8, 79.0), r 15.0
+  aoe at (50.0, 57.8), r 15.0
+hits [M2]:
+  aoe at (26.7, 55.7), r 15.0
+  aoe at (73.3, 55.7), r 15.0
+  aoe at (26.7, 97.3), r 15.0
+  aoe at (73.3, 40.7), r 15.0
+  aoe at (50.0, 100.0), r 15.0
+  aoe at (28.8, 79.0), r 15.0
+  aoe at (71.2, 79.0), r 15.0
+party: H1 (26.7, 55.7), H2 (73.3, 55.7), R1 (26.7, 97.3), R2 (73.3, 40.7), OT (28.8, 79.0), M1 (71.2, 79.0), M2 (50.0, 57.8), MT (50.0, 100.0)
+puddlesOff: yes
+early [MT]: [OT, M1, M2]
+early [OT]: [MT, M1, M2]
+early [H1, H2, R1, R2]: [MT, OT, M1, M2]
+early [M1]: [MT, OT, M2]
+early [M2]: [MT, OT, M1]
+spread: r 15.0
+
+## Pattern 17
+
+Rolls:
+  variant spread
+  boss at (50.0, 21.0), f 45.0, d (0.7, -0.7)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a spread (Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+  The second Void Stardust is always the opposite of the first.
+boss: at (50.0, 21.0), f 45.0, d (0.7, -0.7)
+ordered: yes
+headMark [MT]: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [OT]: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M1]: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M2]: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R1]: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R2]: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (38.0, 33.0)
+    drawn: poly 126 points, area 190.0, box [30.2, 24.0, 47.0, 40.8], #68e485
+    rule: 46 of 5041 grid points, #e26d4e
+spot: (38.0, 33.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (33.7, 16.0)
+    drawn: circle at (33.7, 16.0) r 4.5
+    rule: 27 of 5041 grid points, #bc2943
+    made from the answers before
+spot: (33.7, 16.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (46.7, 4.3)
+    drawn: circle at (46.7, 4.3) r 4.5
+    rule: 24 of 5041 grid points, #a0ccb9
+    made from the answers before
+spot: (46.7, 4.3)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?
+answer [MT]:
+  Your fixed spot: relative NW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [OT]:
+  Your fixed spot: relative NE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [H1, H2, R1, R2]:
+  Any open spot. Healers and ranged have no fixed spread spot.
+  Keep away from the tank and melee spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M1]:
+  Your fixed spot: relative SW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M2]:
+  Your fixed spot: relative SE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+zone [MT]:
+  area, label (50.0, 0.0)
+    drawn: poly 362 points, area 56.5, box [44.0, 0.0, 56.0, 6.0], #0d7a54
+    rule: 18 of 5041 grid points, #4ecb20
+zone [OT]:
+  area, label (71.2, 21.0)
+    drawn: poly 361 points, area 99.5, box [65.2, 16.1, 77.2, 27.0], #8a1b35
+    rule: 26 of 5041 grid points, #4d5da7
+zone [H1]:
+  area, label (73.3, 44.3)
+    drawn: poly 110 points, area 473.8, box [62.0, 0.0, 100.0, 21.0], #8ebc15
+    drawn: poly 182 points, area 3194.8, box [50.0, 21.0, 100.0, 100.0], #3b4d55
+    drawn: poly 182 points, area 3194.8, box [0.0, 21.0, 50.0, 100.0], #ee5e33
+    drawn: poly 110 points, area 473.8, box [0.0, 0.0, 38.0, 21.0], #297b2c
+    rule: 1934 of 5041 grid points, #5f6fdd
+    made from the answers before
+zone [H2]:
+  area, label (26.7, 44.3)
+    drawn: poly 110 points, area 473.8, box [62.0, 0.0, 100.0, 21.0], #8ebc15
+    drawn: poly 182 points, area 3194.8, box [50.0, 21.0, 100.0, 100.0], #3b4d55
+    drawn: poly 182 points, area 3194.8, box [0.0, 21.0, 50.0, 100.0], #ee5e33
+    drawn: poly 110 points, area 473.8, box [0.0, 0.0, 38.0, 21.0], #297b2c
+    rule: 1934 of 5041 grid points, #5f6fdd
+    made from the answers before
+zone [M1]:
+  area, label (28.8, 21.0)
+    drawn: poly 361 points, area 113.1, box [22.8, 15.0, 34.8, 27.0], #baa9b8
+    rule: 30 of 5041 grid points, #af9408
+zone [M2]:
+  area, label (50.0, 42.2)
+    drawn: poly 361 points, area 113.1, box [44.0, 36.2, 56.0, 48.2], #5e140a
+    rule: 26 of 5041 grid points, #8c9d56
+zone [R1]:
+  area, label (74.2, 2.6)
+    drawn: poly 110 points, area 473.8, box [62.0, 0.0, 100.0, 21.0], #8ebc15
+    drawn: poly 182 points, area 3194.8, box [50.0, 21.0, 100.0, 100.0], #3b4d55
+    drawn: poly 182 points, area 3194.8, box [0.0, 21.0, 50.0, 100.0], #ee5e33
+    drawn: poly 110 points, area 473.8, box [0.0, 0.0, 38.0, 21.0], #297b2c
+    rule: 1934 of 5041 grid points, #5f6fdd
+    made from the answers before
+zone [R2]:
+  area, label (34.2, 57.3)
+    drawn: poly 110 points, area 473.8, box [62.0, 0.0, 100.0, 21.0], #8ebc15
+    drawn: poly 182 points, area 3194.8, box [50.0, 21.0, 100.0, 100.0], #3b4d55
+    drawn: poly 182 points, area 3194.8, box [0.0, 21.0, 50.0, 100.0], #ee5e33
+    drawn: poly 110 points, area 473.8, box [0.0, 0.0, 38.0, 21.0], #297b2c
+    rule: 1934 of 5041 grid points, #5f6fdd
+    made from the answers before
+spot [MT]: (50.0, 0.0)
+spot [OT]: (71.2, 21.0)
+spot [H1]: (73.3, 44.3)
+spot [H2]: (26.7, 44.3)
+spot [M1]: (28.8, 21.0)
+spot [M2]: (50.0, 42.2)
+spot [R1]: (74.2, 2.6)
+spot [R2]: (34.2, 57.3)
+reveal [MT]:
+  aoe at (50.0, 0.0), r 15.0
+  aoe at (73.3, 44.3), r 15.0
+  aoe at (26.7, 44.3), r 15.0
+  aoe at (74.2, 2.6), r 15.0
+  aoe at (34.2, 57.3), r 15.0
+  aoe at (71.2, 21.0), r 15.0
+  aoe at (28.8, 21.0), r 15.0
+  aoe at (50.0, 42.2), r 15.0
+reveal [OT]:
+  aoe at (71.2, 21.0), r 15.0
+  aoe at (73.3, 44.3), r 15.0
+  aoe at (26.7, 44.3), r 15.0
+  aoe at (74.2, 2.6), r 15.0
+  aoe at (34.2, 57.3), r 15.0
+  aoe at (50.0, 0.0), r 15.0
+  aoe at (28.8, 21.0), r 15.0
+  aoe at (50.0, 42.2), r 15.0
+reveal [H1]:
+  aoe at (73.3, 44.3), r 15.0
+  aoe at (50.0, 0.0), r 15.0
+  aoe at (71.2, 21.0), r 15.0
+  aoe at (28.8, 21.0), r 15.0
+  aoe at (50.0, 42.2), r 15.0
+reveal [H2]:
+  aoe at (26.7, 44.3), r 15.0
+  aoe at (50.0, 0.0), r 15.0
+  aoe at (71.2, 21.0), r 15.0
+  aoe at (28.8, 21.0), r 15.0
+  aoe at (50.0, 42.2), r 15.0
+reveal [M1]:
+  aoe at (28.8, 21.0), r 15.0
+  aoe at (73.3, 44.3), r 15.0
+  aoe at (26.7, 44.3), r 15.0
+  aoe at (74.2, 2.6), r 15.0
+  aoe at (34.2, 57.3), r 15.0
+  aoe at (50.0, 0.0), r 15.0
+  aoe at (71.2, 21.0), r 15.0
+  aoe at (50.0, 42.2), r 15.0
+reveal [M2]:
+  aoe at (50.0, 42.2), r 15.0
+  aoe at (73.3, 44.3), r 15.0
+  aoe at (26.7, 44.3), r 15.0
+  aoe at (74.2, 2.6), r 15.0
+  aoe at (34.2, 57.3), r 15.0
+  aoe at (50.0, 0.0), r 15.0
+  aoe at (71.2, 21.0), r 15.0
+  aoe at (28.8, 21.0), r 15.0
+reveal [R1]:
+  aoe at (74.2, 2.6), r 15.0
+  aoe at (50.0, 0.0), r 15.0
+  aoe at (71.2, 21.0), r 15.0
+  aoe at (28.8, 21.0), r 15.0
+  aoe at (50.0, 42.2), r 15.0
+reveal [R2]:
+  aoe at (34.2, 57.3), r 15.0
+  aoe at (50.0, 0.0), r 15.0
+  aoe at (71.2, 21.0), r 15.0
+  aoe at (28.8, 21.0), r 15.0
+  aoe at (50.0, 42.2), r 15.0
+hits [MT]:
+  aoe at (73.3, 44.3), r 15.0
+  aoe at (26.7, 44.3), r 15.0
+  aoe at (74.2, 2.6), r 15.0
+  aoe at (34.2, 57.3), r 15.0
+  aoe at (71.2, 21.0), r 15.0
+  aoe at (28.8, 21.0), r 15.0
+  aoe at (50.0, 42.2), r 15.0
+hits [OT]:
+  aoe at (73.3, 44.3), r 15.0
+  aoe at (26.7, 44.3), r 15.0
+  aoe at (74.2, 2.6), r 15.0
+  aoe at (34.2, 57.3), r 15.0
+  aoe at (50.0, 0.0), r 15.0
+  aoe at (28.8, 21.0), r 15.0
+  aoe at (50.0, 42.2), r 15.0
+hits [H1, H2, R1, R2]:
+  aoe at (50.0, 0.0), r 15.0
+  aoe at (71.2, 21.0), r 15.0
+  aoe at (28.8, 21.0), r 15.0
+  aoe at (50.0, 42.2), r 15.0
+hits [M1]:
+  aoe at (73.3, 44.3), r 15.0
+  aoe at (26.7, 44.3), r 15.0
+  aoe at (74.2, 2.6), r 15.0
+  aoe at (34.2, 57.3), r 15.0
+  aoe at (50.0, 0.0), r 15.0
+  aoe at (71.2, 21.0), r 15.0
+  aoe at (50.0, 42.2), r 15.0
+hits [M2]:
+  aoe at (73.3, 44.3), r 15.0
+  aoe at (26.7, 44.3), r 15.0
+  aoe at (74.2, 2.6), r 15.0
+  aoe at (34.2, 57.3), r 15.0
+  aoe at (50.0, 0.0), r 15.0
+  aoe at (71.2, 21.0), r 15.0
+  aoe at (28.8, 21.0), r 15.0
+party: H1 (73.3, 44.3), H2 (26.7, 44.3), R1 (74.2, 2.6), R2 (34.2, 57.3), OT (71.2, 21.0), M1 (28.8, 21.0), M2 (50.0, 42.2), MT (50.0, 0.0)
+puddlesOff: yes
+early [MT]: [OT, M1, M2]
+early [OT]: [MT, M1, M2]
+early [H1, H2, R1, R2]: [MT, OT, M1, M2]
+early [M1]: [MT, OT, M2]
+early [M2]: [MT, OT, M1]
+spread: r 15.0
+
+## Pattern 18
+
+Rolls:
+  variant stack
+  boss at (21.0, 50.0), f 315.0, d (-0.7, -0.7)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a Party Stack on a healer (Crushing Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Stack one more step clockwise, just past the third puddle.
+  The second Void Stardust is always the opposite of the first.
+boss: at (21.0, 50.0), f 315.0, d (-0.7, -0.7)
+ordered: yes
+headMark [MT, OT, M1, M2, R1, R2]: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (33.0, 62.0)
+    drawn: poly 126 points, area 190.0, box [24.0, 53.0, 40.8, 69.8], #b70876
+    rule: 46 of 5041 grid points, #079887
+spot: (33.0, 62.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (16.0, 66.3)
+    drawn: circle at (16.0, 66.3) r 4.5
+    rule: 27 of 5041 grid points, #25ddd6
+    made from the answers before
+spot: (16.0, 66.3)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (4.3, 53.3)
+    drawn: circle at (4.3, 53.3) r 4.5
+    rule: 24 of 5041 grid points, #ab065c
+    made from the answers before
+spot: (4.3, 53.3)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Where does the party stack?
+answer:
+  Stack one more step clockwise, just past the third puddle.
+  Stay in max melee.
+zone:
+  area, label (10.3, 36.8)
+    drawn: circle at (10.3, 36.8) r 4.5
+    rule: 28 of 5041 grid points, #d217e4
+    made from the answers before
+spot: (10.3, 36.8)
+reveal: aoe at (10.3, 36.8), r 15.0
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 19
+
+Rolls:
+  variant stack
+  boss at (70.5, 70.5), f 157.5, d (0.4, 0.9)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a Party Stack on a healer (Crushing Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Stack one more step clockwise, just past the third puddle.
+  The second Void Stardust is always the opposite of the first.
+boss: at (70.5, 70.5), f 157.5, d (0.4, 0.9)
+ordered: yes
+headMark [MT, OT, M1, M2, R1, R2]: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, n 1.0, stepIndex 3.0, follow yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, n 1.0, stepIndex 3.0, follow yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (64.0, 54.8)
+    drawn: poly 128 points, area 190.9, box [55.1, 49.3, 73.0, 63.8], #eca4ce
+    rule: 47 of 5041 grid points, #ada79c
+spot: (64.0, 54.8)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (81.3, 57.4)
+    drawn: circle at (81.3, 57.4) r 4.5
+    rule: 26 of 5041 grid points, #86a93a
+    made from the answers before
+spot: (81.3, 57.4)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (87.2, 73.9)
+    drawn: circle at (87.2, 73.9) r 4.5
+    rule: 25 of 5041 grid points, #1ce808
+    made from the answers before
+spot: (87.2, 73.9)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Where does the party stack?
+answer:
+  Stack one more step clockwise, just past the third puddle.
+  Stay in max melee.
+zone:
+  area, label (75.4, 86.8)
+    drawn: circle at (75.4, 86.8) r 4.5
+    rule: 28 of 5041 grid points, #c8a125
+    made from the answers before
+spot: (75.4, 86.8)
+reveal: aoe at (75.4, 86.8), r 15.0
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 20
+
+Rolls:
+  variant stack
+  boss at (79.0, 50.0), f 112.5, d (0.9, 0.4)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you no, n 1.0, stepIndex 3.0, follow yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a Party Stack on a healer (Crushing Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Stack one more step clockwise, just past the third puddle.
+  The second Void Stardust is always the opposite of the first.
+boss: at (79.0, 50.0), f 112.5, d (0.9, 0.4)
+ordered: yes
+headMark [MT, OT, H1, M1, M2, R1, R2]: on at (50.0, 50.0), t mark, label H2, you no, n 1.0, stepIndex 3.0, follow yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H1, you no, n 1.0, stepIndex 3.0, follow yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (63.3, 43.5)
+    drawn: poly 128 points, area 190.9, box [57.8, 34.6, 72.3, 52.5], #50c922
+    rule: 49 of 5041 grid points, #59f332
+spot: (63.3, 43.5)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (77.4, 33.1)
+    drawn: circle at (77.4, 33.1) r 4.5
+    rule: 28 of 5041 grid points, #63fe75
+    made from the answers before
+spot: (77.4, 33.1)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (93.2, 40.6)
+    drawn: circle at (93.2, 40.6) r 4.5
+    rule: 25 of 5041 grid points, #32bcc3
+    made from the answers before
+spot: (93.2, 40.6)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Where does the party stack?
+answer:
+  Stack one more step clockwise, just past the third puddle.
+  Stay in max melee.
+zone:
+  area, label (94.0, 58.1)
+    drawn: circle at (94.0, 58.1) r 4.5
+    rule: 26 of 5041 grid points, #258d9f
+    made from the answers before
+spot: (94.0, 58.1)
+reveal: aoe at (94.0, 58.1), r 15.0
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+
+## Pattern 21
+
+Rolls:
+  variant spread
+  boss at (79.0, 50.0), f 112.5, d (0.9, 0.4)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a spread (Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+  The second Void Stardust is always the opposite of the first.
+boss: at (79.0, 50.0), f 112.5, d (0.9, 0.4)
+ordered: yes
+headMark [MT]: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [OT]: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M1]: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M2]: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R1]: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R2]: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (63.3, 43.5)
+    drawn: poly 128 points, area 190.9, box [57.8, 34.6, 72.3, 52.5], #50c922
+    rule: 49 of 5041 grid points, #59f332
+spot: (63.3, 43.5)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (77.4, 33.1)
+    drawn: circle at (77.4, 33.1) r 4.5
+    rule: 28 of 5041 grid points, #63fe75
+    made from the answers before
+spot: (77.4, 33.1)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (93.2, 40.6)
+    drawn: circle at (93.2, 40.6) r 4.5
+    rule: 25 of 5041 grid points, #32bcc3
+    made from the answers before
+spot: (93.2, 40.6)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?
+answer [MT]:
+  Your fixed spot: relative NW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [OT]:
+  Your fixed spot: relative NE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [H1, H2, R1, R2]:
+  Any open spot. Healers and ranged have no fixed spread spot.
+  Keep away from the tank and melee spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M1]:
+  Your fixed spot: relative SW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M2]:
+  Your fixed spot: relative SE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+zone [MT]:
+  area, label (98.6, 41.9)
+    drawn: poly 361 points, area 73.2, box [92.6, 35.9, 100.0, 47.9], #b68f78
+    rule: 19 of 5041 grid points, #ef46ce
+zone [OT]:
+  area, label (87.1, 69.6)
+    drawn: poly 361 points, area 113.1, box [81.1, 63.6, 93.1, 75.6], #59602e
+    rule: 28 of 5041 grid points, #9d6b4c
+zone [H1]:
+  area, label (91.6, 19.5)
+    drawn: poly 22 points, area 11.5, box [92.9, 55.7, 100.0, 61.4], #5f905a
+    drawn: poly 30 points, area 78.3, box [92.9, 77.9, 100.0, 100.0], #7eeb1e
+    drawn: poly 182 points, area 2420.2, box [0.0, 63.9, 99.7, 100.0], #dd03ba
+    drawn: poly 182 points, area 3969.8, box [0.0, 0.0, 65.1, 82.7], #a43387
+    drawn: poly 130 points, area 833.3, box [58.3, 0.0, 100.0, 36.1], #a4d567
+    rule: 1920 of 5041 grid points, #c7d20f
+    made from the answers before
+zone [H2]:
+  area, label (66.4, 80.5)
+    drawn: poly 22 points, area 11.5, box [92.9, 55.7, 100.0, 61.4], #5f905a
+    drawn: poly 30 points, area 78.3, box [92.9, 77.9, 100.0, 100.0], #7eeb1e
+    drawn: poly 182 points, area 2420.2, box [0.0, 63.9, 99.7, 100.0], #dd03ba
+    drawn: poly 182 points, area 3969.8, box [0.0, 0.0, 65.1, 82.7], #a43387
+    drawn: poly 130 points, area 833.3, box [58.3, 0.0, 100.0, 36.1], #a4d567
+    rule: 1920 of 5041 grid points, #c7d20f
+    made from the answers before
+zone [M1]:
+  area, label (70.9, 30.4)
+    drawn: poly 361 points, area 113.1, box [64.9, 24.4, 76.9, 36.4], #3d0c4a
+    rule: 28 of 5041 grid points, #e1b344
+zone [M2]:
+  area, label (59.4, 58.1)
+    drawn: poly 361 points, area 113.1, box [53.4, 52.1, 65.4, 64.1], #f74d8a
+    rule: 27 of 5041 grid points, #2f417a
+zone [R1]:
+  area, label (48.5, 37.4)
+    drawn: poly 22 points, area 11.5, box [92.9, 55.7, 100.0, 61.4], #5f905a
+    drawn: poly 30 points, area 78.3, box [92.9, 77.9, 100.0, 100.0], #7eeb1e
+    drawn: poly 182 points, area 2420.2, box [0.0, 63.9, 99.7, 100.0], #dd03ba
+    drawn: poly 182 points, area 3969.8, box [0.0, 0.0, 65.1, 82.7], #a43387
+    drawn: poly 130 points, area 833.3, box [58.3, 0.0, 100.0, 36.1], #a4d567
+    rule: 1920 of 5041 grid points, #c7d20f
+    made from the answers before
+zone [R2]:
+  area, label (48.5, 22.4)
+    drawn: poly 22 points, area 11.5, box [92.9, 55.7, 100.0, 61.4], #5f905a
+    drawn: poly 30 points, area 78.3, box [92.9, 77.9, 100.0, 100.0], #7eeb1e
+    drawn: poly 182 points, area 2420.2, box [0.0, 63.9, 99.7, 100.0], #dd03ba
+    drawn: poly 182 points, area 3969.8, box [0.0, 0.0, 65.1, 82.7], #a43387
+    drawn: poly 130 points, area 833.3, box [58.3, 0.0, 100.0, 36.1], #a4d567
+    rule: 1920 of 5041 grid points, #c7d20f
+    made from the answers before
+spot [MT]: (98.6, 41.9)
+spot [OT]: (87.1, 69.6)
+spot [H1]: (91.6, 19.5)
+spot [H2]: (66.4, 80.5)
+spot [M1]: (70.9, 30.4)
+spot [M2]: (59.4, 58.1)
+spot [R1]: (48.5, 37.4)
+spot [R2]: (48.5, 22.4)
+reveal [MT]:
+  aoe at (98.6, 41.9), r 15.0
+  aoe at (91.6, 19.5), r 15.0
+  aoe at (66.4, 80.5), r 15.0
+  aoe at (48.5, 37.4), r 15.0
+  aoe at (48.5, 22.4), r 15.0
+  aoe at (87.1, 69.6), r 15.0
+  aoe at (70.9, 30.4), r 15.0
+  aoe at (59.4, 58.1), r 15.0
+reveal [OT]:
+  aoe at (87.1, 69.6), r 15.0
+  aoe at (91.6, 19.5), r 15.0
+  aoe at (66.4, 80.5), r 15.0
+  aoe at (48.5, 37.4), r 15.0
+  aoe at (48.5, 22.4), r 15.0
+  aoe at (98.6, 41.9), r 15.0
+  aoe at (70.9, 30.4), r 15.0
+  aoe at (59.4, 58.1), r 15.0
+reveal [H1]:
+  aoe at (91.6, 19.5), r 15.0
+  aoe at (98.6, 41.9), r 15.0
+  aoe at (87.1, 69.6), r 15.0
+  aoe at (70.9, 30.4), r 15.0
+  aoe at (59.4, 58.1), r 15.0
+reveal [H2]:
+  aoe at (66.4, 80.5), r 15.0
+  aoe at (98.6, 41.9), r 15.0
+  aoe at (87.1, 69.6), r 15.0
+  aoe at (70.9, 30.4), r 15.0
+  aoe at (59.4, 58.1), r 15.0
+reveal [M1]:
+  aoe at (70.9, 30.4), r 15.0
+  aoe at (91.6, 19.5), r 15.0
+  aoe at (66.4, 80.5), r 15.0
+  aoe at (48.5, 37.4), r 15.0
+  aoe at (48.5, 22.4), r 15.0
+  aoe at (98.6, 41.9), r 15.0
+  aoe at (87.1, 69.6), r 15.0
+  aoe at (59.4, 58.1), r 15.0
+reveal [M2]:
+  aoe at (59.4, 58.1), r 15.0
+  aoe at (91.6, 19.5), r 15.0
+  aoe at (66.4, 80.5), r 15.0
+  aoe at (48.5, 37.4), r 15.0
+  aoe at (48.5, 22.4), r 15.0
+  aoe at (98.6, 41.9), r 15.0
+  aoe at (87.1, 69.6), r 15.0
+  aoe at (70.9, 30.4), r 15.0
+reveal [R1]:
+  aoe at (48.5, 37.4), r 15.0
+  aoe at (98.6, 41.9), r 15.0
+  aoe at (87.1, 69.6), r 15.0
+  aoe at (70.9, 30.4), r 15.0
+  aoe at (59.4, 58.1), r 15.0
+reveal [R2]:
+  aoe at (48.5, 22.4), r 15.0
+  aoe at (98.6, 41.9), r 15.0
+  aoe at (87.1, 69.6), r 15.0
+  aoe at (70.9, 30.4), r 15.0
+  aoe at (59.4, 58.1), r 15.0
+hits [MT]:
+  aoe at (91.6, 19.5), r 15.0
+  aoe at (66.4, 80.5), r 15.0
+  aoe at (48.5, 37.4), r 15.0
+  aoe at (48.5, 22.4), r 15.0
+  aoe at (87.1, 69.6), r 15.0
+  aoe at (70.9, 30.4), r 15.0
+  aoe at (59.4, 58.1), r 15.0
+hits [OT]:
+  aoe at (91.6, 19.5), r 15.0
+  aoe at (66.4, 80.5), r 15.0
+  aoe at (48.5, 37.4), r 15.0
+  aoe at (48.5, 22.4), r 15.0
+  aoe at (98.6, 41.9), r 15.0
+  aoe at (70.9, 30.4), r 15.0
+  aoe at (59.4, 58.1), r 15.0
+hits [H1, H2, R1, R2]:
+  aoe at (98.6, 41.9), r 15.0
+  aoe at (87.1, 69.6), r 15.0
+  aoe at (70.9, 30.4), r 15.0
+  aoe at (59.4, 58.1), r 15.0
+hits [M1]:
+  aoe at (91.6, 19.5), r 15.0
+  aoe at (66.4, 80.5), r 15.0
+  aoe at (48.5, 37.4), r 15.0
+  aoe at (48.5, 22.4), r 15.0
+  aoe at (98.6, 41.9), r 15.0
+  aoe at (87.1, 69.6), r 15.0
+  aoe at (59.4, 58.1), r 15.0
+hits [M2]:
+  aoe at (91.6, 19.5), r 15.0
+  aoe at (66.4, 80.5), r 15.0
+  aoe at (48.5, 37.4), r 15.0
+  aoe at (48.5, 22.4), r 15.0
+  aoe at (98.6, 41.9), r 15.0
+  aoe at (87.1, 69.6), r 15.0
+  aoe at (70.9, 30.4), r 15.0
+party: H1 (91.6, 19.5), H2 (66.4, 80.5), R1 (48.5, 37.4), R2 (48.5, 22.4), OT (87.1, 69.6), M1 (70.9, 30.4), M2 (59.4, 58.1), MT (98.6, 41.9)
+puddlesOff: yes
+early [MT]: [OT, M1, M2]
+early [OT]: [MT, M1, M2]
+early [H1, H2, R1, R2]: [MT, OT, M1, M2]
+early [M1]: [MT, OT, M2]
+early [M2]: [MT, OT, M1]
+spread: r 15.0
+
+## Pattern 22
+
+Rolls:
+  variant spread
+  boss at (21.0, 50.0), f 315.0, d (-0.7, -0.7)
+  ordered: yes
+  headMark: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+  headMark: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Scene
+
+setup:
+  Void Stardust (Second Time). The boss stays on the third weapon.
+  The party stands directly behind the boss.
+  Drop the first puddle there. Then two more.
+  Then a spread (Comet).
+  The second Void Stardust is always the opposite of the first.
+rule:
+  Void Stardust (Second Time): the boss stays on the third weapon.
+  Puddles start directly behind the boss, in max melee.
+  Each one just outside the last, clockwise around him.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+  The second Void Stardust is always the opposite of the first.
+boss: at (21.0, 50.0), f 315.0, d (-0.7, -0.7)
+ordered: yes
+headMark [MT]: on at (50.0, 50.0), t mark, label MT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [OT]: on at (50.0, 50.0), t mark, label OT, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H1]: on at (50.0, 50.0), t mark, label H1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [H2]: on at (50.0, 50.0), t mark, label H2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M1]: on at (50.0, 50.0), t mark, label M1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [M2]: on at (50.0, 50.0), t mark, label M2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R1]: on at (50.0, 50.0), t mark, label R1, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+headMark [R2]: on at (50.0, 50.0), t mark, label R2, you yes, stepIndex 3.0, follow yes, marker spread, all yes
+
+### Step 1
+
+question: Where do you drop the first puddle?
+answer: Directly behind the boss, in max melee.
+zone:
+  area, label (33.0, 62.0)
+    drawn: poly 126 points, area 190.0, box [24.0, 53.0, 40.8, 69.8], #b70876
+    rule: 46 of 5041 grid points, #079887
+spot: (33.0, 62.0)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+bait: 15.0
+
+### Step 2
+
+question: Second puddle?
+answer:
+  Just outside your first puddle, one small step clockwise.
+  Stay in max melee.
+zone:
+  area, label (16.0, 66.3)
+    drawn: circle at (16.0, 66.3) r 4.5
+    rule: 27 of 5041 grid points, #25ddd6
+    made from the answers before
+spot: (16.0, 66.3)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 3
+
+question: Third puddle?
+answer:
+  Just outside the second puddle, clockwise again.
+  Stay in max melee.
+zone:
+  area, label (4.3, 53.3)
+    drawn: circle at (4.3, 53.3) r 4.5
+    rule: 24 of 5041 grid points, #ab065c
+    made from the answers before
+spot: (4.3, 53.3)
+party: OT with you, H1 with you, H2 with you, M1 with you, M2 with you, R1 with you, R2 with you, MT with you
+drop: r 15.0, life 3.0
+
+### Step 4
+
+question: Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?
+answer [MT]:
+  Your fixed spot: relative NW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [OT]:
+  Your fixed spot: relative NE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [H1, H2, R1, R2]:
+  Any open spot. Healers and ranged have no fixed spread spot.
+  Keep away from the tank and melee spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M1]:
+  Your fixed spot: relative SW, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+answer [M2]:
+  Your fixed spot: relative SE, in max melee.
+  Tanks and melee have fixed spread spots.
+  Spread: the first spread's spots, turned with the boss.
+  His front is relative north.
+zone [MT]:
+  area, label (0.0, 50.0)
+    drawn: poly 362 points, area 56.5, box [0.0, 44.0, 6.0, 56.0], #3ef8ba
+    rule: 17 of 5041 grid points, #42aad2
+zone [OT]:
+  area, label (21.0, 28.8)
+    drawn: poly 361 points, area 99.5, box [16.1, 22.8, 27.0, 34.8], #62b0f7
+    rule: 26 of 5041 grid points, #898be8
+zone [H1]:
+  area, label (44.3, 26.7)
+    drawn: poly 110 points, area 473.8, box [0.0, 0.0, 21.0, 38.0], #2f840d
+    drawn: poly 182 points, area 3194.8, box [21.0, 0.0, 100.0, 50.0], #8eb077
+    drawn: poly 182 points, area 3194.8, box [21.0, 50.0, 100.0, 100.0], #c89164
+    drawn: poly 110 points, area 473.8, box [0.0, 62.0, 21.0, 100.0], #b3cdf7
+    rule: 1934 of 5041 grid points, #522eae
+    made from the answers before
+zone [H2]:
+  area, label (44.3, 73.3)
+    drawn: poly 110 points, area 473.8, box [0.0, 0.0, 21.0, 38.0], #2f840d
+    drawn: poly 182 points, area 3194.8, box [21.0, 0.0, 100.0, 50.0], #8eb077
+    drawn: poly 182 points, area 3194.8, box [21.0, 50.0, 100.0, 100.0], #c89164
+    drawn: poly 110 points, area 473.8, box [0.0, 62.0, 21.0, 100.0], #b3cdf7
+    rule: 1934 of 5041 grid points, #522eae
+    made from the answers before
+zone [M1]:
+  area, label (21.0, 71.2)
+    drawn: poly 361 points, area 113.1, box [15.0, 65.2, 27.0, 77.2], #f063f8
+    rule: 30 of 5041 grid points, #36ad9e
+zone [M2]:
+  area, label (42.2, 50.0)
+    drawn: poly 361 points, area 113.1, box [36.2, 44.0, 48.2, 56.0], #97dd2a
+    rule: 26 of 5041 grid points, #3844f8
+zone [R1]:
+  area, label (2.6, 25.8)
+    drawn: poly 110 points, area 473.8, box [0.0, 0.0, 21.0, 38.0], #2f840d
+    drawn: poly 182 points, area 3194.8, box [21.0, 0.0, 100.0, 50.0], #8eb077
+    drawn: poly 182 points, area 3194.8, box [21.0, 50.0, 100.0, 100.0], #c89164
+    drawn: poly 110 points, area 473.8, box [0.0, 62.0, 21.0, 100.0], #b3cdf7
+    rule: 1934 of 5041 grid points, #522eae
+    made from the answers before
+zone [R2]:
+  area, label (57.3, 65.8)
+    drawn: poly 110 points, area 473.8, box [0.0, 0.0, 21.0, 38.0], #2f840d
+    drawn: poly 182 points, area 3194.8, box [21.0, 0.0, 100.0, 50.0], #8eb077
+    drawn: poly 182 points, area 3194.8, box [21.0, 50.0, 100.0, 100.0], #c89164
+    drawn: poly 110 points, area 473.8, box [0.0, 62.0, 21.0, 100.0], #b3cdf7
+    rule: 1934 of 5041 grid points, #522eae
+    made from the answers before
+spot [MT]: (0.0, 50.0)
+spot [OT]: (21.0, 28.8)
+spot [H1]: (44.3, 26.7)
+spot [H2]: (44.3, 73.3)
+spot [M1]: (21.0, 71.2)
+spot [M2]: (42.2, 50.0)
+spot [R1]: (2.6, 25.8)
+spot [R2]: (57.3, 65.8)
+reveal [MT]:
+  aoe at (0.0, 50.0), r 15.0
+  aoe at (44.3, 26.7), r 15.0
+  aoe at (44.3, 73.3), r 15.0
+  aoe at (2.6, 25.8), r 15.0
+  aoe at (57.3, 65.8), r 15.0
+  aoe at (21.0, 28.8), r 15.0
+  aoe at (21.0, 71.2), r 15.0
+  aoe at (42.2, 50.0), r 15.0
+reveal [OT]:
+  aoe at (21.0, 28.8), r 15.0
+  aoe at (44.3, 26.7), r 15.0
+  aoe at (44.3, 73.3), r 15.0
+  aoe at (2.6, 25.8), r 15.0
+  aoe at (57.3, 65.8), r 15.0
+  aoe at (0.0, 50.0), r 15.0
+  aoe at (21.0, 71.2), r 15.0
+  aoe at (42.2, 50.0), r 15.0
+reveal [H1]:
+  aoe at (44.3, 26.7), r 15.0
+  aoe at (0.0, 50.0), r 15.0
+  aoe at (21.0, 28.8), r 15.0
+  aoe at (21.0, 71.2), r 15.0
+  aoe at (42.2, 50.0), r 15.0
+reveal [H2]:
+  aoe at (44.3, 73.3), r 15.0
+  aoe at (0.0, 50.0), r 15.0
+  aoe at (21.0, 28.8), r 15.0
+  aoe at (21.0, 71.2), r 15.0
+  aoe at (42.2, 50.0), r 15.0
+reveal [M1]:
+  aoe at (21.0, 71.2), r 15.0
+  aoe at (44.3, 26.7), r 15.0
+  aoe at (44.3, 73.3), r 15.0
+  aoe at (2.6, 25.8), r 15.0
+  aoe at (57.3, 65.8), r 15.0
+  aoe at (0.0, 50.0), r 15.0
+  aoe at (21.0, 28.8), r 15.0
+  aoe at (42.2, 50.0), r 15.0
+reveal [M2]:
+  aoe at (42.2, 50.0), r 15.0
+  aoe at (44.3, 26.7), r 15.0
+  aoe at (44.3, 73.3), r 15.0
+  aoe at (2.6, 25.8), r 15.0
+  aoe at (57.3, 65.8), r 15.0
+  aoe at (0.0, 50.0), r 15.0
+  aoe at (21.0, 28.8), r 15.0
+  aoe at (21.0, 71.2), r 15.0
+reveal [R1]:
+  aoe at (2.6, 25.8), r 15.0
+  aoe at (0.0, 50.0), r 15.0
+  aoe at (21.0, 28.8), r 15.0
+  aoe at (21.0, 71.2), r 15.0
+  aoe at (42.2, 50.0), r 15.0
+reveal [R2]:
+  aoe at (57.3, 65.8), r 15.0
+  aoe at (0.0, 50.0), r 15.0
+  aoe at (21.0, 28.8), r 15.0
+  aoe at (21.0, 71.2), r 15.0
+  aoe at (42.2, 50.0), r 15.0
+hits [MT]:
+  aoe at (44.3, 26.7), r 15.0
+  aoe at (44.3, 73.3), r 15.0
+  aoe at (2.6, 25.8), r 15.0
+  aoe at (57.3, 65.8), r 15.0
+  aoe at (21.0, 28.8), r 15.0
+  aoe at (21.0, 71.2), r 15.0
+  aoe at (42.2, 50.0), r 15.0
+hits [OT]:
+  aoe at (44.3, 26.7), r 15.0
+  aoe at (44.3, 73.3), r 15.0
+  aoe at (2.6, 25.8), r 15.0
+  aoe at (57.3, 65.8), r 15.0
+  aoe at (0.0, 50.0), r 15.0
+  aoe at (21.0, 71.2), r 15.0
+  aoe at (42.2, 50.0), r 15.0
+hits [H1, H2, R1, R2]:
+  aoe at (0.0, 50.0), r 15.0
+  aoe at (21.0, 28.8), r 15.0
+  aoe at (21.0, 71.2), r 15.0
+  aoe at (42.2, 50.0), r 15.0
+hits [M1]:
+  aoe at (44.3, 26.7), r 15.0
+  aoe at (44.3, 73.3), r 15.0
+  aoe at (2.6, 25.8), r 15.0
+  aoe at (57.3, 65.8), r 15.0
+  aoe at (0.0, 50.0), r 15.0
+  aoe at (21.0, 28.8), r 15.0
+  aoe at (42.2, 50.0), r 15.0
+hits [M2]:
+  aoe at (44.3, 26.7), r 15.0
+  aoe at (44.3, 73.3), r 15.0
+  aoe at (2.6, 25.8), r 15.0
+  aoe at (57.3, 65.8), r 15.0
+  aoe at (0.0, 50.0), r 15.0
+  aoe at (21.0, 28.8), r 15.0
+  aoe at (21.0, 71.2), r 15.0
+party: H1 (44.3, 26.7), H2 (44.3, 73.3), R1 (2.6, 25.8), R2 (57.3, 65.8), OT (21.0, 28.8), M1 (21.0, 71.2), M2 (42.2, 50.0), MT (0.0, 50.0)
+puddlesOff: yes
+early [MT]: [OT, M1, M2]
+early [OT]: [MT, M1, M2]
+early [H1, H2, R1, R2]: [MT, OT, M1, M2]
+early [M1]: [MT, OT, M2]
+early [M2]: [MT, OT, M1]
+spread: r 15.0

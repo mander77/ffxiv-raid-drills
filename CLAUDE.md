@@ -128,6 +128,7 @@ npm run check:bundle   # after the build: a first visit's JavaScript under its l
 npm run publish     # the owner: checks, then pushes the branch (see "How to publish")
 npm run wait-deploy -- <site> <bundle>   # waits until a deploy serves that bundle
 npm run import:sources   # every fight with a sources.json: downloads its pinned files, writes its generated files
+                         # (source.gen.ts: times, attack sizes, and each ability's BossMod components)
 npm run import:sources -- m10s   # one fight
 npm run check:sources    # fails if a generated file is out of date, then runs the source tests
                          # (and the cross-check of BossMod's state list against cactbot)
@@ -363,7 +364,7 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      test/lib/route.test.ts, of src/components/fight/CastBar.tsx is
                      test/components/fight/CastBar.test.tsx. The safety tests every fight must
                      pass are in test/data/fights/ itself (reveal, answers, spread, standing/, cards, lines,
-                     pictures, codes)
+                     pictures, codes, golden)
                      and in test/data/vocabulary.test.ts: each loops over FIGHT_DATA with
                      describe.each, so a fight added to FIGHTS runs through them with no test
                      change. Their checks are in test/safety.ts. The engine tests in test/lib/
@@ -413,7 +414,9 @@ test/                Vitest tests, in folders that mirror src/: the test of src/
                      each variant they miss), everyPattern (one code for each pattern a
                      random part can make) and eachOf (a loop over codes that names the code
                      when a test fails). test/zones.ts checks a step's zone (zoneOf,
-                     drawnMatchesRule). test/points.ts gives near and nearDrawn (two points
+                     drawnMatchesRule). test/golden.ts writes a drill as the text of the golden
+                     table (golden): each pattern by its rolls, then every role's steps.
+                     test/points.ts gives near and nearDrawn (two points
                      about the same). test/arena.tsx draws one arena piece and reads its shapes
                      (drawnPiece, polygonsOf, transformOf, arenaOnClock), for the arena tests of every
                      fight. test/m11sCodes.ts holds M11S's lists that reach every
@@ -617,6 +620,13 @@ rebase, run CI or approve a preview again when `main` moves.
   player stands, so one would hide the other. Fix the positions (a stack spot, `stackSpot`;
   `clearOf`) or ask the owner about a spot. Never move marks in the drawing: a player who stands
   still never moves.
+- `test/data/fights/golden.test.ts` is the golden table: what every drill builds today, in files
+  a person can read (`test/data/fights/__golden__/<fight>/<drill>.txt`). For each pattern and each
+  role: each step's text, zone, correct spot, reveal, hits and party. A pattern is named by its
+  rolls (what its random parts came out as), not by its code, and the test finds each one in
+  whichever code builds it now. A change to a mechanic shows there line by line: read the diff,
+  and accept it with `npx vitest run test/data/fights/golden.test.ts -u` only when every changed
+  line is meant. Never edit the files by hand.
 - `test/data/fights/reveal.test.ts` fails, for every fight, when anything a step shows on the click (its `reveal`, `revealOnSpot`
   or `hits`) is already on the arena while the step is asked: in the scene's `overlays` or in a
   `cue` of that step or an earlier one. Draw it in `reveal`, never as a cue.

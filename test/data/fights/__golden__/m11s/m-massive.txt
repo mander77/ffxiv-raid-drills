@@ -1,0 +1,3570 @@
+# m-massive: Massive Meteor
+
+What this mechanic builds today, written by test/data/fights/golden.test.ts. Never edit it by hand.
+Each pattern is named by its rolls. A step's spot is the one the safety tests answer with.
+Numbers are arena units to 0.1. A changed line here is a changed zone, spot, piece or text.
+
+## Pattern 1
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 95.0), M1 (-10.0, 87.0), M2 (110.0, 87.0), R1 (-10.0, 5.0), R2 (110.0, 13.0), MT (-10.0, 13.0)
+  platforms: nothing
+  headMark: on at (-7.0, 92.0), t mark, label H1, you no, n 5.0
+  party start: MT (-10.0, 5.0), H1 (-10.0, 87.0), H2 (110.0, 87.0), M1 (-10.0, 13.0), M2 (110.0, 95.0), R1 (-10.0, 95.0), R2 (110.0, 5.0), OT (110.0, 13.0)
+  headMark: on at (107.0, 92.0), t mark, label H2, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H2 (110.0, 95.0), M1 (-10.0, 13.0), M2 (110.0, 87.0), R1 (-10.0, 95.0), R2 (110.0, 13.0), H1 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 13.0), H1 (-10.0, 87.0), M1 (-10.0, 13.0), M2 (110.0, 95.0), R1 (-10.0, 95.0), R2 (110.0, 5.0), H2 (107.0, 92.0)
+  headMark: on at (107.0, 92.0), t mark, label H2, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 13.0), H2 (110.0, 95.0), M2 (110.0, 87.0), R1 (-10.0, 95.0), R2 (110.0, 13.0), M1 (-10.0, 87.0)
+  headMark: on at (-7.0, 8.0), t mark, label H1, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 13.0), H1 (-10.0, 87.0), H2 (110.0, 95.0), M1 (-10.0, 13.0), R1 (-10.0, 95.0), R2 (110.0, 5.0), M2 (110.0, 87.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 87.0), H2 (110.0, 95.0), M1 (-10.0, 95.0), M2 (110.0, 87.0), R2 (110.0, 13.0), R1 (-10.0, 13.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 87.0), H1 (-10.0, 87.0), H2 (110.0, 95.0), M1 (-10.0, 13.0), M2 (110.0, 5.0), R1 (-10.0, 95.0), R2 (110.0, 13.0)
+
+### Scene
+
+setup [MT, M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  H1 has the stack marker.
+setup [OT, M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  H2 has the stack marker.
+setup [H1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [H2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, M1, R1]: (110.0, 5.0)
+party start OT [OT, H2, M2]: (110.0, 13.0)
+party start OT [R2]: (110.0, 87.0)
+party start H1 [MT]: (-10.0, 95.0)
+party start H1 [OT, H2, M2, R1, R2]: (-10.0, 87.0)
+party start H1 [H1]: (-7.0, 92.0)
+party start H1 [M1]: (-10.0, 13.0)
+party start H2 [MT, H1, M1, M2, R1, R2]: (110.0, 95.0)
+party start H2 [OT]: (110.0, 87.0)
+party start H2 [H2]: (107.0, 92.0)
+party start M1 [MT, M1]: (-10.0, 87.0)
+party start M1 [OT, H1, H2, M2, R2]: (-10.0, 13.0)
+party start M1 [R1]: (-10.0, 95.0)
+party start M2 [MT, H1, M1, M2, R1]: (110.0, 87.0)
+party start M2 [OT, H2]: (110.0, 95.0)
+party start M2 [R2]: (110.0, 5.0)
+party start R1 [MT]: (-10.0, 5.0)
+party start R1 [OT, H1, H2, M1, M2, R2]: (-10.0, 95.0)
+party start R1 [R1]: (-10.0, 13.0)
+party start R2 [MT, H1, M1, R1, R2]: (110.0, 13.0)
+party start R2 [OT, H2, M2]: (110.0, 5.0)
+party start MT [MT]: (-10.0, 13.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 5.0)
+platforms: nothing
+headMark [MT, R1]: on at (-7.0, 92.0), t mark, label H1, you no, n 5.0
+headMark [OT, M2, R2]: on at (107.0, 92.0), t mark, label H2, you no, n 5.0
+headMark [H1]: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+headMark [H2]: on at (107.0, 92.0), t mark, label H2, you yes, n 5.0
+headMark [M1]: on at (-7.0, 8.0), t mark, label H1, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT, M1, R1]:
+  aoe at (33.4, 51.5), r 15.0
+  stackMark at (33.4, 51.5), n 5.0
+reveal [OT, M2, R2]:
+  aoe at (71.8, 53.7), r 15.0
+  stackMark at (71.8, 53.7), n 5.0
+reveal [H1]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [H2]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
+party H1 [MT, M1, R1]: with you
+party H1 [OT, H2, M2, R2]: (33.4, 51.5)
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT, M2, R2]: with you
+party M1 [MT, H1, R1]: with you
+party M1 [OT, H2, M2, R2]: (28.2, 53.7)
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2, R2]: with you
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party R2 [MT, H1, M1, R1]: (68.7, 46.3)
+party R2 [OT, H2, M2]: with you
+party MT [OT, H2, M2, R2]: (31.3, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 2
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (-10.0, 95.0), H1 (110.0, 5.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), M2 (-10.0, 5.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), MT (107.0, 92.0)
+  platforms: nothing
+  headMark: on at (107.0, 92.0), t mark, label MT, you yes, n 5.0
+  party start: MT (110.0, 95.0), H1 (110.0, 5.0), H2 (110.0, 13.0), M1 (-10.0, 87.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (-10.0, 5.0), OT (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label OT, you yes, n 5.0
+  party start: MT (110.0, 95.0), OT (-10.0, 95.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), M2 (-10.0, 5.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), H1 (110.0, 5.0)
+  headMark: on at (107.0, 92.0), t mark, label MT, you no, n 5.0
+  party start: MT (110.0, 95.0), OT (110.0, 13.0), H1 (110.0, 5.0), M1 (-10.0, 87.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (-10.0, 95.0), H2 (-7.0, 8.0)
+  headMark: on at (-7.0, 8.0), t mark, label H2, you yes, n 5.0
+  party start: MT (110.0, 95.0), OT (-10.0, 95.0), H1 (-10.0, 87.0), H2 (110.0, 87.0), M2 (-10.0, 5.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), M1 (110.0, 5.0)
+  party start: MT (110.0, 95.0), OT (110.0, 13.0), H1 (110.0, 5.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), R1 (-10.0, 13.0), R2 (-10.0, 95.0), M2 (-10.0, 5.0)
+  headMark: on at (-7.0, 92.0), t mark, label M1, you no, n 5.0
+  party start: MT (110.0, 5.0), OT (-10.0, 95.0), H1 (-10.0, 13.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), M2 (-10.0, 5.0), R2 (110.0, 13.0), R1 (110.0, 95.0)
+  headMark: on at (107.0, 8.0), t mark, label MT, you no, n 5.0
+  party start: MT (110.0, 95.0), OT (110.0, 13.0), H1 (110.0, 5.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), M2 (-10.0, 5.0), R1 (-10.0, 13.0), R2 (-10.0, 95.0)
+
+### Scene
+
+setup [MT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [OT, H2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [H1, M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  MT has the stack marker.
+setup [M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  M1 has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, M1, R1]: (-10.0, 95.0)
+party start OT [OT]: (-7.0, 92.0)
+party start OT [H2, M2, R2]: (110.0, 13.0)
+party start H1 [MT, OT, H1, H2, M2, R2]: (110.0, 5.0)
+party start H1 [M1]: (-10.0, 87.0)
+party start H1 [R1]: (-10.0, 13.0)
+party start H2 [MT, H1, M1, M2, R1, R2]: (110.0, 87.0)
+party start H2 [OT]: (110.0, 13.0)
+party start H2 [H2]: (-7.0, 8.0)
+party start M1 [MT, OT, H1, H2, M2, R1, R2]: (-10.0, 87.0)
+party start M1 [M1]: (110.0, 5.0)
+party start M2 [MT, H1, M1, M2, R1, R2]: (-10.0, 5.0)
+party start M2 [OT, H2]: (110.0, 87.0)
+party start R1 [MT, OT, H1, H2, M1, M2, R2]: (-10.0, 13.0)
+party start R1 [R1]: (110.0, 95.0)
+party start R2 [MT, H1, M1, R1]: (110.0, 13.0)
+party start R2 [OT]: (-10.0, 5.0)
+party start R2 [H2, M2, R2]: (-10.0, 95.0)
+party start MT [MT]: (107.0, 92.0)
+party start MT [OT, H1, H2, M1, M2, R2]: (110.0, 95.0)
+party start MT [R1]: (110.0, 5.0)
+platforms: nothing
+headMark [MT]: on at (107.0, 92.0), t mark, label MT, you yes, n 5.0
+headMark [OT]: on at (-7.0, 92.0), t mark, label OT, you yes, n 5.0
+headMark [H1, M1]: on at (107.0, 92.0), t mark, label MT, you no, n 5.0
+headMark [H2]: on at (-7.0, 8.0), t mark, label H2, you yes, n 5.0
+headMark [M2, R2]: on at (-7.0, 92.0), t mark, label M1, you no, n 5.0
+headMark [R1]: on at (107.0, 8.0), t mark, label MT, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
+zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
+spot [MT, H1, M1, R1]: (70.3, 50.0)
+spot [OT, H2, M2, R2]: (29.8, 50.0)
+reveal [MT]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [OT, H2]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [H1, M1, R1]:
+  aoe at (71.8, 46.3), r 15.0
+  stackMark at (71.8, 46.3), n 5.0
+reveal [M2, R2]:
+  aoe at (28.2, 53.7), r 15.0
+  stackMark at (28.2, 53.7), n 5.0
+party OT [MT, H1, M1, R1]: (33.4, 48.5)
+party OT [H2, M2, R2]: (73.9, 48.5)
+party H1 [MT]: with you
+party H1 [OT, H2, M2, R2]: (73.9, 51.5)
+party H1 [M1, R1]: (33.4, 51.5)
+party H2 [MT, H1, M1, R1]: with you
+party H2 [OT, M2, R2]: (71.8, 53.7)
+party M1 [MT, H1, R1]: (28.2, 53.7)
+party M1 [OT, H2, M2, R2]: with you
+party M2 [MT, H1, M1, R1]: (26.1, 51.5)
+party M2 [OT, H2]: (66.6, 51.5)
+party M2 [R2]: with you
+party R1 [MT, H1, M1]: (26.1, 48.5)
+party R1 [OT, H2, M2, R2]: with you
+party: R2 with you
+party MT [OT, H2, M2, R2]: (71.8, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 3
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 87.0), M1 (-10.0, 5.0), M2 (110.0, 95.0), R1 (-10.0, 87.0), R2 (110.0, 13.0), MT (-10.0, 13.0)
+  platforms: nothing
+  headMark: on at (-7.0, 92.0), t mark, label R1, you no, n 5.0
+  party start: MT (-10.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 95.0), M1 (-10.0, 87.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (110.0, 5.0), OT (110.0, 13.0)
+  headMark: on at (107.0, 8.0), t mark, label R2, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H2 (110.0, 87.0), M1 (-10.0, 95.0), M2 (110.0, 95.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), H1 (-10.0, 87.0)
+  headMark: on at (-7.0, 8.0), t mark, label R1, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 95.0), M1 (-10.0, 87.0), M2 (110.0, 13.0), R1 (-10.0, 13.0), R2 (110.0, 95.0), H2 (110.0, 87.0)
+  headMark: on at (107.0, 92.0), t mark, label R2, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 87.0), M2 (110.0, 95.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), M1 (-10.0, 87.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 13.0), M1 (-10.0, 87.0), R1 (-10.0, 13.0), R2 (110.0, 95.0), M2 (110.0, 87.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), M2 (110.0, 95.0), R2 (110.0, 13.0), R1 (-7.0, 8.0)
+  headMark: on at (-7.0, 8.0), t mark, label R1, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), M2 (110.0, 95.0), R1 (-10.0, 13.0), R2 (107.0, 8.0)
+  headMark: on at (107.0, 8.0), t mark, label R2, you yes, n 5.0
+
+### Scene
+
+setup [MT, H1, M1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  R1 has the stack marker.
+setup [OT, H2, M2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  R2 has the stack marker.
+setup [R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, H2, M1, M2, R1, R2]: (110.0, 5.0)
+party start OT [OT]: (110.0, 13.0)
+party start H1 [MT, OT, H2, M1, M2, R1, R2]: (-10.0, 95.0)
+party start H1 [H1]: (-10.0, 87.0)
+party start H2 [MT, H1, H2, M1, R1, R2]: (110.0, 87.0)
+party start H2 [OT]: (110.0, 95.0)
+party start H2 [M2]: (110.0, 13.0)
+party start M1 [MT]: (-10.0, 5.0)
+party start M1 [OT, H2, M1, M2, R1, R2]: (-10.0, 87.0)
+party start M1 [H1]: (-10.0, 95.0)
+party start M2 [MT, H1, M1, R1, R2]: (110.0, 95.0)
+party start M2 [OT, M2]: (110.0, 87.0)
+party start M2 [H2]: (110.0, 13.0)
+party start R1 [MT]: (-10.0, 87.0)
+party start R1 [OT, H1, H2, M1, M2, R2]: (-10.0, 13.0)
+party start R1 [R1]: (-7.0, 8.0)
+party start R2 [MT, H1, M1, R1]: (110.0, 13.0)
+party start R2 [OT]: (110.0, 5.0)
+party start R2 [H2, M2]: (110.0, 95.0)
+party start R2 [R2]: (107.0, 8.0)
+party start MT [MT]: (-10.0, 13.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 5.0)
+platforms: nothing
+headMark [MT]: on at (-7.0, 92.0), t mark, label R1, you no, n 5.0
+headMark [OT]: on at (107.0, 8.0), t mark, label R2, you no, n 5.0
+headMark [H1, M1]: on at (-7.0, 8.0), t mark, label R1, you no, n 5.0
+headMark [H2, M2]: on at (107.0, 92.0), t mark, label R2, you no, n 5.0
+headMark [R1]: on at (-7.0, 8.0), t mark, label R1, you yes, n 5.0
+headMark [R2]: on at (107.0, 8.0), t mark, label R2, you yes, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT, H1, M1]:
+  aoe at (26.1, 48.5), r 15.0
+  stackMark at (26.1, 48.5), n 5.0
+reveal [OT, H2, M2]:
+  aoe at (68.7, 46.3), r 15.0
+  stackMark at (68.7, 46.3), n 5.0
+reveal [R1]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [R2]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
+party H1 [MT, M1, R1]: with you
+party H1 [OT, H2, M2, R2]: (33.4, 51.5)
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT, M2, R2]: with you
+party M1 [MT, H1, R1]: with you
+party M1 [OT, H2, M2, R2]: (28.2, 53.7)
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2, R2]: with you
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party R2 [MT, H1, M1, R1]: (68.7, 46.3)
+party R2 [OT, H2, M2]: with you
+party MT [OT, H2, M2, R2]: (31.3, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 4
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (-10.0, 5.0), M1 (110.0, 13.0), M2 (-10.0, 13.0), R1 (110.0, 95.0), R2 (-10.0, 87.0), MT (110.0, 87.0)
+  platforms: nothing
+  headMark: on at (107.0, 8.0), t mark, label M1, you no, n 5.0
+  party start: MT (-10.0, 5.0), H1 (110.0, 13.0), H2 (110.0, 95.0), M1 (110.0, 87.0), M2 (-10.0, 95.0), R1 (110.0, 5.0), R2 (-10.0, 13.0), OT (-10.0, 87.0)
+  headMark: on at (-7.0, 92.0), t mark, label M2, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H2 (-10.0, 95.0), M1 (110.0, 87.0), M2 (-10.0, 13.0), R1 (110.0, 95.0), R2 (-10.0, 87.0), H1 (110.0, 13.0)
+  headMark: on at (107.0, 92.0), t mark, label M1, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (110.0, 13.0), M1 (110.0, 87.0), M2 (-10.0, 95.0), R1 (110.0, 95.0), R2 (-10.0, 87.0), H2 (-10.0, 13.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (110.0, 87.0), H2 (-10.0, 95.0), M2 (-10.0, 13.0), R1 (110.0, 95.0), R2 (-10.0, 87.0), M1 (107.0, 8.0)
+  headMark: on at (107.0, 8.0), t mark, label M1, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (110.0, 13.0), H2 (-10.0, 95.0), M1 (110.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 87.0), M2 (-7.0, 8.0)
+  headMark: on at (-7.0, 8.0), t mark, label M2, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (110.0, 13.0), H2 (-10.0, 95.0), M1 (110.0, 95.0), M2 (-10.0, 13.0), R2 (-10.0, 87.0), R1 (110.0, 87.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (110.0, 13.0), H2 (-10.0, 95.0), M1 (110.0, 87.0), M2 (-10.0, 13.0), R1 (110.0, 95.0), R2 (-10.0, 87.0)
+  headMark: on at (-7.0, 8.0), t mark, label M2, you no, n 5.0
+
+### Scene
+
+setup [MT, H1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  M1 has the stack marker.
+setup [OT, H2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  M2 has the stack marker.
+setup [M1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [M2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, H2, M1, M2, R1, R2]: (110.0, 5.0)
+party start OT [OT]: (-10.0, 87.0)
+party start H1 [MT]: (-10.0, 95.0)
+party start H1 [OT, H1, H2, M2, R1, R2]: (110.0, 13.0)
+party start H1 [M1]: (110.0, 87.0)
+party start H2 [MT]: (-10.0, 5.0)
+party start H2 [OT]: (110.0, 95.0)
+party start H2 [H1, M1, M2, R1, R2]: (-10.0, 95.0)
+party start H2 [H2]: (-10.0, 13.0)
+party start M1 [MT]: (110.0, 13.0)
+party start M1 [OT, H1, H2, M2, R2]: (110.0, 87.0)
+party start M1 [M1]: (107.0, 8.0)
+party start M1 [R1]: (110.0, 95.0)
+party start M2 [MT, H1, M1, R1, R2]: (-10.0, 13.0)
+party start M2 [OT, H2]: (-10.0, 95.0)
+party start M2 [M2]: (-7.0, 8.0)
+party start R1 [MT, H1, H2, M1, M2, R2]: (110.0, 95.0)
+party start R1 [OT]: (110.0, 5.0)
+party start R1 [R1]: (110.0, 87.0)
+party start R2 [MT, H1, H2, M1, M2, R1, R2]: (-10.0, 87.0)
+party start R2 [OT]: (-10.0, 13.0)
+party start MT [MT]: (110.0, 87.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 5.0)
+platforms: nothing
+headMark [MT]: on at (107.0, 8.0), t mark, label M1, you no, n 5.0
+headMark [OT, H2]: on at (-7.0, 92.0), t mark, label M2, you no, n 5.0
+headMark [H1, R1]: on at (107.0, 92.0), t mark, label M1, you no, n 5.0
+headMark [M1]: on at (107.0, 8.0), t mark, label M1, you yes, n 5.0
+headMark [M2]: on at (-7.0, 8.0), t mark, label M2, you yes, n 5.0
+headMark [R2]: on at (-7.0, 8.0), t mark, label M2, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
+zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
+spot [MT, H1, M1, R1]: (70.3, 50.0)
+spot [OT, H2, M2, R2]: (29.8, 50.0)
+reveal [MT, H1, R1]:
+  aoe at (68.7, 53.7), r 15.0
+  stackMark at (68.7, 53.7), n 5.0
+reveal [OT, H2, R2]:
+  aoe at (26.1, 51.5), r 15.0
+  stackMark at (26.1, 51.5), n 5.0
+reveal [M1]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [M2]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (73.9, 48.5)
+party H1 [MT]: (33.4, 51.5)
+party H1 [OT, H2, M2, R2]: (73.9, 51.5)
+party H1 [M1, R1]: with you
+party H2 [MT, H1, M1, R1]: (31.3, 53.7)
+party H2 [OT]: (71.8, 53.7)
+party H2 [M2, R2]: with you
+party M1 [MT, H1, R1]: with you
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party M2 [MT, H1, M1, R1]: (26.1, 51.5)
+party M2 [OT, H2, R2]: with you
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (66.6, 48.5)
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: with you
+party MT [OT, H2, M2, R2]: with you
+party MT [H1, M1, R1]: (31.3, 46.3)
+
+## Pattern 5
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 13.0), H1 (-10.0, 87.0), H2 (-10.0, 5.0), M1 (110.0, 5.0), M2 (-10.0, 13.0), R1 (110.0, 87.0), R2 (-10.0, 95.0), MT (107.0, 92.0)
+  platforms: nothing
+  headMark: on at (107.0, 92.0), t mark, label MT, you yes, n 5.0
+  party start: MT (-10.0, 13.0), H1 (110.0, 5.0), H2 (110.0, 87.0), M1 (110.0, 13.0), M2 (-10.0, 5.0), R1 (110.0, 95.0), R2 (-10.0, 87.0), OT (-10.0, 95.0)
+  headMark: on at (-7.0, 8.0), t mark, label MT, you no, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 13.0), H2 (-10.0, 5.0), M1 (110.0, 5.0), M2 (-10.0, 87.0), R1 (110.0, 87.0), R2 (-10.0, 95.0), H1 (110.0, 95.0)
+  headMark: on at (107.0, 8.0), t mark, label OT, you no, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 87.0), H1 (110.0, 5.0), M1 (110.0, 13.0), M2 (-10.0, 5.0), R1 (110.0, 95.0), R2 (-10.0, 87.0), H2 (-10.0, 95.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 13.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M2 (-10.0, 87.0), R1 (110.0, 87.0), R2 (-10.0, 95.0), M1 (110.0, 95.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 87.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M1 (110.0, 13.0), R1 (110.0, 95.0), R2 (-10.0, 87.0), M2 (-10.0, 95.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 87.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M1 (110.0, 13.0), M2 (-10.0, 87.0), R2 (-10.0, 95.0), R1 (110.0, 95.0)
+  headMark: on at (107.0, 92.0), t mark, label OT, you no, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 87.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M1 (110.0, 13.0), M2 (-10.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 95.0)
+
+### Scene
+
+setup [MT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [OT, H2, M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  MT has the stack marker.
+setup [H1, M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  OT has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, M1]: (110.0, 13.0)
+party start OT [OT]: (-10.0, 95.0)
+party start OT [H2, M2, R1, R2]: (110.0, 87.0)
+party start H1 [MT]: (-10.0, 87.0)
+party start H1 [OT, H2, M1, M2, R1, R2]: (110.0, 5.0)
+party start H1 [H1]: (110.0, 95.0)
+party start H2 [MT, H1, M1, M2, R1, R2]: (-10.0, 5.0)
+party start H2 [OT]: (110.0, 87.0)
+party start H2 [H2]: (-10.0, 95.0)
+party start M1 [MT, H1]: (110.0, 5.0)
+party start M1 [OT, H2, M2, R1, R2]: (110.0, 13.0)
+party start M1 [M1]: (110.0, 95.0)
+party start M2 [MT]: (-10.0, 13.0)
+party start M2 [OT, H2]: (-10.0, 5.0)
+party start M2 [H1, M1, R1, R2]: (-10.0, 87.0)
+party start M2 [M2]: (-10.0, 95.0)
+party start R1 [MT, H1, M1]: (110.0, 87.0)
+party start R1 [OT, H2, M2, R1, R2]: (110.0, 95.0)
+party start R2 [MT, H1, M1, R1, R2]: (-10.0, 95.0)
+party start R2 [OT, H2, M2]: (-10.0, 87.0)
+party start MT [MT]: (107.0, 92.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 13.0)
+platforms: nothing
+headMark [MT]: on at (107.0, 92.0), t mark, label MT, you yes, n 5.0
+headMark [OT, H2, M2, R2]: on at (-7.0, 8.0), t mark, label MT, you no, n 5.0
+headMark [H1, M1]: on at (107.0, 8.0), t mark, label OT, you no, n 5.0
+headMark [R1]: on at (107.0, 92.0), t mark, label OT, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
+zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
+spot [MT, H1, M1, R1]: (70.3, 50.0)
+spot [OT, H2, M2, R2]: (29.8, 50.0)
+reveal [MT]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [OT, H2, M2, R2]:
+  aoe at (31.3, 46.3), r 15.0
+  stackMark at (31.3, 46.3), n 5.0
+reveal [H1, M1, R1]:
+  aoe at (73.9, 48.5), r 15.0
+  stackMark at (73.9, 48.5), n 5.0
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (73.9, 48.5)
+party H1 [MT]: (33.4, 51.5)
+party H1 [OT, H2, M2, R2]: (73.9, 51.5)
+party H1 [M1, R1]: with you
+party H2 [MT, H1, M1, R1]: (31.3, 53.7)
+party H2 [OT]: (71.8, 53.7)
+party H2 [M2, R2]: with you
+party M1 [MT, H1, R1]: with you
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party M2 [MT, H1, M1, R1]: (26.1, 51.5)
+party M2 [OT, H2, R2]: with you
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (66.6, 48.5)
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: with you
+party MT [OT, H2, M2, R2]: with you
+party MT [H1, M1, R1]: (31.3, 46.3)
+
+## Pattern 6
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), M2 (110.0, 95.0), R1 (-10.0, 5.0), R2 (110.0, 13.0), MT (-10.0, 13.0)
+  platforms: nothing
+  headMark: on at (-7.0, 8.0), t mark, label R1, you no, n 5.0
+  party start: MT (-10.0, 5.0), H1 (-10.0, 87.0), H2 (110.0, 87.0), M1 (-10.0, 13.0), M2 (110.0, 95.0), R1 (-10.0, 95.0), R2 (110.0, 5.0), OT (110.0, 13.0)
+  headMark: on at (107.0, 8.0), t mark, label R2, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H2 (110.0, 87.0), M1 (-10.0, 13.0), M2 (110.0, 95.0), R1 (-10.0, 95.0), R2 (110.0, 13.0), H1 (-10.0, 87.0)
+  headMark: on at (-7.0, 92.0), t mark, label R1, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 13.0), H1 (-10.0, 87.0), M1 (-10.0, 13.0), M2 (110.0, 95.0), R1 (-10.0, 95.0), R2 (110.0, 5.0), H2 (110.0, 87.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 13.0), H2 (110.0, 87.0), M2 (110.0, 95.0), R1 (-10.0, 95.0), R2 (110.0, 13.0), M1 (-10.0, 87.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 13.0), H1 (-10.0, 87.0), H2 (110.0, 95.0), M1 (-10.0, 13.0), R1 (-10.0, 95.0), R2 (110.0, 5.0), M2 (110.0, 87.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 87.0), H2 (110.0, 87.0), M1 (-10.0, 95.0), M2 (110.0, 95.0), R2 (110.0, 13.0), R1 (-7.0, 8.0)
+  headMark: on at (-7.0, 8.0), t mark, label R1, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 87.0), H1 (-10.0, 87.0), H2 (110.0, 95.0), M1 (-10.0, 13.0), M2 (110.0, 5.0), R1 (-10.0, 95.0), R2 (107.0, 8.0)
+  headMark: on at (107.0, 8.0), t mark, label R2, you yes, n 5.0
+
+### Scene
+
+setup [MT, H1, M1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  R1 has the stack marker.
+setup [OT, H2, M2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  R2 has the stack marker.
+setup [R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, M1, R1]: (110.0, 5.0)
+party start OT [OT, H2, M2]: (110.0, 13.0)
+party start OT [R2]: (110.0, 87.0)
+party start H1 [MT]: (-10.0, 95.0)
+party start H1 [OT, H1, H2, M2, R1, R2]: (-10.0, 87.0)
+party start H1 [M1]: (-10.0, 13.0)
+party start H2 [MT, OT, H1, H2, M1, R1]: (110.0, 87.0)
+party start H2 [M2, R2]: (110.0, 95.0)
+party start M1 [MT, M1]: (-10.0, 87.0)
+party start M1 [OT, H1, H2, M2, R2]: (-10.0, 13.0)
+party start M1 [R1]: (-10.0, 95.0)
+party start M2 [MT, OT, H1, H2, M1, R1]: (110.0, 95.0)
+party start M2 [M2]: (110.0, 87.0)
+party start M2 [R2]: (110.0, 5.0)
+party start R1 [MT]: (-10.0, 5.0)
+party start R1 [OT, H1, H2, M1, M2, R2]: (-10.0, 95.0)
+party start R1 [R1]: (-7.0, 8.0)
+party start R2 [MT, H1, M1, R1]: (110.0, 13.0)
+party start R2 [OT, H2, M2]: (110.0, 5.0)
+party start R2 [R2]: (107.0, 8.0)
+party start MT [MT]: (-10.0, 13.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 5.0)
+platforms: nothing
+headMark [MT]: on at (-7.0, 8.0), t mark, label R1, you no, n 5.0
+headMark [OT, H2, M2]: on at (107.0, 8.0), t mark, label R2, you no, n 5.0
+headMark [H1, M1]: on at (-7.0, 92.0), t mark, label R1, you no, n 5.0
+headMark [R1]: on at (-7.0, 8.0), t mark, label R1, you yes, n 5.0
+headMark [R2]: on at (107.0, 8.0), t mark, label R2, you yes, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT, H1, M1]:
+  aoe at (26.1, 48.5), r 15.0
+  stackMark at (26.1, 48.5), n 5.0
+reveal [OT, H2, M2]:
+  aoe at (68.7, 46.3), r 15.0
+  stackMark at (68.7, 46.3), n 5.0
+reveal [R1]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [R2]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
+party H1 [MT, M1, R1]: with you
+party H1 [OT, H2, M2, R2]: (33.4, 51.5)
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT, M2, R2]: with you
+party M1 [MT, H1, R1]: with you
+party M1 [OT, H2, M2, R2]: (28.2, 53.7)
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2, R2]: with you
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party R2 [MT, H1, M1, R1]: (68.7, 46.3)
+party R2 [OT, H2, M2]: with you
+party MT [OT, H2, M2, R2]: (31.3, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 7
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 5.0), H1 (110.0, 95.0), H2 (110.0, 13.0), M1 (-10.0, 87.0), M2 (-10.0, 13.0), R1 (110.0, 87.0), R2 (-10.0, 95.0), MT (-7.0, 8.0)
+  platforms: nothing
+  headMark: on at (-7.0, 8.0), t mark, label MT, you yes, n 5.0
+  party start: MT (-10.0, 5.0), H1 (110.0, 95.0), H2 (-10.0, 95.0), M1 (-10.0, 87.0), M2 (110.0, 13.0), R1 (110.0, 87.0), R2 (-10.0, 13.0), OT (107.0, 8.0)
+  headMark: on at (107.0, 8.0), t mark, label OT, you yes, n 5.0
+  party start: MT (110.0, 95.0), OT (110.0, 5.0), H2 (110.0, 13.0), M1 (-10.0, 87.0), M2 (-10.0, 13.0), R1 (110.0, 87.0), R2 (-10.0, 5.0), H1 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (-10.0, 95.0), H1 (110.0, 5.0), M1 (-10.0, 87.0), M2 (110.0, 13.0), R1 (110.0, 87.0), R2 (-10.0, 13.0), H2 (110.0, 95.0)
+  headMark: on at (107.0, 8.0), t mark, label H1, you no, n 5.0
+  party start: MT (110.0, 95.0), OT (110.0, 5.0), H1 (-10.0, 87.0), H2 (110.0, 13.0), M2 (-10.0, 13.0), R1 (110.0, 87.0), R2 (-10.0, 5.0), M1 (-10.0, 95.0)
+  headMark: on at (-7.0, 92.0), t mark, label H1, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (-10.0, 95.0), H1 (110.0, 5.0), H2 (110.0, 13.0), M1 (-10.0, 87.0), R1 (110.0, 87.0), R2 (-10.0, 13.0), M2 (110.0, 95.0)
+  party start: MT (110.0, 5.0), OT (110.0, 95.0), H1 (-10.0, 87.0), H2 (110.0, 87.0), M1 (110.0, 13.0), M2 (-10.0, 13.0), R2 (-10.0, 95.0), R1 (-10.0, 5.0)
+  party start: MT (-10.0, 5.0), OT (-10.0, 95.0), H1 (110.0, 95.0), H2 (110.0, 13.0), M1 (-10.0, 87.0), M2 (-10.0, 13.0), R1 (110.0, 87.0), R2 (110.0, 5.0)
+  headMark: on at (107.0, 92.0), t mark, label H1, you no, n 5.0
+
+### Scene
+
+setup [MT, H1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [OT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [H2, M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  H1 has the stack marker.
+setup [M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  H1 has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, M1]: (110.0, 5.0)
+party start OT [OT]: (107.0, 8.0)
+party start OT [H2, M2, R2]: (-10.0, 95.0)
+party start OT [R1]: (110.0, 95.0)
+party start H1 [MT, OT, R2]: (110.0, 95.0)
+party start H1 [H1]: (-7.0, 92.0)
+party start H1 [H2, M2]: (110.0, 5.0)
+party start H1 [M1, R1]: (-10.0, 87.0)
+party start H2 [MT, H1, M1, M2, R2]: (110.0, 13.0)
+party start H2 [OT]: (-10.0, 95.0)
+party start H2 [H2]: (110.0, 95.0)
+party start H2 [R1]: (110.0, 87.0)
+party start M1 [MT, OT, H1, H2, M2, R2]: (-10.0, 87.0)
+party start M1 [M1]: (-10.0, 95.0)
+party start M1 [R1]: (110.0, 13.0)
+party start M2 [MT, H1, M1, R1, R2]: (-10.0, 13.0)
+party start M2 [OT, H2]: (110.0, 13.0)
+party start M2 [M2]: (110.0, 95.0)
+party start R1 [MT, OT, H1, H2, M1, M2, R2]: (110.0, 87.0)
+party start R1 [R1]: (-10.0, 5.0)
+party start R2 [MT, R1]: (-10.0, 95.0)
+party start R2 [OT, H2, M2]: (-10.0, 13.0)
+party start R2 [H1, M1]: (-10.0, 5.0)
+party start R2 [R2]: (110.0, 5.0)
+party start MT [MT]: (-7.0, 8.0)
+party start MT [OT, H2, M2, R2]: (-10.0, 5.0)
+party start MT [H1, M1]: (110.0, 95.0)
+party start MT [R1]: (110.0, 5.0)
+platforms: nothing
+headMark [MT]: on at (-7.0, 8.0), t mark, label MT, you yes, n 5.0
+headMark [OT]: on at (107.0, 8.0), t mark, label OT, you yes, n 5.0
+headMark [H1]: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+headMark [H2, M2]: on at (107.0, 8.0), t mark, label H1, you no, n 5.0
+headMark [M1, R1]: on at (-7.0, 92.0), t mark, label H1, you no, n 5.0
+headMark [R2]: on at (107.0, 92.0), t mark, label H1, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT, H1]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [OT]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [H2, M2, R2]:
+  aoe at (73.9, 51.5), r 15.0
+  stackMark at (73.9, 51.5), n 5.0
+reveal [M1, R1]:
+  aoe at (33.4, 51.5), r 15.0
+  stackMark at (33.4, 51.5), n 5.0
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: (33.4, 48.5)
+party H1 [MT]: (73.9, 51.5)
+party H1 [OT, H2, M1, M2, R1, R2]: with you
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT]: (31.3, 53.7)
+party H2 [M2, R2]: with you
+party M1 [MT, H1]: with you
+party M1 [OT, H2, M2, R2]: (28.2, 53.7)
+party M1 [R1]: (68.7, 53.7)
+party M2 [MT, OT, H1, H2, M1, R1]: with you
+party M2 [R2]: (26.1, 51.5)
+party R1 [MT, H1, M1]: (66.6, 48.5)
+party R1 [OT, H2, M2, R2]: with you
+party R2 [MT, H1, M1, R1]: with you
+party R2 [OT, H2, M2]: (28.2, 46.3)
+party MT [OT, H2, M2, R2]: (31.3, 46.3)
+party MT [H1, M1, R1]: (71.8, 46.3)
+
+## Pattern 8
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (-10.0, 95.0), H1 (-10.0, 87.0), H2 (110.0, 13.0), M1 (110.0, 5.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (-10.0, 5.0), MT (107.0, 92.0)
+  platforms: nothing
+  headMark: on at (107.0, 92.0), t mark, label MT, you yes, n 5.0
+  party start: MT (110.0, 95.0), H1 (-10.0, 87.0), H2 (-10.0, 5.0), M1 (110.0, 5.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), OT (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label OT, you yes, n 5.0
+  party start: MT (-10.0, 87.0), OT (-10.0, 95.0), H2 (110.0, 13.0), M1 (110.0, 5.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (-10.0, 5.0), H1 (107.0, 92.0)
+  headMark: on at (107.0, 92.0), t mark, label H1, you yes, n 5.0
+  party start: MT (110.0, 95.0), OT (-10.0, 95.0), H1 (-10.0, 87.0), M1 (110.0, 5.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), H2 (-10.0, 5.0)
+  headMark: on at (-7.0, 92.0), t mark, label OT, you no, n 5.0
+  party start: MT (-10.0, 87.0), OT (-10.0, 95.0), H1 (110.0, 5.0), H2 (110.0, 13.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (-10.0, 5.0), M1 (110.0, 95.0)
+  headMark: on at (107.0, 8.0), t mark, label H1, you no, n 5.0
+  party start: MT (110.0, 95.0), OT (-10.0, 95.0), H1 (-10.0, 87.0), H2 (110.0, 87.0), M1 (110.0, 5.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), M2 (-10.0, 5.0)
+  party start: MT (-10.0, 13.0), OT (-10.0, 95.0), H1 (110.0, 5.0), H2 (110.0, 13.0), M1 (-10.0, 87.0), M2 (110.0, 87.0), R2 (-10.0, 5.0), R1 (110.0, 95.0)
+  party start: MT (110.0, 95.0), OT (-10.0, 95.0), H1 (-10.0, 87.0), H2 (110.0, 13.0), M1 (110.0, 5.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (-10.0, 5.0)
+
+### Scene
+
+setup [MT, H1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [OT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [H2, M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  OT has the stack marker.
+setup [M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  H1 has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, H2, M1, M2, R1, R2]: (-10.0, 95.0)
+party start OT [OT]: (-7.0, 92.0)
+party start H1 [MT, OT, H2, M2, R2]: (-10.0, 87.0)
+party start H1 [H1]: (107.0, 92.0)
+party start H1 [M1, R1]: (110.0, 5.0)
+party start H2 [MT, H1, M1, R1, R2]: (110.0, 13.0)
+party start H2 [OT, H2]: (-10.0, 5.0)
+party start H2 [M2]: (110.0, 87.0)
+party start M1 [MT, OT, H1, H2, M2, R2]: (110.0, 5.0)
+party start M1 [M1]: (110.0, 95.0)
+party start M1 [R1]: (-10.0, 87.0)
+party start M2 [MT, OT, H1, H2, M1, R1, R2]: (110.0, 87.0)
+party start M2 [M2]: (-10.0, 5.0)
+party start R1 [MT, OT, H1, H2, M1, M2, R2]: (-10.0, 13.0)
+party start R1 [R1]: (110.0, 95.0)
+party start R2 [MT, H1, M1, R1, R2]: (-10.0, 5.0)
+party start R2 [OT, H2, M2]: (110.0, 13.0)
+party start MT [MT]: (107.0, 92.0)
+party start MT [OT, H2, M2, R2]: (110.0, 95.0)
+party start MT [H1, M1]: (-10.0, 87.0)
+party start MT [R1]: (-10.0, 13.0)
+platforms: nothing
+headMark [MT]: on at (107.0, 92.0), t mark, label MT, you yes, n 5.0
+headMark [OT]: on at (-7.0, 92.0), t mark, label OT, you yes, n 5.0
+headMark [H1]: on at (107.0, 92.0), t mark, label H1, you yes, n 5.0
+headMark [H2, M2, R2]: on at (-7.0, 92.0), t mark, label OT, you no, n 5.0
+headMark [M1, R1]: on at (107.0, 8.0), t mark, label H1, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
+zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
+spot [MT, H1, M1, R1]: (70.3, 50.0)
+spot [OT, H2, M2, R2]: (29.8, 50.0)
+reveal [MT, H1]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [OT]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [H2, M2, R2]:
+  aoe at (33.4, 48.5), r 15.0
+  stackMark at (33.4, 48.5), n 5.0
+reveal [M1, R1]:
+  aoe at (73.9, 51.5), r 15.0
+  stackMark at (73.9, 51.5), n 5.0
+party OT [MT, H1, M1, R1]: (33.4, 48.5)
+party OT [H2, M2, R2]: with you
+party H1 [MT]: (33.4, 51.5)
+party H1 [OT, H2, M1, M2, R1, R2]: with you
+party H2 [MT, OT, H1, M1, R1]: with you
+party H2 [M2, R2]: (71.8, 53.7)
+party M1 [MT, H1]: with you
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party M1 [R1]: (28.2, 53.7)
+party M2 [MT, H1, M1, R1]: with you
+party M2 [OT, H2, R2]: (66.6, 51.5)
+party R1 [MT, H1, M1]: (26.1, 48.5)
+party R1 [OT, H2, M2, R2]: with you
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: (68.7, 46.3)
+party MT [OT, H2, M2, R2]: (71.8, 46.3)
+party MT [H1, M1, R1]: (31.3, 46.3)
+
+## Pattern 9
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 95.0), H1 (-10.0, 13.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), M2 (110.0, 13.0), R1 (-10.0, 5.0), R2 (-10.0, 95.0), MT (110.0, 5.0)
+  platforms: nothing
+  headMark: on at (107.0, 92.0), t mark, label OT, you no, n 5.0
+  party start: MT (-10.0, 13.0), H1 (-10.0, 5.0), H2 (110.0, 95.0), M1 (110.0, 5.0), M2 (110.0, 87.0), R1 (-10.0, 87.0), R2 (110.0, 13.0), OT (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label OT, you yes, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 95.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), M2 (110.0, 13.0), R1 (-10.0, 5.0), R2 (-10.0, 95.0), H1 (107.0, 8.0)
+  headMark: on at (107.0, 8.0), t mark, label H1, you yes, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 5.0), H1 (-10.0, 95.0), M1 (110.0, 95.0), M2 (110.0, 87.0), R1 (-10.0, 87.0), R2 (110.0, 13.0), H2 (-10.0, 5.0)
+  headMark: on at (-7.0, 92.0), t mark, label H1, you no, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 95.0), H1 (-10.0, 87.0), H2 (110.0, 87.0), M2 (110.0, 13.0), R1 (-10.0, 5.0), R2 (-10.0, 95.0), M1 (110.0, 5.0)
+  headMark: on at (107.0, 92.0), t mark, label H2, you no, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 87.0), M1 (110.0, 95.0), R1 (-10.0, 87.0), R2 (110.0, 13.0), M2 (-10.0, 5.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 5.0), H1 (-10.0, 87.0), H2 (110.0, 87.0), M1 (-10.0, 95.0), M2 (110.0, 13.0), R2 (-10.0, 5.0), R1 (110.0, 95.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 87.0), M1 (110.0, 95.0), M2 (110.0, 13.0), R1 (-10.0, 87.0), R2 (-10.0, 5.0)
+
+### Scene
+
+setup [MT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  OT has the stack marker.
+setup [OT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [H1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [H2, M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  H1 has the stack marker.
+setup [M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  H2 has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, M1]: (110.0, 95.0)
+party start OT [OT]: (-7.0, 92.0)
+party start OT [H2, M2, R1, R2]: (110.0, 5.0)
+party start H1 [MT]: (-10.0, 13.0)
+party start H1 [OT]: (-10.0, 5.0)
+party start H1 [H1]: (107.0, 8.0)
+party start H1 [H2, M2, R2]: (-10.0, 95.0)
+party start H1 [M1, R1]: (-10.0, 87.0)
+party start H2 [MT, H1, M1, M2, R1, R2]: (110.0, 87.0)
+party start H2 [OT]: (110.0, 95.0)
+party start H2 [H2]: (-10.0, 5.0)
+party start M1 [MT, H1]: (-10.0, 87.0)
+party start M1 [OT, M1]: (110.0, 5.0)
+party start M1 [H2, M2, R2]: (110.0, 95.0)
+party start M1 [R1]: (-10.0, 95.0)
+party start M2 [MT, H1, M1, R1, R2]: (110.0, 13.0)
+party start M2 [OT, H2]: (110.0, 87.0)
+party start M2 [M2]: (-10.0, 5.0)
+party start R1 [MT, H1, M1]: (-10.0, 5.0)
+party start R1 [OT, H2, M2, R2]: (-10.0, 87.0)
+party start R1 [R1]: (110.0, 95.0)
+party start R2 [MT, H1, M1]: (-10.0, 95.0)
+party start R2 [OT, H2, M2]: (110.0, 13.0)
+party start R2 [R1, R2]: (-10.0, 5.0)
+party start MT [MT]: (110.0, 5.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 13.0)
+platforms: nothing
+headMark [MT]: on at (107.0, 92.0), t mark, label OT, you no, n 5.0
+headMark [OT]: on at (-7.0, 92.0), t mark, label OT, you yes, n 5.0
+headMark [H1]: on at (107.0, 8.0), t mark, label H1, you yes, n 5.0
+headMark [H2, M2, R2]: on at (-7.0, 92.0), t mark, label H1, you no, n 5.0
+headMark [M1, R1]: on at (107.0, 92.0), t mark, label H2, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
+zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
+spot [MT, H1, M1, R1]: (70.3, 50.0)
+spot [OT, H2, M2, R2]: (29.8, 50.0)
+reveal [MT]:
+  aoe at (73.9, 48.5), r 15.0
+  stackMark at (73.9, 48.5), n 5.0
+reveal [OT]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [H1]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [H2, M2, R2]:
+  aoe at (33.4, 51.5), r 15.0
+  stackMark at (33.4, 51.5), n 5.0
+reveal [M1, R1]:
+  aoe at (71.8, 53.7), r 15.0
+  stackMark at (71.8, 53.7), n 5.0
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (73.9, 48.5)
+party H1 [MT, M1, R1]: (33.4, 51.5)
+party H1 [OT, H2, M2, R2]: with you
+party H2 [MT, H1, M1, R1]: with you
+party H2 [OT, M2, R2]: (71.8, 53.7)
+party M1 [MT, H1, R1]: (28.2, 53.7)
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party M2 [MT, H1, M1, R1]: with you
+party M2 [OT, H2, R2]: (66.6, 51.5)
+party R1 [MT, H1, M1]: (26.1, 48.5)
+party R1 [OT, H2, M2, R2]: with you
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: (68.7, 46.3)
+party MT [OT, H2, M2, R2]: with you
+party MT [H1, M1, R1]: (31.3, 46.3)
+
+## Pattern 10
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (-10.0, 95.0), H1 (-10.0, 5.0), H2 (110.0, 95.0), M1 (110.0, 5.0), M2 (110.0, 87.0), R1 (-10.0, 87.0), R2 (110.0, 13.0), MT (-10.0, 13.0)
+  platforms: nothing
+  headMark: on at (-7.0, 8.0), t mark, label H1, you no, n 5.0
+  party start: MT (-10.0, 5.0), H1 (110.0, 5.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), M2 (-10.0, 95.0), R1 (-10.0, 13.0), R2 (110.0, 95.0), OT (110.0, 13.0)
+  headMark: on at (107.0, 92.0), t mark, label H2, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (-10.0, 95.0), H2 (110.0, 95.0), M1 (110.0, 5.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), H1 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 13.0), H1 (110.0, 5.0), M1 (-10.0, 87.0), M2 (-10.0, 95.0), R1 (-10.0, 13.0), R2 (110.0, 95.0), H2 (107.0, 92.0)
+  headMark: on at (107.0, 92.0), t mark, label H2, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (-10.0, 95.0), H1 (110.0, 5.0), H2 (110.0, 95.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), M1 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label M1, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 13.0), H1 (110.0, 5.0), H2 (-10.0, 95.0), M1 (-10.0, 87.0), R1 (-10.0, 13.0), R2 (110.0, 95.0), M2 (107.0, 92.0)
+  headMark: on at (107.0, 92.0), t mark, label M2, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (-10.0, 95.0), H1 (110.0, 5.0), H2 (110.0, 95.0), M1 (-10.0, 87.0), M2 (110.0, 87.0), R2 (110.0, 13.0), R1 (-10.0, 13.0)
+  headMark: on at (-7.0, 92.0), t mark, label M1, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 87.0), H1 (110.0, 5.0), H2 (-10.0, 95.0), M1 (-10.0, 87.0), M2 (110.0, 95.0), R1 (-10.0, 13.0), R2 (110.0, 13.0)
+  headMark: on at (107.0, 92.0), t mark, label M2, you no, n 5.0
+
+### Scene
+
+setup [MT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  H1 has the stack marker.
+setup [OT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  H2 has the stack marker.
+setup [H1, M1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [H2, M2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  M1 has the stack marker.
+setup [R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  M2 has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, M1, R1]: (-10.0, 95.0)
+party start OT [OT, H2, M2]: (110.0, 13.0)
+party start OT [R2]: (110.0, 87.0)
+party start H1 [MT]: (-10.0, 5.0)
+party start H1 [OT, H2, M1, M2, R1, R2]: (110.0, 5.0)
+party start H1 [H1]: (-7.0, 92.0)
+party start H2 [MT, H1, M1, R1]: (110.0, 95.0)
+party start H2 [OT]: (110.0, 87.0)
+party start H2 [H2]: (107.0, 92.0)
+party start H2 [M2, R2]: (-10.0, 95.0)
+party start M1 [MT, H1]: (110.0, 5.0)
+party start M1 [OT, H2, M2, R1, R2]: (-10.0, 87.0)
+party start M1 [M1]: (-7.0, 92.0)
+party start M2 [MT, H1, M1, R1]: (110.0, 87.0)
+party start M2 [OT, H2]: (-10.0, 95.0)
+party start M2 [M2]: (107.0, 92.0)
+party start M2 [R2]: (110.0, 95.0)
+party start R1 [MT]: (-10.0, 87.0)
+party start R1 [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 13.0)
+party start R2 [MT, H1, M1, R1, R2]: (110.0, 13.0)
+party start R2 [OT, H2, M2]: (110.0, 95.0)
+party start MT [MT]: (-10.0, 13.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 5.0)
+platforms: nothing
+headMark [MT]: on at (-7.0, 8.0), t mark, label H1, you no, n 5.0
+headMark [OT]: on at (107.0, 92.0), t mark, label H2, you no, n 5.0
+headMark [H1]: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+headMark [H2]: on at (107.0, 92.0), t mark, label H2, you yes, n 5.0
+headMark [M1]: on at (-7.0, 92.0), t mark, label M1, you yes, n 5.0
+headMark [M2]: on at (107.0, 92.0), t mark, label M2, you yes, n 5.0
+headMark [R1]: on at (-7.0, 92.0), t mark, label M1, you no, n 5.0
+headMark [R2]: on at (107.0, 92.0), t mark, label M2, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT]:
+  aoe at (33.4, 51.5), r 15.0
+  stackMark at (33.4, 51.5), n 5.0
+reveal [OT]:
+  aoe at (71.8, 53.7), r 15.0
+  stackMark at (71.8, 53.7), n 5.0
+reveal [H1, M1]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [H2, M2]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [R1]:
+  aoe at (28.2, 53.7), r 15.0
+  stackMark at (28.2, 53.7), n 5.0
+reveal [R2]:
+  aoe at (66.6, 51.5), r 15.0
+  stackMark at (66.6, 51.5), n 5.0
+party: OT with you
+party H1 [MT, OT, H2, M2, R2]: with you
+party H1 [M1, R1]: (73.9, 51.5)
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT]: with you
+party H2 [M2, R2]: (31.3, 53.7)
+party M1 [MT, H1]: (68.7, 53.7)
+party M1 [OT, H2, M2, R2]: (28.2, 53.7)
+party M1 [R1]: with you
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2]: (26.1, 51.5)
+party M2 [R2]: with you
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party R2 [MT, H1, M1, R1]: (68.7, 46.3)
+party R2 [OT, H2, M2]: with you
+party MT [OT, H2, M2, R2]: (31.3, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 11
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (-10.0, 13.0), M1 (110.0, 87.0), M2 (-10.0, 5.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), MT (110.0, 5.0)
+  platforms: nothing
+  headMark: on at (107.0, 92.0), t mark, label R1, you no, n 5.0
+  party start: MT (110.0, 87.0), H1 (110.0, 13.0), H2 (-10.0, 13.0), M1 (110.0, 5.0), M2 (-10.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), OT (-10.0, 5.0)
+  headMark: on at (-7.0, 92.0), t mark, label R2, you no, n 5.0
+  party start: MT (110.0, 87.0), OT (-10.0, 87.0), H2 (-10.0, 13.0), M1 (110.0, 13.0), M2 (-10.0, 5.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), H1 (110.0, 5.0)
+  party start: MT (110.0, 87.0), OT (-10.0, 87.0), H1 (110.0, 13.0), M1 (110.0, 5.0), M2 (-10.0, 13.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), H2 (-10.0, 5.0)
+  party start: MT (110.0, 87.0), OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (-10.0, 13.0), M2 (-10.0, 5.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), M1 (110.0, 5.0)
+  party start: MT (110.0, 87.0), OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (-10.0, 13.0), M1 (110.0, 5.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), M2 (-10.0, 5.0)
+  party start: MT (110.0, 87.0), OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (-10.0, 13.0), M1 (110.0, 5.0), M2 (-10.0, 5.0), R2 (-10.0, 95.0), R1 (107.0, 92.0)
+  headMark: on at (107.0, 92.0), t mark, label R1, you yes, n 5.0
+  party start: MT (110.0, 87.0), OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (-10.0, 13.0), M1 (110.0, 5.0), M2 (-10.0, 5.0), R1 (110.0, 95.0), R2 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label R2, you yes, n 5.0
+
+### Scene
+
+setup [MT, H1, M1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  R1 has the stack marker.
+setup [OT, H2, M2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  R2 has the stack marker.
+setup [R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, H2, M1, M2, R1, R2]: (-10.0, 87.0)
+party start OT [OT]: (-10.0, 5.0)
+party start H1 [MT, OT, H2, M1, M2, R1, R2]: (110.0, 13.0)
+party start H1 [H1]: (110.0, 5.0)
+party start H2 [MT, OT, H1, M1, M2, R1, R2]: (-10.0, 13.0)
+party start H2 [H2]: (-10.0, 5.0)
+party start M1 [MT]: (110.0, 87.0)
+party start M1 [OT, H2, M1, M2, R1, R2]: (110.0, 5.0)
+party start M1 [H1]: (110.0, 13.0)
+party start M2 [MT, H1, M1, M2, R1, R2]: (-10.0, 5.0)
+party start M2 [OT]: (-10.0, 87.0)
+party start M2 [H2]: (-10.0, 13.0)
+party start R1 [MT, OT, H1, H2, M1, M2, R2]: (110.0, 95.0)
+party start R1 [R1]: (107.0, 92.0)
+party start R2 [MT, OT, H1, H2, M1, M2, R1]: (-10.0, 95.0)
+party start R2 [R2]: (-7.0, 92.0)
+party start MT [MT]: (110.0, 5.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (110.0, 87.0)
+platforms: nothing
+headMark [MT, H1, M1]: on at (107.0, 92.0), t mark, label R1, you no, n 5.0
+headMark [OT, H2, M2]: on at (-7.0, 92.0), t mark, label R2, you no, n 5.0
+headMark [R1]: on at (107.0, 92.0), t mark, label R1, you yes, n 5.0
+headMark [R2]: on at (-7.0, 92.0), t mark, label R2, you yes, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
+zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
+spot [MT, H1, M1, R1]: (70.3, 50.0)
+spot [OT, H2, M2, R2]: (29.8, 50.0)
+reveal [MT, H1, M1]:
+  aoe at (66.6, 48.5), r 15.0
+  stackMark at (66.6, 48.5), n 5.0
+reveal [OT, H2, M2]:
+  aoe at (28.2, 46.3), r 15.0
+  stackMark at (28.2, 46.3), n 5.0
+reveal [R1]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [R2]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+party OT [MT, H1, M1, R1]: (33.4, 48.5)
+party OT [H2, M2, R2]: with you
+party H1 [MT, M1, R1]: with you
+party H1 [OT, H2, M2, R2]: (73.9, 51.5)
+party H2 [MT, H1, M1, R1]: (31.3, 53.7)
+party H2 [OT, M2, R2]: with you
+party M1 [MT, H1, R1]: with you
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party M2 [MT, H1, M1, R1]: (26.1, 51.5)
+party M2 [OT, H2, R2]: with you
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (66.6, 48.5)
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: with you
+party MT [OT, H2, M2, R2]: (71.8, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 12
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (-10.0, 13.0), M1 (-10.0, 87.0), M2 (110.0, 13.0), R1 (110.0, 95.0), R2 (-10.0, 5.0), MT (107.0, 92.0)
+  platforms: nothing
+  headMark: on at (107.0, 92.0), t mark, label MT, you yes, n 5.0
+  party start: MT (-10.0, 5.0), H1 (110.0, 13.0), H2 (110.0, 95.0), M1 (-10.0, 13.0), M2 (110.0, 87.0), R1 (110.0, 5.0), R2 (-10.0, 95.0), OT (-10.0, 87.0)
+  headMark: on at (-7.0, 8.0), t mark, label MT, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H2 (-10.0, 13.0), M1 (-10.0, 87.0), M2 (110.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), H1 (110.0, 13.0)
+  headMark: on at (107.0, 8.0), t mark, label OT, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (110.0, 13.0), M1 (-10.0, 87.0), M2 (110.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), H2 (-10.0, 13.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 87.0), H2 (-10.0, 13.0), M2 (110.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), M1 (110.0, 13.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (110.0, 13.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), M2 (-10.0, 13.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 87.0), H2 (-10.0, 13.0), M1 (110.0, 95.0), M2 (110.0, 13.0), R2 (-10.0, 95.0), R1 (110.0, 87.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (110.0, 13.0), H2 (110.0, 87.0), M1 (-10.0, 13.0), M2 (-10.0, 95.0), R1 (110.0, 95.0), R2 (-10.0, 87.0)
+
+### Scene
+
+setup [MT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [OT, H2, M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  MT has the stack marker.
+setup [H1, M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  OT has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, H2, M1, M2, R1, R2]: (110.0, 5.0)
+party start OT [OT]: (-10.0, 87.0)
+party start H1 [MT]: (-10.0, 95.0)
+party start H1 [OT, H1, H2, M2, R2]: (110.0, 13.0)
+party start H1 [M1, R1]: (-10.0, 87.0)
+party start H2 [MT, H1, H2, M1, R1]: (-10.0, 13.0)
+party start H2 [OT]: (110.0, 95.0)
+party start H2 [M2, R2]: (110.0, 87.0)
+party start M1 [MT, H1, H2, M2]: (-10.0, 87.0)
+party start M1 [OT, R2]: (-10.0, 13.0)
+party start M1 [M1]: (110.0, 13.0)
+party start M1 [R1]: (110.0, 95.0)
+party start M2 [MT, R1]: (110.0, 13.0)
+party start M2 [OT, H1, H2, M1]: (110.0, 87.0)
+party start M2 [M2]: (-10.0, 13.0)
+party start M2 [R2]: (-10.0, 95.0)
+party start R1 [MT, H1, H2, M1, M2, R2]: (110.0, 95.0)
+party start R1 [OT]: (110.0, 5.0)
+party start R1 [R1]: (110.0, 87.0)
+party start R2 [MT]: (-10.0, 5.0)
+party start R2 [OT, H1, H2, M1, M2, R1]: (-10.0, 95.0)
+party start R2 [R2]: (-10.0, 87.0)
+party start MT [MT]: (107.0, 92.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 5.0)
+platforms: nothing
+headMark [MT]: on at (107.0, 92.0), t mark, label MT, you yes, n 5.0
+headMark [OT, H2, M2, R2]: on at (-7.0, 8.0), t mark, label MT, you no, n 5.0
+headMark [H1, M1, R1]: on at (107.0, 8.0), t mark, label OT, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
+zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
+spot [MT, H1, M1, R1]: (70.3, 50.0)
+spot [OT, H2, M2, R2]: (29.8, 50.0)
+reveal [MT]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [OT, H2, M2, R2]:
+  aoe at (31.3, 46.3), r 15.0
+  stackMark at (31.3, 46.3), n 5.0
+reveal [H1, M1, R1]:
+  aoe at (73.9, 48.5), r 15.0
+  stackMark at (73.9, 48.5), n 5.0
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (73.9, 48.5)
+party H1 [MT, M1, R1]: (33.4, 51.5)
+party H1 [OT, H2, M2, R2]: (73.9, 51.5)
+party H2 [MT, H1, M1, R1]: (31.3, 53.7)
+party H2 [OT, M2, R2]: (71.8, 53.7)
+party M1 [MT, H1]: (28.2, 53.7)
+party M1 [OT, H2, M2, R1, R2]: with you
+party M2 [MT, H1, M1, R1, R2]: with you
+party M2 [OT, H2]: (66.6, 51.5)
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (66.6, 48.5)
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: with you
+party MT [OT, H2, M2, R2]: with you
+party MT [H1, M1, R1]: (31.3, 46.3)
+
+## Pattern 13
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 13.0), H1 (-10.0, 87.0), H2 (110.0, 95.0), M1 (-10.0, 13.0), M2 (110.0, 87.0), R1 (-10.0, 5.0), R2 (110.0, 5.0), MT (-10.0, 95.0)
+  platforms: nothing
+  headMark: on at (-7.0, 8.0), t mark, label M1, you no, n 5.0
+  party start: MT (-10.0, 13.0), H1 (-10.0, 87.0), H2 (110.0, 87.0), M1 (-10.0, 95.0), M2 (110.0, 95.0), R1 (-10.0, 5.0), R2 (110.0, 13.0), OT (110.0, 5.0)
+  headMark: on at (107.0, 92.0), t mark, label M2, you no, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 13.0), H2 (110.0, 95.0), M1 (-10.0, 87.0), M2 (110.0, 87.0), R1 (-10.0, 5.0), R2 (110.0, 5.0), H1 (-10.0, 95.0)
+  headMark: on at (-7.0, 92.0), t mark, label M1, you no, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 13.0), H1 (-10.0, 87.0), M1 (-10.0, 95.0), M2 (110.0, 95.0), R1 (-10.0, 5.0), R2 (110.0, 87.0), H2 (110.0, 5.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 13.0), H1 (-10.0, 87.0), H2 (110.0, 95.0), M2 (110.0, 87.0), R1 (-10.0, 5.0), R2 (110.0, 5.0), M1 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label M1, you yes, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 13.0), H1 (-10.0, 87.0), H2 (110.0, 95.0), M1 (-10.0, 95.0), R1 (-10.0, 5.0), R2 (110.0, 87.0), M2 (107.0, 8.0)
+  headMark: on at (107.0, 8.0), t mark, label M2, you yes, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 13.0), H1 (-10.0, 87.0), H2 (110.0, 95.0), M1 (-10.0, 95.0), M2 (110.0, 87.0), R2 (110.0, 5.0), R1 (-10.0, 5.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 13.0), H1 (-10.0, 87.0), H2 (110.0, 95.0), M1 (-10.0, 95.0), M2 (110.0, 87.0), R1 (-10.0, 5.0), R2 (110.0, 5.0)
+
+### Scene
+
+setup [MT, H1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  M1 has the stack marker.
+setup [OT, H2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  M2 has the stack marker.
+setup [M1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [M2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, H2, M1, M2, R1, R2]: (110.0, 13.0)
+party start OT [OT]: (110.0, 5.0)
+party start H1 [MT, OT, H2, M1, M2, R1, R2]: (-10.0, 87.0)
+party start H1 [H1]: (-10.0, 95.0)
+party start H2 [MT, H1, M1, M2, R1, R2]: (110.0, 95.0)
+party start H2 [OT]: (110.0, 87.0)
+party start H2 [H2]: (110.0, 5.0)
+party start M1 [MT]: (-10.0, 13.0)
+party start M1 [OT, H2, M2, R1, R2]: (-10.0, 95.0)
+party start M1 [H1]: (-10.0, 87.0)
+party start M1 [M1]: (-7.0, 92.0)
+party start M2 [MT, H1, M1, R1, R2]: (110.0, 87.0)
+party start M2 [OT, H2]: (110.0, 95.0)
+party start M2 [M2]: (107.0, 8.0)
+party start: R1 (-10.0, 5.0)
+party start R2 [MT, H1, M1, R1, R2]: (110.0, 5.0)
+party start R2 [OT]: (110.0, 13.0)
+party start R2 [H2, M2]: (110.0, 87.0)
+party start MT [MT]: (-10.0, 95.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 13.0)
+platforms: nothing
+headMark [MT]: on at (-7.0, 8.0), t mark, label M1, you no, n 5.0
+headMark [OT, H2, R2]: on at (107.0, 92.0), t mark, label M2, you no, n 5.0
+headMark [H1, R1]: on at (-7.0, 92.0), t mark, label M1, you no, n 5.0
+headMark [M1]: on at (-7.0, 92.0), t mark, label M1, you yes, n 5.0
+headMark [M2]: on at (107.0, 8.0), t mark, label M2, you yes, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT, H1, R1]:
+  aoe at (28.2, 53.7), r 15.0
+  stackMark at (28.2, 53.7), n 5.0
+reveal [OT, H2, R2]:
+  aoe at (66.6, 51.5), r 15.0
+  stackMark at (66.6, 51.5), n 5.0
+reveal [M1]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [M2]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
+party H1 [MT, M1, R1]: with you
+party H1 [OT, H2, M2, R2]: (33.4, 51.5)
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT, M2, R2]: with you
+party M1 [MT, H1, R1]: with you
+party M1 [OT, H2, M2, R2]: (28.2, 53.7)
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2, R2]: with you
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party R2 [MT, H1, M1, R1]: (68.7, 46.3)
+party R2 [OT, H2, M2]: with you
+party MT [OT, H2, M2, R2]: (31.3, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 14
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (-10.0, 87.0), H1 (-10.0, 95.0), H2 (-10.0, 13.0), M1 (110.0, 13.0), M2 (110.0, 95.0), R1 (110.0, 87.0), R2 (110.0, 5.0), MT (-10.0, 5.0)
+  platforms: nothing
+  headMark: on at (-7.0, 92.0), t mark, label OT, you no, n 5.0
+  party start: MT (-10.0, 5.0), H1 (110.0, 13.0), H2 (-10.0, 87.0), M1 (-10.0, 95.0), M2 (-10.0, 13.0), R1 (110.0, 87.0), R2 (110.0, 5.0), OT (110.0, 95.0)
+  headMark: on at (107.0, 8.0), t mark, label H1, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (-10.0, 87.0), H2 (-10.0, 13.0), M1 (110.0, 13.0), M2 (110.0, 95.0), R1 (110.0, 87.0), R2 (110.0, 5.0), H1 (-10.0, 95.0)
+  party start: MT (-10.0, 5.0), OT (-10.0, 87.0), H1 (110.0, 13.0), M1 (-10.0, 95.0), M2 (-10.0, 13.0), R1 (110.0, 87.0), R2 (110.0, 5.0), H2 (107.0, 92.0)
+  headMark: on at (107.0, 92.0), t mark, label H2, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (-10.0, 13.0), M2 (110.0, 95.0), R1 (110.0, 87.0), R2 (110.0, 5.0), M1 (-10.0, 95.0)
+  party start: MT (-10.0, 5.0), OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (-10.0, 13.0), M1 (-10.0, 95.0), R1 (110.0, 87.0), R2 (110.0, 5.0), M2 (107.0, 92.0)
+  headMark: on at (107.0, 92.0), t mark, label M2, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (-10.0, 87.0), H1 (110.0, 87.0), H2 (-10.0, 13.0), M1 (110.0, 13.0), M2 (110.0, 95.0), R2 (110.0, 5.0), R1 (-10.0, 95.0)
+  party start: MT (-10.0, 5.0), OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (-10.0, 13.0), M1 (-10.0, 95.0), M2 (110.0, 95.0), R1 (110.0, 87.0), R2 (110.0, 5.0)
+  headMark: on at (107.0, 92.0), t mark, label M2, you no, n 5.0
+
+### Scene
+
+setup [MT, H1, M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  OT has the stack marker.
+setup [OT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  H1 has the stack marker.
+setup [H2, M2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  M2 has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, H2, M1, M2, R1, R2]: (-10.0, 87.0)
+party start OT [OT]: (110.0, 95.0)
+party start H1 [MT, H1]: (-10.0, 95.0)
+party start H1 [OT, H2, M1, M2, R2]: (110.0, 13.0)
+party start H1 [R1]: (110.0, 87.0)
+party start H2 [MT, H1, M1, M2, R1, R2]: (-10.0, 13.0)
+party start H2 [OT]: (-10.0, 87.0)
+party start H2 [H2]: (107.0, 92.0)
+party start M1 [MT, H1, R1]: (110.0, 13.0)
+party start M1 [OT, H2, M1, M2, R2]: (-10.0, 95.0)
+party start M2 [MT, H1, M1, R1, R2]: (110.0, 95.0)
+party start M2 [OT, H2]: (-10.0, 13.0)
+party start M2 [M2]: (107.0, 92.0)
+party start R1 [MT, OT, H1, H2, M1, M2, R2]: (110.0, 87.0)
+party start R1 [R1]: (-10.0, 95.0)
+party start: R2 (110.0, 5.0), MT (-10.0, 5.0)
+platforms: nothing
+headMark [MT, H1, M1, R1]: on at (-7.0, 92.0), t mark, label OT, you no, n 5.0
+headMark [OT]: on at (107.0, 8.0), t mark, label H1, you no, n 5.0
+headMark [H2]: on at (107.0, 92.0), t mark, label H2, you yes, n 5.0
+headMark [M2]: on at (107.0, 92.0), t mark, label M2, you yes, n 5.0
+headMark [R2]: on at (107.0, 92.0), t mark, label M2, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT, H1, M1, R1]:
+  aoe at (33.4, 48.5), r 15.0
+  stackMark at (33.4, 48.5), n 5.0
+reveal [OT]:
+  aoe at (73.9, 51.5), r 15.0
+  stackMark at (73.9, 51.5), n 5.0
+reveal [H2, M2]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [R2]:
+  aoe at (66.6, 51.5), r 15.0
+  stackMark at (66.6, 51.5), n 5.0
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (33.4, 48.5)
+party H1 [MT, OT, H2, M2, R2]: with you
+party H1 [M1, R1]: (73.9, 51.5)
+party H2 [MT, H1, M1, R1]: with you
+party H2 [OT, M2, R2]: (31.3, 53.7)
+party M1 [MT, H1, R1]: (68.7, 53.7)
+party M1 [OT, H2, M2, R2]: (28.2, 53.7)
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2]: (26.1, 51.5)
+party M2 [R2]: with you
+party R1 [MT, H1, M1]: (66.6, 48.5)
+party R1 [OT, H2, M2, R2]: with you
+party R2 [MT, H1, M1, R1]: (68.7, 46.3)
+party R2 [OT, H2, M2]: with you
+party MT [OT, H2, M2, R2]: (31.3, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 15
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 5.0), H1 (110.0, 13.0), H2 (-10.0, 13.0), M1 (-10.0, 95.0), M2 (-10.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 5.0), MT (110.0, 87.0)
+  platforms: nothing
+  headMark: on at (107.0, 8.0), t mark, label H1, you no, n 5.0
+  party start: MT (110.0, 13.0), H1 (-10.0, 95.0), H2 (110.0, 95.0), M1 (110.0, 5.0), M2 (-10.0, 13.0), R1 (110.0, 87.0), R2 (-10.0, 5.0), OT (-10.0, 87.0)
+  headMark: on at (-7.0, 8.0), t mark, label M2, you no, n 5.0
+  party start: MT (110.0, 87.0), OT (110.0, 5.0), H2 (-10.0, 13.0), M1 (-10.0, 95.0), M2 (-10.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 5.0), H1 (107.0, 8.0)
+  headMark: on at (107.0, 8.0), t mark, label H1, you yes, n 5.0
+  party start: MT (110.0, 13.0), OT (110.0, 5.0), H1 (-10.0, 95.0), M1 (110.0, 95.0), M2 (-10.0, 87.0), R1 (110.0, 87.0), R2 (-10.0, 5.0), H2 (-10.0, 13.0)
+  headMark: on at (-7.0, 92.0), t mark, label M2, you no, n 5.0
+  party start: MT (110.0, 87.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (-10.0, 13.0), M2 (-10.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 5.0), M1 (107.0, 8.0)
+  headMark: on at (107.0, 8.0), t mark, label M1, you yes, n 5.0
+  party start: MT (110.0, 13.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (-10.0, 87.0), M1 (110.0, 95.0), R1 (110.0, 87.0), R2 (-10.0, 5.0), M2 (-7.0, 8.0)
+  headMark: on at (-7.0, 8.0), t mark, label M2, you yes, n 5.0
+  party start: MT (110.0, 13.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (-10.0, 13.0), M1 (110.0, 95.0), M2 (-10.0, 87.0), R2 (-10.0, 5.0), R1 (110.0, 87.0)
+  headMark: on at (107.0, 92.0), t mark, label M1, you no, n 5.0
+  party start: MT (110.0, 13.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (-10.0, 13.0), M1 (110.0, 95.0), M2 (-10.0, 5.0), R1 (110.0, 87.0), R2 (-10.0, 87.0)
+
+### Scene
+
+setup [MT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  H1 has the stack marker.
+setup [OT, H2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  M2 has the stack marker.
+setup [H1, M1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [M2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  M1 has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, H2, M1, M2, R1, R2]: (110.0, 5.0)
+party start OT [OT]: (-10.0, 87.0)
+party start H1 [MT]: (110.0, 13.0)
+party start H1 [OT, H2, M1, M2, R1, R2]: (-10.0, 95.0)
+party start H1 [H1]: (107.0, 8.0)
+party start H2 [MT, H1, H2, M1, R1, R2]: (-10.0, 13.0)
+party start H2 [OT]: (110.0, 95.0)
+party start H2 [M2]: (-10.0, 87.0)
+party start M1 [MT, H1]: (-10.0, 95.0)
+party start M1 [OT]: (110.0, 5.0)
+party start M1 [H2, M2, R1, R2]: (110.0, 95.0)
+party start M1 [M1]: (107.0, 8.0)
+party start M2 [MT, H1, H2, M1, R1]: (-10.0, 87.0)
+party start M2 [OT]: (-10.0, 13.0)
+party start M2 [M2]: (-7.0, 8.0)
+party start M2 [R2]: (-10.0, 5.0)
+party start R1 [MT, H1, M1]: (110.0, 95.0)
+party start R1 [OT, H2, M2, R1, R2]: (110.0, 87.0)
+party start R2 [MT, OT, H1, H2, M1, M2, R1]: (-10.0, 5.0)
+party start R2 [R2]: (-10.0, 87.0)
+party start MT [MT, H1, M1]: (110.0, 87.0)
+party start MT [OT, H2, M2, R1, R2]: (110.0, 13.0)
+platforms: nothing
+headMark [MT]: on at (107.0, 8.0), t mark, label H1, you no, n 5.0
+headMark [OT, R2]: on at (-7.0, 8.0), t mark, label M2, you no, n 5.0
+headMark [H1]: on at (107.0, 8.0), t mark, label H1, you yes, n 5.0
+headMark [H2]: on at (-7.0, 92.0), t mark, label M2, you no, n 5.0
+headMark [M1]: on at (107.0, 8.0), t mark, label M1, you yes, n 5.0
+headMark [M2]: on at (-7.0, 8.0), t mark, label M2, you yes, n 5.0
+headMark [R1]: on at (107.0, 92.0), t mark, label M1, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
+zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
+spot [MT, H1, M1, R1]: (70.3, 50.0)
+spot [OT, H2, M2, R2]: (29.8, 50.0)
+reveal [MT]:
+  aoe at (73.9, 51.5), r 15.0
+  stackMark at (73.9, 51.5), n 5.0
+reveal [OT, H2, R2]:
+  aoe at (26.1, 51.5), r 15.0
+  stackMark at (26.1, 51.5), n 5.0
+reveal [H1, M1]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [M2]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [R1]:
+  aoe at (68.7, 53.7), r 15.0
+  stackMark at (68.7, 53.7), n 5.0
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (73.9, 48.5)
+party H1 [MT, OT, H2, M2, R2]: with you
+party H1 [M1, R1]: (33.4, 51.5)
+party H2 [MT, H1, M1, R1]: (31.3, 53.7)
+party H2 [OT]: (71.8, 53.7)
+party H2 [M2, R2]: with you
+party M1 [MT, H1]: (28.2, 53.7)
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party M1 [R1]: with you
+party M2 [MT, H1, M1, R1]: (26.1, 51.5)
+party M2 [OT, H2, R2]: with you
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (66.6, 48.5)
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: with you
+party MT [OT, H2, M2, R2]: (71.8, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 16
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 13.0), H1 (-10.0, 87.0), H2 (110.0, 95.0), M1 (-10.0, 95.0), M2 (110.0, 5.0), R1 (110.0, 87.0), R2 (-10.0, 13.0), MT (-10.0, 5.0)
+  platforms: nothing
+  headMark: on at (-7.0, 92.0), t mark, label M1, you no, n 5.0
+  party start: MT (-10.0, 13.0), H1 (-10.0, 95.0), H2 (110.0, 13.0), M1 (-10.0, 5.0), M2 (-10.0, 87.0), R1 (110.0, 87.0), R2 (110.0, 95.0), OT (110.0, 5.0)
+  headMark: on at (107.0, 92.0), t mark, label R1, you no, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 13.0), H2 (110.0, 95.0), M1 (-10.0, 5.0), M2 (110.0, 5.0), R1 (110.0, 87.0), R2 (-10.0, 87.0), H1 (-10.0, 95.0)
+  headMark: on at (-7.0, 8.0), t mark, label M1, you no, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 13.0), H1 (-10.0, 95.0), M1 (-10.0, 5.0), M2 (-10.0, 87.0), R1 (110.0, 87.0), R2 (110.0, 5.0), H2 (110.0, 95.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 13.0), H1 (-10.0, 5.0), H2 (110.0, 95.0), M2 (110.0, 5.0), R1 (110.0, 87.0), R2 (-10.0, 87.0), M1 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label M1, you yes, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 13.0), H1 (-10.0, 95.0), H2 (-10.0, 87.0), M1 (-10.0, 5.0), R1 (110.0, 87.0), R2 (110.0, 5.0), M2 (110.0, 95.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 87.0), H1 (-10.0, 95.0), H2 (110.0, 95.0), M1 (110.0, 13.0), M2 (110.0, 5.0), R2 (-10.0, 87.0), R1 (-7.0, 8.0)
+  headMark: on at (-7.0, 8.0), t mark, label R1, you yes, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 13.0), H1 (-10.0, 95.0), H2 (-10.0, 87.0), M1 (-10.0, 5.0), M2 (110.0, 95.0), R1 (110.0, 87.0), R2 (110.0, 5.0)
+
+### Scene
+
+setup [MT, H1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  M1 has the stack marker.
+setup [OT, H2, M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  R1 has the stack marker.
+setup [M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, H2, M1, M2, R2]: (110.0, 13.0)
+party start OT [OT]: (110.0, 5.0)
+party start OT [R1]: (110.0, 87.0)
+party start H1 [MT]: (-10.0, 87.0)
+party start H1 [OT, H1, H2, M2, R1, R2]: (-10.0, 95.0)
+party start H1 [M1]: (-10.0, 5.0)
+party start H2 [MT, H1, H2, M1, R1]: (110.0, 95.0)
+party start H2 [OT]: (110.0, 13.0)
+party start H2 [M2, R2]: (-10.0, 87.0)
+party start M1 [MT]: (-10.0, 95.0)
+party start M1 [OT, H1, H2, M2, R2]: (-10.0, 5.0)
+party start M1 [M1]: (-7.0, 92.0)
+party start M1 [R1]: (110.0, 13.0)
+party start M2 [MT, H1, M1, R1]: (110.0, 5.0)
+party start M2 [OT, H2]: (-10.0, 87.0)
+party start M2 [M2, R2]: (110.0, 95.0)
+party start R1 [MT, OT, H1, H2, M1, M2, R2]: (110.0, 87.0)
+party start R1 [R1]: (-7.0, 8.0)
+party start R2 [MT]: (-10.0, 13.0)
+party start R2 [OT]: (110.0, 95.0)
+party start R2 [H1, M1, R1]: (-10.0, 87.0)
+party start R2 [H2, M2, R2]: (110.0, 5.0)
+party start MT [MT]: (-10.0, 5.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 13.0)
+platforms: nothing
+headMark [MT]: on at (-7.0, 92.0), t mark, label M1, you no, n 5.0
+headMark [OT, H2, M2, R2]: on at (107.0, 92.0), t mark, label R1, you no, n 5.0
+headMark [H1]: on at (-7.0, 8.0), t mark, label M1, you no, n 5.0
+headMark [M1]: on at (-7.0, 92.0), t mark, label M1, you yes, n 5.0
+headMark [R1]: on at (-7.0, 8.0), t mark, label R1, you yes, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT, H1]:
+  aoe at (28.2, 53.7), r 15.0
+  stackMark at (28.2, 53.7), n 5.0
+reveal [OT, H2, M2, R2]:
+  aoe at (66.6, 48.5), r 15.0
+  stackMark at (66.6, 48.5), n 5.0
+reveal [M1, R1]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
+party H1 [MT, M1, R1]: with you
+party H1 [OT, H2, M2, R2]: (33.4, 51.5)
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT]: with you
+party H2 [M2, R2]: (31.3, 53.7)
+party M1 [MT, H1]: with you
+party M1 [OT, H2, M2, R2]: (28.2, 53.7)
+party M1 [R1]: (68.7, 53.7)
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2]: (26.1, 51.5)
+party M2 [R2]: with you
+party R1 [MT, H1, M1]: (66.6, 48.5)
+party R1 [OT, H2, M2, R2]: with you
+party: R2 with you
+party MT [OT, H2, M2, R2]: (31.3, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 17
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 13.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M1 (-10.0, 87.0), M2 (110.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), MT (-7.0, 8.0)
+  platforms: nothing
+  headMark: on at (-7.0, 8.0), t mark, label MT, you yes, n 5.0
+  party start: MT (110.0, 95.0), H1 (-10.0, 87.0), H2 (110.0, 87.0), M1 (110.0, 5.0), M2 (-10.0, 5.0), R1 (-10.0, 13.0), R2 (-10.0, 95.0), OT (110.0, 13.0)
+  headMark: on at (107.0, 92.0), t mark, label MT, you no, n 5.0
+  party start: MT (110.0, 95.0), OT (110.0, 13.0), H2 (-10.0, 5.0), M1 (-10.0, 13.0), M2 (110.0, 87.0), R1 (110.0, 5.0), R2 (-10.0, 95.0), H1 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+  party start: MT (110.0, 95.0), OT (110.0, 13.0), H1 (-10.0, 87.0), M1 (110.0, 5.0), M2 (-10.0, 5.0), R1 (-10.0, 13.0), R2 (-10.0, 95.0), H2 (110.0, 87.0)
+  party start: MT (110.0, 95.0), OT (110.0, 13.0), H1 (-10.0, 13.0), H2 (-10.0, 5.0), M2 (110.0, 87.0), R1 (110.0, 5.0), R2 (-10.0, 95.0), M1 (-10.0, 87.0)
+  headMark: on at (-7.0, 8.0), t mark, label H1, you no, n 5.0
+  party start: MT (110.0, 95.0), OT (110.0, 13.0), H1 (-10.0, 87.0), H2 (-10.0, 5.0), M1 (110.0, 5.0), R1 (-10.0, 13.0), R2 (-10.0, 95.0), M2 (110.0, 87.0)
+  party start: MT (110.0, 95.0), OT (110.0, 13.0), H1 (-10.0, 87.0), H2 (-10.0, 5.0), M1 (110.0, 5.0), M2 (110.0, 87.0), R2 (-10.0, 95.0), R1 (-10.0, 13.0)
+  headMark: on at (-7.0, 92.0), t mark, label H1, you no, n 5.0
+  party start: MT (110.0, 95.0), OT (110.0, 87.0), H1 (-10.0, 87.0), H2 (-10.0, 5.0), M1 (110.0, 5.0), M2 (-10.0, 95.0), R1 (-10.0, 13.0), R2 (110.0, 13.0)
+
+### Scene
+
+setup [MT, H1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [OT, H2, M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  MT has the stack marker.
+setup [M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  H1 has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, OT, H1, H2, M1, M2, R1]: (110.0, 13.0)
+party start OT [R2]: (110.0, 87.0)
+party start H1 [MT]: (110.0, 5.0)
+party start H1 [OT, H2, M2, R1, R2]: (-10.0, 87.0)
+party start H1 [H1]: (-7.0, 92.0)
+party start H1 [M1]: (-10.0, 13.0)
+party start H2 [MT, H1, M1, M2, R1, R2]: (-10.0, 5.0)
+party start H2 [OT, H2]: (110.0, 87.0)
+party start M1 [MT, M1]: (-10.0, 87.0)
+party start M1 [OT, H2, M2, R1, R2]: (110.0, 5.0)
+party start M1 [H1]: (-10.0, 13.0)
+party start M2 [MT, H1, M1, M2, R1]: (110.0, 87.0)
+party start M2 [OT, H2]: (-10.0, 5.0)
+party start M2 [R2]: (-10.0, 95.0)
+party start R1 [MT]: (110.0, 95.0)
+party start R1 [OT, H2, M2, R1, R2]: (-10.0, 13.0)
+party start R1 [H1, M1]: (110.0, 5.0)
+party start R2 [MT, OT, H1, H2, M1, M2, R1]: (-10.0, 95.0)
+party start R2 [R2]: (110.0, 13.0)
+party start MT [MT]: (-7.0, 8.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (110.0, 95.0)
+platforms: nothing
+headMark [MT]: on at (-7.0, 8.0), t mark, label MT, you yes, n 5.0
+headMark [OT, H2, M2, R2]: on at (107.0, 92.0), t mark, label MT, you no, n 5.0
+headMark [H1]: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+headMark [M1]: on at (-7.0, 8.0), t mark, label H1, you no, n 5.0
+headMark [R1]: on at (-7.0, 92.0), t mark, label H1, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT, H1]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [OT, H2, M2, R2]:
+  aoe at (71.8, 46.3), r 15.0
+  stackMark at (71.8, 46.3), n 5.0
+reveal [M1, R1]:
+  aoe at (33.4, 51.5), r 15.0
+  stackMark at (33.4, 51.5), n 5.0
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
+party H1 [MT]: (73.9, 51.5)
+party H1 [OT, H2, M2, R2]: (33.4, 51.5)
+party H1 [M1, R1]: with you
+party H2 [MT, OT, H1, M1, R1]: with you
+party H2 [M2, R2]: (31.3, 53.7)
+party M1 [MT, OT, H1, H2, M2, R2]: with you
+party M1 [R1]: (68.7, 53.7)
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2, R2]: (26.1, 51.5)
+party R1 [MT, H1, M1]: (66.6, 48.5)
+party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party R2 [MT, H1, M1, R1]: with you
+party R2 [OT, H2, M2]: (28.2, 46.3)
+party MT [OT, H2, M2, R2]: with you
+party MT [H1, M1, R1]: (71.8, 46.3)
+
+## Pattern 18
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (-10.0, 13.0), M1 (110.0, 13.0), M2 (110.0, 95.0), R1 (-10.0, 5.0), R2 (-10.0, 87.0), MT (110.0, 87.0)
+  platforms: nothing
+  headMark: on at (107.0, 8.0), t mark, label M1, you no, n 5.0
+  party start: MT (-10.0, 5.0), H1 (110.0, 13.0), H2 (-10.0, 13.0), M1 (110.0, 87.0), M2 (110.0, 95.0), R1 (-10.0, 95.0), R2 (110.0, 5.0), OT (-10.0, 87.0)
+  headMark: on at (-7.0, 8.0), t mark, label H2, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H2 (-10.0, 13.0), M1 (110.0, 87.0), M2 (110.0, 95.0), R1 (-10.0, 95.0), R2 (-10.0, 87.0), H1 (110.0, 13.0)
+  headMark: on at (107.0, 92.0), t mark, label M1, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (-10.0, 87.0), H1 (110.0, 13.0), M1 (110.0, 87.0), M2 (110.0, 95.0), R1 (-10.0, 95.0), R2 (110.0, 5.0), H2 (-7.0, 8.0)
+  headMark: on at (-7.0, 8.0), t mark, label H2, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (110.0, 87.0), H2 (-10.0, 13.0), M2 (110.0, 95.0), R1 (-10.0, 95.0), R2 (-10.0, 87.0), M1 (107.0, 8.0)
+  headMark: on at (107.0, 8.0), t mark, label M1, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (110.0, 95.0), M1 (110.0, 87.0), R1 (-10.0, 95.0), R2 (110.0, 5.0), M2 (-7.0, 8.0)
+  headMark: on at (-7.0, 8.0), t mark, label M2, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (110.0, 13.0), H2 (-10.0, 13.0), M1 (-10.0, 95.0), M2 (110.0, 95.0), R2 (-10.0, 87.0), R1 (110.0, 87.0)
+  headMark: on at (107.0, 92.0), t mark, label M2, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (-10.0, 13.0), H1 (110.0, 13.0), H2 (110.0, 95.0), M1 (110.0, 87.0), M2 (110.0, 5.0), R1 (-10.0, 95.0), R2 (-10.0, 87.0)
+  headMark: on at (-7.0, 92.0), t mark, label R1, you no, n 5.0
+
+### Scene
+
+setup [MT, H1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  M1 has the stack marker.
+setup [OT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  H2 has the stack marker.
+setup [H2, M2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [M1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  M2 has the stack marker.
+setup [R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  R1 has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, M1, R1]: (110.0, 5.0)
+party start OT [OT, H2, M2]: (-10.0, 87.0)
+party start OT [R2]: (-10.0, 13.0)
+party start H1 [MT]: (-10.0, 95.0)
+party start H1 [OT, H1, H2, M2, R1, R2]: (110.0, 13.0)
+party start H1 [M1]: (110.0, 87.0)
+party start H2 [MT, OT, H1, M1, R1]: (-10.0, 13.0)
+party start H2 [H2]: (-7.0, 8.0)
+party start H2 [M2, R2]: (110.0, 95.0)
+party start M1 [MT]: (110.0, 13.0)
+party start M1 [OT, H1, H2, M2, R2]: (110.0, 87.0)
+party start M1 [M1]: (107.0, 8.0)
+party start M1 [R1]: (-10.0, 95.0)
+party start M2 [MT, OT, H1, H2, M1, R1]: (110.0, 95.0)
+party start M2 [M2]: (-7.0, 8.0)
+party start M2 [R2]: (110.0, 5.0)
+party start R1 [MT]: (-10.0, 5.0)
+party start R1 [OT, H1, H2, M1, M2, R2]: (-10.0, 95.0)
+party start R1 [R1]: (110.0, 87.0)
+party start R2 [MT, H1, M1, R1, R2]: (-10.0, 87.0)
+party start R2 [OT, H2, M2]: (110.0, 5.0)
+party start MT [MT]: (110.0, 87.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 5.0)
+platforms: nothing
+headMark [MT]: on at (107.0, 8.0), t mark, label M1, you no, n 5.0
+headMark [OT]: on at (-7.0, 8.0), t mark, label H2, you no, n 5.0
+headMark [H1]: on at (107.0, 92.0), t mark, label M1, you no, n 5.0
+headMark [H2]: on at (-7.0, 8.0), t mark, label H2, you yes, n 5.0
+headMark [M1]: on at (107.0, 8.0), t mark, label M1, you yes, n 5.0
+headMark [M2]: on at (-7.0, 8.0), t mark, label M2, you yes, n 5.0
+headMark [R1]: on at (107.0, 92.0), t mark, label M2, you no, n 5.0
+headMark [R2]: on at (-7.0, 92.0), t mark, label R1, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
+zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
+spot [MT, H1, M1, R1]: (70.3, 50.0)
+spot [OT, H2, M2, R2]: (29.8, 50.0)
+reveal [MT, H1]:
+  aoe at (68.7, 53.7), r 15.0
+  stackMark at (68.7, 53.7), n 5.0
+reveal [OT]:
+  aoe at (31.3, 53.7), r 15.0
+  stackMark at (31.3, 53.7), n 5.0
+reveal [H2, M2]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [M1]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [R1]:
+  aoe at (66.6, 51.5), r 15.0
+  stackMark at (66.6, 51.5), n 5.0
+reveal [R2]:
+  aoe at (26.1, 48.5), r 15.0
+  stackMark at (26.1, 48.5), n 5.0
+party: OT with you
+party H1 [MT]: (33.4, 51.5)
+party H1 [OT, H2, M2, R2]: (73.9, 51.5)
+party H1 [M1, R1]: with you
+party H2 [MT, H1, M1, R1]: (31.3, 53.7)
+party H2 [OT]: with you
+party H2 [M2, R2]: (71.8, 53.7)
+party M1 [MT, H1]: with you
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party M1 [R1]: (28.2, 53.7)
+party M2 [MT, H1, M1, R1]: with you
+party M2 [OT, H2, R2]: (66.6, 51.5)
+party R1 [MT, H1, M1]: (26.1, 48.5)
+party R1 [OT, H2, M2, R2]: with you
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: (68.7, 46.3)
+party MT [OT, H2, M2, R2]: with you
+party MT [H1, M1, R1]: (31.3, 46.3)
+
+## Pattern 19
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 13.0), H1 (-10.0, 95.0), H2 (110.0, 87.0), M1 (110.0, 95.0), M2 (110.0, 5.0), R1 (-10.0, 87.0), R2 (-10.0, 5.0), MT (-10.0, 13.0)
+  platforms: nothing
+  headMark: on at (-7.0, 8.0), t mark, label R2, you no, n 5.0
+  party start: MT (-10.0, 5.0), H1 (-10.0, 87.0), H2 (110.0, 95.0), M1 (110.0, 5.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (-10.0, 95.0), OT (110.0, 13.0)
+  headMark: on at (107.0, 92.0), t mark, label M2, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 13.0), H2 (110.0, 87.0), M1 (110.0, 5.0), M2 (110.0, 95.0), R1 (-10.0, 13.0), R2 (-10.0, 95.0), H1 (-10.0, 87.0)
+  headMark: on at (-7.0, 92.0), t mark, label R2, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 87.0), M1 (110.0, 95.0), M2 (110.0, 13.0), R1 (-10.0, 13.0), R2 (-10.0, 95.0), H2 (110.0, 87.0)
+  headMark: on at (107.0, 8.0), t mark, label M2, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 13.0), H1 (110.0, 5.0), H2 (110.0, 87.0), M2 (110.0, 95.0), R1 (-10.0, 13.0), R2 (-10.0, 95.0), M1 (-10.0, 87.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 87.0), H2 (110.0, 13.0), M1 (110.0, 95.0), R1 (-10.0, 13.0), R2 (-10.0, 95.0), M2 (107.0, 92.0)
+  headMark: on at (107.0, 92.0), t mark, label M2, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 13.0), H1 (110.0, 5.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), M2 (110.0, 95.0), R2 (-10.0, 95.0), R1 (-10.0, 13.0)
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 87.0), H2 (110.0, 87.0), M1 (110.0, 95.0), M2 (-10.0, 95.0), R1 (-10.0, 13.0), R2 (107.0, 8.0)
+  headMark: on at (107.0, 8.0), t mark, label R2, you yes, n 5.0
+
+### Scene
+
+setup [MT, H1, M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  R2 has the stack marker.
+setup [OT, H2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  M2 has the stack marker.
+setup [M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, OT, H1, M1, R1]: (110.0, 13.0)
+party start OT [H2, M2, R2]: (110.0, 5.0)
+party start H1 [MT]: (-10.0, 95.0)
+party start H1 [OT, H1, H2, M2, R2]: (-10.0, 87.0)
+party start H1 [M1, R1]: (110.0, 5.0)
+party start H2 [MT, H1, H2, M1, R1, R2]: (110.0, 87.0)
+party start H2 [OT]: (110.0, 95.0)
+party start H2 [M2]: (110.0, 13.0)
+party start M1 [MT, H2, M2, R2]: (110.0, 95.0)
+party start M1 [OT, H1]: (110.0, 5.0)
+party start M1 [M1, R1]: (-10.0, 87.0)
+party start M2 [MT]: (110.0, 5.0)
+party start M2 [OT]: (110.0, 87.0)
+party start M2 [H1, M1, R1]: (110.0, 95.0)
+party start M2 [H2]: (110.0, 13.0)
+party start M2 [M2]: (107.0, 92.0)
+party start M2 [R2]: (-10.0, 95.0)
+party start R1 [MT]: (-10.0, 87.0)
+party start R1 [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 13.0)
+party start R2 [MT]: (-10.0, 5.0)
+party start R2 [OT, H1, H2, M1, M2, R1]: (-10.0, 95.0)
+party start R2 [R2]: (107.0, 8.0)
+party start MT [MT]: (-10.0, 13.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 5.0)
+platforms: nothing
+headMark [MT]: on at (-7.0, 8.0), t mark, label R2, you no, n 5.0
+headMark [OT]: on at (107.0, 92.0), t mark, label M2, you no, n 5.0
+headMark [H1, M1, R1]: on at (-7.0, 92.0), t mark, label R2, you no, n 5.0
+headMark [H2]: on at (107.0, 8.0), t mark, label M2, you no, n 5.0
+headMark [M2]: on at (107.0, 92.0), t mark, label M2, you yes, n 5.0
+headMark [R2]: on at (107.0, 8.0), t mark, label R2, you yes, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT, H1, M1, R1]:
+  aoe at (28.2, 46.3), r 15.0
+  stackMark at (28.2, 46.3), n 5.0
+reveal [OT, H2]:
+  aoe at (66.6, 51.5), r 15.0
+  stackMark at (66.6, 51.5), n 5.0
+reveal [M2, R2]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
+party H1 [MT]: with you
+party H1 [OT, H2, M2, R2]: (33.4, 51.5)
+party H1 [M1, R1]: (73.9, 51.5)
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT, M2, R2]: with you
+party M1 [MT, H1]: (68.7, 53.7)
+party M1 [OT, H2, M2, R1, R2]: with you
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2]: with you
+party M2 [R2]: (26.1, 51.5)
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party R2 [MT, H1, M1, R1]: with you
+party R2 [OT, H2, M2]: (28.2, 46.3)
+party MT [OT, H2, M2, R2]: (31.3, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 20
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (-10.0, 87.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M1 (110.0, 13.0), M2 (-10.0, 13.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), MT (107.0, 92.0)
+  platforms: nothing
+  headMark: on at (107.0, 92.0), t mark, label MT, you yes, n 5.0
+  party start: MT (110.0, 95.0), H1 (110.0, 5.0), H2 (-10.0, 13.0), M1 (110.0, 13.0), M2 (-10.0, 5.0), R1 (110.0, 87.0), R2 (-10.0, 95.0), OT (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label OT, you yes, n 5.0
+  party start: MT (110.0, 95.0), OT (-10.0, 87.0), H2 (-10.0, 5.0), M1 (110.0, 87.0), M2 (-10.0, 13.0), R1 (110.0, 5.0), R2 (-10.0, 95.0), H1 (110.0, 13.0)
+  headMark: on at (107.0, 92.0), t mark, label MT, you no, n 5.0
+  party start: MT (110.0, 95.0), OT (-10.0, 87.0), H1 (110.0, 5.0), M1 (110.0, 13.0), M2 (-10.0, 5.0), R1 (110.0, 87.0), R2 (-10.0, 95.0), H2 (-10.0, 13.0)
+  headMark: on at (-7.0, 92.0), t mark, label OT, you no, n 5.0
+  party start: MT (110.0, 95.0), OT (-10.0, 87.0), H1 (110.0, 87.0), H2 (-10.0, 5.0), M2 (-10.0, 13.0), R1 (110.0, 5.0), R2 (-10.0, 95.0), M1 (110.0, 13.0)
+  party start: MT (110.0, 95.0), OT (-10.0, 87.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M1 (110.0, 13.0), R1 (110.0, 87.0), R2 (-10.0, 95.0), M2 (-10.0, 13.0)
+  party start: MT (110.0, 95.0), OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (-10.0, 5.0), M1 (110.0, 5.0), M2 (-10.0, 13.0), R2 (-10.0, 95.0), R1 (110.0, 87.0)
+  party start: MT (110.0, 95.0), OT (-10.0, 13.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M1 (110.0, 13.0), M2 (-10.0, 95.0), R1 (110.0, 87.0), R2 (-10.0, 87.0)
+  headMark: on at (-7.0, 8.0), t mark, label OT, you no, n 5.0
+
+### Scene
+
+setup [MT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [OT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [H1, M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  MT has the stack marker.
+setup [H2, M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  OT has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, H2, M1, M2, R1]: (-10.0, 87.0)
+party start OT [OT]: (-7.0, 92.0)
+party start OT [R2]: (-10.0, 13.0)
+party start H1 [MT, OT, H2, M2, R2]: (110.0, 5.0)
+party start H1 [H1, R1]: (110.0, 13.0)
+party start H1 [M1]: (110.0, 87.0)
+party start H2 [MT, H1, M1, M2, R1, R2]: (-10.0, 5.0)
+party start H2 [OT, H2]: (-10.0, 13.0)
+party start M1 [MT, OT, H2, M1, M2, R2]: (110.0, 13.0)
+party start M1 [H1]: (110.0, 87.0)
+party start M1 [R1]: (110.0, 5.0)
+party start M2 [MT, H1, M1, M2, R1]: (-10.0, 13.0)
+party start M2 [OT, H2]: (-10.0, 5.0)
+party start M2 [R2]: (-10.0, 95.0)
+party start R1 [MT]: (110.0, 95.0)
+party start R1 [OT, H2, M2, R1, R2]: (110.0, 87.0)
+party start R1 [H1, M1]: (110.0, 5.0)
+party start R2 [MT, OT, H1, H2, M1, M2, R1]: (-10.0, 95.0)
+party start R2 [R2]: (-10.0, 87.0)
+party start MT [MT]: (107.0, 92.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (110.0, 95.0)
+platforms: nothing
+headMark [MT]: on at (107.0, 92.0), t mark, label MT, you yes, n 5.0
+headMark [OT]: on at (-7.0, 92.0), t mark, label OT, you yes, n 5.0
+headMark [H1, M1, R1]: on at (107.0, 92.0), t mark, label MT, you no, n 5.0
+headMark [H2, M2]: on at (-7.0, 92.0), t mark, label OT, you no, n 5.0
+headMark [R2]: on at (-7.0, 8.0), t mark, label OT, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
+zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
+spot [MT, H1, M1, R1]: (70.3, 50.0)
+spot [OT, H2, M2, R2]: (29.8, 50.0)
+reveal [MT]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [OT]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [H1, M1, R1]:
+  aoe at (71.8, 46.3), r 15.0
+  stackMark at (71.8, 46.3), n 5.0
+reveal [H2, M2, R2]:
+  aoe at (33.4, 48.5), r 15.0
+  stackMark at (33.4, 48.5), n 5.0
+party OT [MT, H1, M1, R1]: (33.4, 48.5)
+party OT [H2, M2, R2]: with you
+party H1 [MT, M1, R1]: with you
+party H1 [OT, H2, M2, R2]: (73.9, 51.5)
+party H2 [MT, H1, M1, R1]: (31.3, 53.7)
+party H2 [OT, M2, R2]: with you
+party M1 [MT, H1, R1]: with you
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party M2 [MT, H1, M1, R1]: (26.1, 51.5)
+party M2 [OT, H2, R2]: with you
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (66.6, 48.5)
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: with you
+party MT [OT, H2, M2, R2]: (71.8, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 21
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 5.0), H1 (-10.0, 87.0), H2 (110.0, 13.0), M1 (110.0, 95.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (-10.0, 95.0), MT (-10.0, 5.0)
+  platforms: nothing
+  headMark: on at (-7.0, 8.0), t mark, label R1, you no, n 5.0
+  party start: MT (-10.0, 87.0), H1 (-10.0, 95.0), H2 (-10.0, 5.0), M1 (110.0, 95.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), OT (110.0, 5.0)
+  headMark: on at (107.0, 92.0), t mark, label M2, you no, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 5.0), H2 (110.0, 13.0), M1 (110.0, 95.0), M2 (110.0, 87.0), R1 (-10.0, 87.0), R2 (-10.0, 5.0), H1 (-10.0, 95.0)
+  headMark: on at (-7.0, 92.0), t mark, label R1, you no, n 5.0
+  party start: MT (-10.0, 87.0), OT (-10.0, 95.0), H1 (-10.0, 5.0), M1 (110.0, 5.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), H2 (110.0, 95.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 5.0), H1 (110.0, 95.0), H2 (110.0, 13.0), M2 (110.0, 87.0), R1 (-10.0, 87.0), R2 (-10.0, 5.0), M1 (-10.0, 95.0)
+  party start: MT (-10.0, 87.0), OT (-10.0, 95.0), H1 (-10.0, 5.0), H2 (110.0, 87.0), M1 (110.0, 5.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), M2 (107.0, 92.0)
+  headMark: on at (107.0, 92.0), t mark, label M2, you yes, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 5.0), H1 (110.0, 95.0), H2 (110.0, 13.0), M1 (-10.0, 87.0), M2 (110.0, 87.0), R2 (-10.0, 95.0), R1 (-7.0, 8.0)
+  headMark: on at (-7.0, 8.0), t mark, label R1, you yes, n 5.0
+  party start: MT (-10.0, 87.0), OT (-10.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 13.0), M1 (110.0, 95.0), M2 (110.0, 87.0), R1 (-10.0, 13.0), R2 (110.0, 5.0)
+
+### Scene
+
+setup [MT, H1, M1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  R1 has the stack marker.
+setup [OT, H2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  M2 has the stack marker.
+setup [M2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, OT, H1, M1, R1]: (110.0, 5.0)
+party start OT [H2, M2]: (-10.0, 95.0)
+party start OT [R2]: (-10.0, 5.0)
+party start H1 [MT]: (-10.0, 87.0)
+party start H1 [OT, H1, R2]: (-10.0, 95.0)
+party start H1 [H2, M2]: (-10.0, 5.0)
+party start H1 [M1, R1]: (110.0, 95.0)
+party start H2 [MT, H1, M1, R1, R2]: (110.0, 13.0)
+party start H2 [OT]: (-10.0, 5.0)
+party start H2 [H2]: (110.0, 95.0)
+party start H2 [M2]: (110.0, 87.0)
+party start M1 [MT, OT, H1, R2]: (110.0, 95.0)
+party start M1 [H2, M2]: (110.0, 5.0)
+party start M1 [M1]: (-10.0, 95.0)
+party start M1 [R1]: (-10.0, 87.0)
+party start M2 [MT, OT, H1, H2, M1, R1, R2]: (110.0, 87.0)
+party start M2 [M2]: (107.0, 92.0)
+party start R1 [MT, OT, H2, M2, R2]: (-10.0, 13.0)
+party start R1 [H1, M1]: (-10.0, 87.0)
+party start R1 [R1]: (-7.0, 8.0)
+party start R2 [MT, R1]: (-10.0, 95.0)
+party start R2 [OT, H2, M2]: (110.0, 13.0)
+party start R2 [H1, M1]: (-10.0, 5.0)
+party start R2 [R2]: (110.0, 5.0)
+party start MT [MT]: (-10.0, 5.0)
+party start MT [OT, H2, M2, R2]: (-10.0, 87.0)
+party start MT [H1, M1, R1]: (-10.0, 13.0)
+platforms: nothing
+headMark [MT]: on at (-7.0, 8.0), t mark, label R1, you no, n 5.0
+headMark [OT, H2, R2]: on at (107.0, 92.0), t mark, label M2, you no, n 5.0
+headMark [H1, M1]: on at (-7.0, 92.0), t mark, label R1, you no, n 5.0
+headMark [M2]: on at (107.0, 92.0), t mark, label M2, you yes, n 5.0
+headMark [R1]: on at (-7.0, 8.0), t mark, label R1, you yes, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT, H1, M1]:
+  aoe at (26.1, 48.5), r 15.0
+  stackMark at (26.1, 48.5), n 5.0
+reveal [OT, H2, R2]:
+  aoe at (66.6, 51.5), r 15.0
+  stackMark at (66.6, 51.5), n 5.0
+reveal [M2]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [R1]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: (33.4, 48.5)
+party H1 [MT]: with you
+party H1 [OT, H2, M2, R2]: (33.4, 51.5)
+party H1 [M1, R1]: (73.9, 51.5)
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT]: (31.3, 53.7)
+party H2 [M2, R2]: with you
+party M1 [MT, H1]: (68.7, 53.7)
+party M1 [OT, H2, M2, R1, R2]: with you
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2, R2]: with you
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party: R2 with you
+party MT [OT, H2, M2, R2]: (31.3, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 22
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 5.0), H1 (-10.0, 87.0), H2 (110.0, 13.0), M1 (-10.0, 13.0), M2 (110.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 5.0), MT (-10.0, 95.0)
+  platforms: nothing
+  headMark: on at (-7.0, 92.0), t mark, label H1, you no, n 5.0
+  party start: MT (-10.0, 13.0), H1 (-10.0, 87.0), H2 (-10.0, 5.0), M1 (-10.0, 95.0), M2 (110.0, 87.0), R1 (110.0, 95.0), R2 (110.0, 13.0), OT (110.0, 5.0)
+  headMark: on at (107.0, 92.0), t mark, label M2, you no, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 5.0), H2 (110.0, 13.0), M1 (-10.0, 87.0), M2 (110.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 5.0), H1 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+  party start: MT (-10.0, 13.0), OT (-10.0, 95.0), H1 (-10.0, 87.0), M1 (-10.0, 5.0), M2 (110.0, 87.0), R1 (110.0, 5.0), R2 (110.0, 13.0), H2 (110.0, 95.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 5.0), H1 (-10.0, 87.0), H2 (110.0, 13.0), M2 (110.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 5.0), M1 (-10.0, 95.0)
+  party start: MT (-10.0, 13.0), OT (-10.0, 95.0), H1 (-10.0, 87.0), H2 (110.0, 87.0), M1 (-10.0, 5.0), R1 (110.0, 5.0), R2 (110.0, 13.0), M2 (107.0, 92.0)
+  headMark: on at (107.0, 92.0), t mark, label M2, you yes, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 5.0), H1 (-10.0, 87.0), H2 (110.0, 13.0), M1 (110.0, 95.0), M2 (110.0, 87.0), R2 (-10.0, 95.0), R1 (-10.0, 5.0)
+  party start: MT (-10.0, 13.0), OT (-10.0, 95.0), H1 (-10.0, 87.0), H2 (110.0, 13.0), M1 (-10.0, 5.0), M2 (110.0, 87.0), R1 (110.0, 5.0), R2 (110.0, 95.0)
+
+### Scene
+
+setup [MT, M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  H1 has the stack marker.
+setup [OT, H2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  M2 has the stack marker.
+setup [H1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [M2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, OT, H1, M1, R1]: (110.0, 5.0)
+party start OT [H2, M2, R2]: (-10.0, 95.0)
+party start H1 [MT, OT, H2, M1, M2, R1, R2]: (-10.0, 87.0)
+party start H1 [H1]: (-7.0, 92.0)
+party start H2 [MT, H1, M1, R1, R2]: (110.0, 13.0)
+party start H2 [OT]: (-10.0, 5.0)
+party start H2 [H2]: (110.0, 95.0)
+party start H2 [M2]: (110.0, 87.0)
+party start M1 [MT]: (-10.0, 13.0)
+party start M1 [OT, M1]: (-10.0, 95.0)
+party start M1 [H1]: (-10.0, 87.0)
+party start M1 [H2, M2, R2]: (-10.0, 5.0)
+party start M1 [R1]: (110.0, 95.0)
+party start M2 [MT, OT, H1, H2, M1, R1, R2]: (110.0, 87.0)
+party start M2 [M2]: (107.0, 92.0)
+party start R1 [MT, OT, H1, M1]: (110.0, 95.0)
+party start R1 [H2, M2, R2]: (110.0, 5.0)
+party start R1 [R1]: (-10.0, 5.0)
+party start R2 [MT, H1, M1]: (-10.0, 5.0)
+party start R2 [OT, H2, M2]: (110.0, 13.0)
+party start R2 [R1]: (-10.0, 95.0)
+party start R2 [R2]: (110.0, 95.0)
+party start MT [MT]: (-10.0, 95.0)
+party start MT [OT, H1, H2, M1, M2, R1, R2]: (-10.0, 13.0)
+platforms: nothing
+headMark [MT, M1, R1]: on at (-7.0, 92.0), t mark, label H1, you no, n 5.0
+headMark [OT, H2, R2]: on at (107.0, 92.0), t mark, label M2, you no, n 5.0
+headMark [H1]: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+headMark [M2]: on at (107.0, 92.0), t mark, label M2, you yes, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT, M1, R1]:
+  aoe at (33.4, 51.5), r 15.0
+  stackMark at (33.4, 51.5), n 5.0
+reveal [OT, H2, R2]:
+  aoe at (66.6, 51.5), r 15.0
+  stackMark at (66.6, 51.5), n 5.0
+reveal [H1]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [M2]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: (33.4, 48.5)
+party H1 [MT, M1, R1]: with you
+party H1 [OT, H2, M2, R2]: (33.4, 51.5)
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT]: (31.3, 53.7)
+party H2 [M2, R2]: with you
+party M1 [MT, H1]: with you
+party M1 [OT, H2, M2, R2]: (28.2, 53.7)
+party M1 [R1]: (68.7, 53.7)
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2, R2]: with you
+party R1 [MT, H1, M1]: (66.6, 48.5)
+party R1 [OT, H2, M2, R2]: with you
+party: R2 with you
+party MT [OT, H2, M2, R2]: (31.3, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 23
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 5.0), H1 (110.0, 95.0), H2 (-10.0, 95.0), M1 (110.0, 13.0), M2 (-10.0, 13.0), R1 (110.0, 87.0), R2 (-10.0, 87.0), MT (-10.0, 5.0)
+  platforms: nothing
+  headMark: on at (-7.0, 92.0), t mark, label R2, you no, n 5.0
+  party start: MT (-10.0, 5.0), H1 (110.0, 13.0), H2 (-10.0, 95.0), M1 (110.0, 87.0), M2 (-10.0, 13.0), R1 (110.0, 95.0), R2 (-10.0, 87.0), OT (110.0, 5.0)
+  headMark: on at (107.0, 92.0), t mark, label R1, you no, n 5.0
+  party start: MT (110.0, 95.0), OT (110.0, 5.0), H2 (-10.0, 5.0), M1 (110.0, 13.0), M2 (-10.0, 13.0), R1 (110.0, 87.0), R2 (-10.0, 87.0), H1 (-10.0, 95.0)
+  party start: MT (-10.0, 5.0), OT (-10.0, 95.0), H1 (110.0, 13.0), M1 (110.0, 87.0), M2 (-10.0, 13.0), R1 (110.0, 5.0), R2 (-10.0, 87.0), H2 (110.0, 95.0)
+  headMark: on at (107.0, 8.0), t mark, label R1, you no, n 5.0
+  party start: MT (110.0, 95.0), OT (110.0, 5.0), H1 (110.0, 13.0), H2 (-10.0, 5.0), M2 (-10.0, 13.0), R1 (110.0, 87.0), R2 (-10.0, 87.0), M1 (-10.0, 95.0)
+  party start: MT (-10.0, 5.0), OT (-10.0, 95.0), H1 (110.0, 13.0), H2 (-10.0, 13.0), M1 (110.0, 87.0), R1 (110.0, 5.0), R2 (-10.0, 87.0), M2 (110.0, 95.0)
+  party start: MT (110.0, 95.0), OT (110.0, 5.0), H1 (110.0, 13.0), H2 (-10.0, 5.0), M1 (110.0, 87.0), M2 (-10.0, 13.0), R2 (-10.0, 87.0), R1 (-10.0, 95.0)
+  party start: MT (-10.0, 5.0), OT (-10.0, 95.0), H1 (110.0, 13.0), H2 (-10.0, 13.0), M1 (110.0, 87.0), M2 (-10.0, 87.0), R1 (110.0, 5.0), R2 (107.0, 92.0)
+  headMark: on at (107.0, 92.0), t mark, label R2, you yes, n 5.0
+
+### Scene
+
+setup [MT, H1, M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  R2 has the stack marker.
+setup [OT, H2, M2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  R1 has the stack marker.
+setup [R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, OT, H1, M1, R1]: (110.0, 5.0)
+party start OT [H2, M2, R2]: (-10.0, 95.0)
+party start H1 [MT]: (110.0, 95.0)
+party start H1 [OT, H2, M1, M2, R1, R2]: (110.0, 13.0)
+party start H1 [H1]: (-10.0, 95.0)
+party start H2 [MT, OT]: (-10.0, 95.0)
+party start H2 [H1, M1, R1]: (-10.0, 5.0)
+party start H2 [H2]: (110.0, 95.0)
+party start H2 [M2, R2]: (-10.0, 13.0)
+party start M1 [MT, H1]: (110.0, 13.0)
+party start M1 [OT, H2, M2, R1, R2]: (110.0, 87.0)
+party start M1 [M1]: (-10.0, 95.0)
+party start M2 [MT, OT, H1, H2, M1, R1]: (-10.0, 13.0)
+party start M2 [M2]: (110.0, 95.0)
+party start M2 [R2]: (-10.0, 87.0)
+party start R1 [MT, H1, M1]: (110.0, 87.0)
+party start R1 [OT]: (110.0, 95.0)
+party start R1 [H2, M2, R2]: (110.0, 5.0)
+party start R1 [R1]: (-10.0, 95.0)
+party start R2 [MT, OT, H1, H2, M1, M2, R1]: (-10.0, 87.0)
+party start R2 [R2]: (107.0, 92.0)
+party start MT [MT, OT, H2, M2, R2]: (-10.0, 5.0)
+party start MT [H1, M1, R1]: (110.0, 95.0)
+platforms: nothing
+headMark [MT, H1, M1, R1]: on at (-7.0, 92.0), t mark, label R2, you no, n 5.0
+headMark [OT]: on at (107.0, 92.0), t mark, label R1, you no, n 5.0
+headMark [H2, M2]: on at (107.0, 8.0), t mark, label R1, you no, n 5.0
+headMark [R2]: on at (107.0, 92.0), t mark, label R2, you yes, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT, H1, M1, R1]:
+  aoe at (28.2, 46.3), r 15.0
+  stackMark at (28.2, 46.3), n 5.0
+reveal [OT, H2, M2]:
+  aoe at (66.6, 48.5), r 15.0
+  stackMark at (66.6, 48.5), n 5.0
+reveal [R2]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: (33.4, 48.5)
+party H1 [MT, M1, R1]: (73.9, 51.5)
+party H1 [OT, H2, M2, R2]: with you
+party H2 [MT, H1, M1, R1]: with you
+party H2 [OT, M2, R2]: (31.3, 53.7)
+party M1 [MT, H1, R1]: (68.7, 53.7)
+party M1 [OT, H2, M2, R2]: with you
+party M2 [MT, H1, M1, R1]: with you
+party M2 [OT, H2, R2]: (26.1, 51.5)
+party R1 [MT, H1, M1]: (66.6, 48.5)
+party R1 [OT, H2, M2, R2]: with you
+party R2 [MT, H1, M1, R1]: with you
+party R2 [OT, H2, M2]: (28.2, 46.3)
+party MT [OT, H2, M2, R2]: (31.3, 46.3)
+party MT [H1, M1, R1]: (71.8, 46.3)
+
+## Pattern 24
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (-10.0, 95.0), H1 (110.0, 13.0), H2 (-10.0, 5.0), M1 (110.0, 5.0), M2 (110.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 87.0), MT (-10.0, 13.0)
+  platforms: nothing
+  headMark: on at (-7.0, 8.0), t mark, label H2, you no, n 5.0
+  party start: MT (-10.0, 13.0), H1 (110.0, 87.0), H2 (-10.0, 5.0), M1 (110.0, 5.0), M2 (-10.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), OT (110.0, 13.0)
+  headMark: on at (107.0, 8.0), t mark, label M1, you no, n 5.0
+  party start: MT (110.0, 87.0), OT (-10.0, 95.0), H2 (-10.0, 5.0), M1 (110.0, 5.0), M2 (110.0, 13.0), R1 (110.0, 95.0), R2 (-10.0, 13.0), H1 (-10.0, 87.0)
+  party start: MT (-10.0, 13.0), OT (-10.0, 95.0), H1 (110.0, 13.0), M1 (110.0, 5.0), M2 (-10.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 5.0), H2 (110.0, 87.0)
+  party start: MT (110.0, 87.0), OT (-10.0, 95.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M2 (110.0, 13.0), R1 (110.0, 95.0), R2 (-10.0, 13.0), M1 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label M1, you yes, n 5.0
+  party start: MT (-10.0, 13.0), OT (-10.0, 95.0), H1 (110.0, 13.0), H2 (-10.0, 87.0), M1 (110.0, 5.0), R1 (110.0, 95.0), R2 (-10.0, 5.0), M2 (107.0, 92.0)
+  headMark: on at (107.0, 92.0), t mark, label M2, you yes, n 5.0
+  party start: MT (110.0, 87.0), OT (-10.0, 95.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M1 (110.0, 95.0), M2 (110.0, 13.0), R2 (-10.0, 87.0), R1 (-7.0, 8.0)
+  headMark: on at (-7.0, 8.0), t mark, label R1, you yes, n 5.0
+  party start: MT (-10.0, 13.0), OT (-10.0, 95.0), H1 (110.0, 87.0), H2 (-10.0, 87.0), M1 (110.0, 5.0), M2 (-10.0, 5.0), R1 (110.0, 95.0), R2 (110.0, 13.0)
+  headMark: on at (107.0, 92.0), t mark, label R1, you no, n 5.0
+
+### Scene
+
+setup [MT, H1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  H2 has the stack marker.
+setup [OT, H2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  M1 has the stack marker.
+setup [M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [M2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  R1 has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, H2, M1, M2, R1, R2]: (-10.0, 95.0)
+party start OT [OT]: (110.0, 13.0)
+party start H1 [MT, H2, M2]: (110.0, 13.0)
+party start H1 [OT, R2]: (110.0, 87.0)
+party start H1 [H1]: (-10.0, 87.0)
+party start H1 [M1, R1]: (110.0, 5.0)
+party start H2 [MT, OT, H1, M1, R1]: (-10.0, 5.0)
+party start H2 [H2]: (110.0, 87.0)
+party start H2 [M2, R2]: (-10.0, 87.0)
+party start M1 [MT, OT, H1, H2, M2, R2]: (110.0, 5.0)
+party start M1 [M1]: (-7.0, 92.0)
+party start M1 [R1]: (110.0, 95.0)
+party start M2 [MT]: (110.0, 87.0)
+party start M2 [OT, H2]: (-10.0, 87.0)
+party start M2 [H1, M1, R1]: (110.0, 13.0)
+party start M2 [M2]: (107.0, 92.0)
+party start M2 [R2]: (-10.0, 5.0)
+party start R1 [MT, OT, H1, H2, M1, M2, R2]: (110.0, 95.0)
+party start R1 [R1]: (-7.0, 8.0)
+party start R2 [MT, R1]: (-10.0, 87.0)
+party start R2 [OT]: (-10.0, 95.0)
+party start R2 [H1, M1]: (-10.0, 13.0)
+party start R2 [H2, M2]: (-10.0, 5.0)
+party start R2 [R2]: (110.0, 13.0)
+party start MT [MT, OT, H2, M2, R2]: (-10.0, 13.0)
+party start MT [H1, M1, R1]: (110.0, 87.0)
+platforms: nothing
+headMark [MT, H1]: on at (-7.0, 8.0), t mark, label H2, you no, n 5.0
+headMark [OT, H2]: on at (107.0, 8.0), t mark, label M1, you no, n 5.0
+headMark [M1]: on at (-7.0, 92.0), t mark, label M1, you yes, n 5.0
+headMark [M2]: on at (107.0, 92.0), t mark, label M2, you yes, n 5.0
+headMark [R1]: on at (-7.0, 8.0), t mark, label R1, you yes, n 5.0
+headMark [R2]: on at (107.0, 92.0), t mark, label R1, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT, H1]:
+  aoe at (31.3, 53.7), r 15.0
+  stackMark at (31.3, 53.7), n 5.0
+reveal [OT, H2]:
+  aoe at (68.7, 53.7), r 15.0
+  stackMark at (68.7, 53.7), n 5.0
+reveal [M1, R1]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [M2]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [R2]:
+  aoe at (66.6, 48.5), r 15.0
+  stackMark at (66.6, 48.5), n 5.0
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (33.4, 48.5)
+party H1 [MT, M1, R1]: (73.9, 51.5)
+party H1 [OT, H2, M2, R2]: with you
+party H2 [MT, H1, M1, R1]: with you
+party H2 [OT, M2, R2]: (31.3, 53.7)
+party M1 [MT, H1, R1]: (68.7, 53.7)
+party M1 [OT, H2, M2, R2]: with you
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2, R2]: (26.1, 51.5)
+party R1 [MT, H1, M1]: (66.6, 48.5)
+party R1 [OT, H2, M2, R2]: with you
+party R2 [MT, H1, M1, R1]: with you
+party R2 [OT, H2, M2]: (28.2, 46.3)
+party MT [OT, H2, M2, R2]: (31.3, 46.3)
+party MT [H1, M1, R1]: (71.8, 46.3)
+
+## Pattern 25
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 87.0), H1 (-10.0, 87.0), H2 (-10.0, 5.0), M1 (110.0, 5.0), M2 (-10.0, 95.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), MT (110.0, 95.0)
+  platforms: nothing
+  headMark: on at (107.0, 8.0), t mark, label R2, you no, n 5.0
+  party start: MT (-10.0, 13.0), H1 (110.0, 5.0), H2 (110.0, 87.0), M1 (110.0, 95.0), M2 (-10.0, 5.0), R1 (-10.0, 87.0), R2 (110.0, 13.0), OT (-10.0, 95.0)
+  headMark: on at (-7.0, 92.0), t mark, label R1, you no, n 5.0
+  party start: MT (-10.0, 87.0), OT (110.0, 87.0), H2 (-10.0, 5.0), M1 (110.0, 95.0), M2 (-10.0, 95.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), H1 (110.0, 5.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 87.0), H1 (110.0, 5.0), M1 (110.0, 95.0), M2 (-10.0, 95.0), R1 (-10.0, 87.0), R2 (110.0, 13.0), H2 (-10.0, 5.0)
+  party start: MT (-10.0, 87.0), OT (110.0, 87.0), H1 (110.0, 95.0), H2 (-10.0, 5.0), M2 (-10.0, 95.0), R1 (-10.0, 13.0), R2 (110.0, 13.0), M1 (110.0, 5.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 87.0), H1 (110.0, 5.0), H2 (-10.0, 95.0), M1 (110.0, 95.0), R1 (-10.0, 87.0), R2 (110.0, 13.0), M2 (-10.0, 5.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 87.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M1 (-10.0, 87.0), M2 (-10.0, 95.0), R2 (110.0, 13.0), R1 (110.0, 95.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 13.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M1 (110.0, 95.0), M2 (110.0, 87.0), R1 (-10.0, 87.0), R2 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label R2, you yes, n 5.0
+
+### Scene
+
+setup [MT, H1, M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  R2 has the stack marker.
+setup [OT, H2, M2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  R1 has the stack marker.
+setup [R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, H2, M1, M2, R1]: (110.0, 87.0)
+party start OT [OT]: (-10.0, 95.0)
+party start OT [R2]: (110.0, 13.0)
+party start H1 [MT]: (-10.0, 87.0)
+party start H1 [OT, H1, H2, M2, R1, R2]: (110.0, 5.0)
+party start H1 [M1]: (110.0, 95.0)
+party start H2 [MT, H1, H2, M1, R1, R2]: (-10.0, 5.0)
+party start H2 [OT]: (110.0, 87.0)
+party start H2 [M2]: (-10.0, 95.0)
+party start M1 [MT, M1]: (110.0, 5.0)
+party start M1 [OT, H1, H2, M2, R2]: (110.0, 95.0)
+party start M1 [R1]: (-10.0, 87.0)
+party start M2 [MT, H1, H2, M1, R1]: (-10.0, 95.0)
+party start M2 [OT, M2]: (-10.0, 5.0)
+party start M2 [R2]: (110.0, 87.0)
+party start R1 [MT, H1, M1]: (-10.0, 13.0)
+party start R1 [OT, H2, M2, R2]: (-10.0, 87.0)
+party start R1 [R1]: (110.0, 95.0)
+party start R2 [MT, OT, H1, H2, M1, M2, R1]: (110.0, 13.0)
+party start R2 [R2]: (-7.0, 92.0)
+party start MT [MT]: (110.0, 95.0)
+party start MT [OT, H2, M2, R1, R2]: (-10.0, 13.0)
+party start MT [H1, M1]: (-10.0, 87.0)
+platforms: nothing
+headMark [MT, H1, M1, R1]: on at (107.0, 8.0), t mark, label R2, you no, n 5.0
+headMark [OT, H2, M2]: on at (-7.0, 92.0), t mark, label R1, you no, n 5.0
+headMark [R2]: on at (-7.0, 92.0), t mark, label R2, you yes, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
+zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
+spot [MT, H1, M1, R1]: (70.3, 50.0)
+spot [OT, H2, M2, R2]: (29.8, 50.0)
+reveal [MT, H1, M1, R1]:
+  aoe at (68.7, 46.3), r 15.0
+  stackMark at (68.7, 46.3), n 5.0
+reveal [OT, H2, M2]:
+  aoe at (26.1, 48.5), r 15.0
+  stackMark at (26.1, 48.5), n 5.0
+reveal [R2]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (73.9, 48.5)
+party H1 [MT]: (33.4, 51.5)
+party H1 [OT, H2, M2, R2]: (73.9, 51.5)
+party H1 [M1, R1]: with you
+party H2 [MT, H1, M1, R1]: (31.3, 53.7)
+party H2 [OT]: (71.8, 53.7)
+party H2 [M2, R2]: with you
+party M1 [MT, H1]: with you
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party M1 [R1]: (28.2, 53.7)
+party M2 [MT, H1, M1, R1]: (26.1, 51.5)
+party M2 [OT, H2]: with you
+party M2 [R2]: (66.6, 51.5)
+party R1 [MT, H1, M1]: (26.1, 48.5)
+party R1 [OT, H2, M2, R2]: with you
+party R2 [MT, H1, M1, R1]: with you
+party R2 [OT, H2, M2]: (68.7, 46.3)
+party MT [OT, H2, M2, R2]: with you
+party MT [H1, M1, R1]: (31.3, 46.3)
+
+## Pattern 26
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 87.0), M1 (-10.0, 5.0), M2 (110.0, 13.0), R1 (-10.0, 87.0), R2 (110.0, 95.0), MT (-10.0, 13.0)
+  platforms: nothing
+  headMark: on at (-7.0, 92.0), t mark, label H1, you no, n 5.0
+  party start: MT (-10.0, 13.0), H1 (-10.0, 95.0), H2 (110.0, 95.0), M1 (-10.0, 87.0), M2 (110.0, 87.0), R1 (-10.0, 5.0), R2 (110.0, 5.0), OT (110.0, 13.0)
+  headMark: on at (107.0, 92.0), t mark, label H2, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H2 (110.0, 87.0), M1 (-10.0, 95.0), M2 (110.0, 13.0), R1 (-10.0, 13.0), R2 (110.0, 95.0), H1 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+  party start: MT (-10.0, 13.0), OT (110.0, 5.0), H1 (-10.0, 95.0), M1 (-10.0, 87.0), M2 (110.0, 13.0), R1 (-10.0, 5.0), R2 (110.0, 95.0), H2 (107.0, 92.0)
+  headMark: on at (107.0, 92.0), t mark, label H2, you yes, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 87.0), M2 (110.0, 13.0), R1 (-10.0, 13.0), R2 (110.0, 95.0), M1 (-10.0, 87.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 13.0), M1 (-10.0, 87.0), R1 (-10.0, 5.0), R2 (110.0, 95.0), M2 (110.0, 87.0)
+  headMark: on at (107.0, 8.0), t mark, label H2, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), M2 (110.0, 13.0), R2 (110.0, 95.0), R1 (-10.0, 13.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 87.0), M1 (-10.0, 87.0), M2 (110.0, 95.0), R1 (-10.0, 5.0), R2 (110.0, 13.0)
+
+### Scene
+
+setup [MT, M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  H1 has the stack marker.
+setup [OT, M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  H2 has the stack marker.
+setup [H1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [H2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, H2, M1, M2, R1, R2]: (110.0, 5.0)
+party start OT [OT]: (110.0, 13.0)
+party start H1 [MT, OT, H2, M1, M2, R1, R2]: (-10.0, 95.0)
+party start H1 [H1]: (-7.0, 92.0)
+party start H2 [MT, H1, M1, R1, R2]: (110.0, 87.0)
+party start H2 [OT]: (110.0, 95.0)
+party start H2 [H2]: (107.0, 92.0)
+party start H2 [M2]: (110.0, 13.0)
+party start M1 [MT]: (-10.0, 5.0)
+party start M1 [OT, H2, M1, M2, R1, R2]: (-10.0, 87.0)
+party start M1 [H1]: (-10.0, 95.0)
+party start M2 [MT, H1, H2, M1, R1]: (110.0, 13.0)
+party start M2 [OT, M2]: (110.0, 87.0)
+party start M2 [R2]: (110.0, 95.0)
+party start R1 [MT]: (-10.0, 87.0)
+party start R1 [OT, H2, M2, R2]: (-10.0, 5.0)
+party start R1 [H1, M1, R1]: (-10.0, 13.0)
+party start R2 [MT, H1, H2, M1, M2, R1]: (110.0, 95.0)
+party start R2 [OT]: (110.0, 5.0)
+party start R2 [R2]: (110.0, 13.0)
+party start MT [MT, OT, H2, M2, R2]: (-10.0, 13.0)
+party start MT [H1, M1, R1]: (-10.0, 5.0)
+platforms: nothing
+headMark [MT, M1, R1]: on at (-7.0, 92.0), t mark, label H1, you no, n 5.0
+headMark [OT, R2]: on at (107.0, 92.0), t mark, label H2, you no, n 5.0
+headMark [H1]: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+headMark [H2]: on at (107.0, 92.0), t mark, label H2, you yes, n 5.0
+headMark [M2]: on at (107.0, 8.0), t mark, label H2, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT, M1, R1]:
+  aoe at (33.4, 51.5), r 15.0
+  stackMark at (33.4, 51.5), n 5.0
+reveal [OT, M2, R2]:
+  aoe at (71.8, 53.7), r 15.0
+  stackMark at (71.8, 53.7), n 5.0
+reveal [H1]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [H2]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+party OT [MT, H1, M1, R1]: (73.9, 48.5)
+party OT [H2, M2, R2]: with you
+party H1 [MT, M1, R1]: with you
+party H1 [OT, H2, M2, R2]: (33.4, 51.5)
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT, M2, R2]: with you
+party M1 [MT, H1, R1]: with you
+party M1 [OT, H2, M2, R2]: (28.2, 53.7)
+party M2 [MT, H1, M1, R1]: (66.6, 51.5)
+party M2 [OT, H2, R2]: with you
+party R1 [MT, H1, M1]: with you
+party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party R2 [MT, H1, M1, R1]: (68.7, 46.3)
+party R2 [OT, H2, M2]: with you
+party MT [OT, H2, M2, R2]: (31.3, 46.3)
+party MT [H1, M1, R1]: with you
+
+## Pattern 27
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (-10.0, 95.0), H1 (110.0, 5.0), H2 (110.0, 13.0), M1 (110.0, 95.0), M2 (-10.0, 5.0), R1 (-10.0, 13.0), R2 (-10.0, 87.0), MT (110.0, 87.0)
+  platforms: nothing
+  headMark: on at (107.0, 8.0), t mark, label H1, you no, n 5.0
+  party start: MT (-10.0, 13.0), H1 (110.0, 5.0), H2 (110.0, 87.0), M1 (110.0, 13.0), M2 (-10.0, 5.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), OT (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label OT, you yes, n 5.0
+  party start: MT (110.0, 95.0), OT (-10.0, 95.0), H2 (110.0, 87.0), M1 (110.0, 5.0), M2 (-10.0, 5.0), R1 (-10.0, 13.0), R2 (-10.0, 87.0), H1 (107.0, 8.0)
+  headMark: on at (107.0, 8.0), t mark, label H1, you yes, n 5.0
+  party start: MT (-10.0, 87.0), OT (110.0, 87.0), H1 (110.0, 5.0), M1 (110.0, 13.0), M2 (-10.0, 5.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), H2 (-7.0, 8.0)
+  headMark: on at (-7.0, 8.0), t mark, label H2, you yes, n 5.0
+  party start: MT (110.0, 95.0), OT (-10.0, 95.0), H1 (110.0, 5.0), H2 (110.0, 87.0), M2 (-10.0, 5.0), R1 (-10.0, 13.0), R2 (-10.0, 87.0), M1 (110.0, 13.0)
+  party start: MT (-10.0, 87.0), OT (110.0, 87.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M1 (110.0, 13.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), M2 (-10.0, 13.0)
+  headMark: on at (-7.0, 8.0), t mark, label H2, you no, n 5.0
+  party start: MT (110.0, 95.0), OT (-10.0, 95.0), H1 (110.0, 5.0), H2 (110.0, 13.0), M1 (-10.0, 87.0), M2 (-10.0, 5.0), R2 (-10.0, 13.0), R1 (110.0, 87.0)
+  party start: MT (-10.0, 13.0), OT (110.0, 87.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M1 (110.0, 13.0), M2 (-10.0, 95.0), R1 (110.0, 95.0), R2 (-10.0, 87.0)
+
+### Scene
+
+setup [MT, M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  H1 has the stack marker.
+setup [OT, H2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [H1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  H2 has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, M1, R1]: (-10.0, 95.0)
+party start OT [OT]: (-7.0, 92.0)
+party start OT [H2, M2, R2]: (110.0, 87.0)
+party start H1 [MT, OT, H2, M1, M2, R1, R2]: (110.0, 5.0)
+party start H1 [H1]: (107.0, 8.0)
+party start H2 [MT, R1]: (110.0, 13.0)
+party start H2 [OT, H1, M1]: (110.0, 87.0)
+party start H2 [H2]: (-7.0, 8.0)
+party start H2 [M2, R2]: (-10.0, 5.0)
+party start M1 [MT]: (110.0, 95.0)
+party start M1 [OT, H2, M1, M2, R2]: (110.0, 13.0)
+party start M1 [H1]: (110.0, 5.0)
+party start M1 [R1]: (-10.0, 87.0)
+party start M2 [MT, OT, H1, H2, M1, R1]: (-10.0, 5.0)
+party start M2 [M2]: (-10.0, 13.0)
+party start M2 [R2]: (-10.0, 95.0)
+party start R1 [MT, H1, M1]: (-10.0, 13.0)
+party start R1 [OT, H2, M2, R2]: (110.0, 95.0)
+party start R1 [R1]: (110.0, 87.0)
+party start R2 [MT, H1, M1, R2]: (-10.0, 87.0)
+party start R2 [OT, H2, M2]: (-10.0, 95.0)
+party start R2 [R1]: (-10.0, 13.0)
+party start MT [MT]: (110.0, 87.0)
+party start MT [OT, R2]: (-10.0, 13.0)
+party start MT [H1, M1, R1]: (110.0, 95.0)
+party start MT [H2, M2]: (-10.0, 87.0)
+platforms: nothing
+headMark [MT, M1, R1]: on at (107.0, 8.0), t mark, label H1, you no, n 5.0
+headMark [OT]: on at (-7.0, 92.0), t mark, label OT, you yes, n 5.0
+headMark [H1]: on at (107.0, 8.0), t mark, label H1, you yes, n 5.0
+headMark [H2]: on at (-7.0, 8.0), t mark, label H2, you yes, n 5.0
+headMark [M2, R2]: on at (-7.0, 8.0), t mark, label H2, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
+zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
+spot [MT, H1, M1, R1]: (70.3, 50.0)
+spot [OT, H2, M2, R2]: (29.8, 50.0)
+reveal [MT, M1, R1]:
+  aoe at (73.9, 51.5), r 15.0
+  stackMark at (73.9, 51.5), n 5.0
+reveal [OT, H2]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [H1]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [M2, R2]:
+  aoe at (31.3, 53.7), r 15.0
+  stackMark at (31.3, 53.7), n 5.0
+party OT [MT, H1, M1, R1]: (33.4, 48.5)
+party OT [H2, M2, R2]: (73.9, 48.5)
+party H1 [MT, M1, R1]: with you
+party H1 [OT, H2, M2, R2]: (73.9, 51.5)
+party H2 [MT, H1, M1, M2, R1, R2]: with you
+party H2 [OT]: (71.8, 53.7)
+party M1 [MT, H1]: with you
+party M1 [OT, H2, M2, R2]: (68.7, 53.7)
+party M1 [R1]: (28.2, 53.7)
+party M2 [MT, H1, M1, R1]: (26.1, 51.5)
+party M2 [OT, H2, R2]: with you
+party R1 [MT, H1, M1]: (26.1, 48.5)
+party R1 [OT, H2, M2, R2]: (66.6, 48.5)
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: with you
+party: MT with you
+
+## Pattern 28
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (-10.0, 87.0), H1 (-10.0, 95.0), H2 (110.0, 95.0), M1 (110.0, 13.0), M2 (-10.0, 13.0), R1 (110.0, 87.0), R2 (110.0, 5.0), MT (-10.0, 5.0)
+  platforms: nothing
+  headMark: on at (-7.0, 92.0), t mark, label H1, you no, n 5.0
+  party start: MT (110.0, 87.0), H1 (-10.0, 95.0), H2 (-10.0, 13.0), M1 (110.0, 13.0), M2 (110.0, 95.0), R1 (-10.0, 5.0), R2 (-10.0, 87.0), OT (110.0, 5.0)
+  headMark: on at (107.0, 8.0), t mark, label M1, you no, n 5.0
+  party start: MT (-10.0, 5.0), OT (-10.0, 87.0), H2 (110.0, 95.0), M1 (110.0, 13.0), M2 (-10.0, 13.0), R1 (110.0, 87.0), R2 (110.0, 5.0), H1 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+  party start: MT (110.0, 87.0), OT (-10.0, 87.0), H1 (-10.0, 95.0), M1 (110.0, 13.0), M2 (110.0, 5.0), R1 (-10.0, 5.0), R2 (-10.0, 13.0), H2 (110.0, 95.0)
+  party start: MT (-10.0, 5.0), OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (110.0, 95.0), M2 (-10.0, 13.0), R1 (110.0, 87.0), R2 (110.0, 5.0), M1 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label M1, you yes, n 5.0
+  party start: MT (110.0, 87.0), OT (-10.0, 87.0), H1 (-10.0, 95.0), H2 (110.0, 5.0), M1 (110.0, 13.0), R1 (-10.0, 5.0), R2 (-10.0, 13.0), M2 (110.0, 95.0)
+  party start: MT (-10.0, 95.0), OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (110.0, 95.0), M1 (110.0, 87.0), M2 (-10.0, 13.0), R2 (110.0, 5.0), R1 (-10.0, 5.0)
+  headMark: on at (-7.0, 8.0), t mark, label M2, you no, n 5.0
+  party start: MT (110.0, 87.0), OT (-10.0, 87.0), H1 (-10.0, 95.0), H2 (110.0, 95.0), M1 (110.0, 13.0), M2 (-10.0, 13.0), R1 (-10.0, 5.0), R2 (110.0, 5.0)
+
+### Scene
+
+setup [MT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  H1 has the stack marker.
+setup [OT, H2, M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  M1 has the stack marker.
+setup [H1, M1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  M2 has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, H1, H2, M1, M2, R1, R2]: (-10.0, 87.0)
+party start OT [OT]: (110.0, 5.0)
+party start H1 [MT, OT, H2, M2, R2]: (-10.0, 95.0)
+party start H1 [H1]: (-7.0, 92.0)
+party start H1 [M1, R1]: (110.0, 13.0)
+party start H2 [MT, H1, H2, M1, R1, R2]: (110.0, 95.0)
+party start H2 [OT]: (-10.0, 13.0)
+party start H2 [M2]: (110.0, 5.0)
+party start M1 [MT, OT, H1, H2, M2, R2]: (110.0, 13.0)
+party start M1 [M1]: (-7.0, 92.0)
+party start M1 [R1]: (110.0, 87.0)
+party start M2 [MT, H1, M1, R1, R2]: (-10.0, 13.0)
+party start M2 [OT, M2]: (110.0, 95.0)
+party start M2 [H2]: (110.0, 5.0)
+party start R1 [MT, H1, M1]: (110.0, 87.0)
+party start R1 [OT, H2, M2, R1, R2]: (-10.0, 5.0)
+party start R2 [MT, H1, M1, R1, R2]: (110.0, 5.0)
+party start R2 [OT]: (-10.0, 87.0)
+party start R2 [H2, M2]: (-10.0, 13.0)
+party start MT [MT, H1, M1]: (-10.0, 5.0)
+party start MT [OT, H2, M2, R2]: (110.0, 87.0)
+party start MT [R1]: (-10.0, 95.0)
+platforms: nothing
+headMark [MT]: on at (-7.0, 92.0), t mark, label H1, you no, n 5.0
+headMark [OT, H2, M2, R2]: on at (107.0, 8.0), t mark, label M1, you no, n 5.0
+headMark [H1]: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+headMark [M1]: on at (-7.0, 92.0), t mark, label M1, you yes, n 5.0
+headMark [R1]: on at (-7.0, 8.0), t mark, label M2, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT]:
+  aoe at (33.4, 51.5), r 15.0
+  stackMark at (33.4, 51.5), n 5.0
+reveal [OT, H2, M2, R2]:
+  aoe at (68.7, 53.7), r 15.0
+  stackMark at (68.7, 53.7), n 5.0
+reveal [H1, M1]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [R1]:
+  aoe at (26.1, 51.5), r 15.0
+  stackMark at (26.1, 51.5), n 5.0
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (33.4, 48.5)
+party H1 [MT]: with you
+party H1 [OT, H2, M2, R2]: (33.4, 51.5)
+party H1 [M1, R1]: (73.9, 51.5)
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT]: (31.3, 53.7)
+party H2 [M2, R2]: with you
+party M1 [MT, H1, R1]: (68.7, 53.7)
+party M1 [OT, H2, M2, R2]: with you
+party M2 [MT, OT, H1, H2, M1, R1]: with you
+party M2 [R2]: (26.1, 51.5)
+party R1 [MT, H1, M1]: (66.6, 48.5)
+party R1 [OT, H2, M2, R2]: (26.1, 48.5)
+party R2 [MT, H1, M1, R1]: (68.7, 46.3)
+party R2 [OT, H2, M2]: (28.2, 46.3)
+party: MT with you
+
+## Pattern 29
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (110.0, 87.0), M1 (110.0, 5.0), M2 (-10.0, 5.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), MT (-10.0, 13.0)
+  platforms: nothing
+  headMark: on at (-7.0, 92.0), t mark, label OT, you no, n 5.0
+  party start: MT (110.0, 87.0), H1 (110.0, 5.0), H2 (-10.0, 13.0), M1 (-10.0, 87.0), M2 (-10.0, 5.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), OT (107.0, 8.0)
+  headMark: on at (107.0, 8.0), t mark, label OT, you yes, n 5.0
+  party start: MT (110.0, 87.0), OT (-10.0, 13.0), H2 (110.0, 13.0), M1 (110.0, 5.0), M2 (-10.0, 5.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), H1 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+  party start: MT (110.0, 13.0), OT (-10.0, 13.0), H1 (110.0, 5.0), M1 (-10.0, 87.0), M2 (-10.0, 5.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), H2 (110.0, 87.0)
+  headMark: on at (107.0, 8.0), t mark, label H1, you no, n 5.0
+  party start: MT (110.0, 87.0), OT (-10.0, 13.0), H1 (110.0, 5.0), H2 (110.0, 13.0), M2 (-10.0, 5.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), M1 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label M1, you yes, n 5.0
+  party start: MT (110.0, 13.0), OT (-10.0, 13.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M1 (-10.0, 87.0), R1 (110.0, 95.0), R2 (-10.0, 95.0), M2 (110.0, 87.0)
+  party start: MT (110.0, 87.0), OT (-10.0, 87.0), H1 (110.0, 5.0), H2 (110.0, 13.0), M1 (110.0, 95.0), M2 (-10.0, 5.0), R2 (-10.0, 95.0), R1 (-10.0, 13.0)
+  headMark: on at (-7.0, 8.0), t mark, label M2, you no, n 5.0
+  party start: MT (110.0, 87.0), OT (-10.0, 13.0), H1 (110.0, 5.0), H2 (-10.0, 5.0), M1 (-10.0, 87.0), M2 (-10.0, 95.0), R1 (110.0, 95.0), R2 (110.0, 13.0)
+
+### Scene
+
+setup [MT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  OT has the stack marker.
+setup [OT]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [H1, M1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+setup [H2, M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  H1 has the stack marker.
+setup [R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  M2 has the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, R1]: (-10.0, 87.0)
+party start OT [OT]: (107.0, 8.0)
+party start OT [H1, H2, M1, M2, R2]: (-10.0, 13.0)
+party start H1 [MT]: (110.0, 13.0)
+party start H1 [OT, H2, M1, M2, R1, R2]: (110.0, 5.0)
+party start H1 [H1]: (-7.0, 92.0)
+party start H2 [MT, H2]: (110.0, 87.0)
+party start H2 [OT]: (-10.0, 13.0)
+party start H2 [H1, M1, R1]: (110.0, 13.0)
+party start H2 [M2, R2]: (-10.0, 5.0)
+party start M1 [MT, H1]: (110.0, 5.0)
+party start M1 [OT, H2, M2, R2]: (-10.0, 87.0)
+party start M1 [M1]: (-7.0, 92.0)
+party start M1 [R1]: (110.0, 95.0)
+party start M2 [MT, OT, H1, H2, M1, R1]: (-10.0, 5.0)
+party start M2 [M2]: (110.0, 87.0)
+party start M2 [R2]: (-10.0, 95.0)
+party start R1 [MT, OT, H1, H2, M1, M2, R2]: (110.0, 95.0)
+party start R1 [R1]: (-10.0, 13.0)
+party start R2 [MT, OT, H1, H2, M1, M2, R1]: (-10.0, 95.0)
+party start R2 [R2]: (110.0, 13.0)
+party start MT [MT]: (-10.0, 13.0)
+party start MT [OT, H1, M1, R1, R2]: (110.0, 87.0)
+party start MT [H2, M2]: (110.0, 13.0)
+platforms: nothing
+headMark [MT]: on at (-7.0, 92.0), t mark, label OT, you no, n 5.0
+headMark [OT]: on at (107.0, 8.0), t mark, label OT, you yes, n 5.0
+headMark [H1]: on at (-7.0, 92.0), t mark, label H1, you yes, n 5.0
+headMark [H2, M2, R2]: on at (107.0, 8.0), t mark, label H1, you no, n 5.0
+headMark [M1]: on at (-7.0, 92.0), t mark, label M1, you yes, n 5.0
+headMark [R1]: on at (-7.0, 8.0), t mark, label M2, you no, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
+zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
+spot [MT, H1, M1, R1]: (29.8, 50.0)
+spot [OT, H2, M2, R2]: (70.3, 50.0)
+reveal [MT]:
+  aoe at (33.4, 48.5), r 15.0
+  stackMark at (33.4, 48.5), n 5.0
+reveal [OT]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [H1, M1]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+reveal [H2, M2, R2]:
+  aoe at (73.9, 51.5), r 15.0
+  stackMark at (73.9, 51.5), n 5.0
+reveal [R1]:
+  aoe at (26.1, 51.5), r 15.0
+  stackMark at (26.1, 51.5), n 5.0
+party OT [MT, H1, M1, R1]: with you
+party OT [H2, M2, R2]: (33.4, 48.5)
+party H1 [MT, M1, R1]: (73.9, 51.5)
+party H1 [OT, H2, M2, R2]: with you
+party H2 [MT, H1, M1, R1]: (71.8, 53.7)
+party H2 [OT, M2, R2]: (31.3, 53.7)
+party M1 [MT, H1, R1]: (68.7, 53.7)
+party M1 [OT, H2, M2, R2]: (28.2, 53.7)
+party M2 [MT, H1, M1, R1]: with you
+party M2 [OT, H2, R2]: (26.1, 51.5)
+party R1 [MT, H1, M1]: (66.6, 48.5)
+party R1 [OT, H2, M2, R2]: with you
+party R2 [MT, H1, M1, R1]: with you
+party R2 [OT, H2, M2]: (28.2, 46.3)
+party MT [OT, H2, M2, R2]: with you
+party MT [H1, M1, R1]: (71.8, 46.3)
+
+## Pattern 30
+
+Rolls:
+  boss at (50.0, 50.0), f 0.0
+  party start: OT (110.0, 5.0), H1 (110.0, 13.0), H2 (110.0, 87.0), M1 (-10.0, 95.0), M2 (-10.0, 5.0), R1 (-10.0, 13.0), R2 (-10.0, 87.0), MT (110.0, 95.0)
+  platforms: nothing
+  headMark: on at (107.0, 92.0), t mark, label H2, you no, n 5.0
+  party start: MT (-10.0, 13.0), H1 (110.0, 13.0), H2 (-10.0, 87.0), M1 (-10.0, 5.0), M2 (110.0, 87.0), R1 (110.0, 95.0), R2 (110.0, 5.0), OT (-10.0, 95.0)
+  headMark: on at (-7.0, 8.0), t mark, label M1, you no, n 5.0
+  party start: MT (110.0, 87.0), OT (110.0, 95.0), H2 (110.0, 13.0), M1 (-10.0, 5.0), M2 (-10.0, 95.0), R1 (-10.0, 13.0), R2 (-10.0, 87.0), H1 (110.0, 5.0)
+  headMark: on at (107.0, 8.0), t mark, label H2, you no, n 5.0
+  party start: MT (-10.0, 13.0), OT (-10.0, 87.0), H1 (110.0, 13.0), M1 (-10.0, 95.0), M2 (110.0, 87.0), R1 (110.0, 95.0), R2 (110.0, 5.0), H2 (-10.0, 5.0)
+  headMark: on at (-7.0, 92.0), t mark, label M1, you no, n 5.0
+  party start: MT (110.0, 87.0), OT (110.0, 95.0), H1 (-10.0, 5.0), H2 (110.0, 13.0), M2 (-10.0, 95.0), R1 (-10.0, 13.0), R2 (-10.0, 87.0), M1 (107.0, 8.0)
+  headMark: on at (107.0, 8.0), t mark, label M1, you yes, n 5.0
+  party start: MT (-10.0, 13.0), OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (110.0, 87.0), M1 (-10.0, 95.0), R1 (110.0, 95.0), R2 (110.0, 5.0), M2 (-7.0, 8.0)
+  headMark: on at (-7.0, 8.0), t mark, label M2, you yes, n 5.0
+  party start: MT (110.0, 87.0), OT (110.0, 5.0), H1 (-10.0, 95.0), H2 (110.0, 13.0), M1 (-10.0, 87.0), M2 (-10.0, 5.0), R2 (-10.0, 13.0), R1 (107.0, 92.0)
+  headMark: on at (107.0, 92.0), t mark, label R1, you yes, n 5.0
+  party start: MT (-10.0, 13.0), OT (-10.0, 87.0), H1 (110.0, 13.0), H2 (110.0, 87.0), M1 (-10.0, 5.0), M2 (110.0, 95.0), R1 (110.0, 5.0), R2 (-7.0, 92.0)
+  headMark: on at (-7.0, 92.0), t mark, label R2, you yes, n 5.0
+
+### Scene
+
+setup [MT, H1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  H2 has the stack marker.
+setup [OT, H2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  M1 has the stack marker.
+setup [M1, R1]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the east platform.
+  You have the stack marker.
+setup [M2, R2]:
+  Massive Meteor: a five-hit stack on one player of each platform.
+  You are on the west platform.
+  You have the stack marker.
+rule [MT, OT, M1, M2, R1, R2]:
+  Massive Meteor: all four stack.
+  Mitigate it.
+rule [H1, H2]:
+  Massive Meteor: all four stack.
+  Mitigate and heal.
+boss: at (50.0, 50.0), f 0.0
+party start OT [MT, R1]: (110.0, 5.0)
+party start OT [OT]: (-10.0, 95.0)
+party start OT [H1, M1]: (110.0, 95.0)
+party start OT [H2, M2, R2]: (-10.0, 87.0)
+party start H1 [MT, OT, H2, M2, R2]: (110.0, 13.0)
+party start H1 [H1]: (110.0, 5.0)
+party start H1 [M1]: (-10.0, 5.0)
+party start H1 [R1]: (-10.0, 95.0)
+party start H2 [MT, M2, R2]: (110.0, 87.0)
+party start H2 [OT]: (-10.0, 87.0)
+party start H2 [H1, M1, R1]: (110.0, 13.0)
+party start H2 [H2]: (-10.0, 5.0)
+party start M1 [MT, H2, M2]: (-10.0, 95.0)
+party start M1 [OT, H1, R2]: (-10.0, 5.0)
+party start M1 [M1]: (107.0, 8.0)
+party start M1 [R1]: (-10.0, 87.0)
+party start M2 [MT, R1]: (-10.0, 5.0)
+party start M2 [OT, H2]: (110.0, 87.0)
+party start M2 [H1, M1]: (-10.0, 95.0)
+party start M2 [M2]: (-7.0, 8.0)
+party start M2 [R2]: (110.0, 95.0)
+party start R1 [MT, H1, M1]: (-10.0, 13.0)
+party start R1 [OT, H2, M2]: (110.0, 95.0)
+party start R1 [R1]: (107.0, 92.0)
+party start R1 [R2]: (110.0, 5.0)
+party start R2 [MT, H1, M1]: (-10.0, 87.0)
+party start R2 [OT, H2, M2]: (110.0, 5.0)
+party start R2 [R1]: (-10.0, 13.0)
+party start R2 [R2]: (-7.0, 92.0)
+party start MT [MT]: (110.0, 95.0)
+party start MT [OT, H2, M2, R2]: (-10.0, 13.0)
+party start MT [H1, M1, R1]: (110.0, 87.0)
+platforms: nothing
+headMark [MT]: on at (107.0, 92.0), t mark, label H2, you no, n 5.0
+headMark [OT]: on at (-7.0, 8.0), t mark, label M1, you no, n 5.0
+headMark [H1]: on at (107.0, 8.0), t mark, label H2, you no, n 5.0
+headMark [H2]: on at (-7.0, 92.0), t mark, label M1, you no, n 5.0
+headMark [M1]: on at (107.0, 8.0), t mark, label M1, you yes, n 5.0
+headMark [M2]: on at (-7.0, 8.0), t mark, label M2, you yes, n 5.0
+headMark [R1]: on at (107.0, 92.0), t mark, label R1, you yes, n 5.0
+headMark [R2]: on at (-7.0, 92.0), t mark, label R2, you yes, n 5.0
+
+### Step 1
+
+question: Where do you stack?
+answer [MT, OT, M1, M2, R1, R2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+answer [H1, H2]:
+  In close, at the middle of the platform's inner edge.
+  All four on the platform stack, so the melee can hit the boss.
+  Both healers may end on one platform: stay near the middle.
+zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
+zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
+spot [MT, H1, M1, R1]: (70.3, 50.0)
+spot [OT, H2, M2, R2]: (29.8, 50.0)
+reveal [MT, H1]:
+  aoe at (71.8, 53.7), r 15.0
+  stackMark at (71.8, 53.7), n 5.0
+reveal [OT, H2]:
+  aoe at (28.2, 53.7), r 15.0
+  stackMark at (28.2, 53.7), n 5.0
+reveal [M1, R1]:
+  aoe at (70.3, 50.0), r 15.0
+  stackMark at (70.3, 50.0), n 5.0
+reveal [M2, R2]:
+  aoe at (29.8, 50.0), r 15.0
+  stackMark at (29.8, 50.0), n 5.0
+party: OT with you, MT with you
+party H1 [MT]: with you
+party H1 [OT, H2, M2, R2]: (73.9, 51.5)
+party H1 [M1, R1]: (33.4, 51.5)
+party H2 [MT, OT, H1, M1, R1]: with you
+party H2 [M2, R2]: (71.8, 53.7)
+party M1 [MT, H1, R1]: (28.2, 53.7)
+party M1 [OT, H2, M2, R2]: with you
+party M2 [MT, H1, M1, R1]: (26.1, 51.5)
+party M2 [OT, H2, R2]: (66.6, 51.5)
+party R1 [MT, H1, M1]: (26.1, 48.5)
+party R1 [OT, H2, M2, R2]: (66.6, 48.5)
+party R2 [MT, H1, M1, R1]: (28.2, 46.3)
+party R2 [OT, H2, M2]: (68.7, 46.3)
