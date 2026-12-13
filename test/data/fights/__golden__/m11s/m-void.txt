@@ -482,14 +482,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -506,14 +500,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -539,7 +527,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -547,8 +534,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -556,20 +543,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -577,8 +564,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -586,18 +573,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -636,13 +624,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 
@@ -1733,14 +1721,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -1757,14 +1739,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -1790,7 +1766,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -1798,8 +1773,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -1807,20 +1782,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -1828,8 +1803,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -1837,18 +1812,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -1887,13 +1863,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 
@@ -2615,14 +2591,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -2639,14 +2609,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -2672,7 +2636,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -2680,8 +2643,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -2689,20 +2652,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -2710,8 +2673,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -2719,18 +2682,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -2769,13 +2733,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 
@@ -3142,14 +3106,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -3166,14 +3124,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -3199,7 +3151,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -3207,8 +3158,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -3216,20 +3167,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -3237,8 +3188,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -3246,18 +3197,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -3296,13 +3248,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 
@@ -3669,14 +3621,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -3693,14 +3639,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -3726,7 +3666,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -3734,8 +3673,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -3743,20 +3682,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -3764,8 +3703,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -3773,18 +3712,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -3823,13 +3763,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 
@@ -4556,14 +4496,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -4580,14 +4514,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -4613,7 +4541,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -4621,8 +4548,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -4630,20 +4557,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -4651,8 +4578,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -4660,18 +4587,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -4710,13 +4638,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 
@@ -5430,14 +5358,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -5454,14 +5376,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -5487,7 +5403,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -5495,8 +5410,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -5504,20 +5419,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -5525,8 +5440,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -5534,18 +5449,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -5584,13 +5500,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 
@@ -5967,14 +5883,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -5991,14 +5901,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -6024,7 +5928,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -6032,8 +5935,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -6041,20 +5944,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -6062,8 +5965,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -6071,18 +5974,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -6121,13 +6025,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 
@@ -6841,14 +6745,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -6865,14 +6763,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -6898,7 +6790,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -6906,8 +6797,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -6915,20 +6806,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -6936,8 +6827,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -6945,18 +6836,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -6995,13 +6887,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 
@@ -8769,14 +8661,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -8793,14 +8679,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -8826,7 +8706,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -8834,8 +8713,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -8843,20 +8722,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -8864,8 +8743,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -8873,18 +8752,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -8923,13 +8803,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 
@@ -9296,14 +9176,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -9320,14 +9194,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -9353,7 +9221,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -9361,8 +9228,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -9370,20 +9237,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -9391,8 +9258,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -9400,18 +9267,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -9450,13 +9318,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 
@@ -9823,14 +9691,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -9847,14 +9709,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -9880,7 +9736,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -9888,8 +9743,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -9897,20 +9752,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -9918,8 +9773,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -9927,18 +9782,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -9977,13 +9833,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 
@@ -10712,14 +10568,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -10736,14 +10586,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -10769,7 +10613,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -10777,8 +10620,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -10786,20 +10629,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -10807,8 +10650,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -10816,18 +10659,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -10866,13 +10710,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 
@@ -11961,14 +11805,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -11985,14 +11823,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -12018,7 +11850,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -12026,8 +11857,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -12035,20 +11866,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -12056,8 +11887,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -12065,18 +11896,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -12115,13 +11947,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 
@@ -12830,14 +12662,8 @@ answer [M1]:
 answer [M2]:
   Your fixed spot: SE, in max melee.
   Tanks and melee have fixed spread spots.
-zone [MT]:
-  area, label (35.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 29.0, 41.0, 41.0], #82e352
-    rule: 32 of 5041 grid points, #23273f
-zone [OT]:
-  area, label (65.0, 35.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 29.0, 71.0, 41.0], #0883a0
-    rule: 32 of 5041 grid points, #08e50e
+zone [MT]: circle at (35.0, 35.0) r 6.0
+zone [OT]: circle at (65.0, 35.0) r 6.0
 zone [H1]:
   area, label (17.0, 50.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -12854,14 +12680,8 @@ zone [H2]:
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 35.0, 100.0], #b703aa
     rule: 1860 of 5041 grid points, #a7e75f
     made from the answers before
-zone [M1]:
-  area, label (35.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [29.0, 59.0, 41.0, 71.0], #aded38
-    rule: 32 of 5041 grid points, #2b212b
-zone [M2]:
-  area, label (65.0, 65.0)
-    drawn: poly 361 points, area 113.1, box [59.0, 59.0, 71.0, 71.0], #40be1e
-    rule: 32 of 5041 grid points, #37d223
+zone [M1]: circle at (35.0, 65.0) r 6.0
+zone [M2]: circle at (65.0, 65.0) r 6.0
 zone [R1]:
   area, label (50.0, 17.0)
     drawn: poly 182 points, area 1745.4, box [0.0, 0.0, 100.0, 35.0], #94beaf
@@ -12887,7 +12707,6 @@ spot [M2]: (65.0, 65.0)
 spot [R1]: (50.0, 17.0)
 spot [R2]: (50.0, 83.0)
 reveal [MT]:
-  aoe at (35.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -12895,8 +12714,8 @@ reveal [MT]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 35.0), r 15.0
 reveal [OT]:
-  aoe at (65.0, 35.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -12904,20 +12723,20 @@ reveal [OT]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
 reveal [H1]:
-  aoe at (17.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (17.0, 50.0), r 15.0
 reveal [H2]:
-  aoe at (83.0, 50.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (83.0, 50.0), r 15.0
 reveal [M1]:
-  aoe at (35.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -12925,8 +12744,8 @@ reveal [M1]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
 reveal [M2]:
-  aoe at (65.0, 65.0), r 15.0
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
@@ -12934,18 +12753,19 @@ reveal [M2]:
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
 reveal [R1]:
+  aoe at (35.0, 35.0), r 15.0
+  aoe at (65.0, 35.0), r 15.0
+  aoe at (35.0, 65.0), r 15.0
+  aoe at (65.0, 65.0), r 15.0
   aoe at (50.0, 17.0), r 15.0
-  aoe at (35.0, 35.0), r 15.0
-  aoe at (65.0, 35.0), r 15.0
-  aoe at (35.0, 65.0), r 15.0
-  aoe at (65.0, 65.0), r 15.0
 reveal [R2]:
-  aoe at (50.0, 83.0), r 15.0
   aoe at (35.0, 35.0), r 15.0
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
   aoe at (65.0, 65.0), r 15.0
+  aoe at (50.0, 83.0), r 15.0
 hits [MT]:
   aoe at (17.0, 50.0), r 15.0
   aoe at (83.0, 50.0), r 15.0
@@ -12984,13 +12804,13 @@ hits [M2]:
   aoe at (65.0, 35.0), r 15.0
   aoe at (35.0, 65.0), r 15.0
 party: H1 (17.0, 50.0), H2 (83.0, 50.0), R1 (50.0, 17.0), R2 (50.0, 83.0), OT (65.0, 35.0), M1 (35.0, 65.0), M2 (65.0, 65.0), MT (35.0, 35.0)
+spread: r 15.0
 puddlesOff: yes
 early [MT]: [OT, M1, M2]
 early [OT]: [MT, M1, M2]
 early [H1, H2, R1, R2]: [MT, OT, M1, M2]
 early [M1]: [MT, OT, M2]
 early [M2]: [MT, OT, M1]
-spread: r 15.0
 
 ### Step 6
 

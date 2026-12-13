@@ -1,6 +1,6 @@
 // M11S drills of mechanics/void/: Void Stardust and Orbital Omen.
 import { assert, test } from "vitest";
-import { ATTACK, SPREAD_R } from "../../../../../src/data/fights/m11s/attacks";
+import { ATTACK, SPREAD_R, spreadHit } from "../../../../../src/data/fights/m11s/attacks";
 import { drillById } from "../../../../../src/data/fights/m11s/drills";
 import { buildOrbital, cometSpread, nextPuddle, voidAgain, voidIntoWeapons } from "../../../../../src/data/fights/m11s/mechanics/void";
 import { buildAssault2 } from "../../../../../src/data/fights/m11s/mechanics/weapons";
@@ -69,10 +69,9 @@ test("Void Stardust into the second weapons: every correct spot is inside its zo
         const pick = sc.steps[0].zone,
           z = stepZone(sc.steps[4], VOID_RESULTS);
         if (!pick || !z) throw new Error("missing zone");
-        if (!("fn" in z)) throw new Error("the stack or spread zone is a rule zone");
-        assert.ok(inZone(z.label, z), `${v}: the shown spot is correct`);
+        assert.ok(inZone(zoneCenter(z), z), `${v}: the shown spot is correct`);
         // The pick answer starts "The axe, ..." when the axe goes first.
-        if (v === "stack" && "c" in pick && !sc.steps[0].answer[0].startsWith("The axe")) {
+        if (v === "stack" && "c" in pick && "fn" in z && !sc.steps[0].answer[0].startsWith("The axe")) {
           // In max melee range (8.5 yalms), one more step clockwise, out of the last puddle.
           assert.isAtMost(dist(z.label, [50, 50]), 21.25, "the stack is in max melee range");
           assert.isAtLeast(dist(z.label, PUDDLES[2]), 15, "the stack is out of the last puddle");
@@ -186,8 +185,9 @@ test("Second Void Stardust: the puddles and the stack go around the boss on the 
 
 test("Void Stardust, Comet: you see a spread circle on you and on each tank and melee spot", () => {
   const st = voidAgain("H1", true, { x: 50, y: 50, f: 0 }).steps[3];
-  const shown = st.revealOnSpot?.([20, 50]) ?? [];
-  assert.equal(shown.length, 5);
+  const shown = [...(st.revealOnSpot?.([20, 50]) ?? []), ...(st.reveal ?? [])];
+  assert.equal(shown.length, 5, "yours where you stand, and the four on their spots");
+  assert.deepEqual(st.revealOnSpot?.([20, 50]), [spreadHit([20, 50])], "your circle is where you stand");
   assert.equal(st.hits?.length, 4, "only the other players' circles must miss you");
   const spread = ATTACK.circle([0, 0], bossmod("CometSpread").range);
   for (const o of shown) assert.equal(o.t === "aoe" ? o.r : null, spread.t === "aoe" ? spread.r : undefined, "each is a Comet spread");

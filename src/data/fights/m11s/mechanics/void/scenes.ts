@@ -1,11 +1,13 @@
 // Void Stardust and Orbital Omen: the scenes, with their text and what they draw.
 
-import { cutOut, far, fullCircle, MIN_STRETCH, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
-import { CENTER, dist, inArena } from "../../../../../lib/geometry";
+import { CENTER } from "../../../../../lib/geometry";
+import { groupedAOEs, standardAOEs } from "../../../../../lib/mechanics/genericAOEs";
+import type { Placed, StepPart } from "../../../../../lib/mechanics/part";
+import { spread } from "../../../../../lib/mechanics/stackSpread";
 import { partyBy, ROLE_NAMES } from "../../../../../lib/party";
 import { shuffle } from "../../../../../lib/random";
-import type { Boss, Drill, Lines, Overlay, PartySpot, Point, RectZone, Role, Scene, Spread, Step, Zone } from "../../../../../types";
-import { crushingComet, fireAndFury, ORBITAL_LANE, SPREAD_R, spreadHit, VOID_PUDDLE } from "../../attacks";
+import type { Boss, Drill, Lines, Overlay, PartySpot, Point, Role, Scene, Step } from "../../../../../types";
+import { ATTACK, crushingComet, fireAndFury, ORBITAL_LANE, VOID_PUDDLE } from "../../attacks";
 import {
   FAR_WEAPON_RULE,
   ORBITAL_CROSS,
@@ -17,10 +19,11 @@ import {
   VOID_OPPOSITE,
   VOID_STACK_RULE,
 } from "../../rules";
+import { bossmod } from "../../sources";
 import { COMET_FIXED_LIST } from "../../spots";
 import { BOSS } from "../shared";
 import { buildAssault2, type JumpSet, WHERE } from "../weapons";
-import { behind, cometParty, FIRST_PUDDLE, fixedAround, randomStackHealer } from "./plan";
+import { behind, cometParty, cometSpots, FIRST_PUDDLE, fixedAround, fixedSpots, openSpots, openSpotter, randomStackHealer } from "./plan";
 import { COMET_SPOT_R, cometSpread, firstPuddle, puddleAfter } from "./zones";
 
 /** The tank and melee marks on their spread spots around a boss at c, facing f. */
@@ -32,6 +35,11 @@ export const FIRE_AND_FURY: Overlay[] = fireAndFury(CENTER, 0);
 
 /** How far in from its wall a portal of Orbital Omen is drawn: the app's choice. */
 const PORTAL_INSET = 2.6;
+/** How far from the arena's middle line your Orbital Omen spot is, at the boss's side: the app's choice. */
+const SIDE = 6;
+/** How far from your Orbital Omen spot a click still counts: to the outer edge of the four middle
+    squares, so you stay close enough to the boss to cross under him. The app's choice. */
+const ORBITAL_REACH = 50 - SIDE - ORBITAL_LANE;
 
 /* Orbital Omen, simplified to 4 lanes each way. Each set fires one north lane and one east lane,
    and each lane fires once. The #2 lines always cross in one of the four middle squares, at a
@@ -47,28 +55,55 @@ export function buildOrbital(): { overlays: Overlay[]; steps: Step[] } {
     H = order();
   // Four lanes each way span the arena, so a lane is a quarter of it (BossMod OrbitalOmenRect).
   const W = ORBITAL_LANE;
-  const lane = (n: number, vert: boolean): RectZone =>
-    vert ? { rect: [n * W, 0, (n + 1) * W, 100] } : { rect: [0, n * W, 100, (n + 1) * W] };
-  const inV = (p: Point, n: number): boolean => p[0] >= n * W && p[0] <= (n + 1) * W;
-  const inH = (p: Point, n: number): boolean => p[1] >= n * W && p[1] <= (n + 1) * W;
   /* Hector's dodge: stay in the four middle squares against the boss hitbox and cross it
      to whichever middle square the next lines miss. */
-  const mid = (p: Point): boolean => p[0] >= W && p[0] <= 3 * W && p[1] >= W && p[1] <= 3 * W;
-  const side = (p: Point): boolean => Math.abs(p[0] - 50) > Math.abs(p[1] - 50);
-  const misses = (p: Point, sets: number[]): boolean => sets.every((i) => !inV(p, V[i]) && !inH(p, H[i]));
-  const cellRect = (c: number, r: number): RectZone => ({ rect: [c * W, r * W, (c + 1) * W, (r + 1) * W] });
   /* The shown spot in a middle square: under the boss, at his side, about 2.7 yalms from his
      center (the owner, 2026-12-02; Hector's video, 8:50, shows the party inside the target ring).
      The cross to the opposite square is then 5.4 yalms, a walk of 0.9 seconds, so it fits
      between two sets of lines 1.6 seconds apart. Out at max melee it was 10.7 yalms: too far.
      The spot is 63 degrees off his facing, out of both Fire and Fury cones. The exact offsets
      are the app's choice. */
-  const spot = (c: number, r: number): Point => [c === 1 ? 44 : 56, r === 1 ? 47 : 53];
+  const spot = (c: number, r: number): Point => [c === 1 ? 50 - SIDE : 50 + SIDE, r === 1 ? 47 : 53];
   const c2 = V[1],
     r2 = H[1];
-  /** The middle squares that the lines of these sets miss. */
-  const safeSquares = (sets: number[]): RectZone[] =>
-    [1, 2].flatMap((c) => [1, 2].filter((r) => sets.every((i) => V[i] !== c && H[i] !== r)).map((r) => cellRect(c, r)));
+  /* Each portal fires its line from its wall, across the arena: a north portal south, an east
+     portal west (BossMod OrbitalOmenRect, a rect from the helper at the portal). */
+  const linesOf = (i: number): Placed[] => [
+    { at: [V[i] * W + W / 2, 0], facing: 180 },
+    { at: [100, H[i] * W + W / 2], facing: 270 },
+  ];
+  /** The lines still to come from set i on, in the order they go off. */
+  const linesFrom = (i: number): Placed[] => [i, i + 1, i + 2, i + 3].filter((k) => k < 4).flatMap(linesOf);
+  /** The lines of set i, drawn: the attacks of a set that another step's area leaves out. */
+  const drawnLines = (i: number): Overlay[] => linesOf(i).flatMap((l) => ATTACK.fromBossmod(bossmod("OrbitalOmenRect"), l.at, l.facing));
+  /** The step of set i: its lines go off (two, or `count` of the lines to come), and you stand
+      at `at`, out of them. */
+  const dodge = (i: number, at: Point, count = 2): StepPart => {
+    const lines = linesFrom(i).slice(0, count);
+    return orbitalPart(["lines", lines, at], () =>
+      standardAOEs(ATTACK, { ability: bossmod("OrbitalOmenRect"), at: lines, spot: at, reach: ORBITAL_REACH }),
+    );
+  };
+  /* Fire and Fury goes off with the #1 lines: one cone in front of the boss and one behind him. */
+  const firstPart = (): StepPart =>
+    orbitalPart(["fire and fury", linesOf(0), spot(c2, r2)], () =>
+      groupedAOEs(ATTACK, {
+        abilities: [bossmod("FireAndFuryFront"), bossmod("FireAndFuryBack")],
+        at: [
+          { at: CENTER, facing: 0 },
+          { at: CENTER, facing: 180 },
+        ],
+        spot: spot(c2, r2),
+        reach: ORBITAL_REACH,
+        also: drawnLines(0),
+      }),
+    );
+  const parts = {
+    first: firstPart(),
+    cross: dodge(1, spot(3 - c2, 3 - r2)),
+    back: { ...dodge(2, spot(c2, r2), 4), reveal: drawnLines(2), hits: drawnLines(2) },
+    stay: dodge(3, spot(c2, r2)),
+  };
   const overlays: Overlay[] = [];
   V.forEach((n, i) => {
     overlays.push(
@@ -82,57 +117,53 @@ export function buildOrbital(): { overlays: Overlay[]; steps: Step[] } {
       { t: "portal", x: 100 - PORTAL_INSET, y: n * W + W / 2, vert: false, n: i + 1 },
     );
   });
-  const lanes = (sets: number[]): Overlay[] =>
-    sets.flatMap((i): Overlay[] => [
-      { t: "lane", rect: lane(V[i], true).rect },
-      { t: "lane", rect: lane(H[i], false).rect },
-    ]);
-  // The last spot: back where the #2 lines crossed. The #3 and #4 lines both miss it.
-  const last: Zone = { fn: (p) => mid(p) && misses(p, [2, 3]), label: spot(c2, r2), show: safeSquares([2, 3]) };
   return {
     overlays,
     steps: [
       {
         question: "Before the #1 lines and Fire and Fury: where do you stand?",
-        zone: { fn: (p) => mid(p) && side(p) && misses(p, [0]), label: spot(c2, r2), show: safeSquares([0]) },
         answer: [
           "At his side, under the boss.",
           "Pick a middle square the #1 lines miss.",
           "Best start: the square where the #2 lines cross.",
         ],
-        reveal: [...FIRE_AND_FURY, ...lanes([0])],
+        ...parts.first,
       },
       {
         question: "The #1 lines and Fire and Fury went off. The #2 lines are next. Where do you go?",
-        zone: { fn: (p) => mid(p) && misses(p, [1]), label: spot(3 - c2, 3 - r2), show: safeSquares([1]) },
         answer: ["Cross under the boss to the opposite middle square.", "The #2 lines miss it."],
-        reveal: lanes([1]),
+        ...parts.cross,
       },
+      // Back where the #2 lines crossed. You stay there for the #4 lines too, so your area is
+      // M11S's own: the ground that both the #3 and the #4 lines miss.
       {
         question: "The #2 lines went off. Where do you go now?",
-        zone: last,
         answer: ["Cross back to where the #2 lines crossed.", "The #3 and #4 lines miss it, so stay there."],
-        reveal: lanes([2]),
+        ...parts.back,
       },
       {
         question: "The #3 lines went off. The #4 lines are next. Where now?",
-        zone: last,
         answer: ["Stay there.", "The #4 lines miss it too."],
-        reveal: lanes([3]),
+        ...parts.stay,
       },
     ],
   };
 }
+/** An Orbital Omen library part, built once for what it is built from (its lines and your spot):
+    a builder's area takes a while to draw, and the patterns share many of them. */
+function orbitalPart(from: unknown[], build: () => StepPart): StepPart {
+  const key = JSON.stringify(from);
+  const part = ORBITAL_PARTS.get(key) ?? build();
+  ORBITAL_PARTS.set(key, part);
+  return part;
+}
+const ORBITAL_PARTS = new Map<string, StepPart>();
 
 /* Void Stardust: three puddles, then the spread (Comet) or the stack (Crushing Comet). Every
    puddle and the stack go around the boss in his max melee range. The stack takes the next
    spot clockwise, where a fourth puddle would go, so it is clear of the third puddle. `c` is
    where the boss stands, `start` is the first puddle spot with its answer, and `f` is his
    facing, which turns the spread spots. `spreadMore` adds lines to the spread answer. */
-/** Comet: a spread on every player. Any open spot is correct, so it is not a free-for-all: the
-    healers and ranged are placed apart (openSpots), but your area leaves out only the tank and
-    melee spots (owner, 2026-12-10). */
-const COMET_SPREAD: Spread = { r: SPREAD_R };
 const NORTH_START = { p: FIRST_PUDDLE, a: ["North of the boss, in max melee."] };
 interface VoidStepsOptions {
   spread: boolean;
@@ -145,9 +176,7 @@ interface VoidStepsOptions {
 // like C# named arguments with default values: voidSteps(s, { spread }) leaves the rest as they are.
 function voidSteps(role: Role, { spread, c = CENTER, start = NORTH_START, f = 0, spreadMore = [] }: VoidStepsOptions): Step[] {
   const next = puddleAfter(c);
-  const fixed = fixedAround(c, f),
-    tankMeleeSpreads = fixed.map((m) => spreadHit(m.p)),
-    mine = fixed.find((m) => m.l === role);
+  const mine = fixedAround(c, f).find((m) => m.l === role);
   // The whole party drops its puddles together and stacks together (the owner, 2026-11-27).
   const withYou = Object.fromEntries(ROLE_NAMES.filter((x) => x !== role).map((x): [Role, PartySpot] => [x, "you"]));
   return [
@@ -177,24 +206,7 @@ function voidSteps(role: Role, { spread, c = CENTER, start = NORTH_START, f = 0,
     spread && mine
       ? fixedCometStep(role, mine, c, f, spreadMore)
       : spread
-        ? {
-            question: "Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?",
-            zoneFrom: cometSpread(role, c, f),
-            puddlesOff: true,
-            // The tanks and melee go to their fixed spots as soon as Comet is asked: those spots
-            // give nothing away. The others spread once you have.
-            party: cometParty(role, c, f),
-            early: ["MT", "OT", "M1", "M2"],
-            spread: COMET_SPREAD,
-            // Comet's spread circles: yours, and the tanks' and melee's on their fixed spots, which must miss you.
-            revealOnSpot: (p) => [spreadHit(p), ...tankMeleeSpreads],
-            hits: tankMeleeSpreads,
-            answer: [
-              "Any open spot. Healers and ranged have no fixed spread spot.",
-              "Keep away from the tank and melee spots.",
-              ...spreadMore,
-            ],
-          }
+        ? openCometStep(role, c, f, spreadMore)
         : {
             question: "Puddles done. Where does the party stack?",
             zoneFrom: next,
@@ -205,32 +217,53 @@ function voidSteps(role: Role, { spread, c = CENTER, start = NORTH_START, f = 0,
   ];
 }
 
-/** Comet for a tank or a melee: your fixed spot (MT NW, OT NE, M1 SW, M2 SE, turned with the boss),
-    with the others on theirs. Every other player's spread must miss you. */
-function fixedCometStep(role: Role, mine: { p: Point; dir: string }, c: Point, f: number, spreadMore: Lines): Step {
-  const party = cometParty(role, c, f);
-  const spots = Object.values(party).flatMap((p) => (p === undefined || p === "you" ? [] : [p])),
-    others = spots.map(spreadHit);
-  // Near your spot, on the arena, and a spread away from every other player.
-  const holes = spots.map((q) => ({ q, r: SPREAD_R }));
-  const fn = (p: Point): boolean => dist(p, mine.p) <= COMET_SPOT_R && inArena(p) && holes.every((h) => far(p, h.q, h.r));
-  const part = (deg: number): Stretch | null => {
-    const len = Math.min(COMET_SPOT_R, toEdge(mine.p, deg));
-    return len > MIN_STRETCH ? (cutOut([[0, len]], mine.p, deg, holes)[0] ?? null) : null;
-  };
+/** Comet's library part for your role around a boss at c facing f, built once: a builder's area
+    takes a while to draw. */
+function cometPart(role: Role, c: Point, f: number, build: () => StepPart): StepPart {
+  const key = [role, c[0], c[1], f].join();
+  const part = COMET_PARTS.get(key) ?? build();
+  COMET_PARTS.set(key, part);
+  return part;
+}
+const COMET_PARTS = new Map<string, StepPart>();
+
+/** Comet for a healer or a ranged: any open spot. Comet is a spread on every player (BossMod
+    Comets, CastStackSpread), but only the tanks and melee have set spots, so the builder gets
+    those and yours: their circles must miss you. Your area is M11S's own: all the open ground,
+    not only the ground around your shown spot (owner, 2026-12-10). The others are placed apart. */
+function openCometStep(role: Role, c: Point, f: number, spreadMore: Lines): Step {
+  const yours = openSpots(c, f)[openSpotter(role)];
+  // TS note: `zone: _zone` takes the builder's zone out under another name, and `...part` keeps
+  // the rest. The step uses its own area (zoneFrom) and its own party instead, so the builder's
+  // area is kept small (reach): it is never shown, and a large one takes long to draw.
+  const {
+    zone: _zone,
+    party: _party,
+    ...part
+  } = cometPart(role, c, f, () =>
+    spread(ATTACK, { ability: bossmod("CometSpread"), role, spots: { [role]: yours, ...fixedSpots(c, f) }, reach: COMET_SPOT_R }),
+  );
   return {
     question: "Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?",
-    zone: {
-      fn,
-      label: mine.p,
-      show: rayArea(mine.p, fullCircle(), part),
-    },
+    ...part,
+    zoneFrom: cometSpread(role, c, f),
     puddlesOff: true,
-    party,
+    // The tanks and melee go to their fixed spots as soon as Comet is asked: those spots
+    // give nothing away. The others spread once you have.
+    party: cometParty(role, c, f),
+    early: ["MT", "OT", "M1", "M2"],
+    answer: ["Any open spot. Healers and ranged have no fixed spread spot.", "Keep away from the tank and melee spots.", ...spreadMore],
+  };
+}
+
+/** Comet for a tank or a melee: your fixed spot (MT NW, OT NE, M1 SW, M2 SE, turned with the boss),
+    with the others on theirs. Every other player's spread must miss you, and you stay near your spot. */
+function fixedCometStep(role: Role, mine: { dir: string }, c: Point, f: number, spreadMore: Lines): Step {
+  return {
+    question: "Puddles done. Comet: every player spreads. Tanks and melee go to fixed spots. Where do you go?",
+    ...cometPart(role, c, f, () => spread(ATTACK, { ability: bossmod("CometSpread"), role, spots: cometSpots(c, f), reach: COMET_SPOT_R })),
+    puddlesOff: true,
     early: (["MT", "OT", "M1", "M2"] as const).filter((x) => x !== role),
-    spread: COMET_SPREAD,
-    revealOnSpot: (p) => [spreadHit(p), ...others],
-    hits: others,
     answer: [
       `Your fixed spot: ${f ? "relative " : ""}${mine.dir}, in max melee.`,
       "Tanks and melee have fixed spread spots.",

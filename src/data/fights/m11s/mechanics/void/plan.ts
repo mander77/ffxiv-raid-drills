@@ -69,11 +69,24 @@ export const cometOpen = (c: Point, f: number): ((p: Point) => boolean) => {
     healer in their own gap, R1 in the gap in front of him and R2 in the gap behind him (owner,
     2026-11-27). */
 export function cometParty(role: Role, c: Point, f: number): PartySpots {
-  const spots: PartySpots = { ...openSpots(c, f) };
+  const spots: PartySpots = cometSpots(c, f);
   delete spots[role];
-  for (const m of fixedAround(c, f)) if (m.l !== role) spots[m.l] = m.p;
   return spots;
 }
+/** The tanks' and melee's fixed Comet spots around a boss at c facing f, by role. */
+export const fixedSpots = (c: Point, f: number): Record<FixedRole, Point> => {
+  const spot = (role: FixedRole): Point => {
+    const found = fixedAround(c, f).find((m) => m.l === role);
+    if (!found) throw new Error(`${role} has no fixed Comet spot`);
+    return found.p;
+  };
+  return { MT: spot("MT"), OT: spot("OT"), M1: spot("M1"), M2: spot("M2") };
+};
+/** The players with a fixed Comet spot. */
+type FixedRole = "MT" | "OT" | "M1" | "M2";
+/** Every player's Comet spot around a boss at c facing f: the healers and ranged in their gaps,
+    the tanks and melee on their fixed spots. */
+export const cometSpots = (c: Point, f: number): Record<Role, Point> => ({ ...openSpots(c, f), ...fixedSpots(c, f) });
 /** The players who spread to the open gaps, in the order they pick one. */
 const OPEN_ROLES = ["H1", "H2", "R1", "R2"] as const;
 type OpenRole = (typeof OPEN_ROLES)[number];
