@@ -17,6 +17,9 @@ export interface Tower {
   soak?: number;
   /** A tank tower: only tanks may soak it. */
   tank?: boolean;
+  /** Its own BossMod ability, when the towers of one step are not all one ability (BossMod's
+      Tower has its own radius). Left out: the step's ability. */
+  ability?: BossmodShape;
 }
 
 /** Towers to soak. The fight gives every tower of the step with its soakers. Your zone is the
@@ -30,8 +33,11 @@ export function towers(
   given: Common & { ability: BossmodShape; role: Role; towers: readonly Tower[]; spots?: Readonly<Partial<Record<Role, Point>>> },
 ): StepPart {
   const { ability, role, towers: list, spots = {}, reach, also = [] } = given;
-  const r = radiusOf(attack, ability, "towers");
-  const range = ability.shape === "circle" ? ability.range : 0;
+  // Each tower's size: its own ability's, or the step's. In yalms to draw it, in units to measure.
+  const sized = list.map((t) => {
+    const own = t.ability ?? ability;
+    return { r: radiusOf(attack, own, "towers"), range: own.shape === "circle" ? own.range : 0 };
+  });
   for (const t of list) {
     const need = t.soak ?? t.soakers.length;
     if (t.soakers.length !== need) throw new Error(`towers: a tower for ${need} has ${t.soakers.length} soakers (${t.soakers.join(", ")})`);
@@ -41,19 +47,19 @@ export function towers(
   const mine = list.filter((t) => t.soakers.includes(role));
   if (mine.length > 1) throw new Error(`towers: ${role} soaks ${mine.length} towers`);
   const [own] = mine;
-  const going = list.map((t) => attack.circle(t.at, range));
+  const going = list.map((t, i) => attack.circle(t.at, sized[i].range));
   const hits = [...going.filter((_g, i) => list[i] !== own), ...also];
   const spot = spots[role];
   const party: PartySpots = { ...spots };
   delete party[role];
   for (const t of list)
     for (const who of t.soakers) if (who !== role) party[who] = t === own ? "you" : t.soakers.length === 1 ? t.at : stackSpot(who, t.at);
-  const outside = (p: Point): boolean => missedBy(also)(p) && list.every((t) => dist(p, t.at) >= r);
+  const outside = (p: Point): boolean => missedBy(also)(p) && list.every((t, i) => dist(p, t.at) >= sized[i].r);
   if (!own && !spot) throw new Error(`towers: ${role} soaks no tower and has no spot`);
-  const zone = own ? areaAround(own.at, missedBy(hits), r) : areaAround(spot ?? [0, 0], outside, reach);
+  const zone = own ? areaAround(own.at, missedBy(hits), sized[list.indexOf(own)].r) : areaAround(spot ?? [0, 0], outside, reach);
   return checked("towers", {
     zone,
-    cue: list.map((t) => attack.tower(t.at, range, t.soak ?? t.soakers.length, t.tank)),
+    cue: list.map((t, i) => attack.tower(t.at, sized[i].range, t.soak ?? t.soakers.length, t.tank)),
     reveal: [...also],
     hits,
     party,
