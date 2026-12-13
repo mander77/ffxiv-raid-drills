@@ -13,10 +13,10 @@ export const WALL_OF_FIRE: LearnGroup = {
       options: [
         {
           text: byJobType(role, {
-            Healer: "Two Tank Busters. The first time, MT invulns both. Heal the tanks and stay out of the fire trails.",
-            Melee: "Two Tank Busters on the tanks. Stay out of the fire trail it leaves.",
-            Ranged: "Two Tank Busters on the tanks. Stay out of the fire trail it leaves.",
-            Tank: "Two Tank Busters. The first time, MT invulns both. The second time, the tanks share each.",
+            Healer: "Two Wild Charges. The first time, MT invulns both. Heal the tanks and stay out of the fire trails.",
+            Melee: "Two Wild Charges on the tanks. Stay out of the fire trail it leaves.",
+            Ranged: "Two Wild Charges on the tanks. Stay out of the fire trail it leaves.",
+            Tank: "Two Wild Charges. The first time, MT invulns both. The second time, the tanks share each.",
           }),
           correct: true,
         },
@@ -32,7 +32,7 @@ export const WALL_OF_FIRE: LearnGroup = {
         "Stay out of it.",
       ],
       rule: [
-        "Great Wall of Fire = two Tank Busters on the tanks.",
+        "Great Wall of Fire = two Wild Charges on the tanks.",
         byJobType(role, {
           Healer: "First time, heal the MT. Second time, heal both tanks.",
           Melee: "Stay out of the fire trail.",

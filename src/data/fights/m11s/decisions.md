@@ -409,6 +409,9 @@ static wins.
   Invuln" (`m-gwof-invuln`, Phase 2) and "Great Wall of Fire: Shared" (`m-gwof`, Phase 4; the old
   id keeps a player's progress). The OT's invuln drill has one step, due as the last fire trail
   goes off; the first time, the full fight draws a target circle only on the MT.
+- Great Wall of Fire is a Wild Charge, not a tank buster (owner, 2026-12-12): BossMod builds it
+  on `GenericWildCharge`, so both drills' kind is Wild Charge, and every text says "Wild
+  Charge". The tanks still take it: the front tank takes the most damage.
 - Raw Steel scythe, tank areas: 8 units around each tank spot (the app's choice), so wtfdig's
   spots count; the circle stays clear of the other tank's cone and the party's.
 - Meteorain, a tank's last tether (owner, 2026-11-29): cactbot has no line for it. For a tank it

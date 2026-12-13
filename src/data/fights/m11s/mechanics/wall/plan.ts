@@ -5,7 +5,7 @@ import { polar } from "../../../../../lib/geometry";
 import type { Point } from "../../../../../types";
 import { WALL_SECOND_FACING, WALL_SPOTS } from "../../attacks";
 
-/* Great Wall of Fire: two line busters the tanks share, one in front and one behind on the line
+/* Great Wall of Fire: two Wild Charges the tanks share, one in front and one behind on the line
    (BossMod Firewall, a wild charge). The first goes north with the MT in front, the second 45
    degrees clockwise with the OT in front (the owner, 2026-11-29). Each line leaves a fire trail
    that goes off a few seconds later (WallExplosion). */

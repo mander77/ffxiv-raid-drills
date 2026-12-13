@@ -207,7 +207,7 @@ export const TIMELINE: readonly TimelineRow[] = [
     time: at("Great Wall of Fire (castbar)"),
     name: "Great Wall of Fire",
     job: (role) => [
-      "Two Tank Busters. MT takes both with an invuln.",
+      "Two Wild Charges. MT takes both with an invuln.",
       ...byJobType(role, { Healer: ["Shield and heal the MT."], Melee: [], Ranged: [], Tank: WALL_INVULN_RULE }),
       "Stay out of each fire trail.",
       `It goes off about ${TRAIL_DELAY} seconds later.`,
@@ -295,7 +295,7 @@ export const TIMELINE: readonly TimelineRow[] = [
     name: "Great Wall of Fire (Second Time)",
     after: "Great Wall of Fire",
     job: (role) => [
-      "Two Shared Tank Busters. Tanks share them with smaller cooldowns.",
+      "Two Wild Charges. Tanks share them with smaller cooldowns.",
       ...byJobType(role, { Healer: ["Heal them."], Melee: [], Ranged: [], Tank: WALL_SHARED_RULE }),
       "Stay out of each fire trail.",
     ],
