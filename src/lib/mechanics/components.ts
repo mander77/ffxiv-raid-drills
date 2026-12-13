@@ -5,8 +5,18 @@
 // one builder: CastTowers and GenericTowers are `towers`. A component that holds two mechanics
 // (GenericStackSpread) lists both builders.
 
-/** The builders of the library so far, by name. */
-export type BuilderName = "genericAOEs" | "standardAOEs" | "groupedAOEs" | "stack" | "spread" | "towers";
+/** The builders of the library, by name. */
+export type BuilderName =
+  | "genericAOEs"
+  | "standardAOEs"
+  | "groupedAOEs"
+  | "stack"
+  | "spread"
+  | "towers"
+  | "protean"
+  | "sharedTankbuster"
+  | "wildCharge"
+  | "lineStack";
 
 /** Each BossMod component the library has a builder for, with its builders. */
 export const BUILDERS = {
@@ -23,6 +33,17 @@ export const BUILDERS = {
   SpreadFromCastTargets: ["spread"],
   GenericTowers: ["towers"],
   CastTowers: ["towers"],
+  GenericProtean: ["protean"],
+  SimpleProtean: ["protean"],
+  GenericSharedTankbuster: ["sharedTankbuster"],
+  CastSharedTankbuster: ["sharedTankbuster"],
+  IconSharedTankbuster: ["sharedTankbuster"],
+  // A module's own line stack (a Fearsome Fireball) is built on GenericWildCharge: with nobody
+  // first it is a Line Stack.
+  GenericWildCharge: ["wildCharge", "lineStack"],
+  SimpleLineStack: ["lineStack"],
+  IconLineStack: ["lineStack"],
+  MultiLineStack: ["lineStack"],
 } as const satisfies Record<string, readonly BuilderName[]>;
 
 /** The builders for a BossMod component: none for a component the library does not build yet. */

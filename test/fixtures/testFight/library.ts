@@ -4,8 +4,11 @@
 import { type BossmodShape, standardAttacks } from "../../../src/lib/attacks";
 import { CENTER, polar } from "../../../src/lib/geometry";
 import { genericAOEs, groupedAOEs, standardAOEs } from "../../../src/lib/mechanics/genericAOEs";
+import { protean } from "../../../src/lib/mechanics/protean";
+import { sharedTankbuster } from "../../../src/lib/mechanics/sharedTankbuster";
 import { spread, stack } from "../../../src/lib/mechanics/stackSpread";
 import { towers } from "../../../src/lib/mechanics/towers";
+import { lineStack, wildCharge } from "../../../src/lib/mechanics/wildCharge";
 import { partyOf, ROLE_NAMES } from "../../../src/lib/party";
 import type { Drill, FightData, Point, Role, Scene } from "../../../src/types";
 import { TEST_FIGHT } from ".";
@@ -23,6 +26,10 @@ export const ABILITY = {
   ring: { shape: "donut", inner: 4, range: 30 },
   laneWest: { shape: "rect", range: 40, width: 10 },
   laneEast: { shape: "rect", range: 40, width: 10 },
+  protean: { shape: "cone", range: 30, angle: 30 },
+  buster: { shape: "circle", range: 4 },
+  busterCone: { shape: "cone", range: 30, angle: 60 },
+  charge: { shape: "rect", range: 40, width: 4 },
   cast: { shape: "single-target" },
   unsized: { shape: "unknown", text: "a cone of some size" },
 } as const satisfies Record<string, BossmodShape>;
@@ -61,7 +68,35 @@ export const PLAN = {
   ],
   /** Out of the tank towers and the middle. */
   awayFromTankTowers: { H1: [20, 35], M1: [20, 50], R1: [20, 65], H2: [80, 35], M2: [80, 50], R2: [80, 65] },
+  /** The tanks share a buster north; the others spread out of it. */
+  sharedBuster: {
+    MT: [49, 20],
+    OT: [51, 20],
+    M1: [28, 28],
+    M2: [80, 50],
+    H1: [20, 50],
+    H2: [72, 68],
+    R1: [28, 72],
+    R2: [50, 80],
+  },
+  /** The Wild Charge north: MT first, OT behind him; the others on the sides. */
+  wildCharge: { MT: [50, 30], OT: [50, 18], H1: [20, 35], M1: [20, 50], R1: [20, 65], H2: [80, 35], M2: [80, 50], R2: [80, 65] },
+  /** Each light party's Line Stack: light party 1 west, through H1, light party 2 east, through H2. */
+  lineStacks: {
+    H1: [20, 50],
+    MT: [26, 50],
+    M1: [32, 50],
+    R1: [38, 50],
+    H2: [80, 50],
+    OT: [74, 50],
+    M2: [68, 50],
+    R2: [62, 50],
+  },
 } as const satisfies Record<string, unknown>;
+
+/** Each role's clock spot for the proteans: eight spots around the boss, MT north. */
+export const clockSpot = (role: Role): Point => polar(45 * ROLE_NAMES.indexOf(role), 10, CENTER);
+const CLOCK_SPOTS = Object.fromEntries(ROLE_NAMES.map((who) => [who, clockSpot(who)])) as Record<Role, Point>;
 
 /** Each role's spot under the boss for the ring: eight spots around his middle. */
 const underBoss = (role: Role): Point => polar(45 * ROLE_NAMES.indexOf(role), 6, CENTER);
@@ -172,6 +207,65 @@ export const towerScene = (role: Role): Scene => {
   ]);
 };
 
+/** Proteans from the boss, each player on their clock spot. */
+export const proteanScene = (role: Role): Scene =>
+  scene(role, "The boss casts test proteans.", [
+    {
+      question: "Click your clock spot.",
+      answer: ["Your clock spot."],
+      ...protean(ATTACK, { ability: ABILITY.protean, from: CENTER, role, spots: CLOCK_SPOTS, reach: 5 }),
+    },
+  ]);
+
+/** A Shared Tank Buster on the tanks north, a circle, then a cone from the boss. */
+export const sharedBusterScene = (role: Role): Scene => {
+  const given = { role, sharers: ["MT", "OT"], spots: PLAN.sharedBuster, reach: 4 } as const;
+  return scene(role, "The boss casts two test tank busters.", [
+    {
+      question: "The tanks share a circle. Click your spot.",
+      answer: ["Tanks: north, together. Others: your spot."],
+      ...sharedTankbuster(ATTACK, { ...given, ability: ABILITY.buster, at: [50, 20] }),
+    },
+    {
+      question: "The tanks share a cone. Click your spot.",
+      answer: ["Tanks: north, together. Others: your spot."],
+      ...sharedTankbuster(ATTACK, { ...given, ability: ABILITY.busterCone, at: [50, 20], from: CENTER }),
+    },
+  ]);
+};
+
+/** A Wild Charge north with the MT first, then a Line Stack for each light party. */
+export const chargeScene = (role: Role): Scene =>
+  scene(role, "The boss casts a test Wild Charge, then test Line Stacks.", [
+    {
+      question: "The boss charges north. Click your spot.",
+      answer: ["Tanks: on the line, MT first. Others: the sides."],
+      ...wildCharge(ATTACK, {
+        ability: ABILITY.charge,
+        role,
+        charges: [{ from: CENTER, to: [50, 10], players: ["MT", "OT"], first: "MT" }],
+        spots: PLAN.wildCharge,
+        reach: 4,
+      }),
+    },
+    {
+      question: "Click your light party's Line Stack.",
+      answer: ["Light party 1 west, light party 2 east."],
+      ...lineStack(ATTACK, {
+        ability: ABILITY.charge,
+        role,
+        charges: ([1, 2] as const).map((lp) => ({
+          from: CENTER,
+          to: PLAN.lineStacks[lp === 1 ? "H1" : "H2"],
+          players: ROLE_NAMES.filter((who) => partyOf(who).lp === lp),
+          on: lp === 1 ? "H1" : "H2",
+        })),
+        spots: PLAN.lineStacks,
+        reach: 4,
+      }),
+    },
+  ]);
+
 const drill = (id: string, order: number, title: string, kind: Drill["kind"], build: (role: Role) => Scene): Drill => ({
   id,
   order,
@@ -188,6 +282,9 @@ export const LIBRARY_DRILLS: readonly Drill[] = [
   drill("t-lib-spread", 2, "Test Library Spread", "spread", spreadScene),
   drill("t-lib-stack", 3, "Test Library Stacks", ["stack", "lightPartyStack", "pairStack"], stackScene),
   { ...drill("t-lib-towers", 4, "Test Library Towers", ["tower", "roleTower"], towerScene), soakedBy: "Tank" },
+  drill("t-lib-protean", 5, "Test Library Proteans", "protean", proteanScene),
+  drill("t-lib-buster", 6, "Test Library Shared Tank Buster", "sharedTankBuster", sharedBusterScene),
+  drill("t-lib-charge", 7, "Test Library Wild Charge", ["wildCharge", "lineStack"], chargeScene),
 ];
 
 /** The test fight with the library's drills as its drills, for the safety checks. */
