@@ -64,3 +64,28 @@ test("baitAway: a bait on a player who does not take it, or a sharer out of it, 
   );
   assert.throws(() => baitAway(ATTACK, { ...circles, spots: { H1: [20, 50] }, role: "H1" }), "baitAway: no spot for H2, who takes a bait");
 });
+
+test("baitAway: a bait that drops is a puddle where you stand, which may land on the others", () => {
+  // Everyone stands together: each puddle covers the others when it lands.
+  const together = { H1: [20, 50], H2: [21, 50], M1: [20, 51] } as const;
+  const part = baitAway(ATTACK, {
+    ability: ABILITY.bait,
+    baits: [{ on: "H1" }, { on: "H2" }, { on: "M1" }],
+    spots: together,
+    role: "H1",
+    reach: 6,
+    drop: 3,
+  });
+  assert.equal(part.bait, 7.5, "the circle on you while the step is asked");
+  assert.deepEqual(part.drop, { r: 7.5, life: 3 }, "the puddle, its size and how long it stays");
+  assert.isUndefined(part.revealOnSpot, "the step's drop draws your puddle where you click");
+  assert.deepEqual(part.hits, []);
+  assert.deepEqual(part.zone, { c: together.H1, r: 6 });
+});
+
+test("baitAway: a puddle that is not a circle on its player, or stays no time, fails at build", () => {
+  const given = { ability: ABILITY.bait, spots: PLAN.cleaves, role: "MT", drop: 3 } as const;
+  assert.throws(() => baitAway(ATTACK, { ...given, baits: [{ on: "MT", from: CENTER }] }), "MT's puddle is not a circle on them");
+  assert.throws(() => baitAway(ATTACK, { ...given, ability: ABILITY.tankCleave, baits: [{ on: "MT" }] }), "is not a circle");
+  assert.throws(() => baitAway(ATTACK, { ...given, baits: [{ on: "MT" }], drop: 0 }), "a puddle that stays 0 seconds");
+});

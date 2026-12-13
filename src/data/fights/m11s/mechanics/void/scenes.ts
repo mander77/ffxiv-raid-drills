@@ -1,13 +1,14 @@
 // Void Stardust and Orbital Omen: the scenes, with their text and what they draw.
 
 import { CENTER } from "../../../../../lib/geometry";
+import { baitAway } from "../../../../../lib/mechanics/baitAway";
 import { groupedAOEs, standardAOEs } from "../../../../../lib/mechanics/genericAOEs";
 import type { Placed, StepPart } from "../../../../../lib/mechanics/part";
 import { spread } from "../../../../../lib/mechanics/stackSpread";
 import { partyBy, ROLE_NAMES } from "../../../../../lib/party";
 import { shuffle } from "../../../../../lib/random";
 import type { Boss, Drill, Lines, Overlay, PartySpot, Point, Role, Scene, Step } from "../../../../../types";
-import { ATTACK, crushingComet, fireAndFury, ORBITAL_LANE, VOID_PUDDLE } from "../../attacks";
+import { ATTACK, crushingComet, fireAndFury, ORBITAL_LANE } from "../../attacks";
 import {
   FAR_WEAPON_RULE,
   ORBITAL_CROSS,
@@ -179,28 +180,31 @@ function voidSteps(role: Role, { spread, c = CENTER, start = NORTH_START, f = 0,
   const mine = fixedAround(c, f).find((m) => m.l === role);
   // The whole party drops its puddles together and stacks together (the owner, 2026-11-27).
   const withYou = Object.fromEntries(ROLE_NAMES.filter((x) => x !== role).map((x): [Role, PartySpot] => [x, "you"]));
+  // Each puddle (Cometite) is the library's baitAway, dropped: a circle on every player until it
+  // drops (BossMod VoidStardustBait), then a puddle where they stand. Where each one goes is the
+  // strat's clockwise walk, so the zones stay the fight's own.
+  const { bait, drop } = cometite(role, start.p);
   return [
-    // Until the first puddle drops, a puddle-sized circle is on every player (BossMod VoidStardustBait).
     {
       question: "Where do you drop the first puddle?",
       zone: firstPuddle(start.p, c),
       answer: start.a,
-      drop: VOID_PUDDLE,
-      bait: VOID_PUDDLE.r,
+      drop,
+      bait,
       party: withYou,
     },
     {
       question: "Second puddle?",
       zoneFrom: next,
       answer: ["Just outside your first puddle, one small step clockwise.", "Stay in max melee."],
-      drop: VOID_PUDDLE,
+      drop,
       party: withYou,
     },
     {
       question: "Third puddle?",
       zoneFrom: next,
       answer: ["Just outside the second puddle, clockwise again.", "Stay in max melee."],
-      drop: VOID_PUDDLE,
+      drop,
       party: withYou,
     },
     spread && mine
@@ -215,6 +219,18 @@ function voidSteps(role: Role, { spread, c = CENTER, start = NORTH_START, f = 0,
             answer: [VOID_STACK_RULE, "Stay in max melee."],
           },
   ];
+}
+
+/** Void Stardust's puddles (Cometite) for your role, the party together at `at`: the library's
+    baitAway, each a circle on its player that drops as a puddle and stays for its cast. */
+function cometite(role: Role, at: Point): StepPart {
+  return baitAway(ATTACK, {
+    ability: bossmod("Cometite"),
+    role,
+    baits: ROLE_NAMES.map((on) => ({ on })),
+    spots: { [role]: at },
+    drop: bossmod("Cometite").cast,
+  });
 }
 
 /** Comet's library part for your role around a boss at c facing f, built once: a builder's area

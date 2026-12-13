@@ -43,9 +43,6 @@ export const SPREAD_R = yalms(bossmod("CometSpread").range);
 export const AXE_SPREAD_R = yalms(bossmod("RawSteelAxeImpact").range);
 /** A Void Stardust puddle (Cometite, "range 6 circle"). */
 export const PUDDLE_R = yalms(bossmod("Cometite").range);
-/** A Void Stardust puddle as it drops. It stays on the floor for its cast (Cometite, 3.0 s),
-    goes off once, and then it is gone. */
-export const VOID_PUDDLE: Puddle = { r: PUDDLE_R, life: bossmod("Cometite").cast };
 /** A Majestic Meteor puddle in Arena Split (MajesticMeteorAOE, "range 6 circle", 3.0 s cast). */
 export const MAJESTIC_PUDDLE: Puddle = { r: yalms(bossmod("MajesticMeteorAOE").range), life: bossmod("MajesticMeteorAOE").cast };
 /** An Atomic Impact fire puddle in Ecliptic Stampede, as the marked player drops it ("range 5

@@ -31,14 +31,25 @@ export interface Bait {
     - no bait: out of every bait.
     A circle on you shows while the step is asked (`bait`). It fails at build when a bait hits a
     player who does not take it, when a player who shares a bait stands out of it, or when you
-    have no spot. */
+    have no spot.
+    A bait that `drop`s is a puddle: a circle that lands on the floor where its player stands
+    and stays there `drop` seconds (the ability's cast). It goes off after its player moved on,
+    so it may cover other players when it lands, and it is drawn where you click by the step's
+    `drop`, not as a hit. */
 export function baitAway(
   attack: Attacks,
-  given: Common & { ability: BossmodShape; role: Role; baits: readonly Bait[]; spots: Readonly<Partial<Record<Role, Point>>> },
+  given: Common & {
+    ability: BossmodShape;
+    role: Role;
+    baits: readonly Bait[];
+    spots: Readonly<Partial<Record<Role, Point>>>;
+    drop?: number;
+  },
 ): StepPart {
-  const { ability, role, baits, spots, reach, also = [] } = given;
+  const { ability, role, baits, spots, reach, also = [], drop } = given;
   const spot = spots[role];
   if (!spot) throw new Error(`baitAway: no spot for ${role}`);
+  if (drop !== undefined) return dropped(attack, { ...given, drop }, spot);
   /** The bait b as it goes off on a player standing at p. */
   const at = (b: Bait, p: Point): Overlay[] => {
     const shape = b.ability ?? ability;
@@ -85,5 +96,29 @@ export function baitAway(
     ...(own && !own.from && ownShape.shape === "circle" ? { bait: attack.yalms(ownShape.range) } : {}),
     hits,
     party: Object.fromEntries(everyone.filter(([who]) => who !== role)),
+  });
+}
+
+/** Baits that drop as puddles: a circle on each player while the step is asked, and a puddle
+    where you stand. Your zone is the ground around your spot out of `also`. It fails at build
+    when a bait is not a circle on its player, or when a puddle stays no time. */
+function dropped(
+  attack: Attacks,
+  given: Common & { ability: BossmodShape; role: Role; baits: readonly Bait[]; drop: number },
+  spot: Point,
+): StepPart {
+  const { ability, role, baits, drop, reach, also = [] } = given;
+  if (!(drop > 0)) throw new Error(`baitAway: a puddle that stays ${drop} seconds`);
+  for (const b of baits) {
+    const shape = b.ability ?? ability;
+    if (b.from || shape.shape !== "circle") throw new Error(`baitAway: ${b.on}'s puddle is not a circle on them`);
+  }
+  const own = baits.find((b) => b.on === role);
+  const shape = own?.ability ?? ability;
+  return checked("baitAway", {
+    zone: areaAround(spot, missedBy(also), reach),
+    reveal: [...also],
+    hits: [...also],
+    ...(own && shape.shape === "circle" ? { bait: attack.yalms(shape.range), drop: { r: attack.yalms(shape.range), life: drop } } : {}),
   });
 }
