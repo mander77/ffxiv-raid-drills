@@ -33,7 +33,7 @@ export function ZoneArea({ zone: z, look, edge = false }: ZoneAreaProps) {
           <rect x={-50} y={-50} width={200} height={200} fill="white" />
           {z.holes.map((h, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: the holes of a zone never change order.
-            <circle key={i} cx={round2(h.c[0])} cy={round2(h.c[1])} r={h.r} fill="black" />
+            <ShapeOf key={i} shape={h} fill="black" />
           ))}
         </mask>
         {/* The area itself, so a hole's edge shows only where the hole cuts it. */}
@@ -58,17 +58,22 @@ export function ZoneArea({ zone: z, look, edge = false }: ZoneAreaProps) {
 interface ShapeOfProps {
   shape: CircleZone | RectZone | PolyShape;
   className?: string;
+  /** A fill of its own, for a shape in a mask. */
+  fill?: string;
 }
 
 /** One shape as its SVG element. */
-function ShapeOf({ shape: z, className }: ShapeOfProps) {
+function ShapeOf({ shape: z, className, fill }: ShapeOfProps) {
   // A ring: the outer edge and the hole in one path. The even-odd rule leaves the hole empty.
-  if ("poly" in z && z.hole) return <path className={className} d={`${outline(z.poly)} ${outline(z.hole)}`} fillRule="evenodd" />;
-  if ("poly" in z) return <polygon className={className} points={z.poly.map((p) => `${round2(p[0])},${round2(p[1])}`).join(" ")} />;
-  if ("c" in z) return <circle className={className} cx={round2(z.c[0])} cy={round2(z.c[1])} r={z.r} />;
+  if ("poly" in z && z.hole)
+    return <path className={className} fill={fill} d={`${outline(z.poly)} ${outline(z.hole)}`} fillRule="evenodd" />;
+  if ("poly" in z)
+    return <polygon className={className} fill={fill} points={z.poly.map((p) => `${round2(p[0])},${round2(p[1])}`).join(" ")} />;
+  if ("c" in z) return <circle className={className} fill={fill} cx={round2(z.c[0])} cy={round2(z.c[1])} r={z.r} />;
   return (
     <rect
       className={className}
+      fill={fill}
       x={round2(z.rect[0])}
       y={round2(z.rect[1])}
       width={round2(z.rect[2] - z.rect[0])}
