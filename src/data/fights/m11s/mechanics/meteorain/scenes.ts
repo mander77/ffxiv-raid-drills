@@ -14,7 +14,7 @@ import { LAST_TETHER_RULE, LINE_STACK_RULE, MELEE_METEOR_RULE, METEOR_ORDER_RULE
 import { BOSSMOD_LOS } from "../../source.gen";
 import { bossmod, cactbot } from "../../sources";
 import { asLine, H2_METEOR_OUT, METEOR_DROP } from "../../spots";
-import { BOSS } from "../shared";
+import { BOSS, partOf } from "../shared";
 import {
   FIRST_STACK,
   FIRST_STACK_TANKS,
@@ -54,14 +54,6 @@ const fuse = (explosion: number, from: number): string => round2(cactbot("Explos
 const burningRock = ([x, y]: Point): Overlay => ({ t: "rock", x, y, state: "burning" });
 /** The answer line for a Line Stack that breaks a rock: how long until it explodes. */
 const walkOut = (explosion: number, from: number): string => `It explodes ${fuse(explosion, from)} seconds later: walk out.`;
-/** A library part, built once for what it is built from: a builder's area takes a while to draw,
-    and the full fight builds Meteorain many times. */
-function partOf<T>(from: unknown[], build: () => T): T {
-  const key = JSON.stringify(from);
-  if (!PARTS.has(key)) PARTS.set(key, build());
-  return PARTS.get(key) as T;
-}
-const PARTS = new Map<string, unknown>();
 /** Shockwave n (from 1), the library's lineOfSightAOE: it hits all but the shadow of the nearest
     rock still standing, from the boss in the middle. `spot` is where you hide, when the step asks. */
 const shockwavePart = (n: number, spot?: Point): StepPart =>

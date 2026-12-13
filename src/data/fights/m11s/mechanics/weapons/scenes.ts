@@ -32,7 +32,7 @@ import { AXE_JUMP_RULE, FIRST_WEAPON_RULE, RAW_STEEL_RULE, SCYTHE_RULE, TORNADO_
 import { BOSSMOD_VOIDZONES } from "../../source.gen";
 import { bossmod } from "../../sources";
 import { asLine, axeSpreadOf } from "../../spots";
-import { BOSS } from "../shared";
+import { BOSS, partOf } from "../shared";
 import {
   AXE_SPOT_REACH,
   AXE_SPREAD_SPOTS,
@@ -86,20 +86,6 @@ interface WeaponStep {
   stand?: Point;
   party?: PartySpots;
   revealOnSpot?: Step["revealOnSpot"];
-}
-
-/** The library's parts of the weapon steps, by what each one is built from. A builder's zone
-    costs some milliseconds and the tests build the jump sets many times, but the weapons stand
-    on few places, so each part is built once. */
-const PARTS = new Map<string, StepPart>();
-function partOf(key: readonly unknown[], build: () => StepPart): StepPart {
-  const k = JSON.stringify(key);
-  let part = PARTS.get(k);
-  if (!part) {
-    part = build();
-    PARTS.set(k, part);
-  }
-  return part;
 }
 
 /* Each weapon's step is two parts. The weapon's own attack around the boss (the axe's circle, the
