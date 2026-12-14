@@ -113,6 +113,7 @@ export function eclFireTry(role: EclBaiter, v: string | null): [EclPlace, EclMet
    players on the edge of his hitbox, on their intercards (the north wall's NW, the south wall's
    NE, M1 SW, M2 SE), and the tethered ones farther out on their corner's intercard. Two-way: two
    Line Stacks, east and west (wtfdig): M1 baits the west one on his hitbox and M2 the east one,
+   on the east-west line, since BossMod aims each line at its melee (owner, December 13),
    the north wall's player behind M1 and the south wall's behind M2, and the tethered ones
    farther out on their corner's side. Where in a Line Stack each one stands, so every mark shows,
    is the app's choice. */
@@ -133,7 +134,7 @@ export function fireballSpot(plan: EclPlan, x: Role, four: boolean): Point {
     }
     if (c) return [50 + (c === "ne" || c === "se" ? 1 : -1) * TWO_WAY_TETHERED[2], c === "ne" || c === "nw" ? 45 : 55];
     if (x === plan.north || x === plan.south) return [50 + (x === plan.south ? 1 : -1) * TWO_WAY_MARKED[2], 50];
-    return [50 + (x === "M2" ? 1 : -1) * HITBOX, 46];
+    return [50 + (x === "M2" ? 1 : -1) * HITBOX, 50];
   }
 }
 /** The player tethered to a corner, if any: `plan.corners` by corner. */

@@ -125,6 +125,9 @@ the same commit.
     is yours is random.
   - Two-way Fireball: a tether in a west corner joins the west Line Stack, an east corner the
     east one. Four-way: stay on your corner's intercard, behind the player by the boss.
+  - Two-way Fireball follows BossMod (owner, December 13): each line is aimed at the melee who
+    baits it (UntelegraphedBait), so M1 and M2 stand on the east-west line, on his hitbox.
+    Before this they stood 4 units north of it, which an aimed line would tilt away from.
   - Two-way Fireball, how far out (owner, November 25, after a fight review): the melee bait each
     Line Stack under the boss. A marked player stands just outside his hitbox, 13.5 to 20 units out
     (best 16), and a tethered player behind them, 18 to 34 (best 20), so nobody else baits the line

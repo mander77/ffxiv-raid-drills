@@ -26,7 +26,6 @@ import {
   soloTower,
   TOWER_R,
   towerHit,
-  twoWayFireball,
 } from "../../attacks";
 import {
   ECL_CENTER_RULE,
@@ -517,6 +516,30 @@ const eclFireSetup = (p: EclPlace): string =>
     ? `You took a tether. You stretched it to the ${p.toUpperCase()} corner.`
     : `You were marked. You dropped your puddles along the ${p.toUpperCase()} wall.`;
 
+/** Two-way Fireball (BossMod's UntelegraphedBait): a Line Stack from the boss through each melee,
+    M1 west and M2 east, shared with the wall's player and the two tethers on that side. Where you
+    stand is the fight's own zone, so the builder's area is kept small (`reach`). */
+const twoWay = (plan: EclPlan): StepPart =>
+  partOf(["eclTwoWay", plan], () => {
+    const west: EclCorner[] = ["nw", "sw"],
+      east: EclCorner[] = ["ne", "se"];
+    return baitAway(ATTACK, {
+      ability: bossmod("TwoWayFireball"),
+      role: plan.role,
+      baits: [
+        { on: "M1", from: CENTER, with: [plan.north, ...west.map((c) => tetheredAt(plan, c))] },
+        { on: "M2", from: CENTER, with: [plan.south, ...east.map((c) => tetheredAt(plan, c))] },
+      ],
+      spots: Object.fromEntries(ROLE_NAMES.map((x) => [x, fireballSpot(plan, x, false)])),
+      reach: 1,
+    });
+  });
+/** The Two-way Fireball lines as a step shows them. */
+const twoWayGoesOff = (plan: EclPlan): Pick<Step, "reveal" | "revealOnSpot" | "hits"> => {
+  const { reveal, revealOnSpot, hits } = twoWay(plan);
+  return { reveal, hits, ...(revealOnSpot ? { revealOnSpot } : {}) };
+};
+
 /** Ecliptic Stampede's Two-way Fireball: two Line Stacks, east and west. The south wall's player,
     and a tether in an east corner, join the east one (the mini-guide, 2:40). */
 export function eclTwoWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan): Scene {
@@ -538,8 +561,7 @@ export function eclTwoWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan):
           ? [`The ${side} Line Stack, behind the players by the boss.`, "The melee bait it under the boss, so stay farther out."]
           : [`The ${side} Line Stack, in max melee.`, "The melee bait it under the boss, in front of you."],
         // You join one Line Stack; the other must miss you.
-        reveal: [twoWayFireball(CENTER, [0, 50]), twoWayFireball(CENTER, [100, 50])],
-        hits: [twoWayFireball(CENTER, east ? [0, 50] : [100, 50])],
+        ...twoWayGoesOff(plan),
       },
     ],
     rule: TWO_WAY_RULE,
@@ -689,8 +711,7 @@ export function meleeTwoWayScene(role: Role, [meteors, plan]: [EclMeteors, EclPl
         party: fireballParty(plan, false),
         zone: twoWaySpot(!west, TWO_WAY_MELEE),
         answer: [`The ${spotOf(TWO_WAY_MELEE_SIDE, role)} Line Stack, under the boss.`, "You bait it: the others stand behind you."],
-        reveal: [twoWayFireball(CENTER, [0, 50]), twoWayFireball(CENTER, [100, 50])],
-        hits: [twoWayFireball(CENTER, west ? [100, 50] : [0, 50])],
+        ...twoWayGoesOff(plan),
       },
     ],
     rule: TWO_WAY_RULE,
