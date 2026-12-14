@@ -27,18 +27,7 @@ import { byJobType, byLp, byRole } from "../../../../../lib/roles";
 import type { Overlay, Picture, Point, Role } from "../../../../../types";
 import { axeHit, gust, rawSteelBuster, rawSteelImpact, sharedCone, swordCross, tankCone } from "../../attacks";
 import { FAKE, fakeCircle, fakeDonut, fromDrill, proteans, spreadHits, stackHit, weapons, yourMark } from "../../pictures/helpers";
-import {
-  AXE_SPREAD_SPOTS,
-  AXE_TANKS,
-  atAngle,
-  CLOCK,
-  faceApproach,
-  type JumpWeapon,
-  type JumpWeaponType,
-  TORNADO_BAIT_OF,
-  TORNADO_BAITS,
-  tornadoOf,
-} from "./plan";
+import { AXE_SPREAD_SPOTS, AXE_TANKS, atAngle, CLOCK, faceApproach, type JumpWeapon, type JumpWeaponType, TORNADO_BAITS } from "./plan";
 import { buildJumpSet, HELD_TAG, heldWeapon, SCYTHE_CLEAVES } from "./scenes";
 
 /** Everyone on their clock spot, r units from c, for a boss facing f (degrees clockwise from north). */
@@ -153,7 +142,6 @@ function rawAxePic(role: Role): Picture {
     ...d,
     // The tanks stand together in front from the start: the picture draws them itself.
     overlays: [...d.overlays, ...TANKS_TOGETHER],
-    after: [...hits, ...(d.after ?? []).slice(d.hits.length)],
     options: [
       hit(youIn(role, d.zone), hits),
       show([rawSteelBuster(AXE_TANKS), ...spreadHits(onThem, rawSteelImpact), ...onThem]),
@@ -243,7 +231,7 @@ export const WEAPONS_PICTURES: Partial<Record<string, (role: Role) => Picture>> 
       overlays: [tag(50, 8, "0:18 WAS SCYTHE")],
       boss: d.boss,
       before: [tag(...HELD_TAG, "?")],
-      after: [...d.overlays, ...everySpread(d, role), ...(d.after ?? []).slice(d.hits.length)],
+      after: [...d.overlays, ...(d.after ?? [])],
       party: d.party,
       answer: d.answer,
       options: [
@@ -435,8 +423,6 @@ export const WEAPONS_PICTURES: Partial<Record<string, (role: Role) => Picture>> 
     });
     return {
       ...d,
-      // The drill draws your own gust where you click: the picture draws it on your spot.
-      after: [...gust(tornadoOf(role), TORNADO_BAIT_OF[role]), ...(d.after ?? [])],
       options: [
         hit(youIn(role, d.zone), gustsFrom(own)),
         hit(youIn(role, d2.zone), gustsFrom(oth)),

@@ -145,7 +145,8 @@ export function drillPicture(
     overlays: sc.overlays,
     boss: sc.boss ?? sc.bossByStep?.(k),
     split: sc.platforms !== undefined,
-    after: [...hits, you(role, mine)],
+    // What lands on you (your own bait, spread or stack) lands where you stand.
+    after: [...hits, ...(st.revealOnSpot?.(mine) ?? []), you(role, mine)],
     answer: [st.zone],
     zone: st.zone,
     hits,

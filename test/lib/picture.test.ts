@@ -136,6 +136,29 @@ test("drillPicture draws no other player itself: those with a start spot or a sp
   assert.deepEqual(pic.party?.OT, [60, 30], "a spot of their own");
 });
 
+test("drillPicture draws what lands on you on your spot", () => {
+  const onYou = target([0, 0]);
+  const sc: Scene = {
+    setup: ["Test."],
+    rule: ["Test."],
+    boss: { x: 50, y: 50, f: 0 },
+    overlays: [],
+    party: { role: "H1" },
+    steps: [
+      {
+        question: "Where?",
+        zone: { c: [50, 80], r: 10 },
+        answer: ["South."],
+        revealOnSpot: (p) => [{ ...onYou, x: p[0], y: p[1] }],
+      },
+    ],
+  };
+  const drill: Drill = { id: "t-on-you", order: 1, phase: "Test", time: "0:10", title: "On You", kind: "spread", build: () => sc };
+  const pic = drillPicture(drill, "H1", null, 0, SIZES);
+  assert.deepEqual(pic.after, [target([50, 80]), you("H1", [50, 80])]);
+  assert.deepEqual(pic.hits, [], "the hits stay without you");
+});
+
 test("drillPicture fails on a step whose zone depends on earlier answers", () => {
   const drill: Drill = {
     ...TEST_FIGHT.drills[0],

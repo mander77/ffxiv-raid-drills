@@ -317,7 +317,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -1024,7 +1029,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -1334,7 +1344,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -2045,7 +2060,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -2405,7 +2425,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -3440,7 +3465,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -3749,7 +3779,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -4113,7 +4148,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -4437,7 +4477,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -4807,7 +4852,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -5150,7 +5200,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -5868,7 +5923,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -6239,7 +6299,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -6584,7 +6649,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -6931,7 +7001,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -7639,7 +7714,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -8362,7 +8442,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -9032,7 +9117,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -9369,7 +9459,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -10081,7 +10176,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
@@ -10424,7 +10524,12 @@ cue:
   portal at (97.4, 50.0), vert no
   portal at (50.0, 97.4), vert yes
   portal at (2.6, 50.0), vert no
-reveal:
+reveal [MT, OT, H1, H2, R1, R2]:
+  band at (50.0, 97.4), to (115.7, -37.5), w 25.0
+  band at (2.6, 50.0), to (137.5, 115.7), w 25.0
+  band at (97.4, 50.0), to (-37.5, -15.7), w 25.0
+  band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
+reveal [M1, M2]:
   band at (50.0, 97.4), to (115.7, -37.5), w 25.0
   band at (2.6, 50.0), to (137.5, 115.7), w 25.0
   band at (50.0, 2.6), to (-15.7, 137.5), w 25.0
