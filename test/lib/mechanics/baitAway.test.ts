@@ -56,6 +56,15 @@ test("baitAway: the players who share a bait stand inside it", () => {
   drawnMatchesRule(part.zone);
 });
 
+test("baitAway: a line that others share is a Line Stack, drawn with arrows", () => {
+  const line = { shape: "rect", range: 20, width: 4 } as const;
+  const given = { ability: line, baits: [{ on: "MT", from: CENTER, with: ["OT"] }], spots: { MT: [50, 40], OT: [50, 30] } } as const;
+  const own = baitAway(ATTACK, { ...given, role: "MT", reach: 1 });
+  assert.deepEqual(own.revealOnSpot?.([50, 40]), [ATTACK.lineStack(CENTER, 0, 20, 4)], "yours, toward your click");
+  const shared = baitAway(ATTACK, { ...given, role: "OT", reach: 1 });
+  assert.deepEqual(shared.reveal, [ATTACK.lineStack(CENTER, 0, 20, 4)], "the line you share");
+});
+
 test("baitAway: a bait on a player who does not take it, or a sharer out of it, fails at build", () => {
   assert.throws(() => baitAway(ATTACK, { ...circles, spots: { ...PLAN.spread, M1: [22, 46] }, role: "MT" }), "baitAway: H1's bait hits M1");
   assert.throws(

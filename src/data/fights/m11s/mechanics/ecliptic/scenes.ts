@@ -2,8 +2,11 @@
 
 import { fullCircle, rayArea, type Stretch, toEdge } from "../../../../../lib/areas";
 import { CENTER, dist, inArena, polar } from "../../../../../lib/geometry";
+import { baitAway } from "../../../../../lib/mechanics/baitAway";
 import type { StepPart } from "../../../../../lib/mechanics/part";
+import { spread } from "../../../../../lib/mechanics/stackSpread";
 import { towers } from "../../../../../lib/mechanics/towers";
+import { voidzone } from "../../../../../lib/mechanics/voidzone";
 import { partyBy, partyOf, ROLE_NAMES } from "../../../../../lib/party";
 import { pickOne } from "../../../../../lib/random";
 import { restSpot } from "../../../../../lib/rest";
@@ -13,9 +16,7 @@ import {
   ATOMIC_PUDDLE,
   ATTACK,
   atomicPuddle,
-  eclipticWrath,
   eclTowerHit,
-  fourWayFireball,
   HITBOX,
   kickTower,
   MELEE_R,
@@ -40,7 +41,7 @@ import {
 } from "../../rules";
 import { bossmod } from "../../sources";
 import { asLine, ECL_MELEE_WAIT, ECL_START_AT, ECL_TOWER_WAY, spotOf, TWO_WAY_MELEE_SIDE } from "../../spots";
-import { BOSS } from "../shared";
+import { BOSS, partOf } from "../shared";
 import {
   BAITERS,
   CORNER_BOX,
@@ -72,6 +73,7 @@ import {
   eclWallOf,
   FOUR_WAY_NEAR,
   fireballParty,
+  fireballSpot,
   isEclCorner,
   isNorth,
   KICK_SETS,
@@ -89,6 +91,7 @@ import {
   TWO_WAY_MELEE,
   TWO_WAY_TETHERED,
   tankFireTry,
+  tetheredAt,
   towerEdge,
   underBoss,
   type Wall,
@@ -232,10 +235,23 @@ export function eclipticScene(role: EclBaiter, { meteors, partner }: EclStart): 
   // tank towers here), then the tethered stretch to the corners.
   const plan = eclPlan(role, [role, partner], meteors),
     soakers = eclSoakers(plan, [0, 1]);
-  const dropParty = (i: number): PartySpots =>
-    partyBy(role, (x) => (x === partner ? otherSpots[i] : i === 5 ? (soakers[x] ?? underBoss(x)) : underBoss(x)));
-  const drops: Step[] = spots.map(
-    (p, i): Step => ({
+  const dropSpot = (x: Role, i: number): Point => (x === partner ? otherSpots[i] : i === 5 ? (soakers[x] ?? underBoss(x)) : underBoss(x));
+  const dropParty = (i: number): PartySpots => partyBy(role, (x) => dropSpot(x, i));
+  // Each puddle is BossMod's AtomicImpact: a spread on the two marked players (SpreadFromIcon),
+  // which leaves a puddle where each one stood (VoidzoneAtCastTarget). Your puddle lands where you
+  // click and stays (`drop`); your partner's shows with the spread, and stays on the floor from
+  // the next step on. Where each puddle goes is the strat's walk, so the zones stay the fight's own.
+  const atomic = (i: number): StepPart =>
+    partOf(["eclAtomic", role, partner, meteors, i], () => {
+      const at = Object.fromEntries(ROLE_NAMES.map((x) => [x, x === role ? spots[i] : dropSpot(x, i)]));
+      return spread(ATTACK, { ability: bossmod("AtomicImpact"), role, spots: at, on: [role, partner], reach: 1 });
+    });
+  /** Your partner's puddle from the step before, on the floor as this one is asked. */
+  const partnerPuddle = (i: number): Overlay[] =>
+    i === 0 ? [] : voidzone(ATTACK, { radius: bossmod("AtomicImpact").range, at: [otherSpots[i - 1]], spot: spots[i], reach: 1 }).reveal;
+  const drops: Step[] = spots.map((p, i): Step => {
+    const { zone: _zone, party: _party, ...part } = atomic(i);
+    return {
       party: dropParty(i),
       question:
         i === 0
@@ -245,14 +261,14 @@ export function eclipticScene(role: EclBaiter, { meteors, partner }: EclStart): 
       stand: p,
       drop: ATOMIC_PUDDLE,
       answer: answer(i),
-      // The other marked player drops a puddle along the other wall at the same time; the towers
-      // appear while the fifth puddle drops.
-      // The proximity AoEs show with the first one, as you pick your wall.
-      cue: [atomicPuddle(otherSpots[i]), ...(i === 0 ? proximityDots(meteors) : []), ...(i === 4 ? towers : [])],
+      // The towers appear while the fifth puddle drops. The proximity AoEs show with the first
+      // one, as you pick your wall.
+      cue: [...partnerPuddle(i), ...(i === 0 ? proximityDots(meteors) : []), ...(i === 4 ? towers : [])],
+      ...part,
       // The towers go off just after the sixth puddle (Cosmic Kiss, a second after Atomic Impact 6).
-      ...(i === 5 ? { reveal: towerHits(ECL_TOWERS, [0, 1]) } : {}),
-    }),
-  );
+      ...(i === 5 ? { reveal: [...part.reveal, ...towerHits(ECL_TOWERS, [0, 1])] } : {}),
+    };
+  });
   return {
     setup: [
       ...ECL_SETUP_START,
@@ -293,7 +309,7 @@ export function eclipticScene(role: EclBaiter, { meteors, partner }: EclStart): 
                 "No tether goes to you, and the four tether lines miss you.",
               ],
         // The tether lines go off as you wait: all four must miss you.
-        reveal: eclWraths(),
+        ...wrathsGoOff(plan),
         party: partyBy(role, (x) => eclEnd(plan, x)),
       },
     ],
@@ -307,11 +323,26 @@ export function eclipticScene(role: EclBaiter, { meteors, partner }: EclStart): 
   };
 }
 
-/** The Majestic Meteowrath line through the player tethered to each corner (all four corners get
-    one), from that tether's portal. */
-const eclWrathAt = (c: EclCorner): Overlay => eclipticWrath(ECL_PORTAL[PORTAL_FOR[c]], CORNER_STAND[c]);
-/** All four Majestic Meteowrath lines, as they go off together. */
-const eclWraths = (): Overlay[] => ECL_CORNERS.map(eclWrathAt);
+/** The four Majestic Meteowrath lines as they go off together (BossMod's GenericBaitAway): each
+    from its tether's portal through the player tethered to its corner. Yours, when you are
+    tethered, goes through you where you click; the others must miss you. Where you stand is the
+    fight's own zone, so the builder's area is kept small (`reach`). */
+const eclWraths = (plan: EclPlan): StepPart =>
+  partOf(["eclWrath", plan], () =>
+    baitAway(ATTACK, {
+      ability: bossmod("MajesticMeteowrathEcliptic"),
+      role: plan.role,
+      baits: ECL_CORNERS.map((c) => ({ on: plan.corners[c], from: ECL_PORTAL[PORTAL_FOR[c]] })),
+      spots: eclEnds(plan),
+      reach: 1,
+    }),
+  );
+/** The tether lines as a step shows them: only what lands on the click, and the lines that must
+    miss you. */
+const wrathsGoOff = (plan: EclPlan): Pick<Step, "reveal" | "revealOnSpot" | "hits"> => {
+  const { reveal, revealOnSpot, hits } = eclWraths(plan);
+  return { reveal, hits, ...(revealOnSpot ? { revealOnSpot } : {}) };
+};
 /** The four Ecliptic Stampede tether portals, in the middle of each wall, as the arena draws them. */
 export const eclPortals = (): Overlay[] =>
   (Object.keys(ECL_PORTAL) as Wall[]).map((w): Overlay => {
@@ -389,8 +420,7 @@ function eclTetherStep(role: Role, corner: EclCorner, plan: EclPlan): Step {
     cue: eclPortals(),
     answer: [`The ${corner.toUpperCase()} corner.`, `Opposite your portal is the ${OPPOSITE[wall]} wall. Then clockwise, to the corner.`],
     // All four lines go off. Yours goes through you; the other three must miss you.
-    reveal: eclWraths(),
-    hits: ECL_CORNERS.filter((c) => c !== corner).map(eclWrathAt),
+    ...wrathsGoOff(plan),
     party: partyBy(role, (x) => eclEnd(plan, x)),
   };
 }
@@ -516,6 +546,28 @@ export function eclTwoWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan):
   };
 }
 
+/** Four-way Fireball (BossMod's UntelegraphedBait): a Line Stack from the boss through each of the
+    four players closest to him, on the intercards (the north wall's player NW, the south wall's
+    NE, M1 SW, M2 SE), shared with the player tethered to that corner. Yours goes through you where
+    you click; the others must miss you. Where you stand is the fight's own zone, so the builder's
+    area is kept small (`reach`). */
+const fourWay = (plan: EclPlan): StepPart =>
+  partOf(["eclFourWay", plan], () => {
+    const inner: Record<EclCorner, Role> = { nw: plan.north, ne: plan.south, sw: "M1", se: "M2" };
+    return baitAway(ATTACK, {
+      ability: bossmod("FourWayFireball"),
+      role: plan.role,
+      baits: ECL_CORNERS.map((c) => ({ on: inner[c], from: CENTER, with: [tetheredAt(plan, c)] })),
+      spots: Object.fromEntries(ROLE_NAMES.map((x) => [x, fireballSpot(plan, x, true)])),
+      reach: 1,
+    });
+  });
+/** The Four-way Fireball lines as a step shows them. */
+const fourWayGoesOff = (plan: EclPlan): Pick<Step, "reveal" | "revealOnSpot" | "hits"> => {
+  const { reveal, revealOnSpot, hits } = fourWay(plan);
+  return { reveal, hits, ...(revealOnSpot ? { revealOnSpot } : {}) };
+};
+
 /** Ecliptic Stampede's Four-way Fireball: Pair Stacks on the four closest players. A marked player
     takes NW (north wall) or NE (south wall), under the boss. A tethered player stays on their
     corner's intercard, further out, behind the player by the boss (the mini-guide, 2:25). The
@@ -539,10 +591,9 @@ export function eclFourWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan)
           : p === "south"
             ? ["NE, under the boss."]
             : ["NW, under the boss."],
-        // Four line stacks from the boss through the four closest pairs: NW, NE, SW and SE.
-        reveal: [315, 45, 225, 135].map((a) => fourWayFireball(CENTER, polar(a, 10))),
-        // You take yours; the other three must miss you.
-        hits: [315, 45, 225, 135].filter((a) => a !== deg).map((a) => fourWayFireball(CENTER, polar(a, 10))),
+        // Four Line Stacks from the boss through the four closest pairs. You take yours; the
+        // other three must miss you.
+        ...fourWayGoesOff(plan),
       },
     ],
     rule: FOUR_WAY_RULE,
@@ -610,8 +661,7 @@ export function meleeEclScene(role: Role, meteors: EclMeteors = pickOne(ECL_METE
         cue: eclPortals(),
         answer: [`${spotOf(ECL_MELEE_WAIT, role)}, under the boss.`, "No tether goes to you, and the four tether lines miss you."],
         party: partyBy(role, (x) => eclEnd(plan, x)),
-        reveal: eclWraths(),
-        hits: eclWraths(),
+        ...wrathsGoOff(plan),
       },
     ],
     rule: [
@@ -661,8 +711,7 @@ export function meleeFourWayScene(role: Role, [meteors, plan]: [EclMeteors, EclP
         party: fireballParty(plan, true),
         zone: fourWayNear(deg, { c: polar(deg, dist(FOUR_WAY_NEAR.north.c, CENTER)), r: FOUR_WAY_NEAR.north.r }),
         answer: [`${spotOf(ECL_MELEE_WAIT, role)}, under the boss.`],
-        reveal: [315, 45, 225, 135].map((a) => fourWayFireball(CENTER, polar(a, 10))),
-        hits: [315, 45, 225, 135].filter((a) => a !== deg).map((a) => fourWayFireball(CENTER, polar(a, 10))),
+        ...fourWayGoesOff(plan),
       },
     ],
     rule: FOUR_WAY_RULE,

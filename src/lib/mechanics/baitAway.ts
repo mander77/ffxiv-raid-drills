@@ -54,6 +54,8 @@ export function baitAway(
   const at = (b: Bait, p: Point): Overlay[] => {
     const shape = b.ability ?? ability;
     const placed = b.from ? { at: b.from, facing: angOf([p[0] - b.from[0], p[1] - b.from[1]]) } : { at: p };
+    // A line that others share is a Line Stack: it draws with arrows pointing in.
+    if (shape.shape === "rect" && b.with?.length) return [attack.lineStack(placed.at, placed.facing ?? 0, shape.range, shape.width)];
     return drawn(attack, shape, placed, "baitAway");
   };
   const spotOf = (who: Role): Point => {

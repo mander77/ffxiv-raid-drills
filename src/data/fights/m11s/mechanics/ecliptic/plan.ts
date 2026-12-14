@@ -117,7 +117,11 @@ export function eclFireTry(role: EclBaiter, v: string | null): [EclPlace, EclMet
    farther out on their corner's side. Where in a Line Stack each one stands, so every mark shows,
    is the app's choice. */
 export function fireballParty(plan: EclPlan, four: boolean): PartySpots {
-  return partyBy(plan.role, (x) => {
+  return partyBy(plan.role, (x) => fireballSpot(plan, x, four));
+}
+/** Where one player stands for a fireball (fireballParty). */
+export function fireballSpot(plan: EclPlan, x: Role, four: boolean): Point {
+  {
     const c = cornerOf(plan, x);
     if (four) {
       if (c) return polar(CORNER_DEG[c], 24);
@@ -130,8 +134,10 @@ export function fireballParty(plan: EclPlan, four: boolean): PartySpots {
     if (c) return [50 + (c === "ne" || c === "se" ? 1 : -1) * TWO_WAY_TETHERED[2], c === "ne" || c === "nw" ? 45 : 55];
     if (x === plan.north || x === plan.south) return [50 + (x === plan.south ? 1 : -1) * TWO_WAY_MARKED[2], 50];
     return [50 + (x === "M2" ? 1 : -1) * HITBOX, 46];
-  });
+  }
 }
+/** The player tethered to a corner, if any: `plan.corners` by corner. */
+export const tetheredAt = (plan: EclPlan, c: EclCorner): Role => plan.corners[c];
 /** Where the healers and ranged start, out on the intercards to bait the markers (wtfdig). */
 export const ECL_START: Record<EclBaiter, Point> = { H1: [25, 74], H2: [75, 74], R1: [25, 25], R2: [75, 25] };
 
