@@ -422,7 +422,8 @@ export function splitRound(role: Role, r: SplitRound): Scene {
   const far = otherSide(side),
     toward = otherEnd(end),
     portal = portalAt(far, toward, r.endsSide);
-  // Your end changes each round, so a tag marks it from the first puddle on. Its spot is the app's.
+  // Your end changes each round. A tag marks it once you answer the second puddle, the first step
+  // that walks toward it, so it teaches without giving the answer away. Its spot is the app's.
   const yourEnd: Overlay = { t: "tag", x: platformMid(side), y: end === "north" ? 10 : 90, text: "YOUR END" };
   const pair = tether ? undefined : r.pair,
     knocked = pair?.walk ? otherEnd(end) : end;
@@ -482,7 +483,6 @@ export function splitRound(role: Role, r: SplitRound): Scene {
               question: "Where do you bait the first puddle?",
               zone: SPLIT_INNER[side],
               drop: puddle,
-              cue: [yourEnd],
               party: party.first,
               answer: ["In close, at the middle of the platform's inner edge.", "Bait the puddles with the party."],
             },
@@ -492,7 +492,6 @@ export function splitRound(role: Role, r: SplitRound): Scene {
               question: "No tether. Where do you go?",
               zone: SPLIT_INNER[side],
               drop: puddle,
-              cue: [yourEnd],
               party: party.first,
               answer: ["In close, at the middle of the platform's inner edge.", "Bait Fire Breath and the first puddle there."],
             },
@@ -502,6 +501,7 @@ export function splitRound(role: Role, r: SplitRound): Scene {
         zoneFrom: next,
         drop: puddle,
         party: party.puddle(1),
+        reveal: [yourEnd],
         answer: ["Just outside the first puddle, toward the " + end + " end.", whyEnd, "Stay tight against the inner edge."],
       },
       {
