@@ -10,11 +10,17 @@ import { WatchScreen } from "../components/fight/WatchScreen";
 import { PageTitle } from "../components/PageTitle";
 import { useFight } from "../hooks/useFight";
 import { useFightLink } from "../hooks/useFightLink";
+import { useThrottle } from "../hooks/useThrottle";
 import { isCode, newCode } from "../lib/random";
 import { momentText, parseChoices, playerLink } from "../lib/watch";
 import { useRoleStore } from "../stores/role";
 import { choicesOf, useSettingsStore } from "../stores/settings";
 import type { Choices, RunRequest } from "../types";
+
+/** The shortest time between two writes of the moment into the address, in milliseconds: the
+    app's choice. Four a second stays far under Safari's limit of 100 address changes in 10
+    seconds, and the address catches up a quarter second after the last seek. */
+const ADDRESS_EVERY = 250;
 
 export function WatchPage() {
   const { code, picks } = useParams();
@@ -46,6 +52,9 @@ interface PlayerProps {
 function Player({ code, picks }: PlayerProps) {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
+  /** The moment goes into the address at most every ADDRESS_EVERY ms: holding an arrow key seeks
+      many times a second, and Safari stops a page that rewrites its address too often. */
+  const throttled = useThrottle(ADDRESS_EVERY);
   const role = useRoleStore((s) => s.role);
   const data = useFight();
   const link = useFightLink();
@@ -92,7 +101,7 @@ function Player({ code, picks }: PlayerProps) {
       onSpeed={setSpeed}
       settings={<FightSettings code={code} choices={linkChoices} onChange={changePicks} />}
       onDone={() => setDone(true)}
-      onPause={(at) => setParams(at === null ? {} : { t: momentText(at) }, { replace: true })}
+      onPause={(at) => throttled(() => setParams(at === null ? {} : { t: momentText(at) }, { replace: true }))}
       onNewFight={(at) => navigate(player(newCode(), linkChoices, at))}
     />
   );
