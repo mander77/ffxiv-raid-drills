@@ -37,7 +37,8 @@ export function sharedTankbuster(
   }
   const sharer = sharers.includes(role);
   const hits: Overlay[] = sharer ? [...also] : [...buster, ...also];
-  const open = sharer ? (p: Point): boolean => inArena(p) && inBuster(p) && missedBy(also)(p) : missedBy(hits);
+  const safe = missedBy(also);
+  const open = sharer ? (p: Point): boolean => inArena(p) && inBuster(p) && safe(p) : missedBy(hits);
   // TS note: Object.entries loses the key type, so the cast says the keys are roles again.
   const party: PartySpots = Object.fromEntries((Object.entries(spots) as [Role, Point][]).filter(([who]) => who !== role));
   return checked("sharedTankbuster", {

@@ -54,7 +54,8 @@ export function towers(
   delete party[role];
   for (const t of list)
     for (const who of t.soakers) if (who !== role) party[who] = t === own ? "you" : t.soakers.length === 1 ? t.at : stackSpot(who, t.at);
-  const outside = (p: Point): boolean => missedBy(also)(p) && list.every((t, i) => dist(p, t.at) >= sized[i].r);
+  const safe = missedBy(also);
+  const outside = (p: Point): boolean => safe(p) && list.every((t, i) => dist(p, t.at) >= sized[i].r);
   if (!own && !spot) throw new Error(`towers: ${role} soaks no tower and has no spot`);
   const zone = own ? areaAround(own.at, missedBy(hits), sized[list.indexOf(own)].r) : areaAround(spot ?? [0, 0], outside, reach);
   return checked("towers", {

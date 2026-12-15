@@ -10,7 +10,7 @@
 import type { CircleZone, Overlay, Point, PolyShape, RectZone, Step, Zone } from "../../types";
 import { nearestTo } from "../areas";
 import type { BossmodShape, standardAttacks } from "../attacks";
-import { angOf, attackHits, CENTER, dist, inArena, inPoly, leftOf, polar, unit } from "../geometry";
+import { angOf, attackBox, attackHits, CENTER, dist, inArena, inPoly, leftOf, polar, unit } from "../geometry";
 
 /** A fight's standard attacks, drawn to its arena (`standardAttacks(BOSSMOD_ARENA_HALF)`). A
     builder draws its attacks with them, so a size in yalms is to scale. */
@@ -56,11 +56,29 @@ export function drawn(attack: Attacks, ability: BossmodShape, { at, facing = 0 }
   return attack.fromBossmod(ability, at, facing);
 }
 
-/** True at a point on the floor that none of the attacks hits. */
-export const missedBy =
-  (hits: readonly Overlay[]) =>
-  (p: Point): boolean =>
-    inArena(p) && !hits.some((o) => attackHits(o, p));
+/** True at a point on the floor that none of the attacks hits. An area asks this thousands of
+    times (areaAround), so each attack's box is worked out once, and a point outside an attack's
+    box skips it: the same answer, sooner. */
+export function missedBy(hits: readonly Overlay[]): (p: Point) => boolean {
+  // Each box a little larger, so rounding never skips a hit.
+  const boxes = hits.map((o) => {
+    const box = attackBox(o);
+    return box && [box[0] - BOX_PAD, box[1] - BOX_PAD, box[2] + BOX_PAD, box[3] + BOX_PAD];
+  });
+  return (p) => {
+    if (!inArena(p)) return false;
+    // A plain loop: this is the hottest code of a fight's build.
+    for (let i = 0; i < hits.length; i++) {
+      const box = boxes[i];
+      if (box && (p[0] < box[0] || p[0] > box[2] || p[1] < box[1] || p[1] > box[3])) continue;
+      if (attackHits(hits[i], p)) return false;
+    }
+    return true;
+  };
+}
+/** How far past an attack's box a point is still asked of attackHits, so rounding never skips a
+    hit: in arena units. */
+const BOX_PAD = 1e-6;
 
 /** How far out a ray is followed, in arena units: past every corner of a split arena. */
 const FAR = 150;
@@ -87,12 +105,38 @@ function openAlong(c: Point, deg: number, open: (p: Point) => boolean, reach: nu
     outline follows the round edge of a spread or a tower. With nothing in the way, it is the
     circle of `reach` itself. */
 export function areaAround(spot: Point, open: (p: Point) => boolean, reach = FAR): Zone {
-  const ends = Array.from({ length: 360 }, (_x, deg) => openAlong(spot, deg, open, reach));
-  if (reach < FAR && ends.every((d) => d >= reach)) return { c: spot, r: reach };
-  const poly = ends.map((d, deg) => polar(deg, d, spot));
-  // Between two rays the outline is a straight edge, so the rule also asks `open`: a sliver of
-  // an attack between two rays is never correct.
-  return { fn: (p) => dist(p, spot) < 1e-9 || (inRays(p, spot, poly) && open(p)), label: spot, show: [{ poly }] };
+  const ends = (): number[] => Array.from({ length: 360 }, (_x, deg) => openAlong(spot, deg, open, reach));
+  const outlineOf = (lengths: number[]): Point[] => lengths.map((d, deg) => polar(deg, d, spot));
+  if (reach < FAR) {
+    // Whether the area is the plain circle of `reach` takes its rays, so they are cast now.
+    const lengths = ends();
+    if (lengths.every((d) => d >= reach)) return { c: spot, r: reach };
+    const poly = outlineOf(lengths);
+    return ruleArea(spot, open, () => poly);
+  }
+  // The rays cost most of a full fight's build, and the tests build hundreds of fights that never
+  // read most of their zones: an area with no reach casts its rays the first time it is read.
+  let poly: Point[] | undefined;
+  return ruleArea(spot, open, () => {
+    poly ??= outlineOf(ends());
+    return poly;
+  });
+}
+
+/** The rule zone of areaAround, from its outline. */
+function ruleArea(spot: Point, open: (p: Point) => boolean, outline: () => Point[]): Zone {
+  let show: PolyShape[] | undefined;
+  return {
+    // Between two rays the outline is a straight edge, so the rule also asks `open`: a sliver of
+    // an attack between two rays is never correct.
+    fn: (p) => dist(p, spot) < 1e-9 || (inRays(p, spot, outline()) && open(p)),
+    label: spot,
+    // TS note: `get show()` is a getter: reading zone.show runs it, like a C# property's get.
+    get show() {
+      show ??= [{ poly: outline() }];
+      return show;
+    },
+  };
 }
 
 /** True when p is inside an outline drawn one ray per degree from `spot` (areaAround): the same

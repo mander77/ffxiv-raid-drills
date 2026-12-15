@@ -107,7 +107,8 @@ export function spread(
   const others = all.filter(([who]) => who !== role);
   // A player is too close when their circle reaches you, or yours reaches them.
   const apart = others.filter(([who]) => carries(who) || carries(role)).map(([, p]) => p);
-  const open = (p: Point): boolean => missedBy(also)(p) && apart.every((q) => dist(p, q) >= r);
+  const safe = missedBy(also);
+  const open = (p: Point): boolean => safe(p) && apart.every((q) => dist(p, q) >= r);
   const drawnAt = onPlayer(attack, ability, "spread");
   const carriers = others.filter(([who]) => carries(who)).map(([, p]) => p);
   return checked("spread", {

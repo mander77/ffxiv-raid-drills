@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { dist, inPoly, inZone } from "../../../src/lib/geometry";
+import { attackHits, dist, inPoly, inZone } from "../../../src/lib/geometry";
 import { areaAround, checked, drawn, floorBut, missedBy, radiusOf } from "../../../src/lib/mechanics/part";
 import type { Overlay, Point } from "../../../src/types";
 import { ABILITY, ATTACK } from "../../fixtures/testFight/library";
@@ -44,6 +44,48 @@ test("the area with no reach runs to the arena's edge", () => {
   assert.isFalse(inZone([50, 25], zone));
   assert.isFalse(inZone([50, 5], zone), "behind the attack: no straight line from the spot");
   drawnMatchesRule(zone);
+});
+
+test("the area with no reach is the same whether its rule or its drawing is read first", () => {
+  const open = missedBy([{ t: "aoe", x: 50, y: 20, r: 10 }]);
+  const ruleFirst = areaAround(MID, open),
+    drawingFirst = areaAround(MID, open);
+  assert.isTrue("fn" in ruleFirst && "fn" in drawingFirst);
+  if (!("fn" in ruleFirst && "fn" in drawingFirst)) return;
+  const shown = drawingFirst.show;
+  assert.isTrue(ruleFirst.fn([1, 99]));
+  assert.deepEqual(ruleFirst.show, shown);
+  assert.strictEqual(drawingFirst.show, shown, "drawn once");
+});
+
+test("missedBy: the same answer as asking every attack, near and far from each one", () => {
+  const hits: Overlay[] = [
+    { t: "aoe", x: 30, y: 30, r: 8 },
+    { t: "band", x: 10, y: 80, x2: 90, y2: 60, w: 6 },
+    {
+      t: "poly",
+      pts: [
+        [60, 10],
+        [95, 15],
+        [80, 45],
+      ],
+    },
+    {
+      t: "raidwide",
+      cover: [
+        [0, 0],
+        [100, 0],
+        [100, 50],
+        [0, 50],
+      ],
+    },
+  ];
+  const open = missedBy(hits);
+  for (let x = -2; x <= 102; x += 0.7)
+    for (let y = -2; y <= 102; y += 0.7) {
+      const every = x >= 0 && x <= 100 && y >= 0 && y <= 100 && !hits.some((o) => attackHits(o, [x, y]));
+      assert.equal(open([x, y]), every, `at (${x}, ${y})`);
+    }
 });
 
 test("the floor but the attacks: every shape of attack is a hole, and the rule matches the drawing", () => {
