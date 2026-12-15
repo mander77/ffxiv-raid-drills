@@ -17,10 +17,6 @@ export function facingNext(sc: Scene, n: number, boss: Boss): Boss {
   return next && next.f != null && (next.x !== boss.x || next.y !== boss.y) ? { ...boss, f: next.f } : boss;
 }
 
-/** Where the boss faces before any mechanic gives him a facing: the tanks, north, where the rest
-    formation puts them (the owner, 2026-12-14). */
-export const FACING_TANKS = 0;
-
 /** Where a mechanic leaves the boss once its last step has hit. In the middle, a mechanic that
     turns him as its cast starts (FightSeg.turn) leaves him facing that way. */
 function bossAtEnd(seg: FightSeg): Boss | null {
@@ -32,9 +28,10 @@ function bossAtEnd(seg: FightSeg): Boss | null {
 /** The way the boss faces at fight time t when the mechanic on the clock gives him none: the
     way the last mechanic that ended by t (its last hit) left him facing, a crowd mechanic too
     unless `withCrowd` is false. He keeps it when he jumps back to the middle. Before any mechanic
-    gives him one, he faces the tanks. */
+    gives him one, he faces the MT, the way the fight says he faces at the pull (Fight.pullFacing),
+    and north when it does not say. The rest formation puts the tanks in front of him there. */
 export function facingAt(f: Fight, t: number, withCrowd = true): number {
-  let last = FACING_TANKS;
+  let last = f.pullFacing ?? 0;
   for (const given of facingsOf(f)) {
     if (given.end > t) break;
     if (withCrowd || !given.crowd) last = given.f;

@@ -391,6 +391,8 @@ static wins.
   the portal to the rock. MT the tether to the northern rock, OT the southern one (Hector).
 - Orbital Omen (owner, 2026-11-29): the MT does the party's dodge; a setup line reminds the MT to
   keep the boss facing north (Hector).
+- The pull (owner, 2026-12-14, issue #579): the boss faces the MT, north (`pullFacing` in
+  `index.ts`), and keeps that facing until the first mechanic gives him one.
 - Heartbreak Kick (owner, 2026-12-10): the tank who does not soak a set waits out of the tower in
   max melee. The tank in the tower stands just south of the boss's middle, and the others wait on
   their rest spots (the app's choice: no source shows where).

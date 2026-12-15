@@ -160,4 +160,7 @@ export interface Fight extends FightCore {
   /** How long after a hit the boss turns to face his next spot, in seconds. The fight's own
       choice: no source gives it. */
   turnAfter: number;
+  /** The way the boss faces at the pull, toward the MT, in degrees clockwise from north
+      (FullFightData.pullFacing). Left out, north. */
+  pullFacing?: number;
 }
