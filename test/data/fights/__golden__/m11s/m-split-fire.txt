@@ -141,10 +141,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -198,6 +194,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (71.9, 64.5)
 party OT [H2, M2]: (68.3, 66.0)
 party OT [R2]: (68.3, 34.0)
@@ -539,10 +539,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -604,6 +600,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (71.9, 64.5)
 party OT [H2, M2]: (68.3, 66.0)
 party OT [R2]: with you
@@ -964,10 +964,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -1021,6 +1017,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, H2, M1, M2, R1]: (71.9, 64.5)
 party OT [R2]: with you
 party H1 [MT, OT, H2, M2, R1, R2]: (35.4, 35.5)
@@ -1374,10 +1374,6 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-cue [MT, R1]: tag at (90.0, 10.0), text YOUR END
-cue [OT, R2]: tag at (10.0, 10.0), text YOUR END
-cue [H1, M1]: tag at (90.0, 90.0), text YOUR END
-cue [H2, M2]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, H1, M1, R1]: with you
 party OT [H2, M2, R2]: (73.9, 48.5)
 party H1 [MT]: (33.4, 51.5)
@@ -1434,6 +1430,10 @@ spot [MT, R1]: (68.3, 34.0)
 spot [OT, R2]: (31.8, 34.0)
 spot [H1, M1]: (68.3, 66.0)
 spot [H2, M2]: (31.8, 66.0)
+reveal [MT, R1]: tag at (90.0, 10.0), text YOUR END
+reveal [OT, R2]: tag at (10.0, 10.0), text YOUR END
+reveal [H1, M1]: tag at (90.0, 90.0), text YOUR END
+reveal [H2, M2]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, H2, M2, R1, R2]: (71.9, 64.5)
 party OT [H1, M1]: with you
 party H1 [MT]: (35.4, 35.5)
@@ -1774,8 +1774,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, H1, M1, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, H2, M2, R2]: tag at (90.0, 90.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -1829,6 +1827,8 @@ zone [OT, H2, M2, R2]:
     made from the answers before
 spot [MT, H1, M1, R1]: (31.8, 66.0)
 spot [OT, H2, M2, R2]: (68.3, 66.0)
+reveal [MT, H1, M1, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, H2, M2, R2]: tag at (90.0, 90.0), text YOUR END
 party OT [MT, H1, M1]: (68.3, 66.0)
 party OT [H2, M2, R1, R2]: (68.3, 34.0)
 party H1 [MT]: (31.8, 34.0)
@@ -2116,10 +2116,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -2173,6 +2169,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (71.9, 64.5)
 party OT [H2, M2]: (68.3, 66.0)
 party OT [R2]: (68.3, 34.0)
@@ -2510,10 +2510,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -2576,6 +2572,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, H2, M1, M2, R1]: (71.9, 64.5)
 party OT [R2]: (71.9, 32.5)
 party H1 [MT, OT, H2, M2, R2]: (35.4, 35.5)
@@ -2921,9 +2921,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, H1, M1, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT]: tag at (90.0, 90.0), text YOUR END
-cue [H2, M2, R2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -2983,6 +2980,9 @@ zone [H2, M2, R2]:
 spot [MT, H1, M1, R1]: (31.8, 66.0)
 spot [OT]: (68.3, 66.0)
 spot [H2, M2, R2]: (68.3, 34.0)
+reveal [MT, H1, M1, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT]: tag at (90.0, 90.0), text YOUR END
+reveal [H2, M2, R2]: tag at (90.0, 10.0), text YOUR END
 party: OT (71.9, 64.5)
 party H1 [MT, OT, H2, M2, R2]: (31.8, 34.0)
 party H1 [M1, R1]: (35.4, 35.5)
@@ -3285,10 +3285,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [OT]: tag at (90.0, 90.0), text YOUR END
-cue [H2, M2, R2]: tag at (90.0, 10.0), text YOUR END
-cue [R1]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -3350,6 +3346,10 @@ spot [MT, H1, M1]: (31.8, 34.0)
 spot [OT]: (68.3, 66.0)
 spot [H2, M2, R2]: (68.3, 34.0)
 spot [R1]: (31.8, 66.0)
+reveal [MT, H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [OT]: tag at (90.0, 90.0), text YOUR END
+reveal [H2, M2, R2]: tag at (90.0, 10.0), text YOUR END
+reveal [R1]: tag at (10.0, 90.0), text YOUR END
 party: OT (71.9, 64.5)
 party H1 [MT]: (31.8, 66.0)
 party H1 [OT, H2, M2, R2]: (35.4, 35.5)
@@ -3712,10 +3712,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -3769,6 +3765,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (71.9, 64.5)
 party OT [H2, M2]: (68.3, 66.0)
 party OT [R2]: (68.3, 34.0)
@@ -4100,10 +4100,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [OT, H2, M2]: tag at (90.0, 10.0), text YOUR END
-cue [R1]: tag at (10.0, 90.0), text YOUR END
-cue [R2]: tag at (90.0, 90.0), text YOUR END
 party OT [MT, H1, M1, R1]: with you
 party OT [H2, M2, R2]: (33.4, 48.5)
 party H1 [MT, M1, R1]: (73.9, 51.5)
@@ -4167,6 +4163,10 @@ spot [MT, H1, M1]: (31.8, 34.0)
 spot [OT, H2, M2]: (68.3, 34.0)
 spot [R1]: (31.8, 66.0)
 spot [R2]: (68.3, 66.0)
+reveal [MT, H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [OT, H2, M2]: tag at (90.0, 10.0), text YOUR END
+reveal [R1]: tag at (10.0, 90.0), text YOUR END
+reveal [R2]: tag at (90.0, 90.0), text YOUR END
 party OT [MT, H1, M1]: with you
 party OT [H2, M2, R1, R2]: (31.8, 34.0)
 party H1 [MT, OT, H2, M1, M2, R1]: (68.3, 66.0)
@@ -4523,10 +4523,6 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-cue [MT, R1]: tag at (90.0, 10.0), text YOUR END
-cue [OT, R2]: tag at (10.0, 10.0), text YOUR END
-cue [H1, M1]: tag at (90.0, 90.0), text YOUR END
-cue [H2, M2]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, H1, M1, R1]: with you
 party OT [H2, M2, R2]: (73.9, 48.5)
 party H1 [MT, M1, R1]: (33.4, 51.5)
@@ -4580,6 +4576,10 @@ spot [MT, R1]: (68.3, 34.0)
 spot [OT, R2]: (31.8, 34.0)
 spot [H1, M1]: (68.3, 66.0)
 spot [H2, M2]: (31.8, 66.0)
+reveal [MT, R1]: tag at (90.0, 10.0), text YOUR END
+reveal [OT, R2]: tag at (10.0, 10.0), text YOUR END
+reveal [H1, M1]: tag at (90.0, 90.0), text YOUR END
+reveal [H2, M2]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, H2, M2, R1, R2]: (71.9, 64.5)
 party OT [H1, M1]: with you
 party H1 [MT]: (35.4, 35.5)
@@ -4921,9 +4921,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [OT, H2, M2, R2]: tag at (90.0, 90.0), text YOUR END
-cue [R1]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -4983,6 +4980,9 @@ zone [R1]:
 spot [MT, H1, M1]: (31.8, 34.0)
 spot [OT, H2, M2, R2]: (68.3, 66.0)
 spot [R1]: (31.8, 66.0)
+reveal [MT, H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [OT, H2, M2, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [R1]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, H1, M1, R1]: (68.3, 66.0)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1]: with you
@@ -5277,10 +5277,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT]: tag at (10.0, 90.0), text YOUR END
-cue [OT, H2, M2]: tag at (90.0, 10.0), text YOUR END
-cue [H1, M1, R1]: tag at (10.0, 10.0), text YOUR END
-cue [R2]: tag at (90.0, 90.0), text YOUR END
 party OT [MT, H1, M1, R1]: with you
 party OT [H2, M2, R2]: (33.4, 48.5)
 party H1 [MT, OT, H2, M2, R2]: with you
@@ -5343,6 +5339,10 @@ spot [MT]: (31.8, 66.0)
 spot [OT, H2, M2]: (68.3, 34.0)
 spot [H1, M1, R1]: (31.8, 34.0)
 spot [R2]: (68.3, 66.0)
+reveal [MT]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, H2, M2]: tag at (90.0, 10.0), text YOUR END
+reveal [H1, M1, R1]: tag at (10.0, 10.0), text YOUR END
+reveal [R2]: tag at (90.0, 90.0), text YOUR END
 party OT [MT, H2, M2, R2]: (31.8, 34.0)
 party OT [H1, M1, R1]: with you
 party H1 [MT]: (35.4, 35.5)
@@ -5697,10 +5697,6 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-cue [MT, R1]: tag at (90.0, 10.0), text YOUR END
-cue [OT, R2]: tag at (10.0, 10.0), text YOUR END
-cue [H1, M1]: tag at (90.0, 90.0), text YOUR END
-cue [H2, M2]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, H1, M1, R1]: with you
 party OT [H2, M2, R2]: (73.9, 48.5)
 party H1 [MT, OT, H2, M2, R2]: with you
@@ -5756,6 +5752,10 @@ spot [MT, R1]: (68.3, 34.0)
 spot [OT, R2]: (31.8, 34.0)
 spot [H1, M1]: (68.3, 66.0)
 spot [H2, M2]: (31.8, 66.0)
+reveal [MT, R1]: tag at (90.0, 10.0), text YOUR END
+reveal [OT, R2]: tag at (10.0, 10.0), text YOUR END
+reveal [H1, M1]: tag at (90.0, 90.0), text YOUR END
+reveal [H2, M2]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, H2, M2, R1, R2]: (71.9, 64.5)
 party OT [H1, M1]: with you
 party H1 [MT]: (68.3, 66.0)
@@ -6101,10 +6101,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -6172,6 +6168,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, H2, M1, M2]: (68.3, 66.0)
 party OT [R1]: (68.3, 34.0)
 party OT [R2]: with you
@@ -6545,10 +6545,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -6602,6 +6598,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, H2, M1, M2, R1]: (68.3, 66.0)
 party OT [R2]: (68.3, 34.0)
 party H1 [MT]: (35.4, 35.5)
@@ -6964,10 +6964,6 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-cue [MT, R1]: tag at (90.0, 10.0), text YOUR END
-cue [OT, R2]: tag at (10.0, 10.0), text YOUR END
-cue [H1, M1]: tag at (90.0, 90.0), text YOUR END
-cue [H2, M2]: tag at (10.0, 90.0), text YOUR END
 party: OT with you
 party H1 [MT]: (33.4, 51.5)
 party H1 [OT, H2, M2, R2]: (73.9, 51.5)
@@ -7023,6 +7019,10 @@ spot [MT, R1]: (68.3, 34.0)
 spot [OT, R2]: (31.8, 34.0)
 spot [H1, M1]: (68.3, 66.0)
 spot [H2, M2]: (31.8, 66.0)
+reveal [MT, R1]: tag at (90.0, 10.0), text YOUR END
+reveal [OT, R2]: tag at (10.0, 10.0), text YOUR END
+reveal [H1, M1]: tag at (90.0, 90.0), text YOUR END
+reveal [H2, M2]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, R1]: (71.9, 64.5)
 party OT [H1, M1]: with you
 party OT [H2, M2]: (31.8, 34.0)
@@ -7388,10 +7388,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -7445,6 +7441,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (68.3, 66.0)
 party OT [H2, M2]: (71.9, 64.5)
 party OT [R2]: with you
@@ -7807,10 +7807,6 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-cue [MT, R1]: tag at (90.0, 10.0), text YOUR END
-cue [OT, R2]: tag at (10.0, 10.0), text YOUR END
-cue [H1, M1]: tag at (90.0, 90.0), text YOUR END
-cue [H2, M2]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, H1, M1, R1]: (33.4, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT]: (33.4, 51.5)
@@ -7865,6 +7861,10 @@ spot [MT, R1]: (68.3, 34.0)
 spot [OT, R2]: (31.8, 34.0)
 spot [H1, M1]: (68.3, 66.0)
 spot [H2, M2]: (31.8, 66.0)
+reveal [MT, R1]: tag at (90.0, 10.0), text YOUR END
+reveal [OT, R2]: tag at (10.0, 10.0), text YOUR END
+reveal [H1, M1]: tag at (90.0, 90.0), text YOUR END
+reveal [H2, M2]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, H1, H2, M1, M2, R1]: (31.8, 34.0)
 party OT [R2]: (31.8, 66.0)
 party H1 [MT, H2, M2]: (35.4, 35.5)
@@ -8211,10 +8211,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -8280,6 +8276,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, H2, M1, M2, R1]: (71.9, 64.5)
 party OT [R2]: (71.9, 32.5)
 party H1 [MT]: (31.8, 34.0)
@@ -8622,10 +8622,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [OT]: tag at (90.0, 90.0), text YOUR END
-cue [H2, M2, R2]: tag at (90.0, 10.0), text YOUR END
-cue [R1]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -8687,6 +8683,10 @@ spot [MT, H1, M1]: (31.8, 34.0)
 spot [OT]: (68.3, 66.0)
 spot [H2, M2, R2]: (68.3, 34.0)
 spot [R1]: (31.8, 66.0)
+reveal [MT, H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [OT]: tag at (90.0, 90.0), text YOUR END
+reveal [H2, M2, R2]: tag at (90.0, 10.0), text YOUR END
+reveal [R1]: tag at (10.0, 90.0), text YOUR END
 party: OT (71.9, 64.5), R1 (28.1, 64.5)
 party H1 [MT, M1]: with you
 party H1 [OT, H2, M2, R1, R2]: (31.8, 34.0)
@@ -9015,10 +9015,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT]: tag at (10.0, 90.0), text YOUR END
-cue [OT]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1, R1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2, R2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, OT, H2, M2, R2]: with you
@@ -9081,6 +9077,10 @@ spot [MT]: (31.8, 66.0)
 spot [OT]: (68.3, 66.0)
 spot [H1, M1, R1]: (31.8, 34.0)
 spot [H2, M2, R2]: (68.3, 34.0)
+reveal [MT]: tag at (10.0, 90.0), text YOUR END
+reveal [OT]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1, R1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2, R2]: tag at (90.0, 10.0), text YOUR END
 party: OT (71.9, 64.5), MT (33.3, 62.3)
 party H1 [MT]: (35.4, 35.5)
 party H1 [OT]: with you
@@ -9441,10 +9441,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT]: (73.9, 51.5)
@@ -9499,6 +9495,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, H2, M1, M2, R1]: (71.9, 64.5)
 party OT [R2]: with you
 party H1 [MT, H2, M2]: (68.3, 66.0)
@@ -9846,10 +9846,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -9915,6 +9911,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (68.3, 34.0)
 party OT [H2, M2, R2]: with you
 party H1 [MT]: (31.8, 34.0)
@@ -10286,10 +10286,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: with you
 party H1 [MT, M1, R1]: with you
@@ -10343,6 +10339,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, H2, M1, M2, R1]: (71.9, 64.5)
 party OT [R2]: with you
 party H1 [MT, OT, H2, M2, R1, R2]: (35.4, 35.5)
@@ -10712,10 +10712,6 @@ zone [MT, H1, M1, R1]: rect [65.0, 38.0, 75.5, 62.0]
 zone [OT, H2, M2, R2]: rect [24.5, 38.0, 35.0, 62.0]
 spot [MT, H1, M1, R1]: (70.3, 50.0)
 spot [OT, H2, M2, R2]: (29.8, 50.0)
-cue [MT, R1]: tag at (90.0, 10.0), text YOUR END
-cue [OT, R2]: tag at (10.0, 10.0), text YOUR END
-cue [H1, M1]: tag at (90.0, 90.0), text YOUR END
-cue [H2, M2]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, H1, M1, R1]: with you
 party OT [H2, M2, R2]: (73.9, 48.5)
 party H1 [MT, M1, R1]: (33.4, 51.5)
@@ -10769,6 +10765,10 @@ spot [MT, R1]: (68.3, 34.0)
 spot [OT, R2]: (31.8, 34.0)
 spot [H1, M1]: (68.3, 66.0)
 spot [H2, M2]: (31.8, 66.0)
+reveal [MT, R1]: tag at (90.0, 10.0), text YOUR END
+reveal [OT, R2]: tag at (10.0, 10.0), text YOUR END
+reveal [H1, M1]: tag at (90.0, 90.0), text YOUR END
+reveal [H2, M2]: tag at (10.0, 90.0), text YOUR END
 party OT [MT, R1]: (71.9, 64.5)
 party OT [H1, M1]: with you
 party OT [H2, M2, R2]: (68.3, 34.0)
@@ -11116,10 +11116,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: with you
 party OT [H2, M2, R2]: (33.4, 48.5)
 party H1 [MT]: with you
@@ -11186,6 +11182,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H2, M2, R1, R2]: (31.8, 34.0)
 party OT [H1, M1]: with you
 party H1 [MT, OT, H2, M2, R2]: (35.4, 35.5)
@@ -11560,10 +11560,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: with you
 party OT [H2, M2, R2]: (33.4, 48.5)
 party H1 [MT]: (73.9, 51.5)
@@ -11619,6 +11615,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, R1]: (31.8, 34.0)
 party OT [H1, H2, M1, M2, R2]: (31.8, 66.0)
 party H1 [MT]: (68.3, 66.0)
@@ -11962,10 +11962,6 @@ zone [MT, H1, M1, R1]: rect [24.5, 38.0, 35.0, 62.0]
 zone [OT, H2, M2, R2]: rect [65.0, 38.0, 75.5, 62.0]
 spot [MT, H1, M1, R1]: (29.8, 50.0)
 spot [OT, H2, M2, R2]: (70.3, 50.0)
-cue [MT, R1]: tag at (10.0, 90.0), text YOUR END
-cue [OT, R2]: tag at (90.0, 90.0), text YOUR END
-cue [H1, M1]: tag at (10.0, 10.0), text YOUR END
-cue [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (73.9, 48.5)
 party OT [H2, M2, R2]: (33.4, 48.5)
 party H1 [MT]: (73.9, 51.5)
@@ -12031,6 +12027,10 @@ spot [MT, R1]: (31.8, 66.0)
 spot [OT, R2]: (68.3, 66.0)
 spot [H1, M1]: (31.8, 34.0)
 spot [H2, M2]: (68.3, 34.0)
+reveal [MT, R1]: tag at (10.0, 90.0), text YOUR END
+reveal [OT, R2]: tag at (90.0, 90.0), text YOUR END
+reveal [H1, M1]: tag at (10.0, 10.0), text YOUR END
+reveal [H2, M2]: tag at (90.0, 10.0), text YOUR END
 party OT [MT, H1, M1, R1]: (71.9, 64.5)
 party OT [H2, M2, R2]: (31.8, 34.0)
 party H1 [MT, H2, M2]: (68.3, 66.0)

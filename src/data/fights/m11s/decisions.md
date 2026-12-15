@@ -895,8 +895,10 @@ static wins.
     both ends of each line, touching the wall. You work out from them which half the line hits. The half itself, a soft area (`PORTAL_LINE_X`), shows only after you answer, in
     the drills and in Learn's lineup card. In the game the portals show from the start of the
     round; the app shows them with the lineup question.
-  - Your end (the owner, issue #151): a "YOUR END" tag marks the north or south end of your
-    platform from the first puddle on, because it changes each round. The answers say why: "Your
+  - Your end (the owner, issue #151; issue #585): a "YOUR END" tag marks the north or south end of
+    your platform, because it changes each round. It shows only after you answer the second
+    puddle, the first step that walks toward it, so it never gives the answer away: the player
+    reads the portal or where the tower threw them. The answers say why: "Your
     end is away from your portal" or "where you got knocked", and "Each portal line runs between
     its two portals". The safe area still shows only after you answer.
   - Name the hit (the owner, November 2026): after an incorrect lineup click, the screen says
