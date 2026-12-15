@@ -243,11 +243,11 @@ export function eclipticScene(role: EclBaiter, { meteors, partner }: EclStart): 
   const atomic = (i: number): StepPart =>
     partOf(["eclAtomic", role, partner, meteors, i], () => {
       const at = Object.fromEntries(ROLE_NAMES.map((x) => [x, x === role ? spots[i] : dropSpot(x, i)]));
-      return spread(ATTACK, { ability: bossmod("AtomicImpact"), role, spots: at, on: [role, partner], reach: 1 });
+      return spread(ATTACK, { ability: bossmod("AtomicImpact"), role, spots: at, on: [role, partner], reach: 0 });
     });
   /** Your partner's puddle from the step before, on the floor as this one is asked. */
   const partnerPuddle = (i: number): Overlay[] =>
-    i === 0 ? [] : voidzone(ATTACK, { radius: bossmod("AtomicImpact").range, at: [otherSpots[i - 1]], spot: spots[i], reach: 1 }).reveal;
+    i === 0 ? [] : voidzone(ATTACK, { radius: bossmod("AtomicImpact").range, at: [otherSpots[i - 1]], spot: spots[i], reach: 0 }).reveal;
   const drops: Step[] = spots.map((p, i): Step => {
     const { zone: _zone, party: _party, ...part } = atomic(i);
     return {
@@ -325,7 +325,7 @@ export function eclipticScene(role: EclBaiter, { meteors, partner }: EclStart): 
 /** The four Majestic Meteowrath lines as they go off together (BossMod's GenericBaitAway): each
     from its tether's portal through the player tethered to its corner. Yours, when you are
     tethered, goes through you where you click; the others must miss you. Where you stand is the
-    fight's own zone, so the builder's area is kept small (`reach`). */
+    fight's own zone, so the builder draws no area of its own (`reach: 0`). */
 const eclWraths = (plan: EclPlan): StepPart =>
   partOf(["eclWrath", plan], () =>
     baitAway(ATTACK, {
@@ -333,7 +333,7 @@ const eclWraths = (plan: EclPlan): StepPart =>
       role: plan.role,
       baits: ECL_CORNERS.map((c) => ({ on: plan.corners[c], from: ECL_PORTAL[PORTAL_FOR[c]] })),
       spots: eclEnds(plan),
-      reach: 1,
+      reach: 0,
     }),
   );
 /** The tether lines as a step shows them: only what lands on the click, and the lines that must
@@ -518,7 +518,7 @@ const eclFireSetup = (p: EclPlace): string =>
 
 /** Two-way Fireball (BossMod's UntelegraphedBait): a Line Stack from the boss through each melee,
     M1 west and M2 east, shared with the wall's player and the two tethers on that side. Where you
-    stand is the fight's own zone, so the builder's area is kept small (`reach`). */
+    stand is the fight's own zone, so the builder draws no area of its own (`reach: 0`). */
 const twoWay = (plan: EclPlan): StepPart =>
   partOf(["eclTwoWay", plan], () => {
     const west: EclCorner[] = ["nw", "sw"],
@@ -531,7 +531,7 @@ const twoWay = (plan: EclPlan): StepPart =>
         { on: "M2", from: CENTER, with: [plan.south, ...east.map((c) => tetheredAt(plan, c))] },
       ],
       spots: Object.fromEntries(ROLE_NAMES.map((x) => [x, fireballSpot(plan, x, false)])),
-      reach: 1,
+      reach: 0,
     });
   });
 /** The Two-way Fireball lines as a step shows them. */
@@ -571,8 +571,8 @@ export function eclTwoWayScene(p: EclPlace, meteors: EclMeteors, plan: EclPlan):
 /** Four-way Fireball (BossMod's UntelegraphedBait): a Line Stack from the boss through each of the
     four players closest to him, on the intercards (the north wall's player NW, the south wall's
     NE, M1 SW, M2 SE), shared with the player tethered to that corner. Yours goes through you where
-    you click; the others must miss you. Where you stand is the fight's own zone, so the builder's
-    area is kept small (`reach`). */
+    you click; the others must miss you. Where you stand is the fight's own zone, so the builder draws
+    no area of its own (`reach: 0`). */
 const fourWay = (plan: EclPlan): StepPart =>
   partOf(["eclFourWay", plan], () => {
     const inner: Record<EclCorner, Role> = { nw: plan.north, ne: plan.south, sw: "M1", se: "M2" };
@@ -581,7 +581,7 @@ const fourWay = (plan: EclPlan): StepPart =>
       role: plan.role,
       baits: ECL_CORNERS.map((c) => ({ on: inner[c], from: CENTER, with: [tetheredAt(plan, c)] })),
       spots: Object.fromEntries(ROLE_NAMES.map((x) => [x, fireballSpot(plan, x, true)])),
-      reach: 1,
+      reach: 0,
     });
   });
 /** The Four-way Fireball lines as a step shows them. */
