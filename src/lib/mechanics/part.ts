@@ -33,7 +33,8 @@ export type StepPart = Required<Pick<Step, "zone" | "reveal" | "hits">> &
 /** What every builder takes besides its own fields. */
 export interface Common {
   /** How far from the role's spot a click still counts, in arena units: the app's choice. Left
-      out, the area runs as far as the attacks allow. */
+      out, the area runs as far as the attacks allow. 0 draws no area: the zone is the spot alone,
+      for a step that keeps a zone of its own, and it costs nothing to build. */
   reach?: number;
   /** The other attacks of the same step that must miss you, from another builder's `hits`. They
       are cut out of the zone and added to `reveal` and `hits`. */
