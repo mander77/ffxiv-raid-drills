@@ -56,7 +56,7 @@ export const CATEGORY_MEANING: Record<Category, string> = {
 export const KIND_GROUPS: readonly { title: string; kinds: readonly DrillKind[] }[] = [
   { title: "Spread and Stacks", kinds: ["spread", "stack", "pairStack", "lightPartyStack", "platformStack", "roleStack"] },
   { title: "Lines From the Boss", kinds: ["lineStack", "wildCharge"] },
-  { title: "Towers", kinds: ["tower", "towerKnockback", "roleTower"] },
+  { title: "Towers", kinds: ["tower", "roleTower"] },
   { title: "Tethers", kinds: ["chains", "pairTether"] },
   { title: "Tank Busters", kinds: ["tankBuster", "sharedTankBuster"] },
   { title: "Your Spot", kinds: ["bait", "protean", "knockback"] },
