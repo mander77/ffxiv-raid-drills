@@ -11,7 +11,6 @@ import {
   CROWD_LINE,
   castsAhead,
   hitsGoneOff,
-  LANDED_FOR,
   mechanicAt,
   mechanicsOf,
   newFightState,
@@ -29,7 +28,7 @@ import { otherTank, ROLE_NAMES } from "../../../../src/lib/party";
 import { partyRoutes } from "../../../../src/lib/partyRoute";
 import { restOf } from "../../../../src/lib/rest";
 import { correctRoute, runnerAt, showOf } from "../../../../src/lib/route";
-import { FACING_TANKS, LANDED_FACING } from "../../../../src/lib/scene";
+import { FACING_TANKS } from "../../../../src/lib/scene";
 import type { Point, Role } from "../../../../src/types";
 import { buildFight } from "../../../m11s";
 
@@ -254,8 +253,8 @@ test("between mechanics, the boss stays on his last weapon until cactbot's --mid
     expect(between.si, `${title}: no mechanic just before --middle--`).toBe(-1);
     expect(between.boss, `${title}: he stays put`).toEqual(last);
     expect(at(middle + 0.1).boss, `${title}: in the middle after --middle--`).toMatchObject({ x: 50, y: 50 });
-    expect(at(middle + 0.1).boss?.f, `${title}: he lands facing south`).toBe(LANDED_FACING);
-    expect(at(middle + LANDED_FOR + 0.1).boss?.f, `${title}: then he turns to the tanks`).toBe(FACING_TANKS);
+    expect(at(middle + 0.1).boss?.f, `${title}: he keeps his facing`).toBe(last.f);
+    expect(at(middle + 3).boss?.f, `${title}: and does not turn to the tanks`).toBe(last.f);
   }
 });
 
@@ -285,7 +284,7 @@ test("Arcadion Avalanche: the boss faces the platform he grabs only from his cas
   if (!seg?.turn) throw new Error("Arcadion Avalanche has no turn");
   const at = castStart("ArcadionAvalancheBoss1", "Arcadion Avalanche (castbar)");
   expect(seg.turn.at).toBe(at);
-  // Before it he faces the tanks, toward no platform.
+  // Before it he keeps the facing Massive Meteor left him, toward no platform.
   seek(s, at - 0.5);
   expect(viewOf(s).boss?.f).toBe(FACING_TANKS);
   expect(seg.turn.f).not.toBe(FACING_TANKS);

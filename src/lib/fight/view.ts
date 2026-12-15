@@ -4,7 +4,7 @@ import type { Boss, Fight, FightSeg, Hit, Point, Scene, StepResult, TankSpots, Z
 import { CENTER, rotOverlay } from "../geometry";
 import { clockRocksAt } from "../rocks";
 import { nextStop } from "../route";
-import { bossAfter, facingNext, jumpsNext, middleFacing } from "../scene";
+import { bossAfter, facingAt, facingNext, jumpsNext } from "../scene";
 import { askedZone } from "../scoring";
 import { activeSeg, type FightState, jumpTime, lookHold } from "./clock";
 import { GREEN_FOR, RESULT_SHOW, SEG_STAYS } from "./times";
@@ -125,8 +125,8 @@ function sceneOnClock(s: FightState, seg: FightSeg | null): { scene: Scene; key:
 
 /** Where the boss stands and faces at the fight clock's time, on the scene `sc` of segment `seg`,
     with `answered` steps answered, the last one hit at `lastHit`. He always faces a way: where
-    the mechanic gives him none, he faces as middleFacing says. `key` changes when he moves or
-    turns. */
+    the mechanic gives him none, he keeps the facing he last had (facingAt). `key` changes when he
+    moves or turns. */
 function bossOnClock(
   s: FightState,
   seg: FightSeg | null,
@@ -135,7 +135,7 @@ function bossOnClock(
   lastHit: number,
 ): { boss: Boss | null; key: string } {
   const placed = bossPlaced(s, seg, sc, answered, lastHit);
-  const boss = placed.boss && placed.boss.f == null ? { ...placed.boss, f: middleFacing(s.fight, s.time) } : placed.boss;
+  const boss = placed.boss && placed.boss.f == null ? { ...placed.boss, f: facingAt(s.fight, s.time) } : placed.boss;
   return { boss, key: `${placed.key}:${boss?.f}` };
 }
 
