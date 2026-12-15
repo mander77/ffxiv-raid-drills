@@ -8,9 +8,10 @@
 // The notes are written for this app.
 
 import { CENTER } from "../../../lib/geometry";
+import { raidwideCast, raidwideInstant } from "../../../lib/mechanics/unavoidableDamage";
 import type { Ability, Category, HitRule } from "../../../types";
 import { TOWER_R } from "./attacks";
-import { cactbot } from "./sources";
+import { bossmod, cactbot } from "./sources";
 import { P1, P2, P3, P4, type Phase } from "./timeline";
 
 /** The enrage (Heartbreaker), in seconds into the fight: the last line of the cactbot timeline.
@@ -74,9 +75,19 @@ const N = {
 
 // TS note: Row is a tuple type: a fixed-length array where each position has its own type. The
 // names (time:, name:, ...) only label the positions for the reader and the editor. The `?` makes the
-// last position optional. Tuples keep the long list below short.
+// last position optional. Tuples keep the long list below short. A raidwide's row comes from its
+// builder in the mechanic library, already an Ability.
 type Row = [time: number, name: string, cats: Category[], note: string, hit?: HitRule];
-const rows = (list: Row[]): Ability[] => list.map(([time, name, cats, note, hit]) => ({ time, name, cats, note, ...(hit ? { hit } : {}) }));
+const rows = (list: (Row | Ability)[]): Ability[] =>
+  list.map((r) => {
+    if (!Array.isArray(r)) return r;
+    const [time, name, cats, note, hit] = r;
+    return { time, name, cats, note, ...(hit ? { hit } : {}) };
+  });
+
+/** Crown of Arcadia, the nth time: a raidwide at the end of its cast (BossMod's RaidwideCast). */
+const crown = (n: number): Ability =>
+  raidwideCast({ name: "Crown of Arcadia", note: N.crown, ability: bossmod("CrownOfArcadia"), time: cactbot("Crown of Arcadia", n) });
 
 /** Dance of Domination: seven raidwide hits, each at its own cactbot line (the gaps are not even). */
 const DANCE_HITS = [
@@ -88,7 +99,13 @@ const DANCE_HITS = [
   "Dance of Domination 6",
   "Dance of Domination 7",
 ] as const;
-const DANCE: HitRule = { times: DANCE_HITS.map((name) => ({ time: cactbot(name), name })) };
+/** The seven hits as one row (BossMod's RaidwideInstant). */
+const DANCE = raidwideInstant({
+  name: "Dance of Domination hits",
+  note: N.danceHits,
+  ability: bossmod("DanceOfDominationFirst"),
+  hits: DANCE_HITS.map((name) => ({ time: cactbot(name), name })),
+});
 /** Triple Tyrannhilation: its three Shockwaves, each its own cactbot line. */
 const TRIPLE: HitRule = { lines: "Shockwave" };
 /** Heartbreak Kick: each hit on the tower is its own cactbot line. Only the tower flashes: in the
@@ -100,7 +117,7 @@ export const PHASES: readonly { name: Phase; rows: Ability[] }[] = [
   {
     name: P1,
     rows: rows([
-      [cactbot("Crown of Arcadia"), "Crown of Arcadia", ["raid"], N.crown],
+      crown(1),
       [cactbot("Raw Steel Trophy (Scythe/Axe)"), "Raw Steel Trophy", ["mech"], N.rawTrophy],
       [cactbot("Heavy Hitter (Scythe)/Impact x6 (Axe)"), "Raw Steel", ["spot", "tank"], N.rawSteel],
       [cactbot("Trophy Weapons"), "Trophy Weapons", ["mech"], N.trophy],
@@ -118,9 +135,9 @@ export const PHASES: readonly { name: Phase; rows: Ability[] }[] = [
       [cactbot("Assault Evolved 3", 2), "Assault Evolved #3", ["mech"], N.assault],
       [cactbot("Cometite 1", 2), "Void Stardust baits x3", ["dodge"], N.voidBaits],
       [cactbot("Comet", 2), "Void Stardust spread or stack", ["target"], N.voidEnd],
-      [cactbot("Crown of Arcadia", 2), "Crown of Arcadia", ["raid"], N.crown],
+      crown(2),
       [cactbot("Dance of Domination Trophy"), "Dance of Domination Trophy", ["mech"], N.danceTrophy],
-      [cactbot("Dance of Domination 1"), "Dance of Domination hits", ["raid"], N.danceHits, DANCE],
+      DANCE,
       [cactbot("Eye of the Hurricane"), "Explosion + Eye of the Hurricane", ["dodge", "target"], N.eye],
       [cactbot("Raw Steel Trophy Axe", 2), "Raw Steel Trophy", ["mech"], N.rawTrophy],
       [cactbot("Heavy Hitter (Scythe)", 2), "Raw Steel", ["spot", "tank"], N.rawSteel],
@@ -134,7 +151,7 @@ export const PHASES: readonly { name: Phase; rows: Ability[] }[] = [
       [cactbot("Assault Evolved 5"), "Assault Evolved #5", ["mech"], N.assault],
       [cactbot("Assault Evolved 6"), "Assault Evolved #6", ["mech"], N.assault],
       [cactbot("Powerful Gust"), "Powerful Gust", ["target"], N.gust],
-      [cactbot("One and Only"), "One and Only", ["raid"], N.oneOnly],
+      raidwideCast({ name: "One and Only", note: N.oneOnly, ability: bossmod("OneAndOnlyRaidwide"), time: cactbot("One and Only") }),
       [cactbot("Great Wall of Fire 1"), "Great Wall of Fire #1", ["tank"], N.wall1],
       [cactbot("Great Wall of Fire 2"), "Great Wall of Fire #2 + line dodge", ["tank", "dodge"], N.wall2],
       [cactbot("Explosion 2"), "Line dodge", ["dodge"], N.lineDodge],
@@ -178,13 +195,13 @@ export const PHASES: readonly { name: Phase; rows: Ability[] }[] = [
   {
     name: P4,
     rows: rows([
-      [cactbot("Crown of Arcadia", 3), "Crown of Arcadia", ["raid"], N.crown],
+      crown(3),
       [cactbot("Great Wall of Fire 1", 2), "Great Wall of Fire #1", ["tank"], N.wall1],
       [cactbot("Great Wall of Fire 2", 2), "Great Wall of Fire #2 + line dodge", ["tank", "dodge"], N.wall2],
       [cactbot("Explosion 2", 2), "Line dodge", ["dodge"], N.lineDodge],
       [cactbot("Orbital Omen (castbar)", 2), "Orbital Omen", ["mech"], N.orbital],
       [cactbot("Fire and Fury", 2), "Fire and Fury", ["dodge"], N.fury],
-      [cactbot("Crown of Arcadia", 4), "Crown of Arcadia", ["raid"], N.crown],
+      crown(4),
       [cactbot("Ecliptic Stampede"), "Ecliptic Stampede", ["mech"], N.ecliptic],
       [cactbot("Mammoth Meteor x2"), "Mammoth Meteor x2", ["raid"], N.mammoth],
       [cactbot("Atomic Impact 1"), "Atomic Impact + meteor baits start", ["target"], N.atomicStart],
@@ -192,7 +209,7 @@ export const PHASES: readonly { name: Phase; rows: Ability[] }[] = [
       [cactbot("Cosmic Kiss", 4), "Ecliptic towers", ["spot"], N.eclTowers],
       [cactbot("Majestic Meteowrath x4"), "Majestic Meteowrath", ["target"], N.wrath4],
       [cactbot("Two-way Fireball / Four-way Fireball"), "Two-way / Four-way Fireball", ["target"], N.wayFireball],
-      [cactbot("Crown of Arcadia", 5), "Crown of Arcadia", ["raid"], N.crown],
+      crown(5),
       [cactbot("Heartbreak Kick"), "Heartbreak Kick x5", ["spot"], N.kick, KICK],
       [cactbot("Heartbreak Kick", 2), "Heartbreak Kick x6", ["spot"], N.kick, KICK],
       [cactbot("Heartbreak Kick", 3), "Heartbreak Kick x7", ["spot"], N.kick, KICK],
