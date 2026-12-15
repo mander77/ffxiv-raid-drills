@@ -5,7 +5,6 @@ import {
   ChainsIcon,
   DodgeSequenceIcon,
   KnockbackIcon,
-  KnockbackTowerIcon,
   LineStackIcon,
   LookAheadIcon,
   type LucideIcon,
@@ -80,14 +79,6 @@ export const KINDS: Record<DrillKind, KindInfo> = {
     icon: TowerIcon,
     // Up a little, in the column, clear of the ring.
     countLook: "-translate-y-[6cqw] text-[50cqw]",
-    soaked: true,
-  },
-  towerKnockback: {
-    name: "Knockback Tower",
-    meaning: "Soak a tower that knocks you back. The number says how many players soak it.",
-    icon: KnockbackTowerIcon,
-    // Smaller, in the middle of the arrow, clear of the ring.
-    countLook: "-translate-y-[2cqw] text-[42cqw]",
     soaked: true,
   },
   // A tower only one job type soaks. Only the tanks have one today, so its icon is a shield.

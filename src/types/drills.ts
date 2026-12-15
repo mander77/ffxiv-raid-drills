@@ -225,7 +225,6 @@ export type DrillKind =
   | "protean"
   | "sequence"
   | "tower"
-  | "towerKnockback"
   | "roleTower"
   | "wildCharge"
   | "later"

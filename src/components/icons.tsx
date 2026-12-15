@@ -21,8 +21,8 @@
 // 4. Arrows are a move the players make themselves (spread, a dodge, a stack coming together, puddles
 //    dropped in a row, a tether pulled apart or kept close).
 // 5. A knockback is a burst (where it comes from) and a wide, hollow arrow (the push), never a thin
-//    arrow: you do not move yourself. A knockback tower is that wide, hollow arrow bursting up out
-//    of a tower's ring, with the number of players who soak it inside.
+//    arrow: you do not move yourself. A tower that knocks you back shows two icons, Towers and
+//    Knockback, not one of its own.
 // 6. Players lined up are dots in a row (a line stack). A tank who takes the first hit for the
 //    others is the tank's shield in the first player's place (a wild charge).
 // 7. A shield is a tank: a tank buster, or a tank tower (a tower shaped like the shield).
@@ -239,14 +239,6 @@ export const TowerIcon = createLucideIcon("tower", [
 export const TankTowerIcon = createLucideIcon("tank-tower", [
   ["ellipse", { cx: "12", cy: "20", rx: "11", ry: "3", key: "ring" }],
   ["path", { d: "M12 20c-4.5-1.8-8-4.5-8-9.5V4.5c2.5 0 5.5-1.2 8-3.2 2.5 2 5.5 3.2 8 3.2v6c0 5-3.5 7.7-8 9.5", key: "shield" }],
-]);
-
-/** A knockback tower: a wide, hollow arrow bursting up out of the tower's ring, its head curved and
-    its barbs swept back, since you soak it and it throws you. The number of players who soak it
-    goes inside the arrow (MechanicIcon puts it there). */
-export const KnockbackTowerIcon = createLucideIcon("knockback-tower", [
-  ["ellipse", { cx: "12", cy: "20", rx: "11", ry: "3", key: "ring" }],
-  ["path", { d: "M5.5 20 7 9.5 1.5 11.5C5.5 7.5 9.5 4 12 1c2.5 3 6.5 6.5 10.5 10.5L17 9.5l1.5 10.5", key: "arrow" }],
 ]);
 
 /** Chains: two players (filled dots) joined by a tether, and the arrow of their moving

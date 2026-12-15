@@ -789,8 +789,10 @@ These were the Timeline tab until December 8 (issue #442).
   - The kind a player reads is "Towers", not "Tower" (owner, December 12, issue #553). A tower
     only one job type soaks is a role tower in the code (`roleTower`), with that job type as
     its option (`Drill.soakedBy`): the screen names it after the job type, "Tank Tower" for the
-    tanks (`kindInfo`). The Knockback Tower kind is unchanged until the library has a knockback
-    builder.
+    tanks (`kindInfo`).
+  - A tower that knocks you back is two kinds, Towers and Knockback, not a kind of its own
+    (owner, issue #557): the library builds it with its towers and knockback
+    builders, as BossMod does, so the kinds follow. The Knockback Tower kind and its icon are gone.
   - The icons follow rules (the owner's): a ring is a spot, a tower a column standing in its
     ring, a filled dot a player (in the highlight colour, like the number of players: owner's choice), chevrons a hit from the boss, arrows a move you make, a burst and a
     wide hollow arrow a knockback, a row of dots players lined up (a line stack; a wild charge puts
@@ -802,9 +804,7 @@ These were the Timeline tab until December 8 (issue #442).
     rule of its own (owner's choice), since neither an arrow (your own move) nor chevrons (a hit)
     said it: a burst at the top left, a wide arrow down to the player at the bottom right. A tower
     is a wide column in its ring, with room for the number of players who soak it (each mechanic
-    gives it, Drill.soak). A knockback tower is a wide, hollow arrow, its head curved and its barbs
-    swept back, bursting up out of the ring, with the number inside (the owner turned down a splash
-    of lines, chevrons out of the ring, and burst lines beside the tower). A mechanic's icon fills
+    gives it, Drill.soak). A mechanic's icon fills
     24 of its square's 28 pixels, so it reads larger. A
     tank buster is a player behind a shield; a shared tank buster puts the stack's number 2 in the
     shield, a little smaller, since the shield's middle is narrower. The owner turned down the
@@ -813,7 +813,7 @@ These were the Timeline tab until December 8 (issue #442).
     its tip in the ring, with the soak number inside.
   - Chains (Break Your Chains), tank buster, shared tank buster and tank tower are kinds with no drill yet, like Tower: the
     owner wants them ready for later roles. Arena Split's tethers stretch, but its first towers stay
-    knockback towers, because you click a tower there.
+    Towers and Knockback, because you click a tower there.
   - Pair tether is a kind with no drill yet too (owner's choice): two tethered players stay close
     while they move. Its icon is the inverse of the Chains icon (owner's choice): the same two
     players on a tether, with the line above them as two arrows pointing in.

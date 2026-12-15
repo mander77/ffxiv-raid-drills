@@ -116,8 +116,7 @@ The kind of a mechanic is what you do in it. Each kind has one name and one icon
 | Puddle Drop Sequence | Drop several puddles in order, walking on as each one lands. | puddle drops, chasing AoEs, exaflares on you |
 | Proteans (Clock Spots) | Take your clock spot around the boss, so your protean cone hits no one else. | proteans, clock spots, protean spread |
 | Dodge Sequence | Dodge a set order of attacks. | dodge, sequence, follow the safe spots |
-| Towers | Stand in a tower to soak it. | tower, towers, soak |
-| Knockback Tower | Soak a tower that knocks you back. | knockback tower, KB tower |
+| Towers | Stand in a tower to soak it. A tower that knocks you back is Towers and Knockback together. | tower, towers, soak, knockback tower, KB tower |
 | Tank Tower | A tower only a tank soaks. In the code it is a role tower (`roleTower`) that the tanks soak; a tower only another job type soaks would take that job type's name. | tank tower |
 | Wild Charge | A Line Stack with a tank or a rock in front, to take the biggest hit. | wild charge, tank in front line stack |
 | Look Ahead | Spot it early. Act on it later. | look ahead, saved for later, remember for later, delayed mechanic |

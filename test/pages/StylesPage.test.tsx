@@ -52,7 +52,7 @@ test("the styles page names every kind of mechanic and the boss's weapons", () =
   // A role tower's card is the tanks' own: "Tank Tower".
   for (const [kind, { soakedBy }] of Object.entries(KINDS) as [DrillKind, KindInfo][])
     assert.isNotEmpty(screen.getAllByRole("heading", { name: kindInfo(kind, soakedBy && "Tank").name }));
-  assert.deepEqual(cardNames("Towers"), ["Towers", "Knockback Tower", "Tank Tower"]);
+  assert.deepEqual(cardNames("Towers"), ["Towers", "Tank Tower"]);
   for (const name of ["Axe", "Scythe", "Sword"]) assert.ok(screen.getByRole("heading", { name }));
 });
 
