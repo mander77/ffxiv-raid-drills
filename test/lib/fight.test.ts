@@ -42,7 +42,7 @@ import {
   watchTime,
   youAt,
 } from "../../src/lib/fight";
-import { dist } from "../../src/lib/geometry";
+import { angOf, dist } from "../../src/lib/geometry";
 import { READY_ROLES, ROLE_NAMES } from "../../src/lib/party";
 import { restOf } from "../../src/lib/rest";
 import { correctRoute, MOVEMENT_SPEED, REACT, runnerAt, SHOW_DELAY, type Stop, showOf, THROW_TIME } from "../../src/lib/route";
@@ -73,25 +73,45 @@ describe.each(ENGINE_FIGHTS)("$id", (data) => {
   const fight = () => data.fullFight.build("H1", "K7Q2", data.fullFight.random);
 
   test(
-    "the boss faces a way at every moment of the clock, in the run and on the player, for every role",
+    "the boss faces a way at every moment of the clock, and keeps it while no mechanic is on the arena, in the run and on the player, for every role",
     () => {
       for (const role of READY_ROLES) {
         const f = data.fullFight.build(role, "K7Q2", data.fullFight.random);
         // On the player each frame fills in the correct moves; the run's view does not wait on them.
         const watch = newFightState("watch", f);
         const run = newFightState("run", f, { paused: true });
+        // His facing a moment ago in each mode, while no mechanic was on the arena; else undefined.
+        const was = new Map<FightState, number | undefined>();
         for (let t = 0; t <= f.end; t += 0.25) {
           tickFight(watch, t - watch.time, 1);
           seek(run, t);
+          const quiet = mechanicAt(f, t) === null;
           for (const s of [watch, run]) {
-            const boss = viewOf(s).boss;
-            expect(boss?.f, `${role} ${s.mode} at ${t}`).toBeTypeOf("number");
+            const facing = viewOf(s).boss?.f;
+            expect(facing, `${role} ${s.mode} at ${t}`).toBeTypeOf("number");
+            const before = was.get(s);
+            if (quiet && before !== undefined) expect(facing, `${role} ${s.mode} at ${t}: he keeps his facing`).toBe(before);
+            was.set(s, quiet ? (facing ?? undefined) : undefined);
           }
         }
       }
     },
     MANY_FIGHTS_TIMEOUT,
   );
+
+  test("before the first mechanic the boss faces the MT, as the fight says, and the MT rests in front of him", () => {
+    for (const role of READY_ROLES) {
+      const f = data.fullFight.build(role, "K7Q2", data.fullFight.random);
+      const s = newFightState("watch", f, { paused: true });
+      const boss = viewOf(s).boss;
+      if (!boss) throw new Error(`${role}: no boss at the pull`);
+      expect(boss.f, role).toBe(data.fullFight.pullFacing ?? 0);
+      // The MT's rest spot is in front of him: less than a quarter turn off his facing.
+      const mt = restOf(f, "MT")(0).p;
+      const off = Math.abs(((angOf([mt[0] - boss.x, mt[1] - boss.y]) - (boss.f ?? 0) + 540) % 360) - 180);
+      expect(off, role).toBeLessThan(90);
+    }
+  });
 
   describe("where the fight is", () => {
     test("a mechanic is on the arena from its start until 3 seconds after its last hit", () => {

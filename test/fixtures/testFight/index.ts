@@ -592,6 +592,8 @@ export const TEST_FIGHT: FightData = {
     clean: testChoices,
     build,
     turnAfter: 1,
+    // Not north, so the engine tests see the boss face the MT at the pull, and not a default.
+    pullFacing: 90,
     busterPieces: () => [],
     floorAttacks: () => [],
   },

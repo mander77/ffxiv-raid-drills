@@ -112,9 +112,9 @@ export function buildHits(abilities: readonly Ability[], lines: readonly Pick<Ti
 }
 
 /** What the engine reads from a fight to finish its build: its ability list, its arena (the
-    boss's reach and a rock's radius) and the boss's turn time. A fight passes its own FightData. */
+    boss's reach and a rock's radius), the boss's turn time and his facing at the pull. A fight passes its own FightData. */
 // TS note: Pick<T, K> is T with only the keys K, so any FightData fits this type.
-export type FightRules = Pick<FightData, "abilities" | "arena"> & { fullFight: Pick<FullFightData, "turnAfter"> };
+export type FightRules = Pick<FightData, "abilities" | "arena"> & { fullFight: Pick<FullFightData, "turnAfter" | "pullFacing"> };
 
 /** The full fight as the engine uses it. It sorts the segments in time order and drops your own
     mark from their scenes: the fight draws you as the moving marker. It adds every hit, and
@@ -144,6 +144,7 @@ export function finishFight(f: FightBuild, role: Role, rules: FightRules): Fight
     reach: { hitbox, melee },
     rockR,
     turnAfter: rules.fullFight.turnAfter,
+    pullFacing: rules.fullFight.pullFacing,
   };
 }
 

@@ -1228,7 +1228,10 @@ M11S's own facts and strat corrections are in `src/data/fights/m11s/decisions.md
 - Where nothing gives him a facing, he keeps the facing he last had, until a mechanic gives him
   a new one (owner, 2026-12-14, issue #579): the way the last mechanic that ended left him, a
   crowd mechanic too (`facingAt`). A jump back to the middle (cactbot's "--middle--") keeps it.
-  Before the first mechanic he faces the tanks: north (`FACING_TANKS`). It replaced the choice
+  Before the first mechanic he faces the MT: each fight says which way that is at the pull
+  (`FullFightData.pullFacing`, in its `index.ts`), north when it does not say, and the rest
+  formation puts the tanks in front of him there. It is the engine's rule for every fight
+  (`src/lib/scene.ts`); `test/lib/fight.test.ts` checks it on each one. It replaced the choice
   of 2026-12-10: he faced south for 1.5 s after a jump back to the middle (`LANDED_FOR`), then
   turned to the tanks, north, and the rest formation in the middle always faced north.
   - While the arena is split, the formation would stand in the gap between the platforms, so

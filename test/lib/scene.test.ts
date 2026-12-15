@@ -1,6 +1,6 @@
 // How the boss moves between the steps of a scene, and where he stands between mechanics.
 import { assert, describe, test } from "vitest";
-import { bossAfter, FACING_TANKS, facingAt, facingNext, jumpsNext } from "../../src/lib/scene";
+import { bossAfter, facingAt, facingNext, jumpsNext } from "../../src/lib/scene";
 import type { Boss, Fight, FightSeg, Scene } from "../../src/types";
 import { ENGINE_FIGHTS } from "../fights";
 
@@ -33,7 +33,8 @@ const FIGHT = {
 } as unknown as Fight;
 
 test("with no facing of his own, he keeps the facing the last mechanic left him", () => {
-  assert.equal(facingAt(FIGHT, 0), FACING_TANKS, "before any mechanic, the tanks");
+  assert.equal(facingAt(FIGHT, 0), 0, "before any mechanic: north, when the fight gives no pull facing");
+  assert.equal(facingAt({ ...FIGHT, pullFacing: 270 }, 0), 270, "else the MT, where the fight says");
   assert.equal(facingAt(FIGHT, 5), 90);
   assert.equal(facingAt(FIGHT, 13), 90, "a jump back to the middle keeps it");
   assert.equal(facingAt(FIGHT, 25), 90, "a mechanic that gives none keeps it");
@@ -50,10 +51,10 @@ test("back in the middle he keeps his facing; the formation does not turn for a 
 describe.each(ENGINE_FIGHTS)("$id", (data) => {
   const fight = () => data.fullFight.build("H1", "K7Q2", data.fullFight.random);
 
-  test("before the first mechanic ends he stands in the middle, facing the tanks", () => {
+  test("before the first mechanic ends he stands in the middle, facing the MT as the fight says", () => {
     const { si, boss } = bossAfter(fight(), 0);
     assert.equal(si, -1);
-    assert.deepEqual(boss, { x: 50, y: 50, f: FACING_TANKS });
+    assert.deepEqual(boss, { x: 50, y: 50, f: data.fullFight.pullFacing ?? 0 });
   });
 
   test("after a mechanic, he is where it ended, from its last hit on", () => {

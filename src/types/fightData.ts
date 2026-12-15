@@ -82,6 +82,9 @@ export interface FullFightData {
   /** How long after a hit the boss turns to face his next spot, in seconds (Fight.turnAfter).
       The fight's own choice: no source gives it. */
   turnAfter: number;
+  /** The way the boss faces at the pull, toward the MT, in degrees clockwise from north
+      (Fight.pullFacing). He keeps it until a mechanic gives him a facing. Left out, north. */
+  pullFacing?: number;
   /** The hit on the tanks for a tank buster's name, with the boss at `boss` and the tanks where
       they stand. It draws no player marks: the tanks' own marks are on the arena. */
   busterPieces: (name: string, boss: Point, tanks: TankSpots) => Overlay[];

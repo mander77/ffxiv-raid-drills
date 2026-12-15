@@ -28,7 +28,6 @@ import { otherTank, ROLE_NAMES } from "../../../../src/lib/party";
 import { partyRoutes } from "../../../../src/lib/partyRoute";
 import { restOf } from "../../../../src/lib/rest";
 import { correctRoute, runnerAt, showOf } from "../../../../src/lib/route";
-import { FACING_TANKS } from "../../../../src/lib/scene";
 import type { Point, Role } from "../../../../src/types";
 import { buildFight } from "../../../m11s";
 
@@ -284,10 +283,10 @@ test("Arcadion Avalanche: the boss faces the platform he grabs only from his cas
   if (!seg?.turn) throw new Error("Arcadion Avalanche has no turn");
   const at = castStart("ArcadionAvalancheBoss1", "Arcadion Avalanche (castbar)");
   expect(seg.turn.at).toBe(at);
-  // Before it he keeps the facing Massive Meteor left him, toward no platform.
+  // Before it he keeps the facing Massive Meteor left him, north, toward no platform.
   seek(s, at - 0.5);
-  expect(viewOf(s).boss?.f).toBe(FACING_TANKS);
-  expect(seg.turn.f).not.toBe(FACING_TANKS);
+  expect(viewOf(s).boss?.f).toBe(0);
+  expect(seg.turn.f).not.toBe(0);
   seek(s, at + 0.1);
   expect(viewOf(s).boss?.f).toBe(seg.turn.f);
 });

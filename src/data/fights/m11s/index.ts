@@ -65,6 +65,8 @@ export const M11S: FightData = {
     clean: m11sChoices,
     build: (role, code, choices) => finishFight(buildFight(role, code, m11sChoices(choices)), role, M11S),
     turnAfter: TURN_AFTER,
+    // At the pull the boss faces the MT, north: the static pulls him there (the owner, 2026-12-14).
+    pullFacing: 0,
     busterPieces,
     floorAttacks,
   },
