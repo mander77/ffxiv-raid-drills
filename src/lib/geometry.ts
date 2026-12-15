@@ -203,6 +203,47 @@ export function inPoly(p: Point, pts: readonly Point[]): boolean {
   return inside;
 }
 
+/** A box around everything an attack can hit, as [left, top, right, bottom]: attackHits is false
+    at every point outside it. Null for an attack that can hit anywhere (a raidwide), or a piece
+    that is not an attack. */
+export function attackBox(o: Overlay): [number, number, number, number] | null {
+  const around = (pts: readonly Point[], pad: number): [number, number, number, number] => [
+    Math.min(...pts.map((p) => p[0])) - pad,
+    Math.min(...pts.map((p) => p[1])) - pad,
+    Math.max(...pts.map((p) => p[0])) + pad,
+    Math.max(...pts.map((p) => p[1])) + pad,
+  ];
+  switch (o.t) {
+    case "aoe":
+    case "puddle":
+      return around([[o.x, o.y]], o.r);
+    case "donut":
+      return around([[o.x, o.y]], o.r2);
+    case "lineaoe":
+      return around(
+        [
+          [o.x, o.y],
+          [o.x2, o.y2],
+        ],
+        (o.w ?? 1.3) / 2,
+      );
+    case "band":
+      return around(
+        [
+          [o.x, o.y],
+          [o.x2, o.y2],
+        ],
+        o.w / 2,
+      );
+    case "poly":
+      return around(o.pts, 0);
+    case "lane":
+      return o.rect;
+    default:
+      return null;
+  }
+}
+
 /** True when the attack (or a lane's area) covers a player at p. A spot on its edge is outside. */
 export function attackHits(o: Overlay, p: Point): boolean {
   switch (o.t) {

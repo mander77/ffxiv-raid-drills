@@ -1,6 +1,6 @@
 import { assert, test } from "vitest";
-import { angOf, attackHits, dist, inZone, isPoint, leftOf, polar, rot, rotZone, takeTetherEnd } from "../../src/lib/geometry";
-import type { TakeTether } from "../../src/types";
+import { angOf, attackBox, attackHits, dist, inZone, isPoint, leftOf, polar, rot, rotZone, takeTetherEnd } from "../../src/lib/geometry";
+import type { Overlay, TakeTether } from "../../src/types";
 
 test("rot turns a point a quarter turn clockwise about the arena center", () => {
   assert.deepEqual(rot([50, 10], 1), [90, 50]);
@@ -63,6 +63,28 @@ test('isPoint: a party spot that is a point, not "you" and not left out', () => 
   assert.isTrue(isPoint([10, 20]));
   assert.isFalse(isPoint("you"));
   assert.isFalse(isPoint(undefined));
+});
+
+test("attackBox: every point an attack hits is inside its box, of every shape; a raidwide has none", () => {
+  const attacks: Overlay[] = [
+    { t: "aoe", x: 30, y: 40, r: 12 },
+    { t: "puddle", x: 70, y: 20, r: 6 },
+    { t: "donut", x: 50, y: 50, r1: 10, r2: 25 },
+    { t: "lineaoe", x: 10, y: 10, x2: 80, y2: 60 },
+    { t: "band", x: 90, y: 20, x2: 20, y2: 85, w: 12 },
+    { t: "poly", pts: [polar(0, 0, [50, 50]), polar(20, 40, [50, 50]), polar(70, 40, [50, 50])] },
+    { t: "lane", rect: [20, 30, 45, 90] },
+  ];
+  for (const o of attacks) {
+    const box = attackBox(o);
+    assert.isNotNull(box, o.t);
+    if (!box) continue;
+    for (let x = 0; x <= 100; x += 0.5)
+      for (let y = 0; y <= 100; y += 0.5)
+        if (attackHits(o, [x, y]))
+          assert.isTrue(x >= box[0] && x <= box[2] && y >= box[1] && y <= box[3], `${o.t} hits (${x}, ${y}) out of its box`);
+  }
+  assert.isNull(attackBox({ t: "raidwide" }));
 });
 
 test("attackHits: a line hits inside its rectangle, with square ends and its edge outside", () => {
